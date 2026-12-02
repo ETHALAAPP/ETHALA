@@ -1,5 +1,5 @@
 ---
-name: Nidz
+name: ETHALA
 description: Pet-sitting marketplace for Algeria, mobile-first, in French, Arabic and English. The animal is the unit of every screen.
 colors:
   mist: "#EDF2F0"
@@ -195,7 +195,7 @@ components:
     padding: "10px 16px"
 ---
 
-# Design System: Nidz
+# Design System: ETHALA
 
 This documents the 1.4 system that **exists in the code**, not an aspiration.
 Every token and pattern below has call sites; nothing here is proposed. The
@@ -207,7 +207,7 @@ Two documents sit above this one and win when they disagree with it:
 - `.claude/skills/nidz-design/NIDZ_DESIGN_SYSTEM.md`, amendment §0.1 and its
   implemented decisions §0.1-A to §0.1-G: product, UX, trust and the 1.4 visual
   decisions.
-- `PRODUCT.md`: what Nidz is and what it may claim.
+- `PRODUCT.md`: what ETHALA is and what it may claim.
 
 **Product truth outranks every visual decision in this file.** This file
 replaces the 1.3 description (white ground, Inter, hairline registers). That
@@ -232,7 +232,7 @@ tracking for display roles. Depth is one soft, ink-tinted shadow from a single
 light source; only things that genuinely float (the capsule, the tab bar,
 popovers, sheets) get the raised shadow.
 
-**The rule that shapes everything else is honesty.** Nidz is a prototype with no
+**The rule that shapes everything else is honesty.** ETHALA is a prototype with no
 backend, and the interface may not imply a capability that does not exist.
 Several visual choices exist only because of that: there are no trust badges,
 star ratings, "verified" marks, response-time chips or online dots, because
@@ -281,7 +281,7 @@ values recorded there and in §0.1-A.
 - **Sand** (`sand`): the "en attente" (pending) status with its clock, and the
   "publiée" (open post) status with its megaphone — never without the icon.
 - **Sky** (`sky`): kept for illustration accents; no longer an animal tile.
-- **Art ground** (`ART_GROUND`, `#EADA9E`, ≈ HSL 47 64% 77%, Nidz 1.7): the
+- **Art ground** (`ART_GROUND`, `#EADA9E`, ≈ HSL 47 64% 77%, ETHALA 1.7): the
   sand ground of the supplied animal pictures, and of the « Autre » paw tile
   (paw `#8A6A3A`, 3.57:1). An art constant in
   `src/components/illustrations/art-ground.ts`, not a token: it belongs to the
@@ -562,7 +562,7 @@ question, how an answer is used. **May never hide:** an error, a constraint, a
 format, a privacy fact about who sees the answer, an honesty statement or a
 demo marker. Those stay visible.
 
-### Animal categories (Nidz 1.7)
+### Animal categories (ETHALA 1.7)
 `src/components/shared/AnimalCategories.tsx`: the thirteen animals of the
 catalogue (`src/data/animal-catalogue.ts`) — dog, cat and bird first — then
 « Autre », three to a row, the **same** cards, order and words on both sides
@@ -583,7 +583,7 @@ check badge at the top end.
 - `multi` (the sitter's accepted animals): checkboxes, labelled in the plural,
   no receding.
 
-### Kind list (Nidz 1.7)
+### Kind list (ETHALA 1.7)
 `src/components/shared/KindList.tsx`: the breed or species list of one
 category (`src/data/animal-kinds.ts`, searchable in the three languages and
 by alias, accents ignored), as a radio group for an owner and a checkbox
@@ -632,7 +632,7 @@ and not chosen (cross), withdrawn (undo), cancelled (ban), past (calendar
 cross) and, since the review of 1.7, outdated — the owner changed the request
 after the proposal (pencil). Never red.
 
-### Segmented views (Nidz 1.7)
+### Segmented views (ETHALA 1.7)
 `src/components/shared/Segmented.tsx`: the one control for two or three views
 of one place — Mes animaux / Explorer, Reçues / Envoyées / Validées,
 Conversations / Notifications. A white pill with one `primary-soft` capsule
@@ -641,7 +641,7 @@ retargetable; it jumps under reduced motion); the selected label is teal and
 semibold (4.68:1 on the capsule). Tabs semantics, arrow keys mirrored in
 Arabic. The view always lives in the address, so Back returns to it.
 
-### Welcome and first choice (Nidz 1.7)
+### Welcome and first choice (ETHALA 1.7)
 `src/pages/onboarding/Welcome.tsx` and `Start.tsx`: the supplied welcome
 picture, the promise, and exactly two pill actions of equal size (teal
 « Ouvrir un compte » / white « Se connecter »; then « Trouver une garde » /
@@ -652,7 +652,7 @@ layer inside a `flex-1` box (a percentage height does not resolve in a
 square under `max-width`/`max-height`, 26rem at most. With enlarged text the
 page scrolls; nothing is clipped.
 
-### Drafts, posts and one-tap decisions (Nidz 1.7)
+### Drafts, posts and one-tap decisions (ETHALA 1.7)
 - **DraftCards** (`src/components/requests/DraftCards.tsx`): « Brouillon »
   rows under Demandes' controls, only when a draft exists — neutral
   `secondary` tile with a pencil, never a status colour: nothing was sent.

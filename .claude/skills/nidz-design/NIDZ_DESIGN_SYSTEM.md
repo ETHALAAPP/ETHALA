@@ -1,10 +1,10 @@
-# NIDZ — Source maîtresse Produit, UX/UI & Design System
+# ETHALA — Source maîtresse Produit, UX/UI & Design System
 **Version : 1.0 — 11 août 2026**  
-**Statut : source de référence pour les modifications produit, UX, UI et front-end de Nidz**
+**Statut : source de référence pour les modifications produit, UX, UI et front-end de ETHALA**
 
 ---
 
-## 0.2 Amendement actif — Nidz 1.7 : autonomie et hiérarchie des skills
+## 0.2 Amendement actif — ETHALA 1.7 : autonomie et hiérarchie des skills
 
 Cet amendement prévaut sur les consignes de **workflow et de validation esthétique** des versions précédentes. Le niveau 1 (vérité produit, sécurité, confidentialité, accessibilité, i18n/RTL, parcours et matching réels) reste inchangé.
 
@@ -13,7 +13,7 @@ Cet amendement prévaut sur les consignes de **workflow et de validation esthét
 - Demander une validation seulement pour une modification métier non décidée, un changement des ancres de marque, une extension du périmètre, une action irréversible, une dépendance payante ou si l'utilisateur demande une validation préalable. Respecter les véritables étapes de validation d'un workflow Impeccable fondé sur une maquette approuvée ; ne jamais inventer une approbation. Pour le travail autonome, choisir le parcours code-led lorsque pertinent.
 - Le color guardian vérifie les ancres, rôles sémantiques et contrastes ; les agents de revue vérifient les défauts concrets, pas les préférences esthétiques. Documenter les évolutions cohérentes du système, conserver les exigences de qualité et vérifier les écrans réels. Le fond mist et Readex Pro de 1.4 restent la base actuelle, sans obligation de conserver l'ancienne esthétique.
 
-## 0.1 Amendements actifs — Nidz 1.4 (23 novembre 2026)
+## 0.1 Amendements actifs — ETHALA 1.4 (23 novembre 2026)
 
 > **Niveau 1 inchangé :** sécurité, confidentialité, vérité produit, provenance des preuves de confiance, accessibilité, i18n/RTL, matching et parcours réels restent obligatoires.
 >
@@ -21,7 +21,7 @@ Cet amendement prévaut sur les consignes de **workflow et de validation esthét
 
 ### Identité à préserver
 
-- Nom et logo Nidz ; **vert `#0F766E`** et **terracotta `#A84F32`** restent les ancres chromatiques de la marque. Les tons doux `#E7F3F1` et `#F7EAE4` et les textes lisibles peuvent être réorganisés. Les couleurs métier (erreur, succès, avertissement, information) gardent leur sens.
+- Nom et logo ETHALA ; **vert `#0F766E`** et **terracotta `#A84F32`** restent les ancres chromatiques de la marque. Les tons doux `#E7F3F1` et `#F7EAE4` et les textes lisibles peuvent être réorganisés. Les couleurs métier (erreur, succès, avertissement, information) gardent leur sens.
 - Utiliser une palette cohérente, des tokens sémantiques et des contrastes vérifiés ; toute nouvelle nuance ou redistribution importante de rôles doit être proposée clairement, pas glissée dans du CSS arbitraire.
 - HaHo (Freebie) dans Figma est **une inspiration**, pas une nouvelle identité ni un fichier dont l'accès MCP est présumé. Étudier ses principes visuels seulement si le fichier est réellement accessible ; ne pas copier des maquettes ou des éléments non autorisés.
 
@@ -128,7 +128,7 @@ Détail et justification : `docs/NIDZ-1.2-IMPLEMENTATION-PLAN.md` §4.
 
 ## 0. Rôle de ce document
 
-Ce document est la **source de vérité UX/UI de Nidz**.
+Ce document est la **source de vérité UX/UI de ETHALA**.
 
 Il doit être utilisé par ChatGPT, les designers et les développeurs lorsqu’ils :
 - créent un nouvel écran ;
@@ -140,7 +140,7 @@ Il doit être utilisé par ChatGPT, les designers et les développeurs lorsqu’
 - travaillent sur le matching ;
 - ajoutent un signal de confiance ;
 - créent un état vide, chargement, erreur ou succès ;
-- travaillent sur l’administration Nidz ;
+- travaillent sur l’administration ETHALA ;
 - refactorisent le design system ;
 - proposent une amélioration dite « moderne », « premium », « plus jolie », « plus simple », etc.
 
@@ -156,7 +156,7 @@ Lorsqu’une demande entre en conflit avec plusieurs règles, appliquer cet ordr
 3. **Confiance et compréhension de l’utilisateur**
 4. **Objectif métier et qualité du matching**
 5. **Accessibilité et utilisabilité**
-6. **Cohérence du design system Nidz**
+6. **Cohérence du design system ETHALA**
 7. **Préférences esthétiques ponctuelles**
 8. **Effets visuels décoratifs**
 
@@ -168,9 +168,9 @@ Une interface plus jolie ne doit jamais devenir moins honnête, moins accessible
 
 ## 1.1 Définition
 
-**Nidz est une marketplace algérienne de pet-sitting qui met en relation des propriétaires de chiens et de chats avec des pet-sitters de confiance à proximité.**
+**ETHALA est une marketplace algérienne de pet-sitting qui met en relation des propriétaires de chiens et de chats avec des pet-sitters de confiance à proximité.**
 
-Nidz ne doit pas se comporter comme un simple catalogue d’annonces.
+ETHALA ne doit pas se comporter comme un simple catalogue d’annonces.
 
 La proposition de valeur centrale est :
 
@@ -198,13 +198,13 @@ Par conséquent, la confiance ne doit pas être traitée comme une couche market
 
 ---
 
-# 2. Les trois piliers de Nidz
+# 2. Les trois piliers de ETHALA
 
 Toute décision produit ou design importante doit améliorer au moins un de ces trois piliers sans détériorer les autres.
 
 ## 2.1 Pertinence
 
-Nidz doit aider l’utilisateur à voir en priorité les pet-sitters réellement compatibles avec :
+ETHALA doit aider l’utilisateur à voir en priorité les pet-sitters réellement compatibles avec :
 - l’animal ;
 - les dates ;
 - le type de garde ;
@@ -215,14 +215,14 @@ Nidz doit aider l’utilisateur à voir en priorité les pet-sitters réellement
 
 ## 2.2 Confiance
 
-Nidz doit réduire l’incertitude grâce à des informations concrètes, compréhensibles et dont la provenance est claire.
+ETHALA doit réduire l’incertitude grâce à des informations concrètes, compréhensibles et dont la provenance est claire.
 
 ## 2.3 Sérénité
 
 Le parcours doit être calme, progressif et prévisible.  
 L’utilisateur doit savoir :
 - ce qui lui est demandé ;
-- pourquoi Nidz le demande ;
+- pourquoi ETHALA le demande ;
 - ce qui va se passer ensuite ;
 - ce qui est confirmé ;
 - ce qui ne l’est pas encore.
@@ -231,7 +231,7 @@ L’utilisateur doit savoir :
 
 # 3. Personnalité de marque et sensation recherchée
 
-Nidz doit paraître :
+ETHALA doit paraître :
 
 - calme ;
 - humain ;
@@ -244,7 +244,7 @@ Nidz doit paraître :
 - professionnel sans être froid ;
 - rassurant sans prétendre garantir l’impossible.
 
-Nidz ne doit pas paraître :
+ETHALA ne doit pas paraître :
 
 - enfantin ;
 - « cartoon » ;
@@ -294,7 +294,7 @@ Ne pas afficher trois gros boutons de même importance.
 
 Supprimer une information nécessaire peut augmenter l’incertitude.
 
-La simplicité Nidz signifie :
+La simplicité ETHALA signifie :
 - informations pertinentes ;
 - organisées ;
 - présentées au bon moment ;
@@ -347,7 +347,7 @@ Des éléments ayant la même apparence doivent avoir une fonction ou un niveau 
 
 **Même fonction → même apparence.**
 
-Un bouton primaire Nidz ne doit pas changer arbitrairement de couleur selon les pages.
+Un bouton primaire ETHALA ne doit pas changer arbitrairement de couleur selon les pages.
 
 ## 5.3 Hiérarchie visuelle
 
@@ -376,7 +376,7 @@ Un profil pet-sitter peut par exemple être divisé en :
 
 ---
 
-# 6. Architecture de confiance Nidz
+# 6. Architecture de confiance ETHALA
 
 Tout signal de confiance doit appartenir explicitement à l’une des catégories suivantes.
 
@@ -388,13 +388,13 @@ Exemples :
 - « Je vis dans une maison avec jardin » ;
 - « Je n’ai pas de chat ».
 
-Ce contenu est informatif mais **n’est pas une vérification Nidz**.
+Ce contenu est informatif mais **n’est pas une vérification ETHALA**.
 
 Lorsque nécessaire, le langage doit indiquer qu’il s’agit d’informations fournies par le pet-sitter.
 
 ## B. Vérifié
 
-N’utiliser le mot « vérifié », un check de vérification ou un badge assimilable à une certification que si Nidz a réellement exécuté un processus défini et traçable.
+N’utiliser le mot « vérifié », un check de vérification ou un badge assimilable à une certification que si ETHALA a réellement exécuté un processus défini et traçable.
 
 Exemples possibles uniquement si le mécanisme existe :
 - identité vérifiée ;
@@ -414,9 +414,9 @@ Privilégier les avis pouvant être reliés à une interaction ou garde réelle 
 
 ## D. Observé par la plateforme
 
-Exemples uniquement lorsque Nidz dispose des données :
+Exemples uniquement lorsque ETHALA dispose des données :
 - délai de réponse ;
-- nombre de gardes réalisées via Nidz ;
+- nombre de gardes réalisées via ETHALA ;
 - taux de réponse ;
 - ancienneté ;
 - réservations répétées.
@@ -430,8 +430,8 @@ Ne jamais inventer ces métriques.
 Ne pas afficher sans mécanisme réel :
 - « 100 % sécurisé » ;
 - « sécurité garantie » ;
-- « pet-sitter certifié Nidz » ;
-- « assuré par Nidz » ;
+- « pet-sitter certifié ETHALA » ;
+- « assuré par ETHALA » ;
 - « paiement protégé » ;
 - « réservation garantie » ;
 - « vérifié » ;
@@ -474,7 +474,7 @@ Pour les nouveaux profils, valoriser de manière honnête :
 
 ---
 
-# 8. Matching Nidz
+# 8. Matching ETHALA
 
 Le matching doit être compréhensible et défendable.
 
@@ -527,7 +527,7 @@ sauf si le score correspond un jour à un modèle véritablement défini, testé
 ChatGPT ne doit jamais inventer :
 - un algorithme IA ;
 - un pourcentage de compatibilité ;
-- un « Nidz Score » ;
+- un « ETHALA Score » ;
 - un score de sécurité ;
 - un classement personnalisé ;
 
@@ -539,7 +539,7 @@ si les données et la logique correspondantes ne sont pas réellement implément
 
 ## 9.1 Découverte
 
-L’utilisateur doit pouvoir comprendre Nidz avant de fournir beaucoup d’informations.
+L’utilisateur doit pouvoir comprendre ETHALA avant de fournir beaucoup d’informations.
 
 Message de base :
 
@@ -657,7 +657,7 @@ Le profil doit devenir riche grâce à une **structure intelligente**, pas grâc
 
 ---
 
-# 11. Design visuel Nidz — direction active V1
+# 11. Design visuel ETHALA — direction active V1
 
 Cette section constitue le langage visuel actif jusqu’à décision explicite de le modifier.
 
@@ -817,7 +817,7 @@ L’espace sert de structure.
 
 # 15. Grille et responsive
 
-Nidz est conçu en priorité pour une expérience très confortable sur téléphone, tout en restant excellent sur desktop.
+ETHALA est conçu en priorité pour une expérience très confortable sur téléphone, tout en restant excellent sur desktop.
 
 ### Marges indicatives
 
@@ -909,9 +909,9 @@ Navigation ou action textuelle véritablement secondaire.
 - afficher clairement loading, disabled, success ou erreur lorsque pertinent ;
 - ne pas désactiver silencieusement un bouton sans expliquer ce qui manque.
 
-### Taille de cible Nidz
+### Taille de cible ETHALA
 
-Même si WCAG 2.2 AA définit un minimum plus faible dans certains cas, Nidz vise **en pratique des cibles tactiles d’environ 44×44 CSS px ou plus pour les actions importantes**, afin d’être confortable sur mobile.
+Même si WCAG 2.2 AA définit un minimum plus faible dans certains cas, ETHALA vise **en pratique des cibles tactiles d’environ 44×44 CSS px ou plus pour les actions importantes**, afin d’être confortable sur mobile.
 
 ---
 
@@ -1034,7 +1034,7 @@ Les emoji peuvent éventuellement apparaître dans du contenu marketing ponctuel
 
 # 22. Navigation
 
-La navigation doit refléter les tâches réelles, pas l’organigramme de Nidz.
+La navigation doit refléter les tâches réelles, pas l’organigramme de ETHALA.
 
 Côté propriétaire, des destinations possibles peuvent être :
 - Découvrir / Rechercher ;
@@ -1118,7 +1118,7 @@ Respecter `prefers-reduced-motion`.
 
 # 25. Accessibilité
 
-Nidz doit viser au minimum **WCAG 2.2 AA** pour le web.
+ETHALA doit viser au minimum **WCAG 2.2 AA** pour le web.
 
 ## Exigences
 
@@ -1152,7 +1152,7 @@ Pas seulement une bordure rouge.
 
 # 26. UX Writing
 
-La voix de Nidz doit être :
+La voix de ETHALA doit être :
 - simple ;
 - calme ;
 - directe ;
@@ -1179,7 +1179,7 @@ Préférer :
 > « Informations fournies par le pet-sitter »
 
 à :
-> une formulation suggérant une validation Nidz inexistante.
+> une formulation suggérant une validation ETHALA inexistante.
 
 ## Ton animalier
 
@@ -1212,7 +1212,7 @@ Ne jamais créer de carte qui expose involontairement le domicile exact d’un u
 
 Ces éléments sont **non figés**.
 
-Nidz ne doit pas supposer dans l’UI qu’il existe :
+ETHALA ne doit pas supposer dans l’UI qu’il existe :
 - un paiement intégré ;
 - une commission précise ;
 - une garantie financière ;
@@ -1231,7 +1231,7 @@ Si le code actuel contient un placeholder de paiement, ne pas le transformer en 
 
 # 29. Adaptation algérienne
 
-Nidz ne doit pas être Rover traduit.
+ETHALA ne doit pas être Rover traduit.
 
 La conception doit tenir compte des hypothèses locales fournies par l’équipe :
 - importance de la confiance et du bouche-à-oreille ;
@@ -1281,7 +1281,7 @@ Desktop doit cependant être exploité intelligemment pour :
 
 ---
 
-# 31. Administration Nidz
+# 31. Administration ETHALA
 
 L’administration peut être plus dense que l’application grand public.
 
@@ -1385,7 +1385,7 @@ radius.xl = 24
 Lorsque ChatGPT modifie le code :
 
 1. Inspecter les composants existants avant d’en créer un nouveau.
-2. Réutiliser shadcn/ui ou les primitives Nidz lorsque possible.
+2. Réutiliser shadcn/ui ou les primitives ETHALA lorsque possible.
 3. Conserver le HTML sémantique.
 4. Ne pas résoudre chaque variante avec des classes arbitraires.
 5. Créer des variantes de composant lorsqu’un motif est récurrent.
@@ -1629,7 +1629,7 @@ Pas comme :
 
 ---
 
-# 40. Anti-patterns Nidz
+# 40. Anti-patterns ETHALA
 
 Éviter par défaut :
 
@@ -1775,7 +1775,7 @@ Information pouvant changer et devant être actualisée.
 
 Exemple :
 - « Inter est la police UI » → décision historique remplacée par Readex Pro (§0.1-B).
-- « Nidz prend 15 % de commission » → ne pas considérer comme fait.
+- « ETHALA prend 15 % de commission » → ne pas considérer comme fait.
 - « Identité vérifiée » → fait seulement si processus existant.
 - nombre de wilayas → donnée externe actualisable.
 - disponibilité des moyens de paiement → donnée externe actualisable.
@@ -1798,7 +1798,7 @@ Principes utilisés :
 - taille et confort des cibles tactiles ;
 - priorité au contenu et aux interactions compréhensibles.
 
-**Important :** Nidz est une web app. Les HIG sont utilisées comme référence de principes, pas comme obligation de reproduire visuellement iOS.
+**Important :** ETHALA est une web app. Les HIG sont utilisées comme référence de principes, pas comme obligation de reproduire visuellement iOS.
 
 ### W3C — WCAG 2.2
 Principes utilisés :
@@ -1831,7 +1831,7 @@ La littérature indique que les informations de réputation et d’identité inf
 Les systèmes modernes utilisés par le prototype sont adaptés à une architecture par variables CSS et design tokens sémantiques. Le thème doit donc être centralisé plutôt que dupliqué dans chaque composant.
 
 ### Contexte numérique algérien
-Les données numériques récentes confirment une forte présence des plateformes sociales et une évolution continue de l’écosystème de paiement électronique. Les choix de canaux, paiements et acquisition restent cependant des hypothèses à tester spécifiquement auprès des utilisateurs Nidz.
+Les données numériques récentes confirment une forte présence des plateformes sociales et une évolution continue de l’écosystème de paiement électronique. Les choix de canaux, paiements et acquisition restent cependant des hypothèses à tester spécifiquement auprès des utilisateurs ETHALA.
 
 ---
 
@@ -1839,17 +1839,17 @@ Les données numériques récentes confirment une forte présence des plateforme
 
 Lorsque cette source est présente dans un projet ChatGPT, considérer l’instruction suivante comme permanente :
 
-> **Avant de modifier le design de Nidz, ne cherche pas d’abord à rendre l’écran plus spectaculaire. Cherche à rendre la décision plus facile, la compatibilité plus compréhensible, la confiance plus honnête et l’action suivante plus évidente. Réutilise le design system existant, protège la cohérence sémantique des couleurs et composants, respecte l’accessibilité, puis améliore l’esthétique dans cet espace de contraintes.**
+> **Avant de modifier le design de ETHALA, ne cherche pas d’abord à rendre l’écran plus spectaculaire. Cherche à rendre la décision plus facile, la compatibilité plus compréhensible, la confiance plus honnête et l’action suivante plus évidente. Réutilise le design system existant, protège la cohérence sémantique des couleurs et composants, respecte l’accessibilité, puis améliore l’esthétique dans cet espace de contraintes.**
 >
 > **N’invente jamais une fonctionnalité, une vérification, une réputation, une garantie, une disponibilité, un paiement ou une donnée utilisateur dans le seul but de rendre la maquette plus crédible.**
 >
-> **Dans Nidz, la sophistication doit être ressentie dans la clarté et la précision, pas dans le nombre d’effets visuels.**
+> **Dans ETHALA, la sophistication doit être ressentie dans la clarté et la précision, pas dans le nombre d’effets visuels.**
 
 ---
 
 # 46. Résumé ultra-court
 
-**Nidz doit sembler calme, humain et fiable.**  
+**ETHALA doit sembler calme, humain et fiable.**  
 Le produit est centré sur le **matching expliqué** et la **confiance démontrée progressivement**.  
 L’interface utilise peu de couleurs, des tokens sémantiques, une forte hiérarchie, beaucoup d’espace utile et des composants cohérents.  
 Les profils expliquent concrètement la garde.  

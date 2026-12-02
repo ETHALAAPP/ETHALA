@@ -8,7 +8,7 @@ web
 
 ## Users
 
-**Pet owners** — people in Algeria who own a pet — dogs, cats and cage birds first, and since Nidz 1.7 also parrots, rabbits, guinea pigs, hamsters, pet mice, ferrets, aquarium fish, tortoises and turtles, snakes and chameleons, or an animal outside that list — and need someone to care for their animal while they are away or unavailable. An owner may have several animals, and they will not all have the same needs. Their situation is one of uncertainty rather than scarcity: the hard question is not "where do I find someone?" but **"is this the right person for my animal, and do I have enough information to trust them?"** They arrive anxious about handing over a family member to a stranger.
+**Pet owners** — people in Algeria who own a pet — dogs, cats and cage birds first, and since ETHALA 1.7 also parrots, rabbits, guinea pigs, hamsters, pet mice, ferrets, aquarium fish, tortoises and turtles, snakes and chameleons, or an animal outside that list — and need someone to care for their animal while they are away or unavailable. An owner may have several animals, and they will not all have the same needs. Their situation is one of uncertainty rather than scarcity: the hard question is not "where do I find someone?" but **"is this the right person for my animal, and do I have enough information to trust them?"** They arrive anxious about handing over a family member to a stranger.
 
 **Pet-sitters** — individuals offering pet-care services in their own home or at the owner's. Their job is to present how they actually care for animals, receive requests that genuinely fit their limits and environment, build a reputation, and win further opportunities.
 
@@ -16,7 +16,7 @@ Both sides are Algerian, mobile-first, and read **French, Arabic, or English** (
 
 ## Product Purpose
 
-Nidz is an **Algerian pet-sitting marketplace** connecting pet owners with pet-sitters nearby. The animals it knows are one central catalogue (`src/data/animal-catalogue.ts`: thirteen categories plus « Autre », each with its breeds or species, its services and its acceptance rules); a sitter states, per category, every breed or only some. It must not behave as a plain classifieds catalogue. "Nearby" is a matching input, not a claim of national coverage: administrative geography data covering the whole country never licenses a promise of supply everywhere.
+ETHALA is an **Algerian pet-sitting marketplace** connecting pet owners with pet-sitters nearby. The animals it knows are one central catalogue (`src/data/animal-catalogue.ts`: thirteen categories plus « Autre », each with its breeds or species, its services and its acceptance rules); a sitter states, per category, every breed or only some. It must not behave as a plain classifieds catalogue. "Nearby" is a matching input, not a claim of national coverage: administrative geography data covering the whole country never licenses a promise of supply everywhere.
 
 Owner-side value chain: **find → understand → trust → hand over the animal with peace of mind.**
 
@@ -24,7 +24,7 @@ Success is a hand-over the owner felt calm and informed about, and a sitter who 
 
 ## Positioning
 
-**Trust is a product function, not a marketing layer.** Nidz's differentiator is that every trust signal has a stated, visible provenance — what the user declared, what Nidz verified, what the community generated, and what the platform observed are kept distinct and never blurred into one flattering score. Matching separates hard constraints (animal, dates, care type, location, the sitter's stated limits and environment) from soft preferences, and explains itself instead of being a decorative black box.
+**Trust is a product function, not a marketing layer.** ETHALA's differentiator is that every trust signal has a stated, visible provenance — what the user declared, what ETHALA verified, what the community generated, and what the platform observed are kept distinct and never blurred into one flattering score. Matching separates hard constraints (animal, dates, care type, location, the sitter's stated limits and environment) from soft preferences, and explains itself instead of being a decorative black box.
 
 ## Operating Context
 
@@ -32,7 +32,7 @@ Success is a hand-over the owner felt calm and informed about, and a sitter who 
 - Trilingual `en` / `fr` / `ar` with full RTL for Arabic. All user-facing copy passes through i18n keys present in all three locale files.
 - Mobile-first usage; PWA installable (`vite-plugin-pwa`, `registerType: 'autoUpdate'`).
 - Two primary journeys documented in the design system: owner (discovery → need definition → results → sitter profile → request → after the stay) and sitter (intro → identity → location → profile creation → services, animals accepted, housing).
-- Since Nidz 1.7, two ways to find care: the owner searches and asks one sitter (a direct request), or publishes the request so that sitters propose (a published request and its proposals; the owner accepts one). Neither books or pays anything. One account holds both spaces; it is opened through a sign-up journey whose Google, Apple and SMS steps are prototypes that contact nobody.
+- Since ETHALA 1.7, two ways to find care: the owner searches and asks one sitter (a direct request), or publishes the request so that sitters propose (a published request and its proposals; the owner accepts one). Neither books or pays anything. One account holds both spaces; it is opened through a sign-up journey whose Google, Apple and SMS steps are prototypes that contact nobody.
 
 ## Capabilities and Constraints
 
@@ -48,11 +48,11 @@ Success is a hand-over the owner felt calm and informed about, and a sitter who 
 
 ## Brand Commitments
 
-- **Name: Nidz.** Canonical string is the `common.appName` i18n key (`Nidz` in en/fr, `نيدز` in ar); prefer `t("common.appName")` over a literal. The legacy name "PetLink DZ" was removed in the Audit 1.1 rebrand and must not reappear.
+- **Name: ETHALA.** Canonical string is the `common.appName` i18n key (`ETHALA` in en/fr, `ETHALA` in ar); prefer `t("common.appName")` over a literal. The legacy name "PetLink DZ" was removed in the Audit 1.1 rebrand and must not reappear.
 - **A real logo / brand asset set exists or is being produced** and future work should use it rather than inventing a mark.
 - **Brand feel (confirmed in the design system):** calm, human, reliable, warm, clean, contemporary, accessible.
 - **The current visual system is a baseline, not a ceiling.** The user explicitly authorized substantially redesigning the visual system, layouts, components, typography, color usage, navigation, spacing, and overall art direction where a stronger result is achievable. No visual decision is to be preserved merely because it already exists. This license covers appearance only — product truth, trust and safety rules, privacy, accessibility, core marketplace logic, and honest representation of functionality are preserved regardless.
-- `.claude/skills/nidz-design/NIDZ_DESIGN_SYSTEM.md` remains authoritative for **product, UX and trust rules**; its visual layer is open to replacement per the license above. Audit 1.2's white canvas and Inter-only typography are historical. The implemented 1.4 baseline uses a mist canvas `#EDF2F0`, white cards and Readex Pro for Latin and Arabic. The latest design workflow is §0.2 of the Nidz design system and the 1.7 routing in `CLAUDE.md`; these permit scoped aesthetic autonomy while retaining product truth and brand anchors.
+- `.claude/skills/nidz-design/NIDZ_DESIGN_SYSTEM.md` remains authoritative for **product, UX and trust rules**; its visual layer is open to replacement per the license above. Audit 1.2's white canvas and Inter-only typography are historical. The implemented 1.4 baseline uses a mist canvas `#EDF2F0`, white cards and Readex Pro for Latin and Arabic. The latest design workflow is §0.2 of the ETHALA design system and the 1.7 routing in `CLAUDE.md`; these permit scoped aesthetic autonomy while retaining product truth and brand anchors.
 
 ## Evidence on Hand
 
@@ -64,10 +64,10 @@ Success is a hand-over the owner felt calm and informed about, and a sitter who 
 
 1. **Trust is engineered, not decorated.** Every claim shown to an owner carries a visible provenance; unverified is stated as unverified.
 2. **Relevance over inventory.** Show the sitters who actually fit the animal, dates, care type, location, and the sitter's own stated limits — before showing more.
-3. **Serenity through predictability.** At each step the user knows what is asked, why Nidz asks it, what happens next, what is confirmed, and what is not yet.
+3. **Serenity through predictability.** At each step the user knows what is asked, why ETHALA asks it, what happens next, what is confirmed, and what is not yet.
 4. **Honesty outranks beauty.** When an aesthetic improvement would imply a capability that does not exist, the capability wins and the aesthetic yields.
 5. **Algerian and trilingual by construction.** DZD, and en/fr/ar with RTL, are design inputs from the first sketch — never a retrofit.
 
 ## Accessibility & Inclusion
 
-Accessibility ranks above design-system consistency and aesthetic preference in the product's own priority order. Concretely: mobile-first responsive behavior must be preserved, Arabic RTL layouts must be tested rather than assumed, color must meet contrast requirements and never be the sole carrier of meaning, and touch targets must meet the Nidz minimum defined in the design system.
+Accessibility ranks above design-system consistency and aesthetic preference in the product's own priority order. Concretely: mobile-first responsive behavior must be preserved, Arabic RTL layouts must be tested rather than assumed, color must meet contrast requirements and never be the sole carrier of meaning, and touch targets must meet the ETHALA minimum defined in the design system.

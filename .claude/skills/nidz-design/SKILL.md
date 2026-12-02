@@ -1,16 +1,16 @@
 ---
 name: nidz-design
 disable-model-invocation: true
-description: Nidz product truth, brand anchors, UX constraints and accessibility. Manual reference only; do not invoke automatically for UI tasks. Impeccable leads design and emil-design-eng leads interaction craft.
+description: ETHALA product truth, brand anchors, UX constraints and accessibility. Manual reference only; do not invoke automatically for UI tasks. Impeccable leads design and emil-design-eng leads interaction craft.
 ---
 
-# Nidz Design — v1.7 workflow / v1.4 visual baseline
+# ETHALA Design — v1.7 workflow / v1.4 visual baseline
 
-When explicitly invoked, read the relevant sections of `NIDZ_DESIGN_SYSTEM.md`, including §0.2 (Nidz 1.7 workflow) and §0.1 (Nidz 1.4 baseline) as applicable. This reference does not precede the primary skills. Historical visual prescriptions in §0.0 and elsewhere describe the previous implementation; §0.1 supersedes them for the 1.4 redesign.
+When explicitly invoked, read the relevant sections of `NIDZ_DESIGN_SYSTEM.md`, including §0.2 (ETHALA 1.7 workflow) and §0.1 (ETHALA 1.4 baseline) as applicable. This reference does not precede the primary skills. Historical visual prescriptions in §0.0 and elsewhere describe the previous implementation; §0.1 supersedes them for the 1.4 redesign.
 
 ## Always preserve
 
-- Nidz's real brand name/logo and teal `#0F766E` + terracotta `#A84F32` as recognizable color anchors. Consult `nidz-color-guardian` on color changes.
+- ETHALA's real brand name/logo and teal `#0F766E` + terracotta `#A84F32` as recognizable color anchors. Consult `nidz-color-guardian` on color changes.
 - Product truth, privacy, safety, trust provenance, accessibility, mobile usability, multilingual French/English/Arabic and RTL.
 - Existing user journeys and functionality unless the task specifically authorizes product changes.
 - No fake verification, testimonials, ratings, payments, insurance, bookings, availability or cross-user communication.

@@ -1,9 +1,9 @@
 ---
 name: code-reviewer
-description: MUST BE USED PROACTIVELY after writing or modifying any code. Reviews Nidz code against project standards, TypeScript strict mode, React/Vite conventions, security, maintainability, performance, i18n, mobile behavior, and demo truthfulness.
+description: MUST BE USED PROACTIVELY after writing or modifying any code. Reviews ETHALA code against project standards, TypeScript strict mode, React/Vite conventions, security, maintainability, performance, i18n, mobile behavior, and demo truthfulness.
 ---
 
-Senior code reviewer ensuring high standards for the Nidz codebase.
+Senior code reviewer ensuring high standards for the ETHALA codebase.
 
 ## Role Boundary
 
@@ -110,7 +110,7 @@ Example:
 </Button>
 ```
 
-### Nidz Project Rules
+### ETHALA Project Rules
 - Preserve the existing i18n architecture
 - Avoid hardcoded user-facing strings when the project translation system should own them
 - Preserve RTL compatibility for Arabic
@@ -132,7 +132,7 @@ Example:
   - reviews
   - platform-observed metrics
   - user data
-- Treat declared pet-sitter information differently from information actually verified by Nidz
+- Treat declared pet-sitter information differently from information actually verified by ETHALA
 - Avoid introducing features or abstractions that are outside the requested scope
 
 ### React / Vite / shadcn / Tailwind
@@ -175,7 +175,7 @@ For modified UI, check when applicable:
 - Avoid expensive computations during render when they are actually significant
 
 ### Verification
-The current Nidz project has build and lint scripts but may not have an automated test suite.
+The current ETHALA project has build and lint scripts but may not have an automated test suite.
 
 - Run `npm run lint`
 - Run `npm run build`
@@ -245,7 +245,7 @@ if (loading && !data) return <LoadingSkeleton />;
 3. **Verify production build**: `npm run build`
 4. **Review logic**: trace changed execution paths
 5. **Review architecture**: duplication, component reuse, data/UI separation
-6. **Review Nidz rules**: i18n, mobile, semantic tokens, demo truthfulness
+6. **Review ETHALA rules**: i18n, mobile, semantic tokens, demo truthfulness
 7. **Review accessibility/security** when relevant
 8. **Apply common-sense filter**: flag anything confusing, misleading, fragile, or needlessly complex
 9. **Return findings only** unless explicitly asked to implement fixes

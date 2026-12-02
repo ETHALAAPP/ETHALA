@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## UI tasks — mandatory startup order (Nidz 1.7)
+## UI tasks — mandatory startup order (ETHALA 1.7)
 
 For an actionable UI design, redesign or polish request, invoke the `impeccable` skill with the actual task/target (not an empty invocation) as the first skill, then invoke `emil-design-eng` with that same concrete task before implementation for substantial UI work. For a narrowly interaction-only task, Emil may lead. Do not invoke `nidz-design` automatically or before the primary design skills: it is a reference, not an execution workflow. Read the relevant product constraints directly as needed. Briefly inspect the requested screen, supplied references and its direct dependencies; expand inspection only when needed for the task or a real regression risk. Do not start an unrelated whole-repository audit. Proceed with the applicable Impeccable playbook and real visual checks; report blockers honestly. Preserve the teal `#0F766E` and terracotta `#A84F32` anchors and all mandatory product safeguards.
 
@@ -28,23 +28,23 @@ There is **no test framework dependency**. Audit 1.3 added two harnesses that ne
 
 **Run `npm run check:locales` after touching any user-facing copy.** Nothing else in the toolchain can see inside `src/locales/*.json`, so a missing string reaches the browser as a raw key in whichever language nobody opened. It checks three-locale parity, that every `t()` literal resolves, and that plural families are complete for each locale — i18next does **not** fall back from a missing `_one` to `_other`, it prints the key. French needs `_many` as well as `_one`/`_other`; Arabic needs all six categories.
 
-## Nidz 1.7 — design skill routing and autonomy (active)
+## ETHALA 1.7 — design skill routing and autonomy (active)
 
 For any UI design or refinement, use **Impeccable** as the primary design lead (visual direction, UX, layout, typography, components and final craft) and **emil-design-eng** as the primary interaction specialist (feedback, motion, gestures, timing and polish). Load both for substantial UI work; for a narrow task, use the relevant lead and consult the other only when its domain is affected. Neither is a fallback to narrower skills. The user's explicit brief determines whether to refine or redesign.
 
-- **Authority:** follow the latest explicit user brief within scope. Product truth, accessibility, privacy, safety and i18n/RTL remain mandatory. Preserve existing functional journeys and the Nidz name/logo and teal/terracotta anchors unless the user explicitly authorizes a product or brand change within the mandatory safeguards. `PRODUCT.md` owns product truth; this routing and the active §0.2 amendment in the Nidz design system own design workflow. `DESIGN.md`, the existing CSS and older visual rules describe the baseline, not a veto on an authorized redesign.
+- **Authority:** follow the latest explicit user brief within scope. Product truth, accessibility, privacy, safety and i18n/RTL remain mandatory. Preserve existing functional journeys and the ETHALA name/logo and teal/terracotta anchors unless the user explicitly authorizes a product or brand change within the mandatory safeguards. `PRODUCT.md` owns product truth; this routing and the active §0.2 amendment in the ETHALA design system own design workflow. `DESIGN.md`, the existing CSS and older visual rules describe the baseline, not a veto on an authorized redesign.
 - **Autonomy:** a request to implement or redesign authorizes scoped aesthetic decisions (layout, type, spacing, shapes, surfaces, artwork and purposeful motion) without a separate approval for every choice. Ask only for an unresolved product/brand-anchor change, expansion of scope, irreversible action, paid dependency, or when the user asks for approval before implementation. Honor supplied mockups and explicit constraints. For a comp-led Impeccable workflow, honor its real approval gates; use an appropriate code-led workflow for autonomous work rather than inventing approval. Do not claim a proposed choice was user-approved.
 - **Secondary skills:** `animate`, `animation-performance`, `animation-vocabulary`, `choreograph`, `gestures`, `find-animation-opportunities`, `improve-animations`, `review-animations`, `break-ui`, `learn-taste`, `ask-emil`, `pick-ui-library`, `prototype` and `mobile-native` are scoped support, not competing design authorities. Load only what the task needs. `apple-design` is optional inspiration when explicitly requested; `remove-animations` only for a requested motion reduction. `ask-sonner`, `animate-expo`, and `write-swift` are manual-only and out of scope for the current React/Vite app unless a matching migration or integration is explicitly requested. Do not introduce dependencies merely because a skill suggests them.
 - **Reviews:** Impeccable's agents remain part of its workflow. Color guardian is a read-only reviewer of brand anchors, semantic color and measurable contrast; code reviewer checks technical correctness. They may flag evidenced violations but must not veto scoped aesthetic decisions merely for differing from the existing UI or personal preference. Resolve substantive findings before shipping; do not treat missing captures as successful reviews. Avoid duplicate reviews of the same concern.
 - **Finish:** implement scoped changes, document deliberate design-system changes, check real rendered screens and interactions (mobile/desktop, relevant locales/RTL and reduced motion), and run the existing relevant quality gates. State missing evidence explicitly. No paid tools if a free equivalent suffices.
 
-## Nidz design rules — v1.4 baseline
+## ETHALA design rules — v1.4 baseline
 
 **Project context, not a competing skill:** consult only relevant sections of `.claude/skills/nidz-design/NIDZ_DESIGN_SYSTEM.md` (§0.2 and §0.1 as applicable) after starting the primary skill workflow. Do not invoke `nidz-design` automatically. `PRODUCT.md` is authoritative for product truth.
 
-**Preserve:** Nidz's logo/name, brand anchors **teal `#0F766E` + terracotta `#A84F32`**, real marketplace journeys, accessibility, privacy, safety, trust provenance, i18n (fr/en/ar) and RTL. Never imply an unimplemented feature (verification, payment, insurance, booking, availability, reviews or real messaging) is functional.
+**Preserve:** ETHALA's logo/name, brand anchors **teal `#0F766E` + terracotta `#A84F32`**, real marketplace journeys, accessibility, privacy, safety, trust provenance, i18n (fr/en/ar) and RTL. Never imply an unimplemented feature (verification, payment, insurance, booking, availability, reviews or real messaging) is functional.
 
-**Visual redesign is explicitly authorized:** old layouts, rigid radius scales, mandatory Inter, card prohibitions, the all-white visual composition and other historical aesthetic prescriptions are **not binding for Nidz 1.4**. The current styles in `src/index.css` and `DESIGN.md` describe what exists, not what must be preserved. The approved direction includes **pill-shaped action buttons** and an appealing, contemporary, warm, mobile-first experience. Use Impeccable / Emil skills and the HaHo Figma reference when genuinely accessible; do not copy template assets without rights.
+**Visual redesign is explicitly authorized:** old layouts, rigid radius scales, mandatory Inter, card prohibitions, the all-white visual composition and other historical aesthetic prescriptions are **not binding for ETHALA 1.4**. The current styles in `src/index.css` and `DESIGN.md` describe what exists, not what must be preserved. The approved direction includes **pill-shaped action buttons** and an appealing, contemporary, warm, mobile-first experience. Use Impeccable / Emil skills and the HaHo Figma reference when genuinely accessible; do not copy template assets without rights.
 
 **Process:** follow the 1.7 autonomy rules above; develop a coherent visual system, update tokens/components and screens in scoped, validated steps, and seek approval only at the stated boundaries. Preserve functional behavior and measure accessibility; do not claim visual tests without screenshots/testing. Consult `nidz-color-guardian` when changing brand color roles. New visual decisions should be documented rather than silently contradicting the old references.
 
@@ -69,7 +69,7 @@ Direction: one account with **owner and sitter workspaces** (capabilities plus a
 - **Clarification** before a decision is a local thread on the request (`src/data/clarification.ts`) — never a delivered message.
 - **All sitter/request/review reads go through `src/data/repository.ts`**; see `docs/NIDZ-1.3-BACKEND-HANDOFF.md` for the endpoint each becomes.
 
-## Nidz 1.6 — navigation (branch `nidz-1.6`)
+## ETHALA 1.6 — navigation (branch `nidz-1.6`)
 
 `docs/NIDZ-1.6-NAVIGATION.md` records the refactoring of the 1.5 navigation audit (NAV-01…05 fixed, e2e `lot15`). What to respect:
 
@@ -78,7 +78,7 @@ Direction: one account with **owner and sitter workspaces** (capabilities plus a
 - **Every "where does this go?" decision is in `src/data/navigation.ts`** and nowhere else: `workspaceHome` (logo, `/`, the space switch — never a hard-coded sitter root), `sitterResumePath`, `sitterVisibility` (`none`/`draft`/`listed`/`hidden` — the search's own rule; never read `sitter.published` alone to say a profile is public), `navBadge`, `messagesPath` (the Messages view lives in `?tab=`), `requestSentPath` (the canonical confirmation address).
 - Starting a sitter profile still does not change the active space; switching does (`useSwitchWorkspace`).
 
-## Nidz 1.7 — navigation, functionality and UX (branch `nidz-1.7`)
+## ETHALA 1.7 — navigation, functionality and UX (branch `nidz-1.7`)
 
 `docs/NIDZ-1.7-NAVIGATION.md` records the decisions, the data model, the migrations, the review findings and the results. What to respect:
 
@@ -89,7 +89,7 @@ Direction: one account with **owner and sitter workspaces** (capabilities plus a
 - **Two ways to find care**: a direct request (`CareRequest`) or a published request (`CarePost`) with proposals (`Proposal`, `src/data/publications.ts`). One acceptance per post, in one write; a declined proposal is final for that post; changing a post's service or dates makes waiting proposals `outdated`; a post carries no phone, surname, address or care plan. Past items can be neither decided nor counted (`requestAwaitsSitter`, `proposalAwaitsOwner` — the same rule for buttons, badges, tabs and notifications).
 - **Bars**: Accueil · Demandes · Messages · Compte in BOTH spaces (`workspace-nav.ts`). The owner's Accueil is Mes animaux / Explorer (`?view=`); the sitter's is the feed of published requests (`SITTER_HOME`). The wordmark goes where the Accueil tab goes. Demandes is Reçues / Envoyées / Validées (`?tab=`) with « Brouillon » cards; Messages is Conversations / Notifications (filtered by the notification preferences). « Mon profil pet-sitter » and the space switch are in Compte; Paramètres has seven sections at `/settings/:section`; no journey step carries a settings gear.
 - **One-tap decisions** (accept, decline, withdraw, cancel, block, a preference) go through `useAction` (`src/hooks/use-action.ts`) and render `SaveFeedback` — never a bare `commit` whose result is ignored.
-- `e2e/lot16-nidz-17.mjs` covers 1.7; lots 01–15 were updated to it, each retired check marked « Retired in Nidz 1.7 » with its reason.
+- `e2e/lot16-nidz-17.mjs` covers 1.7; lots 01–15 were updated to it, each retired check marked « Retired in ETHALA 1.7 » with its reason.
 
 
 
@@ -112,7 +112,7 @@ Both marketplace journeys are implemented end to end, entirely in the browser. T
 - `isDemoFixture` is what every surface reads to decide whether to mark an entry as an example — including the profile page, because those links are shareable.
 - Simulated behaviour (the code step, sending a request, publishing) carries a `DemoNotice` at full weight, never a footnote.
 
-**Product name**: the app is named **Nidz** throughout. The legacy name "PetLink DZ" was removed from the codebase, the PWA manifest (`vite.config.ts`), and all page `<Helmet>` titles in the Audit 1.1 rebrand; do not reintroduce it. The canonical string is the `common.appName` i18n key (`Nidz` in en/fr, `نيدز` in ar) — prefer `t("common.appName")` over a hardcoded literal in user-facing copy. Note the design system document styles the name as **NIDZ** in headings; the code uses **Nidz**.
+**Product name**: the app is named **ETHALA** throughout. The legacy name "PetLink DZ" was removed from the codebase, the PWA manifest (`vite.config.ts`), and all page `<Helmet>` titles in the Audit 1.1 rebrand; do not reintroduce it. The canonical string is the `common.appName` i18n key (`ETHALA` in en/fr, `ETHALA` in ar) — prefer `t("common.appName")` over a hardcoded literal in user-facing copy. Note the design system document styles the name as **ETHALA** in headings; the code uses **ETHALA**.
 
 ## Architecture
 
@@ -123,9 +123,9 @@ Stack: **Vite 5 + React 18 + TypeScript** (SWC), **shadcn/ui** (Radix) component
 - **Namespacing**: public profiles are `/sitters/:id`; `/sitter/*` is the sitter's own area. Keeping them apart means no static sitter route can be shadowed by a profile id.
 - **Path alias**: `@/` → `src/` (configured in both `vite.config.ts` and `tsconfig`). shadcn aliases live in `components.json`.
 
-### Design tokens (Nidz 1.4, implemented)
+### Design tokens (ETHALA 1.4, implemented)
 
-`src/index.css` currently defines HSL CSS variables mapped to Tailwind classes in `tailwind.config.ts`. Preserve brand anchors and semantic meanings while evolving the visual system deliberately. Distinguish shadcn's UI `--accent` (highlight/hover) from Nidz's terracotta `--brand`; evaluate any changed role for contrast and hierarchy.
+`src/index.css` currently defines HSL CSS variables mapped to Tailwind classes in `tailwind.config.ts`. Preserve brand anchors and semantic meanings while evolving the visual system deliberately. Distinguish shadcn's UI `--accent` (highlight/hover) from ETHALA's terracotta `--brand`; evaluate any changed role for contrast and hierarchy.
 
 **The 1.4 system is implemented** (design system §0.1-A to 0.1-G, branch `nidz-1.4`): a mist ground `#EDF2F0` with white cards and ink-tinted shadows, teal as the only action colour on pill-shaped buttons, terracotta/sand/sky as non-interactive warmth on animals and people, **Readex Pro** (one self-hosted variable family for Latin and Arabic, via `@fontsource-variable/readex-pro` — no Google Fonts request), a radius scale up to `3xl`, Lucide plus custom icons in `src/components/icons/`, and flat animal artwork in `src/components/illustrations/animals.tsx`. The white canvas, Inter and the 24px radius cap are retired. `DESIGN.md` describes the system as built. Reduced-motion support and RTL remain mandatory; colour-role changes still go through `nidz-color-guardian`.
 
