@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Nidz",
+    "appName": "ETHALA",
     "language": "Langue",
     "english": "Anglais",
     "french": "Français",
@@ -153,11 +153,11 @@
       },
       "experienced": {
         "label": "Pet-sitter expérimenté",
-        "criteria": "Un nombre de gardes que Nidz a lui-même vues aboutir. Nidz n’observe aucune garde."
+        "criteria": "Un nombre de gardes que ETHALA a lui-même vues aboutir. ETHALA n’observe aucune garde."
       },
       "responsive": {
         "label": "Réactif",
-        "criteria": "Un délai de réponse mesuré sur de vraies demandes. Nidz ne mesure aucun délai."
+        "criteria": "Un délai de réponse mesuré sur de vraies demandes. ETHALA ne mesure aucun délai."
       }
     }
   },
@@ -198,7 +198,7 @@
       "fitCategory": "{{sitter}} n'accepte pas ce type d'animal ({{animal}}).",
       "fitKind": "{{sitter}} n'accepte que certaines races, pas celle de {{name}}.",
       "fitUnknown": {
-        "otherCategory": "{{name}} est hors de la liste de Nidz : {{sitter}} confirmera si c'est possible.",
+        "otherCategory": "{{name}} est hors de la liste de ETHALA : {{sitter}} confirmera si c'est possible.",
         "kindNotGiven": "{{sitter}} n'accepte que certaines races : indiquez celle de {{name}}, ou posez la question.",
         "kindFreeText": "La race de {{name}} est écrite avec vos mots : {{sitter}} confirmera."
       },
@@ -206,7 +206,7 @@
     },
     "sent": {
       "title": "Demande de démonstration envoyée",
-      "intro": "Dans un vrai Nidz, {{sitter}} pourrait maintenant consulter votre demande pour {{pet}}.",
+      "intro": "Dans un vrai ETHALA, {{sitter}} pourrait maintenant consulter votre demande pour {{pet}}.",
       "demoTitle": "Rien n'a été envoyé",
       "demoBody": "Cette demande existe uniquement dans ce navigateur. Aucun pet-sitter n'a été prévenu, aucune réservation n'a été créée et aucun paiement n'a eu lieu. Vous pouvez la retrouver dans « Mes demandes ».",
       "viewRequest": "Voir ma demande",
@@ -234,15 +234,15 @@
     "trust": {
       "add": "Ajouter ma pièce d'identité",
       "title": "Pièce d'identité",
-      "intro": "Si Nidz met un jour en place une vérification d'identité, c'est ce document qui permettrait de confirmer que les personnes qui accueillent des animaux sont bien celles qu'elles disent être. Ce processus n'existe pas aujourd'hui.",
+      "intro": "Si ETHALA met un jour en place une vérification d'identité, c'est ce document qui permettrait de confirmer que les personnes qui accueillent des animaux sont bien celles qu'elles disent être. Ce processus n'existe pas aujourd'hui.",
       "docLabel": "Votre pièce d'identité",
       "docHelp": "Facultatif dans cette démonstration.",
       "pending": "Document ajouté — aucune vérification n'a lieu dans cette démonstration",
-      "explain": "Ajouter un document ne rend pas une identité vérifiée. Tant qu'un contrôle réel n'a pas eu lieu, aucun profil n'affiche « identité vérifiée » — et Nidz n'a aujourd'hui aucun processus de vérification.",
+      "explain": "Ajouter un document ne rend pas une identité vérifiée. Tant qu'un contrôle réel n'a pas eu lieu, aucun profil n'affiche « identité vérifiée » — et ETHALA n'a aujourd'hui aucun processus de vérification.",
       "demoNote": "Aucun fichier n'est envoyé : seul le nom du fichier est retenu dans ce navigateur.",
-      "statesTitle": "Ce que Nidz vérifierait, et ce qu’il vérifie aujourd’hui",
+      "statesTitle": "Ce que ETHALA vérifierait, et ce qu’il vérifie aujourd’hui",
       "statesIntro": "Une vraie place de marché vérifie quelques éléments précis, et chacun a son propre état : ce n’est pas un badge unique allumé ou éteint. Voici la liste complète, et où en est réellement la vôtre.",
-      "statesList": "Une vérification passerait par ces états : {{states}}. Chez Nidz, rien ni personne n’a dépassé le premier, parce qu’aucun processus de vérification n’existe encore."
+      "statesList": "Une vérification passerait par ces états : {{states}}. Chez ETHALA, rien ni personne n’a dépassé le premier, parce qu’aucun processus de vérification n’existe encore."
     },
     "start": {
       "title": "Faites de votre passion pour les animaux une activité rémunérée.",
@@ -266,7 +266,7 @@
       "intro": "Votre wilaya — et votre commune, si vous la précisez — permet aux propriétaires proches de vous trouver.",
       "noCommune": "Ne pas préciser de commune",
       "wilayaRequired": "Choisissez la wilaya où vous proposez vos services.",
-      "privacy": "Le public voit votre commune et sa wilaya — ou seulement votre wilaya, si vous ne précisez pas de commune. Votre adresse exacte ne sera jamais visible publiquement : Nidz ne la demande pas."
+      "privacy": "Le public voit votre commune et sa wilaya — ou seulement votre wilaya, si vous ne précisez pas de commune. Votre adresse exacte ne sera jamais visible publiquement : ETHALA ne la demande pas."
     },
     "about": {
       "title": "Vous et votre expérience",
@@ -346,13 +346,13 @@
       "intro": "Indiquez les périodes où vous ne pouvez pas garder d'animal. En dehors de ces périodes, rien n'est réservé pour autant.",
       "addLabel": "Ajouter une période",
       "add": "Ajouter cette période",
-      "demoNote": "Ce n'est pas un calendrier de réservation : Nidz n'enregistre aucune réservation."
+      "demoNote": "Ce n'est pas un calendrier de réservation : ETHALA n'enregistre aucune réservation."
     },
     "preview": {
       "title": "Voici ce que les propriétaires verront",
       "intro": "C'est exactement la page qu'un propriétaire ouvre depuis les résultats.",
       "provenanceTitle": "Tout ici vient de vous",
-      "provenanceBody": "Chaque information de ce profil est présentée comme déclarée par vous. Nidz n'a rien vérifié, il n'y a aucun avis, et aucune donnée n'a été mesurée par la plateforme : ces trois choses n'existent pas encore.",
+      "provenanceBody": "Chaque information de ce profil est présentée comme déclarée par vous. ETHALA n'a rien vérifié, il n'y a aucun avis, et aucune donnée n'a été mesurée par la plateforme : ces trois choses n'existent pas encore.",
       "publish": "Publier mon profil",
       "edit": "Modifier mon profil",
       "liveNote": "Votre profil est déjà publié : chaque modification est visible immédiatement."
@@ -361,7 +361,7 @@
       "title": "Votre profil est publié",
       "intro": "Il apparaît maintenant dans les résultats de recherche de cette démonstration, et les demandes qui vous sont adressées arrivent dans « Demandes reçues ».",
       "demoTitle": "Publié, ici seulement",
-      "demoBody": "Votre profil n'est pas en ligne : il existe dans ce navigateur. Aucun propriétaire réel ne peut le voir, aucune vérification n'a eu lieu, et Nidz ne promet ni demandes, ni revenus.",
+      "demoBody": "Votre profil n'est pas en ligne : il existe dans ce navigateur. Aucun propriétaire réel ne peut le voir, aucune vérification n'a eu lieu, et ETHALA ne promet ni demandes, ni revenus.",
       "requests": "Voir mes demandes",
       "viewProfile": "Voir mon profil",
       "hiddenTitle": "Votre profil n'est plus visible",
@@ -402,8 +402,8 @@
       "emptyBody": "Essayez un autre type de garde, une autre commune, ou augmentez le prix maximum.",
       "titleAll": "Exemples de pet-sitters",
       "allOfThem": "Tous les résultats ci-dessous :",
-      "orderDefault": "Par ordre alphabétique — Nidz ne classe pas les pet-sitters selon une note.",
-      "orderDefaultNear": "{{commune}} d'abord, puis par ordre alphabétique — Nidz ne classe pas les pet-sitters selon une note.",
+      "orderDefault": "Par ordre alphabétique — ETHALA ne classe pas les pet-sitters selon une note.",
+      "orderDefaultNear": "{{commune}} d'abord, puis par ordre alphabétique — ETHALA ne classe pas les pet-sitters selon une note.",
       "orderPrice": "Du prix le plus bas au plus élevé, selon votre choix.",
       "orderPriceNear": "{{commune}} d'abord, puis du prix le plus bas au plus élevé, selon votre choix.",
       "kindHint": "Certains pet-sitters n'acceptent que certaines races ou espèces.",
@@ -427,7 +427,7 @@
     },
     "demo": {
       "title": "Exemples de démonstration",
-      "body": "Ces pet-sitters sont des exemples : les profils sont fictifs, et Nidz ne vérifie encore aucun profil. Rien n'est réservé et aucun paiement n'existe."
+      "body": "Ces pet-sitters sont des exemples : les profils sont fictifs, et ETHALA ne vérifie encore aucun profil. Rien n'est réservé et aucun paiement n'existe."
     },
     "brief": {
       "title": "Votre recherche",
@@ -453,11 +453,11 @@
   },
   "entry": {
     "title": "La garde de votre animal, en toute confiance.",
-    "intro": "Nidz met en relation les propriétaires de chiens, de chats et d’oiseaux avec des pet-sitters près de chez eux, en expliquant clairement ce que chaque personne propose et ce qu’elle ne peut pas accepter.",
+    "intro": "ETHALA met en relation les propriétaires de chiens, de chats et d’oiseaux avec des pet-sitters près de chez eux, en expliquant clairement ce que chaque personne propose et ce qu’elle ne peut pas accepter.",
     "browse": "Voir les pet-sitters",
     "resume": "Reprendre ma recherche",
     "findSitter": "Trouver un pet-sitter",
-    "switchToSitter": "Garder des animaux sur Nidz",
+    "switchToSitter": "Garder des animaux sur ETHALA",
     "sitterPublished": "Votre profil est publié",
     "sitterDraft": "Votre profil n'est pas encore publié",
     "ownerPrompt": "Quel animal avez-vous à faire garder ?",
@@ -480,7 +480,7 @@
     "ownerDescription": "Décrivez votre animal et vos dates, puis voyez qui peut s'en occuper.",
     "sitter": "Garder des animaux",
     "sitterDescription": "Expliquez comment vous gardez les animaux et recevez des demandes adaptées.",
-    "bothSides": "Ce choix ne crée pas deux comptes différents : vous pourrez utiliser les deux côtés de Nidz."
+    "bothSides": "Ce choix ne crée pas deux comptes différents : vous pourrez utiliser les deux côtés de ETHALA."
   },
   "need": {
     "pet": {
@@ -502,7 +502,7 @@
     },
     "location": {
       "title": "Où cherchez-vous ?",
-      "intro": "Nidz affiche d'abord les pet-sitters de votre zone.",
+      "intro": "ETHALA affiche d'abord les pet-sitters de votre zone.",
       "wilayaLabel": "Wilaya",
       "wilayaRequired": "Choisissez une wilaya.",
       "communeLabel": "Commune (facultatif)",
@@ -520,7 +520,7 @@
       "endLabel": "Date de fin",
       "datesRequired": "Indiquez la période qui vous intéresse.",
       "submit": "Voir les pet-sitters",
-      "availabilityNote": "Nidz ne réserve rien. Les pet-sitters indiquent eux-mêmes les périodes où ils ne sont pas disponibles.",
+      "availabilityNote": "ETHALA ne réserve rien. Les pet-sitters indiquent eux-mêmes les périodes où ils ne sont pas disponibles.",
       "datesPast": "Choisissez une date à venir."
     }
   },
@@ -565,7 +565,7 @@
     "moreLimits_many": "+ {{count}} autres limites",
     "moreLimits_other": "+ {{count}} autres limites",
     "unavailableNone": "Ce pet-sitter n'a indiqué aucune période d'indisponibilité.",
-    "noPayment": "Nidz ne gère aucun paiement.",
+    "noPayment": "ETHALA ne gère aucun paiement.",
     "facts": {
       "species": "Animaux acceptés",
       "max": "Nombre maximum",
@@ -599,12 +599,12 @@
     "experienceYears_other": "{{count}} ans d'expérience déclarée.",
     "professionalYears_one": "{{count}} an",
     "professionalYears_other": "{{count}} ans",
-    "professionalUnverified": "Déclaré par cette personne. Nidz ne vérifie aucun diplôme.",
+    "professionalUnverified": "Déclaré par cette personne. ETHALA ne vérifie aucun diplôme.",
     "experienceLine_many": "{{count}} ans d'expérience déclarée, surtout avec : {{species}}.",
     "experienceYears_many": "{{count}} ans d'expérience déclarée.",
     "professionalYears_many": "{{count}} ans",
     "care": {
-      "declaredNote": "Décrit par cette personne à propos de son propre logement. Nidz ne l’a pas vu et ne vérifie rien.",
+      "declaredNote": "Décrit par cette personne à propos de son propre logement. ETHALA ne l’a pas vu et ne vérifie rien.",
       "movement": {
         "wholeHome": "L’animal accueilli peut aller partout dans le logement.",
         "someRooms": "L’animal accueilli a certaines pièces, pas tout le logement.",
@@ -672,7 +672,7 @@
     },
     "demo": {
       "title": "Un profil d'exemple",
-      "body": "Cette personne n'existe pas. Tout ce qui figure sur cette page, y compris les moments de garde et les avis plus bas, est un contenu d'exemple écrit pour cette démonstration. Nidz n'a rien vérifié."
+      "body": "Cette personne n'existe pas. Tout ce qui figure sur cette page, y compris les moments de garde et les avis plus bas, est un contenu d'exemple écrit pour cette démonstration. ETHALA n'a rien vérifié."
     },
     "rail": {
       "fitTitle": "Adapté à votre animal ?",
@@ -696,11 +696,11 @@
     "sentOn": "Envoyée le {{date}}",
     "viewSitter": "Voir le profil du pet-sitter",
     "explain": {
-      "pending": "Aucun pet-sitter n'a été prévenu : cette demande n'a été envoyée nulle part. Dans un vrai Nidz, elle attendrait ici une réponse du pet-sitter, et rien ne serait convenu tant qu'il n'aurait pas accepté.",
-      "accepted": "Dans cette démonstration, l'acceptation vient de vous, depuis le côté pet-sitter. Même dans un vrai Nidz, ce ne serait pas une réservation : Nidz ne gère ni réservation, ni paiement, ni assurance. Les détails de la garde restent à convenir directement entre les deux personnes.",
+      "pending": "Aucun pet-sitter n'a été prévenu : cette demande n'a été envoyée nulle part. Dans un vrai ETHALA, elle attendrait ici une réponse du pet-sitter, et rien ne serait convenu tant qu'il n'aurait pas accepté.",
+      "accepted": "Dans cette démonstration, l'acceptation vient de vous, depuis le côté pet-sitter. Même dans un vrai ETHALA, ce ne serait pas une réservation : ETHALA ne gère ni réservation, ni paiement, ni assurance. Les détails de la garde restent à convenir directement entre les deux personnes.",
       "declined": "Dans cette démonstration, le refus vient de vous, depuis le côté pet-sitter. Un refus est une réponse normale : les limites de chaque pet-sitter sont indiquées sur son profil.",
       "withdrawn": "Vous avez retiré cette demande avant une réponse. Elle est gardée dans votre historique.",
-      "cancelled": "Cette garde a été annulée. Elle est gardée dans votre historique ; rien n'avait été réservé ni payé par Nidz."
+      "cancelled": "Cette garde a été annulée. Elle est gardée dans votre historique ; rien n'avait été réservé ni payé par ETHALA."
     },
     "count_one": "{{count}} demande",
     "count_other": "{{count}} demandes",
@@ -720,7 +720,7 @@
     "demoBody": "Ces demandes ont été créées par vous, depuis le côté propriétaire de cette démonstration. Aucun propriétaire réel ne vous a contacté.",
     "accept": "Accepter la demande",
     "decline": "Refuser",
-    "acceptNote": "Accepter signifie que vous êtes d'accord pour cette garde. Ce n'est pas une réservation : Nidz ne gère ni réservation, ni paiement, ni assurance.",
+    "acceptNote": "Accepter signifie que vous êtes d'accord pour cette garde. Ce n'est pas une réservation : ETHALA ne gère ni réservation, ni paiement, ni assurance.",
     "answered": {
       "accepted": "Vous avez accepté cette demande. Le propriétaire voit ce statut de son côté. Les détails restent à convenir directement entre vous.",
       "declined": "Vous avez refusé cette demande. Le propriétaire voit ce statut de son côté.",
@@ -740,11 +740,11 @@
   },
   "notFound": {
     "title": "Cette page n'existe pas",
-    "body": "L'adresse saisie ne correspond à aucun écran de Nidz."
+    "body": "L'adresse saisie ne correspond à aucun écran de ETHALA."
   },
   "help": {
     "title": "À propos de cette démonstration",
-    "intro": "Nidz est un prototype. Voici précisément ce qui fonctionne, ce qui est simulé, et ce qui n'existe pas encore.",
+    "intro": "ETHALA est un prototype. Voici précisément ce qui fonctionne, ce qui est simulé, et ce qui n'existe pas encore.",
     "q": {
       "what": {
         "q": "Qu'est-ce que je peux faire ici ?",
@@ -752,15 +752,15 @@
       },
       "data": {
         "q": "Où vont mes informations ?",
-        "a": "Nulle part. Nidz n'a pas de serveur : tout ce que vous saisissez reste dans le stockage local de ce navigateur, et rien n'est envoyé. Aucun SMS n'est envoyé, aucun fichier n'est téléversé, aucun compte n'est créé ailleurs."
+        "a": "Nulle part. ETHALA n'a pas de serveur : tout ce que vous saisissez reste dans le stockage local de ce navigateur, et rien n'est envoyé. Aucun SMS n'est envoyé, aucun fichier n'est téléversé, aucun compte n'est créé ailleurs."
       },
       "verification": {
         "q": "Les pet-sitters sont-ils vérifiés ?",
-        "a": "Non, et aucun profil n'affiche « identité vérifiée ». Nidz n'a aujourd'hui aucun processus de vérification. Tout ce qui figure sur un profil est présenté comme déclaré par la personne elle-même. Il n'y a pas non plus d'avis, de notes ni de statistiques : rien ne les produit."
+        "a": "Non, et aucun profil n'affiche « identité vérifiée ». ETHALA n'a aujourd'hui aucun processus de vérification. Tout ce qui figure sur un profil est présenté comme déclaré par la personne elle-même. Il n'y a pas non plus d'avis, de notes ni de statistiques : rien ne les produit."
       },
       "booking": {
         "q": "Une demande acceptée est-elle une réservation ?",
-        "a": "Non. Nidz ne gère ni réservation, ni paiement, ni assurance, et n'a pas décidé comment il le fera. Accepter une demande signifie qu'une personne est d'accord — le reste se convient directement entre les deux personnes."
+        "a": "Non. ETHALA ne gère ni réservation, ni paiement, ni assurance, et n'a pas décidé comment il le fera. Accepter une demande signifie qu'une personne est d'accord — le reste se convient directement entre les deux personnes."
       },
       "sitters": {
         "q": "Les pet-sitters affichés sont-ils réels ?",
@@ -768,7 +768,7 @@
       },
       "coverage": {
         "q": "Quelles régions sont couvertes ?",
-        "a": "Nidz liste les 69 wilayas d'Algérie et leurs 1 541 communes. Pour les wilayas redécoupées en 2019 et en 2026, le rattachement des communes suit les lois 19-12 et 26-06 publiées au Journal officiel ; ailleurs, il reprend le découpage de 1984 d'un jeu de données ouvert, et tous les noms n'ont pas encore été vérifiés au Journal officiel. C'est une description des DONNÉES, pas du marché : les pet-sitters de cette démonstration sont des exemples et il n'y a de véritable offre nulle part. Le découpage territorial algérien évolue aussi — 48 wilayas, puis 58 en 2019, puis 69 en 2026 — donc cette liste est une donnée de référence à tenir à jour, jamais une constante."
+        "a": "ETHALA liste les 69 wilayas d'Algérie et leurs 1 541 communes. Pour les wilayas redécoupées en 2019 et en 2026, le rattachement des communes suit les lois 19-12 et 26-06 publiées au Journal officiel ; ailleurs, il reprend le découpage de 1984 d'un jeu de données ouvert, et tous les noms n'ont pas encore été vérifiés au Journal officiel. C'est une description des DONNÉES, pas du marché : les pet-sitters de cette démonstration sont des exemples et il n'y a de véritable offre nulle part. Le découpage territorial algérien évolue aussi — 48 wilayas, puis 58 en 2019, puis 69 en 2026 — donc cette liste est une donnée de référence à tenir à jour, jamais une constante."
       }
     },
     "reset": {
@@ -782,8 +782,8 @@
     "intro": "Cette page décrit ce que le prototype fait réellement de ce que vous saisissez. Ce n'est pas une politique de confidentialité : il n'y a pas de service derrière pour en avoir une.",
     "points": {
       "storage": "Ce que vous enregistrez est conservé dans le stockage local de ce navigateur, sous une seule clé ; un formulaire commencé mais pas encore enregistré y est gardé à part, comme brouillon, jusqu'à ce que vous l'enregistriez ou l'effaciez — ou qu'il ne serve plus (animal supprimé, demande tranchée). Rien n'est conservé ailleurs.",
-      "transmit": "Aucune donnée n'est transmise : Nidz n'a pas de serveur, pas de base de données et aucun service tiers dans ce prototype.",
-      "location": "La localisation demandée est une commune, jamais une adresse. Nidz ne collecte aucune adresse exacte et n'utilise pas la géolocalisation de votre appareil.",
+      "transmit": "Aucune donnée n'est transmise : ETHALA n'a pas de serveur, pas de base de données et aucun service tiers dans ce prototype.",
+      "location": "La localisation demandée est une commune, jamais une adresse. ETHALA ne collecte aucune adresse exacte et n'utilise pas la géolocalisation de votre appareil.",
       "documents": "Une pièce d'identité n'est jamais téléversée : seul le nom du fichier est retenu, localement, et cela ne produit aucune vérification.",
       "photos": "Les photos que vous ajoutez restent sur votre appareil et disparaissent au rechargement de la page.",
       "remove": "Vous pouvez tout effacer à tout moment depuis les paramètres."
@@ -793,8 +793,8 @@
     "title": "Paramètres",
     "language": {
       "title": "Langue",
-      "following": "Nidz suit la langue de votre appareil. Choisissez-en une ci-dessous pour la conserver quel que soit l'appareil.",
-      "chosen": "Vous avez choisi cette langue : Nidz la conserve au lieu de suivre votre appareil."
+      "following": "ETHALA suit la langue de votre appareil. Choisissez-en une ci-dessous pour la conserver quel que soit l'appareil.",
+      "chosen": "Vous avez choisi cette langue : ETHALA la conserve au lieu de suivre votre appareil."
     },
     "privacy": {
       "dataLine": "Ce que deviennent les informations que vous saisissez.",
@@ -820,7 +820,7 @@
       "selfRequest": "M'adresser une demande d'essai",
       "selfMessage": "M'écrire un message d'essai"
     },
-    "versionLine": "Nidz {{version}} — prototype",
+    "versionLine": "ETHALA {{version}} — prototype",
     "sections": {
       "security": {
         "title": "Sécurité et confidentialité",
@@ -886,7 +886,7 @@
       "blockedNone": "Personne n'est bloqué.",
       "unblock": "Débloquer",
       "dataTitle": "Vos données",
-      "dataNote": "Tout ce que Nidz sait de vous est dans ce navigateur. Vous pouvez le télécharger.",
+      "dataNote": "Tout ce que ETHALA sait de vous est dans ce navigateur. Vous pouvez le télécharger.",
       "dataCount": {
         "pets_one": "{{count}} animal",
         "pets_many": "{{count}} animaux",
@@ -912,7 +912,7 @@
       "essentialNote": "Sur une demande ou une proposition qui vous concerne. Toujours affichées.",
       "optionalTitle": "Facultatives",
       "opportunitiesLine": "Dans votre espace pet-sitter.",
-      "promotionsLine": "Nidz n'en envoie aucune aujourd'hui. Désactivé par défaut.",
+      "promotionsLine": "ETHALA n'en envoie aucune aujourd'hui. Désactivé par défaut.",
       "topics": {
         "messages": "Messages",
         "requests": "Nouvelles demandes",
@@ -927,7 +927,7 @@
       "a11yTitle": "Accessibilité",
       "reduceMotion": "Réduire les animations",
       "reduceMotionLine": "Supprime les animations de l'interface, en plus du réglage de votre appareil.",
-      "appearanceNote": "Nidz n'a qu'une apparence (claire) pour l'instant : un mode sombre ne sera proposé que lorsque tous les écrans le prendront en charge."
+      "appearanceNote": "ETHALA n'a qu'une apparence (claire) pour l'instant : un mode sombre ne sera proposé que lorsque tous les écrans le prendront en charge."
     },
     "location": {
       "areaTitle": "Votre zone",
@@ -935,15 +935,15 @@
       "noArea": "Non renseignée",
       "saved": "Zone enregistrée.",
       "permissionTitle": "Autorisation de position",
-      "radiusNote": "Pas de rayon de recherche : Nidz n'a la position du domicile de personne, seulement celles, approximatives, des chefs-lieux de wilaya.",
+      "radiusNote": "Pas de rayon de recherche : ETHALA n'a la position du domicile de personne, seulement celles, approximatives, des chefs-lieux de wilaya.",
       "sitterArea": "Zone où vous gardez",
       "sitterAreaLine": "Dans votre profil pet-sitter"
     },
     "help": {
       "center": "Centre d'aide",
-      "centerLine": "Comment fonctionne Nidz, ce qui est réel et ce qui ne l'est pas",
+      "centerLine": "Comment fonctionne ETHALA, ce qui est réel et ce qui ne l'est pas",
       "faq": "Questions fréquentes",
-      "contactTitle": "Contacter Nidz",
+      "contactTitle": "Contacter ETHALA",
       "contactNote": "Aucun service d'assistance n'est relié à ce prototype : rien de ce qui est écrit ici n'est envoyé. Rédigez votre message, puis copiez-le pour le transmettre à l'équipe.",
       "kind": {
         "problem": "Signaler un problème",
@@ -956,15 +956,15 @@
     },
     "legal": {
       "version": "Version",
-      "versionLine": "Nidz {{version}} — {{stage}}",
+      "versionLine": "ETHALA {{version}} — {{stage}}",
       "stage": {
         "prototype": "prototype d'interface, sans serveur"
       },
       "terms": "Conditions d'utilisation",
       "legalInfo": "Informations légales",
       "licensesTitle": "Licences open source",
-      "licensesNote": "Nidz est construit avec ces composants, sous leurs licences.",
-      "illustrations": "Illustrations des animaux et de l'accueil fournies pour Nidz."
+      "licensesNote": "ETHALA est construit avec ces composants, sous leurs licences.",
+      "illustrations": "Illustrations des animaux et de l'accueil fournies pour ETHALA."
     },
     "account": {
       "sessionTitle": "Se déconnecter",
@@ -990,12 +990,12 @@
     "searchWilaya": "Rechercher une wilaya",
     "searchCommune": "Rechercher une commune",
     "noMatch": "Aucun résultat",
-    "communeListUnavailable": "Nidz ne dispose pas encore de la liste des communes de cette wilaya. La wilaya seule suffit pour chercher.",
+    "communeListUnavailable": "ETHALA ne dispose pas encore de la liste des communes de cette wilaya. La wilaya seule suffit pour chercher.",
     "invalid": "Ce lieu n'existe pas dans la liste. Choisissez à nouveau la wilaya, puis la commune si vous le souhaitez.",
     "wilayaOnly": "{{name}} (wilaya)"
   },
   "auth": {
-    "title": "Se connecter à Nidz",
+    "title": "Se connecter à ETHALA",
     "intro": "Un compte n’est nécessaire que pour envoyer une demande, écrire un message ou garder vos animaux sur votre profil. Tout le reste fonctionne sans.",
     "plannedTitle": "Méthodes de connexion prévues",
     "provider": {
@@ -1006,7 +1006,7 @@
     "noneConnected": "Aucune n’est encore connectée. Ce prototype n’a aucun service d’authentification derrière lui : ces boutons ne font donc rien, volontairement, plutôt que de faire semblant.",
     "someUnavailable": "Certaines ne sont pas encore connectées.",
     "demoNoticeTitle": "Rien ici ne vérifie votre identité",
-    "demoNoticeBody": "Créer un compte ci-dessous écrit un nom dans ce navigateur, et rien d’autre. Aucun mot de passe, aucun code, aucun fournisseur, aucune vérification. Nidz ne peut pas vous distinguer de quiconque utilise cet appareil.",
+    "demoNoticeBody": "Créer un compte ci-dessous écrit un nom dans ce navigateur, et rien d’autre. Aucun mot de passe, aucun code, aucun fournisseur, aucune vérification. ETHALA ne peut pas vous distinguer de quiconque utilise cet appareil.",
     "continueTitle": "Continuer dans ce navigateur",
     "continueBody": "Donnez un nom à afficher sur vos demandes, ou continuez à regarder sans compte.",
     "createAccount": "Créer un compte local",
@@ -1017,11 +1017,11 @@
     "intro": "Un pet-sitter qui décide d'accueillir votre animal doit savoir qui le demande. Seul votre nom est obligatoire.",
     "lastNameHelp": "Seuls votre prénom et l’initiale de votre nom sont affichés publiquement.",
     "communeUnspecified": "Je préfère ne pas le préciser",
-    "locationHelp": "Sert à vous montrer des pet-sitters près de chez vous. Nidz ne demande jamais d’adresse : votre commune est l’information la plus précise qu’il conserve.",
+    "locationHelp": "Sert à vous montrer des pet-sitters près de chez vous. ETHALA ne demande jamais d’adresse : votre commune est l’information la plus précise qu’il conserve.",
     "speciesLabel": "Quels animaux avez-vous ?",
-    "speciesHelp": "Facultatif, et vous pouvez en choisir plusieurs. Cela aide seulement Nidz à vous montrer d’abord des pet-sitters pertinents — chaque animal se décrit plus tard.",
+    "speciesHelp": "Facultatif, et vous pouvez en choisir plusieurs. Cela aide seulement ETHALA à vous montrer d’abord des pet-sitters pertinents — chaque animal se décrit plus tard.",
     "phoneLabel": "Numéro de téléphone (facultatif)",
-    "phoneHelp": "Privé. Nidz ne le communique jamais à un pet-sitter sans que vous le décidiez.",
+    "phoneHelp": "Privé. ETHALA ne le communique jamais à un pet-sitter sans que vous le décidiez.",
     "cta": "Créer mon compte",
     "save": "Enregistrer",
     "storageNote": "Tout ce que vous saisissez reste dans ce navigateur. Rien n’est envoyé nulle part et rien n’est vérifié.",
@@ -1139,7 +1139,7 @@
     "count_one": "{{count}} avis",
     "count_other": "{{count}} avis",
     "none": {
-      "title": "Nouveau sur Nidz",
+      "title": "Nouveau sur ETHALA",
       "body": "Personne n’a encore laissé d’avis sur {{name}}. Tout ce qui précède est ce que cette personne dit d’elle-même : lisez ses limites aussi attentivement que ce qu’elle propose, et rencontrez-la avant la première garde si vous le pouvez."
     },
     "demoNote": "Ces avis font partie de l’exemple. Ce pet-sitter n’est pas une personne réelle et aucune garde n’a eu lieu.",
@@ -1165,7 +1165,7 @@
       "play": "Jeu",
       "careSetup": "L’organisation"
     },
-    "noPhotos": "Les photos ne font pas partie de ce prototype. Photographier l’animal de quelqu’un demande son accord, et Nidz n’a pas encore de moyen de le demander.",
+    "noPhotos": "Les photos ne font pas partie de ce prototype. Photographier l’animal de quelqu’un demande son accord, et ETHALA n’a pas encore de moyen de le demander.",
     "noPhotosDemo": "Ceci est un contenu d’exemple, et il n’a pas de photos : la photo d’un animal demande l’accord de son propriétaire, et en inventer une viderait de son sens une section censée servir de preuve."
   },
   "sitterSections": {
@@ -1211,7 +1211,7 @@
     },
     "verification": {
       "label": "Vérification",
-      "hint": "Ce que Nidz vérifierait un jour, et ce qu’il vérifie aujourd’hui."
+      "hint": "Ce que ETHALA vérifierait un jour, et ce qu’il vérifie aujourd’hui."
     },
     "done": "Retour à votre profil",
     "answered_one": "{{count}} section sur {{total}} renseignée.",
@@ -1283,13 +1283,13 @@
     }
   },
   "sitterProfessional": {
-    "intro": "Si vous travaillez ou étudiez dans un domaine lié aux animaux, dites-le ici. Nidz ne peut rien vérifier : cela reste une déclaration de votre part, ne donne aucun badge et ne change rien à votre place dans les résultats.",
-    "demoNote": "Déclarer une profession ne vérifie rien. Nidz n’a aucun moyen de confirmer un diplôme, et votre profil le dira clairement.",
+    "intro": "Si vous travaillez ou étudiez dans un domaine lié aux animaux, dites-le ici. ETHALA ne peut rien vérifier : cela reste une déclaration de votre part, ne donne aucun badge et ne change rien à votre place dans les résultats.",
+    "demoNote": "Déclarer une profession ne vérifie rien. ETHALA n’a aucun moyen de confirmer un diplôme, et votre profil le dira clairement.",
     "kindLabel": "Travaillez-vous ou étudiez-vous dans un domaine lié aux animaux ?",
     "detailLabel": "Que faites-vous ?",
     "detailHelp": "Votre rôle, où, et ce que cela implique. Les propriétaires le lisent : restez concret.",
     "yearsLabel": "Années dans ce domaine",
-    "evidenceLabel": "Pourriez-vous montrer un document si Nidz le demandait un jour ?",
+    "evidenceLabel": "Pourriez-vous montrer un document si ETHALA le demandait un jour ?",
     "evidenceHelp": "Répondre oui ne change rien aujourd’hui. Il n’existe aucun processus de vérification, et aucun document n’est demandé ni conservé."
   },
   "profession": {
@@ -1454,7 +1454,7 @@
     },
     "local": {
       "title": "Sur cet appareil uniquement",
-      "body": "Les messages restent dans ce navigateur : personne ne les reçoit, et Nidz ne peut pas savoir si quelqu'un les a lus."
+      "body": "Les messages restent dans ce navigateur : personne ne les reçoit, et ETHALA ne peut pas savoir si quelqu'un les a lus."
     },
     "empty": {
       "owner": {
@@ -1505,7 +1505,7 @@
     "youLabel": "Vous :"
   },
   "notifications": {
-    "note": "Ce que Nidz vous signalerait. Ici, rien n'est envoyé : ni SMS, ni e-mail, ni notification sur votre téléphone.",
+    "note": "Ce que ETHALA vous signalerait. Ici, rien n'est envoyé : ni SMS, ni e-mail, ni notification sur votre téléphone.",
     "empty": {
       "title": "Rien de nouveau",
       "body": "Les réponses, les questions et les décisions sur vos demandes s'afficheront ici."
@@ -1543,7 +1543,7 @@
     "title": "Compte",
     "spaces": {
       "title": "Vos deux espaces",
-      "body": "Un seul compte, deux usages de Nidz. Changer d'espace modifie ce que vous voyez ; cela ne supprime rien — ni vos animaux, ni vos demandes, ni une demande en préparation, ni votre profil de pet-sitter.",
+      "body": "Un seul compte, deux usages de ETHALA. Changer d'espace modifie ce que vous voyez ; cela ne supprime rien — ni vos animaux, ni vos demandes, ni une demande en préparation, ni votre profil de pet-sitter.",
       "owner": "Espace propriétaire",
       "sitter": "Espace pet-sitter",
       "current": "L'espace que vous utilisez",
@@ -1782,8 +1782,8 @@
       "nothing": "Rien à signaler"
     },
     "location": {
-      "intro": "Nidz affiche d'abord les pet-sitters proches de la zone recherchée.",
-      "privacyInfo": "Si vous choisissez manuellement, Nidz ne demande jamais votre position. Avec « À proximité de moi », la position de votre appareil sert une seule fois, ici, à proposer la wilaya la plus proche — elle n'est ni enregistrée ni envoyée.",
+      "intro": "ETHALA affiche d'abord les pet-sitters proches de la zone recherchée.",
+      "privacyInfo": "Si vous choisissez manuellement, ETHALA ne demande jamais votre position. Avec « À proximité de moi », la position de votre appareil sert une seule fois, ici, à proposer la wilaya la plus proche — elle n'est ni enregistrée ni envoyée.",
       "methodLabel": "Comment indiquer la zone ?",
       "manual": "Sélectionner manuellement",
       "manualHint": "La wilaya, et la commune si vous le souhaitez.",
@@ -1966,7 +1966,7 @@
   "arrangement": {
     "cancel": "Annuler la garde",
     "cancelTitle": "Annuler cette garde ?",
-    "cancelBody": "L'autre personne verra qu'elle a été annulée. Elle reste dans votre historique. Rien n'avait été payé ni réservé par Nidz.",
+    "cancelBody": "L'autre personne verra qu'elle a été annulée. Elle reste dans votre historique. Rien n'avait été payé ni réservé par ETHALA.",
     "cancelConfirm": "Annuler la garde"
   },
   "drafts": {

@@ -4,12 +4,12 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 /**
- * The Nidz lockup: the terracotta paw on its soft tile, and the name.
+ * The ETHALA lockup: the terracotta paw on its soft tile, and the name.
  *
  * Not a logo — PRODUCT.md records that a real brand asset set exists or is
  * being produced, and this stands in for it without inventing a mark. The paw
  * is one of the few deliberate places terracotta appears (non-interactive).
- * The name comes from `common.appName` so it reads نيدز in Arabic.
+ * The name comes from `common.appName` so it reads ETHALA in Arabic.
  */
 export default function BrandMark({ className }: { className?: string }) {
   const { t } = useTranslation();

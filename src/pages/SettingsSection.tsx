@@ -36,7 +36,7 @@ const LANGUAGE_OPTIONS: AppLocale[] = [...SUPPORTED_LOCALES];
 const EDIT_ACCOUNT = (back: string) => `/owner/account?next=${encodeURIComponent(back)}`;
 
 /**
- * One category of Paramètres (Nidz 1.7 §23). Every row is either a control
+ * One category of Paramètres (ETHALA 1.7 §23). Every row is either a control
  * that genuinely changes something here, a link to where that thing lives,
  * or ONE line stating what the prototype cannot do — never a switch that
  * does nothing.
@@ -179,7 +179,7 @@ function Security() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "nidz-mes-donnees.json";
+    a.download = "ETHALA-mes-donnees.json";
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -441,7 +441,7 @@ function HelpSection() {
   const [kind, setKind] = useState<"problem" | "feedback">("problem");
   const [text, setText] = useState("");
   const [copied, setCopied] = useState(false);
-  const report = `${t(`settings.help.kind.${kind}`)} — Nidz ${APP_VERSION}\n${navigator.userAgent}\n\n${text.trim()}`;
+  const report = `${t(`settings.help.kind.${kind}`)} — ETHALA ${APP_VERSION}\n${navigator.userAgent}\n\n${text.trim()}`;
 
   const copy = async () => {
     try {

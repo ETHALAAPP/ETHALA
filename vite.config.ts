@@ -16,8 +16,8 @@ export default defineConfig(({ mode }) => ({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'Nidz',
-        short_name: 'Nidz',
+        name: 'ETHALA',
+        short_name: 'ETHALA',
         description: 'Algeria pet care marketplace',
         /* Must track --background in src/index.css. These paint the installed
            PWA's chrome and its launch screen, so a stale value here is a flash
