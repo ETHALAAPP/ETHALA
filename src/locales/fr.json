@@ -292,35 +292,21 @@
     },
     "animals": {
       "title": "Animaux acceptés",
-      "label": "Espèces",
+      "label": "Catégories d'animaux",
       "required": "Indiquez au moins une espèce que vous pouvez garder.",
       "maxLabel": "Nombre maximum d'animaux à la fois",
       "maxHelp": "En comptant les animaux confiés, pas les vôtres.",
       "birdParrot": "« Oiseau » désigne les petits oiseaux de cage (canaris, chardonnerets, perruches ondulées…). Les perroquets ont leur propre catégorie.",
-      "kindsFor": {
-        "breed": "Quelles races de {{animals}} ?",
-        "species": "Quelles espèces de {{animals}} ?"
-      },
-      "all": {
-        "breed": "Toutes les races",
-        "species": "Toutes les espèces"
-      },
-      "some": {
-        "breed": "Certaines races uniquement",
-        "species": "Certaines espèces uniquement"
-      },
-      "otherLabel": {
-        "breed": "Une race absente de la liste",
-        "species": "Une espèce absente de la liste"
-      },
-      "addOther": "Ajouter",
-      "removeOther": "Retirer {{name}}",
-      "otherNote": "Les noms écrits par vous sont montrés sur votre profil et ne sont jamais comparés automatiquement.",
-      "chosenCount_one": "{{count}} choisie",
-      "chosenCount_many": "{{count}} choisies",
-      "chosenCount_other": "{{count}} choisies",
-      "kindsRequired": "Choisissez au moins une race ou espèce, ou « Toutes ».",
-      "limitsHint": "Les limites physiques, de comportement ou médicales (poids d'un chien, animal réactif…) se déclarent dans « Ce que je ne peux pas accepter »."
+      "limitsHint": "Les limites physiques, de comportement ou médicales (poids d'un chien, animal réactif…) se déclarent dans « Ce que je ne peux pas accepter ».",
+      "categoriesOnly": "Choisissez des catégories, sans détailler les races.",
+      "legacyTitle": "Précision déjà enregistrée",
+      "legacyBody": "Elle s'applique toujours aux demandes. Retirez-la pour accepter toute la catégorie.",
+      "legacyLine": "{{animals}} : uniquement {{kinds}}",
+      "legacyEmpty": "{{animals}} : aucune race reconnue dans la précision",
+      "legacyLifted": "{{animals}} : toute la catégorie sera acceptée à l'enregistrement.",
+      "legacyRemove": "Retirer",
+      "legacyKeep": "Garder",
+      "legacyEmptyError": "Retirez la précision vide pour continuer."
     },
     "housing": {
       "title": "Votre logement et l'accueil",

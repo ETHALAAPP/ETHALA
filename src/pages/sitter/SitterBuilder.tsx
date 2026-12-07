@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Navigate } from "react-router-dom";
@@ -7,8 +7,8 @@ import type { ReactNode } from "react";
 
 import { AnimalGridMulti } from "@/components/shared/AnimalCategories";
 import { AnimalPortrait } from "@/components/illustrations/animals";
-import KindList from "@/components/shared/KindList";
-import { classificationOf, servicesForAccepted } from "@/data/animal-catalogue";
+import { servicesForAccepted } from "@/data/animal-catalogue";
+import { getKind } from "@/data/animal-kinds";
 import { acceptanceComplete, normalizeAcceptance } from "@/data/compatibility";
 import Chip from "@/components/shared/Chip";
 import FlowScreen from "@/components/shared/FlowScreen";
@@ -41,7 +41,7 @@ import { useSave, type SaveController } from "@/hooks/use-save";
 import { useDemo } from "@/state/demo/context";
 import { patchProfile, watchProfile } from "@/state/demo/profile-commit";
 import { formatDateRange } from "@/utils/dates";
-import { formatDZD } from "@/utils/format";
+import { formatDZD, formatList } from "@/utils/format";
 import { CARE_ICON, HOUSING_ICON, OUTDOOR_ICON } from "@/components/icons/domain-icons";
 
 /* ---------------------------------------------------------------------------
@@ -411,8 +411,20 @@ export function StepServices() {
 
 /* --------------------------------------------------------- 3. animals */
 
+/**
+ * ETHALA 1.0: a sitter says which CATEGORIES of animal they take — never
+ * breeds, varieties or species within one. Precision that matters (a dog's
+ * weight, a reactive animal, medical care) is a stated limit, written in
+ * « Ce que je ne peux pas accepter », where the owner reads it in full.
+ *
+ * Profiles saved before 1.0 may carry « certaines races uniquement ». That
+ * restriction is NOT dropped and NOT widened behind the sitter's back: it
+ * stays in force for matching, is shown here as a recorded restriction, and
+ * is lifted only by the sitter's own « Retirer » followed by a save.
+ */
 export function StepAnimals() {
   const { t } = useTranslation();
+  const lng = useAppLocale();
   const profile = useProfile();
   const scope = "sitter-animals";
   const save = useSave({ scope, watch: watchProfile(["acceptedSpecies", "acceptedKinds", "maxAnimals"]) });
@@ -420,35 +432,19 @@ export function StepAnimals() {
   const [accepted, setAccepted] = useDraftField<Species[]>(scope, "accepted", () => profile?.acceptedSpecies ?? [], {
     validate: listOf(SPECIES),
   });
-  /* Per category: « toutes » or « certaines uniquement », with the chosen
-     kinds and the sitter's own names (Nidz 1.7 §19). */
-  const [kinds, setKinds] = useDraftField<Partial<Record<Species, KindAcceptance>>>(
-    scope,
-    "kinds",
-    () => profile?.acceptedKinds ?? {},
-    {
-      validate: (raw) => {
-        if (typeof raw !== "object" || raw === null) return null;
-        const out: Partial<Record<Species, KindAcceptance>> = {};
-        for (const species of SPECIES) {
-          const entry = normalizeAcceptance(species, (raw as Record<string, unknown>)[species]);
-          if (entry) out[species] = entry;
-        }
-        return out;
-      },
-    },
-  );
+  /* The categories whose recorded restriction the sitter chose to lift. */
+  const [lifted, setLifted] = useDraftField<Species[]>(scope, "lifted", () => [], { validate: listOf(SPECIES) });
   const [max, setMax] = useDraftField(scope, "max", () => String(profile?.maxAnimals ?? 1));
   const [error, setError] = useState<string>();
-  const [kindErrors, setKindErrors] = useState<Species[]>([]);
   const speciesRef = useRef<HTMLDivElement>(null);
 
-  const withKinds = accepted.filter((s) => classificationOf(s) !== null);
-  const modeOf = (s: Species): "all" | "some" => (kinds[s]?.mode === "some" ? "some" : "all");
-  const setAcceptance = (s: Species, next: KindAcceptance) => {
-    setKinds((prev) => ({ ...prev, [s]: next }));
-    setKindErrors((prev) => prev.filter((x) => x !== s));
-  };
+  /* What the stored profile restricts, read through the same normaliser as
+     storage restore — so this list and matching cannot disagree. */
+  const recorded = SPECIES.flatMap((species) => {
+    const entry = normalizeAcceptance(species, profile?.acceptedKinds?.[species]);
+    return entry?.mode === "some" && accepted.includes(species) ? [{ species, entry }] : [];
+  });
+  const kept = recorded.filter((r) => !lifted.includes(r.species));
 
   return (
     <BuilderStep
@@ -461,15 +457,16 @@ export function StepAnimals() {
           speciesRef.current?.focus();
           return false;
         }
-        const incomplete = withKinds.filter((s) => !acceptanceComplete(kinds[s]));
-        if (incomplete.length > 0) {
-          setKindErrors(incomplete);
-          setError(t("sitterFlow.animals.kindsRequired"));
-          document.getElementById(`accept-${incomplete[0]}`)?.focus();
+        const empty = kept.find((r) => !acceptanceComplete(r.entry));
+        if (empty) {
+          setError(t("sitterFlow.animals.legacyEmptyError"));
+          document.getElementById(`recorded-${empty.species}`)?.focus();
           return false;
         }
+        /* Only the restrictions still in force are written; a category with
+           no entry is taken whole (`acceptanceOf`). */
         const acceptedKinds: Partial<Record<Species, KindAcceptance>> = {};
-        for (const s of withKinds) acceptedKinds[s] = modeOf(s) === "some" ? (kinds[s] as KindAcceptance) : { mode: "all" };
+        for (const r of kept) acceptedKinds[r.species] = r.entry;
         return save.save(
           patchProfile(() => ({
             acceptedSpecies: accepted,
@@ -484,9 +481,10 @@ export function StepAnimals() {
           both sides, so « lapins » means the same thing to the person asking
           and the person accepting. Several can be on. */}
       <div ref={speciesRef} tabIndex={-1} className="focus:outline-none">
-        <p id="sitter-animals-label" className="mb-3 text-[0.9375rem] font-medium text-foreground">
+        <p id="sitter-animals-label" className="mb-1 text-[0.9375rem] font-medium text-foreground">
           {t("sitterFlow.animals.label")}
         </p>
+        <p className="mb-3 text-sm text-muted-foreground">{t("sitterFlow.animals.categoriesOnly")}</p>
         <AnimalGridMulti
           labelledBy="sitter-animals-label"
           values={accepted}
@@ -498,68 +496,47 @@ export function StepAnimals() {
         <p className="mt-3 px-1 text-sm text-muted-foreground">{t("sitterFlow.animals.birdParrot")}</p>
       </div>
 
-      {withKinds.map((species) => {
-        const classification = classificationOf(species) ?? "breed";
-        const acceptance = kinds[species];
-        const some = modeOf(species) === "some";
-        const ids = acceptance?.mode === "some" ? acceptance.ids : [];
-        const others = acceptance?.mode === "some" ? acceptance.others : [];
-        const invalid = kindErrors.includes(species);
-        return (
-          <fieldset key={species} className="surface p-4 animate-fade-in" aria-invalid={invalid || undefined}>
-            <legend className="sr-only">{t(`sitterFlow.animals.kindsFor.${classification}`, { animals: t(`speciesPlural.${species}`) })}</legend>
-            <div className="flex items-center gap-3">
-              <AnimalPortrait species={species} className="size-12 shrink-0 rounded-lg" sizes="48px" />
-              <p className="text-[0.9375rem] font-semibold text-foreground">
-                {t(`sitterFlow.animals.kindsFor.${classification}`, { animals: t(`speciesPlural.${species}`) })}
-              </p>
-            </div>
-            <OptionGroup
-              className="mt-3"
-              label={t(`sitterFlow.animals.kindsFor.${classification}`, { animals: t(`speciesPlural.${species}`) })}
-              groupRef={undefined}
-              value={some ? "some" : "all"}
-              onChange={(value) =>
-                setAcceptance(species, value === "all" ? { mode: "all" } : { mode: "some", ids, others })
-              }
-              options={[
-                { value: "all", label: t(`sitterFlow.animals.all.${classification}`) },
-                { value: "some", label: t(`sitterFlow.animals.some.${classification}`) },
-              ]}
-            />
-            {some && (
-              <div className="mt-4 animate-fade-in" id={`accept-${species}`} tabIndex={-1}>
-                <KindList
-                  mode="multi"
-                  species={species}
-                  values={ids}
-                  listClassName="max-h-72"
-                  onToggle={(id) =>
-                    setAcceptance(species, {
-                      mode: "some",
-                      ids: ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id],
-                      others,
-                    })
-                  }
-                />
-                <OtherKinds
-                  values={others}
-                  label={t(`sitterFlow.animals.otherLabel.${classification}`)}
-                  onChange={(next) => setAcceptance(species, { mode: "some", ids, others: next })}
-                />
-                <p className="mt-2 text-sm text-muted-foreground" aria-live="polite">
-                  {t("sitterFlow.animals.chosenCount", { count: ids.length + others.length })}
-                </p>
-                {invalid && (
-                  <p role="alert" className="mt-1 text-sm font-medium text-destructive">
-                    {t("sitterFlow.animals.kindsRequired")}
+      {recorded.length > 0 && (
+        <section aria-labelledby="recorded-title" className="rounded-2xl bg-brand-soft p-4">
+          <h3 id="recorded-title" className="text-[0.9375rem] font-semibold text-foreground">
+            {t("sitterFlow.animals.legacyTitle")}
+          </h3>
+          <p className="mt-1 text-sm text-muted-foreground">{t("sitterFlow.animals.legacyBody")}</p>
+          <ul role="list" className="mt-3 space-y-2">
+            {recorded.map(({ species, entry }) => {
+              const names = [
+                ...(entry.mode === "some" ? entry.ids : []).map((id) => getKind(id, species)?.name[lng]).filter((n): n is string => Boolean(n)),
+                ...(entry.mode === "some" ? entry.others : []),
+              ];
+              const isLifted = lifted.includes(species);
+              return (
+                <li key={species} id={`recorded-${species}`} tabIndex={-1} className="flex items-center gap-3 rounded-xl bg-card p-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <AnimalPortrait species={species} className="size-11 shrink-0 rounded-lg" sizes="44px" />
+                  <p className="min-w-0 flex-1 text-sm text-foreground">
+                    {isLifted
+                      ? t("sitterFlow.animals.legacyLifted", { animals: t(`speciesPlural.${species}`) })
+                      : names.length > 0
+                        ? t("sitterFlow.animals.legacyLine", { animals: t(`speciesPlural.${species}`), kinds: formatList(names, lng) })
+                        : t("sitterFlow.animals.legacyEmpty", { animals: t(`speciesPlural.${species}`) })}
                   </p>
-                )}
-              </div>
-            )}
-          </fieldset>
-        );
-      })}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="shrink-0 text-brand"
+                    onClick={() => {
+                      setLifted(isLifted ? lifted.filter((x) => x !== species) : [...lifted, species]);
+                      setError(undefined);
+                    }}
+                  >
+                    {isLifted ? t("sitterFlow.animals.legacyKeep") : t("sitterFlow.animals.legacyRemove")}
+                  </Button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <FieldShell label={t("sitterFlow.animals.maxLabel")} info={t("sitterFlow.animals.maxHelp")}>
         {({ id, describedBy }) => (
@@ -579,65 +556,6 @@ export function StepAnimals() {
       </FieldShell>
       <p className="text-sm text-muted-foreground">{t("sitterFlow.animals.limitsHint")}</p>
     </BuilderStep>
-  );
-}
-
-/** « Autre » on the sitter side: names the list does not carry, added one by
-    one and removable. Never matched automatically (§19.2). */
-function OtherKinds({ values, label, onChange }: { values: string[]; label: string; onChange: (next: string[]) => void }) {
-  const { t } = useTranslation();
-  /* One id per field: the label text is shared by several animals (« Une
-     race absente de la liste »), so it cannot make an id. */
-  const inputId = useId();
-  const [text, setText] = useState("");
-  const add = () => {
-    const value = text.trim().slice(0, 40);
-    if (value.length < 2 || values.some((v) => v.toLowerCase() === value.toLowerCase()) || values.length >= 10) return;
-    onChange([...values, value]);
-    setText("");
-  };
-  return (
-    <div className="mt-4">
-      <label className="mb-1.5 block text-sm font-medium text-foreground" htmlFor={inputId}>
-        {label}
-      </label>
-      <div className="flex gap-2">
-        <Input
-          id={inputId}
-          value={text}
-          maxLength={40}
-          autoComplete="off"
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              add();
-            }
-          }}
-        />
-        <Button type="button" variant="surface" onClick={add}>
-          {t("sitterFlow.animals.addOther")}
-        </Button>
-      </div>
-      {values.length > 0 && (
-        <ul role="list" className="mt-2 flex flex-wrap gap-2">
-          {values.map((value) => (
-            <li key={value}>
-              <button
-                type="button"
-                onClick={() => onChange(values.filter((v) => v !== value))}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary-soft px-3 text-sm font-medium text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <bdi>{value}</bdi>
-                <X className="size-4" aria-hidden="true" />
-                <span className="sr-only">{t("sitterFlow.animals.removeOther", { name: value })}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className="mt-2 text-sm text-muted-foreground">{t("sitterFlow.animals.otherNote")}</p>
-    </div>
   );
 }
 

@@ -289,34 +289,21 @@
     },
     "animals": {
       "title": "Animals you accept",
-      "label": "Species",
+      "label": "Animal categories",
       "required": "State at least one species you can look after.",
       "maxLabel": "Maximum number of animals at a time",
       "maxHelp": "Counting the animals entrusted to you, not your own.",
       "birdParrot": "“Bird” means small cage birds (canaries, finches, budgerigars…). Parrots are their own category.",
-      "kindsFor": {
-        "breed": "Which breeds of {{animals}}?",
-        "species": "Which species of {{animals}}?"
-      },
-      "all": {
-        "breed": "All breeds",
-        "species": "All species"
-      },
-      "some": {
-        "breed": "Certain breeds only",
-        "species": "Certain species only"
-      },
-      "otherLabel": {
-        "breed": "A breed not in the list",
-        "species": "A species not in the list"
-      },
-      "addOther": "Add",
-      "removeOther": "Remove {{name}}",
-      "otherNote": "Names you type are shown on your profile and never matched automatically.",
-      "chosenCount_one": "{{count}} chosen",
-      "chosenCount_other": "{{count}} chosen",
-      "kindsRequired": "Choose at least one breed or species, or “All”.",
-      "limitsHint": "Physical, behavioural or medical limits (a dog's weight, a reactive animal…) go in “What I cannot accept”."
+      "limitsHint": "Physical, behavioural or medical limits (a dog's weight, a reactive animal…) go in “What I cannot accept”.",
+      "categoriesOnly": "Pick categories — no need to list breeds.",
+      "legacyTitle": "Restriction already on your profile",
+      "legacyBody": "It still applies to requests. Remove it to accept the whole category.",
+      "legacyLine": "{{animals}}: only {{kinds}}",
+      "legacyEmpty": "{{animals}}: no recognised breed in this restriction",
+      "legacyLifted": "{{animals}}: the whole category will be accepted when you save.",
+      "legacyRemove": "Remove",
+      "legacyKeep": "Keep",
+      "legacyEmptyError": "Remove the empty restriction to continue."
     },
     "housing": {
       "title": "Your home and how you host",

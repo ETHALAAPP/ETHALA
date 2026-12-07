@@ -127,7 +127,9 @@ await page.getByRole("button", { name: "Enregistrer" }).click();
 await page.waitForURL(/\/sitter\/profile$/);
 await page.getByRole("link", { name: /Animaux que vous acceptez/ }).first().click();
 await page.getByRole("checkbox", { name: "Chiens", exact: true }).click();
-check("SITTER: ticking dogs asks about breeds, « Toutes les races » by default", (await page.getByRole("radio", { name: "Toutes les races" }).getAttribute("aria-checked")) === "true");
+/* Retired in ETHALA 1.0: « ticking dogs asks about breeds » — the sitter
+   states categories only. */
+check("SITTER: ticking dogs asks no breed question", (await page.getByRole("radio", { name: /Toutes les races|Certaines races/ }).count()) === 0);
 await page.getByRole("button", { name: "Enregistrer" }).click();
 await page.waitForURL(/\/sitter\/profile$/);
 await shot(page, "tableau-de-bord-sitter");
