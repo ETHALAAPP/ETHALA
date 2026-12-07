@@ -16,6 +16,7 @@ import {
 
 import { AnimalPortrait } from "@/components/illustrations/animals";
 import EmptyState from "@/components/shared/EmptyState";
+import Segmented, { SegmentPanel } from "@/components/shared/Segmented";
 import { LIST_GROUP, REGISTER_ROW } from "@/components/shared/register";
 import { DemoNotice } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
@@ -69,66 +70,42 @@ export default function Messages() {
       </Helmet>
 
       <div className="mx-auto max-w-[720px]">
-        <h1 className="text-h1 font-semibold text-foreground md:text-h1-lg">{t("messages.title")}</h1>
-
-        {/* A segmented control: two views of one space. Tabs semantics, so
-            arrow keys move between them. */}
-        {/* `max-w-full` and the tighter inline padding below `sm`: with both
-            counts showing, two 16px-padded tabs were 297px wide — 9px more
-            than a 320px screen has, so the page scrolled sideways. */}
-        <div role="tablist" aria-label={t("messages.title")} className="mt-5 inline-flex max-w-full rounded-full bg-card p-1 shadow-pill">
-          {MESSAGES_TABS.map((key) => {
-            const count = key === "conversations" ? conversations.filter((c) => unreadCount(c, side) > 0).length : notifications.length;
-            const selected = tab === key;
-            return (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                id={`messages-tab-${key}`}
-                aria-selected={selected}
-                aria-controls={`messages-panel-${key}`}
-                tabIndex={selected ? 0 : -1}
-                onClick={() => setTab(key)}
-                onKeyDown={(e) => {
-                  if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-                    const next = key === "conversations" ? "notifications" : "conversations";
-                    setTab(next);
-                    document.getElementById(`messages-tab-${next}`)?.focus();
-                  }
-                }}
-                className={cn(
-                  "inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-sm transition-colors duration-150 sm:gap-2 sm:px-4",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  selected ? "bg-primary-soft font-semibold text-primary" : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {t(`messages.tabs.${key}`)}
-                {count > 0 && (
-                  <span className="flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[0.6875rem] font-bold text-primary-foreground">
-                    {count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+        {/* ETHALA 1.0 §7: the title and, centred under it, the two views as
+            one content-wide pill — both segments the same width, so neither
+            view reads as the main one. The shared control: arrow keys,
+            Home / End, one tab stop, the sliding capsule. */}
+        <h1 className="text-center text-h1 font-semibold text-foreground md:text-h1-lg">{t("messages.title")}</h1>
+        <div className="mt-4 flex justify-center">
+          <Segmented
+            className="inline-grid"
+            stretch
+            idPrefix="messages"
+            label={t("messages.title")}
+            value={tab}
+            onChange={setTab}
+            items={MESSAGES_TABS.map((key) => {
+              const count = key === "conversations" ? conversations.filter((c) => unreadCount(c, side) > 0).length : notifications.length;
+              return {
+                key,
+                label: t(`messages.tabs.${key}`),
+                count,
+                countLabel: t(key === "conversations" ? "messages.tabs.unreadCount" : "messages.tabs.notificationCount", { count }),
+              };
+            })}
+          />
         </div>
 
-        {/* Once, at full weight, above whichever view is open. */}
-        <DemoNotice className="mt-5" title={t("messages.local.title")} body={t("messages.local.body")} />
+        {/* Short, at full contrast, and only where it applies: the
+            Notifications view carries its own « nothing is sent » line. */}
+        {tab === "conversations" && <DemoNotice compact className="mt-5" title={t("messages.local.title")} body={t("messages.local.body")} />}
 
-        <div
-          role="tabpanel"
-          id={`messages-panel-${tab}`}
-          aria-labelledby={`messages-tab-${tab}`}
-          className="mt-5"
-        >
+        <SegmentPanel idPrefix="messages" activeKey={tab} className="mt-5">
           {tab === "conversations" ? (
             <ConversationList conversations={conversations} side={side} />
           ) : (
             <NotificationList items={notifications} />
           )}
-        </div>
+        </SegmentPanel>
       </div>
     </div>
   );

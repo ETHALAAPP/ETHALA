@@ -1462,7 +1462,19 @@
     "title": "Messages",
     "tabs": {
       "conversations": "Conversations",
-      "notifications": "Notifications"
+      "notifications": "Notifications",
+      "unreadCount_zero": "",
+      "unreadCount_one": "{{count}} unread conversation",
+      "unreadCount_two": "{{count}} unread conversations",
+      "unreadCount_few": "{{count}} unread conversations",
+      "unreadCount_many": "{{count}} unread conversations",
+      "unreadCount_other": "{{count}} unread conversations",
+      "notificationCount_zero": "",
+      "notificationCount_one": "{{count}} notification",
+      "notificationCount_two": "{{count}} notifications",
+      "notificationCount_few": "{{count}} notifications",
+      "notificationCount_many": "{{count}} notifications",
+      "notificationCount_other": "{{count}} notifications"
     },
     "local": {
       "title": "On this device only",

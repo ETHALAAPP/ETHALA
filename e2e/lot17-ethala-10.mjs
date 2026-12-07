@@ -455,4 +455,21 @@ for (const width of [320, 390]) {
   await ar.context.close();
 }
 
+/* 13. Messages (§7): the two views centred under the title, content-wide,
+   the same weight — in both spaces, phone and desktop. */
+for (const [space, width] of [["owner", 390], ["sitter", 320], ["owner", 1280]]) {
+  const state = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: true }, activeWorkspace: space, sitter: publishedSitter() });
+  const { page, context } = await open({ state, viewport: { width, height: 800 } });
+  await page.goto(`${BASE}/messages`);
+  const list = page.getByRole("tablist", { name: "Messages" });
+  await list.waitFor();
+  const [box, main, tabs] = await Promise.all([list.boundingBox(), page.locator("h1").boundingBox(), page.getByRole("tab").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width))]);
+  const centre = (b) => b.x + b.width / 2;
+  check(`messages (${space}, ${width}px): centred under the title`, Math.abs(centre(box) - centre(main)) <= 2, `${centre(box)} vs ${centre(main)}`);
+  check(`messages (${space}, ${width}px): content-wide, not the full width`, width < 400 || box.width < 480, `${box.width}`);
+  check(`messages (${space}, ${width}px): both views the same width`, tabs.length === 2 && Math.abs(tabs[0] - tabs[1]) <= 1, tabs.join(" / "));
+  check(`messages (${space}, ${width}px): nothing wider than the screen`, await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  await context.close();
+}
+
 await done();

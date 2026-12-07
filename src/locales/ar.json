@@ -1577,7 +1577,19 @@
     "title": "الرسائل",
     "tabs": {
       "conversations": "المحادثات",
-      "notifications": "الإشعارات"
+      "notifications": "الإشعارات",
+      "unreadCount_zero": "",
+      "unreadCount_one": "محادثة واحدة غير مقروءة",
+      "unreadCount_two": "محادثتان غير مقروءتين",
+      "unreadCount_few": "{{count}} محادثات غير مقروءة",
+      "unreadCount_many": "{{count}} محادثة غير مقروءة",
+      "unreadCount_other": "{{count}} محادثة غير مقروءة",
+      "notificationCount_zero": "",
+      "notificationCount_one": "إشعار واحد",
+      "notificationCount_two": "إشعاران",
+      "notificationCount_few": "{{count}} إشعارات",
+      "notificationCount_many": "{{count}} إشعارًا",
+      "notificationCount_other": "{{count}} إشعار"
     },
     "local": {
       "title": "على هذا الجهاز فقط",
