@@ -1865,15 +1865,6 @@
   },
   "feed": {
     "title": "Requests near you",
-    "intro": "Requests published by owners, nearest to your area first.",
-    "filterLabel": "Service",
-    "filterAll": "All",
-    "fitsTitle_one": "{{count}} request matches your profile",
-    "fitsTitle_other": "{{count}} requests match your profile",
-    "allTitle_one": "{{count}} published request",
-    "allTitle_other": "{{count}} published requests",
-    "outsideTitle_one": "{{count}} outside your criteria",
-    "outsideTitle_other": "{{count}} outside your criteria",
     "undeclared": "Say which animals you accept to see which requests match.",
     "yours": "Your own request, published from your owner space",
     "outside": {
@@ -1900,11 +1891,54 @@
       }
     },
     "demoTitle": "Examples and your own requests",
-    "demoBody": "These requests are examples, plus the ones you published from your owner space on this device. Fitting your profile never means you are available: you decide.",
+    "demoBody": "Examples, plus your own requests published on this device. A compatible request does not mean you are available on its dates.",
     "empty": {
       "title": "No request to show",
       "body": "No published request is open right now.",
-      "bodyOutside": "None matches your profile; see those outside your criteria below."
+      "forYouTitle": "Nothing for you yet",
+      "bodyForYou": "No open request fits what you accept. The others are still in “All requests”.",
+      "bodyWiden": "No request within this distance or map area.",
+      "bodyFilters": "No request matches these filters.",
+      "widen": "Widen the search",
+      "seeAll": "See all requests",
+      "undeclaredTitle": "Which animals do you accept?",
+      "undeclaredBody": "“For you” gathers the requests that fit the animals and services on your profile.",
+      "declare": "Add my animals"
+    },
+    "tabs": {
+      "forYou": "For you",
+      "all": "All requests"
+    },
+    "count_zero": "No requests",
+    "count_one": "{{count}} request",
+    "count_two": "{{count}} requests",
+    "count_few": "{{count}} requests",
+    "count_many": "{{count}} requests",
+    "count_other": "{{count}} requests",
+    "distance": {
+      "any": "Any distance",
+      "commune": "Same commune",
+      "wilaya": "Same wilaya",
+      "100": "Up to ~100 km",
+      "300": "Up to ~300 km"
+    },
+    "filters": {
+      "description": "The same criteria apply to the list and the map.",
+      "apply": "Show requests",
+      "datesHelp": "Requests whose dates overlap this period.",
+      "distance": "Maximum distance",
+      "distanceNote": "Estimated between wilaya capitals from the place chosen — never a distance to anyone's home."
+    },
+    "place": {
+      "profile": "My area ({{place}})"
+    },
+    "mini": {
+      "fits": "Fits your profile",
+      "outside": {
+        "animal": "Animal outside your profile",
+        "service": "A service you don't offer",
+        "unavailable": "Dates you declared unavailable"
+      }
     }
   },
   "postDetail": {

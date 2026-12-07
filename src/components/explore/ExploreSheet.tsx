@@ -39,7 +39,18 @@ export default function ExploreSheet({
   const { t } = useTranslation();
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" closeLabel={t("explore.sheet.close")} className="flex max-h-[88dvh] flex-col gap-0 bg-card p-0">
+      {/* Focus lands on the sheet itself, not on its first field: a date
+          input would open the picker, a text field the keyboard, before
+          anything is asked. Tab then walks the sheet from the top. */}
+      <SheetContent
+        side="bottom"
+        closeLabel={t("explore.sheet.close")}
+        className="flex max-h-[88dvh] flex-col gap-0 bg-card p-0 focus:outline-none"
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          (event.currentTarget as HTMLElement | null)?.focus();
+        }}
+      >
         <span aria-hidden="true" className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-track/70" />
         <SheetHeader className="shrink-0 px-5 pb-2 pt-3 text-start md:px-6">
           <div className="mx-auto w-full max-w-[640px]">

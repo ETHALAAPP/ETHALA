@@ -27,12 +27,16 @@ export default function LocationSheet({
   value,
   onApply,
   withCommune = true,
+  anyWilayaLabel,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   value: Place;
   onApply: (next: Place) => void;
   withCommune?: boolean;
+  /** What « no wilaya » means here — all of Algeria for an owner, the
+      profile's own zone for a sitter's feed. */
+  anyWilayaLabel?: string;
 }) {
   const { t } = useTranslation();
   const locale = useAppLocale();
@@ -138,7 +142,7 @@ export default function LocationSheet({
           onChange={(next) => setDraft({ near: false, wilaya: next.wilayaCode, commune: next.communeCode })}
           wilayaLabel={t("need.location.wilayaLabel")}
           communeLabel={t("need.location.communeLabel")}
-          anyWilayaLabel={t("search.brief.anyZone")}
+          anyWilayaLabel={anyWilayaLabel ?? t("search.brief.anyZone")}
           anyCommuneLabel={t("need.location.anyCommune")}
           wilayaOnly={!withCommune}
         />

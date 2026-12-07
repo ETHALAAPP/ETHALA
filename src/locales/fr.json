@@ -1898,18 +1898,6 @@
   },
   "feed": {
     "title": "Demandes près de chez vous",
-    "intro": "Les demandes publiées par des propriétaires, les plus proches de votre zone d'abord.",
-    "filterLabel": "Garde",
-    "filterAll": "Toutes",
-    "fitsTitle_one": "{{count}} demande correspond à votre profil",
-    "fitsTitle_many": "{{count}} demandes correspondent à votre profil",
-    "fitsTitle_other": "{{count}} demandes correspondent à votre profil",
-    "allTitle_one": "{{count}} demande publiée",
-    "allTitle_many": "{{count}} demandes publiées",
-    "allTitle_other": "{{count}} demandes publiées",
-    "outsideTitle_one": "{{count}} hors de vos critères",
-    "outsideTitle_many": "{{count}} hors de vos critères",
-    "outsideTitle_other": "{{count}} hors de vos critères",
     "undeclared": "Indiquez les animaux que vous acceptez pour voir les demandes qui vous correspondent.",
     "yours": "Votre propre demande, publiée depuis votre espace propriétaire",
     "outside": {
@@ -1936,11 +1924,54 @@
       }
     },
     "demoTitle": "Exemples et vos propres demandes",
-    "demoBody": "Ces demandes sont des exemples, plus celles que vous avez publiées depuis votre espace propriétaire sur cet appareil. Correspondre à votre profil ne veut jamais dire que vous êtes disponible : c'est vous qui décidez.",
+    "demoBody": "Exemples, plus vos propres demandes publiées sur cet appareil. Une demande compatible ne signifie pas que vous êtes disponible aux dates demandées.",
     "empty": {
       "title": "Aucune demande à afficher",
       "body": "Aucune demande publiée n'est ouverte pour le moment.",
-      "bodyOutside": "Aucune ne correspond à votre profil ; voyez celles hors de vos critères ci-dessous."
+      "forYouTitle": "Rien pour vous pour l'instant",
+      "bodyForYou": "Aucune demande ouverte ne correspond à ce que vous acceptez. Les autres restent visibles dans « Toutes les demandes ».",
+      "bodyWiden": "Aucune demande dans cette distance ou cette zone de carte.",
+      "bodyFilters": "Aucune demande ne correspond à ces filtres.",
+      "widen": "Élargir la recherche",
+      "seeAll": "Voir toutes les demandes",
+      "undeclaredTitle": "Quels animaux acceptez-vous ?",
+      "undeclaredBody": "« Pour vous » rassemble les demandes qui correspondent aux animaux et aux gardes de votre profil.",
+      "declare": "Indiquer mes animaux"
+    },
+    "tabs": {
+      "forYou": "Pour vous",
+      "all": "Toutes les demandes"
+    },
+    "count_zero": "Aucune demande",
+    "count_one": "{{count}} demande",
+    "count_two": "{{count}} demandes",
+    "count_few": "{{count}} demandes",
+    "count_many": "{{count}} demandes",
+    "count_other": "{{count}} demandes",
+    "distance": {
+      "any": "Toutes distances",
+      "commune": "Même commune",
+      "wilaya": "Même wilaya",
+      "100": "Jusqu'à ~100 km",
+      "300": "Jusqu'à ~300 km"
+    },
+    "filters": {
+      "description": "Les mêmes critères s'appliquent à la liste et à la carte.",
+      "apply": "Voir les demandes",
+      "datesHelp": "Les demandes dont les dates chevauchent cette période.",
+      "distance": "Distance maximale",
+      "distanceNote": "Estimée entre chefs-lieux de wilaya depuis le lieu choisi — jamais une distance jusqu'à un domicile."
+    },
+    "place": {
+      "profile": "Ma zone ({{place}})"
+    },
+    "mini": {
+      "fits": "Correspond à votre profil",
+      "outside": {
+        "animal": "Animal hors de votre profil",
+        "service": "Garde que vous ne proposez pas",
+        "unavailable": "Dates déclarées indisponibles"
+      }
     }
   },
   "postDetail": {

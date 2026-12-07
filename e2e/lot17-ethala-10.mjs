@@ -255,6 +255,8 @@ for (const width of [320, 390]) {
   check("calendar: tapping a day says where it stands — nothing booked", /to confirm with the sitter — nothing is booked|marked unavailable/.test(clean(await page.locator("article").innerText())));
   const iso = await day.getAttribute("data-iso");
   await page.keyboard.press("ArrowRight");
+  /* The calendar moves the focus on the next frame: wait for it, briefly. */
+  await page.waitForFunction((from) => (document.activeElement?.getAttribute("data-iso") ?? "") !== from, iso, { timeout: 2000 }).catch(() => {});
   const next = await page.evaluate(() => document.activeElement?.getAttribute("data-iso"));
   check("calendar: the arrows move the focus by a day", Boolean(next) && next > iso, `${iso} → ${next}`);
   check("profile: no page errors", page.errors.length === 0, page.errors.slice(0, 2).join(" | "));
@@ -353,6 +355,104 @@ for (const width of [320, 390]) {
   })());
   check("tracking: no page errors", page.errors.length === 0, page.errors.slice(0, 2).join(" | "));
   await context.close();
+}
+
+/* 11. The sitter's Accueil (§6): two tabs on the shared bar, the filters in
+   the address and on both views, what does not fit said in words, compact
+   empty states that never ask to accept more animals, animal markers. */
+{
+  const sitterState = (extra) =>
+    seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: true }, activeWorkspace: "sitter", sitter: publishedSitter(extra) });
+  const { page, context } = await open({ state: sitterState() });
+  const cards = page.locator("main ul[role=list] > li");
+  const fits = () => page.getByText("Matches the animals you accept");
+  const notThisAnimal = () => page.getByText("You do not accept this animal");
+  await page.goto(`${BASE}/sitter/feed`);
+  await cards.first().waitFor();
+  check("feed: no big title — the h1 is for assistive technology", await page.locator("h1").evaluate((h) => h.classList.contains("sr-only")));
+  check("feed: two tabs, « For you » first and selected", (await page.getByRole("tab").count()) === 2 && (await page.getByRole("tab", { name: "For you" }).getAttribute("aria-selected")) === "true");
+  const forYou = await cards.count();
+  check("feed: « For you » holds only what fits the profile", forYou >= 1 && (await fits().count()) === forYou && (await notThisAnimal().count()) === 0, `${forYou} cards`);
+  check("feed: a fit is never said to be availability", /A compatible request does not mean you are available on its dates/.test(clean(await page.locator("main").innerText())));
+  check("feed: the shared bar — place, Filters, count, List/Map", (await page.getByRole("button", { name: /^Filters/ }).count()) === 1 && (await page.getByRole("button", { name: "Map" }).count()) === 1 && /\d+ requests?|No requests/.test(clean(await page.locator("main").innerText())));
+  check("feed: each card is one link, no second button", await cards.evaluateAll((lis) => lis.every((li) => li.querySelectorAll("a, button").length === 1 && li.querySelector("a").getAttribute("href").startsWith("/sitter/posts/"))));
+  check("feed: a card gives the animal, the service, the dates and an approximate zone", await cards.first().evaluate((li) => li.querySelectorAll("a > div svg").length >= 3 && Boolean(li.querySelector("img"))));
+
+  await page.getByRole("tab", { name: "All requests" }).click();
+  await page.waitForFunction(() => location.search.includes("tab=all"));
+  const all = await cards.count();
+  check("feed: « All requests » shows more, each saying what does not fit", all > forYou && (await notThisAnimal().count()) >= 1, `${forYou} → ${all}`);
+
+  /* Filters: written to the address, applied to the list and the map alike. */
+  await page.getByRole("button", { name: /^Filters/ }).click();
+  const sheet = page.getByRole("dialog");
+  await sheet.waitFor();
+  check("filters: opening the sheet does not focus a field (no keyboard, no picker)", await page.evaluate(() => !["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName ?? "")));
+  check("filters: animal, care, dates and maximum distance", (await sheet.getByText("Maximum distance").count()) === 1 && (await sheet.getByText(/Estimated between wilaya capitals/).count()) === 1);
+  await sheet.getByRole("radio", { name: "Dog" }).click();
+  await sheet.getByRole("radio", { name: "Up to ~100 km" }).click();
+  await sheet.getByRole("button", { name: "Show requests" }).click();
+  await sheet.waitFor({ state: "hidden" });
+  check("filters: written to the address", params(page).get("species") === "dog" && params(page).get("dist") === "100");
+  check("filters: the badge counts what is set", (await page.getByRole("button", { name: "Filters, 2 active" }).count()) === 1);
+  const filtered = await cards.count();
+  check(
+    "filters: only dogs within ~100 km remain",
+    filtered >= 1 && filtered < all && (await cards.evaluateAll((lis) => lis.every((li) => /dog-/.test(li.querySelector("img")?.getAttribute("src") ?? "")))),
+    `${filtered}`,
+  );
+  await page.getByRole("button", { name: "Map" }).click();
+  await pins(page).first().waitFor({ timeout: 15000 });
+  const onMap = await pins(page).evaluateAll((els) => els.reduce((n, e) => n + Number(e.dataset.variant === "cluster" ? e.textContent : (e.querySelector(".ethala-pin__badge")?.textContent ?? 1)), 0));
+  check("filters: the map holds the same requests as the list", (await pins(page).count()) >= 1 && onMap === filtered && params(page).get("species") === "dog", `${onMap} vs ${filtered}`);
+
+  /* The map: animal markers, the same criteria, an approximate zone. */
+  await page.goto(`${BASE}/sitter/feed?tab=all`);
+  await page.getByRole("button", { name: "Map" }).click();
+  await page.waitForFunction(() => location.search.includes("display=map") && location.search.includes("tab=all"));
+  await pins(page).first().waitFor({ timeout: 15000 });
+  check("map: zones carry the animal's illustration", await pins(page).evaluateAll((els) => els.some((e) => e.querySelector("img"))));
+  for (let i = 0; i < 4 && (await page.locator('.ethala-pin[data-variant="cluster"]').count()) > 0; i += 1) {
+    await page.locator('.ethala-pin[data-variant="cluster"]').first().click();
+    await page.waitForTimeout(700);
+  }
+  const zone = page.locator('.ethala-pin:not([data-variant="cluster"])').first();
+  const label = (await zone.getAttribute("aria-label")) ?? "";
+  check("map: a marker names an area, never an address", / area$/.test(label), label);
+  await zone.click();
+  const preview = page.locator('a[href^="/sitter/posts/"]').first();
+  await preview.waitFor();
+  check("map: the preview opens the request", (await preview.getAttribute("href")).startsWith("/sitter/posts/"));
+  check("map: no page errors", page.errors.length === 0, page.errors.join(" | "));
+
+  /* Empty « For you » with a distance: widen or see all — nothing else. */
+  await page.goto(`${BASE}/sitter/feed?dist=commune`);
+  await page.getByRole("button", { name: "Widen the search" }).waitFor();
+  check("empty: offers to widen or to see every request", (await page.getByRole("button", { name: "See all requests" }).count()) === 1);
+  check("empty: never sends the sitter to accept more animals", (await page.locator('main a[href="/sitter/profile/animals"]').count()) === 0);
+  await page.getByRole("button", { name: "Widen the search" }).click();
+  await page.waitForFunction(() => !location.search.includes("dist="));
+  check("empty: widening removes the distance", (await cards.count()) === forYou);
+  await context.close();
+}
+
+/* 12. A profile with no animal declared: « For you » says why; Arabic holds. */
+{
+  const state = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: true }, activeWorkspace: "sitter", sitter: publishedSitter({ acceptedSpecies: [] }) });
+  const { page, context } = await open({ state });
+  await page.goto(`${BASE}/sitter/feed`);
+  await page.getByText("Which animals do you accept?").waitFor();
+  check("undeclared: « For you » explains and offers « All requests »", (await page.getByRole("button", { name: "See all requests" }).count()) === 1);
+  await page.getByRole("button", { name: "See all requests" }).click();
+  await page.waitForFunction(() => location.search.includes("tab=all"));
+  check("undeclared: every request is listed, no compatibility claimed", (await page.locator("main ul[role=list] > li").count()) >= 1 && (await page.getByText("Matches the animals you accept").count()) === 0);
+  await context.close();
+
+  const ar = await open({ state: seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: true }, activeWorkspace: "sitter", sitter: publishedSitter() }), lang: "ar" });
+  await ar.page.goto(`${BASE}/sitter/feed?tab=all`);
+  await ar.page.locator("main ul[role=list] > li").first().waitFor();
+  check("feed (ar): right to left, nothing wider than the screen", await ar.page.evaluate(() => document.documentElement.dir === "rtl" && document.documentElement.scrollWidth <= window.innerWidth));
+  await ar.context.close();
 }
 
 await done();

@@ -2,123 +2,168 @@ import { useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, ChevronDown, Megaphone } from "lucide-react";
+import { ArrowRight, CircleSlash, Megaphone, PawPrint } from "lucide-react";
 
-import { CompatLine, PostCard } from "@/components/posts/post-ui";
-import EmptyState from "@/components/shared/EmptyState";
+import ExploreBar, { type ExploreDisplay } from "@/components/explore/ExploreBar";
+import ExploreMap from "@/components/explore/ExploreMap";
+import ExploreSheet from "@/components/explore/ExploreSheet";
+import LocationSheet from "@/components/explore/LocationSheet";
+import { ZonePreview } from "@/components/explore/OwnerExplore";
+import { bboxFromParam, bboxToParam, type Bbox } from "@/components/explore/map-support";
+import { groupByZone, inArea, zoneName, zonePosition, type MapZone } from "@/components/explore/zones";
+import { ANIMAL_ART } from "@/components/illustrations/animal-art";
+import { AnimalPortrait } from "@/components/illustrations/animals";
+import { PostCard } from "@/components/posts/post-ui";
+import { categoryText } from "@/components/request/pet-facts";
 import { ChipGroup } from "@/components/shared/Chip";
+import EmptyState from "@/components/shared/EmptyState";
+import Segmented, { SegmentPanel } from "@/components/shared/Segmented";
+import { SPECIES_ICON } from "@/components/shared/species";
+import { DateRangeField } from "@/components/shared/fields";
 import { DemoNotice } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
-import { compareProximity, petRef, proximity } from "@/data/criteria";
-import { compatibility, compatibilityRank, type Compatibility } from "@/data/compatibility";
+import { placeName } from "@/data/algeria";
+import {
+  EMPTY_FEED,
+  FEED_DISTANCES,
+  FEED_TABS,
+  feedEntries,
+  feedFilterCount,
+  feedToParams,
+  parseFeed,
+  type FeedCriteria,
+  type FeedEntry,
+} from "@/data/feed";
 import { WELCOME_PATH, hasSession, postPath, sitterResumePath, sitterVisibility } from "@/data/navigation";
-import { offeredServices, overlapsDeclaredUnavailable } from "@/data/offer";
-import { acceptsProposals, standingProposal, type CarePost } from "@/data/publications";
+import { standingProposal } from "@/data/publications";
 import { feedPosts } from "@/data/repository";
-import { CARE_TYPES, type CareType, type SitterProfile } from "@/data/types";
-import { cn } from "@/lib/utils";
+import { CARE_TYPES, SPECIES, type CareType, type PetCategory } from "@/data/types";
+import { useDevicePoint, useDevicePosition } from "@/hooks/use-device-position";
+import { useAppLocale } from "@/hooks/use-locale";
 import { useDemo } from "@/state/demo/context";
-import { toISODate, today } from "@/utils/dates";
+import { formatDateRange, toISODate, today } from "@/utils/dates";
 
-type Entry = {
-  post: CarePost;
-  compat: Compatibility;
-  /** Why it is outside the sitter's own declarations, when it is. */
-  outside: "animal" | "service" | "unavailable" | null;
-};
-
-function assess(post: CarePost, profile: SitterProfile): Entry {
-  const compat = compatibility(profile, petRef(post.pet));
-  const outside =
-    compat.level === "incompatible"
-      ? "animal"
-      : !offeredServices(profile).includes(post.careType)
-        ? "service"
-        : overlapsDeclaredUnavailable(profile, post.dates)
-          ? "unavailable"
-          : null;
-  return { post, compat, outside };
-}
+const ANY = "any";
 
 /**
- * The SITTER'S ACCUEIL (Nidz 1.7 §17): requests owners published, nearest
- * first.
+ * THE SITTER'S ACCUEIL (ETHALA 1.0 §6): the requests owners published, on
+ * the same explore kit as the owner's — the place, « Filtres », the count,
+ * List / Map — under two tabs (`data/feed.ts` holds the rules):
  *
- * Each card says what a sitter needs to decide whether to open it — the
- * animal and its breed, the service, the dates, the approximate area, the
- * owner's declared needs — and whether it fits what the sitter declared:
- * the animals and breeds they accept, the services they offer, the periods
- * they said they are unavailable. Fitting is never « disponible »: not
- * having declared a period busy confirms nothing, so the feed says
- * « correspond à votre profil », not « vous êtes disponible ».
+ *   Pour vous   what fits the sitter's own declarations;
+ *   Toutes      everything open, each card saying what does not fit.
  *
- * Requests outside the sitter's own declarations are not hidden — they are
- * folded under « Hors de vos critères », with the reason, so a sitter who
- * forgot to tick « lapins » can see why.
- *
- * A profile owners cannot find yet still sees the feed (to know what is
- * asked for nearby), with the one action that matters first: finish the
- * profile — resumed where it stopped, never restarted.
+ * A fit is never « disponible ». An empty « Pour vous » offers to widen the
+ * zone or to look at every request — never to accept more animals.
  *
  * Where requests come from, honestly: the examples, and what the visitor
  * published from their own owner space on this device. Nobody else.
  */
 export default function SitterFeed() {
   const { t } = useTranslation();
+  const lng = useAppLocale();
   const { state } = useDemo();
   const [params, setParams] = useSearchParams();
-  const [showOutside, setShowOutside] = useState(false);
-  const careParam = params.get("care");
-  const care = (CARE_TYPES as readonly string[]).includes(careParam ?? "") ? (careParam as CareType) : null;
+  const paramKey = params.toString();
+  const criteria = useMemo(() => parseFeed(new URLSearchParams(paramKey)), [paramKey]);
+  const display: ExploreDisplay = params.get("display") === "map" ? "map" : "list";
+  const area = useMemo(() => bboxFromParam(params.get("area")), [params]);
 
-  const sitter = state.sitter;
+  const profile = state.sitter?.profile ?? null;
   const visibility = sitterVisibility(state);
-  const profile = sitter?.profile ?? null;
+  const device = useDevicePoint();
+  const position = useDevicePosition();
+  const point = useMemo(() => (device ? ([device.lat, device.lng] as const) : null), [device]);
 
-  const { fits, outside } = useMemo(() => {
-    if (!profile) return { fits: [] as Entry[], outside: [] as Entry[] };
-    const todayISO = toISODate(today());
-    const origin = { wilayaCode: profile.wilayaCode || null, communeCode: profile.communeCode || null };
-    const entries = feedPosts(state)
-      .filter((post) => acceptsProposals(post, todayISO))
-      .filter((post) => !care || post.careType === care)
-      .map((post) => assess(post, profile))
-      .sort((a, b) => {
-        const near = compareProximity(proximity(origin, a.post), proximity(origin, b.post));
-        if (near !== 0) return near;
-        const fit = compatibilityRank(a.compat) - compatibilityRank(b.compat);
-        if (fit !== 0) return fit;
-        return a.post.dates.start < b.post.dates.start ? -1 : a.post.dates.start > b.post.dates.start ? 1 : 0;
-      });
-    /* A profile with no animals declared yet cannot be matched: everything
-       is shown, nothing is claimed as fitting. */
-    if (profile.acceptedSpecies.length === 0) return { fits: entries.map((e) => ({ ...e, outside: null })), outside: [] };
-    return { fits: entries.filter((e) => !e.outside), outside: entries.filter((e) => e.outside) };
-  }, [state, profile, care]);
+  const write = (next: FeedCriteria, view: { display?: ExploreDisplay; area?: Bbox | null } = {}) => {
+    const d = view.display ?? display;
+    const a = view.area === undefined ? area : view.area;
+    setParams(
+      { ...feedToParams(next), ...(d === "map" ? { display: "map" } : {}), ...(a ? { area: bboxToParam(a) } : {}) },
+      { replace: true, preventScrollReset: true },
+    );
+  };
+
+  /* Ordered from the device (asked this visit), a zone chosen, or the
+     profile's own zone. */
+  const origin = useMemo(() => {
+    if (criteria.near && device) return { wilayaCode: device.wilayaId, communeCode: null, point };
+    if (criteria.wilaya || criteria.commune) return { wilayaCode: criteria.wilaya, communeCode: criteria.commune };
+    return profile ? { wilayaCode: profile.wilayaCode || null, communeCode: profile.communeCode || null } : null;
+  }, [criteria.near, criteria.wilaya, criteria.commune, device, point, profile]);
+
+  const { entries, counts } = useMemo(
+    () => (profile ? feedEntries(feedPosts(state), profile, criteria, origin, toISODate(today())) : { entries: [], counts: { forYou: 0, all: 0 } }),
+    [state, profile, criteria, origin],
+  );
+  const shown = useMemo(() => entries.filter((e) => inArea(area, e.post)), [entries, area]);
+
+  /* --------------------------------------------------------------- sheets */
+  const [placeOpen, setPlaceOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [draft, setDraft] = useState<FeedCriteria>(criteria);
+
+  /* ------------------------------------------------------------------ map */
+  const [mapOpened, setMapOpened] = useState(display === "map");
+  if (display === "map" && !mapOpened) setMapOpened(true);
+  const [selected, setSelected] = useState<string | null>(null);
+  const placed = useMemo(() => groupByZone(shown.map((e) => ({ ...e, wilayaCode: e.post.wilayaCode, communeCode: e.post.communeCode }))), [shown]);
+  const zones: MapZone[] = useMemo(
+    () =>
+      [...placed.zones].map(([id, items]) => ({
+        id,
+        position: zonePosition(id),
+        count: items.length,
+        label: null,
+        /* The zone's animal: its illustration — the first request's when a
+           zone holds several, with their number on the badge. */
+        art: ANIMAL_ART[items[0].post.pet.species].small,
+        name:
+          items.length === 1
+            ? t("map.zoneOne", { name: `${items[0].post.pet.name} (${categoryText(items[0].post.pet, t)})`, zone: zoneName(id, lng) })
+            : t("map.zoneMany", { count: items.length, zone: zoneName(id, lng) }),
+      })),
+    [placed, lng, t],
+  );
 
   if (!hasSession(state)) return <Navigate to={WELCOME_PATH} replace />;
-  if (!sitter || !profile) return <Navigate to="/sitter/start" replace />;
+  if (!state.sitter || !profile) return <Navigate to="/sitter/start" replace />;
 
   const listed = visibility === "listed";
   const undeclared = profile.acceptedSpecies.length === 0;
-  const myId = profile.id;
+  const selectedItems = selected ? (placed.zones.get(selected) ?? []) : [];
+  const frameKey = new URLSearchParams(feedToParams(criteria)).toString();
 
-  const setCare = (value: string | null) =>
-    setParams(value ? { care: value } : {}, { replace: true, preventScrollReset: true });
+  const profilePlace = placeName({ wilayaCode: profile.wilayaCode, communeCode: profile.communeCode }, lng);
+  const placeLabel = criteria.near
+    ? t("needFlow.location.nearby")
+    : (placeName({ wilayaCode: criteria.wilaya, communeCode: criteria.commune }, lng) ?? profilePlace ?? t("explore.anyWilaya"));
+  const orderFrom = criteria.near && point ? "me" : criteria.wilaya || criteria.commune ? "zone" : profilePlace ? "home" : null;
+  const orderText = shown.length < 2 || !orderFrom ? null : t(`explore.sortedBy.${orderFrom}`);
+  const widened = criteria.distance !== null || Boolean(area);
 
-  const card = (entry: Entry) => {
-    const mine = standingProposal(state.proposals, entry.post.id, myId);
+  const openFilters = () => {
+    setDraft(criteria);
+    setFiltersOpen(true);
+  };
+
+  const card = (entry: FeedEntry) => {
+    const mine = standingProposal(state.proposals, entry.post.id, profile.id);
     return (
       <PostCard
         key={entry.post.id}
         post={entry.post}
         to={postPath("sitter", entry.post.id)}
         compat={undeclared ? null : entry.compat}
-        showStatus={false}
         footer={
           <>
-            {entry.outside && entry.outside !== "animal" && (
-              <p className="mt-1 text-sm text-muted-foreground">{t(`feed.outside.${entry.outside}`)}</p>
+            {/* The animal fits; what does not is said with the same mark
+                as an animal that does not. */}
+            {!undeclared && entry.outside && entry.outside !== "animal" && (
+              <p className="mt-1 flex items-start gap-1.5 text-sm text-muted-foreground">
+                <CircleSlash className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                <span>{t(`feed.outside.${entry.outside}`)}</span>
+              </p>
             )}
             {mine && <p className="mt-1.5 text-sm font-semibold text-primary">{t(`feed.proposal.${mine.status}`)}</p>}
             {!entry.post.isDemoFixture && <p className="mt-1.5 text-xs font-medium text-muted-foreground">{t("feed.yours")}</p>}
@@ -128,6 +173,56 @@ export default function SitterFeed() {
     );
   };
 
+  /* §6.5: compact, useful, and never « accept more animals ». */
+  const empty =
+    criteria.tab === "forYou" && undeclared ? (
+      <EmptyState
+        icon={PawPrint}
+        title={t("feed.empty.undeclaredTitle")}
+        body={t("feed.empty.undeclaredBody")}
+        action={
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <Button type="button" onClick={() => write({ ...criteria, tab: "all" }, { area: null })}>
+              {t("feed.empty.seeAll")}
+            </Button>
+            <Button asChild variant="ghost">
+              <Link to="/sitter/profile/animals">{t("feed.empty.declare")}</Link>
+            </Button>
+          </div>
+        }
+      />
+    ) : (
+      <EmptyState
+        icon={Megaphone}
+        title={t(criteria.tab === "forYou" ? "feed.empty.forYouTitle" : "feed.empty.title")}
+        body={t(
+          widened
+            ? "feed.empty.bodyWiden"
+            : criteria.tab === "forYou" && counts.all > 0
+              ? "feed.empty.bodyForYou"
+              : feedFilterCount(criteria) > 0
+                ? "feed.empty.bodyFilters"
+                : "feed.empty.body",
+        )}
+        action={
+          (widened || feedFilterCount(criteria) > 0 || (criteria.tab === "forYou" && counts.all > 0)) && (
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+              {(widened || feedFilterCount(criteria) > 0) && (
+                <Button type="button" onClick={() => write({ ...EMPTY_FEED, tab: criteria.tab, near: criteria.near, wilaya: criteria.wilaya, commune: criteria.commune }, { area: null })}>
+                  {t(widened ? "feed.empty.widen" : "search.filters.clear")}
+                </Button>
+              )}
+              {criteria.tab === "forYou" && (
+                <Button type="button" variant={widened || feedFilterCount(criteria) > 0 ? "ghost" : "default"} onClick={() => write({ ...criteria, tab: "all" })}>
+                  {t("feed.empty.seeAll")}
+                </Button>
+              )}
+            </div>
+          )
+        }
+      />
+    );
+
   return (
     <div className="container pb-10 pt-4 md:pb-16 md:pt-8">
       <Helmet>
@@ -136,83 +231,220 @@ export default function SitterFeed() {
         </title>
         <meta name="robots" content="noindex" />
       </Helmet>
-      <div className="mx-auto max-w-[720px]">
-        <h1 className="text-h1 font-semibold text-foreground md:text-h1-lg">{t("feed.title")}</h1>
-        <p className="mt-2 text-base text-muted-foreground">{t("feed.intro")}</p>
-
-        {!listed && (
-          <div className="surface mt-5 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="font-semibold text-foreground">{t(`feed.notListed.${visibility === "hidden" ? "hidden" : "draft"}.title`)}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{t(`feed.notListed.${visibility === "hidden" ? "hidden" : "draft"}.body`)}</p>
-            </div>
-            <Button asChild className="shrink-0">
-              <Link to={visibility === "hidden" ? "/sitter/profile" : sitterResumePath(state)}>
-                {t("feed.notListed.action")}
-                <ArrowRight className="rtl:-scale-x-100" aria-hidden="true" />
-              </Link>
-            </Button>
-          </div>
-        )}
-
-        <ChipGroup
-          className="mt-5"
-          label={t("feed.filterLabel")}
-          value={care ?? "all"}
-          onChange={(value) => setCare(value === "all" ? null : value)}
-          options={[
-            { value: "all", label: t("feed.filterAll") },
-            ...CARE_TYPES.filter((c) => profile.services.length === 0 || profile.services.includes(c)).map((c) => ({
-              value: c,
-              label: t(`care.${c}`),
-            })),
-          ]}
+      <div className="mx-auto max-w-[1080px]">
+        {/* §6.1: no big title — the two tabs are the header. */}
+        <h1 className="sr-only">{t("feed.title")}</h1>
+        <Segmented
+          className="w-full sm:inline-grid sm:w-auto"
+          stretch
+          equal={false}
+          idPrefix="feed"
+          label={t("feed.title")}
+          value={criteria.tab}
+          onChange={(tab) => {
+            setSelected(null);
+            write({ ...criteria, tab });
+          }}
+          items={FEED_TABS.map((key) => ({ key, label: t(`feed.tabs.${key}`) }))}
         />
+        <SegmentPanel idPrefix="feed" activeKey={criteria.tab} className="mt-2">
+          <div className="sticky top-14 z-20 -mx-4 bg-background/95 px-4 pb-3 pt-2 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:top-[4.5rem] md:mx-0 md:px-0">
+            <ExploreBar
+              placeLabel={placeLabel}
+              nearMe={criteria.near}
+              onPlace={() => setPlaceOpen(true)}
+              filterCount={feedFilterCount(criteria)}
+              onFilters={openFilters}
+              display={display}
+              onDisplay={(next) => {
+                setSelected(null);
+                write(criteria, { display: next });
+                if (next === "map") window.scrollTo({ top: 0 });
+              }}
+              countText={t("feed.count", { count: shown.length })}
+              orderText={display === "map" ? t("map.approxLine") : orderText}
+              areaActive={Boolean(area)}
+              onClearArea={() => write(criteria, { area: null })}
+            />
+          </div>
 
-        <DemoNotice className="mt-5" title={t("feed.demoTitle")} body={t("feed.demoBody")} />
-
-        {fits.length === 0 ? (
-          <EmptyState
-            className="mt-6"
-            icon={Megaphone}
-            title={t("feed.empty.title")}
-            body={t(outside.length ? "feed.empty.bodyOutside" : "feed.empty.body")}
-          />
-        ) : (
-          <section aria-labelledby="feed-fits" className="mt-6">
-            <h2 id="feed-fits" className="text-title font-semibold text-foreground">
-              {undeclared ? t("feed.allTitle", { count: fits.length }) : t("feed.fitsTitle", { count: fits.length })}
-            </h2>
-            {undeclared && <p className="mt-1 text-sm text-muted-foreground">{t("feed.undeclared")}</p>}
-            <ul role="list" className="mt-3 grid gap-3">
-              {fits.map(card)}
-            </ul>
-          </section>
-        )}
-
-        {outside.length > 0 && (
-          <section aria-labelledby="feed-outside" className="mt-8">
-            {/* The disclosure pattern: the button INSIDE the heading, so the
-                heading stays in the outline and the control keeps its role. */}
-            <h2 id="feed-outside" className="text-title font-semibold text-foreground">
-              <button
-                type="button"
-                aria-expanded={showOutside}
-                aria-controls="feed-outside-list"
-                onClick={() => setShowOutside((v) => !v)}
-                className="-ms-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                {t("feed.outsideTitle", { count: outside.length })}
-                <ChevronDown className={cn("size-5 transition-transform duration-200 ease-out", showOutside && "rotate-180")} aria-hidden="true" />
-              </button>
-            </h2>
-            <div id="feed-outside-list" hidden={!showOutside}>
-              {showOutside && <ul role="list" className="mt-3 grid gap-3 animate-fade-in">{outside.map(card)}</ul>}
+          {!listed && (
+            <div className="mb-4 flex flex-col gap-3 rounded-2xl bg-card p-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="font-semibold text-foreground">{t(`feed.notListed.${visibility === "hidden" ? "hidden" : "draft"}.title`)}</p>
+                <p className="mt-0.5 text-sm text-muted-foreground">{t(`feed.notListed.${visibility === "hidden" ? "hidden" : "draft"}.body`)}</p>
+              </div>
+              <Button asChild className="shrink-0">
+                <Link to={visibility === "hidden" ? "/sitter/profile" : sitterResumePath(state)}>
+                  {t("feed.notListed.action")}
+                  <ArrowRight className="rtl:-scale-x-100" aria-hidden="true" />
+                </Link>
+              </Button>
             </div>
-          </section>
-        )}
+          )}
+
+          {display === "list" && (
+            <div className="mt-2">
+              <DemoNotice compact className="mb-4" title={t("feed.demoTitle")} body={t("feed.demoBody")} />
+              {shown.length === 0 ? (
+                empty
+              ) : (
+                <ul role="list" className="grid gap-3 md:grid-cols-2">
+                  {shown.map(card)}
+                </ul>
+              )}
+            </div>
+          )}
+
+          {mapOpened && (
+            <div hidden={display !== "map"} className="mt-1">
+              <ExploreMap
+                zones={zones}
+                selectedId={selected}
+                onSelect={setSelected}
+                frameKey={frameKey}
+                userPoint={point}
+                onLocate={position.locate}
+                locating={position.state.status === "locating"}
+                onAreaSearch={(bbox) => {
+                  setSelected(null);
+                  write(criteria, { area: bbox });
+                }}
+                locale={lng}
+                label={t("map.label.sitter")}
+                onShowList={() => write(criteria, { display: "list" })}
+                preview={
+                  selectedItems.length > 0 ? (
+                    <ZonePreview zoneId={selected as string} onClose={() => setSelected(null)}>
+                      {selectedItems.map((e) => (
+                        <PostMini key={e.post.id} entry={e} undeclared={undeclared} />
+                      ))}
+                    </ZonePreview>
+                  ) : null
+                }
+              />
+            </div>
+          )}
+        </SegmentPanel>
       </div>
+
+      <LocationSheet
+        open={placeOpen}
+        onOpenChange={setPlaceOpen}
+        value={{ near: criteria.near, wilaya: criteria.wilaya, commune: criteria.commune }}
+        anyWilayaLabel={profilePlace ? t("feed.place.profile", { place: profilePlace }) : undefined}
+        onApply={(place) => write({ ...criteria, near: place.near, wilaya: place.wilaya, commune: place.commune }, { area: null })}
+      />
+
+      <ExploreSheet
+        open={filtersOpen}
+        onOpenChange={setFiltersOpen}
+        title={t("explore.filters.title")}
+        description={t("feed.filters.description")}
+        onApply={() => {
+          write(draft);
+          setFiltersOpen(false);
+        }}
+        onReset={() => setDraft({ ...EMPTY_FEED, tab: draft.tab, near: draft.near, wilaya: draft.wilaya, commune: draft.commune })}
+        resetDisabled={feedFilterCount(draft) === 0}
+        applyLabel={t("feed.filters.apply")}
+      >
+        <fieldset>
+          <legend id="ff-species" className="mb-3 text-[0.9375rem] font-semibold text-foreground">
+            {t("explore.animal")}
+          </legend>
+          <ChipGroup
+            labelledBy="ff-species"
+            value={draft.species ?? ANY}
+            onChange={(v) => setDraft({ ...draft, species: v === ANY ? null : (v as PetCategory) })}
+            options={[
+              { value: ANY, label: t("explore.anyAnimal") },
+              ...SPECIES.map((sp) => ({ value: sp, label: t(`species.${sp}`), icon: SPECIES_ICON[sp] })),
+            ]}
+          />
+        </fieldset>
+
+        <fieldset>
+          <legend id="ff-care" className="mb-3 text-[0.9375rem] font-semibold text-foreground">
+            {t("explore.care")}
+          </legend>
+          <ChipGroup
+            labelledBy="ff-care"
+            value={draft.care ?? ANY}
+            onChange={(v) => setDraft({ ...draft, care: v === ANY ? null : (v as CareType) })}
+            options={[{ value: ANY, label: t("explore.anyCare") }, ...CARE_TYPES.map((c) => ({ value: c, label: t(`care.${c}`) }))]}
+          />
+        </fieldset>
+
+        <div>
+          <DateRangeField
+            singleDay={false}
+            value={draft.dates}
+            onChange={(dates) => setDraft({ ...draft, dates })}
+            singleLabel={t("need.care.dateLabel")}
+            startLabel={t("need.care.startLabel")}
+            endLabel={t("need.care.endLabel")}
+            help={t("feed.filters.datesHelp")}
+          />
+          {draft.dates && (
+            <Button type="button" variant="ghost" size="sm" className="-ms-3 mt-2 h-11 text-muted-foreground" onClick={() => setDraft({ ...draft, dates: null })}>
+              {t("search.filters.clearDates")}
+            </Button>
+          )}
+        </div>
+
+        <fieldset>
+          <legend id="ff-distance" className="mb-3 text-[0.9375rem] font-semibold text-foreground">
+            {t("feed.filters.distance")}
+          </legend>
+          <ChipGroup
+            labelledBy="ff-distance"
+            value={draft.distance ?? ANY}
+            onChange={(v) => setDraft({ ...draft, distance: v === ANY ? null : (v as FeedCriteria["distance"]) })}
+            options={[
+              { value: ANY, label: t("feed.distance.any") },
+              /* « Ma commune » only where a commune is known to order from. */
+              ...FEED_DISTANCES.filter((d) => d !== "commune" || Boolean(!draft.near && (draft.commune || (!draft.wilaya && profile.communeCode)))).map((d) => ({
+                value: d,
+                label: t(`feed.distance.${d}`),
+              })),
+            ]}
+          />
+          <p className="mt-2 text-sm text-muted-foreground">{t("feed.filters.distanceNote")}</p>
+        </fieldset>
+      </ExploreSheet>
     </div>
   );
 }
 
+/** A request in the map's preview: the animal, the service and the dates;
+    the whole card opens it. */
+function PostMini({ entry, undeclared }: { entry: FeedEntry; undeclared: boolean }) {
+  const { t } = useTranslation();
+  const lng = useAppLocale();
+  const { post, compat } = entry;
+  return (
+    <li className="w-[min(20rem,86%)] shrink-0 snap-start">
+      <Link
+        to={postPath("sitter", post.id)}
+        className="surface-press flex items-center gap-3 rounded-2xl bg-card p-3 shadow-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <AnimalPortrait species={post.pet.species} className="size-14 shrink-0 rounded-xl" sizes="56px" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[0.9375rem] font-semibold text-foreground">
+            <bdi>{post.pet.name}</bdi>
+            <span className="font-normal text-muted-foreground"> · {categoryText(post.pet, t)}</span>
+          </span>
+          <span className="mt-0.5 block truncate text-sm text-foreground">
+            {t(`care.${post.careType}`)} · {formatDateRange(post.dates, lng)}
+          </span>
+          {!undeclared && (
+            <span className={compat.level === "incompatible" ? "mt-0.5 block truncate text-xs text-muted-foreground" : "mt-0.5 block truncate text-xs font-semibold text-foreground"}>
+              {t(entry.outside ? `feed.mini.outside.${entry.outside}` : compat.level === "unknown" ? "map.toConfirm" : "feed.mini.fits")}
+            </span>
+          )}
+        </span>
+      </Link>
+    </li>
+  );
+}

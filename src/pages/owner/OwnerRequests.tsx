@@ -2,10 +2,9 @@ import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 
-import { PostCard } from "@/components/posts/post-ui";
 import { postStatusKey, proposalStatusKey, requestStatusKey } from "@/components/posts/post-status";
 import DraftCards from "@/components/requests/DraftCards";
-import { DirectRequestRow, ProposalRow, RowGroup } from "@/components/requests/rows";
+import { DirectRequestRow, PostRow, ProposalRow, RowGroup } from "@/components/requests/rows";
 import Segmented, { SegmentPanel } from "@/components/shared/Segmented";
 import { DemoLine } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
@@ -50,7 +49,7 @@ export default function OwnerRequests() {
   const setTab = (next: RequestsTab) => setParams({ tab: next }, { replace: true, preventScrollReset: true });
 
   const directRow = (r: (typeof direct)[number]) => <DirectRequestRow key={r.id} request={r} to={`/owner/requests/${r.id}`} who="sitter" />;
-  const postRow = (p: (typeof posts)[number]) => <PostCard key={p.id} post={p} to={postPath("owner", p.id)} />;
+  const postRow = (p: (typeof posts)[number]) => <PostRow key={p.id} post={p} to={postPath("owner", p.id)} />;
   const proposalRow = (p: (typeof proposals)[number]) => (
     <ProposalRow key={p.id} proposal={p} post={findPost(state, p.postId)} to={postPath("owner", p.postId)} who="sitter" />
   );

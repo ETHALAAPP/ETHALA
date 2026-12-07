@@ -6,8 +6,9 @@ import { ChevronDown, MessageCircleQuestion } from "lucide-react";
 import { CARE_ICON } from "@/components/icons/domain-icons";
 import { AnimalPortrait } from "@/components/illustrations/animals";
 import { KindTag } from "@/components/posts/post-ui";
-import { proposalStatusKey, requestStatusKey } from "@/components/posts/post-status";
+import { postStatusKey, proposalStatusKey, requestStatusKey } from "@/components/posts/post-status";
 import StatusBadge from "@/components/shared/StatusBadge";
+import { placeName } from "@/data/algeria";
 import { awaitingReplyFrom } from "@/data/clarification";
 import type { CarePost, Proposal } from "@/data/publications";
 import { sitterNameFor } from "@/data/repository";
@@ -60,6 +61,46 @@ export function DirectRequestRow({ request, to, who }: { request: CareRequest; t
               {t("clarify.questionForYouShort")}
             </span>
           )}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+/** The owner's own published request, as a row beside their direct ones
+    (ETHALA 1.0): the animal, the approximate zone instead of a person —
+    nobody is addressed yet — the service and dates, the status. */
+export function PostRow({ post, to }: { post: CarePost; to: string }) {
+  const { t } = useTranslation();
+  const lng = useAppLocale();
+  const CareIcon = CARE_ICON[post.careType];
+  const area = placeName({ wilayaCode: post.wilayaCode, communeCode: post.communeCode }, lng);
+  return (
+    <li>
+      <Link to={to} className={ROW}>
+        <AnimalPortrait species={post.pet.species} className="size-12 shrink-0 rounded-full" sizes="48px" />
+        <span className="min-w-0 flex-1">
+          <span className="block break-words text-name font-semibold text-foreground">
+            <bdi>{post.pet.name}</bdi>
+            {area && (
+              <>
+                <span className="text-muted-foreground"> · </span>
+                <bdi className="font-normal text-muted-foreground">{area}</bdi>
+              </>
+            )}
+          </span>
+          <span className="mt-0.5 flex items-start gap-1.5 text-sm text-muted-foreground">
+            <CareIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span className="min-w-0 break-words">
+              {t(`care.${post.careType}`)}
+              <span aria-hidden="true"> · </span>
+              <bdi>{formatDateRange(post.dates, lng)}</bdi>
+            </span>
+          </span>
+          <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <StatusBadge status={postStatusKey(post)} />
+            <KindTag kind="post" />
+          </span>
         </span>
       </Link>
     </li>

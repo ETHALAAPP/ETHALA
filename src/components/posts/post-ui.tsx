@@ -1,12 +1,11 @@
-import { CircleCheck, CircleHelp, CircleSlash, FileText } from "lucide-react";
+import { CalendarDays, CircleCheck, CircleHelp, CircleSlash, FileText, MapPin } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { CARE_ICON } from "@/components/icons/domain-icons";
 import { AnimalPortrait } from "@/components/illustrations/animals";
 import { ageText, categoryText } from "@/components/request/pet-facts";
-import StatusBadge from "@/components/shared/StatusBadge";
-import { postStatusKey, useNeedsText } from "./post-status";
+import { useNeedsText } from "./post-status";
 import { placeName } from "@/data/algeria";
 import type { Compatibility } from "@/data/compatibility";
 import { kindLabel } from "@/data/pets";
@@ -18,25 +17,26 @@ import { formatDateRange } from "@/utils/dates";
 import { isolate } from "@/utils/format";
 
 /* ---------------------------------------------------------------------------
-   PUBLISHED REQUESTS ON SCREEN (Nidz 1.7) — the pieces the sitter feed, the
+   PUBLISHED REQUESTS ON SCREEN (ETHALA 1.7, cards 1.0) — the pieces the sitter feed, the
    owner's Demandes and the details share, so a post reads the same wherever
    it appears.
    ------------------------------------------------------------------------ */
 
-/** One published request as a row-card: the animal, the service and dates,
-    the approximate area, and its status. A link. */
+/** One published request as a card (ETHALA 1.0 §6.3): the animal's picture,
+    who it is (name, category, breed or species, age when known), then one
+    pictogram per fact — the service, the dates, the approximate area — a
+    preview of the needs, and what fits. The whole card is the link: one tab
+    stop, no second button saying the same thing. */
 export function PostCard({
   post,
   to,
   compat,
-  showStatus = true,
   className,
   footer,
 }: {
   post: CarePost;
   to: string;
   compat?: Compatibility | null;
-  showStatus?: boolean;
   className?: string;
   footer?: React.ReactNode;
 }) {
@@ -52,41 +52,58 @@ export function PostCard({
     <li className={cn("list-none", className)}>
       <Link
         to={to}
-        className="surface surface-press flex gap-3.5 p-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="surface surface-press flex h-full flex-col gap-3 p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
-        <AnimalPortrait species={post.pet.species} className="size-[4.5rem] shrink-0 rounded-lg" sizes="72px" />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <p className="min-w-0 text-[0.9375rem] font-semibold leading-snug text-foreground">
+        <div className="flex items-start gap-3.5">
+          <AnimalPortrait species={post.pet.species} className="size-20 shrink-0 rounded-2xl" sizes="80px" />
+          <div className="min-w-0 flex-1">
+            <p className="break-words text-name font-semibold text-foreground">
               <bdi>{post.pet.name}</bdi>
-              <span className="font-normal text-muted-foreground">
-                {" "}
-                · {categoryText(post.pet, t)}
-                {kind ? ` · ${kind}` : ""}
-              </span>
             </p>
-            {showStatus && <StatusBadge status={postStatusKey(post)} />}
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              {categoryText(post.pet, t)}
+              {kind ? ` · ${kind}` : ""}
+              {age ? ` · ${age}` : ""}
+            </p>
+            {post.isDemoFixture && <p className="mt-1 text-xs font-medium text-muted-foreground">{t("posts.example")}</p>}
           </div>
-          <p className="mt-1 flex items-center gap-1.5 text-sm text-foreground">
-            <CareIcon className="size-4 shrink-0 text-primary" aria-hidden="true" />
-            <span className="min-w-0">
-              {t(`care.${post.careType}`)} · {formatDateRange(post.dates, locale)}
-            </span>
+        </div>
+
+        {/* Plain lines, not a list: inside a link a list is announced as
+            one more structure to walk through for three short facts. */}
+        <div className="space-y-1.5 text-sm text-foreground">
+          <p className="flex items-start gap-2">
+            <CareIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+            <span className="min-w-0 font-medium">{t(`care.${post.careType}`)}</span>
           </p>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            {isolate(area ?? "")}
-            {age ? ` · ${age}` : ""}
+          <p className="flex items-start gap-2">
+            <CalendarDays className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+            <span className="min-w-0">{formatDateRange(post.dates, locale)}</span>
           </p>
-          {needs.kind === "text" && (
-            <p className="mt-1.5 line-clamp-2 text-sm text-foreground">
+          {area && (
+            <p className="flex items-start gap-2">
+              <MapPin className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+              <span className="min-w-0 break-words">{isolate(area)}</span>
+            </p>
+          )}
+        </div>
+
+        {needs.kind === "text" && (
+          /* The padding sits outside the clamp, or the clamped third line
+             shows through it. */
+          <div className="rounded-xl bg-muted/60 px-3 py-2">
+            <p className="line-clamp-2 text-sm text-foreground">
               <span className="font-medium">{t("needs.labelInline")} </span>
               {needs.text}
             </p>
-          )}
-          {compat && <CompatLine compat={compat} className="mt-2" />}
-          {post.isDemoFixture && <p className="mt-1.5 text-xs font-medium text-muted-foreground">{t("posts.example")}</p>}
-          {footer}
-        </div>
+          </div>
+        )}
+        {(compat || footer) && (
+          <div className="mt-auto">
+            {compat && <CompatLine compat={compat} />}
+            {footer}
+          </div>
+        )}
       </Link>
     </li>
   );
