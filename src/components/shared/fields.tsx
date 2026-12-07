@@ -116,7 +116,7 @@ export function FieldShell({
  * A question answered with chips: the visible label, an optional grey "!"
  * for the secondary why, an optional visible help line for what must not be
  * hidden, then a single-choice chip row. One component so every chip question
- * in Nidz looks and reads the same (1.4, step 3).
+ * in ETHALA looks and reads the same (1.4, step 3).
  */
 export function ChipField<T extends string>({
   label,
@@ -264,7 +264,7 @@ export function LocationFields({
   const wilaya = getWilaya(wilayaCode);
   const communes = communesOf(wilayaCode);
   /* Three different states, and they must not be blurred into one empty list:
-     no wilaya chosen yet, a wilaya whose commune list Nidz does not carry, and
+     no wilaya chosen yet, a wilaya whose commune list ETHALA does not carry, and
      a wilaya with its communes. Only the third gets a picker. */
   const communeListMissing = Boolean(wilaya) && !hasCommuneCoverage(wilayaCode);
 
@@ -318,7 +318,7 @@ export function LocationFields({
           communeListMissing ? (
             /* Said plainly rather than shown as an empty picker. An empty
                commune list would read as "this wilaya has no communes", which
-               is false everywhere — what is true is that Nidz does not carry
+               is false everywhere — what is true is that ETHALA does not carry
                the list yet (see KNOWN_GAPS in src/data/algeria/metadata.ts). */
             <p id={id} aria-describedby={describedBy} className="text-sm text-muted-foreground">
               {t("location.communeListUnavailable")}
@@ -434,7 +434,7 @@ export function DateRangeField({
  * There is no server in this project, so nothing is uploaded and nothing is
  * stored: the file becomes an object URL, is shown, and is forgotten on
  * reload. The copy says exactly that. Anything that looked like a completed
- * upload would be claiming infrastructure Nidz does not have.
+ * upload would be claiming infrastructure ETHALA does not have.
  */
 export function PhotoField({
   label,

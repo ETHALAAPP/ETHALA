@@ -163,7 +163,7 @@ const App = () => {
     <TooltipProvider>
       {/* ONE toast system (Audit 1.3 LOT 10). Neither was ever called; both
           were mounted. The shadcn/Radix toaster stays: it is built on the
-          Nidz tokens. Sonner was unmounted because it follows `next-themes`
+          ETHALA tokens. Sonner was unmounted because it follows `next-themes`
           with a "system" default, so on a phone in dark mode it would have
           drawn dark toasts in a product with no dark mode. Its component file
           and dependency are left in place — removing a dependency is a
@@ -265,7 +265,7 @@ const App = () => {
               <Route path="/pets" element={<Navigate to="/" replace />} />
               <Route path="/search" element={<Search />} />
               <Route path="/sitters/:id" element={<SitterProfile />} />
-              {/* The legacy registration page promised a verification Nidz
+              {/* The legacy registration page promised a verification ETHALA
                   cannot perform. The flow that replaced it starts here. */}
               <Route path="/sitter/register" element={<Navigate to="/sitter/start" replace />} />
               <Route path="/sitter/feed" element={<SitterFeed />} />

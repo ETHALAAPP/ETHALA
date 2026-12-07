@@ -7,7 +7,7 @@
    to say that a proposal sent to it will not be read by anybody.
 
    The owners are a first name and an initial, like every public identity in
-   Nidz; there is no contact detail of any kind, because a post never carries
+   ETHALA; there is no contact detail of any kind, because a post never carries
    one. Dates are day offsets from today, so the feed never drifts into the
    past. The needs are authored in the three languages (`demoNotes`) because
    they are fixture content; a real owner's words are shown as typed.

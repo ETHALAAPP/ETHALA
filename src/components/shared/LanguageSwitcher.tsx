@@ -38,7 +38,7 @@ const ORDER: AppLocale[] = ["fr", "ar", "en"];
  * each entry marked up in its own language (`lang`), so it is read and
  * shaped correctly.
  *
- * Selecting writes an EXPLICIT choice (`setLocale`), which is what stops Nidz
+ * Selecting writes an EXPLICIT choice (`setLocale`), which is what stops ETHALA
  * following the device from then on.
  */
 /** What the trigger shows beside its icon when `withCode` is set. */

@@ -97,9 +97,10 @@ export default function SitterPreview() {
         }
       >
         {/* What the categories mean, stated once. Everything on this profile
-            is category A — declared. Nidz has verified nothing, there are no
+            is category A — declared. ETHALA has verified nothing, there are no
             reviews, and nothing has been measured (§6). */}
         <DemoNotice
+          compact
           className="mb-8"
           title={t("sitterFlow.preview.provenanceTitle")}
           body={t("sitterFlow.preview.provenanceBody")}

@@ -14,7 +14,7 @@ export type AppLocale = typeof SUPPORTED_LOCALES[number];
 /**
  * Where an EXPLICIT language choice is stored.
  *
- * The distinction this key exists to make (§89): a language Nidz guessed from
+ * The distinction this key exists to make (§89): a language ETHALA guessed from
  * the device is not the same fact as a language the person chose, and only the
  * second should survive as a preference.
  *
@@ -111,10 +111,10 @@ i18n
     },
     detection: {
       /* Exactly two sources, and that is deliberate.
-         §89 asks for one rule the interface can state plainly: Nidz follows
+         §89 asks for one rule the interface can state plainly: ETHALA follows
          your device until you choose, and after that it keeps your choice.
          `querystring` was a third source that Settings could not describe —
-         someone arriving on a shared `?lng=ar` link would be told Nidz was
+         someone arriving on a shared `?lng=ar` link would be told ETHALA was
          "following your device's language" while it was doing nothing of the
          kind. Removed rather than papered over with a third status string for a
          path nothing in the product links to. */

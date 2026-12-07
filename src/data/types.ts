@@ -1,9 +1,9 @@
 /* ---------------------------------------------------------------------------
-   NIDZ DOMAIN TYPES — shared by the demo fixtures, the demo state store and
+   ETHALA DOMAIN TYPES — shared by the demo fixtures, the demo state store and
    every screen. One definition per concept: a request created by an owner and
    a request answered by a sitter are the SAME record, not two shapes.
 
-   Nothing here models a capability Nidz does not have. There is no payment,
+   Nothing here models a capability ETHALA does not have. There is no payment,
    no booking, no verification result, no rating, no review, no response-time
    metric and no platform-observed counter, because no mechanism produces any
    of them (design system §6.1, §8.3, §28).
@@ -27,7 +27,7 @@ export function localized(value: Localized, locale: AppLocale): string {
 
 /** One string in every locale slot.
  *
- * What a sitter types about themselves is their own words, and Nidz does not
+ * What a sitter types about themselves is their own words, and ETHALA does not
  * translate user content — so the same text is what every visitor sees,
  * whichever language the interface is in. The `Localized` shape exists for the
  * FIXTURES, which are authored three times on purpose. */
@@ -36,7 +36,7 @@ export function asLocalized(text: string): Localized {
 }
 
 /**
- * The animal categories Nidz handles (Nidz 1.7 — thirteen, from the supplied
+ * The animal categories ETHALA handles (Nidz 1.7 — thirteen, from the supplied
  * catalogue). The order is the catalogue's: dog, cat and bird first, then the
  * other cage birds, the small mammals, fish and the reptiles. The full
  * description of each category (illustration, classification, compatible
@@ -86,7 +86,7 @@ export function isSpecies(value: unknown): value is Species {
 /**
  * What an OWNER may say their animal is: one of the categories, or « Autre »
  * with their own words. « Autre » is never a category a sitter accepts —
- * nobody is assumed to take an animal Nidz cannot name (Nidz 1.7 §6.3).
+ * nobody is assumed to take an animal ETHALA cannot name (Nidz 1.7 §6.3).
  */
 export type PetCategory = Species | "other";
 export const PET_CATEGORIES: readonly PetCategory[] = [...SPECIES, "other"];
@@ -169,7 +169,7 @@ export type SitterHousing = {
  *
  * TYPING ONE OF THESE VERIFIES NOTHING. Declared profession and verified
  * credential are two different facts and are never merged: there is no
- * credential check in Nidz, so every profile that names a profession is
+ * credential check in ETHALA, so every profile that names a profession is
  * exactly as unverified as one that does not.
  */
 export type ProfessionKind =
@@ -209,7 +209,7 @@ export type ProfessionalBackground = {
   /** Years in that field. Null until answered; zero is a real answer. */
   years: number | null;
   /** Whether the sitter says they could produce a document if asked.
-      A STATEMENT BY THEM, and the furthest Nidz gets — nothing checks it and
+      A STATEMENT BY THEM, and the furthest ETHALA gets — nothing checks it and
       no badge follows from it (§68). */
   canEvidence: Declared;
 };
@@ -250,7 +250,7 @@ export type SitterExperience = {
  */
 export type SitterProfile = {
   id: string;
-  /** Public identity is a first name plus an initial (§27). Nidz never shows
+  /** Public identity is a first name plus an initial (§27). ETHALA never shows
       a full legal name or an exact address on a public profile. */
   publicName: string;
   /** Where the sitter offers care, at wilaya granularity. Required to publish;
@@ -273,7 +273,7 @@ export type SitterProfile = {
   acceptedSpecies: Species[];
   /** Per accepted category, whether every breed / species is accepted or only
       some (Nidz 1.7 §19). A category with no entry, or one whose
-      classification Nidz does not ask about, is accepted whole — that is what
+      classification ETHALA does not ask about, is accepted whole — that is what
       a pre-1.7 « j'accepte les chiens » declared. */
   acceptedKinds: Partial<Record<Species, KindAcceptance>>;
   maxAnimals: number;
@@ -284,7 +284,7 @@ export type SitterProfile = {
       the sitter's own limits, never as a warning about the sitter. */
   limits: Localized[];
   /** Periods the sitter has DECLARED unavailable. This is a statement by the
-      sitter, not a booking calendar: Nidz holds no reservations, so a date
+      sitter, not a booking calendar: ETHALA holds no reservations, so a date
       outside these ranges means "not declared unavailable", never "confirmed
       free". Every surface that reads this must say so. */
   declaredUnavailable: DateRange[];

@@ -66,7 +66,7 @@ export function getWilayaOfCommune(id: string | null | undefined): Wilaya | null
   return commune ? getWilaya(commune.wilayaId) : null;
 }
 
-/** The communes Nidz carries for this wilaya. Empty is a real answer — see
+/** The communes ETHALA carries for this wilaya. Empty is a real answer — see
     `hasCommuneCoverage`, which is how a screen tells "none listed" apart from
     "none exist". */
 export function communesOf(wilayaId: string | null | undefined): readonly Commune[] {
@@ -74,7 +74,7 @@ export function communesOf(wilayaId: string | null | undefined): readonly Commun
 }
 
 /**
- * Whether Nidz has the commune list for this wilaya.
+ * Whether ETHALA has the commune list for this wilaya.
  *
  * Distinct from `communesOf(...).length > 0` on purpose: a screen must be able
  * to say "we do not carry the commune list for this wilaya yet" rather than
@@ -149,7 +149,7 @@ export function wilayaName(id: string | null | undefined, locale: AppLocale): st
   return wilaya ? localized(wilaya.name, locale) : null;
 }
 
-/** "Hydra" — the approximate zone shown publicly. Nidz holds no exact address
+/** "Hydra" — the approximate zone shown publicly. ETHALA holds no exact address
     for anyone, so there is nothing more precise to leak (§27). */
 export function communeName(id: string | null | undefined, locale: AppLocale): string | null {
   const commune = getCommune(id);

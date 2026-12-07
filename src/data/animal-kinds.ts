@@ -17,7 +17,7 @@
 
    ORDER. Each list starts with what an owner here is likely to look for, so
    the first screenful answers most people. That order is a practical one, not
-   a popularity statistic: Nidz has no Algerian registration data and shows
+   a popularity statistic: ETHALA has no Algerian registration data and shows
    no « populaire » label anywhere (§7.1). Where the list carries a « mixed /
    common » entry it comes first, because it is the most common honest answer.
 

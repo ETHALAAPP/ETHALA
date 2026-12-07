@@ -23,7 +23,7 @@ import type { Localized } from "./types";
    asked" are different facts and a system that conflates them cannot be
    audited.
 
-   WHAT NIDZ CANNOT DO ABOUT THIS TODAY: enforce any of it. There is no
+   WHAT ETHALA CANNOT DO ABOUT THIS TODAY: enforce any of it. There is no
    backend, so consent is a field a browser holds, and nothing stops a
    determined person editing it. The states are real; the enforcement is not,
    and no screen may imply otherwise.
@@ -73,7 +73,7 @@ export type PortfolioItem = {
   /**
    * The image.
    *
-   * For a fixture this is a description rather than a file: Nidz has no
+   * For a fixture this is a description rather than a file: ETHALA has no
    * consented photography, and a stock photograph presented as a real stay is
    * the anti-pattern §21 and §40 name. For an item the visitor adds it is an
    * object URL — never uploaded, never persisted.

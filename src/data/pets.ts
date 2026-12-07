@@ -103,7 +103,7 @@ export type HabitatDetails = {
  * The private half.
  *
  * Feeding, medication and who to call. §83 keeps this out of any public
- * surface, and Nidz has no public pet profile at all — a pet is described to a
+ * surface, and ETHALA has no public pet profile at all — a pet is described to a
  * sitter as part of a request. Kept in its own record so that "what is shown"
  * and "what is only shared with someone caring for the animal" stay
  * structurally separable rather than separated by discipline (§96).
@@ -396,7 +396,7 @@ function oneOf<T extends string>(value: unknown, allowed: readonly T[]): T | nul
 }
 
 /**
- * Read one pet out of untrusted storage, from ANY version Nidz has shipped.
+ * Read one pet out of untrusted storage, from ANY version ETHALA has shipped.
  *
  * Two jobs at once, deliberately in one place:
  *

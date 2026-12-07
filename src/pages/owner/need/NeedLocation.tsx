@@ -31,7 +31,7 @@ type Method = "manual" | "nearby";
  * Two methods, chosen explicitly:
  *
  *   Sélectionner manuellement  wilaya (required) and commune (optional), from
- *                              Nidz's reference of the 69 wilayas and 1 541
+ *                              ETHALA's reference of the 69 wilayas and 1 541
  *                              communes. Never asks for a position.
  *   À proximité de moi         the device position, asked only when the
  *                              person presses « Utiliser ma position », kept

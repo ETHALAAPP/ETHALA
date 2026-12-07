@@ -7,10 +7,10 @@ import type { Localized } from "@/data/types";
  * `officialCode` is `null` for the eleven wilayas created in 2026: published
  * sources disagree about their numbers, and guessing would be exactly the
  * fabrication the audit forbids. `id` is the stable identifier, and the only
- * thing Nidz stores, routes on or compares.
+ * thing ETHALA stores, routes on or compares.
  *
  * `communeCoverage` is an honest statement about THIS dataset, not about the
- * country. "none" means Nidz does not yet carry the commune list for that
+ * country. "none" means ETHALA does not yet carry the commune list for that
  * wilaya — never that the wilaya has no communes.
  *
  * Committed rather than fetched: this is reference data that changes with a

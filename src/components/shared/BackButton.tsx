@@ -8,7 +8,7 @@ import { useBack } from "@/hooks/use-back";
 import { cn } from "@/lib/utils";
 
 /**
- * The one back control in Nidz (§86) — and, since the 1.4 corrections, one
+ * The one back control in ETHALA (§86) — and, since the 1.4 corrections, one
  * FORM of it: a white round button with an ink arrow, at the inline start of
  * the sticky top bar, on every secondary screen.
  *
@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
  * (a bare glyph, a labelled pill in the page body, a round pill in a bar), and
  * the labelled one scrolled away with the content. Now:
  *
- *  - **One shape.** `size-11` (44px, the Nidz floor for an important mobile
+ *  - **One shape.** `size-11` (44px, the ETHALA floor for an important mobile
  *    action, §17), `bg-card` white, `text-foreground` ink (#18211F, 14.5:1 on
  *    white), the bar-control shadow so it reads on the mist ground.
  *  - **One place.** Inside the browsable shell the control portals into the
@@ -43,7 +43,7 @@ export default function BackButton({
   label,
   className,
 }: {
-  /** Where back goes when there is no Nidz history to pop — a deep link, a
+  /** Where back goes when there is no ETHALA history to pop — a deep link, a
       fresh tab, or a screen arrived at through `<Navigate replace>`. */
   fallback: string;
   /** Overrides the generic name when a screen can say something better, e.g.

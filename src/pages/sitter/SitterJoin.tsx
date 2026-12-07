@@ -85,7 +85,7 @@ const SCOPE = "sitter-location";
  *
  * AUDIT 1.3.1: THE WILAYA IS REQUIRED, THE COMMUNE IS NOT. The commune used
  * to be mandatory, which blocked registration outright in every wilaya whose
- * commune list Nidz did not carry — the picker had nothing to choose and the
+ * commune list ETHALA did not carry — the picker had nothing to choose and the
  * form would not continue. Every wilaya now has its communes, and choosing
  * one is still optional: a wilaya alone is a complete answer, shown publicly
  * as the wilaya. `checkLocation` is the rule, shared with every other
@@ -94,7 +94,7 @@ const SCOPE = "sitter-location";
  * The privacy line is the field's own help text: §27 requires explaining why
  * location is asked, and the explanation belongs next to the thing it
  * explains. What a profile shows publicly is the commune — or the wilaya —
- * never an address: Nidz never collects one.
+ * never an address: ETHALA never collects one.
  */
 export function SitterLocation() {
   const { t } = useTranslation();

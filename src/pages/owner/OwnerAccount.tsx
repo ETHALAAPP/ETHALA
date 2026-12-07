@@ -33,7 +33,7 @@ const DIGITS = /^\d{9}$/;
  * simulated code, then continued — three of which existed to stage a
  * verification that never happened. §15 wants this to be fast, and everything
  * before it works without an account at all: browsing, filtering and reading a
- * profile need no identity, so the first time Nidz asks for one is the first
+ * profile need no identity, so the first time ETHALA asks for one is the first
  * time it genuinely needs one.
  *
  * WHAT IS ASKED FOR, AND WHY — the §96 test applied field by field:
@@ -42,8 +42,8 @@ const DIGITS = /^\d{9}$/;
  *     entitled to know who is asking. Only the first name and an initial ever
  *     become public (§27).
  *   - Date of birth: withdrawn at Audit 1.3 LOT 08 — see below.
- *   - Wilaya and commune — OPTIONAL. How Nidz makes the first search relevant. It
- *     is administrative granularity on purpose — Nidz holds no exact address
+ *   - Wilaya and commune — OPTIONAL. How ETHALA makes the first search relevant. It
+ *     is administrative granularity on purpose — ETHALA holds no exact address
  *     for anyone, so there is nothing more precise to leak (§29).
  *   - Which animals you have. Multi-select, because a household is often not
  *     one species. It seeds discovery; it is not a claim about the animals,

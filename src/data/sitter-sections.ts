@@ -49,7 +49,7 @@ import type { SitterProfile } from "./types";
      never a condition of publication: experience, professional background,
      how the animals are cared for, limits, declared unavailability, and the
      verification page (which can be read but never "completed", because
-     Nidz verifies nothing).
+     ETHALA verifies nothing).
 
    A complete profile is not a verified profile, and no copy may say it is.
    ------------------------------------------------------------------------ */
@@ -191,7 +191,7 @@ export const SITTER_SECTIONS: readonly SitterSection[] = [
     path: "/sitter/trust",
     labelKey: "sitterSections.verification.label",
     hintKey: "sitterSections.verification.hint",
-    /* Never "answered". There is no verification in Nidz, so this section can
+    /* Never "answered". There is no verification in ETHALA, so this section can
        be visited and read but cannot be completed — and saying otherwise
        would be the exact claim §66 forbids. */
     isAnswered: () => false,

@@ -338,7 +338,7 @@
       "title": "Voici ce que les propriétaires verront",
       "intro": "C'est exactement la page qu'un propriétaire ouvre depuis les résultats.",
       "provenanceTitle": "Tout ici vient de vous",
-      "provenanceBody": "Chaque information de ce profil est présentée comme déclarée par vous. ETHALA n'a rien vérifié, il n'y a aucun avis, et aucune donnée n'a été mesurée par la plateforme : ces trois choses n'existent pas encore.",
+      "provenanceBody": "Tout ce profil est déclaré par vous : rien n'est vérifié, et il n'y a aucun avis.",
       "publish": "Publier mon profil",
       "edit": "Modifier mon profil",
       "liveNote": "Votre profil est déjà publié : chaque modification est visible immédiatement."
@@ -949,7 +949,7 @@
     },
     "notifications": {
       "demoTitle": "Rien n'est envoyé",
-      "demoBody": "Il n'y a ni notification push, ni e-mail, ni SMS dans ce prototype. Ces réglages choisissent ce qui est affiché dans Messages › Notifications et compté sur l'onglet.",
+      "demoBody": "Ni notification push, ni e-mail, ni SMS : ces réglages choisissent ce qui apparaît dans Messages › Notifications.",
       "essentialTitle": "Essentielles",
       "essentialNote": "Sur une demande ou une proposition qui vous concerne. Toujours affichées.",
       "optionalTitle": "Facultatives",
@@ -1217,7 +1217,7 @@
     "preview": "Voir ce que verraient les propriétaires",
     "missingTitle": "Avant de pouvoir publier, il manque encore :",
     "demoTitle": "Rien ici ne va en ligne",
-    "demoBody": "Ceci est une démonstration. Publier place votre profil dans les résultats de recherche de ce navigateur, et nulle part ailleurs. Aucun propriétaire hors de cet appareil ne peut le voir, et rien de ce que vous saisissez n’est vérifié.",
+    "demoBody": "Publier place votre profil dans les résultats de ce navigateur seulement. Rien de ce que vous saisissez n'est vérifié.",
     "about": {
       "label": "À propos de vous",
       "hint": "Une photo, une phrase sur ce que vous proposez, et depuis quand vous gardez des animaux."
@@ -2008,7 +2008,7 @@
     "exampleTitle": "Demande d'exemple",
     "exampleBody": "Aucun vrai propriétaire n'est derrière cette demande. Une proposition est gardée mais lue par personne.",
     "ownTitle": "Votre propre demande",
-    "ownBody": "Publiée depuis votre espace propriétaire sur cet appareil. Dans ce prototype, les deux espaces sont sur le même appareil : vous pouvez vous répondre pour essayer toute la boucle.",
+    "ownBody": "Publiée depuis votre espace propriétaire sur cet appareil : vous pouvez vous répondre pour essayer la boucle.",
     "cannot": {
       "notListed": "Votre profil doit être visible pour proposer.",
       "closed": "Cette demande n'accepte plus de propositions.",

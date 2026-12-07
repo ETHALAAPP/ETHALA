@@ -26,7 +26,7 @@ const ACTIVITY_ICON: Record<PortfolioActivity, LucideIcon> = {
  * because none of those fields exist in the model (§49).
  *
  * WHY THERE ARE NO PHOTOGRAPHS. The portfolio is a photographic feature and
- * Nidz has no consented photography. Filling it with stock images would be
+ * ETHALA has no consented photography. Filling it with stock images would be
  * worse here than anywhere else in the product, because the whole point of the
  * section is to be evidence — and fabricated evidence is not weaker evidence,
  * it is the opposite. So each entry shows everything a real one carries except

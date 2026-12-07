@@ -5,7 +5,7 @@
 
      confirmed     the sitter accepts the category, and either accepts every
                    breed / species of it or listed exactly this one;
-     unknown       Nidz cannot tell from the data — the owner's « Autre »
+     unknown       ETHALA cannot tell from the data — the owner's « Autre »
                    animal, a breed the owner did not give (or gave in their own
                    words) when the sitter accepts only some, a sitter's own
                    free-text entry. Shown as « à confirmer », and the owner and
@@ -66,7 +66,7 @@ export function compatibility(
   if (listed) {
     if (acceptance.ids.includes(listed.id)) return { level: "confirmed", scope: "kind" };
     /* The sitter also wrote names of their own: one of them might be this
-       breed under another spelling. Nidz cannot tell, so it does not claim
+       breed under another spelling. ETHALA cannot tell, so it does not claim
        either way. */
     return acceptance.others.length > 0
       ? { level: "unknown", reason: "kindFreeText" }

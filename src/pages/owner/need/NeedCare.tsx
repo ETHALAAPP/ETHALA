@@ -39,7 +39,7 @@ const SCOPE = "need-care";
  *
  * Only the services that make sense for this animal are offered (a walk is a
  * dog's; an aquarium is looked after at home). A walk is one day, so its end
- * date is its start. Gone from 1.6: the gear and the « Nidz ne réserve rien »
+ * date is its start. Gone from 1.6: the gear and the « ETHALA ne réserve rien »
  * block — the truth it carried is said where it matters, on the publication
  * confirmation and on every result.
  *

@@ -25,7 +25,7 @@ export type ComboboxOption = {
  *
  * Why this exists rather than a `Select`: Algeria has 69 wilayas and Tizi Ouzou
  * alone has 67 communes. A native option list that long is a scroll hunt on a
- * phone, and it asks the user to already know how Nidz spells a place. §32 is
+ * phone, and it asks the user to already know how ETHALA spells a place. §32 is
  * explicit that a long administrative list is a searchable combobox.
  *
  * The search is folded, not literal — see `foldForSearch` in

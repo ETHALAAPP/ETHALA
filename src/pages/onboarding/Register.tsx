@@ -573,7 +573,7 @@ export function RegisterStepScreen() {
 /* --------------------------------------------------------------- sign in */
 
 /**
- * « Se connecter » (§2.2). With no server, there is one account Nidz can
+ * « Se connecter » (§2.2). With no server, there is one account ETHALA can
  * open: the one kept in this browser. The screen names it and opens it —
  * after a confirmation, never silently — and says that no identity was
  * checked. With no account here, it says so and offers to open one: an

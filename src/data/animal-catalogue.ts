@@ -12,7 +12,7 @@
 
      - its CLASSIFICATION, the detail level an owner can give and a sitter can
        restrict on — a breed (dog, cat, rabbit, guinea pig), a species (birds,
-       parrots, hamsters, fish, reptiles) — or none, where Nidz has no useful
+       parrots, hamsters, fish, reptiles) — or none, where ETHALA has no useful
        list (ferret, mouse): the breed step is skipped rather than filled with
        invented categories (§7.3). The lists themselves are `animal-kinds.ts`.
      - the SERVICES that make sense for it. A walk is a dog's; an aquarium is
@@ -83,7 +83,7 @@ export function classificationOf(category: PetCategory | null | undefined): Clas
 }
 
 /** The services that make sense for this animal. « Autre » keeps every
-    service open: Nidz cannot say what an unnamed animal needs, and the owner
+    service open: ETHALA cannot say what an unnamed animal needs, and the owner
     and sitter decide together. */
 export function servicesFor(category: PetCategory | null | undefined): readonly CareType[] {
   if (!category || category === "other") return CARE_TYPES;

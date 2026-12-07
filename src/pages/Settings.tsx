@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
  * Only controls that do something in this prototype exist; what needs a
  * server is named once, in words, where it belongs — never a dead switch.
  * Payments, receipts and payouts have no section at all: there is no
- * payment in Nidz, and an empty « Moyens de paiement » page would imply
+ * payment in ETHALA, and an empty « Moyens de paiement » page would imply
  * one is coming (the slot is documented in docs/NIDZ-1.7-NAVIGATION.md).
  */
 

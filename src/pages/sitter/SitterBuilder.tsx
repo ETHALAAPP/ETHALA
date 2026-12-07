@@ -201,7 +201,7 @@ export function StepAbout() {
           patchProfile((current) => ({
             photoUrl,
             /* One typed string in every locale slot: this is the sitter's own
-               words, and Nidz does not translate what people write. */
+               words, and ETHALA does not translate what people write. */
             headline: asLocalized(headline.trim()),
             about: asLocalized(about.trim()),
             /* Spread the existing record: this step owns only the years and

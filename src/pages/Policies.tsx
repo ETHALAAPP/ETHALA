@@ -6,7 +6,7 @@ import BackButton from "@/components/shared/BackButton";
 /**
  * What this demonstration stores, and where.
  *
- * Not a privacy policy — Nidz has no service to write one about. It is a
+ * Not a privacy policy — ETHALA has no service to write one about. It is a
  * factual description of the only data handling that happens: everything the
  * visitor types stays in their own browser, and nothing is transmitted. A
  * page of legal-sounding boilerplate here would imply an operator, a

@@ -9,9 +9,9 @@
    The four sources, and what each one costs to produce:
 
      declared   someone typed it. Free. Says nothing about whether it is true.
-     verified   Nidz ran a defined check with a traceable result.
-     community  other people who actually used Nidz said it.
-     platform   Nidz computed it from activity it can observe.
+     verified   ETHALA ran a defined check with a traceable result.
+     community  other people who actually used ETHALA said it.
+     platform   ETHALA computed it from activity it can observe.
 
    WHAT EXISTS TODAY: `declared`, and `community` ONLY inside the demo
    fixtures, where the sitters are openly fictional and their reviews are part
@@ -40,7 +40,7 @@ export function hasMechanism(source: EvidenceSource): boolean {
  *
  * All six are defined because a partial implementation is how "submitted"
  * quietly starts being rendered as "verified". None of them is reachable
- * today: Nidz runs no checks. `not_started` is the only value any real record
+ * today: ETHALA runs no checks. `not_started` is the only value any real record
  * holds.
  */
 export type VerificationState =
@@ -74,7 +74,7 @@ export const VERIFICATION_DOMAINS: readonly VerificationDomain[] = [
 ];
 
 /**
- * What Nidz would verify, and what it actually does.
+ * What ETHALA would verify, and what it actually does.
  *
  * Every entry is `not_started` and there is no code path that changes one.
  * Adding a transition means adding the process behind it in the same change —
@@ -109,7 +109,7 @@ export type BadgeDefinition = {
   /** The rule, in plain terms, as an i18n key. A badge whose criteria cannot
       be written in one sentence is a badge nobody can contest. */
   criteriaKey: string;
-  /** Whether Nidz can currently produce the evidence. All false. */
+  /** Whether ETHALA can currently produce the evidence. All false. */
   awardable: false;
 };
 

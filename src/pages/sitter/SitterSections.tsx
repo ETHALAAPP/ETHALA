@@ -222,7 +222,7 @@ export function SectionExperience() {
  * NOTHING HERE VERIFIES ANYTHING, and the screen says so twice — once beside
  * the question about documents, once under the action. §68 requires declared
  * profession, submitted document, pending verification and verified credential
- * to stay four separate states; Nidz has only the first, so choosing
+ * to stay four separate states; ETHALA has only the first, so choosing
  * "Veterinarian" produces no badge, no ranking change and no mark on the
  * public profile beyond the sentence the sitter typed.
  */

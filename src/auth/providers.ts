@@ -7,7 +7,7 @@
    authenticated anybody, and no SMS that was never sent (§14, §91, §92).
 
    Those two requirements are only compatible one way. This module declares the
-   providers Nidz intends to support and states, per provider, that the
+   providers ETHALA intends to support and states, per provider, that the
    integration is NOT configured. The gateway renders them from this list, so
    there is exactly one place where a provider could ever be marked available —
    and marking one available without wiring it is then a visible, deliberate

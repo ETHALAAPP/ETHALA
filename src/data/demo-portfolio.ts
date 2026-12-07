@@ -3,7 +3,7 @@
 
    WHY THERE ARE NO PHOTOGRAPHS HERE.
 
-   A care portfolio is a photographic feature, and Nidz has no consented
+   A care portfolio is a photographic feature, and ETHALA has no consented
    photography. Filling it with stock images of other people's dogs would be
    the anti-pattern §21 and §40 name — and it would be worse here than
    anywhere else in the product, because the entire purpose of the portfolio is

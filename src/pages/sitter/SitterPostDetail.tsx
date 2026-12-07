@@ -187,8 +187,8 @@ export default function SitterPostDetail() {
           </div>
         </section>
 
-        {post.isDemoFixture && <DemoNotice className="mt-6" title={t("postDetail.exampleTitle")} body={t("postDetail.exampleBody")} />}
-        {own && <DemoNotice className="mt-6" title={t("postDetail.ownTitle")} body={t("postDetail.ownBody")} />}
+        {post.isDemoFixture && <DemoNotice compact className="mt-6" title={t("postDetail.exampleTitle")} body={t("postDetail.exampleBody")} />}
+        {own && <DemoNotice compact className="mt-6" title={t("postDetail.ownTitle")} body={t("postDetail.ownBody")} />}
 
         <SaveFeedback className="mt-8" save={action.save} onRetry={action.retry} />
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">

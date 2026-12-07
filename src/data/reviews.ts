@@ -6,11 +6,11 @@
    has to enforce rather than merely document:
 
    1. A REVIEW IMPLIES A COMPLETED INTERACTION. It is therefore not something
-      an owner can leave on a whim, and not something Nidz can show for a
+      an owner can leave on a whim, and not something ETHALA can show for a
       sitter nobody has used. Every review here carries the care it followed.
 
    2. NO STARS FOR A SITTER NOBODY HAS RATED. §46 is explicit: a new sitter
-      shows "New on Nidz", never `0.0`, because a zero renders as a bad score
+      shows "New on ETHALA", never `0.0`, because a zero renders as a bad score
       rather than an absent one. `summarise` returns `null` for an empty list
       precisely so that no caller can average nothing into a number.
 
@@ -39,7 +39,7 @@ export type Review = {
       name and an initial (§27). Never a full legal name. */
   authorName: string;
   rating: Rating;
-  /** The author's own words. Nidz does not translate user content, so this is
+  /** The author's own words. ETHALA does not translate user content, so this is
       one string, not a `Localized`. */
   body: string;
   /** ISO date of the review. */

@@ -9,7 +9,7 @@ import { INLINE_LINK } from "@/components/shared/link-styles";
  * What this demonstration is, and what it is not.
  *
  * Real content rather than a stub, because the page is linked from the header
- * and the footer — and because the single most useful thing Nidz can tell
+ * and the footer — and because the single most useful thing ETHALA can tell
  * someone opening a prototype is exactly which parts are real. Every answer
  * here restates a boundary the rest of the interface already keeps.
  */

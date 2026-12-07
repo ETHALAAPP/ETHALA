@@ -8,7 +8,7 @@ import { useNavigate } from "react-router-dom";
  * redirect (`<Navigate replace>` consumes the history entry, so a screen
  * reached that way has none) — the control renders at full size and does
  * nothing. If the previous entry belongs to another site it silently leaves
- * Nidz instead.
+ * ETHALA instead.
  *
  * So: pop only when this app actually put something behind us, otherwise walk
  * to the screen that logically precedes this one.

@@ -5,7 +5,7 @@
 
      notifications  which events appear in Messages › Notifications and are
                     counted on the tab. Nothing is pushed, e-mailed or sent by
-                    SMS — there is no such channel — so these choose what Nidz
+                    SMS — there is no such channel — so these choose what ETHALA
                     SHOWS, and the screen says exactly that. The essential
                     account and request events cannot be switched off; the
                     optional ones can, and promotional ones are off by default

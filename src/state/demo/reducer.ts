@@ -84,7 +84,7 @@ import {
     optimistically, so a returning visitor never crashes on a renamed field.
 
     Pets need no version branch of their own: `restorePet` reads every shape
-    Nidz has shipped and runs on every path that reaches `restore`. */
+    ETHALA has shipped and runs on every path that reaches `restore`. */
 const STORAGE_VERSION = 4;
 
 /** Versions whose records this build can read in full.
@@ -125,7 +125,7 @@ export type DemoAccount = {
       eligibility rule — there is no age rule today, and no code reads this
       field for anything. Never rendered on any surface (§95). */
   dateOfBirth: string | null;
-  /** Where this person is, at administrative granularity. Nidz holds no exact
+  /** Where this person is, at administrative granularity. ETHALA holds no exact
       address for anyone, so there is nothing more precise to leak (§29). */
   wilayaId: string | null;
   communeId: string | null;

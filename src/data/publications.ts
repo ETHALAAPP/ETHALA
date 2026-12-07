@@ -13,13 +13,13 @@
      Proposal   a sitter's answer to a post — the sitter's;
      accepted   a post whose owner accepted one proposal. It is an agreement
                 between two people to arrange care, NOT a reservation, a
-                payment or a guarantee: Nidz holds none of those.
+                payment or a guarantee: ETHALA holds none of those.
 
    WHAT A POST CARRIES, AND WHAT IT NEVER DOES. A sitter assessing an
    opportunity needs the animal (as `SharedPet`: no feeding plan, medication,
    vet or emergency contact), the service, the dates and an approximate area —
    a wilaya, and a commune only if the owner gave one. Never a phone number,
-   an email, an address or a position: Nidz holds no exact address for anyone,
+   an email, an address or a position: ETHALA holds no exact address for anyone,
    and the owner's public identity is a first name and an initial.
 
    ONE ACCEPTANCE PER POST. Accepting a proposal closes the post to new

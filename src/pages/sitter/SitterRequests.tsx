@@ -127,6 +127,7 @@ export default function SitterRequests() {
             owner can write yet. */}
         {(visibility === "listed" || requests.length > 0) && (
           <DemoNotice
+            compact
             className="mt-6"
             title={t("sitterRequests.demoTitle")}
             body={t("sitterRequests.demoBody")}

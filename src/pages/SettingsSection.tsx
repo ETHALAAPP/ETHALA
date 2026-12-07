@@ -288,7 +288,7 @@ function Notifications() {
   return (
     <>
       <SaveFeedback save={action.save} onRetry={action.retry} />
-      <DemoNotice title={t("settings.notifications.demoTitle")} body={t("settings.notifications.demoBody")} />
+      <DemoNotice compact title={t("settings.notifications.demoTitle")} body={t("settings.notifications.demoBody")} />
       <Block id="notif-essential" title={t("settings.notifications.essentialTitle")} note={t("settings.notifications.essentialNote")}>
         <div className={LIST_GROUP}>
           {ESSENTIAL_TOPICS.map((topic) => (

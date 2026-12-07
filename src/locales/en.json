@@ -335,7 +335,7 @@
       "title": "This is what owners will see",
       "intro": "This is exactly the page an owner opens from the results.",
       "provenanceTitle": "Everything here comes from you",
-      "provenanceBody": "Every piece of information on this profile is presented as stated by you. ETHALA has verified nothing, there are no reviews, and no data has been measured by the platform: none of those three exist yet.",
+      "provenanceBody": "Everything on this profile is stated by you: nothing is verified, and there are no reviews.",
       "publish": "Publish my profile",
       "edit": "Edit my profile",
       "liveNote": "Your profile is already published: every change is visible immediately."
@@ -926,7 +926,7 @@
     },
     "notifications": {
       "demoTitle": "Nothing is pushed",
-      "demoBody": "There is no push, e-mail or SMS in this prototype. These switches choose what is shown in Messages › Notifications and counted on the tab.",
+      "demoBody": "No push notification, email or SMS: these settings choose what appears in Messages › Notifications.",
       "essentialTitle": "Essential",
       "essentialNote": "About a request or a proposal you are part of. Always shown.",
       "optionalTitle": "Optional",
@@ -1191,7 +1191,7 @@
     "preview": "See what owners would see",
     "missingTitle": "Before you can publish, these still need an answer:",
     "demoTitle": "Nothing here goes online",
-    "demoBody": "This is a demonstration. Publishing puts your profile into the search results in this browser and nowhere else. No owner outside this device can see it, and nothing you enter is checked by anyone.",
+    "demoBody": "Publishing puts your profile in this browser's results only. Nothing you enter is checked.",
     "about": {
       "label": "About you",
       "hint": "A photo, one line about what you offer, and how long you have looked after animals."
@@ -1975,7 +1975,7 @@
     "exampleTitle": "Example request",
     "exampleBody": "No real owner is behind this request. A proposal is kept but read by nobody.",
     "ownTitle": "Your own request",
-    "ownBody": "Published from your owner space on this device. In this prototype both spaces are on the same device, so you can answer yourself to try the whole loop.",
+    "ownBody": "Published from your owner space on this device: you can answer yourself to try the whole loop.",
     "cannot": {
       "notListed": "Your profile must be visible to propose.",
       "closed": "This request no longer accepts proposals.",

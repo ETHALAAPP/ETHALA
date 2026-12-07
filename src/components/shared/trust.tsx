@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
    without a mechanism behind it.
 
      A. declared   — the person said so                      IN USE
-     B. verified   — Nidz ran a real, traceable check        NO MECHANISM
+     B. verified   — ETHALA ran a real, traceable check        NO MECHANISM
      C. community  — reviews and ratings from real stays     NO MECHANISM
      D. observed   — response time, completed stays, etc.    NO MECHANISM
 
@@ -54,7 +54,7 @@ export function ProvenanceLabel({
   if (!IMPLEMENTED.includes(kind)) {
     if (import.meta.env.DEV) {
       throw new Error(
-        `ProvenanceLabel: "${kind}" has no mechanism behind it in Nidz. ` +
+        `ProvenanceLabel: "${kind}" has no mechanism behind it in ETHALA. ` +
           `Showing it would claim a check that never happened (design system §6.1).`,
       );
     }

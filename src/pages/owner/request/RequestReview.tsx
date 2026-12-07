@@ -163,7 +163,7 @@ export default function RequestReview() {
      summary must never substitute a default for something nobody chose. */
   if (needsWhen || !careType || !dates) return <Navigate to={requestWhenPath(sitter.id, search)} replace />;
 
-  /* The first point at which Nidz needs to know who is asking. Everything
+  /* The first point at which ETHALA needs to know who is asking. Everything
      before it works with no account at all (§15). `next` is this exact URL. */
   if (needsAccount || !account) return <Navigate to={`/auth?next=${encodeURIComponent(here)}`} replace />;
 

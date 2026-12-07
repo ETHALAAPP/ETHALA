@@ -40,7 +40,7 @@ const buttonVariants = cva(
         ghost: "hover:bg-secondary hover:text-foreground",
         link: "rounded-md text-primary underline-offset-4 hover:underline active:scale-100",
       },
-      /* Nidz targets ~44px for important actions (design system §17).
+      /* ETHALA targets ~44px for important actions (design system §17).
          `sm` is for dense, secondary controls — never a page's primary. */
       size: {
         /* Wraps like `lg` (Nidz 1.4 corrections): "Address a test request

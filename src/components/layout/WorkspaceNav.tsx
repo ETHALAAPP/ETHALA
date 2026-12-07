@@ -88,7 +88,7 @@ export default function WorkspaceNav({
                 aria-current={isActive ? "page" : undefined}
                 aria-label={badge > 0 && badgeLabelKey ? t(badgeLabelKey, { count: badge }) : undefined}
                 className={cn(
-                  /* min-h-14 keeps every tab above the ~44px Nidz floor (§17)
+                  /* min-h-14 keeps every tab above the ~44px ETHALA floor (§17)
                      even with the label under the icon. */
                   "relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-center text-[0.6875rem] transition-colors duration-150",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",

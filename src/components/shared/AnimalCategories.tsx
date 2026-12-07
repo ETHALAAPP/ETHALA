@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
              deselects it — a radio group cannot be emptied, and correcting a
              mis-tap must be easy (§6.2). « Autre » closes the grid.
      multi   the sitter's accepted animals: checkboxes, several on. No
-             « Autre »: nobody is assumed to accept an animal Nidz cannot
+             « Autre »: nobody is assumed to accept an animal ETHALA cannot
              name.
 
    THE FOCUS EFFECT (single). Once an animal is chosen, the other cards step

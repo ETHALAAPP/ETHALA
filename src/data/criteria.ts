@@ -225,7 +225,7 @@ export type MatchReason =
       asked for that commune. */
   | { kind: "zone"; zone: string; level: "commune" | "wilaya" }
   /** An ABSENCE, not a confirmation: the sitter has not declared this period
-      unavailable. Nidz holds no reservations. Every surface that renders this
+      unavailable. ETHALA holds no reservations. Every surface that renders this
       must keep it in a lower visual register than the facts a sitter actively
       declared, or four check marks in a row read as four confirmations. */
   | { kind: "dates" };
@@ -286,9 +286,9 @@ export type Origin = { wilayaCode: string | null; communeCode: string | null; po
  *   tier 1  the same wilaya;
  *   tier 2  another wilaya — `km` is the approximate distance between the two
  *           chefs-lieux (`algeria/positions.ts`), used only to order;
- *   tier 3  no origin, or a place Nidz cannot locate.
+ *   tier 3  no origin, or a place ETHALA cannot locate.
  *
- * Never rendered as a distance: Nidz has no position for any home, so « à
+ * Never rendered as a distance: ETHALA has no position for any home, so « à
  * 2,1 km » would be a precision claim with nothing behind it. The screens say
  * « dans votre commune », « dans votre wilaya », « plus loin ».
  */
@@ -339,7 +339,7 @@ export type SearchResult = {
  * given — the breed, for a sitter who takes only some — excludes nobody, but
  * it is not reported as a match either: the card says « à confirmer ».
  *
- * The zone is no longer a filter: « Nidz affiche d'abord les pet-sitters
+ * The zone is no longer a filter: « ETHALA affiche d'abord les pet-sitters
  * proches ». The DEFAULT order is
  *
  *   1. nearness to the zone searched (or to the owner's own area): same
@@ -349,20 +349,20 @@ export type SearchResult = {
  *   3. alphabetical by public name.
  *
  * Alphabetical is deliberate. It is neutral and anyone can check it; it makes
- * no claim that the first row is the "best match", which Nidz has no basis to
+ * no claim that the first row is the "best match", which ETHALA has no basis to
  * say. Audit 1.2 used price as the second tier, and Audit 1.3 LOT 03 names the
  * problem with that: cheapest-first quietly passes itself off as relevance.
  * Price ordering is still available — as an option the owner picks
  * (`sort: "price"`), and the screen says it was their choice.
  *
  * Proximity is SHOWN as a shared administrative area, never as a distance.
- * The only coordinates Nidz holds are approximate chef-lieu positions, used to
+ * The only coordinates ETHALA holds are approximate chef-lieu positions, used to
  * order other wilayas; "2.1 km away" would be a precision claim with nothing
  * behind it, while "in your commune" is a fact.
  *
  * Nothing else ranks, and each omission is a decision:
  *
- *   - REPUTATION and RESPONSE TIME: Nidz measures neither. There is no data.
+ *   - REPUTATION and RESPONSE TIME: ETHALA measures neither. There is no data.
  *   - PROFILE COMPLETENESS: it would rank a fuller profile above a better
  *     match, and it would push every new sitter to the bottom permanently —
  *     the fairness failure §120 names. Completeness is administrative (§118).
@@ -468,7 +468,7 @@ export function partitionReasons(results: SearchResult[]): {
 export function matchSitters(
   sitters: SitterProfile[],
   c: SearchCriteria,
-  /** The owner's own area, when they have told Nidz. Orders results when the
+  /** The owner's own area, when they have told ETHALA. Orders results when the
       search names no zone; never filters, because someone looking for care
       somewhere they are travelling to is a normal case. */
   home: Origin | null = null,

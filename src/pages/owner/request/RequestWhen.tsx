@@ -40,7 +40,7 @@ const FORM_ID = "request-when";
  * the summary: the owner sees the values and confirms them with the action.
  *
  * Periods the sitter has DECLARED unavailable are stated as declarations and
- * refused. A period outside them is never called "available": Nidz holds no
+ * refused. A period outside them is never called "available": ETHALA holds no
  * reservations (§6.1).
  */
 export default function RequestWhen() {

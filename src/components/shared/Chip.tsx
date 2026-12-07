@@ -9,7 +9,7 @@ const chipClass = (selected: boolean) =>
     /* A pill, like every control in 1.4. White with a 1px --input ring at
        rest (3.5:1 on white, 3.1:1 on mist — a control boundary, WCAG 1.4.11); teal tint, a
        1.5px teal ring and a check when chosen — never colour alone (§12.2).
-       min-h-11 holds the Nidz ~44px floor (§17). */
+       min-h-11 holds the ETHALA ~44px floor (§17). */
     /* The transparent border is for forced-colours mode, which drops box
        shadows: the system then draws the chip's edge itself. */
     "inline-flex min-h-11 select-none items-center rounded-full border border-transparent px-4 text-[0.9375rem] transition-[transform,background-color,box-shadow,color] duration-150 ease-out active:scale-[0.97]",
@@ -52,7 +52,7 @@ function ChipContent({ selected, icon: Icon, children }: { selected: boolean; ic
  * `checkbox` is the honest role — several can be on at once. The check glyph
  * means the selected state is never carried by colour alone (design system
  * §12.2), and the glyph slot is always reserved so toggling never reflows the
- * row under the user's finger. `min-h-12` clears the Nidz ~44px touch floor
+ * row under the user's finger. `min-h-12` clears the ETHALA ~44px touch floor
  * (§17).
  */
 export function Chip({

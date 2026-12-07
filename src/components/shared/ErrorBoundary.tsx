@@ -30,7 +30,7 @@ export default class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error("Nidz crashed:", error, info.componentStack);
+    console.error("ETHALA crashed:", error, info.componentStack);
   }
 
   /* The keys come from the modules that own them, never as literals here.

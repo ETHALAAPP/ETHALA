@@ -1,7 +1,7 @@
 /* ---------------------------------------------------------------------------
    NOTIFICATIONS — the slot, honestly filled (Nidz 1.4, extended in 1.7).
 
-   What Nidz WOULD tell someone, derived from what actually happened on this
+   What ETHALA WOULD tell someone, derived from what actually happened on this
    device: a reply in a conversation, a question waiting on a request, a new
    direct request, a decision, a proposal on a published request, a proposal
    accepted or not retained, an arrangement called off, a care starting soon,

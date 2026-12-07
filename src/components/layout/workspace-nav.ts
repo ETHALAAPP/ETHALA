@@ -13,13 +13,13 @@ import { MESSAGES_PATH, SITTER_HOME } from "@/data/navigation";
  * on a phone and another on a laptop — crossing 768px must never rename a
  * place.
  *
- * THE RULE THAT DECIDES WHAT APPEARS HERE (§84-86 vs. Nidz's own §22):
+ * THE RULE THAT DECIDES WHAT APPEARS HERE (§84-86 vs. ETHALA's own §22):
  *
  *   A destination is listed when it renders that workspace's real screen,
  *   INCLUDING its genuine empty state. It is not listed while it would render
  *   `NotAvailable`.
  *
- * NIDZ 1.7 — THE SAME FOUR TABS, IN THE SAME ORDER, ON BOTH SIDES (§15).
+ * ETHALA 1.7 — THE SAME FOUR TABS, IN THE SAME ORDER, ON BOTH SIDES (§15).
  *
  *   owner   Accueil · Demandes · Messages · Compte
  *   sitter  Accueil · Demandes · Messages · Compte

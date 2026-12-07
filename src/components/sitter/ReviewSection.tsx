@@ -13,10 +13,10 @@ import { formatDate } from "@/utils/dates";
 const VISIBLE = 3;
 
 /**
- * What other people said, and what Nidz can say when nobody has.
+ * What other people said, and what ETHALA can say when nobody has.
  *
  * The cold start is the important half (§46). A sitter with no reviews shows
- * "New on Nidz" and their declared evidence — never `0.0`, never an empty
+ * "New on ETHALA" and their declared evidence — never `0.0`, never an empty
  * five-star row, and never a hidden section, because a missing section reads
  * as a page that failed to load rather than a sitter nobody has used yet.
  * `summarise` returns `null` for an empty list precisely so this cannot be got

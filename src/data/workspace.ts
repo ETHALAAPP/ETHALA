@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   WORKSPACES — one account, two ways of using Nidz.
+   WORKSPACES — one account, two ways of using ETHALA.
 
    The single most important thing this module says is what it does NOT
    contain: there is no `role` field.
@@ -21,7 +21,7 @@
    `Workspace` lives in `src/components/layout/`.
    ------------------------------------------------------------------------ */
 
-/** The two ways of using Nidz. Not two kinds of person. */
+/** The two ways of using ETHALA. Not two kinds of person. */
 export type Workspace = "owner" | "sitter";
 
 export const WORKSPACES: readonly Workspace[] = ["owner", "sitter"];

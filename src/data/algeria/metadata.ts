@@ -65,7 +65,7 @@ export const GEOGRAPHY_METADATA = {
     communes: {
       scope: "All 1 541 communes, under all 69 wilayas.",
       source:
-        "Membership — which wilaya each commune belongs to — is read from the Journal Officiel wherever a law re-drew the map: loi 19-12 (JO n° 78, 18 December 2019) for the ten 2019 wilayas and their seven parents, loi 26-06 (JO n° 25, 5 April 2026) for the eleven 2026 wilayas and their ten parents. Everywhere else it is the 1984 division, which those laws left untouched. Names: the Journal Officiel's French spelling for the 539 communes those two laws list, and the MIT-licensed dzcode-io/leblad dataset (v1.0.3, data v1.1) for the others. Arabic names: leblad. The six El Bayadh communes leblad omits are named in loi 26-06 itself; their Arabic names are the usual spellings, checked against othmanus/algeria-cities for those six rows only. The ten wilayas Nidz already carried keep their rows exactly as they were.",
+        "Membership — which wilaya each commune belongs to — is read from the Journal Officiel wherever a law re-drew the map: loi 19-12 (JO n° 78, 18 December 2019) for the ten 2019 wilayas and their seven parents, loi 26-06 (JO n° 25, 5 April 2026) for the eleven 2026 wilayas and their ten parents. Everywhere else it is the 1984 division, which those laws left untouched. Names: the Journal Officiel's French spelling for the 539 communes those two laws list, and the MIT-licensed dzcode-io/leblad dataset (v1.0.3, data v1.1) for the others. Arabic names: leblad. The six El Bayadh communes leblad omits are named in loi 26-06 itself; their Arabic names are the usual spellings, checked against othmanus/algeria-cities for those six rows only. The ten wilayas ETHALA already carried keep their rows exactly as they were.",
       verification:
         "Every commune count was checked against the count the law states: 21/21 wilayas named by loi 26-06 and 17/17 still-current wilayas named by loi 19-12 match their article, and the total is the 1 541 that both laws state in their article 3. Each Journal Officiel name was paired with a leblad commune of the same parent wilaya; every pair that was not an exact spelling match was reviewed by hand, and the Arabic name was used to confirm the four leblad abbreviations corrected here (B. B. Arreridj, M Chedallah, Ben M Hidi, El Fedjoudj Boughrara Sa). Names outside the two laws, and the membership of the 31 wilayas neither law touched (taken from leblad's 1984 division; their per-wilaya counts agree with othmanus/algeria-cities, and with the JO counts they sum to the law's 1 541), were not checked line by line against a primary source — so this layer is PARTLY, not wholly, verified against the Journal Officiel.",
       verifiedAgainstPrimarySource: false,
@@ -102,7 +102,7 @@ export const KNOWN_GAPS = {
    *
    * So `officialCode` is `null` for those eleven, which is what the design
    * system asks for — a stable internal id always, an official code only where
-   * verified. Nothing in Nidz depends on the number.
+   * verified. Nothing in ETHALA depends on the number.
    *
    * To close this: read the code list in loi 26-06 in the Journal Officiel.
    */
@@ -128,10 +128,10 @@ export const KNOWN_GAPS = {
    *     later decree (some were renamed after 1991).
    *   - Arabic names are leblad's, not the Arabic edition of the JO.
    *   - The 2026 wilayas are administered by their parent wilayas until
-   *     31 December 2026 (loi 26-06, art. 54). Nidz lists each commune under
+   *     31 December 2026 (loi 26-06, art. 54). ETHALA lists each commune under
    *     the wilaya the law assigns it to, not the one still running it.
    *
-   * None of this is a claim about where Nidz operates: see COVERAGE_IS_NOT_SUPPLY.
+   * None of this is a claim about where ETHALA operates: see COVERAGE_IS_NOT_SUPPLY.
    */
   completeCommuneList: false,
 

@@ -14,7 +14,7 @@ import type { Dispatch, SetStateAction } from "react";
    a form's own submit is still the only thing that commits, and a screen that
    shows a restored draft says it is not saved yet (`DraftNotice`).
 
-   Storage is untrusted input, as everywhere in Nidz: every value read back is
+   Storage is untrusted input, as everywhere in ETHALA: every value read back is
    checked against the shape of the form's initial value, and anything that
    does not fit falls back to it. A photo is an object URL that points at
    nothing after a reload, so a `transient` field is kept in memory only — it

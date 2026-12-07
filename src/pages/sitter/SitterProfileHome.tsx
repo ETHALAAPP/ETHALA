@@ -199,6 +199,7 @@ export default function SitterProfileHome() {
         </section>
 
         <DemoNotice
+          compact
           className="mt-8"
           title={t("sitterSections.demoTitle")}
           body={t("sitterSections.demoBody")}

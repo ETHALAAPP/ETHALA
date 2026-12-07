@@ -55,7 +55,7 @@ export function rateFor(
 /**
  * Whether the sitter has DECLARED themselves unavailable over any part of the
  * range. A `false` result means "has not declared this period unavailable" —
- * never "confirmed available". Nidz holds no reservations, so the UI must not
+ * never "confirmed available". ETHALA holds no reservations, so the UI must not
  * upgrade this into a booking guarantee (§6.1, §28).
  */
 export function overlapsDeclaredUnavailable(sitter: SitterProfile, dates: DateRange): boolean {

@@ -8,7 +8,7 @@
    Every field is something a person would DECLARE about themselves
    (design system §6 A). There is deliberately no rating, review, verification
    flag, response time, completed-stay count or online status anywhere in this
-   file, and none may be added: Nidz has no mechanism that produces any of
+   file, and none may be added: ETHALA has no mechanism that produces any of
    them, and inventing them is forbidden (§6.1, §7, §8.3, §40).
 
    `isDemoFixture: true` is what every surface reads to decide whether to mark
