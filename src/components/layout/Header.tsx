@@ -9,6 +9,7 @@ import { TOP_BAR, TOP_BAR_ROW } from "@/components/shared/top-bar";
 import { navBadge, workspaceHome, hasSession, WELCOME_PATH } from "@/data/navigation";
 import type { Workspace } from "@/data/workspace";
 import BrandMark from "@/components/shared/BrandMark";
+import SpaceBadge from "@/components/shared/SpaceBadge";
 import {
   ACCOUNT_PATH,
   isDestinationActive,
@@ -81,6 +82,7 @@ export default function Header({
           >
             <BrandMark />
           </Link>
+          {signedIn && <SpaceBadge workspace={workspace} />}
         </div>
 
         {destinations.length > 0 && (

@@ -116,7 +116,7 @@ Both marketplace journeys are implemented end to end, entirely in the browser. T
 
 ## Architecture
 
-Stack: **Vite 5 + React 18 + TypeScript** (SWC), **shadcn/ui** (Radix) components, **Tailwind CSS 3**, **react-router-dom 6**. Scaffolded via Lovable (`lovable-tagger` runs only in dev mode).
+Stack: **Vite 5 + React 18 + TypeScript** (SWC), **shadcn/ui** (Radix) components, **Tailwind CSS 3**, **react-router-dom 6**.
 
 - **Entry**: `src/main.tsx` → wraps `<App/>` in `HelmetProvider` and imports `./i18n` (i18n must be initialized before render). `src/App.tsx` composes providers (react-query, tooltips, two toasters, `DemoProvider`).
 - **Two route shapes.** Browsable screens sit inside the `Layout` route and get header, footer and the mobile bottom bar. **Flow screens** (entry, owner need, request, sitter onboarding) are registered *outside* it: they own the viewport, carry their own back control and their own action bar via `components/shared/FlowScreen.tsx`, and must never also show site chrome. Add browsable routes above the catch-all `path="*"`.

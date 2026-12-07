@@ -3,107 +3,89 @@
 @tailwind utilities;
 
 /* ============================================================================
-   NIDZ DESIGN TOKENS — 1.4
-   Source of truth: .claude/skills/nidz-design/NIDZ_DESIGN_SYSTEM.md — read its
-   `## 0.0 Amendements actifs` block first (1.4 entries supersede the 1.2 ones
-   where they conflict). DESIGN.md documents the system as built.
-   All colours MUST be HSL triplets (Tailwind wraps them as hsl(var(--token))).
+   ETHALA DESIGN TOKENS — 1.0
+   DESIGN.md documents the system as built. All colours are HSL triplets
+   (Tailwind wraps them as hsl(var(--token))).
 
-   THE 1.4 WORLD IN ONE PARAGRAPH. A mist ground (a light green-grey drawn from
-   the teal), white cards with a large soft radius and one soft shadow, and the
-   signature teal as the ONLY action colour — always a pill. Warmth lives on
-   animals and people: terracotta, its soft tint, sand and sky are illustration
-   and identity surfaces. They never carry a STATE (hover, focus, selection,
-   error) and never fill an action button; the one exception is the resting
-   fill of an illustrated animal-category card, whose selection is carried by
-   the teal ring and the check badge.
+   THE 1.0 WORLD IN ONE PARAGRAPH. One design system, two grounds. The space a
+   person is working in decides the ground under every screen: the OWNER space
+   sits on a warm beige (#F5E7D6) with cream surfaces (#FFF9F2); the SITTER
+   space on a pastel sage (#E3EEE9) with near-white surfaces (#F7FBF9). Entry
+   and authentication screens are NEUTRAL. Components never branch on the
+   space: they read `--background`, `--card`, `--border`, `--secondary` and
+   `--shadow`, and `html[data-space]` (set by `SpaceTheme`) swaps those.
 
-   WHY THE GROUND IS NO LONGER WHITE. Audit 1.2 made the ground white and
-   pushed structure into spacing and hairlines. 1.4 is a consumer app built
-   from cards — one idea per card, thumb-sized — and a card needs a ground to
-   sit on. The ground is deliberately NOT the cream Audit 1.2 removed: it is a
-   cool tint of the brand teal, so warmth comes from the content (animals,
-   people, illustrations) rather than from a beige page.
+   Deep teal (#0B4B46) is THE action colour — always a pill. Terracotta
+   (#A84F32) is warmth: animals, people, restrictions and the one secondary
+   action that undoes something (cancel), always with a label and an icon,
+   never as the fill of a primary action, never as a focus or selection.
 
    Structure, in order of preference:
      1. spacing and grouping
      2. typography
-     3. a white card on the mist ground       (the default container)
-     4. a soft semantic tile inside a card    (primary-soft / sand / sky)
-     5. real elevation (`shadow-raised`)      — things that float only
+     3. open sections separated by a hairline
+     4. a surface (`--card`) on the ground       (one idea per surface)
+     5. real elevation (`shadow-raised`)         — things that float only
    Never a card inside a card.
 
    IMPORTANT — two different things are called "accent":
-     - CSS `--accent`  = shadcn's HOVER / HIGHLIGHT / SELECTION surface (ghost
-       and outline hover, Radix `data-[highlighted]`, the calendar's selected
-       day…). A NEUTRAL UI role, not a brand colour. Do NOT put terracotta here.
-     - The design system's warm accent (terracotta #A84F32) lives on `--brand`.
-       NON-INTERACTIVE surfaces only: terracotta and teal have almost identical
-       luminance, so terracotta on a control reads as important as the primary
-       action. Never `bg-brand` for a button, link, hover or selected state.
+     - CSS `--accent`  = shadcn's HOVER / HIGHLIGHT / SELECTION surface. A
+       neutral UI role. Do NOT put terracotta here.
+     - ETHALA's warm accent (terracotta) lives on `--brand`.
 
-   TRUST PROVENANCE (§6). Every claim shown about a sitter belongs to exactly
-   one of four categories, each with a fixed treatment — a 14px Lucide icon +
-   12px label, a byline, never a trophy badge. Only the first has a mechanism:
-
-     A. Declared by the sitter  `User`          text-muted-foreground   IN USE
-     B. Verified by Nidz        `BadgeCheck`    text-primary            RESERVED
-     C. From the community      `MessageSquare` text-muted-foreground   RESERVED
-     D. Measured by Nidz        `Activity`      text-muted-foreground   RESERVED
-
-   B, C and D stay unused until a real, traceable process exists (§6.1).
+   TRUST PROVENANCE. Every claim shown about a sitter belongs to one of four
+   categories (declared / verified / community / platform). Only « declared »
+   has a mechanism; `ProvenanceLabel` throws in dev on the others.
    ========================================================================= */
 
 @layer base {
-  :root {
-    /* Surfaces */
-    --background: 156 17% 94%;          /* #EDF2F0 mist — the ground */
-    --foreground: 167 16% 11%;          /* #18211F dark green slate — 14.5:1 */
-
-    /* The card: white on the mist ground. */
+  :root,
+  [data-space="neutral"] {
+    /* Surfaces — the NEUTRAL ground (entry, sign-in, account opening). */
+    --background: 40 20% 95%;           /* #F5F3EF paper */
+    --foreground: 167 16% 11%;          /* #18211F — 15.6:1 on the ground */
     --card: 0 0% 100%;
     --card-foreground: 167 16% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 167 16% 11%;
 
     /* Brand primary — identity + THE action colour */
-    --primary: 175 77% 26%;             /* #0F766E signature teal — 5.5:1 on white, 4.9:1 on mist */
+    --primary: 175 74% 17%;             /* #0B4B46 deep teal — 10.4:1 on white, 8.1:1 on owner beige */
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 176 69% 22%;       /* #115E59 hover / pressed */
-    --primary-soft: 168 40% 91%;        /* #DFF1EE selected rows, active tab — teal text 4.7:1 */
-    /* The hero field (the home panel). NON-INTERACTIVE: never the fill of a
-       pressable thing — teal on it is only 1.8:1. White on it 10:1;
-       --primary-on-deep (secondary text, only here) 7.5:1. */
-    --primary-deep: 175 74% 17%;        /* #0B4B46 */
-    --primary-on-deep: 168 30% 85%;     /* #CDE4E0 */
+    --primary-hover: 175 76% 12%;       /* #073833 hover / pressed */
+    --primary-soft: 162 29% 88%;        /* #D9EAE5 selected rows, active tab — teal text 8.0:1 */
+    /* Kept as names: the deep field IS the primary now. Text on it. */
+    --primary-deep: 175 74% 17%;
+    --primary-on-deep: 160 28% 86%;     /* #CFE3DC — 7.9:1 on deep teal */
 
-    /* Neutral fills on white — secondary buttons and the one hover surface.
-       Kept NON-brand so a secondary action stays secondary (§17). */
-    --secondary: 156 16% 91%;           /* #E4ECE9 */
+    /* Neutral fills — secondary buttons and the one hover surface. */
+    --secondary: 40 14% 90%;
     --secondary-foreground: 167 16% 11%;
-    --secondary-hover: 156 14% 86%;
+    --secondary-hover: 40 12% 85%;
 
-    /* shadcn primitive surface only. */
-    --muted: 156 18% 96%;
-    --muted-foreground: 162 8% 36%;     /* #54635F — 6.3:1 on white, 5.6:1 on mist */
+    --muted: 40 16% 93%;
+    --muted-foreground: 165 9% 34%;     /* #4F5E5A — 5.9:1 on the ground, 6.6:1 on white */
 
-    /* Filled-control track (progress, slider, switch-off): 1.8:1 on white and
-       3:1 against the teal fill. */
+    /* Filled-control track (progress, slider, switch-off). */
     --track: 160 9% 74%;                /* #B6C2BE */
 
-    /* Hover / highlight / selection surface (see note above) */
     --accent: var(--primary-soft);
-    --accent-foreground: 175 77% 26%;
+    --accent-foreground: 175 74% 17%;
 
-    /* Warmth — NON-INTERACTIVE. Terracotta and its tint carry people
-       (monograms) and the brand mark; sand and sky are the animal tiles. */
-    --brand: 15 54% 43%;                /* #A84F32 warm terracotta — 4.6:1 on brand-soft */
+    /* Warmth. Terracotta carries people, restrictions and the cancel action
+       (label + icon, never alone); sand is the animal-art ground. */
+    --brand: 15 54% 43%;                /* #A84F32 terracotta — 5.5:1 on white, 4.9:1 on beige */
     --brand-foreground: 0 0% 100%;
-    --brand-soft: 19 54% 93%;           /* #F7EAE4 */
-    --sand: 33 62% 90%;                 /* #F5E7D6 dog tile */
-    --sky: 205 60% 93%;                 /* #E2EFF8 bird tile — kept clearly apart
-                                           from --primary-soft (the selected
-                                           tint), per the colour review */
+    --brand-soft: 19 60% 93%;           /* #F8E9E2 */
+    --sand: 33 61% 90%;                 /* #F5E7D6 — the animal-art ground */
+    --sky: 205 60% 93%;                 /* #E2EFF8 */
+
+    /* The two spaces' own grounds, addressable from anywhere (the split
+       screen paints both at once). */
+    --owner-ground: 33 61% 90%;         /* #F5E7D6 */
+    --owner-surface: 32 100% 97%;       /* #FFF9F2 */
+    --sitter-ground: 153 24% 91%;       /* #E3EEE9 */
+    --sitter-surface: 150 33% 98%;      /* #F7FBF9 */
 
     /* Status — each pairs with white text at >= 5.6:1 */
     --success: 143 64% 24%;             /* #166534 */
@@ -115,19 +97,19 @@
     --info: 224 76% 48%;                /* #1D4ED8 */
     --info-foreground: 0 0% 100%;
 
-    /* Lines. --border is decorative separation (hairlines inside a card) and
-       is NEVER the only boundary of a control. --input is the functional
-       control boundary: 3.5:1 on white, 3.1:1 on mist (WCAG 1.4.11). */
-    --border: 156 14% 88%;              /* #DCE5E1 */
-    --input: 160 6% 52%;                /* #7C8B86 */
-    --ring: 175 77% 26%;
+    /* Lines. --border is decorative separation and is NEVER the only boundary
+       of a control. --input is the functional control boundary (>= 3:1 on
+       every ground and surface). */
+    --border: 40 14% 87%;
+    --input: 160 6% 50%;                /* #78877F-ish — 3.6:1 on white, 3.2:1 on beige */
+    --ring: 175 74% 17%;
 
     /* Shadow tint: shadows are the ink, not black. */
-    --shadow: 170 40% 10%;
+    --shadow: 170 30% 12%;
 
     --radius: 0.875rem;                 /* 14px — see the scale in tailwind.config.ts */
 
-    /* Sidebar primitive (currently unused) — aliased to the main palette. */
+    /* The browser chrome colour (meta theme-color) follows --background. */
     --sidebar-background: var(--background);
     --sidebar-foreground: var(--foreground);
     --sidebar-primary: var(--primary);
@@ -138,9 +120,33 @@
     --sidebar-ring: var(--ring);
   }
 
-  /* There is deliberately no `.dark` block: dark mode is not part of Nidz V1
-     (design system §38). A dark palette is authored deliberately, against this
-     system, if and when a toggle ships. */
+  /* OWNER — warm beige ground, cream surfaces, warm hairlines and shadow. */
+  [data-space="owner"] {
+    --background: 33 61% 90%;           /* #F5E7D6 */
+    --card: 32 100% 97%;                /* #FFF9F2 */
+    --popover: 32 100% 97%;
+    --secondary: 31 52% 92%;            /* #F6EADC */
+    --secondary-hover: 31 45% 87%;
+    --muted: 32 60% 94%;
+    --border: 30 36% 84%;               /* #E4D3BF */
+    --shadow: 24 35% 18%;
+    --primary-soft: 165 30% 87%;        /* #D6E9E2 — reads on beige and cream */
+  }
+
+  /* SITTER — pastel sage ground, near-white surfaces, cool hairlines. */
+  [data-space="sitter"] {
+    --background: 153 24% 91%;          /* #E3EEE9 */
+    --card: 150 33% 98%;                /* #F7FBF9 */
+    --popover: 150 33% 98%;
+    --secondary: 152 22% 92%;           /* #E6EFEA */
+    --secondary-hover: 152 18% 86%;
+    --muted: 150 22% 95%;
+    --border: 152 16% 84%;              /* #D0DDD6 */
+    --shadow: 170 40% 10%;
+    --primary-soft: 162 34% 86%;        /* #D2E8E0 */
+  }
+
+  /* There is deliberately no `.dark` block: dark mode is not part of ETHALA. */
 }
 
 @layer base {
@@ -164,6 +170,8 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    /* Switching space repaints the ground: let it settle rather than flash. */
+    transition: background-color 280ms ease;
     /* Readex Pro's figures are proportional by default; prices and dates in
        lists line up only when asked to (see `tabular-nums` at call sites). */
     text-rendering: optimizeLegibility;
@@ -272,6 +280,25 @@
   }
 }
 
+/* ETHALA 1.0 — the welcome screen's one authored moment: the scene settles
+   (a slow 4% scale toward rest) while the promise rises into place. Seen
+   once per device; reduced motion collapses both to their end state. */
+@keyframes welcome-settle {
+  from { transform: scale(1.04); }
+  to { transform: scale(1); }
+}
+@keyframes rise-in {
+  from { opacity: 0.01; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.welcome-art {
+  animation: welcome-settle 1.4s cubic-bezier(0.23, 1, 0.32, 1) both;
+  transform-origin: 60% 70%;
+}
+.welcome-rise {
+  animation: rise-in 0.55s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
 /* Motion must never block an action (§24). Use `animation-duration: 0.01ms`
    rather than `animation: none` so Radix still receives `animationend` and
    exit transitions do not strand elements in the DOM. */
@@ -286,8 +313,8 @@
   }
 }
 
-/* The same, chosen inside Nidz (Paramètres › Préférences) rather than in
-   the device settings (Nidz 1.7 §23.3). Blur and opacity changes are kept
+/* The same, chosen inside ETHALA (Paramètres › Préférences) rather than in
+   the device settings (ETHALA 1.7 §23.3). Blur and opacity changes are kept
    instant, not removed: they carry meaning (the chosen animal), not motion. */
 html.reduce-motion *,
 html.reduce-motion *::before,

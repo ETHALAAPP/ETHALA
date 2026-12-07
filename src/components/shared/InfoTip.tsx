@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import { InfoMark } from "@/components/icons/nidz-icons";
+import { InfoMark } from "@/components/icons/ethala-icons";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 

@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 
 import Layout from "@/components/layout/Layout";
 import SessionGate from "@/components/layout/SessionGate";
+import SpaceTheme from "@/components/layout/SpaceTheme";
 import ErrorBoundary from "@/components/shared/ErrorBoundary";
 import DemoProvider from "@/state/demo/DemoProvider";
 
@@ -170,6 +171,7 @@ const App = () => {
       <Toaster />
       <BrowserRouter>
         <DemoProvider>
+          <SpaceTheme />
           <Suspense fallback={<RouteLoading />}>
           <SessionGate>
           <Routes>

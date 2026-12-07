@@ -41,7 +41,10 @@ const ORDER: AppLocale[] = ["fr", "ar", "en"];
  * Selecting writes an EXPLICIT choice (`setLocale`), which is what stops Nidz
  * following the device from then on.
  */
-export default function LanguageSwitcher({ className }: { className?: string }) {
+/** What the trigger shows beside its icon when `withCode` is set. */
+const CODE: Record<AppLocale, string> = { fr: "FR", ar: "ع", en: "EN" };
+
+export default function LanguageSwitcher({ className, withCode = false }: { className?: string; withCode?: boolean }) {
   const { t } = useTranslation();
   const current = useAppLocale();
 
@@ -50,13 +53,15 @@ export default function LanguageSwitcher({ className }: { className?: string }) 
       <DropdownMenuTrigger
         aria-label={t("common.languageCurrent", { name: ENDONYM[current] })}
         className={cn(
-          "inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-[transform,background-color] duration-150 ease-out active:scale-[0.97]",
+          "inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full transition-[transform,background-color] duration-150 ease-out active:scale-[0.97]",
+          withCode ? "pe-4 ps-3.5 text-sm font-semibold" : "w-11",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           "bg-card text-foreground shadow-pill hover:bg-secondary data-[state=open]:bg-secondary",
           className,
         )}
       >
         <Languages className="size-5" aria-hidden="true" />
+        {withCode && <span aria-hidden="true">{CODE[current]}</span>}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-48">
         <DropdownMenuLabel className="px-3 pb-1 pt-2 text-xs font-medium text-muted-foreground">

@@ -1,26 +1,25 @@
 <!DOCTYPE html>
 <!-- `lang` and `dir` are corrected by src/i18n.ts once the detected locale
      resolves; these are the served defaults. -->
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" data-space="neutral">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ETHALA — Algeria Pet Care Marketplace</title>
-    <!-- No "trusted"/"verified" and no "near you": ETHALA vets nobody yet and does
-         not use geolocation. Metadata is a product claim like any other (§6.1). -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>ETHALA — Pet care in Algeria</title>
+    <!-- No "trusted"/"verified" claim: ETHALA vets nobody. Metadata is a
+         product claim like any other. -->
     <meta name="description" content="ETHALA connects pet owners with pet sitters in Algeria." />
     <meta name="author" content="ETHALA" />
-    <!-- Readex Pro (Latin + Arabic) is self-hosted through @fontsource and
-         imported in src/main.tsx: no third-party font request. -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="canonical" href="/" />
-    <meta property="og:title" content="ETHALA — Algeria Pet Care Marketplace" />
+    <meta property="og:title" content="ETHALA — Pet care in Algeria" />
     <meta property="og:description" content="Find pet sitters in Algeria." />
     <meta property="og:type" content="website" />
-    <!-- The Lovable scaffold's og:image and @lovable_dev handle were making every
-         shared ETHALA link render another company's card. Removed rather than
-         replaced: a real share image belongs with the brand asset set. -->
     <meta name="twitter:card" content="summary" />
-    <meta name="theme-color" content="#EDF2F0" />
+    <!-- Updated at runtime by SpaceTheme to the active space's ground. -->
+    <meta name="theme-color" content="#F5F3EF" />
   </head>
 
   <body>

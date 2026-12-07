@@ -14,7 +14,7 @@ export default {
 	theme: {
 		container: {
 			center: true,
-			/* Design system §15 gutters: mobile 16 · large mobile/tablet 20-24 ·
+			/* Gutters: mobile 16 · large mobile/tablet 20-24 ·
 			   desktop 24-32. A flat 2rem cost 8% of a 390px viewport. */
 			padding: {
 				DEFAULT: '1rem',
@@ -26,9 +26,13 @@ export default {
 			}
 		},
 			extend: {
+				screens: {
+					/* A screen wider than it is tall enough to lay the welcome
+					   scene beside its text (ETHALA 1.0). */
+					'landscape-wide': { raw: '(min-aspect-ratio: 5/4)' }
+				},
 				fontFamily: {
-					/* ONE family, both scripts (Nidz 1.4, design system amendment
-					   0.1-B). Readex Pro was drawn for Arabic and Latin together, so
+					/* ONE family, both scripts (since 1.4). Readex Pro was drawn for Arabic and Latin together, so
 					   the two scripts share weight, x-height and rhythm instead of
 					   Inter beside a Noto fallback that never matched it. Self-hosted
 					   through @fontsource (imported in main.tsx): no request to a
@@ -67,8 +71,8 @@ export default {
 				},
 				/* Filled-control track: slider, progress, switch-off state. */
 				track: 'hsl(var(--track))',
-				/* Nidz warm terracotta. NON-INTERACTIVE surfaces only — never a
-				   button, link, hover or selected state. See src/index.css. */
+				/* ETHALA terracotta: warmth, restrictions and the labelled cancel
+				   action — never a primary fill, focus or selection. */
 				brand: {
 					DEFAULT: 'hsl(var(--brand))',
 					foreground: 'hsl(var(--brand-foreground))',
@@ -78,6 +82,17 @@ export default {
 				   tiles). Never a state colour — see src/index.css. */
 				sand: 'hsl(var(--sand))',
 				sky: 'hsl(var(--sky))',
+				/* The two spaces' grounds and surfaces, addressable together
+				   (the split screen paints both). Everywhere else, read
+				   `background` / `card`: `html[data-space]` swaps them. */
+				owner: {
+					DEFAULT: 'hsl(var(--owner-ground))',
+					surface: 'hsl(var(--owner-surface))'
+				},
+				sitter: {
+					DEFAULT: 'hsl(var(--sitter-ground))',
+					surface: 'hsl(var(--sitter-surface))'
+				},
 				success: {
 					DEFAULT: 'hsl(var(--success))',
 					foreground: 'hsl(var(--success-foreground))'
@@ -121,7 +136,7 @@ export default {
 					ring: 'hsl(var(--sidebar-ring))'
 				}
 			},
-			/* Nidz 1.4 radius scale: sm 10 · md 14 · lg 18 · xl 22 · 2xl 28 ·
+			/* ETHALA radius scale: sm 10 · md 14 · lg 18 · xl 22 · 2xl 28 ·
 			   3xl 36 · full. Cards are xl, message bubbles 2xl, sheets, the
 			   hero and the composer 3xl, every
 			   button and chip full (the pill). */

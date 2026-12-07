@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { HomeHeart } from "@/components/icons/nidz-icons";
+import { HomeHeart } from "@/components/icons/ethala-icons";
 import { LIST_GROUP, REGISTER_ROW, ROW_ICON } from "@/components/shared/register";
 import { SETTINGS_PATH, ACCOUNT_PATH } from "@/components/layout/workspace-nav";
 import { Button } from "@/components/ui/button";

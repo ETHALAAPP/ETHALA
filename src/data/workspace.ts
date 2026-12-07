@@ -109,3 +109,24 @@ export function otherWorkspace(workspace: Workspace): Workspace {
    then. That decision needs the stored state, so it lives with the other
    navigation decisions in `src/data/navigation.ts` (`workspaceHome`) — the
    1.5 constant here sent an unfinished profile to an empty inbox (NAV-01). */
+
+/* ---------------------------------------------------------- theme (1.0) */
+
+/** The ground a screen is painted on (ETHALA 1.0): one per space, plus the
+    neutral ETHALA identity of the shared entry screens. */
+export type ThemeSpace = Workspace | "neutral";
+
+/* Entry and account-opening screens belong to neither space: a person has
+   not chosen one yet, or is signing in to both. */
+const NEUTRAL_PATHS: readonly RegExp[] = [/^\/welcome\/?$/, /^\/register(\/[^/]+)?\/?$/, /^\/login\/?$/, /^\/start\/?$/, /^\/auth\/?$/];
+
+/**
+ * Which ground to paint for `pathname`. The path decides when it belongs to
+ * one side (the same rule as the navigation); a shared screen (Compte,
+ * Messages, Paramètres, Aide) follows the space the person is working in, so
+ * the theme persists everywhere the active space does.
+ */
+export function themeSpaceFor(pathname: string, active: Workspace): ThemeSpace {
+  if (NEUTRAL_PATHS.some((re) => re.test(pathname))) return "neutral";
+  return resolveWorkspace(pathname, active);
+}

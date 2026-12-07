@@ -1,0 +1,35 @@
+import { useLayoutEffect } from "react";
+import { useLocation } from "react-router-dom";
+
+import { themeSpaceFor, type ThemeSpace } from "@/data/workspace";
+import { useDemo } from "@/state/demo/context";
+
+/** The browser chrome colour for each ground — must track src/index.css. */
+const THEME_COLOR: Record<ThemeSpace, string> = {
+  owner: "#F5E7D6",
+  sitter: "#E3EEE9",
+  neutral: "#F5F3EF",
+};
+
+/**
+ * Paints the whole document with the active space's ground (ETHALA 1.0).
+ *
+ * One attribute on <html>, `data-space`, switches the few tokens that differ
+ * between the owner and sitter themes; every component reads the same
+ * tokens, so nothing else branches on the space. Set in a layout effect so a
+ * screen never paints one frame on the wrong ground. Renders nothing.
+ */
+export default function SpaceTheme() {
+  const { pathname } = useLocation();
+  const { state } = useDemo();
+  const space = themeSpaceFor(pathname, state.activeWorkspace);
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    if (root.dataset.space !== space) root.dataset.space = space;
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (meta) meta.content = THEME_COLOR[space];
+  }, [space]);
+
+  return null;
+}

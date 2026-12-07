@@ -3,7 +3,10 @@ import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate } from "react-router-dom";
 
-import { WelcomeArt } from "@/components/illustrations/animals";
+import welcomePortrait640 from "@/assets/illustrations/welcome-portrait-640.webp";
+import welcomePortrait1024 from "@/assets/illustrations/welcome-portrait-1024.webp";
+import welcomeLandscape1280 from "@/assets/illustrations/welcome-landscape-1280.webp";
+import welcomeLandscape2000 from "@/assets/illustrations/welcome-landscape-2000.webp";
 import BrandMark from "@/components/shared/BrandMark";
 import LanguageSwitcher from "@/components/shared/LanguageSwitcher";
 import { Button } from "@/components/ui/button";
@@ -11,22 +14,21 @@ import { LOGIN_PATH, REGISTER_PATH, afterSignInPath, hasSession } from "@/data/n
 import { useDemo } from "@/state/demo/context";
 
 /**
- * The first screen without a session (Nidz 1.7 §2.1).
+ * The first screen without a session (ETHALA 1.0 §3.1): edge to edge.
  *
- * Brand and language at the top; the supplied welcome illustration; the
- * approved promise; two actions — « Ouvrir un compte » (teal, the first-time
- * path) and « Se connecter » (white, same size, so a returning person finds
- * it as fast). Nothing under them: the 1.6 explanations, the animal grid and
- * the sitter preview are gone. Each later screen explains itself when it is
- * reached.
+ * The supplied welcome scene fills the whole screen. It is square, so it is
+ * served as two derived canvases that continue its own sky and grass
+ * (`welcome-portrait-*`, `welcome-landscape-*`): nothing in them is new
+ * artwork, and nothing in them is text or a control — the title, the promise
+ * and both actions are real elements laid over the picture.
  *
- * ONE VIEWPORT. The column is the full dynamic height; the picture is the
- * only flexible part and gives up height first, so on a 320×568 phone the
- * actions are still on the first screen. With enlarged text the page simply
- * scrolls: nothing is clipped.
+ *   phone / portrait   brand top-start, language top-end, the text and the
+ *                      two actions at the bottom over the grass, on a soft
+ *                      dark scrim that guarantees contrast;
+ *   wide / landscape   the scene on the end side, the text over the sky.
  *
- * Someone already signed in never sees this screen: `/welcome` sends them
- * to the home of the space they last used (§2.2).
+ * Safe areas are respected on every edge. Someone already signed in never
+ * sees this screen: `/welcome` sends them to their space.
  */
 export default function Welcome() {
   const { t } = useTranslation();
@@ -41,7 +43,7 @@ export default function Welcome() {
   if (hasSession(state)) return <Navigate to={afterSignInPath(state)} replace />;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
+    <div className="welcome relative isolate flex min-h-dvh flex-col overflow-hidden bg-[#5E8A5B] text-white landscape-wide:text-foreground">
       <Helmet>
         <title>
           {t("common.appName")} — {t("entry.title")}
@@ -49,45 +51,66 @@ export default function Welcome() {
         <meta name="description" content={t("entry.subtitle")} />
       </Helmet>
 
-      <header className="container">
-        <div className="mx-auto flex h-16 max-w-[520px] items-center justify-between gap-4">
+      {/* The scene. Decorative: the promise beside it says what it shows. */}
+      <picture>
+        <source
+          media="(min-aspect-ratio: 5/4)"
+          srcSet={`${welcomeLandscape1280} 1280w, ${welcomeLandscape2000} 2000w`}
+          sizes="100vw"
+        />
+        <img
+          src={welcomePortrait640}
+          srcSet={`${welcomePortrait640} 640w, ${welcomePortrait1024} 1024w`}
+          sizes="100vw"
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          decoding="async"
+          {...{ fetchpriority: "high" }}
+          className="welcome-art absolute inset-0 -z-20 size-full select-none object-cover object-[50%_0%] md:object-[50%_38%] landscape-wide:object-[100%_50%]"
+        />
+      </picture>
+      {/* Legibility: a dark green scrim under the text on a phone; on a wide
+          screen a pale veil over the sky behind the column. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,transparent_50%,rgb(22_52_36/0.5)_64%,rgb(14_40_28/0.86)_100%)] [@media(max-height:700px)]:bg-[linear-gradient(to_bottom,transparent_14%,rgb(22_52_36/0.62)_38%,rgb(14_40_28/0.9)_100%)] md:bg-[linear-gradient(to_bottom,transparent_45%,rgb(22_52_36/0.55)_62%,rgb(14_40_28/0.88)_100%)] landscape-wide:bg-[linear-gradient(to_right,rgb(252_250_238/0.82)_0%,rgb(252_250_238/0.55)_38%,transparent_60%)] rtl:landscape-wide:bg-[linear-gradient(to_left,rgb(252_250_238/0.82)_0%,rgb(252_250_238/0.55)_38%,transparent_60%)]"
+      />
+
+      <header className="relative px-[max(1rem,env(safe-area-inset-left))] pt-[max(0.75rem,env(safe-area-inset-top))] md:px-10">
+        <div className="flex h-14 items-center justify-between gap-4">
           <BrandMark />
-          <LanguageSwitcher />
+          <LanguageSwitcher withCode />
         </div>
       </header>
 
-      <main className="container flex flex-1 flex-col pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-        <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col">
-          {/* The flexible part: it shrinks on a short screen so the actions
-              stay in view, and never grows past a square. The column only
-              has a MIN height, so a percentage height inside it does not
-              resolve (nor do container units, in Chromium); an absolutely
-              positioned layer does — it is sized by the box the column gave.
-              The picture is a replaced element: under max-width and
-              max-height it keeps its square ratio, so it is the smaller of
-              the two sides, capped at 26rem, and it carries its own corners. */}
-          <div className="relative min-h-[9rem] flex-1">
-            <div className="absolute inset-0 flex items-center justify-center">
-              <WelcomeArt className="h-auto max-h-full w-auto max-w-full rounded-3xl shadow-card md:max-h-[26rem]" />
-            </div>
-          </div>
+      <main className="relative flex flex-1 flex-col justify-end px-[max(1.25rem,env(safe-area-inset-left))] pb-[max(1.5rem,env(safe-area-inset-bottom))] landscape-wide:justify-center md:px-10">
+        <div className="w-full max-w-[30rem] landscape-wide:max-w-[34rem] landscape-wide:pb-[12vh]">
+          <h1
+            ref={heading}
+            tabIndex={-1}
+            className="welcome-rise max-w-[16ch] text-[clamp(2rem,9vw,3.5rem)] [@media(max-height:700px)]:text-[1.75rem] font-semibold leading-[1.04] tracking-[-0.035em] [text-shadow:0_1px_18px_rgb(10_30_20/0.35)] focus:outline-none landscape-wide:[text-shadow:none]"
+          >
+            {t("entry.title")}
+          </h1>
+          <p className="welcome-rise mt-4 max-w-[34ch] text-[1.0625rem] leading-relaxed text-white/90 [animation-delay:60ms] landscape-wide:text-muted-foreground">
+            {t("entry.subtitle")}
+          </p>
 
-          <div className="pt-6 text-center">
-            <h1
-              ref={heading}
-              tabIndex={-1}
-              className="mx-auto max-w-[18ch] text-[clamp(1.625rem,7.4vw,2.125rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-foreground focus:outline-none"
+          <div className="welcome-rise mt-8 grid gap-3 [animation-delay:120ms] [@media(max-height:700px)]:mt-5 sm:max-w-sm">
+            <Button
+              asChild
+              size="lg"
+              className="w-full bg-white text-primary hover:bg-white/90 landscape-wide:bg-primary landscape-wide:text-primary-foreground landscape-wide:hover:bg-primary-hover"
             >
-              {t("entry.title")}
-            </h1>
-            <p className="mx-auto mt-3 max-w-[34ch] text-base leading-relaxed text-muted-foreground">{t("entry.subtitle")}</p>
-          </div>
-
-          <div className="mt-6 grid gap-2.5">
-            <Button asChild size="lg" className="w-full">
               <Link to={REGISTER_PATH}>{t("welcome.createAccount")}</Link>
             </Button>
-            <Button asChild size="lg" variant="surface" className="w-full">
+            <Button
+              asChild
+              size="lg"
+              variant="ghost"
+              className="w-full border-white/70 bg-white/10 text-white shadow-[inset_0_0_0_1.5px_rgb(255_255_255/0.75)] hover:bg-white/20 hover:text-white landscape-wide:bg-card landscape-wide:text-foreground landscape-wide:shadow-pill landscape-wide:hover:bg-secondary landscape-wide:hover:text-foreground"
+            >
               <Link to={LOGIN_PATH}>{t("welcome.signIn")}</Link>
             </Button>
           </div>

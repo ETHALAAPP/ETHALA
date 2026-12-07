@@ -1,7 +1,7 @@
 import { createLucideIcon } from "lucide-react";
 
 /* ---------------------------------------------------------------------------
-   NIDZ CUSTOM ICONS (1.4)
+   ETHALA CUSTOM ICONS
 
    The few pictures Lucide does not carry, drawn in Lucide's own grammar: a
    24 × 24 grid, 2px round-capped strokes, no fills. Built with
@@ -54,11 +54,29 @@ export const Balcony = createLucideIcon("Balcony", [
   ["path", { d: "M5 13v8M9.5 13v8M14.5 13v8M19 13v8", key: "bars" }],
 ]);
 
-/** Nidz's info mark: a small "!" in a circle, used only to open secondary
+/** ETHALA's info mark: a small "!" in a circle, used only to open secondary
     explanations (design system amendment 0.1-F). Same picture as Lucide's
     CircleAlert, renamed so its job is legible at the call site. */
 export const InfoMark = createLucideIcon("InfoMark", [
   ["circle", { cx: "12", cy: "12", r: "9", key: "ring" }],
   ["path", { d: "M12 7.5v5.5", key: "bar" }],
   ["path", { d: "M12 16.5h.01", key: "dot" }],
+]);
+
+/** The owner's journey: a travel suitcase — leaving with peace of mind
+    (ETHALA 1.0 space indicator and split screen). */
+export const Suitcase = createLucideIcon("Suitcase", [
+  ["rect", { x: "4.5", y: "7", width: "15", height: "12", rx: "2.5", key: "body" }],
+  ["path", { d: "M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7", key: "handle" }],
+  ["path", { d: "M9.25 10.5v5M14.75 10.5v5", key: "straps" }],
+  ["path", { d: "M7.5 19v2M16.5 19v2", key: "wheels" }],
+]);
+
+/** The sitter's journey: a walking leash — a looped handle, the cord, the
+    clip (ETHALA 1.0 space indicator and split screen). */
+export const Leash = createLucideIcon("Leash", [
+  ["path", { d: "M9.4 9.1C11.3 7.6 11.2 4.3 9 3.3 7 2.4 4.3 3.4 4.1 5.9 3.9 8.4 6.3 10.2 9.4 9.1Z", key: "loop" }],
+  ["path", { d: "M9.4 9.1c1.5 2.3.6 4.7 2.7 6.7 1.3 1.3 2.9 1.6 4.2 2.4", key: "cord" }],
+  ["circle", { cx: "17.9", cy: "19.1", r: "1.6", key: "ring" }],
+  ["path", { d: "m19.1 20.3 1.6 1.6", key: "clip" }],
 ]);

@@ -1597,7 +1597,17 @@
     "signIn": "Sign in"
   },
   "start": {
-    "title": "Welcome, {{name}}. Where would you like to start?"
+    "title": "Welcome, {{name}}. Where would you like to start?",
+    "choose": "Where would you like to start?",
+    "hello": "Welcome, {{name}}",
+    "owner": {
+      "title": "Get my pet looked after",
+      "body": "Leave with peace of mind."
+    },
+    "sitter": {
+      "title": "Become a pet-sitter",
+      "body": "Care for animals. Earn money."
+    }
   },
   "register": {
     "title": "Open an account",
@@ -2020,5 +2030,10 @@
         "kind": "Does not accept this breed"
       }
     }
+  },
+  "space": {
+    "owner": "Owner",
+    "sitter": "Pet-sitter",
+    "current": "Active space: {{space}}"
   }
 }

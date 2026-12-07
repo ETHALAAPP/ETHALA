@@ -1,7 +1,6 @@
-import { PawPrint } from "lucide-react";
 import type { ImgHTMLAttributes } from "react";
 
-import type { PetCategory, Species } from "@/data/types";
+import type { PetCategory } from "@/data/types";
 import { ART_GROUND } from "./art-ground";
 import { cn } from "@/lib/utils";
 
@@ -31,18 +30,20 @@ import snake192 from "@/assets/illustrations/animals/snake-192.webp";
 import snake384 from "@/assets/illustrations/animals/snake-384.webp";
 import turtle192 from "@/assets/illustrations/animals/turtle-192.webp";
 import turtle384 from "@/assets/illustrations/animals/turtle-384.webp";
-import welcome480 from "@/assets/illustrations/welcome-480.webp";
-import welcome800 from "@/assets/illustrations/welcome-800.webp";
-import welcome1024 from "@/assets/illustrations/welcome-1024.webp";
+import other192 from "@/assets/illustrations/animals/other-192.webp";
+import other384 from "@/assets/illustrations/animals/other-384.webp";
 
 /* ---------------------------------------------------------------------------
-   NIDZ ANIMAL ILLUSTRATIONS (Nidz 1.7).
+   ETHALA ANIMAL ILLUSTRATIONS (1.7, regrounded in 1.0).
 
    The supplied catalogue artwork (`Images.zip`, delivered with the 1.7
-   brief): one rendered figure per category on a warm sand ground, plus the
-   welcome scene. They replace the 1.4 flat SVG animals. Converted to WebP at
-   two sizes (192 and 384 px, 2–8 KB each) so a phone downloads the size it
-   draws; the originals are 1 024–1 254 px JPEG/PNG of 300–600 KB.
+   brief): one rendered figure per category. ETHALA 1.0 moved every ground
+   from the original yellow sand to the owner beige #F5E7D6 — the animal was
+   cut out with a learned matte and only the ground recoloured, contact
+   shadows kept as a ratio of the old ground, the animal untouched. « Autre »
+   is a matte terracotta clay paw (#A84F32: four toe pads and the main pad)
+   rendered for 1.0 on the same ground and framing. WebP at two sizes (192
+   and 384 px, 2–8 KB each) so a phone downloads the size it draws.
 
    These are ILLUSTRATIONS OF A CATEGORY, never a person's animal: an owner's
    own photograph is a separate field (`pet.photoUrl`) and always wins where
@@ -53,7 +54,7 @@ import welcome1024 from "@/assets/illustrations/welcome-1024.webp";
    never a control colour. Selection on a card is the teal ring and check.
    ------------------------------------------------------------------------ */
 
-const ART: Record<Species, { small: string; large: string }> = {
+const ART: Record<PetCategory, { small: string; large: string }> = {
   dog: { small: dog192, large: dog384 },
   cat: { small: cat192, large: cat384 },
   bird: { small: bird192, large: bird384 },
@@ -67,12 +68,13 @@ const ART: Record<Species, { small: string; large: string }> = {
   turtle: { small: turtle192, large: turtle384 },
   snake: { small: snake192, large: snake384 },
   chameleon: { small: chameleon192, large: chameleon384 },
+  other: { small: other192, large: other384 },
 };
 
 /**
  * One category's illustration. `sizes` tells the browser how wide it is
  * drawn so it picks 192 or 384; the default suits a card three to a row on a
- * phone. « Autre » has no artwork: a paw on the same ground.
+ * phone. « Autre » is the clay paw, framed like the animals.
  */
 export function AnimalPortrait({
   species,
@@ -88,13 +90,6 @@ export function AnimalPortrait({
   /** For the first screen's images; everything else loads lazily. */
   eager?: boolean;
 } & Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "srcSet" | "alt">) {
-  if (species === "other") {
-    return (
-      <span aria-hidden="true" className={cn("flex items-center justify-center", ART_GROUND, "text-[#8A6A3A]", className)}>
-        <PawPrint className="size-[38%]" strokeWidth={1.6} />
-      </span>
-    );
-  }
   const art = ART[species];
   return (
     <img
@@ -110,26 +105,6 @@ export function AnimalPortrait({
       draggable={false}
       className={cn("block object-cover", tile && ART_GROUND, className)}
       {...rest}
-    />
-  );
-}
-
-/** The welcome scene (« Photo d'accueil »): a person with two dogs and a cat. */
-export function WelcomeArt({ className, sizes = "(min-width: 768px) 520px, 92vw" }: { className?: string; sizes?: string }) {
-  return (
-    <img
-      src={welcome800}
-      srcSet={`${welcome480} 480w, ${welcome800} 800w, ${welcome1024} 1024w`}
-      sizes={sizes}
-      alt=""
-      aria-hidden="true"
-      width={1024}
-      height={1024}
-      decoding="async"
-      /* React 18 does not know the camelCase prop; the attribute is lowercase. */
-      {...{ fetchpriority: "high" }}
-      draggable={false}
-      className={cn("block object-cover", className)}
     />
   );
 }

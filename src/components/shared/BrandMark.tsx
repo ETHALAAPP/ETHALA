@@ -1,29 +1,53 @@
-import { PawPrint } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import logoUrl from "@/assets/brand/ethala-logo.svg";
 import { cn } from "@/lib/utils";
 
 /**
- * The ETHALA lockup: the terracotta paw on its soft tile, and the name.
+ * The ETHALA lockup: the official mark (`src/assets/brand/ethala-logo.svg`,
+ * shapes, proportions and colours untouched) and the name.
  *
- * Not a logo — PRODUCT.md records that a real brand asset set exists or is
- * being produced, and this stands in for it without inventing a mark. The paw
- * is one of the few deliberate places terracotta appears (non-interactive).
- * The name comes from `common.appName` so it reads ETHALA in Arabic.
+ * The mark is drawn on its own beige square, shown with an app-icon corner.
+ * The name comes from `common.appName`. `tone="light"` sets the name in white
+ * for a dark or photographic ground (the welcome screen).
  */
-export default function BrandMark({ className }: { className?: string }) {
+export default function BrandMark({
+  className,
+  tone = "ink",
+  size = "md",
+  withName = true,
+}: {
+  className?: string;
+  tone?: "ink" | "light";
+  size?: "md" | "lg";
+  withName?: boolean;
+}) {
   const { t } = useTranslation();
   return (
-    <span className={cn("flex items-center gap-2", className)}>
-      <span
+    <span className={cn("flex items-center gap-2.5", className)}>
+      <img
+        src={logoUrl}
+        alt=""
         aria-hidden="true"
-        className="flex size-8 items-center justify-center rounded-full bg-brand-soft text-brand"
-      >
-        <PawPrint className="size-[1.125rem]" strokeWidth={2.25} />
-      </span>
-      <span className="text-lg font-semibold tracking-tight text-foreground">
-        {t("common.appName")}
-      </span>
+        width={size === "lg" ? 44 : 34}
+        height={size === "lg" ? 44 : 34}
+        decoding="async"
+        className={cn(
+          "shrink-0 shadow-[0_1px_2px_hsl(var(--shadow)/0.12)]",
+          size === "lg" ? "size-11 rounded-[0.8rem]" : "size-[2.125rem] rounded-[0.65rem]",
+        )}
+      />
+      {withName && (
+        <span
+          className={cn(
+            "font-semibold tracking-[0.06em]",
+            size === "lg" ? "text-xl" : "text-[1.0625rem]",
+            tone === "light" ? "text-white" : "text-foreground",
+          )}
+        >
+          {t("common.appName")}
+        </span>
+      )}
     </span>
   );
 }

@@ -40,7 +40,7 @@ Success is a hand-over the owner felt calm and informed about, and a sitter who 
 
 **Currently a front-end prototype with no backend.** No `fetch`/REST/Supabase/Firebase client exists in `src/`. `QueryClientProvider` is mounted but no query or mutation is ever called. Displayed data comes from centralised fixtures in `src/data/` and from browser-local reducer state in `src/state/demo/`, mirrored into `localStorage` alongside the i18n language cache. Audit 1.1 removed the unused Mapbox dependency and its token placeholder, and replaced the earlier stub pages: both marketplace journeys now run end to end in the browser, and routes that are genuinely not implemented serve one honest `NotAvailable` screen rather than a "coming soon" promise.
 
-**Stack (existing):** Vite 5 + React 18 + TypeScript (SWC), shadcn/ui on Radix, Tailwind CSS 3, react-router-dom 6, lucide-react. Scaffolded via Lovable. No test framework is configured.
+**Stack (existing):** Vite 5 + React 18 + TypeScript (SWC), shadcn/ui on Radix, Tailwind CSS 3, react-router-dom 6, lucide-react. No test framework is configured.
 
 **Honesty constraint (absolute):** never make a simulated or demo feature look genuinely functional. Never invent verification, reviews, availability, payment protection, booking confirmation, insurance, guarantees, real users, or trust metrics that do not exist. A prettier interface must never become less honest, less accessible, or more ambiguous.
 

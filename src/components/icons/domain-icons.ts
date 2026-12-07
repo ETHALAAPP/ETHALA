@@ -3,7 +3,7 @@ import type { LucideIcon } from "lucide-react";
 
 import type { CareType, HousingType, OutdoorSpace } from "@/data/types";
 
-import { Balcony, HomeHeart, HomeKey } from "./nidz-icons";
+import { Balcony, HomeHeart, HomeKey } from "./ethala-icons";
 
 /* One picture per domain value, defined once — the same rule as
    `SPECIES_ICON`: a `Record` keyed on the union fails to compile when a value
