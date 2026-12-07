@@ -115,6 +115,16 @@ const PUBLIC_PATHS: readonly RegExp[] = [
    these first segments are the sitter's own area, not profile ids. */
 const SITTER_AREA = new Set(["feed", "posts", "requests", "profile", "join", "preview", "published", "trust", "start", "register", "dashboard"]);
 
+/* ETHALA 1.0 §5.2: a screen that IS one decision draws no main navigation —
+   the header keeps the wordmark and Back, and the screen pins its own single
+   action bar. Today: a public sitter profile. */
+const FOCUS_PATHS: readonly RegExp[] = [/^\/sitters\/[^/]+$/];
+
+export function isFocusScreen(pathname: string): boolean {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  return FOCUS_PATHS.some((re) => re.test(path));
+}
+
 export function isPublicPath(pathname: string): boolean {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
   if (PUBLIC_PATHS.some((re) => re.test(path))) return true;

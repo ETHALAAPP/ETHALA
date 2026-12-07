@@ -83,11 +83,25 @@ export function DemoNotice({
   title,
   body,
   className,
+  compact = false,
 }: {
   title: string;
   body: string;
   className?: string;
+  /** ETHALA 1.0: one short block above a list or a form — still the title
+      and the explanation, still visible, without a card's weight. */
+  compact?: boolean;
 }) {
+  if (compact) {
+    return (
+      <div role="note" className={cn("flex items-start gap-2.5 rounded-2xl bg-card/70 px-3.5 py-2.5 shadow-pill", className)}>
+        <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <p className="min-w-0 text-[0.8125rem] leading-snug text-muted-foreground">
+          <span className="font-semibold text-foreground">{title}</span> {body}
+        </p>
+      </div>
+    );
+  }
   return (
     /* 1.4: a notification card. Same shape as an iOS banner — an icon tile,
        a bold line, the explanation — at the same visual weight as the content

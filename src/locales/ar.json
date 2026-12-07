@@ -428,7 +428,7 @@
     },
     "demo": {
       "title": "أمثلة توضيحية",
-      "body": "هؤلاء الحاضنون أمثلة: الملفات وهمية، وETHALA لا تتحقق بعد من أي ملف. لا يوجد أي حجز ولا أي دفع."
+      "body": "ملفات خيالية. لا تتحقق ETHALA بعد من أي ملف؛ لا شيء محجوز أو مدفوع."
     },
     "brief": {
       "title": "بحثك",
@@ -724,6 +724,65 @@
       "title": "عدم رؤية {{name}} بعد الآن؟",
       "body": "لن يظهر هذا الملف بعد الآن في بحثك ولا في اقتراحاتك على هذا الجهاز. يمكنك التراجع من الإعدادات › الأمان والخصوصية.",
       "confirm": "حظر"
+    },
+    "page": {
+      "animals": "الحيوانات المقبولة",
+      "animalsCount_one": "فئة واحدة",
+      "animalsCount_many": "{{count}} فئة",
+      "animalsCount_other": "{{count}} فئة",
+      "animalsCount_zero": "لا فئة",
+      "animalsCount_two": "فئتان",
+      "animalsCount_few": "{{count}} فئات",
+      "services": "الخدمات والأسعار",
+      "hosting": "ظروف الاستقبال",
+      "restrictions": "القيود",
+      "restrictionsIntro": "ما يقول هذا الحاضن إنه لا يستطيع قبوله.",
+      "onlyKinds": "{{animals}}: فقط {{kinds}}",
+      "availability": "التوفر",
+      "notDeclared": "غير محدد",
+      "notDeclaredNote": "«غير محدد» لا يعني لا: اسأل الحاضن.",
+      "showDetails": "عرض تفاصيل الاستقبال",
+      "hideDetails": "إخفاء التفاصيل",
+      "separate": "فصل الحيوانات",
+      "separateValue": {
+        "yes": "ممكن",
+        "no": "غير ممكن"
+      },
+      "presence": "الحضور خلال النهار",
+      "presenceValue": {
+        "alwaysSomeone": "يوجد أحد دائماً",
+        "mostOfDay": "معظم النهار",
+        "morningsEvenings": "صباحاً ومساءً",
+        "shortVisits": "زيارات قصيرة"
+      },
+      "movement": "التنقل في المنزل",
+      "movementValue": {
+        "wholeHome": "المنزل كله",
+        "someRooms": "بعض الغرف",
+        "oneRoom": "غرفة واحدة"
+      },
+      "sleeping": "مكان النوم",
+      "sleepingValue": {
+        "sitterRoom": "غرفة الحاضن",
+        "livingSpace": "غرفة المعيشة",
+        "ownQuietRoom": "غرفة هادئة خاصة به",
+        "outdoorShelter": "مأوى خارجي"
+      },
+      "actionBar": "اطلب رعاية من {{name}}"
+    },
+    "calendar": {
+      "prev": "الشهر السابق",
+      "next": "الشهر التالي",
+      "legendUnavailable": "غير متاح (مُصرَّح)",
+      "legendConfirm": "بحاجة إلى تأكيد",
+      "legendAsked": "تواريخك",
+      "hint": "المس يوماً لمعرفة وضعه.",
+      "dayUnavailable": "{{date}}: أشار الحاضن إلى أنه غير متاح.",
+      "dayConfirm": "{{date}}: بحاجة إلى تأكيد مع الحاضن — لا شيء محجوز.",
+      "dayPast": "{{date}}: تاريخ مضى.",
+      "dayLabelUnavailable": "{{date}}، غير متاح (مُصرَّح)",
+      "dayLabelConfirm": "{{date}}، بحاجة إلى تأكيد",
+      "dayLabelAsked": "{{date}}، ضمن تواريخك"
     }
   },
   "ownerRequests": {
@@ -1198,7 +1257,7 @@
     "count_other": "{{count}} تقييم",
     "none": {
       "title": "جديد على ETHALA",
-      "body": "لم يترك أحد تقييماً عن {{name}} بعد. كل ما سبق هو ما تقوله هذه الشخصية عن نفسها: اقرأ حدودها بالعناية نفسها التي تقرأ بها ما تقدّمه، والتقِ بها قبل أول حضانة إن استطعت."
+      "body": "لا توجد مراجعات بعد."
     },
     "demoNote": "هذه التقييمات جزء من المثال. هذا الحاضن ليس شخصاً حقيقياً ولم تحدث أي حضانة.",
     "replyFrom": "ردّ {{name}}",
@@ -2144,7 +2203,6 @@
     "anyAnimal": "كل الحيوانات",
     "care": "الرعاية",
     "anyCare": "كل أنواع الرعاية",
-    "near": "بالقرب من",
     "anyWilaya": "كل الجزائر",
     "count_zero": "لا حاضنين",
     "count_one": "حاضن واحد",
@@ -2154,11 +2212,63 @@
     "count_other": "{{count}} حاضن",
     "orderNear": "الأقرب أولًا",
     "orderAlpha": "ترتيب أبجدي",
-    "detailed": "بحث مفصّل",
     "emptyTitle": "لا حاضنين لهذه المعايير",
-    "emptyBody": "وسّع اختيار الحيوان أو نوع الرعاية.",
+    "emptyBody": "وسّع المنطقة أو أزل أحد عوامل التصفية.",
     "fartherTitle": "أبعد",
-    "fartherNote": "من ولايات أخرى، الأقرب أولًا — تقدير بين مقرات الولايات، وليس مسافة."
+    "fartherNote": "من ولايات أخرى، الأقرب أولًا — تقدير بين مقرات الولايات، وليس مسافة.",
+    "emptyArea": "لا أحد في هذا الجزء من الخريطة. عد إلى المنطقة كاملة.",
+    "allMatch": "جميعهم يطابقون عوامل التصفية.",
+    "order": {},
+    "place": {
+      "button": "المنطقة: {{place}}. تغيير",
+      "title": "أين تبحث؟",
+      "description": "بالقرب منك، أو ولاية وبلدية.",
+      "nearHint": "موقعك، يُطلب الآن ولا يُحفظ أبداً.",
+      "manualWilaya": "ولاية، أو كل الجزائر.",
+      "needPosition": "اسمح بالموقع، أو اختر منطقة."
+    },
+    "filters": {
+      "title": "التصفية",
+      "button": "التصفية",
+      "buttonCount_one": "التصفية، {{count}} مفعّل",
+      "buttonCount_many": "التصفية، {{count}} مفعّلة",
+      "buttonCount_other": "التصفية، {{count}} مفعّلة",
+      "buttonCount_zero": "التصفية",
+      "buttonCount_two": "التصفية، {{count}} مفعّلان",
+      "buttonCount_few": "التصفية، {{count}} مفعّلة",
+      "description": "الحيوان، نوع الرعاية، السعر والتواريخ.",
+      "apply": "عرض النتائج",
+      "edit": "تعديل التصفية"
+    },
+    "price": {
+      "title": "السعر",
+      "minPrice": "الأدنى",
+      "maxPrice": "الأقصى",
+      "unit": "السعر {{unit}}.",
+      "noService": "دون اختيار نوع الرعاية، يُقارن أرخص سعر لكل حاضن."
+    },
+    "display": {
+      "label": "العرض",
+      "list": "قائمة",
+      "map": "خريطة"
+    },
+    "area": {
+      "chip": "منطقة الخريطة",
+      "clear": "إزالة منطقة الخريطة"
+    },
+    "sheet": {
+      "close": "إغلاق",
+      "reset": "إعادة الضبط",
+      "apply": "تطبيق"
+    },
+    "sortedBy": {
+      "me": "الأقرب إليك أولاً (تقدير)",
+      "zone": "الأقرب إلى المنطقة المختارة أولاً",
+      "home": "الأقرب إلى منطقتك أولاً",
+      "alpha": "بالترتيب الأبجدي",
+      "price": "من الأقل سعراً إلى الأعلى",
+      "priceNear": "حسب المنطقة، ثم من الأقل سعراً"
+    }
   },
   "compat": {
     "sitter": {
@@ -2190,5 +2300,50 @@
     "owner": "المالك",
     "sitter": "الحاضن",
     "current": "المساحة الحالية: {{space}}"
+  },
+  "map": {
+    "label": {
+      "owner": "خريطة الحاضنين (مناطق تقريبية)",
+      "sitter": "خريطة الطلبات (مناطق تقريبية)"
+    },
+    "loading": "جارٍ تحميل الخريطة…",
+    "unavailable": "الخريطة غير متاحة",
+    "failure": {
+      "token": "الخريطة غير مُعدّة في هذه البيئة. النتائج نفسها في القائمة.",
+      "webgl": "هذا الجهاز لا يستطيع عرض الخريطة. النتائج نفسها في القائمة.",
+      "offline": "لا يوجد اتصال. النتائج نفسها في القائمة.",
+      "quota": "بلغت الخريطة حد استخدامها. النتائج نفسها في القائمة.",
+      "network": "تعذّر تحميل الخريطة. النتائج نفسها في القائمة."
+    },
+    "showList": "عرض القائمة",
+    "searchArea": "ابحث في هذه المنطقة",
+    "myPosition": "التمركز على موقعي",
+    "zoomIn": "تكبير",
+    "zoomOut": "تصغير",
+    "cluster_one": "{{count}} نتيجة هنا — تكبير",
+    "cluster_many": "{{count}} نتيجة هنا — تكبير",
+    "cluster_other": "{{count}} نتيجة هنا — تكبير",
+    "cluster_zero": "لا نتائج هنا",
+    "cluster_two": "نتيجتان هنا — تكبير",
+    "cluster_few": "{{count}} نتائج هنا — تكبير",
+    "zoneOne": "{{name}}، منطقة {{zone}}",
+    "zoneMany_one": "{{count}} نتيجة، منطقة {{zone}}",
+    "zoneMany_many": "{{count}} نتيجة، منطقة {{zone}}",
+    "zoneMany_other": "{{count}} نتيجة، منطقة {{zone}}",
+    "zoneMany_zero": "لا نتائج، منطقة {{zone}}",
+    "zoneMany_two": "نتيجتان، منطقة {{zone}}",
+    "zoneMany_few": "{{count}} نتائج، منطقة {{zone}}",
+    "approxShort": "منطقة تقريبية",
+    "closePreview": "إغلاق",
+    "openProfile": "عرض الملف",
+    "openRequest": "عرض الطلب",
+    "toConfirm": "الحيوان بحاجة إلى تأكيد",
+    "approxLine": "مناطق تقريبية (مقر الولاية)",
+    "unplacedShort_one": "{{count}} في القائمة فقط",
+    "unplacedShort_many": "{{count}} في القائمة فقط",
+    "unplacedShort_other": "{{count}} في القائمة فقط",
+    "unplacedShort_zero": "الكل على الخريطة",
+    "unplacedShort_two": "اثنان في القائمة فقط",
+    "unplacedShort_few": "{{count}} في القائمة فقط"
   }
 }

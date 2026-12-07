@@ -57,7 +57,7 @@ export default function PortfolioSection({
   if (items.length === 0) return null;
 
   return (
-    <section aria-labelledby="sitter-portfolio" className="surface p-5 md:p-7">
+    <section aria-labelledby="sitter-portfolio" className="py-7 md:py-8">
       <SectionHeading id="sitter-portfolio" className="text-title font-semibold text-foreground">
         {t("portfolio.title")}
       </SectionHeading>

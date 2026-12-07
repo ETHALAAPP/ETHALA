@@ -12,13 +12,18 @@ const inViewport = (page, locator) =>
    account » and « Sign in »; the two doors of 1.3 (« Find care », « Become a
    pet-sitter ») moved to the first choice, `/start`, shown once an account
    exists. The same guarantees hold for both screens. */
+/* ETHALA 1.0 (§3.2): the first choice is the « Immersive Organic Split » —
+   each half ONE link, whole, with no button or arrow. Retired in ETHALA 1.0:
+   « "Find care" is a button » (it is now the owner half's link, « Get my pet
+   looked after »); the guarantees — visible without scrolling, not masked,
+   going where it says — are checked on the halves' titles and links. */
 const SIGNED_IN = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false } });
 const CASES = [
-  { lang: "en", viewport: { width: 390, height: 844 }, open: "Open an account", signIn: "Sign in", find: "Find care", become: "Become a pet-sitter" },
-  { lang: "fr", viewport: { width: 390, height: 844 }, open: "Ouvrir un compte", signIn: "Se connecter", find: "Trouver une garde", become: "Devenir pet-sitter" },
-  { lang: "ar", viewport: { width: 390, height: 844 }, open: "فتح حساب", signIn: "تسجيل الدخول", find: "ابحث عن رعاية", become: "كن حاضناً" },
-  { lang: "fr", viewport: { width: 320, height: 568 }, open: "Ouvrir un compte", signIn: "Se connecter", find: "Trouver une garde", become: "Devenir pet-sitter" },
-  { lang: "ar", viewport: { width: 320, height: 568 }, open: "فتح حساب", signIn: "تسجيل الدخول", find: "ابحث عن رعاية", become: "كن حاضناً" },
+  { lang: "en", viewport: { width: 390, height: 844 }, open: "Open an account", signIn: "Sign in", find: "Get my pet looked after", become: "Become a pet-sitter" },
+  { lang: "fr", viewport: { width: 390, height: 844 }, open: "Ouvrir un compte", signIn: "Se connecter", find: "Faire garder mon animal", become: "Devenir pet-sitter" },
+  { lang: "ar", viewport: { width: 390, height: 844 }, open: "فتح حساب", signIn: "تسجيل الدخول", find: "أريد رعاية لحيواني", become: "كن حاضناً" },
+  { lang: "fr", viewport: { width: 320, height: 568 }, open: "Ouvrir un compte", signIn: "Se connecter", find: "Faire garder mon animal", become: "Devenir pet-sitter" },
+  { lang: "ar", viewport: { width: 320, height: 568 }, open: "فتح حساب", signIn: "تسجيل الدخول", find: "أريد رعاية لحيواني", become: "كن حاضناً" },
 ];
 
 const unmasked = (locator) =>
@@ -49,12 +54,15 @@ for (const c of CASES) {
   {
     const { page, context } = await open({ lang: c.lang, viewport: c.viewport, state: SIGNED_IN });
     await page.goto(`${BASE}/start`);
-    const find = page.getByRole("button", { name: c.find });
-    const become = page.getByRole("link", { name: c.become });
-    check(`${tag} first choice: "${c.find}" visible without scrolling`, await inViewport(page, find));
-    check(`${tag} first choice: "${c.become}" visible without scrolling`, await inViewport(page, become));
+    const find = page.getByRole("link", { name: new RegExp(`^${c.find}`) });
+    const become = page.getByRole("link", { name: new RegExp(`^${c.become}`) });
+    const findTitle = find.getByText(c.find, { exact: true });
+    const becomeTitle = become.getByText(c.become, { exact: true });
+    check(`${tag} first choice: "${c.find}" visible without scrolling`, await inViewport(page, findTitle));
+    check(`${tag} first choice: "${c.become}" visible without scrolling`, await inViewport(page, becomeTitle));
     check(`${tag} first choice: no horizontal scroll`, await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-    check(`${tag} first choice: no overlay above the actions`, (await unmasked(find)) && (await unmasked(become)));
+    check(`${tag} first choice: no overlay above the titles`, (await unmasked(findTitle)) && (await unmasked(becomeTitle)));
+    check(`${tag} first choice: each half is one link, with no button inside`, (await find.locator("button, a").count()) === 0 && (await become.locator("button, a").count()) === 0);
     await context.close();
   }
 }
@@ -77,13 +85,15 @@ for (const c of CASES) {
   const { page, context } = await open({ lang: "en", state: SIGNED_IN });
   await page.goto(`${BASE}/start`);
   const t0 = Date.now();
-  await page.getByRole("button", { name: "Find care" }).click();
+  await page.getByRole("link", { name: /^Get my pet looked after/ }).click();
   await page.waitForURL(/\/owner\/need\/pet/);
-  check("Find care → need flow, without a timed wait", Date.now() - t0 < 2000);
+  check("owner half → need flow, without a timed wait", Date.now() - t0 < 2000);
   await page.goto(`${BASE}/start`);
-  await page.getByRole("link", { name: "Become a pet-sitter" }).click();
+  /* A tap on the empty part of the half, not on its words, still goes. */
+  const half = await page.getByRole("link", { name: /^Become a pet-sitter/ }).boundingBox();
+  await page.mouse.click(half.x + half.width - 12, half.y + half.height - 12);
   await page.waitForURL(/\/sitter\/start/);
-  check("Become a pet-sitter → sitter introduction", true);
+  check("sitter half (tapped in its empty corner) → sitter introduction", true);
   check("no page errors", page.errors.length === 0, page.errors.join(" | "));
   await context.close();
 }

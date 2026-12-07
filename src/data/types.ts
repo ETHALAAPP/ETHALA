@@ -352,6 +352,7 @@ export type OwnerNeed = {
   careType: CareType | null;
   /** Not asked for in the flow — it is a filter, added from the results. Kept
       here so the brief and the URL round-trip without losing it. */
+  minPrice: number | null;
   maxPrice: number | null;
   /** The last step of the owner's care journey that was reached, so an
       interrupted request can be resumed where it stopped (Nidz 1.7 §20.3).
@@ -374,6 +375,7 @@ export const EMPTY_NEED: OwnerNeed = {
   nearMe: false,
   dates: null,
   careType: null,
+  minPrice: null,
   maxPrice: null,
   step: null,
   updatedAt: null,

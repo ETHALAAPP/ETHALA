@@ -396,8 +396,13 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   check("no animal: a useful empty state with « Add an animal »", await page.getByRole("link", { name: "Add an animal" }).isVisible());
   await page.getByRole("tab", { name: "Explore sitters" }).click();
   check("Explore keeps its view in the address", /view=explore/.test(page.url()));
-  await page.getByLabel("Animal").selectOption("parrot");
-  const names = await page.locator("main h2").allInnerTexts();
+  /* ETHALA 1.0: the animal is chosen in « Filters » (a chip), not in a
+     select on the page. */
+  await page.getByRole("button", { name: /^Filters/ }).click();
+  await page.getByRole("dialog").getByRole("radio", { name: "Parrot", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Show results" }).click();
+  await page.waitForFunction(() => location.search.includes("species=parrot"));
+  const names = (await page.locator("main ul[role=list] > li h2").allInnerTexts()).map((n) => n.replace(/[\u2066-\u2069]/g, "").trim());
   check("Explore: a parrot finds the parrot sitter, not the bird-only one", names.includes("Mehdi S.") && !names.includes("Lyna R."), names.join(", "));
   await context.close();
 }

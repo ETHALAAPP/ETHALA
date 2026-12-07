@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigationType } from "react-router-dom";
 
-import { hasSession } from "@/data/navigation";
+import { hasSession, isFocusScreen } from "@/data/navigation";
 import { resolveWorkspace, type Workspace } from "@/data/workspace";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
@@ -87,6 +87,7 @@ export default function Layout() {
        that would all lead back to the welcome screen. */
     entered: hasSession(state),
     sitterSpace: Boolean(state.sitter),
+    focus: isFocusScreen(pathname),
   };
   const hasBar = isNavigable(workspaceDestinations(workspace, navContext));
 
@@ -124,7 +125,7 @@ export default function Layout() {
       {/* Below md, when the bottom bar is there, the footer would be a second
           navigation under the first (Audit 1.3 LOT 09). Help and Policies
           stay one tap away in Compte, which is in the bar. */}
-      <Footer hideOnMobile={hasBar} />
+      <Footer hideOnMobile={hasBar || navContext.focus} />
       <WorkspaceNav workspace={workspace} context={navContext} />
     </div>
   );

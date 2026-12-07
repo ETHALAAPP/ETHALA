@@ -25,7 +25,8 @@ import { CARE_UNIT_KEY, localized } from "@/data/types";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useSitter } from "@/hooks/use-sitter";
 import { useDemo } from "@/state/demo/context";
-import { formatDZD, formatList } from "@/utils/format";
+import { cn } from "@/lib/utils";
+import { formatDZD } from "@/utils/format";
 
 /**
  * The owner's view of a sitter.
@@ -196,7 +197,7 @@ export default function SitterProfile() {
   ) : null;
 
   return (
-    <div>
+    <div className="has-pinned-action">
       <Helmet>
         <title>
           {t("common.appName")} — {sitter.publicName}
@@ -204,147 +205,66 @@ export default function SitterProfile() {
         <meta name="description" content={localized(sitter.headline, lng)} />
       </Helmet>
 
-      <div className="container pb-10 pt-2 md:pb-16 md:pt-6">
-        <div className="mx-auto max-w-[1120px]">
-          {/* Unconditional at Audit 1.2 (§86). It used to appear only when the
-              URL carried search criteria, so a profile opened from a shared
-              link — the most likely way a stranger arrives here — had no way
-              back at all inside an installed PWA, which shows no browser
-              chrome.
+      {/* ETHALA 1.0 §5.2: a focus screen — no main navigation (Layout), a
+          Back control in the header and ONE action bar pinned to the foot.
 
-              `BackButton` pops real history when this app put something behind
-              us, so returning lands on the exact results the visitor left. The
-              fallback reconstructs that result set from the URL for anyone who
-              arrived cold. */}
-          <BackButton
-            fallback={hasCriteria ? `/search?${paramKey}` : "/search"}
-            /* Named only when the URL actually carries a result set. `useBack`
-               pops real history first, so a profile opened from Home, from a
-               request, or by a sitter looking at their own listing would
-               otherwise read "Back to results" and go somewhere else. A control
-               that states a destination has to keep the promise. */
-            label={hasCriteria ? t("profile.backToResults") : undefined}
-          />
-          {capsule && <div className="mb-3 xl:hidden">{capsule}</div>}
+          Back is unconditional (Audit 1.2 §86): a profile opened from a shared
+          link inside an installed PWA has no other way back. `BackButton` pops
+          real history when this app put something behind us; the fallback
+          rebuilds the result set from the URL for anyone who arrived cold, and
+          the control names a destination only when the URL carries one. */}
+      <BackButton
+        fallback={hasCriteria ? `/search?${paramKey}` : "/search"}
+        label={hasCriteria ? t("profile.backToResults") : undefined}
+      />
 
-          <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start xl:gap-6">
-            <div className="min-w-0">
-              {/* The "send yourself a test request" control left this page at
-                  Audit 1.3 LOT 07: test instructions do not belong in the
-                  product's own screens. It lives in Compte, under "Outils de
-                  test", explicitly separate. */}
-              <SitterProfileView
-                /* The honesty layer belongs on this page too, not only on
-                   /search: these links are shareable, so a visitor can land
-                   here first and see a complete, plausible profile of a person
-                   who does not exist. Placed right after the key facts (Audit
-                   1.3 LOT 06) — still on the first screen, and no longer
-                   pushing the identity and the offer below it. */
-                ledeAside={
-                  sitter.isDemoFixture ? (
-                    <DemoNotice title={t("profile.demo.title")} body={t("profile.demo.body")} />
-                  ) : undefined
-                }
-                sitter={sitter}
-                hasCriteria={hasCriteria}
-                reasons={reasons}
-                mismatches={mismatches}
-                uncertain={uncertain}
-                petName={petName}
-              />
-              {/* The same safety control below the rail's breakpoint, where
-                  the rail is not drawn: one of the two is ever displayed. */}
-              {canBlock && (
-                <div className="mt-8 border-t border-border pt-4 xl:hidden">
-                  <BlockControl sitterId={sitter.id} name={sitter.publicName} />
-                </div>
-              )}
+      <div className="container pb-36 pt-2 md:pb-40 md:pt-6">
+        <div className="mx-auto max-w-[760px]">
+          {capsule && <div className="mb-3">{capsule}</div>}
+          {/* One sheet, its sections open and separated by hairlines. Edge to
+              edge on a phone, so the page reads as the profile itself. */}
+          <article className="-mx-4 rounded-[2rem] bg-card px-5 pb-4 pt-7 shadow-raised sm:mx-0 md:px-10 md:pt-10">
+            <SitterProfileView
+              /* These links are shareable: a visitor can land here first and
+                 see a complete, plausible profile of a person who does not
+                 exist, so the example notice sits in the profile block. */
+              ledeAside={
+                sitter.isDemoFixture ? <DemoNotice compact title={t("profile.demo.title")} body={t("profile.demo.body")} /> : undefined
+              }
+              sitter={sitter}
+              hasCriteria={hasCriteria}
+              reasons={reasons}
+              mismatches={mismatches}
+              uncertain={uncertain}
+              petName={petName}
+              askedDates={criteria.dates}
+            />
+          </article>
+          {/* Safety (Nidz 1.7 §24): an owner can stop seeing a sitter. */}
+          {canBlock && (
+            <div className="mt-6 px-1">
+              <BlockControl sitterId={sitter.id} name={sitter.publicName} />
             </div>
-
-            {/* Desktop: a sticky rail carrying the quoted rate and the action.
-                Mobile mounts the pinned bar below instead — exactly one of the
-                two is ever displayed, so there is never a second tab stop for
-                the same action. */}
-            {/* The rail: the brief this profile is read against, then the
-                price and the actions — one column of weight, not an island. */}
-            <aside className="hidden space-y-3 xl:sticky xl:top-24 xl:block">
-              {capsule ?? (
-                /* Without a brief the page cannot say what fits: the rail offers
-                   the one step that would let it. */
-                !isOwnProfile && (
-                  <div className="surface p-5">
-                    <p className="text-[0.9375rem] font-semibold text-foreground">{t("profile.rail.fitTitle")}</p>
-                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{t("profile.rail.fitBody")}</p>
-                    <Button asChild variant="outline" size="sm" className="mt-3 h-11">
-                      <Link to="/owner/need/pet">{t("profile.rail.fitAction")}</Link>
-                    </Button>
-                  </div>
-                )
-              )}
-              <div className="surface p-6">
-                {rate && (
-                  <QuotedRate amount={rate.amount} careType={rate.careType} isFrom={rate.isFrom} className="mb-4" />
-                )}
-                <div className="[&>*]:w-full">{cta}</div>
-                {!isOwnProfile && (
-                  <Button asChild variant="surface" className="mt-2.5 w-full">
-                    <Link to={askHref}>
-                      <MessageCircle aria-hidden="true" />
-                      {t("messages.ask")}
-                    </Link>
-                  </Button>
-                )}
-                <p className="mt-4 text-xs leading-relaxed text-muted-foreground">{t("profile.noPayment")}</p>
-              </div>
-              {/* Safety (Nidz 1.7 §24): an owner can stop seeing a sitter. */}
-              {canBlock && (
-                <div className="px-2">
-                  <BlockControl sitterId={sitter.id} name={sitter.publicName} />
-                </div>
-              )}
-            </aside>
-          </div>
+          )}
         </div>
       </div>
 
-      {/* The bar carries the price as well as the action: without it the number
-          scrolls away and the owner taps blind. */}
-      <div
-        /* `has-pinned-action-sm` and not the unconditional class: `:has()`
-           matches the document tree, so `xl:hidden` would not stop the rule
-           applying at desktop widths where the rail, not this bar, carries the
-           action — reinstating the dead gap the scoping exists to avoid. */
-        /* Offset above the bottom navigation below md: both pin to
-           bottom:0 in the root stacking context, so without this the nav
-           sat over the one conversion action in the product and swallowed
-           the tap. Above md the nav is gone and this returns to the edge. */
-        /* 1.4: a floating pill like the brief capsule, held above the
-           floating tab bar below md (bottom-[5.75rem]) and at the edge from
-           md, where the tab bar is gone. */
-        className="has-pinned-action-sm pointer-events-none sticky bottom-[5rem] z-30 md:bottom-0 xl:hidden"
-      >
-        {/* An opaque band under the pill, down to the tab bar, so page text
-            never shows through the gap between the two floating layers. */}
-        <div className="container bg-gradient-to-t from-background from-60% to-transparent pb-2 pt-5 md:pb-4">
-          <div className="pointer-events-auto mx-auto flex max-w-[720px] items-center gap-2 rounded-full bg-card p-1.5 ps-4 shadow-raised">
-            {/* The price keeps its own width (`shrink-0`): squeezed to a
-                fixed minimum, "DZD 1,200" ran under the message button at
-                320px. The action is what gives way — its label wraps. */}
-            {rate ? (
-              <QuotedRate amount={rate.amount} careType={rate.careType} isFrom={rate.isFrom} compact className="shrink-0" />
-            ) : null}
-            {!isOwnProfile && (
-              <Button asChild variant="secondary" size="icon" className="size-12 shrink-0">
-                <Link to={askHref} aria-label={t("messages.askName", { name: sitter.publicName })}>
-                  <MessageCircle className="!size-5" aria-hidden="true" />
-                </Link>
-              </Button>
-            )}
-            {/* Takes what is left: at 320px the action's label wraps inside
-                its pill rather than pushing the price or the page sideways. */}
-            <div className="min-w-0 flex-1 [&>*]:w-full [&>*]:whitespace-normal [&>*]:px-3 [&>*]:text-[0.9375rem] [&>*]:leading-tight min-[360px]:[&>*]:px-4">
-              {cta}
-            </div>
+      {/* THE action bar: the starting rate with its unit, the way to ask a
+          question, and « Demander une garde ». Pinned at every width — the
+          page has no tab bar under it. */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 bg-gradient-to-t from-background from-55% to-transparent px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-6">
+        <div className="pointer-events-auto mx-auto flex max-w-[760px] items-center gap-2 rounded-full bg-card p-1.5 ps-5 shadow-raised">
+          {/* The price keeps its width; the action's label wraps instead. */}
+          {rate ? <QuotedRate amount={rate.amount} careType={rate.careType} isFrom={rate.isFrom} compact className="shrink-0" /> : null}
+          {!isOwnProfile && (
+            <Button asChild variant="secondary" size="icon" className="ms-auto size-12 shrink-0">
+              <Link to={askHref} aria-label={t("messages.askName", { name: sitter.publicName })}>
+                <MessageCircle className="!size-5" aria-hidden="true" />
+              </Link>
+            </Button>
+          )}
+          <div className={cn("min-w-0 flex-1 [&>*]:w-full [&>*]:whitespace-normal [&>*]:px-3 [&>*]:text-[0.9375rem] [&>*]:leading-tight min-[360px]:[&>*]:px-4 sm:flex-none sm:[&>*]:px-6", isOwnProfile && "ms-auto")}>
+            {cta}
           </div>
         </div>
       </div>

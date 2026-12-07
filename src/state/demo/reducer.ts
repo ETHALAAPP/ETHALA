@@ -1040,6 +1040,7 @@ function restoreNeed(value: unknown): OwnerNeed {
     nearMe: value.nearMe === true,
     dates: isObject(dates) && isISODate(dates.start) && isISODate(dates.end) && dates.start <= dates.end ? { start: dates.start, end: dates.end } : null,
     careType,
+    minPrice: typeof value.minPrice === "number" && Number.isFinite(value.minPrice) ? value.minPrice : null,
     maxPrice: typeof value.maxPrice === "number" && Number.isFinite(value.maxPrice) ? value.maxPrice : null,
     step: (NEED_STEPS as readonly unknown[]).includes(value.step) ? (value.step as OwnerNeed["step"]) : null,
     updatedAt: typeof value.updatedAt === "string" ? value.updatedAt : null,

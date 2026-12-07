@@ -1,0 +1,149 @@
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Check, Loader2, MapPin, Navigation } from "lucide-react";
+
+import { LocationFields } from "@/components/shared/fields";
+import { POSITION_ERRORS, useDevicePosition } from "@/hooks/use-device-position";
+import { useAppLocale } from "@/hooks/use-locale";
+import { cn } from "@/lib/utils";
+
+import ExploreSheet from "./ExploreSheet";
+
+export type Place = { near: boolean; wilaya: string | null; commune: string | null };
+
+/**
+ * Where to look (ETHALA 1.0 §3.4, §4) — the place chip's sheet.
+ *
+ *   À proximité de moi   the device position, asked on THIS tap only, kept
+ *                        in memory for the visit; nothing to confirm.
+ *   Choisir une zone     a wilaya (or all of Algeria) and, where offered, a
+ *                        commune.
+ *
+ * A refused or failed position says why and leaves the manual choice open.
+ */
+export default function LocationSheet({
+  open,
+  onOpenChange,
+  value,
+  onApply,
+  withCommune = true,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  value: Place;
+  onApply: (next: Place) => void;
+  withCommune?: boolean;
+}) {
+  const { t } = useTranslation();
+  const locale = useAppLocale();
+  const position = useDevicePosition();
+  const [draft, setDraft] = useState<Place>(value);
+
+  /* Each opening starts from what the page shows. */
+  useEffect(() => {
+    if (open) setDraft(value);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  /* A position found while « near » is chosen fills in the zone it fell in. */
+  const found = position.state.status === "found" ? position.state : null;
+  useEffect(() => {
+    if (found && draft.near) setDraft((d) => ({ ...d, wilaya: found.point.wilayaId, commune: null }));
+  }, [found, draft.near]);
+
+  const chooseNear = () => {
+    setDraft({ near: true, wilaya: found?.point.wilayaId ?? null, commune: null });
+    if (!found) position.locate();
+  };
+
+  const canApply = !draft.near || Boolean(found);
+  const row =
+    "flex w-full min-h-14 items-center gap-3 rounded-2xl border-2 px-4 py-3 text-start transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+  return (
+    <ExploreSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t("explore.place.title")}
+      description={t("explore.place.description")}
+      onApply={() => {
+        if (!canApply) return;
+        onApply(draft.near && found ? { near: true, wilaya: found.point.wilayaId, commune: null } : { ...draft, near: false });
+        onOpenChange(false);
+      }}
+      onReset={() => setDraft({ near: false, wilaya: null, commune: null })}
+      resetDisabled={!draft.near && !draft.wilaya}
+      applyDisabled={!canApply}
+    >
+      <div className="space-y-2">
+        <button
+          type="button"
+          aria-pressed={draft.near}
+          onClick={chooseNear}
+          className={cn(row, draft.near ? "border-primary bg-primary-soft/50" : "border-transparent bg-secondary")}
+        >
+          <Navigation className="size-5 shrink-0 text-primary" aria-hidden="true" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[0.9375rem] font-semibold text-foreground">{t("needFlow.location.nearby")}</span>
+            <span className="block text-sm text-muted-foreground">{t("explore.place.nearHint")}</span>
+          </span>
+          {draft.near && found && <Check className="size-5 shrink-0 text-primary" aria-hidden="true" />}
+        </button>
+        {draft.near && (
+          <div aria-live="polite" className="px-1 text-sm">
+            {position.state.status === "locating" && (
+              <p className="flex items-center gap-2 text-foreground">
+                <Loader2 className="size-4 animate-spin text-primary motion-reduce:animate-none" aria-hidden="true" />
+                {t("needFlow.location.locating")}
+              </p>
+            )}
+            {found && (
+              <p className="text-muted-foreground">
+                {found.imprecise
+                  ? t("needFlow.location.imprecise", { km: Math.round(found.point.accuracyM / 1000) })
+                  : t("needFlow.location.notStored")}
+              </p>
+            )}
+            {(POSITION_ERRORS as readonly string[]).includes(position.state.status) && (
+              <div role="alert" className="space-y-2">
+                <p className="font-medium text-foreground">{t(`needFlow.location.error.${position.state.status}`)}</p>
+                {position.state.status !== "unsupported" && (
+                  <button type="button" onClick={position.locate} className="min-h-11 font-semibold text-primary underline underline-offset-4">
+                    {t("needFlow.location.retry")}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+        <button
+          type="button"
+          aria-pressed={!draft.near}
+          onClick={() => setDraft((d) => ({ ...d, near: false }))}
+          className={cn(row, !draft.near ? "border-primary bg-primary-soft/50" : "border-transparent bg-secondary")}
+        >
+          <MapPin className="size-5 shrink-0 text-primary" aria-hidden="true" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[0.9375rem] font-semibold text-foreground">{t("needFlow.location.manual")}</span>
+            <span className="block text-sm text-muted-foreground">{t(withCommune ? "needFlow.location.manualHint" : "explore.place.manualWilaya")}</span>
+          </span>
+        </button>
+      </div>
+
+      {!draft.near && (
+        <LocationFields
+          locale={locale}
+          wilayaCode={draft.wilaya}
+          communeCode={draft.commune}
+          onChange={(next) => setDraft({ near: false, wilaya: next.wilayaCode, commune: next.communeCode })}
+          wilayaLabel={t("need.location.wilayaLabel")}
+          communeLabel={t("need.location.communeLabel")}
+          anyWilayaLabel={t("search.brief.anyZone")}
+          anyCommuneLabel={t("need.location.anyCommune")}
+          wilayaOnly={!withCommune}
+        />
+      )}
+      {!canApply && <p className="text-sm text-muted-foreground">{t("explore.place.needPosition")}</p>}
+    </ExploreSheet>
+  );
+}

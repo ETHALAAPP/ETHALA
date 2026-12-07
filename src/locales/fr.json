@@ -413,7 +413,7 @@
     },
     "demo": {
       "title": "Exemples de démonstration",
-      "body": "Ces pet-sitters sont des exemples : les profils sont fictifs, et ETHALA ne vérifie encore aucun profil. Rien n'est réservé et aucun paiement n'existe."
+      "body": "Profils fictifs. ETHALA ne vérifie encore aucun profil ; rien n'est réservé ni payé."
     },
     "brief": {
       "title": "Votre recherche",
@@ -671,6 +671,65 @@
       "title": "Ne plus voir {{name}} ?",
       "body": "Ce profil n'apparaîtra plus dans vos recherches ni vos suggestions sur cet appareil. Vous pourrez l'annuler dans Paramètres › Sécurité et confidentialité.",
       "confirm": "Bloquer"
+    },
+    "page": {
+      "animals": "Animaux acceptés",
+      "animalsCount_one": "{{count}} catégorie",
+      "animalsCount_many": "{{count}} catégories",
+      "animalsCount_other": "{{count}} catégories",
+      "animalsCount_zero": "Aucune catégorie",
+      "animalsCount_two": "{{count}} catégories",
+      "animalsCount_few": "{{count}} catégories",
+      "services": "Services et tarifs",
+      "hosting": "Conditions d'accueil",
+      "restrictions": "Restrictions",
+      "restrictionsIntro": "Ce que ce pet-sitter dit ne pas pouvoir accepter.",
+      "onlyKinds": "{{animals}} : uniquement {{kinds}}",
+      "availability": "Disponibilités",
+      "notDeclared": "Non précisé",
+      "notDeclaredNote": "« Non précisé » ne veut pas dire non : posez la question au pet-sitter.",
+      "showDetails": "Voir le détail de l'accueil",
+      "hideDetails": "Masquer le détail",
+      "separate": "Séparer les animaux",
+      "separateValue": {
+        "yes": "Possible",
+        "no": "Pas possible"
+      },
+      "presence": "Présence en journée",
+      "presenceValue": {
+        "alwaysSomeone": "Toujours quelqu'un",
+        "mostOfDay": "Presque toute la journée",
+        "morningsEvenings": "Matins et soirs",
+        "shortVisits": "Visites courtes"
+      },
+      "movement": "Accès au logement",
+      "movementValue": {
+        "wholeHome": "Tout le logement",
+        "someRooms": "Certaines pièces",
+        "oneRoom": "Une seule pièce"
+      },
+      "sleeping": "Couchage",
+      "sleepingValue": {
+        "sitterRoom": "Chambre du pet-sitter",
+        "livingSpace": "Séjour",
+        "ownQuietRoom": "Pièce calme à lui",
+        "outdoorShelter": "Abri extérieur"
+      },
+      "actionBar": "Demander une garde à {{name}}"
+    },
+    "calendar": {
+      "prev": "Mois précédent",
+      "next": "Mois suivant",
+      "legendUnavailable": "Indisponible (déclaré)",
+      "legendConfirm": "À confirmer",
+      "legendAsked": "Vos dates",
+      "hint": "Touchez un jour pour voir ce qu'il en est.",
+      "dayUnavailable": "{{date}} : indiqué indisponible par le pet-sitter.",
+      "dayConfirm": "{{date}} : à confirmer avec le pet-sitter — rien n'est réservé.",
+      "dayPast": "{{date}} : date passée.",
+      "dayLabelUnavailable": "{{date}}, indisponible (déclaré)",
+      "dayLabelConfirm": "{{date}}, à confirmer",
+      "dayLabelAsked": "{{date}}, dans vos dates"
     }
   },
   "ownerRequests": {
@@ -1126,7 +1185,7 @@
     "count_other": "{{count}} avis",
     "none": {
       "title": "Nouveau sur ETHALA",
-      "body": "Personne n’a encore laissé d’avis sur {{name}}. Tout ce qui précède est ce que cette personne dit d’elle-même : lisez ses limites aussi attentivement que ce qu’elle propose, et rencontrez-la avant la première garde si vous le pouvez."
+      "body": "Aucun avis pour le moment."
     },
     "demoNote": "Ces avis font partie de l’exemple. Ce pet-sitter n’est pas une personne réelle et aucune garde n’a eu lieu.",
     "replyFrom": "Réponse de {{name}}",
@@ -2025,18 +2084,69 @@
     "anyAnimal": "Tous les animaux",
     "care": "Garde",
     "anyCare": "Toutes les gardes",
-    "near": "Près de",
     "anyWilaya": "Toute l'Algérie",
     "count_one": "{{count}} pet-sitter",
     "count_many": "{{count}} pet-sitters",
     "count_other": "{{count}} pet-sitters",
     "orderNear": "les plus proches d'abord",
     "orderAlpha": "ordre alphabétique",
-    "detailed": "Recherche détaillée",
     "emptyTitle": "Aucun pet-sitter pour ces critères",
-    "emptyBody": "Élargissez l'animal ou le type de garde.",
+    "emptyBody": "Élargissez la zone ou retirez un filtre.",
     "fartherTitle": "Plus loin",
-    "fartherNote": "D'autres wilayas, les plus proches d'abord — une estimation entre chefs-lieux, pas une distance."
+    "fartherNote": "D'autres wilayas, les plus proches d'abord — une estimation entre chefs-lieux, pas une distance.",
+    "emptyArea": "Personne dans cette partie de la carte. Revenez à toute la zone.",
+    "allMatch": "Tous correspondent à vos filtres.",
+    "order": {},
+    "place": {
+      "button": "Zone : {{place}}. Changer",
+      "title": "Où chercher ?",
+      "description": "À proximité de vous, ou une wilaya et une commune.",
+      "nearHint": "Votre position, demandée maintenant, jamais enregistrée.",
+      "manualWilaya": "Une wilaya, ou toute l'Algérie.",
+      "needPosition": "Autorisez la position, ou choisissez une zone."
+    },
+    "filters": {
+      "title": "Filtres",
+      "button": "Filtres",
+      "buttonCount_one": "Filtres, {{count}} actif",
+      "buttonCount_many": "Filtres, {{count}} actifs",
+      "buttonCount_other": "Filtres, {{count}} actifs",
+      "buttonCount_zero": "Filtres",
+      "buttonCount_two": "Filtres, {{count}} actifs",
+      "buttonCount_few": "Filtres, {{count}} actifs",
+      "description": "L'animal, le type de garde, le prix et les dates.",
+      "apply": "Voir les résultats",
+      "edit": "Modifier les filtres"
+    },
+    "price": {
+      "title": "Prix",
+      "minPrice": "Minimum",
+      "maxPrice": "Maximum",
+      "unit": "Prix {{unit}}.",
+      "noService": "Sans type de garde choisi, le prix comparé est le moins cher de chaque pet-sitter."
+    },
+    "display": {
+      "label": "Affichage",
+      "list": "Liste",
+      "map": "Carte"
+    },
+    "area": {
+      "chip": "Zone de la carte",
+      "clear": "Retirer la zone de la carte"
+    },
+    "sheet": {
+      "close": "Fermer",
+      "reset": "Réinitialiser",
+      "apply": "Appliquer"
+    },
+    "sortedBy": {
+      "me": "Les plus proches de vous d'abord (estimation)",
+      "zone": "Les plus proches de la zone choisie d'abord",
+      "home": "Les plus proches de votre zone d'abord",
+      "alpha": "Par ordre alphabétique",
+      "price": "Du prix le plus bas au plus élevé",
+      "priceNear": "Par zone, puis du prix le plus bas"
+    }
   },
   "compat": {
     "sitter": {
@@ -2068,5 +2178,50 @@
     "owner": "Propriétaire",
     "sitter": "Pet-sitter",
     "current": "Espace actif : {{space}}"
+  },
+  "map": {
+    "label": {
+      "owner": "Carte des pet-sitters (zones approximatives)",
+      "sitter": "Carte des demandes (zones approximatives)"
+    },
+    "loading": "Chargement de la carte…",
+    "unavailable": "La carte n'est pas disponible",
+    "failure": {
+      "token": "La carte n'est pas configurée sur cet environnement. Les mêmes résultats sont dans la liste.",
+      "webgl": "Cet appareil ne peut pas afficher la carte. Les mêmes résultats sont dans la liste.",
+      "offline": "Pas de connexion. Les mêmes résultats sont dans la liste.",
+      "quota": "La carte a atteint sa limite d'utilisation. Les mêmes résultats sont dans la liste.",
+      "network": "La carte n'a pas pu se charger. Les mêmes résultats sont dans la liste."
+    },
+    "showList": "Voir la liste",
+    "searchArea": "Rechercher dans cette zone",
+    "myPosition": "Centrer sur ma position",
+    "zoomIn": "Zoomer",
+    "zoomOut": "Dézoomer",
+    "cluster_one": "{{count}} résultat ici — zoomer",
+    "cluster_many": "{{count}} résultats ici — zoomer",
+    "cluster_other": "{{count}} résultats ici — zoomer",
+    "cluster_zero": "Aucun résultat ici",
+    "cluster_two": "{{count}} résultats ici — zoomer",
+    "cluster_few": "{{count}} résultats ici — zoomer",
+    "zoneOne": "{{name}}, zone {{zone}}",
+    "zoneMany_one": "{{count}} résultat, zone {{zone}}",
+    "zoneMany_many": "{{count}} résultats, zone {{zone}}",
+    "zoneMany_other": "{{count}} résultats, zone {{zone}}",
+    "zoneMany_zero": "Aucun résultat, zone {{zone}}",
+    "zoneMany_two": "{{count}} résultats, zone {{zone}}",
+    "zoneMany_few": "{{count}} résultats, zone {{zone}}",
+    "approxShort": "zone approximative",
+    "closePreview": "Fermer",
+    "openProfile": "Voir le profil",
+    "openRequest": "Voir la demande",
+    "toConfirm": "Animal à confirmer",
+    "approxLine": "Zones approximatives (chef-lieu de wilaya)",
+    "unplacedShort_one": "{{count}} dans la liste seulement",
+    "unplacedShort_many": "{{count}} dans la liste seulement",
+    "unplacedShort_other": "{{count}} dans la liste seulement",
+    "unplacedShort_zero": "Tous sur la carte",
+    "unplacedShort_two": "{{count}} dans la liste seulement",
+    "unplacedShort_few": "{{count}} dans la liste seulement"
   }
 }

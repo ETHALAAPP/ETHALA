@@ -47,12 +47,15 @@ const current = async (page) =>
   await page.getByRole("tab", { name: "Explorer les pet-sitters" }).click();
   await page.waitForURL(/view=explore/);
   check("free browsing: the example sitters, no brief needed", (await page.locator("main ul[role=list] > li").count()) > 0);
-  await page.getByRole("link", { name: "Recherche détaillée" }).click();
-  await page.waitForURL(/\/search/);
+  /* Retired in ETHALA 1.0: « Recherche détaillée » → /search and « results
+     have a Back to the same Explore view ». The explorer now carries the
+     filters itself (« Filtres », §5.1), so there is no second search screen
+     to go to from it; /search is reached from the need flow. The tab rule
+     still holds there. */
+  check("Explorer: « Filtres » replaces « Recherche détaillée »", (await page.getByRole("link", { name: "Recherche détaillée" }).count()) === 0 && (await page.getByRole("button", { name: /^Filtres/ }).count()) === 1);
+  await page.goto(`${BASE}/search?species=dog`);
   check("results sit under Accueil (tab stays current)", (await current(page)) === "Accueil");
-  await page.getByRole("button", { name: "Retour" }).click();
-  await page.waitForURL(/view=explore/);
-  check("results have a Back to the same Explore view", /view=explore/.test(page.url()));
+  await page.goto(`${BASE}/`);
 
   await page.getByRole("link", { name: "Compte" }).click();
   await page.waitForURL(/\/account$/);
@@ -116,7 +119,7 @@ const current = async (page) =>
   check("…and says it is not published yet", (await page.locator("main").innerText()).includes("Pas encore publié"));
   /* Nidz 1.7: the wordmark is « Accueil » and goes where that tab goes —
      the feed, which offers to resume the profile (never the sign-up start). */
-  await page.getByRole("link", { name: /^Nidz/ }).click();
+  await page.getByRole("link", { name: /^ETHALA/ }).click();
   await page.waitForURL(/\/sitter\/feed/);
   check("NAV-01 the logo leads to Accueil, as its name says", page.url().includes("/sitter/feed"));
   /* §17: the sitter's Accueil (the feed) offers to finish the profile. */

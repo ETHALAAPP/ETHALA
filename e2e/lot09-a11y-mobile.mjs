@@ -90,7 +90,9 @@ for (const [lang, width] of [["fr", 320], ["ar", 390], ["fr", 768], ["ar", 1280]
   const { page, context } = await open({ state, reducedMotion: "reduce" });
   await page.goto(`${BASE}/`);
   const look = await page.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, font: getComputedStyle(document.body).fontFamily }));
-  check("mist application ground", look.bg === "rgb(237, 242, 240)", look.bg);
+  /* Retired in ETHALA 1.0: « mist application ground » (#EDF2F0). The ground
+     follows the active space now — the owner's is #F5E7D6. */
+  check("owner space ground (ETHALA 1.0: #F5E7D6)", look.bg === "rgb(245, 231, 214)", look.bg);
   check("Readex Pro first, no Playfair", /^"?Readex Pro/.test(look.font) && !/Playfair/i.test(look.font), look.font);
   const dur = await page.evaluate(() => {
     const el = document.createElement("div");

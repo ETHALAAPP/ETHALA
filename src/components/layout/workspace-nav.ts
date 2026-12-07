@@ -114,6 +114,8 @@ export function isDestinationActive(destination: NavDestination, pathname: strin
  * changed) without touching React.
  */
 export type NavContext = {
+  /** A focus screen (`isFocusScreen`): no main navigation at all. */
+  focus?: boolean;
   /** The introduction has been seen. Before it, the entry flow owns the whole
       viewport and there is no chrome at all. */
   entered: boolean;
@@ -138,7 +140,7 @@ export type NavContext = {
  *   - the side does not exist for this person yet → filtered here.
  */
 export function workspaceDestinations(workspace: Workspace, ctx: NavContext): NavDestination[] {
-  if (!ctx.entered) return [];
+  if (!ctx.entered || ctx.focus) return [];
   if (workspace === "sitter") return ctx.sitterSpace ? SITTER : [];
   return OWNER;
 }

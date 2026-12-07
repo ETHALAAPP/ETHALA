@@ -144,7 +144,7 @@ export default function Header({
               {t("welcome.signIn")}
             </Link>
           )}
-          {signedIn && !navigable && (
+          {signedIn && !navigable && !navContext.focus && (
             <NavLink
               to={ACCOUNT_PATH}
               className={({ isActive }) =>

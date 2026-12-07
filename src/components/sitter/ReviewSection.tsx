@@ -50,7 +50,7 @@ export default function ReviewSection({
   const shown = expanded ? reviews : reviews.slice(0, VISIBLE);
 
   return (
-    <section aria-labelledby="sitter-reviews" className="surface p-5 md:p-7">
+    <section aria-labelledby="sitter-reviews" className="py-7 md:py-8">
       {/* On an example profile the heading itself says these are examples
           (Audit 1.3 LOT 06): a reader who skims headings must not file six
           invented stays under "Avis" as real opinions. */}

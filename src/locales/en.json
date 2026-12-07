@@ -408,7 +408,7 @@
     },
     "demo": {
       "title": "Demonstration examples",
-      "body": "These sitters are examples: the profiles are fictional, and ETHALA does not verify any profile yet. Nothing is booked and no payment exists."
+      "body": "Fictional profiles. ETHALA does not verify any profile yet; nothing is booked or paid."
     },
     "brief": {
       "title": "Your search",
@@ -653,6 +653,65 @@
       "title": "Stop seeing {{name}}?",
       "body": "This profile will no longer appear in your searches or suggestions on this device. You can undo it in Settings › Security and privacy.",
       "confirm": "Block"
+    },
+    "page": {
+      "animals": "Animals accepted",
+      "animalsCount_one": "{{count}} category",
+      "animalsCount_many": "{{count}} categories",
+      "animalsCount_other": "{{count}} categories",
+      "animalsCount_zero": "No category",
+      "animalsCount_two": "{{count}} categories",
+      "animalsCount_few": "{{count}} categories",
+      "services": "Services and rates",
+      "hosting": "Hosting conditions",
+      "restrictions": "Restrictions",
+      "restrictionsIntro": "What this sitter says they cannot accept.",
+      "onlyKinds": "{{animals}}: only {{kinds}}",
+      "availability": "Availability",
+      "notDeclared": "Not stated",
+      "notDeclaredNote": "« Not stated » does not mean no: ask the sitter.",
+      "showDetails": "See the hosting details",
+      "hideDetails": "Hide the details",
+      "separate": "Keep animals apart",
+      "separateValue": {
+        "yes": "Possible",
+        "no": "Not possible"
+      },
+      "presence": "Daytime presence",
+      "presenceValue": {
+        "alwaysSomeone": "Always someone home",
+        "mostOfDay": "Most of the day",
+        "morningsEvenings": "Mornings and evenings",
+        "shortVisits": "Short visits"
+      },
+      "movement": "Run of the home",
+      "movementValue": {
+        "wholeHome": "The whole home",
+        "someRooms": "Some rooms",
+        "oneRoom": "One room"
+      },
+      "sleeping": "Sleeps in",
+      "sleepingValue": {
+        "sitterRoom": "The sitter's room",
+        "livingSpace": "Living room",
+        "ownQuietRoom": "A quiet room of its own",
+        "outdoorShelter": "Outdoor shelter"
+      },
+      "actionBar": "Ask {{name}} for care"
+    },
+    "calendar": {
+      "prev": "Previous month",
+      "next": "Next month",
+      "legendUnavailable": "Unavailable (declared)",
+      "legendConfirm": "To confirm",
+      "legendAsked": "Your dates",
+      "hint": "Tap a day to see where it stands.",
+      "dayUnavailable": "{{date}}: marked unavailable by the sitter.",
+      "dayConfirm": "{{date}}: to confirm with the sitter — nothing is booked.",
+      "dayPast": "{{date}}: past date.",
+      "dayLabelUnavailable": "{{date}}, unavailable (declared)",
+      "dayLabelConfirm": "{{date}}, to confirm",
+      "dayLabelAsked": "{{date}}, in your dates"
     }
   },
   "ownerRequests": {
@@ -1103,7 +1162,7 @@
     "count_other": "{{count}} reviews",
     "none": {
       "title": "New on ETHALA",
-      "body": "Nobody has reviewed {{name}} yet. Everything above is what they say about themselves — read the limits they set as carefully as what they offer, and meet before the first stay if you can."
+      "body": "No reviews yet."
     },
     "demoNote": "These reviews are part of the example. This sitter is not a real person and no stay took place.",
     "replyFrom": "{{name}} replied",
@@ -1985,17 +2044,68 @@
     "anyAnimal": "All animals",
     "care": "Service",
     "anyCare": "All services",
-    "near": "Near",
     "anyWilaya": "All Algeria",
     "count_one": "{{count}} sitter",
     "count_other": "{{count}} sitters",
     "orderNear": "nearest first",
     "orderAlpha": "alphabetical order",
-    "detailed": "Detailed search",
     "emptyTitle": "No sitter for these criteria",
-    "emptyBody": "Widen the animal or the service.",
+    "emptyBody": "Widen the area or remove a filter.",
     "fartherTitle": "Farther away",
-    "fartherNote": "From other wilayas, nearest first — an estimate between chefs-lieux, not a distance."
+    "fartherNote": "From other wilayas, nearest first — an estimate between chefs-lieux, not a distance.",
+    "emptyArea": "Nobody in this part of the map. Go back to the whole area.",
+    "allMatch": "All of them match your filters.",
+    "order": {},
+    "place": {
+      "button": "Area: {{place}}. Change",
+      "title": "Where to look?",
+      "description": "Near you, or a wilaya and a commune.",
+      "nearHint": "Your position, asked now, never stored.",
+      "manualWilaya": "A wilaya, or all of Algeria.",
+      "needPosition": "Allow your position, or choose an area."
+    },
+    "filters": {
+      "title": "Filters",
+      "button": "Filters",
+      "buttonCount_one": "Filters, {{count}} active",
+      "buttonCount_many": "Filters, {{count}} active",
+      "buttonCount_other": "Filters, {{count}} active",
+      "buttonCount_zero": "Filters",
+      "buttonCount_two": "Filters, {{count}} active",
+      "buttonCount_few": "Filters, {{count}} active",
+      "description": "Animal, type of care, price and dates.",
+      "apply": "Show results",
+      "edit": "Edit filters"
+    },
+    "price": {
+      "title": "Price",
+      "minPrice": "Minimum",
+      "maxPrice": "Maximum",
+      "unit": "Price {{unit}}.",
+      "noService": "With no type of care chosen, each sitter's cheapest price is compared."
+    },
+    "display": {
+      "label": "View",
+      "list": "List",
+      "map": "Map"
+    },
+    "area": {
+      "chip": "Map area",
+      "clear": "Remove the map area"
+    },
+    "sheet": {
+      "close": "Close",
+      "reset": "Reset",
+      "apply": "Apply"
+    },
+    "sortedBy": {
+      "me": "Nearest to you first (estimate)",
+      "zone": "Nearest to the chosen area first",
+      "home": "Nearest to your area first",
+      "alpha": "In alphabetical order",
+      "price": "From the lowest price",
+      "priceNear": "By area, then from the lowest price"
+    }
   },
   "compat": {
     "sitter": {
@@ -2027,5 +2137,50 @@
     "owner": "Owner",
     "sitter": "Pet-sitter",
     "current": "Active space: {{space}}"
+  },
+  "map": {
+    "label": {
+      "owner": "Map of sitters (approximate areas)",
+      "sitter": "Map of requests (approximate areas)"
+    },
+    "loading": "Loading the map…",
+    "unavailable": "The map is not available",
+    "failure": {
+      "token": "The map is not set up in this environment. The same results are in the list.",
+      "webgl": "This device cannot display the map. The same results are in the list.",
+      "offline": "No connection. The same results are in the list.",
+      "quota": "The map has reached its usage limit. The same results are in the list.",
+      "network": "The map could not load. The same results are in the list."
+    },
+    "showList": "Show the list",
+    "searchArea": "Search this area",
+    "myPosition": "Centre on my position",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "cluster_one": "{{count}} result here — zoom in",
+    "cluster_many": "{{count}} results here — zoom in",
+    "cluster_other": "{{count}} results here — zoom in",
+    "cluster_zero": "No results here",
+    "cluster_two": "{{count}} results here — zoom in",
+    "cluster_few": "{{count}} results here — zoom in",
+    "zoneOne": "{{name}}, {{zone}} area",
+    "zoneMany_one": "{{count}} result, {{zone}} area",
+    "zoneMany_many": "{{count}} results, {{zone}} area",
+    "zoneMany_other": "{{count}} results, {{zone}} area",
+    "zoneMany_zero": "No results, {{zone}} area",
+    "zoneMany_two": "{{count}} results, {{zone}} area",
+    "zoneMany_few": "{{count}} results, {{zone}} area",
+    "approxShort": "approximate area",
+    "closePreview": "Close",
+    "openProfile": "View profile",
+    "openRequest": "View request",
+    "toConfirm": "Animal to confirm",
+    "approxLine": "Approximate areas (wilaya main town)",
+    "unplacedShort_one": "{{count}} in the list only",
+    "unplacedShort_many": "{{count}} in the list only",
+    "unplacedShort_other": "{{count}} in the list only",
+    "unplacedShort_zero": "All on the map",
+    "unplacedShort_two": "{{count}} in the list only",
+    "unplacedShort_few": "{{count}} in the list only"
   }
 }

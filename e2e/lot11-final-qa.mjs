@@ -56,7 +56,9 @@ await shot(page, "premier-choix");
 check("ACCOUNT: opened, signed in, then the first choice", (await storedState(page)).signedIn === true);
 
 /* ============================================================ OWNER */
-await page.getByRole("button", { name: "Trouver une garde" }).click();
+/* ETHALA 1.0: the first choice is the organic split — the owner half is one
+   link (« Faire garder mon animal »), no longer a « Trouver une garde » button. */
+await page.getByRole("link", { name: /^Faire garder mon animal/ }).click();
 await page.waitForURL(/\/owner\/need\/pet/);
 await page.getByRole("button", { name: "Chien", exact: true }).click();
 await continuer(page).click();

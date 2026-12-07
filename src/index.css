@@ -283,6 +283,98 @@
 /* ETHALA 1.0 — the welcome screen's one authored moment: the scene settles
    (a slow 4% scale toward rest) while the promise rises into place. Seen
    once per device; reduced motion collapses both to their end state. */
+/* ---------------------------------------------------------------------------
+   MAP MARKERS (ETHALA 1.0). Drawn by Mapbox outside React, so they are
+   styled here. Every marker is a real button: focus ring, 44px hit area
+   (the visible pill can be smaller), pressed state for the selected zone.
+   ------------------------------------------------------------------------ */
+.ethala-pin {
+  /* No position here: `mapboxgl-marker` places it absolutely, and that
+     also anchors the ::before pill. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: transparent;
+  font: 600 0.8125rem/1 "Readex Pro Variable", ui-sans-serif, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ethala-pin::before {
+  content: "";
+  position: absolute;
+  inset: 0.375rem 0;
+  border-radius: 9999px;
+  background: hsl(var(--card));
+  box-shadow: 0 1px 2px hsl(var(--shadow) / 0.12), 0 6px 14px -4px hsl(var(--shadow) / 0.28);
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease;
+  z-index: -1;
+}
+.ethala-pin[data-variant="price"] { padding: 0 0.75rem; }
+.ethala-pin[data-variant="count"]::before, .ethala-pin[data-variant="dot"]::before { inset: 0.25rem; }
+/* One sitter, no comparable price: a neutral paw, not a bare dot. */
+.ethala-pin[data-variant="dot"]::after {
+  content: "";
+  position: relative;
+  width: 1.125rem;
+  height: 1.125rem;
+  background: hsl(var(--primary));
+  -webkit-mask: var(--paw) center / contain no-repeat;
+  mask: var(--paw) center / contain no-repeat;
+}
+.ethala-pin {
+  --paw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cellipse cx='5.2' cy='10.2' rx='2.3' ry='2.7'/%3E%3Cellipse cx='9.4' cy='5.6' rx='2.4' ry='2.9'/%3E%3Cellipse cx='14.6' cy='5.6' rx='2.4' ry='2.9'/%3E%3Cellipse cx='18.8' cy='10.2' rx='2.3' ry='2.7'/%3E%3Cpath d='M12 11.2c-3.4 0-6.4 4.1-6.4 6.9 0 2 1.5 3 3.2 3 1.3 0 2.1-.7 3.2-.7s1.9.7 3.2.7c1.7 0 3.2-1 3.2-3 0-2.8-3-6.9-6.4-6.9Z'/%3E%3C/svg%3E");
+}
+.ethala-pin[data-variant="cluster"] { color: hsl(var(--primary-foreground)); }
+.ethala-pin[data-variant="cluster"]::before { inset: 0.25rem; background: hsl(var(--primary)); }
+.ethala-pin[data-variant="art"] { width: 3rem; height: 3rem; padding: 0; }
+.ethala-pin[data-variant="art"]::before { inset: 0; border-radius: 1rem; }
+.ethala-pin[data-variant="art"] img { width: 2.5rem; height: 2.5rem; border-radius: 0.75rem; object-fit: cover; }
+.ethala-pin__badge {
+  position: absolute;
+  inset-block-start: -0.25rem;
+  inset-inline-end: -0.25rem;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.3rem;
+  border-radius: 9999px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-size: 0.6875rem;
+  line-height: 1.25rem;
+}
+.ethala-pin[aria-pressed="true"] { color: hsl(var(--primary-foreground)); z-index: 2; }
+.ethala-pin[aria-pressed="true"]::before { background: hsl(var(--primary)); transform: scale(1.08); }
+.ethala-pin[aria-pressed="true"][data-variant="dot"]::after { background: hsl(var(--primary-foreground)); }
+.ethala-pin[aria-pressed="true"][data-variant="art"]::before { box-shadow: 0 0 0 3px hsl(var(--primary)), 0 6px 14px -4px hsl(var(--shadow) / 0.28); background: hsl(var(--card)); }
+.ethala-pin:active::before { transform: scale(0.95); }
+.ethala-pin:focus-visible { outline: none; }
+.ethala-pin:focus-visible::before { box-shadow: 0 0 0 3px hsl(var(--ring)); }
+.ethala-me {
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 9999px;
+  background: hsl(var(--info, 212 70% 45%));
+  border: 3px solid white;
+  box-shadow: 0 0 0 6px hsl(var(--info, 212 70% 45%) / 0.2);
+  pointer-events: none;
+}
+.mapboxgl-ctrl-group { border-radius: 9999px !important; box-shadow: 0 1px 2px hsl(var(--shadow) / 0.06), 0 4px 12px -3px hsl(var(--shadow) / 0.10) !important; overflow: hidden; }
+.mapboxgl-ctrl-group button { width: 2.75rem !important; height: 2.75rem !important; }
+
+/* ETHALA 1.0 — a day the sitter DECLARED unavailable: terracotta hatching
+   on its soft ground (with a strike-through and a name in the markup — never
+   colour alone). Shared by the calendar's days and its legend. */
+.calendar-unavailable {
+  background-color: hsl(var(--brand-soft));
+  background-image: repeating-linear-gradient(135deg, hsl(var(--brand) / 0.22) 0 2px, transparent 2px 6px);
+}
+
 @keyframes welcome-settle {
   from { transform: scale(1.04); }
   to { transform: scale(1); }

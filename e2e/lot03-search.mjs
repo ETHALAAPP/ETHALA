@@ -82,14 +82,20 @@ const mainText = async (page) => clean(await page.locator("main").innerText());
   const n = await names(page);
   check("no area: alphabetical", n.join("|") === [...n].sort((a, b) => a.localeCompare(b)).join("|"), n.join(", "));
   check("no false 'available'", !/\bavailable\b/i.test(text));
+  /* ETHALA 1.0: the order lives in Filters, so look there. */
+  await page.getByRole("button", { name: /^Filters/ }).click();
+  await page.getByRole("dialog").waitFor();
   check("no price order offered while prices are in different units", (await page.getByRole("radio", { name: "Lowest price" }).count()) === 0);
+  await page.keyboard.press("Escape");
 
   /* An area: that wilaya first, then the others nearest first (an estimate
      between chefs-lieux, said so), each group in alphabetical order. */
   await page.goto(`${BASE}/search?species=dog&wilaya=alger`);
   await page.waitForSelector("h1");
   const zoneLine = clean(await page.locator("main p[aria-live]").innerText());
-  check("with an area: the order says nearest to the area first", /nearest to the area searched first/.test(zoneLine) && !/best match/i.test(zoneLine), zoneLine);
+  /* ETHALA 1.0: the explorer's own wording (« Nearest to the chosen area
+     first »); the claim is the same. */
+  check("with an area: the order says nearest to the area first", /nearest to the chosen area first/i.test(zoneLine) && !/best match/i.test(zoneLine), zoneLine);
   const near = (await page.locator("main > div ul[role=list]").first().locator("> li h2").allInnerTexts()).map((s) => clean(s).trim());
   check("with an area: the wilaya's sitters come first, alphabetically", near.length > 0 && near.join("|") === [...near].sort((a, b) => a.localeCompare(b)).join("|"), near.join(", "));
   check("farther sitters are a separate, labelled group", await page.getByRole("heading", { name: "Farther away" }).isVisible());
@@ -97,7 +103,11 @@ const mainText = async (page) => clean(await page.locator("main").innerText());
   await page.goto(`${BASE}/search?species=dog&care=walk&wilaya=alger`);
   await page.waitForSelector("h1");
   const before = await page.evaluate(() => history.length);
+  /* ETHALA 1.0: the order is chosen in « Filters », beside the other
+     criteria, rather than in a row of its own above the list. */
+  await page.getByRole("button", { name: /^Filters/ }).click();
   await page.getByRole("radio", { name: "Lowest price" }).click();
+  await page.getByRole("button", { name: "Show results" }).click();
   await page.waitForURL(/sort=price/);
   /* Price within each distance group: the nearest group stays first. */
   const groups = await page.locator("main ul[role=list]").evaluateAll((lists) =>
@@ -106,7 +116,9 @@ const mainText = async (page) => clean(await page.locator("main").innerText());
       .filter((g) => g.length > 0),
   );
   check("price order only when chosen, ascending within each distance group", groups.length > 0 && groups.every((g) => g.every((p, i) => i === 0 || g[i - 1] <= p)), JSON.stringify(groups));
-  check("price order is labelled as the owner's choice", (await mainText(page)).includes("your choice"));
+  /* ETHALA 1.0: said as the order it is (« By area, then from the lowest
+     price »), and only because the owner chose it in Filters. */
+  check("price order is labelled as what it is", /by area, then from the lowest price/i.test(await mainText(page)));
   check("changing the order adds no history entry", (await page.evaluate(() => history.length)) === before);
   check("each result has exactly one action", (await page.locator("main ul[role=list] > li").first().locator("a, button").count()) === 1);
   await context.close();

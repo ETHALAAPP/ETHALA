@@ -30,7 +30,9 @@ import {
 import type { Pet } from "./pets";
 import { isISODate } from "@/utils/dates";
 
-export const PRICE_STEPS = [600, 900, 1200] as const;
+/** Budget steps, in DZD per unit of the service. A URL value outside them is
+    ignored rather than trusted. */
+export const PRICE_STEPS = [300, 600, 900, 1200, 1500, 2000] as const;
 
 /**
  * How results are ordered.
@@ -57,6 +59,8 @@ export type SearchCriteria = {
       coordinate; `wilaya` then holds the approximate zone the position fell
       in, so ordering still works after a reload forgot the position. */
   near: boolean;
+  /** A price floor (ETHALA 1.0 « prix minimum ») and ceiling, per unit. */
+  minPrice: number | null;
   maxPrice: number | null;
   dates: DateRange | null;
   /** An ordering preference, not a filter: never counted as a criterion. */
@@ -70,6 +74,7 @@ export const EMPTY_CRITERIA: SearchCriteria = {
   wilaya: null,
   commune: null,
   near: false,
+  minPrice: null,
   maxPrice: null,
   dates: null,
   sort: "default",
@@ -96,6 +101,8 @@ export function normalizeCriteria(c: SearchCriteria): SearchCriteria {
   /* A service the animal cannot have — a walk for a cat, boarding for an
      aquarium — is not a search anyone can mean. */
   if (out.care && out.species && !serviceFits(out.species, out.care)) out = { ...out, care: null };
+  /* A floor above the ceiling cannot match anyone: the ceiling wins. */
+  if (out.minPrice !== null && out.maxPrice !== null && out.minPrice > out.maxPrice) out = { ...out, minPrice: null };
   return out;
 }
 
@@ -103,6 +110,7 @@ export function parseCriteria(params: URLSearchParams): SearchCriteria {
   const species = params.get("species");
   const care = params.get("care");
   const max = Number(params.get("max"));
+  const min = Number(params.get("min"));
   const from = params.get("from");
   const to = params.get("to");
   /* Normalised, not matched exactly, so links written before the commune codes
@@ -121,6 +129,7 @@ export function parseCriteria(params: URLSearchParams): SearchCriteria {
     wilaya,
     commune: params.get("near") === "me" ? null : commune,
     near: params.get("near") === "me",
+    minPrice: (PRICE_STEPS as readonly number[]).includes(min) ? min : null,
     maxPrice: (PRICE_STEPS as readonly number[]).includes(max) ? max : null,
     dates: isISODate(from) && isISODate(to) && from <= to ? { start: from, end: to } : null,
     sort: params.get("sort") === "price" ? "price" : "default",
@@ -135,6 +144,7 @@ export function criteriaToParams(c: SearchCriteria): Record<string, string> {
   if (c.near) out.near = "me";
   if (c.commune && !c.near) out.commune = c.commune;
   else if (c.wilaya) out.wilaya = c.wilaya;
+  if (c.minPrice !== null) out.min = String(c.minPrice);
   if (c.maxPrice !== null) out.max = String(c.maxPrice);
   if (c.dates) {
     out.from = c.dates.start;
@@ -152,6 +162,7 @@ export function criteriaFromNeed(need: OwnerNeed): SearchCriteria {
     wilaya: need.wilayaCode,
     commune: need.nearMe ? null : need.communeCode,
     near: need.nearMe,
+    minPrice: need.minPrice,
     maxPrice: need.maxPrice,
     dates: need.dates,
     sort: "default",
@@ -174,15 +185,22 @@ export function needPatchFromCriteria(c: SearchCriteria): Partial<OwnerNeed> {
     wilayaCode: c.wilaya,
     communeCode: c.commune,
     nearMe: c.near,
+    minPrice: c.minPrice,
     maxPrice: c.maxPrice,
     dates: c.dates,
   };
 }
 
 export function activeCriteriaCount(c: SearchCriteria): number {
-  return [c.species, c.kind, c.care, c.near || (c.commune ?? c.wilaya), c.maxPrice, c.dates].filter(
+  return [c.species, c.kind, c.care, c.near || (c.commune ?? c.wilaya), c.minPrice, c.maxPrice, c.dates].filter(
     (v) => v !== null && v !== undefined,
   ).length;
+}
+
+/** What the « Filtres » button counts (ETHALA 1.0): everything but the place,
+    which has its own control. */
+export function filterCount(c: SearchCriteria): number {
+  return [c.species, c.kind, c.care, c.minPrice, c.maxPrice, c.dates].filter((v) => v !== null && v !== undefined).length;
 }
 
 /**
@@ -475,6 +493,7 @@ export function matchSitters(
       if (compat.level === "incompatible") return [];
       if (c.care && !offeredServices(sitter).includes(c.care)) return [];
       if (c.maxPrice !== null && rate.amount > c.maxPrice) return [];
+      if (c.minPrice !== null && rate.amount < c.minPrice) return [];
       /* A period the sitter has DECLARED unavailable is a statement by them,
          and excluding it is honest. The reverse is not: not-declared-busy is
          never "confirmed available", and the results screen must say so. */

@@ -1,10 +1,9 @@
 /* ---------------------------------------------------------------------------
-   Nidz 1.4 corrections — profile folds, one back button, no overlapping
+   Nidz 1.4 corrections — profile sections, one back button, no overlapping
    prices.
 
-   1. The sitter profile's "Comment j'accueille les animaux", "Ce que je ne
-      peux pas accepter" and "À propos" are closed by default, open and close
-      from their heading, and keep the essentials visible while closed.
+   1. (ETHALA 1.0) The sitter profile's sections are open, in order, and the
+      restrictions are readable without a tap.
    2. The back control is one shape — white, round, an ink arrow — in the same
       place on a browsable screen and on a flow step, and stays in view while
       the page scrolls.
@@ -15,64 +14,29 @@ import { ACCOUNT, BASE, check, done, open, publishedSitter, seedState } from "./
 
 const owner = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false }, activeWorkspace: "owner" });
 
-/* 1. Folds ------------------------------------------------------------- */
+/* 1. Sections ---------------------------------------------------------- */
+/* Retired in ETHALA 1.0: « the three sections are folds, closed by default »
+   and every fold check under it (summary, count, chevron, Space, reduced
+   motion). The 1.0 brief opens the profile: OPEN sections separated by
+   hairlines, in a fixed order, with the restrictions readable without a tap.
+   The guarantees the folds existed for — a decisive restriction is never
+   hidden, and the outline keeps its headings — are checked on the new page. */
 {
   const { context, page } = await open({ lang: "fr", state: owner });
   await page.goto(`${BASE}/sitters/amina-b`);
-  /* Folds only: since 1.7 the profile also has a dialog trigger (« Ne plus
-     voir ce pet-sitter »), which carries aria-expanded as well. */
-  const triggers = page.locator("main button[aria-expanded]:not([aria-haspopup])");
-  const names = await triggers.allInnerTexts();
-  check(
-    "profile: the three sections are folds, in order",
-    names.length === 3 && /Comment j['’]accueille/.test(names[0]),
-    names.join(" | "),
-  );
-  check("…'Ce que je ne peux pas accepter' before 'À propos'", names[1]?.includes("Ce que je ne peux pas accepter") && names[2]?.includes("À propos"));
-  const states = await triggers.evaluateAll((els) => els.map((e) => e.getAttribute("aria-expanded")));
-  check("…all closed by default", states.every((s) => s === "false"), states.join(","));
-  /* Headings stay headings, whatever the state. */
-  const headings = await page.locator("main h2").allInnerTexts();
-  check("…each fold is still an h2 in the outline", ["accueille", "ne peux pas accepter", "À propos"].every((w) => headings.some((h) => h.includes(w))));
-
-  /* Closed, the essentials are on screen: the first limit whole, the home. */
-  const limitsCard = page.locator("main [data-state]").filter({ has: page.getByRole("button", { name: /ne peux pas accepter/ }) }).first();
-  check("closed: the first limit is readable in the summary", await limitsCard.getByText("Je ne peux pas accueillir de chat", { exact: false }).isVisible());
-  check("closed: the others are counted", await limitsCard.getByText("+ 1 autre limite").isVisible());
-  check("closed: the intro sentence is not shown yet", !(await page.getByText("Ces limites sont indiquées par le pet-sitter").isVisible()));
-  const careCard = page.locator("main [data-state]").filter({ has: page.getByRole("button", { name: /accueille/ }) }).first();
-  check("closed: the home summary names how many at once", /à la fois/.test(await careCard.innerText()));
-
-  /* Open by the heading button, close again. */
-  await page.getByRole("button", { name: /ne peux pas accepter/ }).click();
-  await page.waitForTimeout(350);
-  check("open: aria-expanded is true", (await page.getByRole("button", { name: /ne peux pas accepter/ }).getAttribute("aria-expanded")) === "true");
-  check("open: every limit and the intro are shown", (await page.getByText("Je ne garde pas de chien non sociable").isVisible()) && (await page.getByText("Ces limites sont indiquées par le pet-sitter").isVisible()));
-  const chevron = await page
-    .getByRole("button", { name: /ne peux pas accepter/ })
-    .locator("svg")
-    .evaluate((el) => getComputedStyle(el).transform);
-  check("open: the chevron has turned", chevron !== "none" && chevron.startsWith("matrix(-1"), chevron);
-  /* Keyboard: Space on the focused trigger closes it. */
-  await page.getByRole("button", { name: /ne peux pas accepter/ }).focus();
-  await page.keyboard.press("Space");
-  await page.waitForTimeout(350);
-  check("keyboard: Space closes it again", (await page.getByRole("button", { name: /ne peux pas accepter/ }).getAttribute("aria-expanded")) === "false");
-  /* A tap on the summary opens it too. */
-  await limitsCard.getByText("Je ne peux pas accueillir de chat", { exact: false }).click();
-  await page.waitForTimeout(350);
-  check("a tap on the summary opens the section", (await page.getByRole("button", { name: /ne peux pas accepter/ }).getAttribute("aria-expanded")) === "true");
-  await context.close();
-}
-
-/* Reduced motion: still opens, instantly. */
-{
-  const { context, page } = await open({ lang: "ar", state: owner, reducedMotion: "reduce" });
-  await page.goto(`${BASE}/sitters/amina-b`);
-  const trigger = page.locator("main button[aria-expanded]").nth(1);
-  await trigger.click();
-  await page.waitForTimeout(60);
-  check("reduced motion (ar): the fold opens at once", (await trigger.getAttribute("aria-expanded")) === "true");
+  const headings = (await page.locator("main h2").allInnerTexts()).map((h) => h.trim());
+  const order = ["Animaux acceptés", "Services et tarifs", "À propos", "Conditions d'accueil", "Restrictions", "Disponibilités"];
+  const at = order.map((title) => headings.findIndex((h) => h.replace(/[’]/g, "'") === title));
+  check("profile: open sections, in the 1.0 order", at.every((i, n) => i >= 0 && (n === 0 || i > at[n - 1])), headings.join(" | "));
+  check("…and the reviews last", /Avis/.test(headings.at(-1) ?? ""), headings.at(-1));
+  check("…no fold left to open", (await page.locator("main button[aria-expanded]:not([aria-haspopup]):not([aria-controls='profile-hosting-details'])").count()) === 0);
+  check("restrictions: every limit readable without a tap", (await page.getByText("Je ne peux pas accueillir de chat", { exact: false }).isVisible()) && (await page.getByText("Je ne garde pas de chien non sociable").isVisible()));
+  check("restrictions: terracotta pictograms, one per limit", (await page.locator("section[aria-labelledby='profile-restrictions'] li .bg-brand-soft").count()) === 2);
+  /* The hosting details are one tap away and the grid says what was not stated. */
+  const details = page.getByRole("button", { name: "Voir le détail de l'accueil" });
+  check("hosting: details closed, one tap away", (await details.getAttribute("aria-expanded")) === "false");
+  await details.click();
+  check("hosting: the details open", (await page.getByRole("button", { name: "Masquer le détail" }).getAttribute("aria-expanded")) === "true");
   await context.close();
 }
 
@@ -88,7 +52,10 @@ const owner = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter:
     const svg = getComputedStyle(el.querySelector("svg"));
     return { bg: s.backgroundColor, radius: s.borderRadius, w: el.offsetWidth, h: el.offsetHeight, ink: svg.color };
   });
-  check("…white, round, 44px", look.bg === "rgb(255, 255, 255)" && look.w === 44 && look.h === 44 && parseFloat(look.radius) >= 22, JSON.stringify(look));
+  /* ETHALA 1.0: the control sits on the space's surface (#FFF9F2 on the owner
+     side) rather than pure white; still opaque, round and 44px. */
+  const light = (() => { const [r, g, b] = look.bg.match(/\d+/g).map(Number); return r > 240 && g > 235 && b > 225 && !look.bg.startsWith("rgba"); })();
+  check("…light surface, round, 44px", light && look.w === 44 && look.h === 44 && parseFloat(look.radius) >= 22, JSON.stringify(look));
   const [r, g, b] = look.ink.match(/\d+/g).map(Number);
   check("…with an ink (near-black) arrow", r < 40 && g < 45 && b < 45, look.ink);
   const before = await back.boundingBox();
@@ -126,7 +93,9 @@ for (const lang of ["fr", "en", "ar"]) {
   const { context, page } = await open({ lang, state: sitterState, viewport: { width: 320, height: 740 } });
   await page.goto(`${BASE}/sitter/preview`);
   const collisions = await page.evaluate(() => {
-    const rows = [...document.querySelectorAll("header.surface dd p")];
+    /* ETHALA 1.0: « Services et tarifs » is its own open section, one row per
+       service: the name, then the amount over its unit. */
+    const rows = [...document.querySelectorAll('section[aria-labelledby="profile-services"] li')];
     const textRect = (el) => {
       const r = document.createRange();
       r.selectNodeContents(el);
@@ -134,10 +103,11 @@ for (const lang of ["fr", "en", "ar"]) {
     };
     let bad = 0;
     for (const row of rows) {
-      const parts = row.querySelectorAll(":scope > span > span:not(.sr-only)");
-      if (parts.length < 2) continue;
-      const a = textRect(parts[0]);
-      const b = textRect(parts[1]);
+      const name = row.querySelector(":scope > span:nth-of-type(2)");
+      const amount = row.querySelector(":scope > span:last-child > span:first-child");
+      if (!name || !amount) continue;
+      const a = textRect(name);
+      const b = textRect(amount);
       const overlap = Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
       if (overlap) bad += 1;
     }
