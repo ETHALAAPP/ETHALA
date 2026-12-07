@@ -2,31 +2,35 @@
 name: ETHALA
 description: Pet-sitting marketplace for Algeria, mobile-first, in French, Arabic and English. The animal is the unit of every screen.
 colors:
-  mist: "#EDF2F0"
+  paper: "#F5F3EF"
   ink: "#18211F"
   card: "#FFFFFF"
-  primary: "#0F766E"
+  owner-ground: "#F5E7D6"
+  owner-surface: "#FFF9F2"
+  sitter-ground: "#E3EEE9"
+  sitter-surface: "#F7FBF9"
+  primary: "#0B4B46"
   primary-foreground: "#FFFFFF"
-  primary-hover: "#115E59"
-  primary-soft: "#DFF1EE"
-  primary-deep: "#0B4B46"
-  primary-on-deep: "#CDE4E0"
-  secondary: "#E4ECE9"
-  secondary-hover: "#D6E0DC"
-  muted: "#F3F7F5"
-  muted-foreground: "#54635F"
+  primary-hover: "#073833"
+  primary-soft: "#D9EAE5"
+  primary-on-deep: "#CFE3DC"
+  secondary: "#E9E7E2"
+  secondary-hover: "#DDDAD4"
+  muted: "#F0EEEA"
+  muted-foreground: "#4F5E5A"
   track: "#B6C2BE"
   brand: "#A84F32"
-  brand-soft: "#F7EAE4"
+  brand-hover: "#8A4129"
+  brand-soft: "#F8E9E2"
   sand: "#F5E7D6"
   sky: "#E2EFF8"
   success: "#166534"
   warning: "#9A5700"
   destructive: "#B91C1C"
   info: "#1D4ED8"
-  border: "#DCE5E1"
-  input: "#7C8B86"
-  shadow-ink: "#0F2420"
+  border: "#E2DFD9"
+  input: "#78877F"
+  shadow-ink: "#152825"
 typography:
   display:
     fontFamily: "Readex Pro Variable, ui-sans-serif, system-ui, sans-serif"
@@ -156,10 +160,13 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.xl}"
     padding: "{spacing.card-pad}"
-  hero:
-    backgroundColor: "{colors.primary-deep}"
-    textColor: "{colors.card}"
-    rounded: "{rounded.3xl}"
+  button-ending:
+    textColor: "{colors.brand}"
+    rounded: "{rounded.full}"
+    padding: "0 20px"
+    height: "44px"
+  button-ending-hover:
+    backgroundColor: "{colors.brand-soft}"
   brief-capsule:
     backgroundColor: "{colors.card}"
     textColor: "{colors.ink}"
@@ -197,144 +204,171 @@ components:
 
 # Design System: ETHALA
 
-This documents the 1.4 system that **exists in the code**, not an aspiration.
-Every token and pattern below has call sites; nothing here is proposed. The
-technical source is `src/index.css` (the `:root` block and the component layer)
-and `tailwind.config.ts` (`theme.extend`).
+This documents the ETHALA 1.0 system that **exists in the code**, not an
+aspiration. The technical source is `src/index.css` (the `[data-space]`
+token blocks, the component layer and the map markers) and
+`tailwind.config.ts` (`theme.extend`).
 
-`PRODUCT.md` governs product truth and `CLAUDE.md` governs the design workflow. This file records the implemented baseline; the latest explicit user brief governs authorized visual changes.
-
-**Product truth outranks every visual decision in this file.** This file
-replaces the 1.3 description (white ground, Inter, hairline registers). That
-world is retired; do not restore it from history.
+`PRODUCT.md` governs product truth and `CLAUDE.md` governs the design
+workflow. **Product truth outranks every visual decision in this file.**
 
 ## Overview
 
-**Creative North Star: "The Brief Over the Terrain"**
+**Creative North Star: "Two Homes, One Door"**
 
-The animal is the unit of everything. The owner's question (which animal, what
-care, when, where) rides above every list as one floating white capsule, and
-everything under it is an answer to what the capsule says. Each answer, each
-decision, each fact is one soft white card on a mist ground: a cool green-grey
-drawn from the brand teal, not the cream the 1.2 audit removed. Warmth comes
-from the content, the animals and the people, never from a beige page.
+One design system with two grounds. The space a person is working in decides
+the ground under every screen: the owner space sits on a warm beige with
+cream surfaces, the sitter space on a pastel sage with near-white surfaces,
+and the door into both (welcome, sign-in, the first choice) is neutral paper.
+Components read the same tokens everywhere; one attribute on `<html>` swaps
+them, so a person always knows which side they stand on without a label.
 
-Colour does exactly two jobs. Deep teal is the only thing you can press, and it
-is always a pill. Terracotta, its soft tint, sand and sky belong to animals and
-people: illustration tiles, monograms, the brand paw. The type is one family,
-Readex Pro, drawn for Latin and Arabic together, set semibold with tight
-tracking for display roles. Depth is one soft, ink-tinted shadow from a single
-light source; only things that genuinely float (the capsule, the tab bar,
-popovers, sheets) get the raised shadow.
+Colour does three jobs. Deep teal `#0B4B46` is the only thing you can press,
+and it is always a pill. Terracotta `#A84F32` carries people, restrictions and
+the secondary action that ends something. The ground tells the space. The
+type is one family, Readex Pro, drawn for Latin and Arabic together. Structure
+comes first from spacing, type and open sections separated by hairlines;
+then one surface per idea; only what floats gets the raised shadow.
 
-**The rule that shapes everything else is honesty.** ETHALA is a prototype with no
-backend, and the interface may not imply a capability that does not exist.
-Several visual choices exist only because of that: there are no trust badges,
-star ratings, "verified" marks, response-time chips or online dots, because
-`SitterProfile` carries no such field. Every claim about a sitter wears a
-provenance byline (`ProvenanceLabel`, `src/components/shared/trust.tsx`), a
-14px Lucide icon plus a 12px muted label, and only the "declared" category may
-render; the others throw in development. Simulated behaviour carries a
-`DemoNotice` card at the same weight as the content it qualifies, never a
-footnote. Messages show when a note was written on this device and never
+**The rule that shapes everything else is honesty.** ETHALA is a prototype with
+no backend, and the interface may not imply a capability that does not exist.
+There are no trust badges, public ratings, "verified" marks, response-time
+chips or online dots, because `SitterProfile` carries no such field. Every
+claim about a sitter wears a provenance byline (`ProvenanceLabel`,
+`src/components/shared/trust.tsx`); only the "declared" category may render,
+the others throw in development. Simulated actions carry a full-weight
+`DemoNotice`; information uses its compact form. Map positions are
+approximate wilaya zones. The owner's review after a care is local and said
+to be so. Messages show when a note was written on this device and never
 "sent", "delivered", "read" or "seen".
 
+The 1.4 description (one mist `#EDF2F0` ground, white cards, teal `#0F766E`,
+a deep-teal home hero, profile folds) is retired; do not restore it.
+
 **Key Characteristics:**
-- Mist ground, white cards (22px radius) under one soft ink-tinted shadow; never a card inside a card.
-- Teal `#0F766E` is the only action colour and every action is a pill.
-- Terracotta, sand and sky are non-interactive: animals and people only.
+- Three grounds by space: owner beige `#F5E7D6` / cream `#FFF9F2`, sitter sage `#E3EEE9` / `#F7FBF9`, neutral paper `#F5F3EF` on entry.
+- Deep teal `#0B4B46` is the only action colour and every action is a pill.
+- Terracotta `#A84F32` for people, restrictions, endings and the labelled cancel/withdraw action.
 - Readex Pro Variable for Latin and Arabic, self-hosted, semibold display with negative tracking.
-- The brief capsule floats above results, the sitter profile and the request review.
-- Lucide 2px icons first; a handful of custom icons in Lucide's grammar; flat authored animal illustrations.
-- Provenance bylines instead of badges; demo notices at full weight; no read receipts.
+- One explore kit (place, Filtres, count and order, List/Map) in both spaces, with an approximate-zone map.
+- An edge-to-edge welcome and an organic split for the first choice.
+- Provenance bylines instead of badges; demo notices at full weight on simulated actions; no read receipts.
 
 ## Colors
 
-A cool, quiet ground with one saturated action colour and warm tints reserved
-for living things. All values are HSL triplets in `src/index.css`; hex values
-here are the ones recorded in its comments. Contrasts below are the measured
-values recorded for the implemented baseline.
+One deep teal to press, terracotta for living things and endings, and a
+ground that tells the person which space they are in. All values are HSL
+triplets in `src/index.css`; hex values are those recorded in its comments
+(or computed from the triplet where no comment gives one, marked *computed*).
+Contrast ratios marked *computed* were calculated for this file from the
+triplets with the WCAG formula.
 
 ### Primary
-- **Signature Teal** (`primary`): the one action colour. Filled pills, the
+- **Deep Teal** (`primary`, `#0B4B46`): the one action colour. Filled pills,
   radio and check fills, the active-tab label, focus rings (`--ring`), the
-  caret, the unread badge. 5.5:1 on white, 4.9:1 on mist.
-- **Pressed Teal** (`primary-hover`): hover and pressed state of the teal pill.
-- **Selected Tint** (`primary-soft`): the selected state (chosen chip, active
-  tab capsule, segmented-nav current item, menu highlight via `--accent`), my
-  message bubble, and the round icon tile at the start of an interface row
-  (`ROW_ICON`). Teal text on it 4.7:1.
-- **Deep Teal Field** (`primary-deep`) with **On-Deep Text** (`primary-on-deep`):
-  the home hero panel only. Non-interactive: teal on it is 1.8:1, so nothing
-  pressable sits on it. White on it 10:1; on-deep secondary text 7.5:1.
+  caret, count badges, map clusters and selected markers, done timeline
+  steps. White on it 9.96:1 (*computed*, and so stated in the CSS since this
+  review); on the grounds 8.2:1 owner, 8.4:1 sitter, 9.0:1 paper (*computed*).
+- **Pressed Teal** (`primary-hover`, `#073833`): hover and pressed.
+- **Selected Tint** (`primary-soft`, `#D9EAE5`; owner `#D6E9E2`, sitter
+  `#D2E8E0`): the selected state (chip, segmented capsule, tab capsule, menu
+  highlight via `--accent`, the area chip), my message bubble, interface icon
+  tiles. Teal text on it 8.0:1 (CSS comment).
+- **On-Teal Text** (`primary-on-deep`, `#CFE3DC`): secondary text on a teal
+  field (the sitter half of `/start`). 7.9:1 (CSS comment). `primary-deep`
+  remains only as an alias of `primary`; the 1.4 deep-teal hero is gone.
 
-### Secondary (warmth, non-interactive)
-- **Warm Terracotta** (`brand`): the brand paw and the monogram letter of a
-  person. 4.6:1 on its soft tint.
-- **Terracotta Tint** (`brand-soft`): monogram tiles (sitter card, profile,
-  message lists).
-- **Sand** (`sand`): the "en attente" (pending) status with its clock, and the
-  "publiée" (open post) status with its megaphone — never without the icon.
-- **Sky** (`sky`): kept for illustration accents; no longer an animal tile.
-- **Art ground** (`ART_GROUND`, `#EADA9E`, ≈ HSL 47 64% 77%, ETHALA 1.7): the
-  sand ground of the supplied animal pictures, and of the « Autre » paw tile
-  (paw `#8A6A3A`, 3.57:1). An art constant in
-  `src/components/illustrations/art-ground.ts`, not a token: it belongs to the
-  pictures. The teal selection ring measures 3.92:1 against it (3.13:1 against
-  the darkest picture edge) — above the 3:1 required of a UI boundary, below
-  the 4.6:1 the flat 1.4 tiles had.
+### Secondary: terracotta
+- **Terracotta** (`brand`, `#A84F32`, the exact triplet
+  `14.75 54.1% 42.7%`): people (monograms), restrictions (the profile's
+  limits, the hatching and strike-through of declared unavailable days), and
+  the one secondary action that **ends** something — withdraw, cancel
+  (`ENDING_ACTION` in `src/components/shared/link-styles.ts`: terracotta text
+  on a ghost pill, `brand-soft` on hover; confirmed by `ConfirmAction
+  tone="brand"`, a terracotta fill that darkens to **Pressed Terracotta**
+  `brand-hover` `#8A4129` on hover, white on it 7.3:1 *computed*). Always with
+  a label and an icon. Never a selection and never a state: the timeline's
+  endings and the review's stars are not terracotta. 5.5:1 on white, 5.2:1 on
+  owner cream, 4.6:1 on sage, 4.5:1 on owner beige (*computed* on the exact
+  triplet; the earlier rounded `15 54% 43%` gave #A95032 and 4.45:1 on beige,
+  just under AA).
+- **Terracotta Tint** (`brand-soft`, `#F8E9E2`): monogram tiles, ending
+  markers, the ending-action hover, the unavailable-day ground.
+- **Sand** (`sand`, `#F5E7D6`): the pending and open statuses (with their
+  icons), the simulated-review notice, the animal-art ground. **Sky**
+  (`sky`, `#E2EFF8`): defined, currently without a call site.
+- **Art ground** (`ART_GROUND`, `#EADA9E`): the ground of the supplied animal
+  pictures, an art constant in `src/components/illustrations/art-ground.ts`,
+  not a token.
 
-### Neutral
-- **Mist** (`mist`, `--background`): the ground of every screen, the header and
-  the pinned action bars. Ink 14.5:1, secondary text 5.6:1, teal 4.9:1.
-- **Ink** (`ink`, `--foreground`): dark green slate for all primary text and
-  the line work in the illustrations.
-- **Card White** (`card`, also `--popover`): the default container.
-- **Quiet Fill** (`secondary` / `secondary-hover`): secondary pills, the one
-  neutral hover surface, demo-notice icon tiles, the declined status.
-- **Muted** (`muted`): an inset tile inside a card (the request's animal
-  facts) and the other person's message bubble.
-- **Secondary Text** (`muted-foreground`): 6.3:1 on white, 5.6:1 on mist.
-- **Hairline** (`border`): decorative separation inside a card (grouped-list
-  dividers, the price rule on a sitter card). Never the only edge of a control.
-- **Control Edge** (`input`): the functional boundary of inputs, unselected
-  chips and empty radios. 3.5:1 on white, 3.1:1 on mist (WCAG 1.4.11).
-- **Track** (`track`): progress, slider and switch-off tracks. 1.8:1 on white,
-  3:1 against the teal fill.
-- **Shadow Ink** (`shadow-ink`, `--shadow`): the tint of every shadow. Shadows
-  are the ink at low alpha, never black.
+### Neutral: the three grounds
+`SpaceTheme` (`src/components/layout/SpaceTheme.tsx`) sets
+`html[data-space]` from the route and the active space (`themeSpaceFor`,
+`src/data/workspace.ts`) in a layout effect, and keeps `meta theme-color` in
+step. Only `--background`, `--card`, `--popover`, `--secondary(-hover)`,
+`--muted`, `--border`, `--shadow` and `--primary-soft` change.
+
+| Space | Ground | Surface (`card`) | Hairline | Where |
+|---|---|---|---|---|
+| neutral | paper `#F5F3EF` | white | `#E2DFD9` *computed* | `/welcome`, `/register`, `/login`, `/start`, `/auth` |
+| owner | beige `#F5E7D6` | cream `#FFF9F2` | `#E4D3BF` | the owner space and shared screens while it is active |
+| sitter | sage `#E3EEE9` | `#F7FBF9` | `#D0DDD6` | the sitter space and shared screens while it is active |
+
+`owner` / `owner-surface` and `sitter` / `sitter-surface` are also
+addressable directly, for the one screen that paints both (`/start`).
+
+- **Ink** (`ink`, `--foreground`, `#18211F`): all primary text. 15.6:1 on
+  paper (CSS comment); 13.5:1 on owner beige, 13.9:1 on sitter sage
+  (*computed*).
+- **Secondary Text** (`muted-foreground`, `#4F5E5A`): 5.5:1 on owner beige,
+  5.7:1 on sitter sage, 6.4 to 6.5:1 on their surfaces (*computed*).
+- **Quiet Fill** (`secondary` / `secondary-hover`): secondary and ghost
+  hovers, the List/Map track, demo-notice tiles, the ended statuses, drafts.
+- **Muted** (`muted`): inset tiles (needs preview, request facts) and the
+  other person's bubble.
+- **Hairline** (`border`): separation between open sections and inside
+  cards. Never the only edge of a control.
+- **Control Edge** (`input`, `#78877F`): inputs, unselected chips, outline
+  pills. 3.6:1 on white (CSS comment); 3.1:1 owner beige, 3.2:1 sitter sage
+  (*computed*) — at the 3:1 floor on the bare grounds.
+- **Track** (`track`, `#B6C2BE`): progress, slider, switch-off, sheet handle.
+- **Shadow tint** (`--shadow`): ink on neutral, `24 35% 18%` warm brown on
+  owner, `170 40% 10%` deep green on sitter.
 
 ### Status
 `success`, `warning`, `destructive` and `info` each pair with white text at
-5.6:1 or better. Destructive red is for danger, error and destruction only; a
-declined request is a normal outcome and uses the neutral fill.
+5.6:1 or better (CSS comment). Destructive red is for danger, error and
+destruction only.
 
 ### Named Rules
-**The One Action Colour Rule.** Teal is the only colour that means "press
-this", and it is always a pill. `primary-deep` shares the hue but is never
-pressable.
+**The One Action Colour Rule.** Deep teal is the only colour that means
+"press this", and it is always a pill.
+
+**The Ending Rule.** An action that ends something (withdraw, cancel) is
+terracotta text on a ghost pill with its icon, confirmed in a terracotta
+dialog. An ending is an outcome, not a destruction: never red, never a
+primary fill.
 
 **The Living Things Rule.** Terracotta, `brand-soft`, sand and sky carry
-animals and people. They never carry a state (hover, focus, selection, error)
-and never fill an action button. Two exceptions in the implemented baseline: the
-**resting** fill of an illustrated animal-category card, whose selection is
-carried by the 2.5px teal ring and the check badge; and sand on the pending
-and open statuses, always beside their icon (clock, megaphone).
+animals, people, restrictions and endings. They never carry hover of a
+non-ending control, focus or selection, and never fill a primary action.
+Exceptions in the build: the resting fill of an illustrated animal card
+(selection is the teal ring and check) and sand on the pending and open
+statuses, always beside their icon.
 
-**The Teal Tile Rule.** An interface icon tile (housing, rates, limits, account
-rows, empty states) is `primary-soft` with a teal glyph, or `secondary` with an
-ink glyph. Never terracotta.
+**The Ground Tells The Space Rule.** Components never branch on the space;
+`html[data-space]` swaps the ground tokens. Owner is warm, sitter is cool,
+entry is neutral paper.
 
-**The Two Accents Rule.** CSS `--accent` is shadcn's neutral highlight surface
-(aliased to `primary-soft`); the warm brand colour lives on `--brand`. Never put
-terracotta in `--accent`.
+**The Two Accents Rule.** CSS `--accent` is shadcn's neutral highlight
+surface (aliased to `primary-soft`); terracotta lives on `--brand`.
 
-**The Unsent Is Uncoloured Rule.** A request in preparation never wears a status
-colour. Nothing has a status until a request exists.
+**The Unsent Is Uncoloured Rule.** A request in preparation never wears a
+status colour.
 
-**The Art Constants Rule.** Fur, beak and feather colours are artwork
-constants in `src/components/illustrations/animals.tsx`, not tokens. Where a
-token exists (ink, the teal collar) the artwork uses it.
+**The Art Constants Rule.** Picture colours (the art ground, the welcome
+scene's `#5E8A5B` backdrop and its green gradient) are artwork constants, not
+tokens.
 
 ## Typography
 
@@ -350,7 +384,9 @@ Inter's were because the face is wide.
 
 ### Hierarchy
 - **Display** (600, 34px, 1.08, -0.03em; `display-lg` 52px, 1.04, -0.035em from
-  md): the home hero title. On phones the hero clamps between 28px and 34px.
+  md): defined in `tailwind.config.ts`, currently without a call site; the
+  welcome promise sets its own `clamp(2rem, 9vw, 3.5rem)` at the same weight,
+  1.04 and -0.035em.
 - **Headline** (600, 28px, 1.14, -0.025em; `h1-lg` 36px from md): the one `h1`
   of a screen, including every flow step.
 - **Title** (600, 20px, 1.25, -0.015em): section headings and empty-state titles.
@@ -390,36 +426,33 @@ grid system.
 - **Rhythm:** 10px between stacked cards and option rows, 12px in card grids,
   32 to 40px between home sections, 16 to 20px inside a card (28px on the
   profile from md).
-- **Top bar:** sticky, 56px tall (72px from md), on the opaque mist ground —
-  one geometry (`TOP_BAR` / `TOP_BAR_ROW`, `src/components/shared/top-bar.ts`)
+- **Top bar:** sticky, 56px tall (72px from md), on the opaque ground of the
+  space (`TOP_BAR` / `TOP_BAR_ROW`, `src/components/shared/top-bar.ts`)
   shared by the browsable header, every flow step and a conversation, so the
-  back button sits at the same point on all of them. No rule, no fill: the
-  first card below it is the first object on the page. Opaque rather than the
-  former 85% + blur, because scrolled cards showing through read as text
-  colliding with the back button.
-- **Pinned layers:** flow action bars and the message composer sit on mist
-  with the upward `chrome-t` shadow. The sitter profile's price-and-action bar
-  is a white raised pill below xl, sitting above the tab bar. Every pinned
-  layer reserves scroll padding on `<html>` (`has-pinned-action`,
-  `has-bottom-nav`, `has-pinned-action-sm`) so focused controls are never
-  hidden (WCAG 2.4.11).
-- **Home first viewport:** the deep-teal hero card, then two stacked full-width
-  large pills, "Trouver une garde" (teal) and "Devenir pet-sitter" (white
-  surface), both above the fold at 390×844. Under 640px of height the
-  illustration steps aside so both pills stay in the first screen.
+  back button sits at the same point on all of them. No rule, no fill.
+- **Pinned layers:** flow action bars, sheet footers and the message composer
+  sit on their ground with the upward `chrome-t` shadow. Every pinned layer
+  reserves scroll padding on `<html>` (`has-pinned-action`, `has-bottom-nav`,
+  `has-pinned-action-sm`) so focused controls are never hidden (WCAG 2.4.11).
+- **Entry:** `/welcome` and `/start` own the whole viewport, edge to edge,
+  with safe-area padding; no site chrome.
+- **Map:** the map fills the height left under the explore bar (measured; at
+  least 320px), above the floating tab bar on a phone.
 
 ## Elevation & Depth
 
 Layered and soft. One light source, above and slightly in front: every shadow
-has a y offset and a wide blur, tinted from the ink. Resting containers carry
-`card`; white controls on the ground carry `pill`; only what genuinely floats
-carries `raised`. Structure is reached in this order: spacing and grouping,
-typography, a white card on the mist ground, a soft tile inside a card, real
-elevation.
+has a y offset and a wide blur, tinted from the space's `--shadow` (ink on
+neutral, a warm brown on owner, a deep green on sitter), never black. Resting
+containers carry `card`; card-coloured controls on the ground carry `pill`;
+only what genuinely floats carries `raised`. Structure is reached in this
+order (the comment at the top of `src/index.css`): spacing and grouping,
+typography, open sections separated by a hairline, a surface on the ground,
+real elevation.
 
 ### Shadow Vocabulary
-- **Card** (`0 1px 2px hsl(var(--shadow) / 0.05), 0 8px 24px -6px hsl(var(--shadow) / 0.08)`): every resting `.surface` and the hero.
-- **Pill** (`0 1px 2px hsl(var(--shadow) / 0.06), 0 4px 12px -3px hsl(var(--shadow) / 0.10)`): white and teal pills on the ground, header icon buttons, the segmented nav.
+- **Card** (`0 1px 2px hsl(var(--shadow) / 0.05), 0 8px 24px -6px hsl(var(--shadow) / 0.08)`): every resting `.surface`.
+- **Pill** (`0 1px 2px hsl(var(--shadow) / 0.06), 0 4px 12px -3px hsl(var(--shadow) / 0.10)`): card and teal pills on the ground, header icon buttons, the segmented nav.
 - **Raised** (`0 2px 6px hsl(var(--shadow) / 0.06), 0 18px 40px -10px hsl(var(--shadow) / 0.22)`): the brief capsule, the tab bar, the pinned profile bar, popovers, menus, selects, sheets; and a pressable card on hover with a fine pointer.
 - **Chrome top** (`0 -10px 24px -14px hsl(var(--shadow) / 0.18)`): the top edge of a pinned bottom bar.
 - **Chrome bottom** (`0 1px 0 0 hsl(var(--border))`): a hairline under chrome where needed.
@@ -439,7 +472,7 @@ border so that forced-colours mode, which drops shadows, still draws an edge.
 Soft and generous. The radius scale is built on `--radius` (14px): `sm` 10px,
 `md` 14px (inputs, selects, menu items), `lg` 18px (popovers, menus, inset
 tiles), `xl` 22px (every card and option row), `2xl` 28px (message bubbles),
-`3xl` 36px (the home hero, the bottom sheet's top corners, the message
+`3xl` 36px (the review card, the bottom sheet's top corners, the message
 composer), and `full` for every button, chip, badge, tab, capsule, avatar and
 icon tile.
 
@@ -462,9 +495,9 @@ One shape for everything pressable means the eye learns it once.
   optional leading 18px icon (`src/components/ui/button.tsx`).
 - **Primary** (`default`): teal fill, white label, `pill` shadow; hover
   `primary-hover`. The one dominant action of a context.
-- **Surface:** white pill with `pill` shadow on the mist ground; hover `secondary`.
+- **Surface:** card-coloured pill with `pill` shadow on the ground; hover `secondary`.
   The resting secondary action (the home's "Devenir pet-sitter").
-- **Outline:** white pill with a 1px inset `input` ring, used inside a white
+- **Outline:** card pill with a 1px inset `input` ring, used inside a
   card where a shadow would not read (suggested sitters under a page that
   already has a primary).
 - **Secondary / Ghost:** `secondary` fill, or transparent with a `secondary` hover.
@@ -479,13 +512,13 @@ One shape for everything pressable means the eye learns it once.
 ### Text actions
 Defined once in `src/components/shared/link-styles.ts`.
 - **ACTION_LINK:** a standalone text action on its own line ("Voir toute la
-  liste", "Modifier Rex"): teal, semibold, 14px, 44px tall, a white pill
+  liste", "Modifier Rex"): teal, semibold, 14px, 44px tall, a card pill
   appears on hover. No underline; position and weight say "action".
 - **INLINE_LINK:** a link inside a sentence. Teal against body text is only
   2.97:1, so it is underlined at rest (WCAG 1.4.1), thicker on hover.
 
 ### Chips
-- **Style:** white pill, 44px tall, 16px side padding, 15px label, 1px inset
+- **Style:** card pill, 44px tall, 16px side padding, 15px label, 1px inset
   `input` ring plus a hairline shadow (`src/components/shared/Chip.tsx`).
 - **Selected:** `primary-soft` fill, teal semibold label, 1.5px inset teal ring
   and a check glyph that pops in. Never colour alone.
@@ -496,7 +529,7 @@ Defined once in `src/components/shared/link-styles.ts`.
   no pre-selected choice the person never made.
 
 ### Option rows
-`src/components/shared/OptionGroup.tsx`: full-width white cards, at least 68px
+`src/components/shared/OptionGroup.tsx`: full-width cards, at least 68px
 tall, `xl` radius, `card` shadow, a 44px round icon tile (or an animal
 portrait), label, one optional line of description, and a 24px radio at the
 inline end. Selected: 2px inset teal ring, the icon tile turns teal, the radio
@@ -505,7 +538,8 @@ the ground and must say why, never a faded copy.
 
 ### Cards / Containers
 - **Corner Style:** `xl` (22px).
-- **Background:** white `card` on the mist ground (`.surface` in `src/index.css`).
+- **Background:** `card` on the ground (`.surface` in `src/index.css`):
+  cream `#FFF9F2` on owner beige, `#F7FBF9` on sitter sage, white on paper.
 - **Shadow Strategy:** `card` at rest; a pressable card adds `.surface-press`
   (press `scale(0.98)`, `raised` on hover with a fine pointer).
 - **Border:** none outside; hairlines only inside, as dividers.
@@ -514,19 +548,17 @@ the ground and must say why, never a faded copy.
   name, place, headline (3 lines max), match reasons, one provenance byline
   (with the demo tag for fixtures), then a hairline and the closing line of
   price plus one action. The whole card is one stretched link with one tab stop.
-- **Profile folds** (`src/components/sitter/ProfileFold.tsx`): on the sitter
-  profile (and the sitter's preview, which is the same component), "Comment
-  j'accueille les animaux", "Ce que je ne peux pas accepter" and "À propos" are
-  cards that open and close, **closed by default** (Radix Accordion, several
-  may be open). The card head is the section heading (still an `h2`/`h3`)
-  wrapping a full-width button: title, then a 36px `primary-soft` tile with a
-  teal `ChevronDown` that turns half a turn when open (fills teal on hover with
-  a fine pointer only). Closed, a **summary** under the title keeps the
-  essentials in view: the home facts and how many animals at once; the first
-  limit, whole, plus "+ n autres limites"; two clamped lines of the sitter's
-  own words. Opening collapses the summary row (grid `1fr → 0fr`) on the same
-  curve as the content grows (`accordion-down` 220ms / `accordion-up` 180ms,
-  `ease-out`), so the card moves once. A tap on the summary also opens it.
+- **Sitter profile** (`src/components/sitter/SitterProfileView.tsx`, also the
+  sitter's own preview): **open sections separated by hairlines**, no folds
+  (the 1.4 `ProfileFold` is retired), in the order an owner decides: profile,
+  fit (only after a search), animals as pictures, services and prices, about,
+  hosting as a pictogram grid (« Non précisé » outlined in dashes, never a
+  « no »), restrictions as terracotta pictograms (omitted when there are
+  none), the month of declared unavailability (`.calendar-unavailable`:
+  terracotta hatching on `brand-soft`, the number in ink with a terracotta
+  strike-through, and a name — every other day is « à confirmer », never
+  available; the arrow keys stop at the first day that is not past), then
+  evidence.
 - **Service and price rows** (profile glance, "Services et tarifs"): service
   and price share a line while they fit and the price wraps **under** the
   service when they do not (`flex-wrap`, the amount never broken, its unit
@@ -539,7 +571,7 @@ the ground and must say why, never a faded copy.
   silhouette belongs to choices and results.
 
 ### Inputs / Fields
-- **Style:** 48px tall, `md` radius, white fill, 1px `input` border, 16px
+- **Style:** 48px tall, `md` radius, `card` fill, 1px `input` border, 16px
   padding, 16px text; textareas 96px minimum (`input.tsx`, `textarea.tsx`,
   `select.tsx`).
 - **Focus:** the border turns teal and doubles with an inset 1px teal shadow,
@@ -597,15 +629,15 @@ rest on demand, « Autre » and « Je ne sais pas ». Same catalogue, same rule,
 same note.
 
 ### The brief capsule (signature)
-`src/components/search/BriefCapsule.tsx`: one white pill with the `raised`
+`src/components/search/BriefCapsule.tsx`: one card pill with the `raised`
 shadow and 6px padding. At the start, the animal's 44px portrait (a paw on the
 terracotta tint when no animal is chosen); in the middle, the animal in words
 over the parts of the brief (care, dates, zone, budget) separated by middots,
 each part isolated in `<bdi>`; at the end, an inner 40px teal pill "Modifier"
 with the filter icon and a white count badge. It is one control with one tab
 stop: its accessible name is the action, the summary is its description. It
-sticks under the header above search results and also heads the sitter profile
-and the request review, so every card below reads as an answer to it.
+heads the sitter profile (`src/pages/SitterProfile.tsx`) and the request
+review (`RequestReview.tsx`); results use the explore kit instead, so every card below reads as an answer to it.
 
 ### The request pass
 `src/components/request/RequestSummary.tsx`: one component for the pre-send
@@ -619,95 +651,176 @@ a request that exists.
 
 ### Status badges
 `src/components/shared/StatusBadge.tsx`: 28px pills, 12px semibold, always an
-icon plus a word. Pending: `sand` with a clock. Open (a published request):
-`sand` with a megaphone. Accepted: success at 10% with a check — two people
-agreed, nothing was booked. The ended states share one neutral family,
-`secondary` with muted text (5.23:1), told apart by icon and word: declined
-and not chosen (cross), withdrawn (undo), cancelled (ban), past (calendar
-cross) and, since the review of 1.7, outdated — the owner changed the request
-after the proposal (pencil). Never red.
+icon plus a word. Pending (clock) and open (megaphone): `sand` with a 1px
+inset ink ring at 14%. Accepted (check) and, since 1.0, **done** (double
+check — the owner confirmed the care took place): `success` at 10% with
+success text. The ended states share one neutral family, `secondary` with
+muted text, told apart by icon and word: declined and not chosen (cross),
+withdrawn (undo), cancelled (ban), past (calendar cross), outdated (pencil).
+Never red.
 
-### Segmented views (ETHALA 1.7)
+### Segmented views
 `src/components/shared/Segmented.tsx`: the one control for two or three views
-of one place — Mes animaux / Explorer, Reçues / Envoyées / Validées,
-Conversations / Notifications. A white pill with one `primary-soft` capsule
-that slides under the selected label (transform and width, 200ms ease-out,
-retargetable; it jumps under reduced motion); the selected label is teal and
-semibold (4.68:1 on the capsule). Tabs semantics, arrow keys mirrored in
-Arabic. The view always lives in the address, so Back returns to it.
+of one place — Mes animaux / Explorer, the sitter feed's tabs, Reçues /
+Envoyées / Validées, Conversations / Notifications. A card pill (`p-1`,
+`pill` shadow) with one `primary-soft` capsule that slides under the selected
+label (transform and width, 200ms ease-out; it jumps under reduced motion);
+the selected label is teal and semibold. `stretch` fills the width, equal
+segments by default; a segment may carry a teal count. Tabs semantics, arrow
+keys mirrored in Arabic, one tab stop. The view lives in the address.
 
-### Welcome and first choice (ETHALA 1.7)
-`src/pages/onboarding/Welcome.tsx` and `Start.tsx`: the supplied welcome
-picture, the promise, and exactly two pill actions of equal size (teal
-« Ouvrir un compte » / white « Se connecter »; then « Trouver une garde » /
-« Devenir pet-sitter »). One viewport down to 320×568 in the three
-languages: the picture is the only flexible part — an absolutely positioned
-layer inside a `flex-1` box (a percentage height does not resolve in a
-`min-h-dvh` column, nor do container units in Chromium), the image itself
-square under `max-width`/`max-height`, 26rem at most. With enlarged text the
-page scrolls; nothing is clipped.
+### Entry: welcome and the organic split (ETHALA 1.0)
+`src/pages/onboarding/`, on the neutral theme.
+- **Welcome** (`/welcome`): edge to edge. The supplied scene fills the screen
+  (`object-cover`, settling from 1.04 over 1.4s, `.welcome-art`) under a
+  bottom gradient to deep green; the promise in white, `clamp(2rem, 9vw,
+  3.5rem)`, 1.04, -0.035em, rising in with its text and actions
+  (`.welcome-rise`, staggered 60ms). Two full-width large pills: a white pill
+  with teal text and a translucent white-ringed pill. On a wide screen
+  (`landscape-wide`, aspect at least 5/4) a cream veil runs from the start
+  edge and the pills return to teal and `surface`.
+- **Start** (`/start`): the « Immersive Organic Split », two halves of equal
+  weight stacked and joined by one soft asymmetric curve. Top, the owner, on
+  `owner` beige with an `owner-surface` icon tile (suitcase) and the owner's
+  picture; bottom, the sitter, on deep teal (`bg-primary`, body in
+  `primary-on-deep`, 7.6:1 computed) with a leash. **Each half is one whole
+  link** — no button, no arrow; the curve is painted by the sitter link's SVG
+  so the hit areas meet along the visible seam. Mirrored in Arabic.
 
-### Drafts, posts and one-tap decisions (ETHALA 1.7)
-- **DraftCards** (`src/components/requests/DraftCards.tsx`): « Brouillon »
-  rows under Demandes' controls, only when a draft exists — neutral
-  `secondary` tile with a pencil, never a status colour: nothing was sent.
-  Discarding asks first and never deletes a saved animal.
-- **PostCard / CompatLine / KindTag** (`src/components/posts/post-ui.tsx`):
-  a published request as a sitter reads it, its fit stated as confirmed
-  (success), to confirm (ink) or excluded (muted) — always in words — and
-  the kind of item (published request, direct request, proposal) as a quiet
-  tag.
+### The explore kit (ETHALA 1.0)
+`src/components/explore/`, the same in both spaces (owner Accueil › Explorer,
+results, the sitter feed).
+- **ExploreBar:** card pills with the `pill` shadow, 44px: the place (pin, or
+  navigation arrow when « À proximité de moi », truncating, chevron) and
+  « Filtres » (teal 20px count badge that pops in). Under them the count in
+  semibold with the order said as what it is (13px muted, never « best »),
+  a removable `primary-soft` area chip after a map-area search, and the
+  List / Map toggle: a `secondary` track whose current half is a card pill
+  (`aria-pressed`). One grid, two arrangements: two rows on a phone, one row
+  plus the count from md.
+- **LocationSheet:** « À proximité de moi » (position asked on that tap only,
+  kept for the visit) or a wilaya, then a commune where offered; a refused
+  position says why and leaves the manual choice open.
+- **ExploreSheet:** the bottom sheet for filters, at most 88dvh, card fill, a
+  40px drag handle in `track`, a 640px content column, the footer pinned with
+  `chrome-t` (ghost reset, large teal apply). It focuses itself on open.
+- **ExploreMap / MapboxMap:** Mapbox loaded on first show only. Positions are
+  **approximate wilaya zones** — everything in one wilaya is one marker,
+  never jittered, never a distance. Markers (`.ethala-pin*`, `src/index.css`)
+  are real buttons with a 44px hit area and a smaller visible pill on the
+  card fill: `price`, `count`, a paw `dot`, an `art` marker (48px, 16px
+  radius, the request's animal) with a teal count badge, and `cluster`s
+  (Mapbox clustering, drawn as HTML) on the card fill with a 2px teal inset
+  ring and teal figures — a group, not a choice, so a teal **fill** always
+  means selected. Selected: teal fill and 1.08 scale, or a 3px teal ring on
+  an art marker; pressed 0.95; focus an offset double ring (2px card, then
+  3px `--ring`) that outranks every selected rule. « Ma position » that ends
+  without a point says why in a card line under the button. The
+  selected zone opens `ZonePreview` over the map's foot: a pill with the
+  zone's name « · approximatif », a close pill, and a snap-scrolling strip of
+  raised mini cards. Every failure (no token, no WebGL 2, offline, refused
+  token, quota) is one line on the ground with a `MapPinOff` tile and a way
+  back to the list, which always holds the same results.
+
+### Sitter Accueil and request cards (ETHALA 1.0)
+- **SitterFeed** (`src/pages/sitter/SitterFeed.tsx`): the published requests,
+  its tabs on the shared `Segmented`, the explore kit, a compact
+  `DemoNotice`, compact empty states.
+- **PostCard** (`src/components/posts/post-ui.tsx`): one `surface
+  surface-press` card that is wholly the link. The animal's 80px portrait
+  (`rounded-2xl`), name (`name` size), owner and place; one 16px teal
+  pictogram per fact (service, dates, area); a two-line needs preview on a
+  `muted` tile; the `CompatLine` at the foot. **CompatLine** states the fit in
+  words with an icon — confirmed (success, check), « à confirmer » (ink,
+  question), excluded (muted, slash) — never a percentage. **KindTag** names
+  a published request, a direct request or a proposal as a quiet muted tag.
+- **Rows** (`src/components/requests/rows.tsx`): `DirectRequestRow`,
+  `PostRow`, `ProposalRow`, the same in both spaces: a pressable `surface`
+  row, 48px round portrait, pet · person, a care pictogram with service and
+  dates, then the status badge and the kind tag. **DraftCards**: « Brouillon »
+  rows on a neutral `secondary` tile with a pencil, never a status colour.
+
+### Request tracking (ETHALA 1.0)
+`src/components/request/tracking.tsx`, one vocabulary for a direct request
+and a published one, each fact said once:
+- **TrackingHeader:** the animal, the one status badge, the kind.
+- **ChosenSitter:** the chosen sitter's card; **CareFacts:** service, dates,
+  area, needs, with an action to change them.
+- **CareTimeline:** Demande envoyée → acceptée → organisation → garde
+  effectuée, an `ol` with `aria-current="step"`. 32px markers: done is a teal
+  disc with a white check; current a card disc with a 2px teal inset ring and
+  a teal dot; upcoming a dashed `input` circle. Done steps are joined by a
+  teal line, others by `border`. An **ending** (withdrawn, cancelled,
+  declined…) replaces the steps that will never happen: a `secondary` disc
+  with a muted icon and an ink semibold title — a fact, neither a warning nor
+  an action.
+- **CareReview:** after the owner confirms the care, a **local, simulated**
+  review — a `3xl` card, a sand notice with a flask saying it is kept in this
+  browser and sent to nobody, then five star radios (44px labels, focus ring
+  on the label, filled teal up to the choice — a selection — count in words)
+  and an optional text, kept as a draft until saved (`DraftNotice` when it
+  comes back). Saved stars are teal, unfilled ones `input`. It is never shown
+  on a profile. Confirming the care moves focus to its heading.
 - **ConfirmAction** (`src/components/shared/ConfirmAction.tsx`): an action
-  that ends something (withdraw, cancel, block, discard) opens an alert
-  dialog that states its consequence. Its result is saved through `useAction`
-  (`src/hooks/use-action.ts`) and shown with `SaveFeedback`: a refused write
-  keeps the screen and offers a retry.
+  that ends something opens an alert dialog stating its consequence; its
+  confirm button is teal, red for destruction, or terracotta with
+  `tone="brand"` for an ending. Its result goes through `useAction` and
+  `SaveFeedback`.
 
 ### Honesty components
 - **ProvenanceLabel:** the byline described in the Overview. Not a badge.
-- **DemoNotice:** a white card with a `secondary` round tile holding the info
-  icon, a 15px semibold title and the explanation. Neutral, not teal and not
-  sand: it informs and is not pressable. Same weight as what it qualifies.
+- **DemoNotice** (`src/components/shared/trust.tsx`), two weights:
+  - *Full* (default), on a simulated **action** (sending, publishing, the
+    code step): a card with a 40px `secondary` round tile holding the info
+    icon, a 15px semibold title and the explanation. Same weight as what it
+    qualifies, never a footnote.
+  - *Compact* (`compact`), to **inform** above a list or a form (the sitter
+    feed, Conversations): one block, `rounded-2xl`, card at 70% with the
+    `pill` shadow, a 16px muted info icon, the title in semibold ink then the
+    body in 13px muted text. Still the title and the explanation, still
+    visible.
+  Neutral, never teal or sand: it informs and is not pressable.
 - **DemoLine / DraftNotice:** one-line muted notes with an icon, for an
   unsaved draft or a simulated step inside a flow.
-- **EmptyState:** a centred card with a 64px `primary-soft` icon tile or an
-  illustration, a title, what to do, and an action. It must not look like an
-  error.
+- **EmptyState:** a centred card (`surface`, 40px vertical padding) with a
+  64px `primary-soft` icon tile or an illustration, a title, what to do, and
+  an action. It must not look like an error. The sitter feed's are short and
+  offer the next useful step (see everything, declare animals), never « accept
+  more animals ».
 
 ### Navigation
 - **Mobile tab bar** (`src/components/layout/WorkspaceNav.tsx`): a floating
-  white pill inset 12px from the edges, `raised` shadow, max 448px, above the
+  card-coloured pill inset 12px from the edges, `raised` shadow, max 448px, above the
   safe area. Tabs are at least 56px tall with a 22px icon over an 11px label.
   The current tab sits on a `primary-soft` capsule that **slides** between tabs
   (transform only, 250ms, ease-in-out, direction-multiplied by `--nav-dir`
   so it travels the other way in Arabic); its label is semibold teal, its icon
-  stroke thickens to 2.25, and it carries `aria-current`. Since 1.6, four
-  tabs per side — Owner: Accueil · Demandes · Messages · Compte. Sitter:
-  Demandes · Mon profil · Messages · Compte (shown from the first draft) — and
+  stroke thickens to 2.25, and it carries `aria-current`. Four tabs in both
+  spaces — Accueil · Demandes · Messages · Compte (`workspace-nav.ts`) — and
   a tab stays current on the screens under it (`owns` in `workspace-nav.ts`:
   results and public profiles under Accueil; Mes animaux, Paramètres, Aide and
   Politiques under Compte). A tab may carry a teal count badge (18px, ringed
-  in the bar's white, "9+" above nine): only things waiting for this person
+  in the bar's card colour, "9+" above nine): only things waiting for this person
   (`navBadge`), spoken in words in the tab's accessible name. Hidden from md.
 - **Header** (`src/components/layout/Header.tsx`): the brand mark (terracotta
   paw on its soft tile plus the name from `common.appName`) at the start; from
-  md, the same destinations in one white segmented pill with the `pill` shadow,
+  md, the same destinations in one card segmented pill with the `pill` shadow,
   44px items, the current one on a `primary-soft` capsule with a semibold teal
   label; a tab's count sits inline after its label (a 20px teal pill — a
   corner badge would cover the 16px icon). The brand mark links to where the active space
   begins (`workspaceHome`). The 1.4 Messages header button is retired: Messages
   is a tab.
-- **Language** (`LanguageSwitcher.tsx`): a 44px white round pill with the
+- **Language** (`LanguageSwitcher.tsx`): a 44px card round pill with the
   Lucide `Languages` icon and no code. Its name says the current language. The
   menu lists each language in itself (Français, العربية, English), each item
   with its own `lang`. The icon sits in the header of the welcome screen and
   the home (`/`); Paramètres (`/settings`, behind the gear of Compte and of
   every flow step) offers the same choice in the page.
-- **Flow screens** (`FlowScreen.tsx`): no site chrome; a sticky mist bar with
-  back, a 6px teal progress pill on the track, and the settings gear (the same
-  gear as at the top-right of Compte); the action bar pinned at the bottom.
+- **Flow screens** (`FlowScreen.tsx`): no site chrome; a sticky bar on the
+  space's ground with back and a 6px teal progress pill on the track; the
+  action bar pinned at the bottom.
 - **Back button** (`src/components/shared/BackButton.tsx`): ONE form on every
-  secondary screen — a 44px white round pill (`card`, `pill` shadow) with a
+  secondary screen — a 44px card round pill (`card`, `pill` shadow) with a
   20px ink `ArrowLeft` at 2.25 stroke, mirrored in Arabic, at the inline start
   of the sticky top bar (x 16px, y 6px on a phone, in all three shells). On a
   browsable screen the page renders `<BackButton fallback=… />` and it portals
@@ -719,17 +832,19 @@ page scrolls; nothing is clipped.
 
 ### Messages
 `src/pages/Messages.tsx`, `src/pages/MessageThread.tsx`,
-`src/components/messages/MessageBubble.tsx`. A local space: conversations
-carry their care context (animal portrait, sitter or owner monogram). The list
-is a grouped list; an unread conversation has a bold name, a darker preview and
-a teal "n nouveaux" pill. The preview runs to two lines, and the pill drops
-under it when the row is too narrow for both (the Arabic label is long). Unread is **per space and per device**, never a read
-receipt. Bubbles: mine at the inline end on `primary-soft`, theirs at the
-inline start on `muted`, `2xl` radius, author named in words above each one
-with the time it was written on this device. The composer is a `3xl`-rounded
-textarea, 48px at rest and growing to 160px, beside a 48px round teal send
-button, pinned on mist with the `chrome-t` shadow. A
-`DemoNotice` heads the space; an example profile says nobody will read.
+`src/components/messages/MessageBubble.tsx`. A local space. Under a centred
+`h1`, Conversations / Notifications is one centred `Segmented` pill
+(`stretch`, equal segments, so neither view reads as the main one), inside a
+720px column; each segment carries its count. A compact `DemoNotice` sits
+under it on Conversations only. The list is a grouped list; an unread
+conversation has a bold name, a darker preview and a teal "n nouveaux" pill
+(it drops under the preview when the row is too narrow). Unread is **per
+space and per device**, never a read receipt. Bubbles: mine at the inline end
+on `primary-soft`, theirs at the inline start on `muted`, `2xl` radius, author
+named in words above each one with the time it was written on this device.
+The composer is a `3xl`-rounded textarea, 48px at rest and growing to 160px,
+beside a 48px round teal send button, pinned on the ground with the
+`chrome-t` shadow.
 
 ### Iconography and illustration
 - **Lucide first**, at 2px stroke (1.75 to 2.25 in the tab bar), sized 14px in
@@ -778,31 +893,32 @@ button, pinned on mist with the `chrome-t` shadow. A
 ## Do's and Don'ts
 
 ### Do:
-- **Do** put every screen on the mist ground (`#EDF2F0`) and every idea in one white `xl` card with the `card` shadow.
-- **Do** make every action a pill, and make teal the only filled action colour on a screen.
-- **Do** use `surface` (white, `pill` shadow) for the second action on the ground and `outline` for a secondary action inside a white card.
-- **Do** mark selection with the teal ring plus a check (chips 1.5px, option rows 2px, animal cards 2.5px).
-- **Do** use the brief capsule above any list or decision that answers the owner's brief.
-- **Do** give every claim about a sitter a `ProvenanceLabel`, and every simulated step a full-weight `DemoNotice`.
+- **Do** read `--background` / `--card` / `--border` / `--secondary` / `--shadow` and let `html[data-space]` choose the ground; never branch a component on the space or hard-code a ground hex (the split `/start` is the one screen that addresses `owner` / `sitter` directly).
+- **Do** make every action a pill, and make deep teal `#0B4B46` the only filled action colour on a screen.
+- **Do** give an action that ends something (withdraw, cancel) `ENDING_ACTION` — terracotta text on a ghost pill, label plus icon — confirmed by a `ConfirmAction tone="brand"` dialog.
+- **Do** use `surface` (card fill, `pill` shadow) for the second action on the ground and `outline` for a secondary action inside a card.
+- **Do** mark selection with the teal ring plus a check (chips 1.5px, option rows 2px, animal cards 2.5px, map art markers 3px).
+- **Do** find people and requests through the shared explore kit (`ExploreBar`, `LocationSheet`, `ExploreSheet`, `ExploreMap`) in both spaces; every map failure hands back to the list.
+- **Do** give every claim about a sitter a `ProvenanceLabel`, every simulated action a full-weight `DemoNotice`, and use the compact notice only to inform above a list or form.
 - **Do** keep errors, constraints, formats, privacy facts and honesty statements visible; only the *why* goes behind the "!".
 - **Do** isolate user text with `<bdi>` or `dir="auto"` and test every screen in Arabic.
 - **Do** reach for Lucide first, and draw a custom icon in its grammar only when Lucide lacks the picture.
-- **Do** keep artwork colours in `animals.tsx` and interface colours in tokens.
 
 ### Don't:
-- **Don't** use terracotta, `brand-soft`, sand or sky for a button, a link, a hover, a focus, a selection or an interface icon tile.
-- **Don't** put anything pressable on the deep-teal hero field.
+- **Don't** fill a primary action, a focus ring, a selection or an interface icon tile with terracotta, `brand-soft`, sand or sky.
+- **Don't** use destructive red for an ending (withdraw, cancel, decline); it is a normal outcome. Red is for destruction and errors.
 - **Don't** nest a card inside a card, or turn a navigation row into a card of its own.
-- **Don't** render a badge, star rating, "verified" mark, response time, completed-stays count or online dot; there is no mechanism behind any of them.
+- **Don't** render a trust badge, a public rating, a "verified" mark, response time, completed-stays count or online dot; there is no mechanism behind any of them.
+- **Don't** show the local review anywhere but the owner's own request, or present it as published.
+- **Don't** show a map position more precise than the wilaya zone, or a distance.
 - **Don't** show "sent", "delivered", "read" or "seen" in Messages, or present an unsent request with a status colour.
 - **Don't** render "available" from a sitter who has not declared themselves busy.
 - **Don't** use uppercase or letter-spacing on running labels, or a second typeface.
-- **Don't** use destructive red for a declined request; it is a normal outcome.
 - **Don't** rely on colour alone for any state, or on a hairline as the only edge of a control.
 - **Don't** let an inline link stand on colour alone; underline it.
 
 ### Deliberately absent
-No trust badges or certification marks, no ratings or reviews, no availability
-calendar, no payment or price total, no read receipts or online presence, no
-stock photography of people, no section eyebrows or kickers, no dark theme, no
-emoji as icons.
+No trust badges or certification marks, no public ratings, no booking or
+availability calendar (only declared unavailable days), no payment or price
+total, no read receipts or online presence, no stock photography of people,
+no section eyebrows or kickers, no dark theme, no emoji as icons.

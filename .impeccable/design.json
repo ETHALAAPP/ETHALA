@@ -1,23 +1,23 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-24T00:28:53+00:00",
+  "generatedAt": "2026-12-07T00:00:00+00:00",
   "title": "Design System: ETHALA",
   "extensions": {
     "colorMeta": {
-      "mist": {
+      "paper": {
         "role": "neutral",
-        "displayName": "Mist",
-        "canonical": "hsl(156 17% 94%)",
-        "cssVar": "--background",
+        "displayName": "Paper",
+        "canonical": "hsl(40 23% 95%)",
+        "cssVar": "--background (neutral)",
         "tonalRamp": [
-          "#232A27",
-          "#394741",
-          "#4D655C",
-          "#618576",
-          "#84A497",
-          "#AFC0B9",
-          "#D5DCD9",
-          "#F1F3F2"
+          "#2C2821",
+          "#4E4637",
+          "#71654C",
+          "#96845F",
+          "#AEA084",
+          "#C4BCAB",
+          "#DCD8D0",
+          "#F4F3F1"
         ]
       },
       "ink": {
@@ -26,13 +26,13 @@
         "canonical": "hsl(167 16% 11%)",
         "cssVar": "--foreground",
         "tonalRamp": [
-          "#232928",
-          "#394643",
-          "#4E6460",
-          "#62847C",
-          "#85A39D",
-          "#B0BFBC",
-          "#D6DCDA",
+          "#232A28",
+          "#3B4A47",
+          "#526B65",
+          "#678D85",
+          "#8BA7A1",
+          "#AFC0BC",
+          "#D2DAD8",
           "#F1F3F3"
         ]
       },
@@ -40,32 +40,96 @@
         "role": "neutral",
         "displayName": "Card White",
         "canonical": "hsl(0 0% 100%)",
-        "cssVar": "--card",
+        "cssVar": "--card (neutral)",
         "tonalRamp": [
           "#262626",
-          "#404040",
-          "#595959",
-          "#737373",
-          "#949494",
+          "#424242",
+          "#5E5E5E",
+          "#7A7A7A",
+          "#999999",
           "#B8B8B8",
-          "#D9D9D9",
+          "#D6D6D6",
           "#F2F2F2"
+        ]
+      },
+      "owner-ground": {
+        "role": "neutral",
+        "displayName": "Owner Beige",
+        "canonical": "hsl(33 61% 90%)",
+        "cssVar": "--owner-ground / owner --background",
+        "tonalRamp": [
+          "#352818",
+          "#604525",
+          "#8F632D",
+          "#C38132",
+          "#D09E62",
+          "#D8BB97",
+          "#E6D8C7",
+          "#F6F3EE"
+        ]
+      },
+      "owner-surface": {
+        "role": "neutral",
+        "displayName": "Owner Cream",
+        "canonical": "hsl(32.3 100% 97.5%)",
+        "cssVar": "--owner-surface / owner --card",
+        "tonalRamp": [
+          "#3E280F",
+          "#734612",
+          "#AF650D",
+          "#F28403",
+          "#F4A03E",
+          "#EEBC81",
+          "#F0D8BD",
+          "#F9F3EC"
+        ]
+      },
+      "sitter-ground": {
+        "role": "neutral",
+        "displayName": "Sitter Sage",
+        "canonical": "hsl(153 24% 91%)",
+        "cssVar": "--sitter-ground / sitter --background",
+        "tonalRamp": [
+          "#202C27",
+          "#364E43",
+          "#4B7260",
+          "#5D987D",
+          "#83AF9B",
+          "#AAC5B9",
+          "#D0DCD7",
+          "#F1F4F2"
+        ]
+      },
+      "sitter-surface": {
+        "role": "neutral",
+        "displayName": "Sitter Mist White",
+        "canonical": "hsl(150 33% 98%)",
+        "cssVar": "--sitter-surface / sitter --card",
+        "tonalRamp": [
+          "#1E2E26",
+          "#325342",
+          "#43795E",
+          "#52A27A",
+          "#7BB799",
+          "#A6CAB8",
+          "#CEDFD6",
+          "#F0F4F2"
         ]
       },
       "primary": {
         "role": "primary",
-        "displayName": "Signature Teal",
-        "canonical": "hsl(175 77% 26%)",
+        "displayName": "Deep Teal",
+        "canonical": "hsl(175 74% 17%)",
         "cssVar": "--primary",
         "tonalRamp": [
-          "#183533",
-          "#205F5A",
-          "#238F86",
-          "#21C5B7",
-          "#4BDDD1",
-          "#92DDD7",
-          "#CAE7E5",
-          "#EFF6F5"
+          "#153835",
+          "#1E6761",
+          "#229B91",
+          "#21D3C6",
+          "#55DDD2",
+          "#8FE0DA",
+          "#C3E9E6",
+          "#EDF7F6"
         ]
       },
       "primary-foreground": {
@@ -75,141 +139,125 @@
         "cssVar": "--primary-foreground",
         "tonalRamp": [
           "#262626",
-          "#404040",
-          "#595959",
-          "#737373",
-          "#949494",
+          "#424242",
+          "#5E5E5E",
+          "#7A7A7A",
+          "#999999",
           "#B8B8B8",
-          "#D9D9D9",
+          "#D6D6D6",
           "#F2F2F2"
         ]
       },
       "primary-hover": {
         "role": "primary",
         "displayName": "Pressed Teal",
-        "canonical": "hsl(176 69% 22%)",
+        "canonical": "hsl(174 78% 12%)",
         "cssVar": "--primary-hover",
         "tonalRamp": [
-          "#193332",
-          "#235C58",
-          "#298A83",
-          "#29BCB2",
-          "#52D5CD",
-          "#96D9D5",
-          "#CCE6E4",
-          "#EFF5F5"
+          "#143935",
+          "#1C6861",
+          "#1F9D90",
+          "#1DD8C5",
+          "#52E0D1",
+          "#8EE2D9",
+          "#C2EAE6",
+          "#EDF7F6"
         ]
       },
       "primary-soft": {
         "role": "primary",
         "displayName": "Selected Tint",
-        "canonical": "hsl(168 40% 91%)",
+        "canonical": "hsl(162 29% 88%)",
         "cssVar": "--primary-soft",
         "tonalRamp": [
-          "#1F2E2B",
-          "#2F504A",
-          "#3D756A",
-          "#489D8C",
-          "#6EBAAB",
-          "#A4CBC3",
-          "#D1E0DD",
+          "#1F2D29",
+          "#345048",
+          "#477668",
+          "#589D89",
+          "#7FB3A4",
+          "#A8C7BE",
+          "#CFDED9",
           "#F0F4F3"
-        ]
-      },
-      "primary-deep": {
-        "role": "primary",
-        "displayName": "Deep Teal Field",
-        "canonical": "hsl(175 74% 17%)",
-        "cssVar": "--primary-deep",
-        "tonalRamp": [
-          "#183432",
-          "#215E59",
-          "#258D84",
-          "#24C2B4",
-          "#4EDACE",
-          "#93DCD6",
-          "#CBE7E5",
-          "#EFF6F5"
         ]
       },
       "primary-on-deep": {
         "role": "primary",
-        "displayName": "On-Deep Text",
-        "canonical": "hsl(168 30% 85%)",
+        "displayName": "On-Teal Text",
+        "canonical": "hsl(159 26% 85%)",
         "cssVar": "--primary-on-deep",
         "tonalRamp": [
-          "#212C2A",
-          "#334C47",
-          "#446E66",
-          "#539386",
-          "#77B0A5",
-          "#A9C6C0",
-          "#D3DEDC",
+          "#202C28",
+          "#354F46",
+          "#497465",
+          "#5B9A84",
+          "#81B1A0",
+          "#A9C6BC",
+          "#CFDDD8",
           "#F1F4F3"
         ]
       },
       "secondary": {
         "role": "neutral",
         "displayName": "Quiet Fill",
-        "canonical": "hsl(156 16% 91%)",
+        "canonical": "hsl(43 14% 90%)",
         "cssVar": "--secondary",
         "tonalRamp": [
-          "#232927",
-          "#394641",
-          "#4E645B",
-          "#628476",
-          "#85A397",
-          "#B0BFB9",
-          "#D6DCD9",
-          "#F1F3F2"
+          "#292823",
+          "#49453C",
+          "#696353",
+          "#8B816A",
+          "#A59E8D",
+          "#BFBBB0",
+          "#DAD8D3",
+          "#F3F3F1"
         ]
       },
       "secondary-hover": {
         "role": "neutral",
-        "displayName": "Quiet Fill Hover",
-        "canonical": "hsl(156 14% 86%)",
+        "displayName": "Quiet Fill Pressed",
+        "canonical": "hsl(40 12% 85%)",
         "cssVar": "--secondary-hover",
         "tonalRamp": [
-          "#232927",
-          "#3A4541",
-          "#4F635B",
-          "#648276",
-          "#87A197",
-          "#B1BEB9",
-          "#D6DCD9",
-          "#F1F3F2"
+          "#292724",
+          "#48443D",
+          "#686255",
+          "#887F6C",
+          "#A49D8E",
+          "#BEBAB1",
+          "#D9D7D3",
+          "#F3F3F1"
         ]
       },
       "muted": {
         "role": "neutral",
         "displayName": "Muted",
-        "canonical": "hsl(156 18% 96%)",
+        "canonical": "hsl(40 17% 93%)",
         "cssVar": "--muted",
         "tonalRamp": [
-          "#232A27",
-          "#384741",
-          "#4D665C",
-          "#608677",
-          "#83A597",
-          "#AFC0B9",
-          "#D5DCD9",
-          "#F1F3F2"
+          "#2A2822",
+          "#4A453A",
+          "#6C6351",
+          "#8E8166",
+          "#A89E8A",
+          "#C1BBAF",
+          "#DAD8D2",
+          "#F3F3F1"
         ]
       },
       "muted-foreground": {
         "role": "neutral",
         "displayName": "Secondary Text",
-        "canonical": "hsl(162 8% 36%)",
+        "canonical": "hsl(164 9% 34%)",
         "cssVar": "--muted-foreground",
         "tonalRamp": [
-          "#232927",
-          "#3B4542",
-          "#52605C",
-          "#6A7C76",
-          "#8B9C97",
-          "#B2BDBA",
-          "#D6DCDA",
-          "#F1F3F3"
+          "#242827",
+          "#3E4744",
+          "#576562",
+          "#70857F",
+          "#91A19D",
+          "#B3BCBA",
+          "#D4D8D7",
+          "#F2F3F3"
         ]
       },
       "track": {
@@ -218,78 +266,94 @@
         "canonical": "hsl(160 9% 74%)",
         "cssVar": "--track",
         "tonalRamp": [
-          "#232927",
-          "#3B4541",
-          "#52605C",
-          "#697C76",
-          "#8B9C97",
-          "#B2BDBA",
-          "#D6DCDA",
-          "#F1F3F3"
+          "#242827",
+          "#3E4744",
+          "#576661",
+          "#70857E",
+          "#91A19C",
+          "#B3BCB9",
+          "#D4D8D7",
+          "#F2F3F2"
         ]
       },
       "brand": {
         "role": "secondary",
-        "displayName": "Warm Terracotta",
-        "canonical": "hsl(15 54% 43%)",
+        "displayName": "Terracotta",
+        "canonical": "hsl(14.75 54.1% 42.7%)",
         "cssVar": "--brand",
         "tonalRamp": [
-          "#31211C",
-          "#56352A",
-          "#7F4633",
-          "#AC5639",
-          "#C77A61",
-          "#D2AA9D",
-          "#E3D4CE",
-          "#F5F1F0"
+          "#33201A",
+          "#5D3528",
+          "#8A4833",
+          "#BB593A",
+          "#CA8068",
+          "#D5A99A",
+          "#E4CFC8",
+          "#F6F0EF"
+        ]
+      },
+      "brand-hover": {
+        "role": "secondary",
+        "displayName": "Pressed Terracotta",
+        "canonical": "hsl(14.75 54.1% 35%)",
+        "cssVar": "--brand-hover",
+        "tonalRamp": [
+          "#33201A",
+          "#5D3528",
+          "#8A4833",
+          "#BB593A",
+          "#CA8068",
+          "#D5A99A",
+          "#E4CFC8",
+          "#F6F0EF"
         ]
       },
       "brand-soft": {
         "role": "secondary",
         "displayName": "Terracotta Tint",
-        "canonical": "hsl(19 54% 93%)",
+        "canonical": "hsl(19 61% 93%)",
         "cssVar": "--brand-soft",
         "tonalRamp": [
-          "#31221C",
-          "#56382A",
-          "#7F4B33",
-          "#AC5E39",
-          "#C78161",
-          "#D2AE9D",
-          "#E3D5CE",
-          "#F5F1F0"
+          "#352118",
+          "#603724",
+          "#904C2D",
+          "#C46031",
+          "#D08562",
+          "#D9AC97",
+          "#E6D1C7",
+          "#F6F1EE"
         ]
       },
       "sand": {
         "role": "secondary",
         "displayName": "Sand",
-        "canonical": "hsl(33 62% 90%)",
+        "canonical": "hsl(33 61% 90%)",
         "cssVar": "--sand",
         "tonalRamp": [
-          "#32271A",
-          "#594226",
-          "#855E2E",
-          "#B57931",
-          "#CF9A59",
-          "#D6BB99",
-          "#E5DACD",
-          "#F5F3EF"
+          "#352818",
+          "#604525",
+          "#8F632D",
+          "#C38132",
+          "#D09E62",
+          "#D8BB97",
+          "#E6D8C7",
+          "#F6F3EE"
         ]
       },
       "sky": {
         "role": "secondary",
         "displayName": "Sky",
-        "canonical": "hsl(205 60% 93%)",
+        "canonical": "hsl(205 61% 93%)",
         "cssVar": "--sky",
         "tonalRamp": [
-          "#1B2832",
-          "#274458",
-          "#2F6083",
-          "#337DB3",
-          "#5B9DCD",
-          "#9ABCD5",
-          "#CDDBE4",
-          "#F0F3F5"
+          "#182935",
+          "#244860",
+          "#2D6790",
+          "#3188C4",
+          "#62A3D0",
+          "#97BED9",
+          "#C7D9E6",
+          "#EEF3F6"
         ]
       },
       "success": {
@@ -298,14 +362,14 @@
         "canonical": "hsl(143 64% 24%)",
         "cssVar": "--success",
         "tonalRamp": [
-          "#1A3223",
-          "#265A3A",
-          "#2C864F",
-          "#2FB763",
-          "#57D186",
-          "#98D7B0",
-          "#CDE5D6",
-          "#EFF5F2"
+          "#173523",
+          "#23623B",
+          "#2A9252",
+          "#2EC768",
+          "#5FD38B",
+          "#95DAAF",
+          "#C6E7D2",
+          "#EEF6F1"
         ]
       },
       "warning": {
@@ -314,14 +378,14 @@
         "canonical": "hsl(34 100% 30%)",
         "cssVar": "--warning",
         "tonalRamp": [
-          "#392913",
-          "#694517",
-          "#9F6313",
-          "#DD8108",
-          "#F3A135",
-          "#E9BE87",
-          "#ECDBC6",
-          "#F7F3EE"
+          "#3E290F",
+          "#734912",
+          "#AF690D",
+          "#F28A03",
+          "#F4A53E",
+          "#EEBF81",
+          "#F0DABD",
+          "#F9F3EC"
         ]
       },
       "destructive": {
@@ -330,14 +394,14 @@
         "canonical": "hsl(0 74% 42%)",
         "cssVar": "--destructive",
         "tonalRamp": [
-          "#341818",
-          "#5E2121",
-          "#8D2525",
-          "#C22424",
-          "#DA4E4E",
-          "#DC9393",
-          "#E7CBCB",
-          "#F6EFEF"
+          "#381515",
+          "#661E1E",
+          "#9A2323",
+          "#D32222",
+          "#DC5656",
+          "#DF9090",
+          "#E9C3C3",
+          "#F7EEEE"
         ]
       },
       "info": {
@@ -346,62 +410,62 @@
         "canonical": "hsl(224 76% 48%)",
         "cssVar": "--info",
         "tonalRamp": [
-          "#181F35",
-          "#21315F",
-          "#24408F",
-          "#224DC4",
-          "#4C72DC",
-          "#92A6DD",
-          "#CAD2E7",
-          "#EFF1F6"
+          "#141E38",
+          "#1D3168",
+          "#21419C",
+          "#1F4FD6",
+          "#5478DE",
+          "#8EA4E1",
+          "#C3CDEA",
+          "#EDF0F7"
         ]
       },
       "border": {
         "role": "neutral",
         "displayName": "Hairline",
-        "canonical": "hsl(156 14% 88%)",
+        "canonical": "hsl(40 13% 87%)",
         "cssVar": "--border",
         "tonalRamp": [
-          "#232927",
-          "#3A4541",
-          "#4F635B",
-          "#648276",
-          "#87A197",
-          "#B1BEB9",
-          "#D6DCD9",
-          "#F1F3F2"
+          "#292723",
+          "#49443C",
+          "#696253",
+          "#8A806A",
+          "#A59D8D",
+          "#BFBAB0",
+          "#DAD7D3",
+          "#F3F3F1"
         ]
       },
       "input": {
         "role": "neutral",
         "displayName": "Control Edge",
-        "canonical": "hsl(160 6% 52%)",
+        "canonical": "hsl(148 6% 50%)",
         "cssVar": "--input",
         "tonalRamp": [
-          "#242927",
-          "#3C4441",
-          "#545F5B",
-          "#6C7A75",
-          "#8D9A96",
-          "#B3BCB9",
-          "#D6DBDA",
-          "#F1F3F3"
+          "#252826",
+          "#3F4542",
+          "#5A635E",
+          "#73817A",
+          "#949E99",
+          "#B4BBB7",
+          "#D5D8D6",
+          "#F2F3F2"
         ]
       },
       "shadow-ink": {
         "role": "neutral",
         "displayName": "Shadow Ink",
-        "canonical": "hsl(170 40% 10%)",
-        "cssVar": "--shadow",
+        "canonical": "hsl(171 31% 12%)",
+        "cssVar": "--shadow (neutral)",
         "tonalRamp": [
           "#1F2E2B",
-          "#2F504B",
-          "#3D756C",
-          "#489D8F",
-          "#6EBAAD",
-          "#A4CBC5",
-          "#D1E0DE",
-          "#F0F4F3"
+          "#33514D",
+          "#457870",
+          "#55A094",
+          "#7DB5AC",
+          "#A7C8C3",
+          "#CEDEDC",
+          "#F0F4F4"
         ]
       }
     },
@@ -462,12 +526,12 @@
       {
         "name": "card",
         "value": "0 1px 2px hsl(var(--shadow) / 0.05), 0 8px 24px -6px hsl(var(--shadow) / 0.08)",
-        "purpose": "Every resting white card and the hero."
+        "purpose": "Every resting .surface on the ground."
       },
       {
         "name": "pill",
         "value": "0 1px 2px hsl(var(--shadow) / 0.06), 0 4px 12px -3px hsl(var(--shadow) / 0.10)",
-        "purpose": "White and teal pills on the ground, header icon buttons, segmented nav."
+        "purpose": "Card-coloured and teal pills on the ground, explore-bar pills, segmented control, compact DemoNotice, map markers."
       },
       {
         "name": "raised",
@@ -563,14 +627,44 @@
         "value": "640px"
       },
       {
-        "name": "home",
-        "value": "1080px"
-      },
-      {
         "name": "results / profile frame",
         "value": "1120px"
+      },
+      {
+        "name": "messages header column",
+        "value": "720px"
+      },
+      {
+        "name": "explore sheet column",
+        "value": "640px"
       }
-    ]
+    ],
+    "spaces": [
+      {
+        "name": "neutral",
+        "ground": "#F5F3EF",
+        "surface": "#FFFFFF",
+        "border": "#E2DFD9",
+        "routes": "/welcome, /register, /login, /start, /auth"
+      },
+      {
+        "name": "owner",
+        "ground": "#F5E7D6",
+        "surface": "#FFF9F2",
+        "border": "#E4D3BF",
+        "shadow": "hsl(24 35% 18%)",
+        "primarySoft": "#D6E9E2"
+      },
+      {
+        "name": "sitter",
+        "ground": "#E3EEE9",
+        "surface": "#F7FBF9",
+        "border": "#D0DDD6",
+        "shadow": "hsl(170 40% 10%)",
+        "primarySoft": "#D2E8E0"
+      }
+    ],
+    "spacesSource": "html[data-space] set by src/components/layout/SpaceTheme.tsx (themeSpaceFor, src/data/workspace.ts)"
   },
   "components": [
     {
@@ -585,7 +679,7 @@
       "name": "Surface Pill",
       "kind": "button",
       "refersTo": "button-surface",
-      "description": "The resting secondary action on the mist ground: white capsule on its own soft shadow.",
+      "description": "Card-coloured pill with the pill shadow: the resting secondary action on the ground.",
       "html": "<button class=\"ds-btn-surface\">Devenir pet-sitter</button>",
       "css": ".ds-btn-surface{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border:1px solid transparent;border-radius:9999px;background:hsl(var(--card));color:hsl(var(--foreground));font-size:15px;font-weight:600;box-shadow:0 1px 2px hsl(var(--shadow) / 0.06), 0 4px 12px -3px hsl(var(--shadow) / 0.10);cursor:pointer;transition:transform 150ms cubic-bezier(0.23, 1, 0.32, 1),background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);}.ds-btn-surface:hover{background:hsl(var(--secondary));}.ds-btn-surface:active{transform:scale(0.97);}.ds-btn-surface:focus-visible{outline:none;box-shadow:0 0 0 2px hsl(var(--background)),0 0 0 4px hsl(var(--ring));}"
     },
@@ -651,49 +745,70 @@
       "description": "Local notes: mine at the inline end on the teal tint, theirs at the start on muted; author and time written in words, never a read receipt.",
       "html": "<div class=\"ds-thread\"><div class=\"ds-msg\"><p class=\"ds-msg-meta\"><b>Youcef H.</b> · 10:42</p><div class=\"ds-bubble\" dir=\"auto\">Bonjour, Rex peut-il dormir sur le balcon ?</div></div><div class=\"ds-msg ds-mine\"><p class=\"ds-msg-meta\"><b>Vous</b> · écrit sur cet appareil</p><div class=\"ds-bubble\" dir=\"auto\">Non, il dort à l’intérieur.</div></div></div>",
       "css": ".ds-thread{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;display:grid;gap:12px;max-width:420px;}.ds-msg{display:flex;flex-direction:column;align-items:flex-start;}.ds-mine{align-items:flex-end;}.ds-msg-meta{margin:0 0 4px;padding:0 4px;font-size:12px;color:hsl(var(--muted-foreground));}.ds-msg-meta b{font-weight:600;color:hsl(var(--foreground));}.ds-bubble{max-width:85%;padding:10px 16px;border-radius:28px;border-end-start-radius:14px;background:hsl(var(--muted));color:hsl(var(--foreground));font-size:15px;line-height:1.625;}.ds-mine .ds-bubble{border-end-start-radius:28px;border-end-end-radius:14px;background:hsl(var(--primary-soft));}"
+    },
+    {
+      "name": "Ending Action",
+      "kind": "button",
+      "refersTo": "button-ending",
+      "description": "Withdraw / cancel: terracotta text on a ghost pill with its icon (ENDING_ACTION), confirmed by a terracotta dialog. Never red.",
+      "html": "<button class=\"ds-btn-ending\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 0 11H11\"/></svg>Retirer la demande</button>",
+      "css": ".ds-btn-ending{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border:1px solid transparent;border-radius:9999px;background:transparent;color:hsl(var(--brand));font-size:15px;font-weight:600;cursor:pointer;transition:background-color .15s,transform .15s cubic-bezier(0.23,1,0.32,1);}.ds-btn-ending:hover{background:hsl(var(--brand-soft));}.ds-btn-ending:active{transform:scale(0.97);}.ds-btn-ending:focus-visible{outline:none;box-shadow:0 0 0 2px hsl(var(--background)),0 0 0 4px hsl(var(--ring));}"
+    },
+    {
+      "name": "Map Zone Marker",
+      "kind": "custom",
+      "refersTo": null,
+      "description": ".ethala-pin: a real 44px button on the approximate wilaya zone; card pill, teal when selected or a cluster.",
+      "html": "<div class=\"ds-pins\"><button class=\"ds-pin\">2 500 DA</button><button class=\"ds-pin ds-pin-on\" aria-pressed=\"true\">3</button><button class=\"ds-pin ds-pin-cluster\">12</button></div>",
+      "css": ".ds-pins{display:flex;gap:12px;}.ds-pin{font:600 13px/1 'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;min-width:44px;height:32px;padding:0 12px;border:0;border-radius:9999px;background:hsl(var(--card));color:hsl(var(--foreground));box-shadow:0 1px 2px hsl(var(--shadow) / 0.12),0 6px 14px -4px hsl(var(--shadow) / 0.28);cursor:pointer;transition:transform 160ms cubic-bezier(0.23,1,0.32,1);}.ds-pin:active{transform:scale(0.95);}.ds-pin:focus-visible{outline:none;box-shadow:0 0 0 3px hsl(var(--ring));}.ds-pin-on,.ds-pin-cluster{background:hsl(var(--primary));color:hsl(var(--primary-foreground));}.ds-pin-on{transform:scale(1.08);}"
     }
   ],
   "narrative": {
-    "northStar": "The Brief Over the Terrain",
-    "overview": "**Creative North Star: \"The Brief Over the Terrain\"**\n\nThe animal is the unit of everything. The owner's question (which animal, what care, when, where) rides above every list as one floating white capsule, and everything under it is an answer to what the capsule says. Each answer, each decision, each fact is one soft white card on a mist ground: a cool green-grey drawn from the brand teal, not the cream the 1.2 audit removed. Warmth comes from the content, the animals and the people, never from a beige page.\n\nColour does exactly two jobs. Deep teal is the only thing you can press, and it is always a pill. Terracotta, its soft tint, sand and sky belong to animals and people: illustration tiles, monograms, the brand paw. The type is one family, Readex Pro, drawn for Latin and Arabic together, set semibold with tight tracking for display roles. Depth is one soft, ink-tinted shadow from a single light source; only things that genuinely float (the capsule, the tab bar, popovers, sheets) get the raised shadow.\n\n**The rule that shapes everything else is honesty.** ETHALA is a prototype with no backend, and the interface may not imply a capability that does not exist. Several visual choices exist only because of that: there are no trust badges, star ratings, \"verified\" marks, response-time chips or online dots, because `SitterProfile` carries no such field. Every claim about a sitter wears a provenance byline (`ProvenanceLabel`, `src/components/shared/trust.tsx`), a 14px Lucide icon plus a 12px muted label, and only the \"declared\" category may render; the others throw in development. Simulated behaviour carries a `DemoNotice` card at the same weight as the content it qualifies, never a footnote. Messages show when a note was written on this device and never \"sent\", \"delivered\", \"read\" or \"seen\".",
+    "northStar": "Two Homes, One Door",
+    "overview": "One design system with two grounds. The space a person is working in decides the ground under every screen: the owner space sits on a warm beige with cream surfaces, the sitter space on a pastel sage with near-white surfaces, and the door into both (welcome, sign-in, the first choice) is neutral paper. Components read the same tokens everywhere; one attribute on `<html>` swaps them, so a person always knows which side they stand on without a label.\n\nColour does three jobs. Deep teal `#0B4B46` is the only thing you can press, and it is always a pill. Terracotta `#A84F32` carries people, restrictions and the secondary action that ends something. The ground tells the space. The type is one family, Readex Pro, drawn for Latin and Arabic together. Structure comes first from spacing, type and open sections separated by hairlines; then one surface per idea; only what floats gets the raised shadow.\n\n**The rule that shapes everything else is honesty.** ETHALA is a prototype with no backend, and the interface may not imply a capability that does not exist. There are no trust badges, public ratings, \"verified\" marks, response-time chips or online dots, because `SitterProfile` carries no such field. Every claim about a sitter wears a provenance byline (`ProvenanceLabel`, `src/components/shared/trust.tsx`); only the \"declared\" category may render, the others throw in development. Simulated actions carry a full-weight `DemoNotice`; information uses its compact form. Map positions are approximate wilaya zones. The owner's review after a care is local and said to be so. Messages show when a note was written on this device and never \"sent\", \"delivered\", \"read\" or \"seen\".\n\nThe 1.4 description (one mist `#EDF2F0` ground, white cards, teal `#0F766E`, a deep-teal home hero, profile folds) is retired; do not restore it.",
     "keyCharacteristics": [
-      "Mist ground, white cards (22px radius) under one soft ink-tinted shadow; never a card inside a card.",
-      "Teal `#0F766E` is the only action colour and every action is a pill.",
-      "Terracotta, sand and sky are non-interactive: animals and people only.",
+      "Three grounds by space: owner beige `#F5E7D6` / cream `#FFF9F2`, sitter sage `#E3EEE9` / `#F7FBF9`, neutral paper `#F5F3EF` on entry.",
+      "Deep teal `#0B4B46` is the only action colour and every action is a pill.",
+      "Terracotta `#A84F32` for people, restrictions, endings and the labelled cancel/withdraw action.",
       "Readex Pro Variable for Latin and Arabic, self-hosted, semibold display with negative tracking.",
-      "The brief capsule floats above results, the sitter profile and the request review.",
-      "Lucide 2px icons first; a handful of custom icons in Lucide's grammar; flat authored animal illustrations.",
-      "Provenance bylines instead of badges; demo notices at full weight; no read receipts."
+      "One explore kit (place, Filtres, count and order, List/Map) in both spaces, with an approximate-zone map.",
+      "An edge-to-edge welcome and an organic split for the first choice.",
+      "Provenance bylines instead of badges; demo notices at full weight on simulated actions; no read receipts."
     ],
     "rules": [
       {
         "name": "The One Action Colour Rule",
-        "body": "Teal is the only colour that means \"press this\", and it is always a pill. `primary-deep` shares the hue but is never pressable.",
+        "body": "Deep teal is the only colour that means \"press this\", and it is always a pill.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ending Rule",
+        "body": "An action that ends something (withdraw, cancel) is terracotta text on a ghost pill with its icon, confirmed in a terracotta dialog. An ending is an outcome, not a destruction: never red, never a primary fill.",
         "section": "colors"
       },
       {
         "name": "The Living Things Rule",
-        "body": "Terracotta, `brand-soft`, sand and sky carry animals and people. They never carry a state (hover, focus, selection, error) and never fill an action button. Two exceptions, both recorded in §0.1-A: the **resting** fill of an illustrated animal-category card, whose selection is carried by the 2.5px teal ring and the check badge; and sand on the pending status, always beside its clock.",
+        "body": "Terracotta, `brand-soft`, sand and sky carry animals, people, restrictions and endings. They never carry hover of a non-ending control, focus or selection, and never fill a primary action. Exceptions in the build: the resting fill of an illustrated animal card (selection is the teal ring and check) and sand on the pending and open statuses, always beside their icon.",
         "section": "colors"
       },
       {
-        "name": "The Teal Tile Rule",
-        "body": "An interface icon tile (housing, rates, limits, account rows, empty states) is `primary-soft` with a teal glyph, or `secondary` with an ink glyph. Never terracotta.",
+        "name": "The Ground Tells The Space Rule",
+        "body": "Components never branch on the space; `html[data-space]` swaps the ground tokens. Owner is warm, sitter is cool, entry is neutral paper.",
         "section": "colors"
       },
       {
         "name": "The Two Accents Rule",
-        "body": "CSS `--accent` is shadcn's neutral highlight surface (aliased to `primary-soft`); the warm brand colour lives on `--brand`. Never put terracotta in `--accent`.",
+        "body": "CSS `--accent` is shadcn's neutral highlight surface (aliased to `primary-soft`); terracotta lives on `--brand`.",
         "section": "colors"
       },
       {
         "name": "The Unsent Is Uncoloured Rule",
-        "body": "A request in preparation never wears a status colour. Nothing has a status until a request exists.",
+        "body": "A request in preparation never wears a status colour.",
         "section": "colors"
       },
       {
         "name": "The Art Constants Rule",
-        "body": "Fur, beak and feather colours are artwork constants in `src/components/illustrations/animals.tsx`, not tokens. Where a token exists (ink, the teal collar) the artwork uses it.",
+        "body": "Picture colours (the art ground, the welcome scene's `#5E8A5B` backdrop and its green gradient) are artwork constants, not tokens.",
         "section": "colors"
       },
       {
@@ -738,28 +853,29 @@
       }
     ],
     "dos": [
-      "**Do** put every screen on the mist ground (`#EDF2F0`) and every idea in one white `xl` card with the `card` shadow.",
-      "**Do** make every action a pill, and make teal the only filled action colour on a screen.",
-      "**Do** use `surface` (white, `pill` shadow) for the second action on the ground and `outline` for a secondary action inside a white card.",
-      "**Do** mark selection with the teal ring plus a check (chips 1.5px, option rows 2px, animal cards 2.5px).",
-      "**Do** use the brief capsule above any list or decision that answers the owner's brief.",
-      "**Do** give every claim about a sitter a `ProvenanceLabel`, and every simulated step a full-weight `DemoNotice`.",
-      "**Do** keep errors, constraints, formats, privacy facts and honesty statements visible; only the *why* goes behind the \"!\".",
-      "**Do** isolate user text with `<bdi>` or `dir=\"auto\"` and test every screen in Arabic.",
-      "**Do** reach for Lucide first, and draw a custom icon in its grammar only when Lucide lacks the picture.",
-      "**Do** keep artwork colours in `animals.tsx` and interface colours in tokens."
+      "Do read `--background` / `--card` / `--border` / `--secondary` / `--shadow` and let `html[data-space]` choose the ground; never branch a component on the space or hard-code a ground hex (the split `/start` is the one screen that addresses `owner` / `sitter` directly).",
+      "Do make every action a pill, and make deep teal `#0B4B46` the only filled action colour on a screen.",
+      "Do give an action that ends something (withdraw, cancel) `ENDING_ACTION` — terracotta text on a ghost pill, label plus icon — confirmed by a `ConfirmAction tone=\"brand\"` dialog.",
+      "Do use `surface` (card fill, `pill` shadow) for the second action on the ground and `outline` for a secondary action inside a card.",
+      "Do mark selection with the teal ring plus a check (chips 1.5px, option rows 2px, animal cards 2.5px, map art markers 3px).",
+      "Do find people and requests through the shared explore kit (`ExploreBar`, `LocationSheet`, `ExploreSheet`, `ExploreMap`) in both spaces; every map failure hands back to the list.",
+      "Do give every claim about a sitter a `ProvenanceLabel`, every simulated action a full-weight `DemoNotice`, and use the compact notice only to inform above a list or form.",
+      "Do keep errors, constraints, formats, privacy facts and honesty statements visible; only the *why* goes behind the \"!\".",
+      "Do isolate user text with `<bdi>` or `dir=\"auto\"` and test every screen in Arabic.",
+      "Do reach for Lucide first, and draw a custom icon in its grammar only when Lucide lacks the picture."
     ],
     "donts": [
-      "**Don't** use terracotta, `brand-soft`, sand or sky for a button, a link, a hover, a focus, a selection or an interface icon tile.",
-      "**Don't** put anything pressable on the deep-teal hero field.",
-      "**Don't** nest a card inside a card, or turn a navigation row into a card of its own.",
-      "**Don't** render a badge, star rating, \"verified\" mark, response time, completed-stays count or online dot; there is no mechanism behind any of them.",
-      "**Don't** show \"sent\", \"delivered\", \"read\" or \"seen\" in Messages, or present an unsent request with a status colour.",
-      "**Don't** render \"available\" from a sitter who has not declared themselves busy.",
-      "**Don't** use uppercase or letter-spacing on running labels, or a second typeface.",
-      "**Don't** use destructive red for a declined request; it is a normal outcome.",
-      "**Don't** rely on colour alone for any state, or on a hairline as the only edge of a control.",
-      "**Don't** let an inline link stand on colour alone; underline it."
+      "Don't fill a primary action, a focus ring, a selection or an interface icon tile with terracotta, `brand-soft`, sand or sky.",
+      "Don't use destructive red for an ending (withdraw, cancel, decline); it is a normal outcome. Red is for destruction and errors.",
+      "Don't nest a card inside a card, or turn a navigation row into a card of its own.",
+      "Don't render a trust badge, a public rating, a \"verified\" mark, response time, completed-stays count or online dot; there is no mechanism behind any of them.",
+      "Don't show the local review anywhere but the owner's own request, or present it as published.",
+      "Don't show a map position more precise than the wilaya zone, or a distance.",
+      "Don't show \"sent\", \"delivered\", \"read\" or \"seen\" in Messages, or present an unsent request with a status colour.",
+      "Don't render \"available\" from a sitter who has not declared themselves busy.",
+      "Don't use uppercase or letter-spacing on running labels, or a second typeface.",
+      "Don't rely on colour alone for any state, or on a hairline as the only edge of a control.",
+      "Don't let an inline link stand on colour alone; underline it."
     ]
   }
 }
