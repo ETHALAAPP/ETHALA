@@ -4,6 +4,7 @@ import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { Loader2, LocateFixed, Search } from "lucide-react";
 
+import type { PositionError } from "@/hooks/use-device-position";
 import type { AppLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
 
@@ -28,10 +29,38 @@ import type { MapZone } from "./zones";
    chosen), its animal for a published request, or a neutral paw.
 
    The person's OWN position, when they asked for it this visit, is a dot —
-   coarse, in memory, never sent (`data/device-position.ts`).
+   coarse, in memory, sent by ETHALA to nobody (`data/device-position.ts`);
+   flying to it makes Mapbox serve that area's tiles, as panning does.
+
+   WHAT MAPBOX RECEIVES. Tile and style requests for the area on screen, and
+   the library's own load and performance events (events.mapbox.com, with an
+   anonymous id it keeps in localStorage). None of them carries the device
+   position or anything about a profile or a request.
 
    Attribution and the Mapbox logo stay, as the terms require.
    ------------------------------------------------------------------------ */
+
+/** A space token as a colour Mapbox reads (`hsl(h, s%, l%)`), or null. */
+function tokenColor(name: string, alpha = 1): string | null {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const parts = raw.split(/\s+/);
+  if (parts.length !== 3) return null;
+  return alpha === 1 ? `hsl(${parts.join(", ")})` : `hsla(${parts.join(", ")}, ${alpha})`;
+}
+
+/** The map's land and water take the space's ground (owner cream, sitter
+    sage), so the map sits in the screen instead of on top of it. Only the
+    two base layers of the Mapbox style, and only when they exist. */
+function tintGround(map: mapboxgl.Map) {
+  const land = tokenColor("--card");
+  const water = tokenColor("--primary-soft");
+  try {
+    if (land && map.getLayer("land")) map.setPaintProperty("land", "background-color", land);
+    if (water && map.getLayer("water")) map.setPaintProperty("water", "fill-color", water);
+  } catch {
+    /* A style without these layers keeps its own colours. */
+  }
+}
 
 /** Algeria, with a margin wide enough that a northern zone can sit in the
     middle of a tall phone map: the map never wanders to another continent,
@@ -55,6 +84,9 @@ export type MapboxMapProps = {
   /** Asks for the position (an explicit tap on « Ma position »). */
   onLocate: () => void;
   locating: boolean;
+  /** Why the last « Ma position » gave no point (denied, timeout…), said on
+      the map rather than failing silently. Null while none. */
+  locateError: PositionError | null;
   onAreaSearch: (bbox: Bbox) => void;
   onFailure: (reason: MapFailure) => void;
   locale: AppLocale;
@@ -70,6 +102,21 @@ function pointsBounds(points: readonly (readonly [number, number])[]): mapboxgl.
   return bounds;
 }
 
+/* Reduced motion, from the device OR from Paramètres › Préférences (the
+   `reduce-motion` class): Mapbox only knows the device setting, so every
+   camera move asks both and jumps instead of flying when either is on. */
+function motionReduced(): boolean {
+  return (
+    document.documentElement.classList.contains("reduce-motion") ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+const stillCamera = (): { duration?: number } => (motionReduced() ? { duration: 0 } : {});
+function flyOrJump(map: mapboxgl.Map, target: { center: mapboxgl.LngLatLike; zoom: number }) {
+  if (motionReduced()) map.jumpTo(target);
+  else map.flyTo(target);
+}
+
 export default function MapboxMap({
   zones,
   selectedId,
@@ -78,6 +125,7 @@ export default function MapboxMap({
   userPoint,
   onLocate,
   locating,
+  locateError,
   onAreaSearch,
   onFailure,
   locale,
@@ -158,6 +206,7 @@ export default function MapboxMap({
 
     map.on("load", () => {
       window.clearTimeout(timer);
+      tintGround(map);
       map.addSource("zones", {
         type: "geojson",
         data: { type: "FeatureCollection", features: [] },
@@ -223,7 +272,7 @@ export default function MapboxMap({
             e.stopPropagation();
             (map.getSource("zones") as mapboxgl.GeoJSONSource).getClusterExpansionZoom(clusterId, (err, zoom) => {
               if (err || zoom == null) return;
-              map.easeTo({ center: coords, zoom: zoom + 0.3 });
+              map.easeTo({ center: coords, zoom: zoom + 0.3, ...stillCamera() });
             });
           });
         } else {
@@ -231,7 +280,7 @@ export default function MapboxMap({
           el.addEventListener("click", (e) => {
             e.stopPropagation();
             latest.current.onSelect(id);
-            map.easeTo({ center: coords, offset: [0, -60] });
+            map.easeTo({ center: coords, offset: [0, -60], ...stillCamera() });
           });
         }
       }
@@ -316,7 +365,11 @@ export default function MapboxMap({
     if (!map || !ready) return;
     const bounds = pointsBounds(zones.map((z) => z.position));
     if (!bounds) return;
-    map.fitBounds(bounds, { padding: { top: 72, bottom: 160, left: 48, right: 48 }, maxZoom: 8, duration: 0 });
+    /* The controls (zoom, « Ma position ») stand in a column on the inline
+       end — left in Arabic — so that side keeps a wider margin and no
+       marker is framed under them. */
+    const rtl = document.dir === "rtl";
+    map.fitBounds(bounds, { padding: { top: 72, bottom: 160, left: rtl ? 80 : 48, right: rtl ? 48 : 80 }, maxZoom: 8, duration: 0 });
     setMoved(false);
     /* Only when the set changes, not on every zone object identity. */
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -342,9 +395,16 @@ export default function MapboxMap({
     }
     if (wantRecenter.current) {
       wantRecenter.current = false;
-      map.flyTo({ center: lngLat, zoom: 8.5 });
+      flyOrJump(map, { center: lngLat, zoom: 8.5 });
     }
   }, [ready, userPoint]);
+
+  /* A locate that ended without a point leaves nothing to fly to: the next
+     point (asked from elsewhere, such as the place sheet) must not move the
+     map on its own. */
+  useEffect(() => {
+    if (locateError) wantRecenter.current = false;
+  }, [locateError]);
 
   /* The map is kept mounted behind the list; when it shows again its size
      may have changed. */
@@ -361,7 +421,7 @@ export default function MapboxMap({
     const map = mapRef.current;
     if (!map) return;
     if (userPoint) {
-      map.flyTo({ center: [userPoint[1], userPoint[0]], zoom: 8.5 });
+      flyOrJump(map, { center: [userPoint[1], userPoint[0]], zoom: 8.5 });
     } else {
       wantRecenter.current = true;
       onLocate();
@@ -426,6 +486,14 @@ export default function MapboxMap({
           )}
         </button>
       )}
+      {/* Always mounted so the message is announced when it appears. */}
+      <div role="status" className="pointer-events-none absolute end-3 top-[10rem] max-w-[min(18rem,calc(100%-1.5rem))]">
+        {ready && locateError && !locating && !userPoint && (
+          <p className="rounded-2xl bg-card px-3.5 py-2.5 text-sm text-foreground shadow-pill">
+            {t(`needFlow.location.error.${locateError}`)}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

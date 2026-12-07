@@ -18,7 +18,6 @@ import { categoryText } from "@/components/request/pet-facts";
 import { ChipGroup } from "@/components/shared/Chip";
 import EmptyState from "@/components/shared/EmptyState";
 import Segmented, { SegmentPanel } from "@/components/shared/Segmented";
-import { SPECIES_ICON } from "@/components/shared/species";
 import { DateRangeField } from "@/components/shared/fields";
 import { DemoNotice } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
@@ -27,10 +26,12 @@ import {
   EMPTY_FEED,
   FEED_DISTANCES,
   FEED_TABS,
+  communeKnown,
   feedEntries,
   feedFilterCount,
   feedToParams,
   parseFeed,
+  usableDistance,
   type FeedCriteria,
   type FeedEntry,
 } from "@/data/feed";
@@ -38,7 +39,7 @@ import { WELCOME_PATH, hasSession, postPath, sitterResumePath, sitterVisibility 
 import { standingProposal } from "@/data/publications";
 import { feedPosts } from "@/data/repository";
 import { CARE_TYPES, SPECIES, type CareType, type PetCategory } from "@/data/types";
-import { useDevicePoint, useDevicePosition } from "@/hooks/use-device-position";
+import { positionError, useDevicePoint, useDevicePosition } from "@/hooks/use-device-position";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useDemo } from "@/state/demo/context";
 import { formatDateRange, toISODate, today } from "@/utils/dates";
@@ -65,11 +66,15 @@ export default function SitterFeed() {
   const { state } = useDemo();
   const [params, setParams] = useSearchParams();
   const paramKey = params.toString();
-  const criteria = useMemo(() => parseFeed(new URLSearchParams(paramKey)), [paramKey]);
+  const profile = state.sitter?.profile ?? null;
+  const profileCommune = profile?.communeCode || null;
+  const criteria = useMemo(
+    () => usableDistance(parseFeed(new URLSearchParams(paramKey)), profileCommune),
+    [paramKey, profileCommune],
+  );
   const display: ExploreDisplay = params.get("display") === "map" ? "map" : "list";
   const area = useMemo(() => bboxFromParam(params.get("area")), [params]);
 
-  const profile = state.sitter?.profile ?? null;
   const visibility = sitterVisibility(state);
   const device = useDevicePoint();
   const position = useDevicePosition();
@@ -79,7 +84,7 @@ export default function SitterFeed() {
     const d = view.display ?? display;
     const a = view.area === undefined ? area : view.area;
     setParams(
-      { ...feedToParams(next), ...(d === "map" ? { display: "map" } : {}), ...(a ? { area: bboxToParam(a) } : {}) },
+      { ...feedToParams(usableDistance(next, profileCommune)), ...(d === "map" ? { display: "map" } : {}), ...(a ? { area: bboxToParam(a) } : {}) },
       { replace: true, preventScrollReset: true },
     );
   };
@@ -306,6 +311,7 @@ export default function SitterFeed() {
                 userPoint={point}
                 onLocate={position.locate}
                 locating={position.state.status === "locating"}
+                locateError={positionError(position.state)}
                 onAreaSearch={(bbox) => {
                   setSelected(null);
                   write(criteria, { area: bbox });
@@ -359,7 +365,7 @@ export default function SitterFeed() {
             onChange={(v) => setDraft({ ...draft, species: v === ANY ? null : (v as PetCategory) })}
             options={[
               { value: ANY, label: t("explore.anyAnimal") },
-              ...SPECIES.map((sp) => ({ value: sp, label: t(`species.${sp}`), icon: SPECIES_ICON[sp] })),
+              ...SPECIES.map((sp) => ({ value: sp, label: t(`species.${sp}`) })),
             ]}
           />
         </fieldset>
@@ -404,7 +410,7 @@ export default function SitterFeed() {
             options={[
               { value: ANY, label: t("feed.distance.any") },
               /* « Ma commune » only where a commune is known to order from. */
-              ...FEED_DISTANCES.filter((d) => d !== "commune" || Boolean(!draft.near && (draft.commune || (!draft.wilaya && profile.communeCode)))).map((d) => ({
+              ...FEED_DISTANCES.filter((d) => d !== "commune" || communeKnown(draft, profileCommune)).map((d) => ({
                 value: d,
                 label: t(`feed.distance.${d}`),
               })),
@@ -427,7 +433,7 @@ function PostMini({ entry, undeclared }: { entry: FeedEntry; undeclared: boolean
     <li className="w-[min(20rem,86%)] shrink-0 snap-start">
       <Link
         to={postPath("sitter", post.id)}
-        className="surface-press flex items-center gap-3 rounded-2xl bg-card p-3 shadow-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="surface-press flex h-full items-center gap-3 rounded-2xl bg-background p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <AnimalPortrait species={post.pet.species} className="size-14 shrink-0 rounded-xl" sizes="56px" />
         <span className="min-w-0 flex-1">
@@ -435,11 +441,11 @@ function PostMini({ entry, undeclared }: { entry: FeedEntry; undeclared: boolean
             <bdi>{post.pet.name}</bdi>
             <span className="font-normal text-muted-foreground"> · {categoryText(post.pet, t)}</span>
           </span>
-          <span className="mt-0.5 block truncate text-sm text-foreground">
-            {t(`care.${post.careType}`)} · {formatDateRange(post.dates, lng)}
-          </span>
+          {/* Service and dates on their own lines: a date range never ends in « … ». */}
+          <span className="mt-0.5 block text-sm leading-snug text-foreground">{t(`care.${post.careType}`)}</span>
+          <span className="block text-sm leading-snug text-foreground">{formatDateRange(post.dates, lng)}</span>
           {!undeclared && (
-            <span className={compat.level === "incompatible" ? "mt-0.5 block truncate text-xs text-muted-foreground" : "mt-0.5 block truncate text-xs font-semibold text-foreground"}>
+            <span className={compat.level === "incompatible" ? "mt-0.5 block text-xs text-muted-foreground" : "mt-0.5 block text-xs font-semibold text-foreground"}>
               {t(entry.outside ? `feed.mini.outside.${entry.outside}` : compat.level === "unknown" ? "map.toConfirm" : "feed.mini.fits")}
             </span>
           )}

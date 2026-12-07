@@ -112,7 +112,7 @@ export default function Layout() {
       <main className={cn("flex-1", hasBar && "pb-28 md:pb-0")}>
         {/* Inside the shell, so the header and the bar stay put while a
             screen's code loads — only the page area waits. Keyed on the path
-            so each arrival plays the one entrance (`page-in`: 8px rise, 280ms
+            so each arrival plays the one entrance (`page-in`: 6px rise, 220ms
             ease-out, from an almost-visible first frame). */}
         <div key={pathname} className="page-in">
           <BackSlotContext.Provider value={backSlot}>

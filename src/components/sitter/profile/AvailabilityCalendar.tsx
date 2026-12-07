@@ -103,7 +103,9 @@ export default function AvailabilityCalendar({
     event.preventDefault();
     const index = real.findIndex((d) => d.iso === iso);
     const target = real[index + delta];
-    if (!target) return;
+    /* Past days are disabled — they cannot take focus — and all lie before
+       today, so the arrows stop at the first day that can be chosen. */
+    if (!target || target.state === "past") return;
     setSelected(target.iso);
     requestAnimationFrame(() => grid.current?.querySelector<HTMLButtonElement>(`[data-iso="${target.iso}"]`)?.focus());
   };
@@ -162,7 +164,7 @@ export default function AvailabilityCalendar({
                   cell.state === "past" && "text-muted-foreground/45",
                   cell.state === "confirm" && "text-foreground group-hover:bg-secondary",
                   /* Hatched, struck through and named: never colour alone. */
-                  cell.state === "unavailable" && "calendar-unavailable text-brand line-through decoration-[1.5px]",
+                  cell.state === "unavailable" && "calendar-unavailable text-foreground line-through decoration-brand decoration-[1.5px]",
                   cell.asked && "ring-2 ring-inset ring-primary",
                   selected === cell.iso && "bg-primary text-primary-foreground no-underline group-hover:bg-primary",
                   cell.iso === todayIso && selected !== cell.iso && "font-semibold",

@@ -11,11 +11,13 @@ import { cn } from "@/lib/utils";
    owned by the caller — every caller keeps it in the ADDRESS, so Back returns
    to the view the person left (NAV-03).
 
-   Motion: one capsule slides under the labels (transform + width, 220ms,
+   Motion: one capsule slides under the labels (transform + width, 200ms,
    strong ease-out) instead of each tab fading its own background. A single
    moving object reads as « the same control, another view »; it is retargeted
-   mid-flight because it is a transition, not a keyframe. Under reduced motion
-   it jumps.
+   mid-flight because it is a transition, not a keyframe. It slides only when
+   the person chose a view: a re-measure after a resize, a font swap or a
+   count changing a label's width moves it without animation. Under reduced
+   motion it jumps.
    ------------------------------------------------------------------------ */
 
 export type SegmentItem<K extends string> = {
@@ -50,18 +52,24 @@ export default function Segmented<K extends string>({
   equal?: boolean;
 }) {
   const list = useRef<HTMLDivElement>(null);
-  const [indicator, setIndicator] = useState<{ x: number; width: number } | null>(null);
+  const [indicator, setIndicator] = useState<{ x: number; width: number; instant: boolean } | null>(null);
+  const placed = useRef<{ x: number; width: number } | null>(null);
 
   useLayoutEffect(() => {
     const root = list.current;
     if (!root) return;
-    const measure = () => {
+    const measure = (instant: boolean) => {
       const active = root.querySelector<HTMLElement>('[aria-selected="true"]');
       if (!active) return;
-      setIndicator({ x: active.offsetLeft, width: active.offsetWidth });
+      const next = { x: active.offsetLeft, width: active.offsetWidth };
+      /* Unchanged: leave a slide in flight alone (the observer's first call
+         comes a frame after the choice). */
+      if (placed.current && placed.current.x === next.x && placed.current.width === next.width) return;
+      placed.current = next;
+      setIndicator({ ...next, instant });
     };
-    measure();
-    const observer = new ResizeObserver(measure);
+    measure(false);
+    const observer = new ResizeObserver(() => measure(true));
     observer.observe(root);
     return () => observer.disconnect();
   }, [value, items]);
@@ -88,7 +96,10 @@ export default function Segmented<K extends string>({
       {indicator && (
         <span
           aria-hidden="true"
-          className="absolute inset-y-1 -z-10 rounded-full bg-primary-soft transition-[transform,width] duration-200 ease-out motion-reduce:transition-none"
+          className={cn(
+            "absolute inset-y-1 -z-10 rounded-full bg-primary-soft",
+            indicator.instant ? "transition-none" : "transition-[transform,width] duration-200 ease-out motion-reduce:transition-none",
+          )}
           style={{
             width: indicator.width,
             /* offsetLeft is measured from the physical left in both

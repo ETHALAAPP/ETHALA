@@ -27,6 +27,7 @@ import { conversationsOf, sitterNameFor } from "@/data/repository";
 import { useAppLocale } from "@/hooks/use-locale";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
+import { isolate } from "@/utils/format";
 import { formatDate, formatRelativeTime } from "@/utils/dates";
 
 /**
@@ -229,7 +230,13 @@ function NotificationList({ items }: { items: LocalNotification[] }) {
         <ul role="list" className={LIST_GROUP}>
           {items.map((n) => {
             const Icon = n.tone === "positive" ? CircleCheck : n.tone === "ended" ? CircleX : NOTIFICATION_ICON[n.kind];
-            const values = n.kind === "reminder" ? { ...n.text.values, date: formatDate(String(n.text.values.date), lng) } : n.text.values;
+            /* People's and animals' names are isolated: a Latin name inside
+               an Arabic sentence (or the reverse) keeps its own direction
+               and never reorders the words around it. */
+            const named = Object.fromEntries(
+              Object.entries(n.text.values).map(([k, v]) => [k, typeof v === "string" && (k === "name" || k === "pet") ? isolate(v) : v]),
+            );
+            const values = n.kind === "reminder" ? { ...named, date: formatDate(String(n.text.values.date), lng) } : named;
             return (
               <li key={n.id}>
                 <Link to={n.to} className={REGISTER_ROW}>

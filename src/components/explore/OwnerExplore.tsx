@@ -1,12 +1,11 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
-import { MapPin, SearchX } from "lucide-react";
+import { MapPin, SearchX, X } from "lucide-react";
 
 import { ChipGroup } from "@/components/shared/Chip";
 import EmptyState from "@/components/shared/EmptyState";
 import NativeSelect from "@/components/shared/NativeSelect";
-import { SPECIES_ICON } from "@/components/shared/species";
 import { DateRangeField } from "@/components/shared/fields";
 import { DemoNotice } from "@/components/shared/trust";
 import SitterCard from "@/components/sitter/SitterCard";
@@ -31,7 +30,7 @@ import {
 } from "@/data/criteria";
 import { publicSitters } from "@/data/repository";
 import { CARE_TYPES, CARE_UNIT_KEY, SPECIES, type CareType, type PetCategory } from "@/data/types";
-import { useDevicePoint, useDevicePosition } from "@/hooks/use-device-position";
+import { positionError, useDevicePoint, useDevicePosition } from "@/hooks/use-device-position";
 import { useAppLocale } from "@/hooks/use-locale";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
@@ -296,6 +295,7 @@ export default function OwnerExplore({
             userPoint={point}
             onLocate={position.locate}
             locating={position.state.status === "locating"}
+            locateError={positionError(position.state)}
             onAreaSearch={(bbox) => {
               setSelected(null);
               write(criteria, { area: bbox });
@@ -346,7 +346,7 @@ export default function OwnerExplore({
             onChange={(v) => setDraft(normalizeCriteria({ ...draft, species: v === ANY ? null : (v as PetCategory), kind: null }))}
             options={[
               { value: ANY, label: t("explore.anyAnimal") },
-              ...SPECIES.map((sp) => ({ value: sp, label: t(`species.${sp}`), icon: SPECIES_ICON[sp] })),
+              ...SPECIES.map((sp) => ({ value: sp, label: t(`species.${sp}`) })),
             ]}
           />
         </fieldset>
@@ -455,24 +455,30 @@ export function ZonePreview({ zoneId, onClose, children }: { zoneId: string; onC
   const { t } = useTranslation();
   const lng = useAppLocale();
   return (
-    <div className="absolute inset-x-0 bottom-6 z-10 p-3 animate-fade-in">
-      <div className="mb-2 flex items-center justify-between gap-2 px-1">
-        <p className="flex items-center gap-1.5 rounded-full bg-card/95 px-3 py-1 text-[0.8125rem] font-semibold text-foreground shadow-pill">
-          <MapPin className="size-3.5 text-primary" aria-hidden="true" />
-          <bdi>{zoneName(zoneId, lng)}</bdi>
-          <span className="font-normal text-muted-foreground">· {t("map.approxShort")}</span>
-        </p>
-        <button
-          type="button"
-          onClick={onClose}
-          className="min-h-11 rounded-full bg-card/95 px-3 text-[0.8125rem] font-semibold text-foreground shadow-pill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {t("map.closePreview")}
-        </button>
+    /* One panel holding the zone, its close button and its results — at a
+       readable width on a wide map, so « Fermer » never drifts away from
+       what it closes. */
+    <div className="absolute inset-x-0 bottom-6 z-10 px-3 animate-fade-in">
+      <div className="mx-auto w-full max-w-2xl rounded-3xl bg-card p-2 shadow-raised">
+        <div className="flex items-center justify-between gap-2 ps-2">
+          <p className="flex min-w-0 items-center gap-1.5 text-[0.8125rem] font-semibold text-foreground">
+            <MapPin className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+            <bdi className="truncate">{zoneName(zoneId, lng)}</bdi>
+            <span className="shrink-0 font-normal text-muted-foreground">· {t("map.approxShort")}</span>
+          </p>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t("map.closePreview")}
+            className="flex size-11 shrink-0 items-center justify-center rounded-full text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-secondary active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <X className="size-5" aria-hidden="true" />
+          </button>
+        </div>
+        <ul role="list" className="flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain [scrollbar-width:none]">
+          {children}
+        </ul>
       </div>
-      <ul role="list" className="flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain pb-1 [scrollbar-width:none]">
-        {children}
-      </ul>
     </div>
   );
 }
@@ -485,7 +491,7 @@ function SitterMini({ result, search, care }: { result: SearchResult; search: st
     <li className="w-[min(20rem,86%)] shrink-0 snap-start">
       <Link
         to={{ pathname: `/sitters/${sitter.id}`, search }}
-        className="surface-press flex items-center gap-3 rounded-2xl bg-card p-3 shadow-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="surface-press flex h-full items-center gap-3 rounded-2xl bg-background p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {sitter.photoUrl ? (
           <img src={sitter.photoUrl} alt="" className="size-14 shrink-0 rounded-full object-cover" />

@@ -2,7 +2,7 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 
 import { getDemoSitter } from "@/data/demo-sitters";
-import { EMPTY_FEED, feedEntries, feedFilterCount, feedToParams, parseFeed, withinDistance, type FeedCriteria } from "@/data/feed";
+import { EMPTY_FEED, communeKnown, feedEntries, feedFilterCount, feedToParams, parseFeed, usableDistance, withinDistance, type FeedCriteria } from "@/data/feed";
 import { emptyPet, forSharing } from "@/data/pets";
 import type { CarePost } from "@/data/publications";
 import type { PetCategory, SitterProfile } from "@/data/types";
@@ -44,6 +44,20 @@ const busySitter: SitterProfile = { ...sitter, declaredUnavailable: [{ start: "2
 const posts = [far, cat, dog, walk, busy, blida, closed];
 const ids = (c: Partial<FeedCriteria>, who: SitterProfile = busySitter) =>
   feedEntries(posts, who, { ...EMPTY_FEED, ...c }, origin, TODAY).entries.map((e) => e.post.id);
+
+describe("an animal outside ETHALA's list", () => {
+  const other = post("other");
+  test("is never in « Pour vous » — no sitter can declare it", () => {
+    const { entries } = feedEntries([other], sitter, EMPTY_FEED, origin, TODAY);
+    assert.equal(entries.length, 0);
+  });
+  test("stays in « Toutes », to confirm rather than a mismatch", () => {
+    const { entries } = feedEntries([other], sitter, { ...EMPTY_FEED, tab: "all" }, origin, TODAY);
+    assert.equal(entries.length, 1);
+    assert.equal(entries[0].outside, "animal");
+    assert.equal(entries[0].compat.level, "unknown");
+  });
+});
 
 describe("the two tabs", () => {
   test("« Pour vous » holds only what fits the sitter's own declarations", () => {
@@ -90,5 +104,23 @@ describe("the address is the state", () => {
   });
   test("near drops a zone from the address", () => {
     assert.deepEqual(feedToParams({ ...EMPTY_FEED, near: true, wilaya: "oran" }), { near: "1" });
+  });
+  test("the place is checked against the geography", () => {
+    assert.equal(parseFeed(new URLSearchParams("wilaya=atlantis")).wilaya, null);
+    assert.equal(parseFeed(new URLSearchParams("commune=nowhere")).commune, null);
+    /* A commune brings its own wilaya: the two never disagree. */
+    const hydra = parseFeed(new URLSearchParams("wilaya=oran&commune=hydra"));
+    assert.equal(hydra.commune, "hydra");
+    assert.equal(hydra.wilaya, "alger");
+  });
+  test("« Ma commune » needs a commune to measure from", () => {
+    assert.equal(parseFeed(new URLSearchParams("near=1&dist=commune")).distance, null);
+    assert.equal(parseFeed(new URLSearchParams("wilaya=oran&dist=commune")).distance, null);
+    assert.equal(parseFeed(new URLSearchParams("commune=hydra&dist=commune")).distance, "commune");
+    const fromProfile = parseFeed(new URLSearchParams("dist=commune"));
+    assert.equal(usableDistance(fromProfile, "hydra").distance, "commune");
+    assert.equal(usableDistance(fromProfile, null).distance, null);
+    assert.equal(communeKnown({ near: false, wilaya: null, commune: null }, "hydra"), true);
+    assert.equal(communeKnown({ near: true, wilaya: null, commune: null }, "hydra"), false);
   });
 });

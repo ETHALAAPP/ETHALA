@@ -76,7 +76,8 @@ export default {
 				brand: {
 					DEFAULT: 'hsl(var(--brand))',
 					foreground: 'hsl(var(--brand-foreground))',
-					soft: 'hsl(var(--brand-soft))'
+					soft: 'hsl(var(--brand-soft))',
+					hover: 'hsl(var(--brand-hover))'
 				},
 				/* Warm supporting surfaces for animals and people (illustration
 				   tiles). Never a state colour — see src/index.css. */
@@ -222,7 +223,11 @@ export default {
 				'scale-in': 'scale-in 0.18s cubic-bezier(0.23, 1, 0.32, 1)',
 				'scale-out': 'scale-out 0.15s cubic-bezier(0.23, 1, 0.32, 1)',
 				/* Seen on every navigation, so short and small: felt, not watched. */
-				'page-in': 'page-in 0.22s cubic-bezier(0.23, 1, 0.32, 1) both',
+				/* `backwards`, not `both`: a transform left on the page wrapper
+				   after the entrance (even translateY(0)) becomes the containing
+				   block of every `position: fixed` inside it, and the profile's
+				   pinned action bar would sit at the end of the page. */
+				'page-in': 'page-in 0.22s cubic-bezier(0.23, 1, 0.32, 1) backwards',
 				pop: 'pop 0.18s cubic-bezier(0.23, 1, 0.32, 1) both',
 				'slide-in-right': 'slide-in-right 0.3s cubic-bezier(0.32, 0.72, 0, 1)',
 				'slide-out-right': 'slide-out-right 0.25s cubic-bezier(0.32, 0.72, 0, 1)',

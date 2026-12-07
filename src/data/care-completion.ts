@@ -53,10 +53,12 @@ export function canReview(item: Arrangement): boolean {
   return item.status === "accepted" && Boolean(item.completion) && !item.completion?.review;
 }
 
-/** An arrangement can be called off while it is accepted and nobody has said
-    the care took place. */
-export function canCancelArrangement(item: Arrangement): boolean {
-  return item.status === "accepted" && !item.completion;
+/** An arrangement can be called off while it is accepted, nobody has said
+    the care took place, and the care has not begun — the sitter's own rule
+    (`isPast`). Once it has started there is nothing left to call off, and
+    once it is over the owner confirms it or says nothing. */
+export function canCancelArrangement(item: Arrangement, todayISO: string): boolean {
+  return item.status === "accepted" && !item.completion && item.dates.start >= todayISO;
 }
 
 export function isRating(value: unknown): value is Rating {
@@ -70,13 +72,27 @@ export function makeReview(rating: unknown, body: string, at: string): LocalRevi
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const isTime = (v: unknown): v is string => typeof v === "string" && Number.isFinite(Date.parse(v));
+/* An instant as `toISOString` writes it (an offset is accepted too) — not
+   whatever `Date.parse` happens to forgive, such as « 1 » or « March 3 ». */
+const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
+const isTime = (v: unknown): v is string => typeof v === "string" && ISO_INSTANT.test(v) && Number.isFinite(Date.parse(v));
+
+/** The calendar day before an ISO date. `confirmedAt` is a UTC instant and
+    the last day is a local date: one day of slack covers every time zone. */
+function dayBefore(iso: string): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+}
 
 /** Storage is untrusted: a completion reads back only whole, on an accepted
-    arrangement — a hand-edited `completion` on a pending request is dropped,
-    or it would show « Garde effectuée » for a care nobody agreed to. */
-export function restoreCompletion(value: unknown, status: string): CareCompletion | undefined {
+    arrangement, and dated no earlier than the care's last day — a hand-edited
+    `completion` on a pending request, or one « confirmed » before the care
+    ended, is dropped, or it would show « Garde effectuée » for a care nobody
+    agreed to or that had not happened yet. */
+export function restoreCompletion(value: unknown, status: string, dates: DateRange): CareCompletion | undefined {
   if (status !== "accepted" || !isRecord(value) || !isTime(value.confirmedAt)) return undefined;
+  if (value.confirmedAt.slice(0, 10) < dayBefore(dates.end)) return undefined;
   const raw = isRecord(value.review) ? value.review : null;
   const review =
     raw && isTime(raw.createdAt) ? makeReview(raw.rating, typeof raw.body === "string" ? raw.body : "", raw.createdAt) : null;

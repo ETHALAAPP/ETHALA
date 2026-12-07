@@ -33,7 +33,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { REQUEST_TABS, hasSession, postPath, requestsTabFrom, type RequestsTab } from "@/data/navigation";
 import { canCancelArrangement } from "@/data/care-completion";
-import { isPast, requestAwaitsSitter } from "@/data/publications";
+import { requestAwaitsSitter } from "@/data/publications";
 import { useAppLocale } from "@/hooks/use-locale";
 import { formatDate, toISODate, today } from "@/utils/dates";
 import { findPost, proposalsSent } from "@/data/repository";
@@ -338,7 +338,7 @@ function IncomingRequest({
             : t(`sitterRequests.answered.${request.status}`)}
         </p>
       )}
-      {canCancelArrangement(request) && !isPast(request.dates, toISODate(today())) && (
+      {canCancelArrangement(request, toISODate(today())) && (
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button type="button" variant="surface">

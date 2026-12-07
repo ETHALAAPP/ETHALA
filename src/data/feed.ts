@@ -27,6 +27,7 @@ import { offeredServices, overlapsDeclaredUnavailable } from "./offer";
 import { acceptsProposals, type CarePost } from "./publications";
 import { CARE_TYPES, SPECIES, type CareType, type DateRange, type PetCategory, type SitterProfile } from "./types";
 import { isISODate } from "@/utils/dates";
+import { getWilaya, getWilayaOfCommune, normalizeCommuneId } from "./algeria";
 
 export type FeedTab = "forYou" | "all";
 export const FEED_TABS: readonly FeedTab[] = ["forYou", "all"];
@@ -67,16 +68,39 @@ export function parseFeed(params: URLSearchParams): FeedCriteria {
   const from = params.get("from");
   const to = params.get("to");
   const near = params.get("near") === "1";
+  /* The place is checked against the reference geography, as the owner's
+     criteria are: an unknown wilaya or commune is no place, and a commune
+     brings its own wilaya, so the two can never disagree. */
+  const commune = near ? null : normalizeCommuneId(params.get("commune"));
+  const wilaya = near ? null : commune ? (getWilayaOfCommune(commune)?.id ?? null) : (getWilaya(params.get("wilaya"))?.id ?? null);
+  const distance = one("dist", FEED_DISTANCES);
   return {
     tab: params.get("tab") === "all" ? "all" : "forYou",
     species: one("species", SPECIES),
     care: one("care", CARE_TYPES),
     dates: isISODate(from) && isISODate(to) && from <= to ? { start: from, end: to } : null,
-    distance: one("dist", FEED_DISTANCES),
+    /* « Ma commune » needs a commune to measure from: never with the device
+       position or a wilaya chosen alone (`usableDistance` also covers the
+       profile's own place). */
+    distance: distance === "commune" && (near || (wilaya && !commune)) ? null : distance,
     near,
-    wilaya: near ? null : params.get("wilaya") || null,
-    commune: near ? null : params.get("commune") || null,
+    wilaya,
+    commune,
   };
+}
+
+/** Whether a commune is known to order from: the one chosen, or — when no
+    other place is chosen — the profile's own. */
+export function communeKnown(c: Pick<FeedCriteria, "near" | "wilaya" | "commune">, profileCommune: string | null): boolean {
+  if (c.near) return false;
+  return c.commune ? true : !c.wilaya && Boolean(profileCommune);
+}
+
+/** The criteria as they can apply: « Ma commune » without a commune to
+    measure from would empty the feed behind a chip the sheet does not even
+    offer, so it is dropped instead. */
+export function usableDistance(c: FeedCriteria, profileCommune: string | null): FeedCriteria {
+  return c.distance === "commune" && !communeKnown(c, profileCommune) ? { ...c, distance: null } : c;
 }
 
 export function feedToParams(c: FeedCriteria): Record<string, string> {
@@ -112,10 +136,14 @@ export type FeedEntry = {
   proximity: Proximity;
 };
 
+/** « Pour vous » is what the sitter's own declarations cover. An animal
+    outside ETHALA's list (« Autre ») is never covered — a sitter cannot
+    declare it — so it stays in « Toutes », « à confirmer », and never
+    reaches every sitter's « Pour vous » just because nothing rules it out. */
 export function assessPost(post: CarePost, profile: SitterProfile): { compat: Compatibility; outside: Outside | null } {
   const compat = compatibility(profile, petRef(post.pet));
   const outside: Outside | null =
-    compat.level === "incompatible"
+    compat.level === "incompatible" || (compat.level === "unknown" && compat.reason === "otherCategory")
       ? "animal"
       : !offeredServices(profile).includes(post.careType)
         ? "service"

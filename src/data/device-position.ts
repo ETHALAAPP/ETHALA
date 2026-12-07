@@ -6,7 +6,11 @@ import { nearestWilaya } from "./algeria";
    « À proximité de moi » orders results from where the person is. The
    position the browser gives is kept HERE and nowhere else: not in the demo
    state, not in localStorage, not in a URL, not in a request or a published
-   post, never sent anywhere. A reload forgets it; the person taps again.
+   post, and ETHALA sends it to nobody. A reload forgets it; the person taps
+   again. One honest caveat: when the map flies to the person's dot, Mapbox
+   serves the tiles for that area, so Mapbox learns roughly which area is on
+   screen — as it does for any area the person pans to. The point itself is
+   never in a request.
 
    It is coarsened on arrival (two decimals, about a kilometre), because
    nothing ETHALA does needs more: proximity is ordered between wilaya

@@ -32,7 +32,7 @@ import { petRef } from "@/data/criteria";
 import { SITTER_HOME, WELCOME_PATH, hasSession, requestsPath, sitterVisibility } from "@/data/navigation";
 import { offeredServices, overlapsDeclaredUnavailable } from "@/data/offer";
 import { kindLabel } from "@/data/pets";
-import { acceptsProposals, isPast, standingProposal } from "@/data/publications";
+import { acceptsProposals, standingProposal } from "@/data/publications";
 import { findPost } from "@/data/repository";
 import { useAction } from "@/hooks/use-action";
 import { useAppLocale } from "@/hooks/use-locale";
@@ -224,7 +224,7 @@ export default function SitterPostDetail() {
               )}
               {/* The sitter can leave an arrangement too, as on a direct
                   request — the owner is told it was cancelled. */}
-              {mine.status === "accepted" && canCancelArrangement(post) && !isPast(post.dates, toISODate(today())) && (
+              {mine.status === "accepted" && canCancelArrangement(post, toISODate(today())) && (
                 <ConfirmAction
                   trigger={t("arrangement.cancel")}
                   title={t("arrangement.cancelTitle")}

@@ -40,6 +40,7 @@ import { normalizeAcceptance } from "@/data/compatibility";
 import { getKind } from "@/data/animal-kinds";
 import {
   POST_STATUSES,
+  acceptsProposals,
   duplicateOpenPost,
   proposalAwaitsOwner,
   requestAwaitsSitter,
@@ -543,7 +544,9 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
     /* Only a request still waiting can be taken back, and only an accepted one
        can be called off. Both are final and keep the record (§20.4). */
     case "withdrawRequest":
-      if (!state.requests.some((r) => r.id === action.id && r.status === "pending")) return state;
+      /* Only while the sitter can still answer: a past request has expired,
+         and withdrawing it would rewrite how it ended. */
+      if (!state.requests.some((r) => r.id === action.id && requestAwaitsSitter(r, toISODate(today())))) return state;
       return {
         ...state,
         requests: state.requests.map((r) =>
@@ -553,7 +556,7 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
 
     case "cancelRequest":
       /* Not once the owner said the care took place: nothing is left to call off. */
-      if (!state.requests.some((r) => r.id === action.id && canCancelArrangement(r))) return state;
+      if (!state.requests.some((r) => r.id === action.id && canCancelArrangement(r, toISODate(today())))) return state;
       return {
         ...state,
         requests: state.requests.map((r) =>
@@ -590,7 +593,8 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
 
     case "updatePost": {
       const post = state.posts.find((p) => p.id === action.id);
-      if (!post || post.status !== "open") return state;
+      /* The same rule as the button: a past post has expired, it is not withdrawn. */
+      if (!post || !acceptsProposals(post, toISODate(today()))) return state;
       const at = new Date().toISOString();
       const next = { ...post, ...action.patch, updatedAt: at };
       /* A proposal answered the request as it was. Once the service or the
@@ -613,7 +617,8 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
 
     case "withdrawPost": {
       const post = state.posts.find((p) => p.id === action.id);
-      if (!post || post.status !== "open") return state;
+      /* The same rule as the button: a past post has expired, it is not withdrawn. */
+      if (!post || !acceptsProposals(post, toISODate(today()))) return state;
       const at = new Date().toISOString();
       return {
         ...state,
@@ -676,7 +681,7 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
     }
 
     case "cancelPostArrangement": {
-      const post = state.posts.find((p) => p.id === action.postId && canCancelArrangement(p));
+      const post = state.posts.find((p) => p.id === action.postId && canCancelArrangement(p, toISODate(today())));
       if (!post) return state;
       const at = new Date().toISOString();
       return {
@@ -700,7 +705,11 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
         if (!state.requests.some((r) => r.id === action.id && canConfirmCompletion(r, todayISO))) return state;
         return { ...state, requests: state.requests.map((r) => (r.id === action.id ? { ...r, completion } : r)) };
       }
-      if (!state.posts.some((p) => p.id === action.id && !p.isDemoFixture && canConfirmCompletion(p, todayISO))) return state;
+      /* A post is an arrangement only through the proposal it accepted. */
+      const arranged = (p: CarePost) =>
+        p.acceptedProposalId !== null &&
+        state.proposals.some((x) => x.id === p.acceptedProposalId && x.postId === p.id && x.status === "accepted");
+      if (!state.posts.some((p) => p.id === action.id && !p.isDemoFixture && arranged(p) && canConfirmCompletion(p, todayISO))) return state;
       return { ...state, posts: state.posts.map((p) => (p.id === action.id ? { ...p, completion, updatedAt: action.at } : p)) };
     }
 
@@ -1055,7 +1064,11 @@ function restorePost(raw: Record<string, unknown>): CarePost[] {
       ownerName: typeof raw.ownerName === "string" ? raw.ownerName : "",
       status: raw.status as CarePost["status"],
       acceptedProposalId: typeof raw.acceptedProposalId === "string" ? raw.acceptedProposalId : null,
-      completion: restoreCompletion(raw.completion, raw.status as string),
+      /* « Garde effectuée » belongs to an arrangement: a post with no accepted proposal has none. */
+      completion:
+        typeof raw.acceptedProposalId === "string"
+          ? restoreCompletion(raw.completion, raw.status as string, { start: dates.start, end: dates.end })
+          : undefined,
       /* A stored record is never a fixture: fixtures are not persisted. */
       isDemoFixture: false,
     },
@@ -1118,7 +1131,7 @@ function restoreRequest(raw: Record<string, unknown>): CareRequest[] {
       dates: { start: dates.start, end: dates.end },
       status: status as RequestStatus,
       cancelledBy: raw.cancelledBy === "owner" || raw.cancelledBy === "sitter" ? raw.cancelledBy : undefined,
-      completion: restoreCompletion(raw.completion, status as string),
+      completion: restoreCompletion(raw.completion, status as string, { start: dates.start, end: dates.end }),
       thread: restoreThread(raw.thread),
     },
   ];
@@ -1168,15 +1181,31 @@ function restore(parsed: Record<string, unknown>): DemoState {
        account there was using it, so they stay signed in rather than being
        shown a welcome screen for an account they never left. */
     signedIn: account !== null && (typeof parsed.signedIn === "boolean" ? parsed.signedIn : true),
-    /* Per post, like the animals: one corrupt entry costs that entry. */
-    posts: (Array.isArray(parsed.posts) ? parsed.posts.filter(isObject) : []).flatMap(restorePost),
-    proposals: Array.isArray(parsed.proposals)
-      ? parsed.proposals.map(restoreProposal).filter((p): p is Proposal => p !== null)
-      : [],
+    ...restorePublications(parsed.posts, parsed.proposals),
     preferences: restorePreferences(parsed.preferences),
     blockedSitters: Array.isArray(parsed.blockedSitters)
       ? [...new Set(parsed.blockedSitters.filter((id): id is string => typeof id === "string"))]
       : [],
+  };
+}
+
+/** Posts and proposals read together: a post's « Garde effectuée » stands
+    only on the proposal it accepted, so a completion whose accepted proposal
+    did not survive the read (or never existed) is dropped with it. */
+function restorePublications(rawPosts: unknown, rawProposals: unknown): { posts: CarePost[]; proposals: Proposal[] } {
+  /* Per post, like the animals: one corrupt entry costs that entry. */
+  const posts = (Array.isArray(rawPosts) ? rawPosts.filter(isObject) : []).flatMap(restorePost);
+  const proposals = Array.isArray(rawProposals)
+    ? rawProposals.map(restoreProposal).filter((p): p is Proposal => p !== null)
+    : [];
+  return {
+    posts: posts.map((post) =>
+      post.completion &&
+      !proposals.some((p) => p.id === post.acceptedProposalId && p.postId === post.id && p.status === "accepted")
+        ? { ...post, completion: undefined }
+        : post,
+    ),
+    proposals,
   };
 }
 

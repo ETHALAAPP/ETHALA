@@ -12,7 +12,7 @@ import { CARE_UNIT_KEY, type CareRequest, type SharedPet } from "@/data/types";
 import { useAppLocale } from "@/hooks/use-locale";
 import { cn } from "@/lib/utils";
 import { formatDateRange } from "@/utils/dates";
-import { formatDZD } from "@/utils/format";
+import { formatDZD, isolate } from "@/utils/format";
 
 /**
  * What is being asked, and of whom.
@@ -155,7 +155,7 @@ export default function RequestSummary({
           {facts.length > 0 && (
             <div>
               <Heading className="text-[0.9375rem] font-semibold text-foreground">
-                {t("request.summary.aboutPet", { name: pet.name })}
+                {t("request.summary.aboutPet", { name: isolate(pet.name) })}
               </Heading>
               <dl className="mt-2 grid gap-x-4 gap-y-2 sm:grid-cols-2">
                 {facts.map((fact) => (

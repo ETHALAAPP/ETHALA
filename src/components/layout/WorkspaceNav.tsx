@@ -67,7 +67,7 @@ export default function WorkspaceNav({
         {active >= 0 && (
           <span
             aria-hidden="true"
-            className="absolute inset-y-1.5 start-1.5 rounded-full bg-primary-soft transition-transform [transition-duration:250ms] ease-in-out"
+            className="absolute inset-y-1.5 start-1.5 rounded-full bg-primary-soft transition-transform duration-200 ease-out"
             style={{
               width: `calc((100% - 0.75rem) / ${count})`,
               /* Logical direction: in Arabic the bar runs right to left, so the

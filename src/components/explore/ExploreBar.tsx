@@ -118,7 +118,7 @@ export default function ExploreBar({
                 onClick={() => onDisplay(key)}
                 className={cn(
                   "inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-[0.8125rem] font-semibold transition-[color,background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  active ? "bg-card text-foreground shadow-pill" : "text-muted-foreground",
+                  active ? "bg-card text-primary shadow-pill ring-1 ring-inset ring-primary/60" : "text-muted-foreground",
                 )}
               >
                 <Icon className="size-4" aria-hidden="true" />

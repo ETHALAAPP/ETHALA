@@ -1868,7 +1868,7 @@
       },
       "foundZone": "Zone approximative : {{wilaya}}",
       "imprecise": "Position imprécise (± {{km}} km) : l'ordre restera approximatif.",
-      "notStored": "Non enregistrée, jamais partagée.",
+      "notStored": "Non enregistrée, jamais montrée aux autres membres.",
       "relocate": "Me relocaliser"
     },
     "care": {
@@ -2284,7 +2284,11 @@
         "post": "Proposition acceptée"
       },
       "organising": "Organisation de la garde",
-      "done": "Garde effectuée"
+      "done": "Garde effectuée",
+      "awaiting": {
+        "direct": "Réponse du pet-sitter",
+        "post": "Choisir une proposition"
+      }
     },
     "state": {
       "done": "étape franchie",
@@ -2322,7 +2326,7 @@
       "withdrawnPost": "Retirée par vous : elle a quitté le fil des pet-sitters.",
       "expiredPost": "Les dates sont passées sans proposition acceptée.",
       "cancelledByYou": "Annulée par vous. Elle reste dans votre historique.",
-      "cancelledBySitter": "Annulée par {{name}}. Elle reste dans votre historique."
+      "cancelledBySitter": "Annulée par {{name}} — elle reste dans votre historique."
     },
     "review": {
       "title": "Votre avis",

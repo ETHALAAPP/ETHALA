@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
@@ -64,6 +64,7 @@ export default function OwnerPostDetail() {
   const post = findPost(state, id);
   const needs = useNeedsText(post);
   const [showOthers, setShowOthers] = useState(false);
+  const reviewHeading = useRef<HTMLHeadingElement>(null);
   /* Every decision here is saved like a form (A-02) and checked against
      what another tab may have done to this post meanwhile. */
   const action = useAction((s) => {
@@ -137,7 +138,8 @@ export default function OwnerPostDetail() {
     });
   };
 
-  const confirmable = canConfirmCompletion(post, todayISO);
+  /* Only through the proposal it accepted — the reducer refuses otherwise. */
+  const confirmable = accepted !== null && accepted.status === "accepted" && canConfirmCompletion(post, todayISO);
   const doneHint = post.completion ? (
     t("tracking.hint.doneDeclared")
   ) : post.status === "accepted" ? (
@@ -152,6 +154,7 @@ export default function OwnerPostDetail() {
           body={t("tracking.confirm.body", { name, pet: isolate(post.pet.name) })}
           confirm={t("tracking.confirm.confirm")}
           onConfirm={() => action.run({ type: "confirmCareDone", target: "post", id: post.id, at: new Date().toISOString() })}
+          focusAfter={() => reviewHeading.current}
         />
       </>
     ) : (
@@ -259,6 +262,8 @@ export default function OwnerPostDetail() {
             {post.completion && (
               <div className="mt-6">
                 <CareReview
+                  draftScope={`review-post-${post.id}`}
+                  headingRef={reviewHeading}
                   sitterName={sitterName}
                   review={post.completion.review}
                   onSubmit={(rating, body) =>
@@ -308,8 +313,13 @@ export default function OwnerPostDetail() {
                 proposalCards([...pending, ...others])
               )}
             </section>
+            <div className="mt-10">{timeline}</div>
+            <div className="mt-10 border-t border-border/70 pt-8">{facts}</div>
+            {/* The demonstration tool comes last: it is not part of the
+                request, and must not sit between the proposals and their
+                follow-up. */}
             {open && (
-              <section aria-labelledby="post-sim" className="mt-5 rounded-2xl border border-dashed border-input p-4">
+              <section aria-labelledby="post-sim" className="mt-10 rounded-2xl border border-dashed border-input p-4">
                 <h2 id="post-sim" className="flex items-center gap-2 text-sm font-semibold text-foreground">
                   <FlaskConical className="size-4" aria-hidden="true" />
                   {t("ownerPost.simTitle")}
@@ -321,15 +331,16 @@ export default function OwnerPostDetail() {
                 {!simulatable && <p className="mt-2 text-sm text-muted-foreground">{t("ownerPost.simNone")}</p>}
               </section>
             )}
-            <div className="mt-10">{timeline}</div>
-            <div className="mt-10 border-t border-border/70 pt-8">{facts}</div>
           </>
         )}
 
         <SaveFeedback className="mt-6" save={action.save} onRetry={action.retry} />
-        {(post.status === "open" || canCancelArrangement(post)) && (
+        {/* Withdraw while it can still be answered; cancel before the care
+            begins — the reducer applies the same two rules. A past request
+            has expired: there is nothing left to end. */}
+        {(open || canCancelArrangement(post, todayISO)) && (
           <div className="mt-8 border-t border-border/70 pt-6">
-            {post.status === "open" ? (
+            {open ? (
               <ConfirmAction
                 variant="ghost"
                 tone="brand"

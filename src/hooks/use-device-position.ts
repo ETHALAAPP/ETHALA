@@ -30,6 +30,12 @@ export type PositionState =
   | { status: "denied" | "unavailable" | "timeout" | "unsupported" | "outside" };
 
 export const POSITION_ERRORS = ["denied", "unavailable", "timeout", "unsupported", "outside"] as const;
+export type PositionError = (typeof POSITION_ERRORS)[number];
+
+/** The state's failure, when the last ask ended in one. */
+export function positionError(state: PositionState): PositionError | null {
+  return (POSITION_ERRORS as readonly string[]).includes(state.status) ? (state.status as PositionError) : null;
+}
 
 /** The remembered point, live, for screens that only read it. */
 export function useDevicePoint(): DevicePoint | null {

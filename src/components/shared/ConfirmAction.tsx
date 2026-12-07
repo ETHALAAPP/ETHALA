@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -26,6 +27,7 @@ export default function ConfirmAction({
   destructive = false,
   tone,
   className,
+  focusAfter,
 }: {
   trigger: React.ReactNode;
   title: string;
@@ -38,8 +40,13 @@ export default function ConfirmAction({
       destroyed — cancelling a care, withdrawing a request (ETHALA 1.0 §5.3). */
   tone?: "brand";
   className?: string;
+  /** Where focus goes once confirmed, when the trigger itself disappears
+      with what it did (the owner's « Garde effectuée » makes the review
+      appear). Null — the action did not happen — keeps the usual return. */
+  focusAfter?: () => HTMLElement | null;
 }) {
   const { t } = useTranslation();
+  const confirmed = useRef(false);
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
@@ -47,7 +54,16 @@ export default function ConfirmAction({
           {trigger}
         </Button>
       </AlertDialogTrigger>
-      <AlertDialogContent>
+      <AlertDialogContent
+        onCloseAutoFocus={(event) => {
+          const target = confirmed.current && focusAfter ? focusAfter() : null;
+          confirmed.current = false;
+          if (target) {
+            event.preventDefault();
+            target.focus();
+          }
+        }}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{body}</AlertDialogDescription>
@@ -55,12 +71,15 @@ export default function ConfirmAction({
         <AlertDialogFooter>
           <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
           <AlertDialogAction
-            onClick={onConfirm}
+            onClick={() => {
+              confirmed.current = true;
+              onConfirm();
+            }}
             className={
               destructive
                 ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
                 : tone === "brand"
-                  ? "bg-brand text-brand-foreground hover:bg-brand/90"
+                  ? "bg-brand text-brand-foreground hover:bg-brand-hover"
                   : undefined
             }
           >

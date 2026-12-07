@@ -52,7 +52,11 @@ export default function Welcome() {
       </Helmet>
 
       {/* The scene. Decorative: the promise beside it says what it shows. */}
-      <picture>
+      {/* On a wide screen the scene stands on the inline END, away from the
+          words: in Arabic the column is on the right, so the scene is
+          mirrored to the left (the picture holds no writing). The mirror is
+          on the <picture>, so the settle animation on the image is untouched. */}
+      <picture className="absolute inset-0 -z-20 block rtl:landscape-wide:-scale-x-100">
         <source
           media="(min-aspect-ratio: 5/4)"
           srcSet={`${welcomeLandscape1280} 1280w, ${welcomeLandscape2000} 2000w`}
@@ -67,14 +71,15 @@ export default function Welcome() {
           draggable={false}
           decoding="async"
           {...{ fetchpriority: "high" }}
-          className="welcome-art absolute inset-0 -z-20 size-full select-none object-cover object-[50%_0%] md:object-[50%_38%] landscape-wide:object-[100%_50%]"
+          className="welcome-art absolute inset-0 size-full select-none object-cover object-[50%_0%] md:object-[50%_38%] landscape-wide:object-[100%_50%]"
         />
       </picture>
       {/* Legibility: a dark green scrim under the text on a phone; on a wide
-          screen a pale veil over the sky behind the column. */}
+          screen a pale veil over the sky behind the column only — it fades
+          out before the scene. */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,transparent_50%,rgb(22_52_36/0.5)_64%,rgb(14_40_28/0.86)_100%)] [@media(max-height:700px)]:bg-[linear-gradient(to_bottom,transparent_14%,rgb(22_52_36/0.62)_38%,rgb(14_40_28/0.9)_100%)] md:bg-[linear-gradient(to_bottom,transparent_45%,rgb(22_52_36/0.55)_62%,rgb(14_40_28/0.88)_100%)] landscape-wide:bg-[linear-gradient(to_right,rgb(252_250_238/0.82)_0%,rgb(252_250_238/0.55)_38%,transparent_60%)] rtl:landscape-wide:bg-[linear-gradient(to_left,rgb(252_250_238/0.82)_0%,rgb(252_250_238/0.55)_38%,transparent_60%)]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,transparent_50%,rgb(22_52_36/0.5)_64%,rgb(14_40_28/0.86)_100%)] [@media(max-height:700px)]:bg-[linear-gradient(to_bottom,transparent_14%,rgb(22_52_36/0.62)_38%,rgb(14_40_28/0.9)_100%)] md:bg-[linear-gradient(to_bottom,transparent_45%,rgb(22_52_36/0.55)_62%,rgb(14_40_28/0.88)_100%)] landscape-wide:bg-[linear-gradient(to_right,rgb(252_250_238/0.82)_0%,rgb(252_250_238/0.55)_34%,transparent_52%)] rtl:landscape-wide:bg-[linear-gradient(to_left,rgb(252_250_238/0.82)_0%,rgb(252_250_238/0.55)_34%,transparent_52%)]"
       />
 
       <header className="relative px-[max(1rem,env(safe-area-inset-left))] pt-[max(0.75rem,env(safe-area-inset-top))] md:px-10">

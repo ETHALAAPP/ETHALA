@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { communeWithWilaya } from "@/data/algeria";
 import { canCancelArrangement, canConfirmCompletion, careEnded, trackingOf } from "@/data/care-completion";
 import { awaitingReplyFrom, canClarify } from "@/data/clarification";
+import { requestAwaitsSitter } from "@/data/publications";
 import { findRequest, sitterNameFor } from "@/data/repository";
 import { useAction } from "@/hooks/use-action";
 import { useAppLocale } from "@/hooks/use-locale";
@@ -45,6 +46,7 @@ export default function OwnerRequestDetail() {
     return r ? [r.status, r.completion?.confirmedAt ?? null, r.completion?.review?.createdAt ?? null] : null;
   });
   const [asking, setAsking] = useState(false);
+  const reviewHeading = useRef<HTMLHeadingElement>(null);
   const askRef = useRef<HTMLButtonElement>(null);
   const restoreAsk = useRef(false);
   useEffect(() => {
@@ -96,6 +98,7 @@ export default function OwnerRequestDetail() {
   );
   const name = isolate(sitterName);
   const confirmable = canConfirmCompletion(request, todayISO);
+  const awaiting = requestAwaitsSitter(request, todayISO);
   const explain =
     request.status === "pending" ? "pending" : request.status === "accepted" || request.status === "declined" ? "decidedHere" : "local";
 
@@ -113,6 +116,7 @@ export default function OwnerRequestDetail() {
           body={t("tracking.confirm.body", { name, pet: isolate(request.pet.name) })}
           confirm={t("tracking.confirm.confirm")}
           onConfirm={() => action.run({ type: "confirmCareDone", target: "request", id: request.id, at: new Date().toISOString() })}
+          focusAfter={() => reviewHeading.current}
         />
       </>
     ) : (
@@ -181,6 +185,8 @@ export default function OwnerRequestDetail() {
         {request.completion && (
           <div className="mt-6">
             <CareReview
+              draftScope={`review-request-${request.id}`}
+              headingRef={reviewHeading}
               sitterName={sitterName}
               review={request.completion.review}
               onSubmit={(rating, body) =>
@@ -227,9 +233,11 @@ export default function OwnerRequestDetail() {
         </div>
 
         <SaveFeedback className="mt-6" save={action.save} onRetry={action.retry} />
-        {(request.status === "pending" || canCancelArrangement(request)) && (
+        {/* Withdraw while the sitter can still answer; cancel before the
+            care begins — the reducer applies the same two rules. */}
+        {(awaiting || canCancelArrangement(request, todayISO)) && (
           <div className="mt-8 border-t border-border/70 pt-6">
-            {request.status === "pending" ? (
+            {awaiting ? (
               <ConfirmAction
                 variant="ghost"
                 tone="brand"

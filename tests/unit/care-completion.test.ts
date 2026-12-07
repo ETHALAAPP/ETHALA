@@ -58,6 +58,15 @@ const post = (over: Partial<CarePost> = {}): CarePost => ({
 });
 
 const at = "2026-02-01T10:00:00Z";
+const accepted = {
+  id: "pr1",
+  postId: "post1",
+  sitterId: "s1",
+  message: "",
+  createdAt: "2026-01-01T00:00:00Z",
+  status: "accepted",
+  respondedAt: "2026-01-02T00:00:00Z",
+} as unknown as DemoState["proposals"][number];
 const withRequest = (r: CareRequest): DemoState => ({ ...INITIAL_STATE, requests: [r] });
 
 describe("« garde effectuée » — the owner's confirmation", () => {
@@ -85,11 +94,14 @@ describe("« garde effectuée » — the owner's confirmation", () => {
   });
 
   test("closes cancellation, on both kinds of arrangement", () => {
-    const done = reducer(withRequest(request()), { type: "confirmCareDone", target: "request", id: "r1", at });
-    assert.equal(canCancelArrangement(done.requests[0]), false);
+    /* A one-day care today: not begun, so only the confirmation can close it. */
+    const oneDay = { start: TODAY, end: TODAY };
+    assert.equal(canCancelArrangement(request({ dates: oneDay }), TODAY), true);
+    const done = reducer(withRequest(request({ dates: oneDay })), { type: "confirmCareDone", target: "request", id: "r1", at });
+    assert.equal(canCancelArrangement(done.requests[0], TODAY), false);
     assert.equal(reducer(done, { type: "cancelRequest", id: "r1", by: "sitter" }).requests[0].status, "accepted");
 
-    const withPost: DemoState = { ...INITIAL_STATE, posts: [post()] };
+    const withPost: DemoState = { ...INITIAL_STATE, posts: [post({ dates: oneDay })], proposals: [accepted] };
     const confirmed = reducer(withPost, { type: "confirmCareDone", target: "post", id: "post1", at });
     assert.equal(confirmed.posts[0].completion?.confirmedAt, at);
     assert.equal(reducer(confirmed, { type: "cancelPostArrangement", postId: "post1", by: "owner" }).posts[0].status, "accepted");
@@ -98,6 +110,37 @@ describe("« garde effectuée » — the owner's confirmation", () => {
   test("a post still open cannot be confirmed", () => {
     const withPost: DemoState = { ...INITIAL_STATE, posts: [post({ status: "open", acceptedProposalId: null })] };
     assert.equal(reducer(withPost, { type: "confirmCareDone", target: "post", id: "post1", at }).posts[0].completion, undefined);
+  });
+
+  test("a post is confirmed only through the proposal it accepted", () => {
+    const orphan: DemoState = { ...INITIAL_STATE, posts: [post()] };
+    assert.equal(reducer(orphan, { type: "confirmCareDone", target: "post", id: "post1", at }).posts[0].completion, undefined);
+    const declined: DemoState = { ...orphan, proposals: [{ ...accepted, status: "declined" }] };
+    assert.equal(reducer(declined, { type: "confirmCareDone", target: "post", id: "post1", at }).posts[0].completion, undefined);
+    const arranged: DemoState = { ...orphan, proposals: [accepted] };
+    assert.equal(reducer(arranged, { type: "confirmCareDone", target: "post", id: "post1", at }).posts[0].completion?.confirmedAt, at);
+  });
+});
+
+describe("calling an arrangement off", () => {
+  test("is possible until the care begins, never once it has", () => {
+    const future = request({ dates: { start: day(2), end: day(4) } });
+    assert.equal(canCancelArrangement(future, TODAY), true);
+    assert.equal(reducer(withRequest(future), { type: "cancelRequest", id: "r1", by: "owner" }).requests[0].status, "cancelled");
+    const started = request({ dates: { start: day(-1), end: day(2) } });
+    assert.equal(canCancelArrangement(started, TODAY), false);
+    assert.equal(reducer(withRequest(started), { type: "cancelRequest", id: "r1", by: "owner" }).requests[0].status, "accepted");
+    /* Over and not confirmed: still nothing to call off. */
+    assert.equal(reducer(withRequest(request()), { type: "cancelRequest", id: "r1", by: "owner" }).requests[0].status, "accepted");
+    const pastPost: DemoState = { ...INITIAL_STATE, posts: [post()], proposals: [accepted] };
+    assert.equal(reducer(pastPost, { type: "cancelPostArrangement", postId: "post1", by: "owner" }).posts[0].status, "accepted");
+  });
+
+  test("a past request or post has expired: it cannot be withdrawn", () => {
+    const pending = withRequest(request({ status: "pending", dates: { start: day(-2), end: day(1) } }));
+    assert.equal(reducer(pending, { type: "withdrawRequest", id: "r1" }).requests[0].status, "pending");
+    const openPast: DemoState = { ...INITIAL_STATE, posts: [post({ status: "open", acceptedProposalId: null })] };
+    assert.equal(reducer(openPast, { type: "withdrawPost", id: "post1" }).posts[0].status, "open");
   });
 });
 
@@ -126,16 +169,25 @@ describe("the review — once, only after the confirmation", () => {
 });
 
 describe("a stored completion is untrusted", () => {
+  const ended = { start: "2026-01-20", end: "2026-01-31" };
   test("reads back only whole, and only on an accepted arrangement", () => {
-    assert.deepEqual(restoreCompletion({ confirmedAt: at, review: null }, "accepted"), { confirmedAt: at, review: null });
-    assert.equal(restoreCompletion({ confirmedAt: at }, "pending"), undefined);
-    assert.equal(restoreCompletion({ confirmedAt: "yesterday" }, "accepted"), undefined);
-    assert.equal(restoreCompletion("done", "accepted"), undefined);
+    assert.deepEqual(restoreCompletion({ confirmedAt: at, review: null }, "accepted", ended), { confirmedAt: at, review: null });
+    assert.equal(restoreCompletion({ confirmedAt: at }, "pending", ended), undefined);
+    assert.equal(restoreCompletion({ confirmedAt: "yesterday" }, "accepted", ended), undefined);
+    /* `Date.parse` forgives these; an ISO instant they are not. */
+    assert.equal(restoreCompletion({ confirmedAt: "1" }, "accepted", ended), undefined);
+    assert.equal(restoreCompletion({ confirmedAt: "February 1, 2026" }, "accepted", ended), undefined);
+    assert.equal(restoreCompletion("done", "accepted", ended), undefined);
     /* A broken review is dropped; the confirmation stays. */
-    assert.deepEqual(restoreCompletion({ confirmedAt: at, review: { rating: 9, createdAt: at } }, "accepted"), {
+    assert.deepEqual(restoreCompletion({ confirmedAt: at, review: { rating: 9, createdAt: at } }, "accepted", ended), {
       confirmedAt: at,
       review: null,
     });
+  });
+  test("is never dated before the care's last day", () => {
+    assert.equal(restoreCompletion({ confirmedAt: at, review: null }, "accepted", { start: "2026-01-30", end: "2026-02-10" }), undefined);
+    /* One day of slack: a UTC instant late on the eve can be the last day locally. */
+    assert.ok(restoreCompletion({ confirmedAt: "2026-01-31T23:30:00.000Z", review: null }, "accepted", { start: "2026-01-30", end: "2026-02-01" }));
   });
 });
 

@@ -63,7 +63,8 @@ const state = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter:
   await page.getByRole("link", { name: /what owners would see/i }).click();
   await page.waitForURL(/\/sitter\/preview/);
   const preview = clean(await page.locator("main").innerText());
-  check("preview shows the declared facts", preview.includes("Lina K.") && /Dogs/.test(preview) && !/Sloughi/.test(preview) && /per night/.test(preview), preview.slice(0, 300));
+  /* ETHALA 1.0: the profile lists accepted animals by category name (« Dog »). */
+  check("preview shows the declared facts", preview.includes("Lina K.") && /\bDogs?\b/.test(preview) && !/Sloughi/.test(preview) && /per night/.test(preview), preview.slice(0, 300));
   check("preview never calls the profile verified", !/\bverified (profile|sitter)\b|profil vérifié/i.test(preview));
   await page.getByRole("button", { name: "Publish my profile" }).click();
   await page.waitForURL(/\/sitter\/published/);

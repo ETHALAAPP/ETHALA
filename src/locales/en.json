@@ -1835,7 +1835,7 @@
       },
       "foundZone": "Approximate area: {{wilaya}}",
       "imprecise": "Imprecise position (± {{km}} km): the order will be approximate.",
-      "notStored": "Not stored, never shared.",
+      "notStored": "Not stored, never shown to other members.",
       "relocate": "Locate me again"
     },
     "care": {
@@ -2246,7 +2246,11 @@
         "post": "Offer accepted"
       },
       "organising": "Arranging the care",
-      "done": "Care completed"
+      "done": "Care completed",
+      "awaiting": {
+        "direct": "The sitter's answer",
+        "post": "Choose an offer"
+      }
     },
     "state": {
       "done": "step completed",
@@ -2284,7 +2288,7 @@
       "withdrawnPost": "Withdrawn by you: it left the pet sitters' feed.",
       "expiredPost": "The dates passed with no offer accepted.",
       "cancelledByYou": "Cancelled by you. It stays in your history.",
-      "cancelledBySitter": "Cancelled by {{name}}. It stays in your history."
+      "cancelledBySitter": "Cancelled by {{name}} — it stays in your history."
     },
     "review": {
       "title": "Your review",

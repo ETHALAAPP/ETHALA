@@ -172,7 +172,7 @@ for (const [label, setup, text] of [
   await page.goto(`${BASE}/?view=explore`);
   await page.getByRole("button", { name: /^Area:/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: /Near me/ }).click();
-  await page.getByRole("dialog").getByText(/Not stored, never shared/).waitFor({ timeout: 8000 });
+  await page.getByRole("dialog").getByText(/Not stored, never shown to other members/).waitFor({ timeout: 8000 });
   await page.getByRole("dialog").getByRole("button", { name: "Apply" }).click();
   await page.waitForFunction(() => location.search.includes("near=me"));
   const url = page.url();
@@ -295,7 +295,7 @@ for (const width of [320, 390]) {
 
   await page.goto(`${BASE}/owner/requests/r-pending`);
   let s = await steps();
-  check("pending: four steps, the answer in progress", s.length === 4 && /^Request sent/.test(s[0]) && /^Request accepted — current step/.test(s[1]) && /Care completed — step to come/.test(s[3]), s.join(" / "));
+  check("pending: four steps, the answer in progress", s.length === 4 && /^Request sent/.test(s[0]) && /^The sitter's answer — current step/.test(s[1]) && /Care completed — step to come/.test(s[3]), s.join(" / "));
   check("pending: the status is said once, in the header", (await page.getByText("Waiting", { exact: true }).count()) === 1);
   check("pending: withdrawing is the terracotta ending action", await page.getByRole("button", { name: "Withdraw the request" }).evaluate((b) => getComputedStyle(b).color !== getComputedStyle(document.body).color));
 

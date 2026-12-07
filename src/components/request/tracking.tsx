@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Ban, CalendarDays, CalendarX, Check, FlaskConical, MapPin, MessageCircle, Star, Undo2, UserRound, X } from "lucide-react";
@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { placeName } from "@/data/algeria";
 import {
   REVIEW_BODY_MAX,
+  isRating,
   type LocalReview,
   type TrackEnding,
   type TrackStep,
@@ -26,7 +27,9 @@ import { useAppLocale } from "@/hooks/use-locale";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
 import { formatDate, formatDateRange, toISODate } from "@/utils/dates";
-import { formatDZD } from "@/utils/format";
+import { formatDZD, isolate } from "@/utils/format";
+import { DraftNotice } from "@/components/shared/SaveFeedback";
+import { clearDraft, discardDraft, hasDraftFromEarlierVisit, useDraftField } from "@/hooks/use-form-draft";
 
 /* ---------------------------------------------------------------------------
    The tracking space of one request (ETHALA 1.0 §5.3), shared by a direct
@@ -200,7 +203,7 @@ export function CareFacts({
       </div>
       {facts.length > 0 && (
         <div className="mt-5">
-          <h3 className="text-[0.9375rem] font-semibold text-foreground">{t("request.summary.aboutPet", { name: pet.name })}</h3>
+          <h3 className="text-[0.9375rem] font-semibold text-foreground">{t("request.summary.aboutPet", { name: isolate(pet.name) })}</h3>
           <dl className="mt-2 grid gap-x-4 gap-y-2 sm:grid-cols-2">
             {facts.map((fact) => (
               <div key={fact.key} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-border/70 pb-2 sm:block sm:border-0 sm:pb-0">
@@ -246,7 +249,15 @@ export function CareTimeline({
 }) {
   const { t } = useTranslation();
   const lng = useAppLocale();
-  const label = (key: TrackStepKey) => (key === "sent" || key === "accepted" ? t(`tracking.step.${key}.${kind}`) : t(`tracking.step.${key}`));
+  /* « Acceptée » is said once it happened; until then the step names what
+     is awaited — the sitter's answer, or the owner's choice among offers —
+     never an acceptance that has not taken place. */
+  const label = (step: TrackStep) =>
+    step.key === "accepted" && step.state !== "done"
+      ? t(`tracking.step.awaiting.${kind}`)
+      : step.key === "sent" || step.key === "accepted"
+        ? t(`tracking.step.${step.key}.${kind}`)
+        : t(`tracking.step.${step.key}`);
   const EndIcon = ending ? ENDING_ICON[ending.key] : null;
   return (
     <section aria-labelledby="tracking-timeline">
@@ -270,7 +281,7 @@ export function CareTimeline({
               <StepMarker state={step.state} />
               <div className="min-w-0 flex-1 pt-1">
                 <p className={cn("font-semibold leading-snug", step.state === "upcoming" ? "text-muted-foreground" : "text-foreground")}>
-                  {label(step.key)}
+                  {label(step)}
                   <span className="sr-only"> — {t(`tracking.state.${step.state}`)}</span>
                 </p>
                 {step.at && (
@@ -285,11 +296,14 @@ export function CareTimeline({
         })}
         {ending && EndIcon && (
           <li className="flex gap-3.5">
-            <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
+            {/* An ending is a fact, not a warning nor an action: neutral, its
+                icon and words carry it (terracotta stays for people, limits
+                and the one action that ends something). */}
+            <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground">
               <EndIcon className="size-4" />
             </span>
             <div className="min-w-0 flex-1 pt-1">
-              <p className="font-semibold leading-snug text-brand">{t(`tracking.ending.${ending.key}`)}</p>
+              <p className="font-semibold leading-snug text-foreground">{t(`tracking.ending.${ending.key}`)}</p>
               {ending.at && (
                 <p className="mt-0.5 text-sm text-muted-foreground">
                   <time dateTime={ending.at}>{dayOf(ending.at, lng)}</time>
@@ -317,7 +331,7 @@ function StepMarker({ state }: { state: TrackStep["state"] }) {
         <span className="size-2.5 rounded-full bg-primary" />
       </span>
     );
-  return <span aria-hidden="true" className="size-8 shrink-0 rounded-full border-2 border-dashed border-border bg-card" />;
+  return <span aria-hidden="true" className="size-8 shrink-0 rounded-full border-2 border-dashed border-input bg-card" />;
 }
 
 /* ------------------------------------------------------------- review */
@@ -331,21 +345,39 @@ export function CareReview({
   sitterName,
   review,
   onSubmit,
+  draftScope,
+  headingRef,
 }: {
   sitterName: string;
   review: LocalReview | null;
   onSubmit: (rating: Rating, body: string) => void;
+  /** The review being typed is a draft like any other form (`nidz.draft.*`):
+      it survives a reload until it is saved. */
+  draftScope: string;
+  /** Focus lands here once the owner confirms the care (ConfirmAction). */
+  headingRef?: Ref<HTMLHeadingElement>;
 }) {
   const { t } = useTranslation();
   const lng = useAppLocale();
-  const [rating, setRating] = useState<Rating | null>(null);
-  const [body, setBody] = useState("");
+  const scope = review ? null : draftScope;
+  const [rating, setRating] = useDraftField<Rating | null>(scope, "rating", () => null, {
+    validate: (raw) => (isRating(raw) ? raw : null),
+  });
+  const [body, setBody] = useDraftField(scope, "body", () => "", {
+    validate: (raw) => (typeof raw === "string" ? raw.slice(0, REVIEW_BODY_MAX) : null),
+  });
+  const [restored, setRestored] = useState(() => !review && hasDraftFromEarlierVisit(draftScope));
   const [missing, setMissing] = useState(false);
   const id = useId();
 
+  /* Saved: the draft has become the review. */
+  useEffect(() => {
+    if (review) clearDraft(draftScope);
+  }, [review, draftScope]);
+
   return (
     <section aria-labelledby={`${id}-title`} className="rounded-3xl bg-card p-4 shadow-card md:p-5">
-      <h2 id={`${id}-title`} className="text-title font-semibold text-foreground">
+      <h2 id={`${id}-title`} ref={headingRef} tabIndex={-1} className="text-title font-semibold text-foreground focus:outline-none">
         {t("tracking.review.title")}
       </h2>
       <p className="mt-2 flex items-start gap-2 rounded-2xl bg-sand/70 p-3 text-sm text-foreground">
@@ -359,7 +391,7 @@ export function CareReview({
         <div className="mt-4">
           <p className="flex items-center gap-1" aria-label={t("tracking.review.stars", { count: review.rating })} role="img">
             {RATINGS.map((n) => (
-              <Star key={n} aria-hidden="true" className={cn("size-5", n <= review.rating ? "fill-brand text-brand" : "text-border")} />
+              <Star key={n} aria-hidden="true" className={cn("size-5", n <= review.rating ? "fill-primary text-primary" : "text-input")} />
             ))}
           </p>
           {review.body && (
@@ -382,8 +414,19 @@ export function CareReview({
             onSubmit(rating, body);
           }}
         >
+          <DraftNotice
+            className="mb-3 mt-0"
+            save={{
+              restored: restored && !review,
+              discard: () => {
+                setRestored(false);
+                setMissing(false);
+                discardDraft(draftScope);
+              },
+            }}
+          />
           <fieldset aria-describedby={missing ? `${id}-missing` : undefined}>
-            <legend className="text-[0.9375rem] font-medium text-foreground">{t("tracking.review.lead", { name: sitterName })}</legend>
+            <legend className="text-[0.9375rem] font-medium text-foreground">{t("tracking.review.lead", { name: isolate(sitterName) })}</legend>
             <div className="mt-2 flex gap-1">
               {RATINGS.map((n) => (
                 <label key={n} className="group relative flex size-11 cursor-pointer items-center justify-center rounded-full has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
@@ -402,7 +445,8 @@ export function CareReview({
                     aria-hidden="true"
                     className={cn(
                       "size-7 transition-[color,fill,transform] duration-150 ease-out group-active:scale-90",
-                      rating !== null && n <= rating ? "fill-brand text-brand" : "text-muted-foreground",
+                      /* A selection: teal, the selection colour. */
+                      rating !== null && n <= rating ? "fill-primary text-primary" : "text-muted-foreground",
                     )}
                   />
                   <span className="sr-only">{t("tracking.review.stars", { count: n })}</span>
