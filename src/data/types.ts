@@ -345,6 +345,9 @@ export type OwnerNeed = {
   petId: string | null;
   wilayaCode: string | null;
   communeCode: string | null;
+  /** « À proximité de moi » chosen (ETHALA 1.0). The position itself is
+      never stored; `wilayaCode` is then the approximate zone it fell in. */
+  nearMe: boolean;
   dates: DateRange | null;
   careType: CareType | null;
   /** Not asked for in the flow — it is a filter, added from the results. Kept
@@ -368,6 +371,7 @@ export const EMPTY_NEED: OwnerNeed = {
   petId: null,
   wilayaCode: null,
   communeCode: null,
+  nearMe: false,
   dates: null,
   careType: null,
   maxPrice: null,

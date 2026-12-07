@@ -79,7 +79,10 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   check(`welcome @${viewport.width}: both actions in the first screen`, (await inViewport(page, create)) && (await inViewport(page, signIn)));
   const actions = await page.locator("main a, main button").count();
   check(`welcome @${viewport.width}: nothing else to press under the actions`, actions === 2, `${actions} controls in main`);
-  check(`welcome @${viewport.width}: the supplied illustration is shown`, (await page.locator("main img").count()) === 1);
+  /* ETHALA 1.0: the scene is edge to edge, behind the text — not an image
+     inside main. (Retired: « exactly one image in main ».) */
+  const art = await page.locator("picture img").first().boundingBox();
+  check(`welcome @${viewport.width}: the illustration fills the screen edge to edge`, Boolean(art) && art.x <= 0 && art.width >= viewport.width && art.height >= viewport.height - 1, JSON.stringify(art));
   await context.close();
 }
 
@@ -252,13 +255,16 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     check(`nearby (${mode}): no permission asked before pressing the button`, true);
     await btn(page, "Use my position").click();
     if (mode === "granted") {
-      await page.getByText(/Nearest wilaya to your position/).waitFor({ timeout: 8000 });
-      check("nearby: the nearest wilaya is suggested, to confirm", await page.getByText(/Algiers/).first().isVisible());
+      /* ETHALA 1.0: the position orders results directly — no wilaya or
+         commune to confirm. (Retired: « the nearest wilaya is suggested, to
+         confirm ».) */
+      await page.getByText(/Position found/).waitFor({ timeout: 8000 });
+      check("nearby: position found, no wilaya/commune field to confirm", (await page.getByRole("combobox").count()) === 0 && (await page.getByText(/Approximate area: .*Algiers/).isVisible()));
       await btn(page, "Continue").click();
       await page.waitForURL(/need\/care/);
       await page.getByRole("radio").first().waitFor();
       const s = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), STORAGE);
-      check("nearby: no coordinates are stored", !JSON.stringify(s).includes("36.75") && s.need.wilayaCode === "alger");
+      check("nearby: no coordinates are stored; only the approximate zone and the mode", !JSON.stringify(s).includes("36.75") && !JSON.stringify(s).includes("3.04") && s.need.wilayaCode === "alger" && s.need.nearMe === true && s.need.communeCode === null);
       const options = await page.getByRole("radio").allInnerTexts();
       check("fish: only home visits are offered", options.length === 1 && options[0].includes("Care at my home"));
       check("care step: both matching methods, no settings gear", (await btn(page, "See the sitters").count()) === 1 && (await btn(page, "Publish my request").count()) === 1 && (await page.getByRole("link", { name: "Settings" }).count()) === 0);

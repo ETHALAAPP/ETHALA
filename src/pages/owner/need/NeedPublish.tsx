@@ -147,7 +147,9 @@ export default function NeedPublish() {
               <p className="mt-1 text-foreground">
                 {t(`care.${need.careType}`)} · {formatDateRange(need.dates, locale)}
               </p>
-              <p className="mt-1 text-muted-foreground">{isolate(area ?? "")}</p>
+              <p className="mt-1 text-muted-foreground">
+                {need.nearMe ? t("publish.areaFromPosition", { area: isolate(area ?? "") }) : isolate(area ?? "")}
+              </p>
               <p className="mt-1 text-muted-foreground">
                 {pet.notes.trim() ? t("publish.needsShared") : pet.needsStatus === "nothing" ? t("publish.needsNothing") : t("publish.needsNone")}
               </p>

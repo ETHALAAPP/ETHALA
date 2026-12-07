@@ -12,9 +12,12 @@
  *   - suggesting the wilaya nearest a device position, which the person then
  *     confirms or corrects.
  *
- * They are NEVER shown as a distance or a position, and never stored with a
- * person's record: a chef-lieu is not where anybody lives, and a border town
- * can be nearer another wilaya's chef-lieu than its own.
+ * ETHALA 1.0 adds two uses, both labelled as approximate wherever they
+ * surface: the map places a profile or a published request at its wilaya's
+ * chef-lieu (« zone approximative »), and an ESTIMATED distance from the
+ * person's own device position orders « À proximité de moi ». They are never
+ * stored with a person's record: a chef-lieu is not where anybody lives, and
+ * a border town can be nearer another wilaya's chef-lieu than its own.
  */
 export const WILAYA_POSITIONS: Readonly<Record<string, readonly [number, number]>> = {
   adrar: [27.874, -0.294],
@@ -109,8 +112,21 @@ export function wilayaDistanceKm(a: string | null | undefined, b: string | null 
   return pa && pb ? haversineKm(pa, pb) : Number.POSITIVE_INFINITY;
 }
 
-/** The wilaya whose chef-lieu is nearest a device position — a SUGGESTION
-    the person confirms (see the header). Null outside a plausible range of
+/** The approximate position ETHALA shows for anything in a wilaya: its
+    chef-lieu, or null for a wilaya with no recorded position. */
+export function wilayaPosition(id: string | null | undefined): readonly [number, number] | null {
+  return (id && WILAYA_POSITIONS[id]) || null;
+}
+
+/** Estimated distance from a point (the person's own device) to a wilaya's
+    chef-lieu; Infinity when the wilaya has no position. */
+export function pointToWilayaKm(point: readonly [number, number], wilayaId: string | null | undefined): number {
+  const target = wilayaPosition(wilayaId);
+  return target ? haversineKm(point, target) : Number.POSITIVE_INFINITY;
+}
+
+/** The wilaya whose chef-lieu is nearest a device position — the approximate
+    zone, never a claim about where the person lives (see the header). Null outside a plausible range of
     Algeria (more than 400 km from every chef-lieu). */
 export function nearestWilaya(lat: number, lng: number): string | null {
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;

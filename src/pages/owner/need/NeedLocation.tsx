@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate } from "react-router-dom";
-import { Loader2, LocateFixed, MapPin, Navigation } from "lucide-react";
+import { Loader2, LocateFixed, MapPin, Navigation, ShieldCheck } from "lucide-react";
 
 import FlowScreen from "@/components/shared/FlowScreen";
 import InfoTip from "@/components/shared/InfoTip";
@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { checkLocation, normalizeCommuneId, normalizeWilayaId, wilayaName } from "@/data/algeria";
 import { useDraftField } from "@/hooks/use-form-draft";
 import { useAppLocale } from "@/hooks/use-locale";
-import { useNearbyWilaya } from "@/hooks/use-nearby-wilaya";
+import { POSITION_ERRORS, useDevicePosition } from "@/hooks/use-device-position";
 import { useSave } from "@/hooks/use-save";
 import { useDemo } from "@/state/demo/context";
 import { isolate } from "@/utils/format";
@@ -34,10 +34,13 @@ type Method = "manual" | "nearby";
  *                              Nidz's reference of the 69 wilayas and 1 541
  *                              communes. Never asks for a position.
  *   À proximité de moi         the device position, asked only when the
- *                              person presses « Utiliser ma position », turned
- *                              into the nearest wilaya for them to confirm,
- *                              then forgotten (`use-nearby-wilaya.ts`). Every
- *                              failure falls back to choosing by hand.
+ *                              person presses « Utiliser ma position », kept
+ *                              in memory for this visit to order sitters from
+ *                              where they are (ETHALA 1.0: no wilaya or
+ *                              commune to confirm). Only the approximate zone
+ *                              it falls in is saved with the need, for a
+ *                              publication. Every failure falls back to
+ *                              choosing by hand.
  *
  * The zone ORDERS results and the sitter feed (nearest first); it does not
  * hide anyone, which is what the explanation under the title says.
@@ -49,9 +52,9 @@ export default function NeedLocation() {
   const flow = useNeedFlow();
   const { state } = useDemo();
   const save = useSave({ scope: SCOPE });
-  const nearby = useNearbyWilaya();
+  const nearby = useDevicePosition();
 
-  const [method, setMethod] = useDraftField<Method>(SCOPE, "method", () => "manual", {
+  const [method, setMethod] = useDraftField<Method>(SCOPE, "method", () => (state.need.nearMe ? "nearby" : "manual"), {
     validate: (raw) => (raw === "manual" || raw === "nearby" ? raw : null),
   });
   /* Pre-filled from the brief, else from the owner's own area. */
@@ -77,22 +80,34 @@ export default function NeedLocation() {
   const [error, setError] = useState<string>();
   const wilayaRef = useRef<HTMLButtonElement>(null);
 
-  const found = nearby.state.status === "found" ? nearby.state.wilayaId : null;
-  /* A found wilaya fills the field once per answer; the person can still
-     change it — it is a suggestion, not a fact about where they are. */
-  useEffect(() => {
-    if (found) setLocation({ wilayaCode: found, communeCode: null });
-  }, [found, nearby.state, setLocation]);
+  const found = nearby.state.status === "found" ? nearby.state : null;
 
   const petId = flow.petId ?? state.need.petId;
   const pet = petId ? state.pets.find((p) => p.id === petId) : null;
   if (!pet) return <Navigate to={stepPath("pet", "")} replace />;
 
   const submit = () => {
+    if (method === "nearby") {
+      if (!found) return;
+      const saved = save.save({
+        type: "setNeed",
+        patch: {
+          petId: pet.id,
+          species: pet.species,
+          kindId: pet.kindId,
+          wilayaCode: found.point.wilayaId,
+          communeCode: null,
+          nearMe: true,
+          step: "care",
+        },
+      });
+      if (saved) navigate(stepPath("care", flow.search));
+      return;
+    }
     const problem = checkLocation(location, { wilayaRequired: true });
     if (problem) {
       setError(problem === "wilayaRequired" ? t("need.location.wilayaRequired") : t("location.invalid"));
-      if (method === "manual" || found) wilayaRef.current?.focus();
+      wilayaRef.current?.focus();
       return;
     }
     const saved = save.save({
@@ -103,6 +118,7 @@ export default function NeedLocation() {
         kindId: pet.kindId,
         wilayaCode: location.wilayaCode,
         communeCode: location.communeCode,
+        nearMe: false,
         step: "care",
       },
     });
@@ -110,7 +126,6 @@ export default function NeedLocation() {
     navigate(stepPath("care", flow.search));
   };
 
-  const showFields = method === "manual" || found !== null;
 
   return (
     <>
@@ -175,11 +190,42 @@ export default function NeedLocation() {
                 </p>
               )}
               {found && (
-                <p className="text-sm text-foreground">
-                  {t("needFlow.location.found", { wilaya: isolate(wilayaName(found, locale) ?? "") })}
-                </p>
+                <div className="space-y-2">
+                  <p className="flex items-start gap-2 text-sm font-medium text-foreground">
+                    <LocateFixed className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                    {t("needFlow.location.found")}
+                  </p>
+                  {found.imprecise && (
+                    <p className="text-sm text-muted-foreground">
+                      {t("needFlow.location.imprecise", { km: Math.round(found.point.accuracyM / 1000) })}
+                    </p>
+                  )}
+                  <p className="text-sm text-muted-foreground">
+                    {t("needFlow.location.foundZone", { wilaya: isolate(wilayaName(found.point.wilayaId, locale) ?? "") })}
+                  </p>
+                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <ShieldCheck className="size-3.5" aria-hidden="true" />
+                    {t("needFlow.location.notStored")}
+                  </p>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <Button type="button" variant="ghost" size="sm" onClick={nearby.locate}>
+                      {t("needFlow.location.relocate")}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setMethod("manual");
+                        setError(undefined);
+                      }}
+                    >
+                      {t("needFlow.location.chooseManually")}
+                    </Button>
+                  </div>
+                </div>
               )}
-              {["denied", "unavailable", "timeout", "unsupported", "outside"].includes(nearby.state.status) && (
+              {(POSITION_ERRORS as readonly string[]).includes(nearby.state.status) && (
                 <div role="alert">
                   <p className="text-sm font-medium text-foreground">{t(`needFlow.location.error.${nearby.state.status}`)}</p>
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -204,7 +250,7 @@ export default function NeedLocation() {
             </div>
           )}
 
-          {showFields && (
+          {method === "manual" && (
             <LocationFields
               locale={locale}
               wilayaCode={location.wilayaCode}

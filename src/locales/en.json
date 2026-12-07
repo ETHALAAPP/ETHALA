@@ -1746,16 +1746,16 @@
     },
     "location": {
       "intro": "ETHALA shows the sitters nearest to the area you are looking in first.",
-      "privacyInfo": "If you choose by hand, ETHALA never asks for your position. With “Near me”, your device's position is used once, here, to suggest the nearest wilaya — it is neither stored nor sent.",
+      "privacyInfo": "If you choose by hand, ETHALA never asks for your position. With “Near me”, your device's position orders sitters during this visit: it is neither stored nor sent, and only an approximate area (the wilaya) goes with a request.",
       "methodLabel": "How do you want to give the area?",
       "manual": "Choose by hand",
       "manualHint": "Wilaya, and commune if you like.",
       "nearby": "Near me",
-      "nearbyHint": "Uses your device's location, once, when you ask.",
+      "nearbyHint": "Sitters nearest to you first.",
       "askHint": "Your browser will ask for permission. You can refuse and choose by hand.",
       "useMyPosition": "Use my position",
       "locating": "Locating…",
-      "found": "Nearest wilaya to your position (estimate): {{wilaya}}. Check it below — you can change it.",
+      "found": "Position found. Sitters will be listed from nearest to furthest.",
       "retry": "Try again",
       "chooseManually": "Choose by hand",
       "error": {
@@ -1764,7 +1764,11 @@
         "timeout": "Finding your position took too long.",
         "unsupported": "This browser cannot give a position here.",
         "outside": "Your position seems to be outside Algeria. Choose the area by hand."
-      }
+      },
+      "foundZone": "Approximate area: {{wilaya}}",
+      "imprecise": "Imprecise position (± {{km}} km): the order will be approximate.",
+      "notStored": "Not stored, never shared.",
+      "relocate": "Locate me again"
     },
     "care": {
       "see": "See the sitters",
@@ -1797,7 +1801,8 @@
     "duplicateBody": "The same animal, service and dates are already open to proposals.",
     "duplicateOpen": "See the published request",
     "demoTitle": "Published on this device only",
-    "demoBody": "The request goes to the sitter feed of this browser — the examples and your own sitter space. Nobody else receives it."
+    "demoBody": "The request goes to the sitter feed of this browser — the examples and your own sitter space. Nobody else receives it.",
+    "areaFromPosition": "{{area}} (approximate area, from your position)"
   },
   "posts": {
     "example": "Example — no real owner"

@@ -137,3 +137,40 @@ describe("petFit", () => {
     assert.ok(youcef?.limits.some((l) => /grande taille/.test(l.fr)));
   });
 });
+
+describe("« À proximité de moi » (ETHALA 1.0)", () => {
+  test("the URL carries near=me and the approximate wilaya — never a coordinate", () => {
+    const criteria = c({ near: true, wilaya: "alger", care: "walk" });
+    const params = criteriaToParams(criteria);
+    assert.equal(params.near, "me");
+    assert.equal(params.wilaya, "alger");
+    assert.ok(!Object.values(params).some((v) => /\d+\.\d+/.test(v)), "no decimal coordinate in the URL");
+    assert.deepEqual(parseCriteria(new URLSearchParams(params)), criteria);
+  });
+  test("near mode drops a commune: the person's commune is never asked", () => {
+    assert.equal(parseCriteria(new URLSearchParams("near=me&commune=hydra")).commune, null);
+  });
+  test("a device point orders by estimated distance; without it, the approximate wilaya orders", () => {
+    /* Oran's chef-lieu: Oran sitters first, then by distance from there. */
+    const oran: [number, number] = [35.70, -0.63];
+    const withPoint = matchSitters(DEMO_SITTERS, c({ near: true, wilaya: "oran" }), null, "fr", oran);
+    const tiers = withPoint.map((r) => r.proximity.tier);
+    assert.deepEqual([...tiers].sort((a, b) => a - b), tiers, "nearest tier first");
+    const kms = withPoint.filter((r) => r.proximity.tier === 2).map((r) => r.proximity.km);
+    assert.deepEqual([...kms].sort((a, b) => a - b), kms, "further wilayas by estimated distance");
+    /* After a reload the point is gone: the wilaya still orders. */
+    const without = matchSitters(DEMO_SITTERS, c({ near: true, wilaya: "oran" }), null, "fr", null);
+    assert.equal(without.length, withPoint.length);
+    assert.ok(without.every((r) => r.proximity.tier !== 0), "no commune tier from a position");
+  });
+  test("a point is ignored unless near mode is asked for", () => {
+    const point: [number, number] = [35.70, -0.63];
+    const a = matchSitters(DEMO_SITTERS, c({ wilaya: "alger" }), null, "fr", point).map((r) => r.sitter.id);
+    const b = matchSitters(DEMO_SITTERS, c({ wilaya: "alger" }), null, "fr", null).map((r) => r.sitter.id);
+    assert.deepEqual(a, b);
+  });
+  test("proximity from a point never yields the commune tier", () => {
+    const p = proximity({ wilayaCode: "alger", communeCode: null, point: [36.75, 3.06] }, { wilayaCode: "alger", communeCode: "hydra" });
+    assert.equal(p.tier, 1);
+  });
+});

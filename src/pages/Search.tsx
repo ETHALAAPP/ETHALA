@@ -50,6 +50,7 @@ import { classificationOf, servicesFor } from "@/data/animal-catalogue";
 import { getKind, kindsOf } from "@/data/animal-kinds";
 import { useAppLocale } from "@/hooks/use-locale";
 import { cn } from "@/lib/utils";
+import { useDevicePoint } from "@/hooks/use-device-position";
 import { useDemo } from "@/state/demo/context";
 import { formatDZD } from "@/utils/format";
 import { formatDateRange } from "@/utils/dates";
@@ -138,9 +139,13 @@ export default function Search() {
      commune they are travelling to is a normal case. */
   const homeWilaya = state.account?.wilayaId ?? null;
   const homeCommune = state.account?.communeId ?? null;
+  /* « À proximité de moi »: the position asked for during this visit, if
+     any — held in memory only (`data/device-position.ts`). */
+  const device = useDevicePoint();
+  const point = useMemo(() => (device ? ([device.lat, device.lng] as const) : null), [device]);
   const results = useMemo(
-    () => matchSitters(pool, criteria, homeWilaya || homeCommune ? { wilayaCode: homeWilaya, communeCode: homeCommune } : null, lng),
-    [pool, criteria, homeWilaya, homeCommune, lng],
+    () => matchSitters(pool, criteria, homeWilaya || homeCommune ? { wilayaCode: homeWilaya, communeCode: homeCommune } : null, lng, point),
+    [pool, criteria, homeWilaya, homeCommune, lng, point],
   );
   const groups = useMemo(() => splitByDistance(results), [results]);
   /* The order is an option the owner picks, applied straight away: it filters

@@ -1779,16 +1779,16 @@
     },
     "location": {
       "intro": "ETHALA affiche d'abord les pet-sitters proches de la zone recherchée.",
-      "privacyInfo": "Si vous choisissez manuellement, ETHALA ne demande jamais votre position. Avec « À proximité de moi », la position de votre appareil sert une seule fois, ici, à proposer la wilaya la plus proche — elle n'est ni enregistrée ni envoyée.",
+      "privacyInfo": "Si vous choisissez manuellement, ETHALA ne demande jamais votre position. Avec « À proximité de moi », la position de votre appareil sert à classer les pet-sitters pendant cette visite : elle n'est ni enregistrée ni envoyée, et seule une zone approximative (la wilaya) accompagne une demande.",
       "methodLabel": "Comment indiquer la zone ?",
       "manual": "Sélectionner manuellement",
       "manualHint": "La wilaya, et la commune si vous le souhaitez.",
       "nearby": "À proximité de moi",
-      "nearbyHint": "Utilise la position de votre appareil, une fois, à votre demande.",
+      "nearbyHint": "Les pet-sitters les plus proches de vous d'abord.",
       "askHint": "Votre navigateur va demander l'autorisation. Vous pouvez refuser et choisir manuellement.",
       "useMyPosition": "Utiliser ma position",
       "locating": "Localisation en cours…",
-      "found": "Wilaya la plus proche de votre position (estimation) : {{wilaya}}. Vérifiez-la ci-dessous — vous pouvez la modifier.",
+      "found": "Position trouvée. Les pet-sitters seront classés du plus proche au plus loin de vous.",
       "retry": "Réessayer",
       "chooseManually": "Choisir manuellement",
       "error": {
@@ -1797,7 +1797,11 @@
         "timeout": "La recherche de votre position a pris trop de temps.",
         "unsupported": "Ce navigateur ne peut pas donner de position ici.",
         "outside": "Votre position semble hors d'Algérie. Choisissez la zone manuellement."
-      }
+      },
+      "foundZone": "Zone approximative : {{wilaya}}",
+      "imprecise": "Position imprécise (± {{km}} km) : l'ordre restera approximatif.",
+      "notStored": "Non enregistrée, jamais partagée.",
+      "relocate": "Me relocaliser"
     },
     "care": {
       "see": "Voir les pet-sitters",
@@ -1830,7 +1834,8 @@
     "duplicateBody": "Le même animal, la même garde et les mêmes dates sont déjà ouverts aux propositions.",
     "duplicateOpen": "Voir la demande publiée",
     "demoTitle": "Publiée sur cet appareil uniquement",
-    "demoBody": "La demande rejoint le fil pet-sitter de ce navigateur — les exemples et votre propre espace pet-sitter. Personne d'autre ne la reçoit."
+    "demoBody": "La demande rejoint le fil pet-sitter de ce navigateur — les exemples et votre propre espace pet-sitter. Personne d'autre ne la reçoit.",
+    "areaFromPosition": "{{area}} (zone approximative, déduite de votre position)"
   },
   "posts": {
     "example": "Exemple — aucun vrai propriétaire"

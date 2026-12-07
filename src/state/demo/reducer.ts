@@ -1037,6 +1037,7 @@ function restoreNeed(value: unknown): OwnerNeed {
     petId: typeof value.petId === "string" ? value.petId : null,
     wilayaCode: normalizeWilayaId(typeof value.wilayaCode === "string" ? value.wilayaCode : null),
     communeCode: normalizeCommuneId(typeof value.communeCode === "string" ? value.communeCode : null),
+    nearMe: value.nearMe === true,
     dates: isObject(dates) && isISODate(dates.start) && isISODate(dates.end) && dates.start <= dates.end ? { start: dates.start, end: dates.end } : null,
     careType,
     maxPrice: typeof value.maxPrice === "number" && Number.isFinite(value.maxPrice) ? value.maxPrice : null,

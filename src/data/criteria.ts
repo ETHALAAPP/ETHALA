@@ -13,7 +13,7 @@
    and what it needs.
    ------------------------------------------------------------------------ */
 
-import { normalizeCommuneId, getWilaya, getWilayaOfCommune, wilayaDistanceKm, wilayaOfPlace } from "./algeria";
+import { normalizeCommuneId, getWilaya, getWilayaOfCommune, nearestWilaya, pointToWilayaKm, wilayaDistanceKm, wilayaOfPlace } from "./algeria";
 import { serviceFits } from "./animal-catalogue";
 import { getKind } from "./animal-kinds";
 import { compatibility, compatibilityRank, type AnimalRef, type Compatibility } from "./compatibility";
@@ -52,6 +52,11 @@ export type SearchCriteria = {
   care: CareType | null;
   wilaya: string | null;
   commune: string | null;
+  /** « À proximité de moi » (ETHALA 1.0): order from the device position kept
+      in memory for this visit. The URL carries `near=me` — never a
+      coordinate; `wilaya` then holds the approximate zone the position fell
+      in, so ordering still works after a reload forgot the position. */
+  near: boolean;
   maxPrice: number | null;
   dates: DateRange | null;
   /** An ordering preference, not a filter: never counted as a criterion. */
@@ -64,6 +69,7 @@ export const EMPTY_CRITERIA: SearchCriteria = {
   care: null,
   wilaya: null,
   commune: null,
+  near: false,
   maxPrice: null,
   dates: null,
   sort: "default",
@@ -113,7 +119,8 @@ export function parseCriteria(params: URLSearchParams): SearchCriteria {
     kind: params.get("kind"),
     care: (CARE_TYPES as readonly string[]).includes(care ?? "") ? (care as CareType) : null,
     wilaya,
-    commune,
+    commune: params.get("near") === "me" ? null : commune,
+    near: params.get("near") === "me",
     maxPrice: (PRICE_STEPS as readonly number[]).includes(max) ? max : null,
     dates: isISODate(from) && isISODate(to) && from <= to ? { start: from, end: to } : null,
     sort: params.get("sort") === "price" ? "price" : "default",
@@ -125,7 +132,8 @@ export function criteriaToParams(c: SearchCriteria): Record<string, string> {
   if (c.species) out.species = c.species;
   if (c.kind) out.kind = c.kind;
   if (c.care) out.care = c.care;
-  if (c.commune) out.commune = c.commune;
+  if (c.near) out.near = "me";
+  if (c.commune && !c.near) out.commune = c.commune;
   else if (c.wilaya) out.wilaya = c.wilaya;
   if (c.maxPrice !== null) out.max = String(c.maxPrice);
   if (c.dates) {
@@ -142,7 +150,8 @@ export function criteriaFromNeed(need: OwnerNeed): SearchCriteria {
     kind: typeof need.kindId === "string" ? need.kindId : null,
     care: need.careType,
     wilaya: need.wilayaCode,
-    commune: need.communeCode,
+    commune: need.nearMe ? null : need.communeCode,
+    near: need.nearMe,
     maxPrice: need.maxPrice,
     dates: need.dates,
     sort: "default",
@@ -164,13 +173,14 @@ export function needPatchFromCriteria(c: SearchCriteria): Partial<OwnerNeed> {
     careType: c.care,
     wilayaCode: c.wilaya,
     communeCode: c.commune,
+    nearMe: c.near,
     maxPrice: c.maxPrice,
     dates: c.dates,
   };
 }
 
 export function activeCriteriaCount(c: SearchCriteria): number {
-  return [c.species, c.kind, c.care, c.commune ?? c.wilaya, c.maxPrice, c.dates].filter(
+  return [c.species, c.kind, c.care, c.near || (c.commune ?? c.wilaya), c.maxPrice, c.dates].filter(
     (v) => v !== null && v !== undefined,
   ).length;
 }
@@ -247,8 +257,9 @@ export function reasonsFor(sitter: SitterProfile, c: SearchCriteria): MatchReaso
 /* ---------------------------------------------------------------- proximity */
 
 /** Where results are ordered from: the zone searched, else the owner's own
-    area when they gave one. */
-export type Origin = { wilayaCode: string | null; communeCode: string | null };
+    area when they gave one; with « À proximité de moi », the device position
+    held in memory (`point`, never stored). */
+export type Origin = { wilayaCode: string | null; communeCode: string | null; point?: readonly [number, number] | null };
 
 /**
  * How near a place is to the origin, as an ORDERING key (Nidz 1.7 §11, §13).
@@ -266,6 +277,15 @@ export type Origin = { wilayaCode: string | null; communeCode: string | null };
 export type Proximity = { tier: 0 | 1 | 2 | 3; km: number };
 
 export function proximity(origin: Origin | null, place: { wilayaCode?: string | null; communeCode?: string | null }): Proximity {
+  if (origin?.point) {
+    /* From the device: the commune the person is in is unknown (and not
+       asked), so the tiers are « the wilaya the position falls in » and
+       « further », ordered by the ESTIMATED distance to each chef-lieu. */
+    const placeWilaya = wilayaOfPlace(place);
+    if (!placeWilaya) return { tier: 3, km: Number.POSITIVE_INFINITY };
+    const here = origin.wilayaCode ?? nearestWilaya(origin.point[0], origin.point[1]);
+    return { tier: placeWilaya === here ? 1 : 2, km: pointToWilayaKm(origin.point, placeWilaya) };
+  }
   const originWilaya = origin ? (origin.wilayaCode ?? getWilayaOfCommune(origin.communeCode)?.id ?? null) : null;
   if (!origin || !originWilaya) return { tier: 3, km: Number.POSITIVE_INFINITY };
   const placeWilaya = wilayaOfPlace(place);
@@ -437,8 +457,11 @@ export function matchSitters(
   /** The interface language, so "alphabetical" means the same thing the
       sentence above the list says, whatever the browser's own locale. */
   locale = "en",
+  /** The device position for « À proximité de moi », when it is known in
+      this visit (`useDevicePoint`). Ignored unless the criteria ask for it. */
+  point: readonly [number, number] | null = null,
 ): SearchResult[] {
-  const origin: Origin | null = c.commune || c.wilaya ? { wilayaCode: c.wilaya, communeCode: c.commune } : home;
+  const origin = searchOrigin(c, home, point);
   const collator = new Intl.Collator(locale, { sensitivity: "base" });
 
   return sitters
@@ -478,6 +501,17 @@ export function matchSitters(
          is « the best ». */
       return collator.compare(a.sitter.publicName, b.sitter.publicName);
     });
+}
+
+/** The one place results are ordered from, for the list, the map and the
+    sitter feed alike. */
+export function searchOrigin(
+  c: Pick<SearchCriteria, "wilaya" | "commune" | "near">,
+  home: Origin | null,
+  point: readonly [number, number] | null,
+): Origin | null {
+  if (c.near && point) return { wilayaCode: c.wilaya, communeCode: null, point };
+  return c.commune || c.wilaya ? { wilayaCode: c.wilaya, communeCode: c.commune } : home;
 }
 
 /** Whether ordering was by a place at all, and whether anything sits outside
