@@ -1,0 +1,152 @@
+/* ---------------------------------------------------------------------------
+   « GARDE EFFECTUÉE » AND THE REVIEW THAT MAY FOLLOW (ETHALA 1.0 §5.3).
+
+   Nothing in ETHALA can observe a stay. What can exist is a PERSON saying it
+   took place: the owner, once the last day of the care has come, confirms
+   that the sitter looked after their animal. This module records exactly
+   that statement — made by the owner, at a date — and nothing more. It is a
+   declaration and is shown as one, never as something ETHALA checked.
+
+   The minimal extension of the existing model: no new status. An arrangement
+   stays `accepted` (two people agreed); `completion` is the owner's later
+   statement on top of it, carried by the direct request or by the published
+   request whose proposal was accepted. It can be made once, only on an
+   accepted arrangement whose last day has come, and it closes cancellation
+   (a care that happened cannot be called off).
+
+   A review may follow — once, only on a confirmed care. In this local
+   prototype it stays in this browser: it is not published on the sitter's
+   profile and is sent to nobody, and every place that shows it says so.
+   ------------------------------------------------------------------------ */
+
+import { RATINGS, type Rating } from "./reviews";
+import type { DateRange } from "./types";
+
+export const REVIEW_BODY_MAX = 1000;
+
+export type LocalReview = {
+  rating: Rating;
+  /** The owner's own words; may be empty — a rating alone is an opinion too. */
+  body: string;
+  createdAt: string;
+};
+
+export type CareCompletion = {
+  /** When the owner confirmed that the care took place. */
+  confirmedAt: string;
+  review: LocalReview | null;
+};
+
+/** The fields every arrangement shares, direct or published. */
+type Arrangement = { status: string; dates: DateRange; completion?: CareCompletion };
+
+/** The care's last day has come (the owner may confirm on that day). */
+export function careEnded(dates: DateRange, todayISO: string): boolean {
+  return dates.end <= todayISO;
+}
+
+export function canConfirmCompletion(item: Arrangement, todayISO: string): boolean {
+  return item.status === "accepted" && !item.completion && careEnded(item.dates, todayISO);
+}
+
+export function canReview(item: Arrangement): boolean {
+  return item.status === "accepted" && Boolean(item.completion) && !item.completion?.review;
+}
+
+/** An arrangement can be called off while it is accepted and nobody has said
+    the care took place. */
+export function canCancelArrangement(item: Arrangement): boolean {
+  return item.status === "accepted" && !item.completion;
+}
+
+export function isRating(value: unknown): value is Rating {
+  return (RATINGS as readonly unknown[]).includes(value);
+}
+
+/** A review as typed, trimmed and bounded — or null when it is not one. */
+export function makeReview(rating: unknown, body: string, at: string): LocalReview | null {
+  if (!isRating(rating)) return null;
+  return { rating, body: body.trim().slice(0, REVIEW_BODY_MAX), createdAt: at };
+}
+
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const isTime = (v: unknown): v is string => typeof v === "string" && Number.isFinite(Date.parse(v));
+
+/** Storage is untrusted: a completion reads back only whole, on an accepted
+    arrangement — a hand-edited `completion` on a pending request is dropped,
+    or it would show « Garde effectuée » for a care nobody agreed to. */
+export function restoreCompletion(value: unknown, status: string): CareCompletion | undefined {
+  if (status !== "accepted" || !isRecord(value) || !isTime(value.confirmedAt)) return undefined;
+  const raw = isRecord(value.review) ? value.review : null;
+  const review =
+    raw && isTime(raw.createdAt) ? makeReview(raw.rating, typeof raw.body === "string" ? raw.body : "", raw.createdAt) : null;
+  return { confirmedAt: value.confirmedAt, review };
+}
+
+/* ------------------------------------------------------------- tracking */
+
+/** The four steps of a care, in order (§5.3). */
+export type TrackStepKey = "sent" | "accepted" | "organising" | "done";
+export type TrackStepState = "done" | "current" | "upcoming";
+export type TrackStep = { key: TrackStepKey; state: TrackStepState; at: string | null };
+/** How a request ended without the care taking place. « expired » is
+    derived from the dates, never stored. */
+export type TrackEnding = { key: "declined" | "withdrawn" | "cancelled" | "expired"; at: string | null; by?: "owner" | "sitter" };
+
+export type TrackInput = {
+  /** A direct request's status, or a published request's. */
+  status: "pending" | "open" | "accepted" | "declined" | "withdrawn" | "cancelled";
+  dates: DateRange;
+  createdAt: string;
+  /** When the acceptance was recorded, when it still is. */
+  acceptedAt: string | null;
+  /** When the ending was recorded (refusal, withdrawal, cancellation). */
+  endedAt: string | null;
+  cancelledBy?: "owner" | "sitter";
+  completion?: CareCompletion;
+};
+
+/**
+ * The timeline of ONE request, from what is stored — never from a guess.
+ *
+ * Steps reached are `done`, the one in progress is `current`, the rest are
+ * `upcoming`. A request that ended without the care shows the steps it
+ * reached and then its ending; the steps it will never reach are not drawn.
+ * « Garde effectuée » is `done` only with the owner's confirmation.
+ */
+export function trackingOf(input: TrackInput, todayISO: string): { steps: TrackStep[]; ending: TrackEnding | null } {
+  const sent: TrackStep = { key: "sent", state: "done", at: input.createdAt };
+  const waiting = input.status === "pending" || input.status === "open";
+
+  if (waiting) {
+    /* Nobody answered before the care started: it can no longer happen. */
+    if (input.dates.start < todayISO) return { steps: [sent], ending: { key: "expired", at: null } };
+    return {
+      steps: [
+        sent,
+        { key: "accepted", state: "current", at: null },
+        { key: "organising", state: "upcoming", at: null },
+        { key: "done", state: "upcoming", at: null },
+      ],
+      ending: null,
+    };
+  }
+  if (input.status === "declined" || input.status === "withdrawn") {
+    return { steps: [sent], ending: { key: input.status, at: input.endedAt } };
+  }
+  /* Only an accepted arrangement can be cancelled, so it was accepted. */
+  const accepted: TrackStep = { key: "accepted", state: "done", at: input.acceptedAt };
+  if (input.status === "cancelled") {
+    return { steps: [sent, accepted], ending: { key: "cancelled", at: input.endedAt, by: input.cancelledBy } };
+  }
+  const confirmed = input.completion?.confirmedAt ?? null;
+  return {
+    steps: [
+      sent,
+      accepted,
+      { key: "organising", state: confirmed ? "done" : "current", at: null },
+      { key: "done", state: confirmed ? "done" : "upcoming", at: confirmed },
+    ],
+    ending: null,
+  };
+}

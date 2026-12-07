@@ -32,8 +32,10 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { REQUEST_TABS, hasSession, postPath, requestsTabFrom, type RequestsTab } from "@/data/navigation";
+import { canCancelArrangement } from "@/data/care-completion";
 import { isPast, requestAwaitsSitter } from "@/data/publications";
-import { toISODate, today } from "@/utils/dates";
+import { useAppLocale } from "@/hooks/use-locale";
+import { formatDate, toISODate, today } from "@/utils/dates";
 import { findPost, proposalsSent } from "@/data/repository";
 
 /**
@@ -219,6 +221,7 @@ function IncomingRequest({
   answeredRef: React.MutableRefObject<string | null>;
 }) {
   const { t } = useTranslation();
+  const lng = useAppLocale();
   const { state } = useDemo();
   /* A decision is recorded only once storage confirms it, and only on a
      request that is still pending as stored — a second tab that still shows
@@ -329,10 +332,12 @@ function IncomingRequest({
           }}
           className="max-w-[64ch] rounded-xl bg-card p-4 text-base leading-relaxed text-muted-foreground shadow-card focus:outline-none"
         >
-          {t(`sitterRequests.answered.${request.status}`)}
+          {request.completion
+            ? t("sitterRequests.ownerConfirmed", { date: formatDate(toISODate(new Date(request.completion.confirmedAt)), lng) })
+            : t(`sitterRequests.answered.${request.status}`)}
         </p>
       )}
-      {request.status === "accepted" && !isPast(request.dates, toISODate(today())) && (
+      {canCancelArrangement(request) && !isPast(request.dates, toISODate(today())) && (
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button type="button" variant="surface">

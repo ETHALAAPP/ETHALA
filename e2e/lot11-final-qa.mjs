@@ -183,7 +183,7 @@ check("SITTER: accepting changes the status", st.requests.find((r) => r.id === s
 await toSpace(page, "owner");
 await page.goto(`${BASE}/owner/requests/${selfReq.id}`);
 await shot(page, "statut-proprietaire");
-check("OWNER: status coherent (« Acceptée ») and explained as not a booking", (await main(page)).includes("Acceptée") && /pas une réservation|ni réservation/i.test(await main(page)));
+check("OWNER: status coherent (« Acceptée ») and explained as not a booking", (await main(page)).includes("Acceptée") && /pas une réservation|ni réservation|ni une réservation/i.test(await main(page)));
 await page.goto(`${BASE}/owner/requests?tab=sent`);
 check("OWNER: the request to Amina is still « En attente » (nobody answers examples)", /Milo\s*·\s*Amina B\.[\s\S]*?En attente/.test(await main(page)));
 check("no page errors across both journeys", page.errors.length === 0, page.errors.slice(0, 2).join(" | "));

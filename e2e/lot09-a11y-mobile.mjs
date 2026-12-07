@@ -71,7 +71,9 @@ for (const [lang, width] of [["fr", 320], ["ar", 390], ["fr", 768], ["ar", 1280]
   /* One honesty statement on a request, not two. */
   await page.goto(`${BASE}/owner/requests/req-1`);
   const text = clean(await page.locator("main").innerText());
-  check("request detail states 'nobody was notified' once", (text.match(/notified|prévenu/g) ?? []).length === 1, String((text.match(/notified/g) ?? []).length));
+  /* ETHALA 1.0: the statement reads « Nothing was sent » — still once. */
+  const honesty = text.match(/Nothing was sent|Rien n'a été envoyé/g) ?? [];
+  check("request detail states 'nothing was sent' once", honesty.length === 1, String(honesty.length));
   await context.close();
 }
 

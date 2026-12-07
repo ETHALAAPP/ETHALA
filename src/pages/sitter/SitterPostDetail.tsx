@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { placeName } from "@/data/algeria";
+import { canCancelArrangement } from "@/data/care-completion";
 import { compatibility } from "@/data/compatibility";
 import { petRef } from "@/data/criteria";
 import { SITTER_HOME, WELCOME_PATH, hasSession, requestsPath, sitterVisibility } from "@/data/navigation";
@@ -36,7 +37,7 @@ import { findPost } from "@/data/repository";
 import { useAction } from "@/hooks/use-action";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useDemo } from "@/state/demo/context";
-import { formatDateRange, toISODate, today } from "@/utils/dates";
+import { formatDate, formatDateRange, toISODate, today } from "@/utils/dates";
 import { isolate } from "@/utils/format";
 
 /**
@@ -196,6 +197,12 @@ export default function SitterPostDetail() {
               <div className="flex items-center gap-2 text-sm text-foreground">
                 {t("postDetail.yourProposal")} <StatusBadge status={proposalStatusKey(mine, post)} />
               </div>
+              {/* The owner's statement, said as theirs (ETHALA 1.0 §5.3). */}
+              {mine.status === "accepted" && post.completion && (
+                <p className="text-sm text-muted-foreground">
+                  {t("sitterRequests.ownerConfirmed", { date: formatDate(toISODate(new Date(post.completion.confirmedAt)), locale) })}
+                </p>
+              )}
               {mine.status === "pending" && (
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
@@ -217,7 +224,7 @@ export default function SitterPostDetail() {
               )}
               {/* The sitter can leave an arrangement too, as on a direct
                   request — the owner is told it was cancelled. */}
-              {mine.status === "accepted" && post.status === "accepted" && !isPast(post.dates, toISODate(today())) && (
+              {mine.status === "accepted" && canCancelArrangement(post) && !isPast(post.dates, toISODate(today())) && (
                 <ConfirmAction
                   trigger={t("arrangement.cancel")}
                   title={t("arrangement.cancelTitle")}

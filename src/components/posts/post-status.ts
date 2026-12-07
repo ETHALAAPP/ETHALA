@@ -13,16 +13,21 @@ const todayISO = () => toISODate(today());
     past — derived, never stored. */
 export function postStatusKey(post: CarePost): StatusKey {
   if (post.status === "open" && isPast(post.dates, todayISO())) return "expired";
+  /* The owner's « garde effectuée » (ETHALA 1.0): a statement, shown as the
+     arrangement's state — never stored as a status. */
+  if (post.status === "accepted" && post.completion) return "done";
   return post.status;
 }
 
 export function proposalStatusKey(proposal: Proposal, post: CarePost | null): StatusKey {
   if (proposal.status === "pending" && post && isPast(post.dates, todayISO())) return "expired";
+  if (proposal.status === "accepted" && post?.completion) return "done";
   return proposal.status;
 }
 
 export function requestStatusKey(request: CareRequest): StatusKey {
   if (request.status === "pending" && isPast(request.dates, todayISO())) return "expired";
+  if (request.status === "accepted" && request.completion) return "done";
   return request.status;
 }
 

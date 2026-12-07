@@ -31,6 +31,7 @@
    not delivered to anybody. Every screen says so.
    ------------------------------------------------------------------------ */
 
+import type { CareCompletion } from "./care-completion";
 import { CARE_TYPES, type CareType, type DateRange, type SharedPet } from "./types";
 
 export type PostStatus = "open" | "accepted" | "withdrawn" | "cancelled";
@@ -56,6 +57,9 @@ export type CarePost = {
   ownerName: string;
   status: PostStatus;
   acceptedProposalId: string | null;
+  /** Once a proposal is accepted: the owner's statement that the care took
+      place, and their review (ETHALA 1.0, `care-completion.ts`). */
+  completion?: CareCompletion;
   /** Fixture posts that populate the example feed. Never the visitor's. */
   isDemoFixture: boolean;
 };

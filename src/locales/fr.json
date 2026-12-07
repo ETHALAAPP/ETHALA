@@ -738,15 +738,6 @@
     "emptyBody": "Lorsque vous enverrez une demande à un pet-sitter, elle apparaîtra ici avec son statut.",
     "notFoundTitle": "Cette demande n'existe pas",
     "notFoundBody": "Elle a peut-être été créée dans un autre navigateur : cette démonstration ne conserve rien ailleurs que sur cet appareil.",
-    "sentOn": "Envoyée le {{date}}",
-    "viewSitter": "Voir le profil du pet-sitter",
-    "explain": {
-      "pending": "Aucun pet-sitter n'a été prévenu : cette demande n'a été envoyée nulle part. Dans un vrai ETHALA, elle attendrait ici une réponse du pet-sitter, et rien ne serait convenu tant qu'il n'aurait pas accepté.",
-      "accepted": "Dans cette démonstration, l'acceptation vient de vous, depuis le côté pet-sitter. Même dans un vrai ETHALA, ce ne serait pas une réservation : ETHALA ne gère ni réservation, ni paiement, ni assurance. Les détails de la garde restent à convenir directement entre les deux personnes.",
-      "declined": "Dans cette démonstration, le refus vient de vous, depuis le côté pet-sitter. Un refus est une réponse normale : les limites de chaque pet-sitter sont indiquées sur son profil.",
-      "withdrawn": "Vous avez retiré cette demande avant une réponse. Elle est gardée dans votre historique.",
-      "cancelled": "Cette garde a été annulée. Elle est gardée dans votre historique ; rien n'avait été réservé ni payé par ETHALA."
-    },
     "count_one": "{{count}} demande",
     "count_other": "{{count}} demandes",
     "demoNote": "Ces demandes existent uniquement dans ce navigateur. Aucun pet-sitter n'a été prévenu.",
@@ -755,7 +746,12 @@
     "withdraw": "Retirer la demande",
     "withdrawTitle": "Retirer cette demande ?",
     "withdrawBody": "Le pet-sitter ne pourra plus y répondre. Elle reste dans votre historique.",
-    "withdrawConfirm": "Retirer"
+    "withdrawConfirm": "Retirer",
+    "explain": {
+      "pending": "Rien n'a été envoyé : cette demande n'existe que dans ce navigateur.",
+      "decidedHere": "La réponse a été donnée par vous, depuis l'espace pet-sitter de cet appareil.",
+      "local": "Cette demande n'existe que dans ce navigateur."
+    }
   },
   "sitterRequests": {
     "title": "Demandes reçues",
@@ -776,7 +772,8 @@
     "draftBody": "Les propriétaires ne peuvent vous adresser une demande qu'une fois votre profil publié.",
     "hiddenTitle": "Votre profil n'apparaît plus dans les résultats",
     "hiddenBody": "Une rubrique nécessaire à la publication a été retirée. Complétez-la pour que les propriétaires vous retrouvent.",
-    "expiredNote": "Ces dates sont passées : cette demande ne peut plus recevoir de réponse."
+    "expiredNote": "Ces dates sont passées : cette demande ne peut plus recevoir de réponse.",
+    "ownerConfirmed": "Le propriétaire a confirmé le {{date}} que la garde a eu lieu — c'est sa déclaration."
   },
   "notAvailable": {
     "title": "Cet écran ne fait pas partie de la démonstration",
@@ -1476,8 +1473,7 @@
     "fromOwner": "Le propriétaire",
     "waitingOwner": "Votre question figure sur la demande. Celle-ci attend toujours votre décision : poser une question n'accepte rien.",
     "questionForYou": "Le pet-sitter a une question avant de décider. La demande est toujours en attente.",
-    "questionForYouShort": "Une question pour vous",
-    "exampleNoInbox": "Ce pet-sitter est un exemple : personne ne peut lire ni répondre à une question qui lui serait adressée, donc aucune n'est proposée ici."
+    "questionForYouShort": "Une question pour vous"
   },
   "save": {
     "failedTitle": "Impossible d'enregistrer ces informations.",
@@ -1662,7 +1658,8 @@
     "expired": "Passée",
     "open": "Publiée",
     "notRetained": "Non retenue",
-    "outdated": "Demande modifiée"
+    "outdated": "Demande modifiée",
+    "done": "Garde effectuée"
   },
   "requestKind": {
     "post": "Demande publiée",
@@ -2001,15 +1998,11 @@
     "proposalsTitle_other": "{{count}} propositions",
     "noProposalsYet": "Aucune proposition pour le moment.",
     "noProposals": "Aucune proposition.",
-    "acceptedWith": "Vous avez accepté la proposition de {{name}}",
-    "acceptedMeaning": "Vous êtes convenus d'organiser cette garde ensemble. Ce n'est pas une réservation et rien n'a été payé : les détails restent à régler entre vous.",
     "accept": "Accepter",
     "acceptTitle": "Accepter la proposition de {{name}} ?",
     "acceptBody": "La demande se ferme aux nouvelles propositions et les autres seront marquées « non retenue ». C'est un accord pour organiser une garde, pas une réservation ni un paiement.",
     "acceptConfirm": "Accepter cette proposition",
     "decline": "Refuser",
-    "viewProfile": "Voir le profil",
-    "write": "Écrire",
     "withdraw": "Retirer la demande",
     "withdrawTitle": "Retirer cette demande ?",
     "withdrawBody_one": "Elle quitte le fil des pet-sitters. {{count}} proposition en attente sera close.",
@@ -2020,8 +2013,13 @@
     "simBody": "Personne d'autre n'utilise cet appareil. Pour essayer d'accepter et de refuser, ajoutez une proposition écrite au nom d'un pet-sitter d'exemple dont le profil correspond. Elle est marquée comme simulation partout.",
     "simAction": "Simuler une proposition",
     "simNone": "Aucun pet-sitter d'exemple ne correspond à cette demande (animal, garde ou dates).",
-    "demoTitle": "Démonstration locale",
-    "demoBody": "Cette demande et ses propositions n'existent que dans ce navigateur. Accepter ne confirme aucune réservation et ne déplace aucun argent."
+    "demoBody": "Cette demande et ses propositions n'existent que dans ce navigateur.",
+    "rateRange": "Tarifs : de {{min}} à {{max}} {{unit}}",
+    "otherProposals_one": "Autre proposition ({{count}})",
+    "otherProposals_many": "Autres propositions ({{count}})",
+    "otherProposals_other": "Autres propositions ({{count}})",
+    "viewProfileOf": "Voir le profil de {{name}}",
+    "writeTo": "Écrire à {{name}}"
   },
   "arrangement": {
     "cancel": "Annuler la garde",
@@ -2223,5 +2221,78 @@
     "unplacedShort_zero": "Tous sur la carte",
     "unplacedShort_two": "{{count}} dans la liste seulement",
     "unplacedShort_few": "{{count}} dans la liste seulement"
+  },
+  "tracking": {
+    "title": "Suivi",
+    "demoTitle": "Démonstration locale.",
+    "sitterChosen": "Votre pet-sitter",
+    "sitterAddressed": "Demande adressée à",
+    "profile": "Profil",
+    "message": "Écrire",
+    "rateNote": "Tarif affiché quand la demande a été faite. Rien n'est payé via ETHALA.",
+    "factsTitle": "La demande",
+    "step": {
+      "sent": {
+        "direct": "Demande envoyée",
+        "post": "Demande publiée"
+      },
+      "accepted": {
+        "direct": "Demande acceptée",
+        "post": "Proposition acceptée"
+      },
+      "organising": "Organisation de la garde",
+      "done": "Garde effectuée"
+    },
+    "state": {
+      "done": "étape franchie",
+      "current": "étape en cours",
+      "upcoming": "étape à venir"
+    },
+    "hint": {
+      "waitingOwn": "Elle s'adresse à votre propre profil : répondez-y depuis votre espace pet-sitter.",
+      "waitingExample": "Ce pet-sitter est un exemple : personne ne répondra.",
+      "proposals_one": "{{count}} proposition à comparer ci-dessus.",
+      "proposals_many": "{{count}} propositions à comparer ci-dessus.",
+      "proposals_other": "{{count}} propositions à comparer ci-dessus.",
+      "agreement": "Un accord pour organiser la garde ensemble — ni une réservation, ni un paiement.",
+      "organising": "Convenez des détails directement avec {{name}} : horaires, remise des clés, consignes.",
+      "confirmFrom": "Vous pourrez la confirmer à partir du {{date}}, dernier jour de la garde, si elle a eu lieu.",
+      "confirmNow": "Confirmez-le seulement si la garde a eu lieu : c'est votre déclaration, ETHALA ne peut pas la vérifier.",
+      "doneDeclared": "Confirmé par vous — une déclaration, qu'ETHALA ne vérifie pas."
+    },
+    "confirm": {
+      "action": "Confirmer que la garde a eu lieu",
+      "title": "La garde a-t-elle eu lieu ?",
+      "body": "Confirmez seulement si {{name}} a bien gardé {{pet}}. Vous ne pourrez plus annuler cette garde, et vous pourrez laisser un avis.",
+      "confirm": "Oui, la garde a eu lieu"
+    },
+    "ending": {
+      "declined": "Demande refusée",
+      "withdrawn": "Demande retirée",
+      "cancelled": "Garde annulée",
+      "expired": "Dates passées"
+    },
+    "endingBody": {
+      "declined": "Un refus est une réponse normale : les limites de chaque pet-sitter sont sur son profil.",
+      "withdrawn": "Retirée par vous avant une réponse.",
+      "expired": "Les dates sont passées sans réponse : la garde ne peut plus être organisée.",
+      "withdrawnPost": "Retirée par vous : elle a quitté le fil des pet-sitters.",
+      "expiredPost": "Les dates sont passées sans proposition acceptée.",
+      "cancelledByYou": "Annulée par vous. Elle reste dans votre historique.",
+      "cancelledBySitter": "Annulée par {{name}}. Elle reste dans votre historique."
+    },
+    "review": {
+      "title": "Votre avis",
+      "simTitle": "Simulation.",
+      "simBody": "Cet avis reste dans ce navigateur : il n'apparaît sur aucun profil et n'est envoyé à personne.",
+      "lead": "Comment s'est passée la garde avec {{name}} ?",
+      "stars_one": "{{count}} étoile",
+      "stars_many": "{{count}} étoiles",
+      "stars_other": "{{count}} étoiles",
+      "needRating": "Choisissez une note de 1 à 5 étoiles.",
+      "bodyLabel": "Votre commentaire (facultatif)",
+      "submit": "Enregistrer mon avis",
+      "savedOn": "Enregistré sur cet appareil le {{date}}."
+    }
   }
 }

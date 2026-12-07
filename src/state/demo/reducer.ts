@@ -49,6 +49,15 @@ import {
   type Proposal,
 } from "@/data/publications";
 import { DEFAULT_PREFERENCES, restorePreferences, type Preferences } from "@/data/preferences";
+import {
+  canCancelArrangement,
+  canConfirmCompletion,
+  canReview,
+  makeReview,
+  restoreCompletion,
+  type CareCompletion,
+  type LocalReview,
+} from "@/data/care-completion";
 import type { AppLocale } from "@/i18n";
 import { emptyCareConditions, restoreCareConditions } from "@/data/care-conditions";
 import { forSharing, restorePet, restorePhoto } from "@/data/pets";
@@ -331,6 +340,9 @@ export type DemoAction =
   | { type: "withdrawProposal"; id: string }
   | { type: "respondToProposal"; id: string; status: "accepted" | "declined" }
   | { type: "cancelPostArrangement"; postId: string; by: "owner" | "sitter" }
+  /* ETHALA 1.0 — the owner's « garde effectuée » and their review */
+  | { type: "confirmCareDone"; target: "request" | "post"; id: string; at: string }
+  | { type: "addCareReview"; target: "request" | "post"; id: string; review: LocalReview }
   /* Nidz 1.7 — preferences and safety */
   /* A patch of what changed — one topic at a time — so a tab never sends
      back the other topics as it last rendered them. */
@@ -540,7 +552,8 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
       };
 
     case "cancelRequest":
-      if (!state.requests.some((r) => r.id === action.id && r.status === "accepted")) return state;
+      /* Not once the owner said the care took place: nothing is left to call off. */
+      if (!state.requests.some((r) => r.id === action.id && canCancelArrangement(r))) return state;
       return {
         ...state,
         requests: state.requests.map((r) =>
@@ -663,7 +676,7 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
     }
 
     case "cancelPostArrangement": {
-      const post = state.posts.find((p) => p.id === action.postId && p.status === "accepted");
+      const post = state.posts.find((p) => p.id === action.postId && canCancelArrangement(p));
       if (!post) return state;
       const at = new Date().toISOString();
       return {
@@ -673,6 +686,34 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
           p.id === post.acceptedProposalId ? { ...p, status: "cancelled", cancelledBy: action.by, respondedAt: at } : p,
         ),
       };
+    }
+
+    /* ------------------------------------------ « garde effectuée », review */
+
+    /* The OWNER's statement, once, on an accepted arrangement whose last day
+       has come — checked here against the freshest record, not only by the
+       screen that offered the button. */
+    case "confirmCareDone": {
+      const todayISO = toISODate(today());
+      const completion: CareCompletion = { confirmedAt: action.at, review: null };
+      if (action.target === "request") {
+        if (!state.requests.some((r) => r.id === action.id && canConfirmCompletion(r, todayISO))) return state;
+        return { ...state, requests: state.requests.map((r) => (r.id === action.id ? { ...r, completion } : r)) };
+      }
+      if (!state.posts.some((p) => p.id === action.id && !p.isDemoFixture && canConfirmCompletion(p, todayISO))) return state;
+      return { ...state, posts: state.posts.map((p) => (p.id === action.id ? { ...p, completion, updatedAt: action.at } : p)) };
+    }
+
+    /* One review, only after the confirmation. Local: it changes nothing on
+       any sitter profile. */
+    case "addCareReview": {
+      const review = makeReview(action.review.rating, action.review.body, action.review.createdAt);
+      if (!review) return state;
+      const add = <T extends { id: string; status: string; dates: DateRange; completion?: CareCompletion }>(item: T): T =>
+        item.id === action.id && canReview(item) && item.completion ? { ...item, completion: { ...item.completion, review } } : item;
+      return action.target === "request"
+        ? { ...state, requests: state.requests.map(add) }
+        : { ...state, posts: state.posts.map(add) };
     }
 
     /* --------------------------------------------- preferences and safety */
@@ -1014,6 +1055,7 @@ function restorePost(raw: Record<string, unknown>): CarePost[] {
       ownerName: typeof raw.ownerName === "string" ? raw.ownerName : "",
       status: raw.status as CarePost["status"],
       acceptedProposalId: typeof raw.acceptedProposalId === "string" ? raw.acceptedProposalId : null,
+      completion: restoreCompletion(raw.completion, raw.status as string),
       /* A stored record is never a fixture: fixtures are not persisted. */
       isDemoFixture: false,
     },
@@ -1076,6 +1118,7 @@ function restoreRequest(raw: Record<string, unknown>): CareRequest[] {
       dates: { start: dates.start, end: dates.end },
       status: status as RequestStatus,
       cancelledBy: raw.cancelledBy === "owner" || raw.cancelledBy === "sitter" ? raw.cancelledBy : undefined,
+      completion: restoreCompletion(raw.completion, status as string),
       thread: restoreThread(raw.thread),
     },
   ];

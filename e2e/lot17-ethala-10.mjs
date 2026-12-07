@@ -3,7 +3,7 @@
    explorer. Every map here is answered by `mockMapbox` (lib.mjs): no check
    spends a real map load. The real service is exercised only by
    `e2e/mapbox-smoke.mjs`, run by hand. One PASS/FAIL line per check. */
-import { ACCOUNT, BASE, check, clean, done, mockMapbox, open, seedState } from "./lib.mjs";
+import { ACCOUNT, BASE, check, clean, done, isoIn, mockMapbox, open, publishedSitter, seedState } from "./lib.mjs";
 
 const owner = () => seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false } });
 const names = async (page) => (await page.locator("main ul[role=list] > li h2").allInnerTexts()).map((s) => clean(s).trim());
@@ -222,6 +222,136 @@ for (const width of [320, 390]) {
   const zoom = await page.locator(".mapboxgl-ctrl-zoom-in").boundingBox();
   check(`ar ${width}: the zoom control sits on the left`, zoom && zoom.x < width / 2);
   check(`ar ${width}: no horizontal scroll on the map`, await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  await context.close();
+}
+
+/* 9. The sitter's profile (§5.2): a focus screen — no main navigation, one
+   pinned action bar — and a calendar that never promises availability. */
+{
+  const { page, context } = await open({ state: owner() });
+  await page.goto(`${BASE}/sitters/amina-b`);
+  check("profile: no main navigation bar", (await page.locator("nav.md\\:hidden").count()) === 0);
+  check("profile: a Back control in the header", (await page.getByRole("button", { name: /Back/ }).count()) + (await page.getByRole("link", { name: /Back/ }).count()) >= 1);
+  check("profile: ONE « Request care » action", (await page.getByRole("link", { name: "Request care" }).count()) === 1);
+  check("profile: the message action names the sitter", (await page.getByRole("link", { name: /^Ask Amina B\. a question$/ }).count()) === 1);
+  check("profile: the action bar stays pinned at the bottom", await page.evaluate(() => {
+    const link = [...document.querySelectorAll("a")].find((a) => a.textContent?.trim() === "Request care");
+    const bar = link?.closest(".fixed");
+    if (!bar) return false;
+    window.scrollTo(0, document.body.scrollHeight);
+    return Math.abs(bar.getBoundingClientRect().bottom - window.innerHeight) < 2;
+  }));
+  check("profile: the open sections, in order", await (async () => {
+    const heads = (await page.locator("article h2").allInnerTexts()).map((h) => clean(h).trim());
+    const want = ["Animals accepted", "Services and rates", "Hosting conditions", "Availability"];
+    const at = want.map((w) => heads.findIndex((h) => h.startsWith(w)));
+    return at.every((i) => i >= 0) && at.every((i, k) => k === 0 || i > at[k - 1]);
+  })());
+  const days = page.locator('[data-iso]');
+  check("calendar: days are buttons named with their state", /, (to confirm|unavailable \(declared\))$/.test((await days.nth(10).getAttribute("aria-label")) ?? ""));
+  check("calendar: no day is ever called available", (await page.locator('[data-iso][aria-label*="available" i]:not([aria-label*="unavailable" i])').count()) === 0);
+  const day = page.locator('[data-iso][tabindex="0"]');
+  await day.click();
+  check("calendar: tapping a day says where it stands — nothing booked", /to confirm with the sitter — nothing is booked|marked unavailable/.test(clean(await page.locator("article").innerText())));
+  const iso = await day.getAttribute("data-iso");
+  await page.keyboard.press("ArrowRight");
+  const next = await page.evaluate(() => document.activeElement?.getAttribute("data-iso"));
+  check("calendar: the arrows move the focus by a day", Boolean(next) && next > iso, `${iso} → ${next}`);
+  check("profile: no page errors", page.errors.length === 0, page.errors.slice(0, 2).join(" | "));
+  await context.close();
+}
+
+/* 10. Request tracking (§5.3): a timeline built from what is stored, the
+   owner's confirmation, a review marked as a simulation, a terracotta
+   cancel behind a confirmation, and proposals laid out to compare. */
+{
+  const at = (d) => new Date(Date.now() + d * 864e5).toISOString();
+  const pet = { id: "pet-rex", name: "Rex", age: "", sex: "male", notes: "", needsStatus: "nothing", species: "dog", details: { size: "unknown", neutered: "unknown", goodWithDogs: "unknown", goodWithCats: "unknown", goodWithChildren: "unknown", walksPerDay: null, leashNotes: "" } };
+  const req = (id, over) => ({ id, createdAt: at(-6), sitterId: "sitter-local", pet, careType: "boarding", dates: { start: isoIn(5), end: isoIn(8) }, communeCode: null, ownerName: "Lina K.", displayedRate: { amount: 900, careType: "boarding" }, status: "pending", respondedAt: null, ...over });
+  const state = seedState({
+    account: ACCOUNT,
+    capabilities: { owner: true, sitter: true },
+    activeWorkspace: "owner",
+    sitter: publishedSitter(),
+    requests: [
+      req("r-pending", {}),
+      req("r-ended", { status: "accepted", respondedAt: at(-5), dates: { start: isoIn(-3), end: isoIn(-1) } }),
+      req("r-soon", { status: "accepted", respondedAt: at(-1) }),
+    ],
+    posts: [
+      { id: "post-open", createdAt: at(-3), updatedAt: at(-3), pet, petId: null, careType: "boarding", dates: { start: isoIn(10), end: isoIn(14) }, wilayaCode: "alger", communeCode: null, ownerName: "Lina K.", status: "open", acceptedProposalId: null },
+    ],
+    proposals: [
+      { id: "pr-1", postId: "post-open", sitterId: "amina-b", createdAt: at(-2), message: "", displayedRate: { amount: 1200, careType: "boarding" }, status: "pending", respondedAt: null, simulated: true },
+      { id: "pr-2", postId: "post-open", sitterId: "karim-b", createdAt: at(-1), message: "", displayedRate: { amount: 900, careType: "boarding" }, status: "pending", respondedAt: null, simulated: true },
+    ],
+  });
+  const { page, context } = await open({ state });
+  const flat = (text) => clean(text).replace(/\s+/g, " ").trim();
+  const steps = async () => (await page.locator("#tracking-timeline ~ ol > li").allInnerTexts()).map(flat);
+  const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem("nidz.demo")));
+
+  await page.goto(`${BASE}/owner/requests/r-pending`);
+  let s = await steps();
+  check("pending: four steps, the answer in progress", s.length === 4 && /^Request sent/.test(s[0]) && /^Request accepted — current step/.test(s[1]) && /Care completed — step to come/.test(s[3]), s.join(" / "));
+  check("pending: the status is said once, in the header", (await page.getByText("Waiting", { exact: true }).count()) === 1);
+  check("pending: withdrawing is the terracotta ending action", await page.getByRole("button", { name: "Withdraw the request" }).evaluate((b) => getComputedStyle(b).color !== getComputedStyle(document.body).color));
+
+  await page.goto(`${BASE}/owner/requests/r-soon`);
+  s = await steps();
+  check("accepted, before the last day: « Care completed » not reached, and not offered yet", /Care completed — step to come/.test(s[3]) && /You can confirm it from/.test(s[3]) && (await page.getByRole("button", { name: "Confirm the care took place" }).count()) === 0);
+  check("accepted: said to be neither a booking nor a payment", /not a booking, and not a payment/.test(s[1]));
+  await page.getByRole("button", { name: "Cancel the arrangement" }).click();
+  const dialog = page.getByRole("alertdialog");
+  check("cancel: asks first", await dialog.isVisible());
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await dialog.waitFor({ state: "hidden" });
+  check("cancel: backing out changes nothing", (await stored()).requests.find((r) => r.id === "r-soon").status === "accepted");
+
+  await page.goto(`${BASE}/owner/requests/r-ended`);
+  check("last day come: the confirmation is offered", await page.getByRole("button", { name: "Confirm the care took place" }).isVisible());
+  check("…and no review before it", (await page.getByRole("button", { name: "Save my review" }).count()) === 0);
+  await page.getByRole("button", { name: "Confirm the care took place" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Yes, it took place" }).click();
+  await page.getByRole("button", { name: "Save my review" }).waitFor({ timeout: 5000 });
+  s = await steps();
+  check("confirmed: every step reached, « Care completed » dated", s.length === 4 && /^Care completed — step completed/.test(s[3]) && /Confirmed by you — a statement/.test(s[3]), s[3]);
+  check("confirmed: the header reads « Care completed »", (await page.locator("header").getByText("Care completed", { exact: true }).count()) === 1);
+  check("confirmed: cancelling is no longer offered", (await page.getByRole("button", { name: "Cancel the arrangement" }).count()) === 0);
+  check("confirmed: still « accepted » in storage, with the owner's statement", await stored().then((st) => {
+    const r = st.requests.find((x) => x.id === "r-ended");
+    return r.status === "accepted" && typeof r.completion?.confirmedAt === "string" && r.completion.review === null;
+  }));
+  check("review: marked as a local simulation", await page.getByText(/This review stays in this browser: it appears on no profile/).isVisible());
+  await page.getByRole("button", { name: "Save my review" }).click();
+  check("review: a rating is required, said in words", await page.getByRole("alert").filter({ hasText: "Choose a rating" }).isVisible());
+  await page.locator("label").filter({ hasText: "4 stars" }).click();
+  await page.getByLabel("Your comment (optional)").fill("  Rex came home calm.  ");
+  await page.getByRole("button", { name: "Save my review" }).click();
+  await page.getByText(/Saved on this device on/).waitFor({ timeout: 5000 });
+  check("review: saved once, trimmed, and shown back", await stored().then((st) => {
+    const r = st.requests.find((x) => x.id === "r-ended").completion.review;
+    return r.rating === 4 && r.body === "Rex came home calm.";
+  }) && (await page.getByRole("button", { name: "Save my review" }).count()) === 0);
+  check("review: the sitter's public profile is unchanged", await (async () => {
+    await page.goto(`${BASE}/sitters/sitter-local`);
+    return !/Rex came home calm/.test(await page.locator("main").innerText());
+  })());
+
+  await page.goto(`${BASE}/owner/posts/post-open`);
+  check("post: proposals lead, with the rate range to compare", /Rates: .*900.* to .*1,200.* per night/.test(flat(await page.locator("#post-proposals").locator("..").innerText())));
+  check("post: each proposal shows its rate in the same place", (await page.locator("main li.rounded-3xl").filter({ hasText: "per night" }).count()) === 2);
+  await page.locator("main li.rounded-3xl").filter({ hasText: "Karim B." }).getByRole("button", { name: "Accept" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Accept this proposal" }).click();
+  await page.locator("#tracking-sitter").waitFor({ timeout: 5000 });
+  check("post accepted: the chosen sitter's card leads", /Your pet sitter.*Karim B\./.test(flat(await page.locator("#tracking-sitter").locator("..").innerText())));
+  check("post accepted: the other proposal folds away, not retained", await (async () => {
+    const toggle = page.getByRole("button", { name: /Other offer \(1\)/ });
+    if ((await toggle.getAttribute("aria-expanded")) !== "false") return false;
+    await toggle.click();
+    return (await page.locator("#post-other-proposals").getByText("Not chosen").count()) === 1;
+  })());
+  check("tracking: no page errors", page.errors.length === 0, page.errors.slice(0, 2).join(" | "));
   await context.close();
 }
 

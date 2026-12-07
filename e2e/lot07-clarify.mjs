@@ -94,7 +94,8 @@ await context.close();
   const { page, context } = await open({ state: seedState({ ...state, activeWorkspace: "owner", requests: [request, toAmina] }) });
   await page.goto(`${BASE}/owner/requests/req-amina`);
   check("example sitter: no 'Ask a question' offered", (await page.getByRole("button", { name: "Ask a question" }).count()) === 0);
-  check("example sitter: says why, honestly", await page.getByText(/This sitter is an example: nobody can read/).isVisible());
+  /* ETHALA 1.0: the reason is now the timeline's waiting step — said once. */
+  check("example sitter: says why, honestly", await page.getByText(/This pet sitter is an example: nobody will answer/).isVisible());
 
   await page.goto(`${BASE}/sitter/requests`);
   await page.getByRole("button", { name: "Ask a question" }).click();

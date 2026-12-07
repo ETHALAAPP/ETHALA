@@ -720,15 +720,6 @@
     "emptyBody": "When you send a request to a sitter, it will appear here with its status.",
     "notFoundTitle": "This request does not exist",
     "notFoundBody": "It may have been created in another browser: this demonstration keeps nothing anywhere but on this device.",
-    "sentOn": "Sent on {{date}}",
-    "viewSitter": "View the sitter's profile",
-    "explain": {
-      "pending": "No sitter was notified: this request was not sent anywhere. In a real ETHALA it would be waiting here for the sitter's answer, and nothing would be agreed until they accepted.",
-      "accepted": "In this demonstration the acceptance came from you, on the sitter side. Even in a real ETHALA it would not be a booking: ETHALA handles no reservation, no payment and no insurance. The details of the stay remain to be agreed directly between the two people.",
-      "declined": "In this demonstration the refusal came from you, on the sitter side. Declining is a normal answer: every sitter's limits are stated on their profile.",
-      "withdrawn": "You withdrew this request before an answer. It is kept in your history.",
-      "cancelled": "This arrangement was cancelled. It is kept in your history; nothing had been booked or paid through ETHALA."
-    },
     "count_one": "{{count}} request",
     "count_other": "{{count}} requests",
     "demoNote": "These requests exist only in this browser. No sitter was notified.",
@@ -736,7 +727,12 @@
     "withdraw": "Withdraw the request",
     "withdrawTitle": "Withdraw this request?",
     "withdrawBody": "The sitter will no longer be able to answer it. It stays in your history.",
-    "withdrawConfirm": "Withdraw"
+    "withdrawConfirm": "Withdraw",
+    "explain": {
+      "pending": "Nothing was sent: this request exists only in this browser.",
+      "decidedHere": "The answer was given by you, from this device's pet sitter space.",
+      "local": "This request exists only in this browser."
+    }
   },
   "sitterRequests": {
     "title": "Requests received",
@@ -757,7 +753,8 @@
     "draftBody": "Owners can only send you a request once your profile is published.",
     "hiddenTitle": "Your profile no longer appears in results",
     "hiddenBody": "Something it needs to be published was removed. Complete it and owners will find you again.",
-    "expiredNote": "These dates are past: this request can no longer be answered."
+    "expiredNote": "These dates are past: this request can no longer be answered.",
+    "ownerConfirmed": "The owner confirmed on {{date}} that the care took place — it is their statement."
   },
   "notAvailable": {
     "title": "This screen is not part of the demonstration",
@@ -1447,8 +1444,7 @@
     "fromOwner": "The owner",
     "waitingOwner": "Your question is on the request. It is still awaiting your decision: asking accepts nothing.",
     "questionForYou": "The sitter has a question before deciding. The request is still awaiting a reply.",
-    "questionForYouShort": "A question for you",
-    "exampleNoInbox": "This sitter is an example: nobody can read or answer a question addressed to them, so none is offered here."
+    "questionForYouShort": "A question for you"
   },
   "save": {
     "failedTitle": "Couldn't save this information.",
@@ -1631,7 +1627,8 @@
     "expired": "Past",
     "open": "Published",
     "notRetained": "Not chosen",
-    "outdated": "Request changed"
+    "outdated": "Request changed",
+    "done": "Care completed"
   },
   "requestKind": {
     "post": "Published request",
@@ -1964,15 +1961,11 @@
     "proposalsTitle_other": "{{count}} proposals",
     "noProposalsYet": "No proposal yet.",
     "noProposals": "No proposal.",
-    "acceptedWith": "You accepted {{name}}'s proposal",
-    "acceptedMeaning": "You agreed to arrange this care together. It is not a booking and nothing was paid: the details are for the two of you to settle.",
     "accept": "Accept",
     "acceptTitle": "Accept {{name}}'s proposal?",
     "acceptBody": "The request closes to new proposals and the others will be marked “not chosen”. It is an agreement to arrange care, not a booking or a payment.",
     "acceptConfirm": "Accept this proposal",
     "decline": "Decline",
-    "viewProfile": "See the profile",
-    "write": "Write",
     "withdraw": "Withdraw the request",
     "withdrawTitle": "Withdraw this request?",
     "withdrawBody_one": "It leaves the sitter feed. {{count}} waiting proposal will be closed.",
@@ -1982,8 +1975,13 @@
     "simBody": "Nobody else uses this device. To try accepting and declining, add a proposal written on behalf of an example sitter whose profile fits. It is labelled as a simulation everywhere.",
     "simAction": "Simulate a proposal",
     "simNone": "No example sitter fits this request (animal, service or dates).",
-    "demoTitle": "Local demonstration",
-    "demoBody": "This request and its proposals exist in this browser only. Accepting confirms no booking and moves no money."
+    "demoBody": "This request and its offers exist only in this browser.",
+    "rateRange": "Rates: {{min}} to {{max}} {{unit}}",
+    "otherProposals_one": "Other offer ({{count}})",
+    "otherProposals_many": "Other offers ({{count}})",
+    "otherProposals_other": "Other offers ({{count}})",
+    "viewProfileOf": "View {{name}}'s profile",
+    "writeTo": "Message {{name}}"
   },
   "arrangement": {
     "cancel": "Cancel the arrangement",
@@ -2182,5 +2180,78 @@
     "unplacedShort_zero": "All on the map",
     "unplacedShort_two": "{{count}} in the list only",
     "unplacedShort_few": "{{count}} in the list only"
+  },
+  "tracking": {
+    "title": "Tracking",
+    "demoTitle": "Local demo.",
+    "sitterChosen": "Your pet sitter",
+    "sitterAddressed": "Request sent to",
+    "profile": "Profile",
+    "message": "Message",
+    "rateNote": "Rate shown when the request was made. Nothing is paid through ETHALA.",
+    "factsTitle": "The request",
+    "step": {
+      "sent": {
+        "direct": "Request sent",
+        "post": "Request published"
+      },
+      "accepted": {
+        "direct": "Request accepted",
+        "post": "Offer accepted"
+      },
+      "organising": "Arranging the care",
+      "done": "Care completed"
+    },
+    "state": {
+      "done": "step completed",
+      "current": "current step",
+      "upcoming": "step to come"
+    },
+    "hint": {
+      "waitingOwn": "It is addressed to your own profile: answer it from your pet sitter space.",
+      "waitingExample": "This pet sitter is an example: nobody will answer.",
+      "proposals_one": "{{count}} offer to compare above.",
+      "proposals_many": "{{count}} offers to compare above.",
+      "proposals_other": "{{count}} offers to compare above.",
+      "agreement": "An agreement to arrange the care together — not a booking, and not a payment.",
+      "organising": "Settle the details directly with {{name}}: times, keys, instructions.",
+      "confirmFrom": "You can confirm it from {{date}}, the last day of the care, if it took place.",
+      "confirmNow": "Confirm only if the care took place: it is your statement, and ETHALA cannot check it.",
+      "doneDeclared": "Confirmed by you — a statement, which ETHALA does not check."
+    },
+    "confirm": {
+      "action": "Confirm the care took place",
+      "title": "Did the care take place?",
+      "body": "Confirm only if {{name}} did look after {{pet}}. You will no longer be able to cancel this care, and you can then leave a review.",
+      "confirm": "Yes, it took place"
+    },
+    "ending": {
+      "declined": "Request declined",
+      "withdrawn": "Request withdrawn",
+      "cancelled": "Care cancelled",
+      "expired": "Dates passed"
+    },
+    "endingBody": {
+      "declined": "A refusal is a normal answer: each pet sitter's limits are on their profile.",
+      "withdrawn": "Withdrawn by you before an answer.",
+      "expired": "The dates passed with no answer: the care can no longer be arranged.",
+      "withdrawnPost": "Withdrawn by you: it left the pet sitters' feed.",
+      "expiredPost": "The dates passed with no offer accepted.",
+      "cancelledByYou": "Cancelled by you. It stays in your history.",
+      "cancelledBySitter": "Cancelled by {{name}}. It stays in your history."
+    },
+    "review": {
+      "title": "Your review",
+      "simTitle": "Simulation.",
+      "simBody": "This review stays in this browser: it appears on no profile and is sent to nobody.",
+      "lead": "How did the care with {{name}} go?",
+      "stars_one": "{{count}} star",
+      "stars_many": "{{count}} stars",
+      "stars_other": "{{count}} stars",
+      "needRating": "Choose a rating from 1 to 5 stars.",
+      "bodyLabel": "Your comment (optional)",
+      "submit": "Save my review",
+      "savedOn": "Saved on this device on {{date}}."
+    }
   }
 }

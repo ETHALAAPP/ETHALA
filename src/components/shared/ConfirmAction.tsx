@@ -24,6 +24,7 @@ export default function ConfirmAction({
   onConfirm,
   variant = "surface",
   destructive = false,
+  tone,
   className,
 }: {
   trigger: React.ReactNode;
@@ -33,6 +34,9 @@ export default function ConfirmAction({
   onConfirm: () => void;
   variant?: "default" | "surface" | "ghost" | "outline";
   destructive?: boolean;
+  /** « brand »: a terracotta confirmation for ending something that is not
+      destroyed — cancelling a care, withdrawing a request (ETHALA 1.0 §5.3). */
+  tone?: "brand";
   className?: string;
 }) {
   const { t } = useTranslation();
@@ -52,7 +56,13 @@ export default function ConfirmAction({
           <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
           <AlertDialogAction
             onClick={onConfirm}
-            className={destructive ? "bg-destructive text-destructive-foreground hover:bg-destructive/90" : undefined}
+            className={
+              destructive
+                ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                : tone === "brand"
+                  ? "bg-brand text-brand-foreground hover:bg-brand/90"
+                  : undefined
+            }
           >
             {confirm}
           </AlertDialogAction>

@@ -11,6 +11,7 @@
 
 import type { AppLocale } from "@/i18n";
 import type { CareConditions } from "./care-conditions";
+import type { CareCompletion } from "./care-completion";
 import type { ClarificationMessage } from "./clarification";
 import type { Declared, SharedPet } from "./pets";
 
@@ -427,6 +428,9 @@ export type CareRequest = {
   respondedAt: string | null;
   /** Who ended an accepted arrangement, when one was cancelled. */
   cancelledBy?: "owner" | "sitter";
+  /** The owner's statement that the care took place, and their review
+      (ETHALA 1.0, `care-completion.ts`). Only ever on an accepted request. */
+  completion?: CareCompletion;
   /** Questions exchanged BEFORE a decision (Audit 1.3 LOT 07). Local to this
       browser; never a delivered message. Absent on requests stored before it
       existed, which read as an empty thread. Changing it never changes

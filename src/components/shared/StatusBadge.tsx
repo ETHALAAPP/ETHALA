@@ -1,4 +1,4 @@
-import { Ban, CalendarX, Check, Clock, Megaphone, PencilLine, Undo2, X } from "lucide-react";
+import { Ban, CalendarX, Check, CheckCheck, Clock, Megaphone, PencilLine, Undo2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
@@ -27,11 +27,16 @@ export type StatusKey =
   | "expired"
   | "open"
   | "notRetained"
-  | "outdated";
+  | "outdated"
+  /* ETHALA 1.0: an accepted arrangement the OWNER confirmed took place.
+     Derived from `completion`, never stored as a status. */
+  | "done";
 
 const STYLES: Record<StatusKey, { className: string; icon: typeof Check }> = {
-  pending: { className: "bg-sand text-foreground", icon: Clock },
-  open: { className: "bg-sand text-foreground", icon: Megaphone },
+  /* Sand is also the owner space's ground (ETHALA 1.0): a hairline keeps
+     the pill visible wherever it lands. */
+  pending: { className: "bg-sand text-foreground shadow-[inset_0_0_0_1px_hsl(var(--foreground)/0.14)]", icon: Clock },
+  open: { className: "bg-sand text-foreground shadow-[inset_0_0_0_1px_hsl(var(--foreground)/0.14)]", icon: Megaphone },
   accepted: { className: "bg-success/10 text-success", icon: Check },
   declined: { className: "bg-secondary text-muted-foreground", icon: X },
   notRetained: { className: "bg-secondary text-muted-foreground", icon: X },
@@ -41,6 +46,7 @@ const STYLES: Record<StatusKey, { className: string; icon: typeof Check }> = {
   /* The owner changed the request after this proposal: neutral, like the
      other ended states — it says what happened, not a fault. */
   outdated: { className: "bg-secondary text-muted-foreground", icon: PencilLine },
+  done: { className: "bg-success/10 text-success", icon: CheckCheck },
 };
 
 export default function StatusBadge({ status, className }: { status: StatusKey; className?: string }) {
