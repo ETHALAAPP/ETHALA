@@ -50,13 +50,13 @@ Success is a hand-over the owner felt calm and informed about, and a sitter who 
 
 - **Name: ETHALA.** Canonical string is the `common.appName` i18n key (`ETHALA` in en/fr, `ETHALA` in ar); prefer `t("common.appName")` over a literal. The legacy name "PetLink DZ" was removed in the Audit 1.1 rebrand and must not reappear.
 - **A real logo / brand asset set exists or is being produced** and future work should use it rather than inventing a mark.
-- **Brand feel (confirmed in the design system):** calm, human, reliable, warm, clean, contemporary, accessible.
+- **Brand feel (project brand commitment):** calm, human, reliable, warm, clean, contemporary, accessible.
 - **The current visual system is a baseline, not a ceiling.** The user explicitly authorized substantially redesigning the visual system, layouts, components, typography, color usage, navigation, spacing, and overall art direction where a stronger result is achievable. No visual decision is to be preserved merely because it already exists. This license covers appearance only — product truth, trust and safety rules, privacy, accessibility, core marketplace logic, and honest representation of functionality are preserved regardless.
-- `.claude/skills/nidz-design/NIDZ_DESIGN_SYSTEM.md` remains authoritative for **product, UX and trust rules**; its visual layer is open to replacement per the license above. Audit 1.2's white canvas and Inter-only typography are historical. The implemented 1.4 baseline uses a mist canvas `#EDF2F0`, white cards and Readex Pro for Latin and Arabic. The latest design workflow is §0.2 of the ETHALA design system and the 1.7 routing in `CLAUDE.md`; these permit scoped aesthetic autonomy while retaining product truth and brand anchors.
+- `CLAUDE.md` governs the design workflow; `DESIGN.md` describes the implemented visual baseline, which is open to replacement within the license above. Audit 1.2's white canvas and Inter-only typography are historical. The implemented 1.4 baseline uses mist `#EDF2F0`, white cards and Readex Pro for Latin and Arabic. The latest explicit brief governs authorized visual changes; product truth and mandatory safeguards remain.
 
 ## Evidence on Hand
 
-- **Real:** the product/UX specification (`.claude/skills/nidz-design/NIDZ_DESIGN_SYSTEM.md`), the screen-by-screen audit and plan (`docs/Audit 1.1.md`, `docs/NIDZ-1.1-IMPLEMENTATION-PLAN.md`), and the brand name and logo assets.
+- **Real:** the existing product documentation, the screen-by-screen audit and plan (`docs/Audit 1.1.md`, `docs/NIDZ-1.1-IMPLEMENTATION-PLAN.md`), and the brand name and logo assets.
 - **Not real:** every sitter, listing, rating, price, availability, and booking currently displayed is placeholder. There are no real reviews, no verified sitters, and no confirmed onboarded users.
 - Whether genuine sitter photography or real onboarded sitters will be available was **not confirmed** in the interview — until it is, treat all displayed people and content as placeholder and label it as such.
 

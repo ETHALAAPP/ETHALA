@@ -202,12 +202,7 @@ Every token and pattern below has call sites; nothing here is proposed. The
 technical source is `src/index.css` (the `:root` block and the component layer)
 and `tailwind.config.ts` (`theme.extend`).
 
-Two documents sit above this one and win when they disagree with it:
-
-- `.claude/skills/nidz-design/NIDZ_DESIGN_SYSTEM.md`, amendment §0.1 and its
-  implemented decisions §0.1-A to §0.1-G: product, UX, trust and the 1.4 visual
-  decisions.
-- `PRODUCT.md`: what ETHALA is and what it may claim.
+`PRODUCT.md` governs product truth and `CLAUDE.md` governs the design workflow. This file records the implemented baseline; the latest explicit user brief governs authorized visual changes.
 
 **Product truth outranks every visual decision in this file.** This file
 replaces the 1.3 description (white ground, Inter, hairline registers). That
@@ -258,7 +253,7 @@ footnote. Messages show when a note was written on this device and never
 A cool, quiet ground with one saturated action colour and warm tints reserved
 for living things. All values are HSL triplets in `src/index.css`; hex values
 here are the ones recorded in its comments. Contrasts below are the measured
-values recorded there and in §0.1-A.
+values recorded for the implemented baseline.
 
 ### Primary
 - **Signature Teal** (`primary`): the one action colour. Filled pills, the
@@ -321,7 +316,7 @@ pressable.
 
 **The Living Things Rule.** Terracotta, `brand-soft`, sand and sky carry
 animals and people. They never carry a state (hover, focus, selection, error)
-and never fill an action button. Two exceptions, both recorded in §0.1-A: the
+and never fill an action button. Two exceptions in the implemented baseline: the
 **resting** fill of an illustrated animal-category card, whose selection is
 carried by the 2.5px teal ring and the check badge; and sand on the pending
 and open statuses, always beside their icon (clock, megaphone).
