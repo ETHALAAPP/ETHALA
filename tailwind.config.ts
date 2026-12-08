@@ -1,6 +1,7 @@
 import type { Config } from "tailwindcss";
 import tailwindcssAnimate from "tailwindcss-animate";
 import tailwindcssRtl from "tailwindcss-rtl";
+import plugin from "tailwindcss/plugin";
 
 export default {
 	darkMode: ["class"],
@@ -26,11 +27,6 @@ export default {
 			}
 		},
 			extend: {
-				screens: {
-					/* A screen wider than it is tall enough to lay the welcome
-					   scene beside its text (ETHALA 1.0). */
-					'landscape-wide': { raw: '(min-aspect-ratio: 5/4)' }
-				},
 				fontFamily: {
 					/* ONE family, both scripts (since 1.4). Readex Pro was drawn for Arabic and Latin together, so
 					   the two scripts share weight, x-height and rhythm instead of
@@ -236,5 +232,13 @@ export default {
 			}
 		}
 	},
-	plugins: [tailwindcssAnimate, tailwindcssRtl],
+	plugins: [
+		tailwindcssAnimate,
+		tailwindcssRtl,
+		/* A screen wider than it is tall enough to lay the welcome scene beside
+		   its text (ETHALA 1.0). A VARIANT, not a `screens` entry: an object
+		   screen (`{ raw }`) makes Tailwind drop every `min-[…]` / `max-[…]`
+		   variant in the project. */
+		plugin(({ addVariant }) => addVariant("landscape-wide", "@media (min-aspect-ratio: 5/4)")),
+	],
 } satisfies Config;

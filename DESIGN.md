@@ -677,8 +677,10 @@ keys mirrored in Arabic, one tab stop. The view lives in the address.
   3.5rem)`, 1.04, -0.035em, rising in with its text and actions
   (`.welcome-rise`, staggered 60ms). Two full-width large pills: a white pill
   with teal text and a translucent white-ringed pill. On a wide screen
-  (`landscape-wide`, aspect at least 5/4) a cream veil runs from the start
-  edge and the pills return to teal and `surface`.
+  (`landscape-wide`, aspect at least 5/4 — a plugin variant, not a `screens`
+  entry, which would disable every `min-[…]`/`max-[…]` variant) a cream veil
+  runs from the start edge, the pills return to teal and `surface`, and in
+  Arabic the scene is mirrored so the people still face the words.
 - **Start** (`/start`): the « Immersive Organic Split », two halves of equal
   weight stacked and joined by one soft asymmetric curve. Top, the owner, on
   `owner` beige with an `owner-surface` icon tile (suitcase) and the owner's
