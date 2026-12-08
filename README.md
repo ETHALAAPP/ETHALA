@@ -11,7 +11,7 @@ npm i
 npm run dev            # http://localhost:8080
 ```
 
-The map (Explorer, sitter feed) uses Mapbox GL JS and reads a public `pk.` token from `VITE_MAPBOX_ACCESS_TOKEN` (put it in an ignored `.env.local`; see `docs/MAPBOX-SETUP.md`). Without a token the List view keeps working.
+Explorer, the sitter feed and the location picker use MapLibre GL JS and OpenFreeMap Positron. See [map setup and location privacy](docs/MAP-AND-LOCATION.md).
 
 ## Checks
 
@@ -23,6 +23,8 @@ npm run test:unit
 npm run build
 npm run test:e2e       # needs a dev server on :8080
 ```
+
+Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium` to run browser checks with system Chromium. `NIDZ_URL` overrides the dev server URL.
 
 ## Where things are
 

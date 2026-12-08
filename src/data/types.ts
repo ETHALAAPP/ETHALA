@@ -1,3 +1,5 @@
+import type { OwnerLocation, SitterLocation } from "./location";
+
 /* ---------------------------------------------------------------------------
    ETHALA DOMAIN TYPES — shared by the demo fixtures, the demo state store and
    every screen. One definition per concept: a request created by an owner and
@@ -260,6 +262,7 @@ export type SitterProfile = {
   /** The commune within `wilayaCode`, when the sitter gave one; "" otherwise.
       Optional: a wilaya alone is a complete answer. */
   communeCode: string;
+  publicLocation?: SitterLocation | null;
   headline: Localized;
   about: Localized;
   experience: SitterExperience;
@@ -346,6 +349,7 @@ export type OwnerNeed = {
   petId: string | null;
   wilayaCode: string | null;
   communeCode: string | null;
+  publicLocation?: OwnerLocation | null;
   /** « À proximité de moi » chosen (ETHALA 1.0). The position itself is
       never stored; `wilayaCode` is then the approximate zone it fell in. */
   nearMe: boolean;

@@ -1,28 +1,6 @@
-/* ---------------------------------------------------------------------------
-   CAN THIS DEVICE SHOW THE MAP? (ETHALA 1.0 §4)
-
-   Checked before Mapbox is even downloaded, so a phone that cannot draw it
-   never pays for the library, and the list stays the whole experience:
-
-     token     a public `pk.` token in VITE_MAPBOX_ACCESS_TOKEN (an ignored
-               `.env.local`); a missing or secret-looking value disables the
-               map. The value is never logged or shown;
-     webgl     Mapbox GL JS 3 draws with WebGL 2;
-     offline   no network, no tiles.
-
-   What can only be known by trying — a token Mapbox refuses, the trial
-   quota, a network error mid-load — comes back from the map itself
-   (`MapFailure`) and lands on the same list fallback.
-   ------------------------------------------------------------------------ */
-
-export type MapFailure = "token" | "webgl" | "offline" | "quota" | "network";
-
-export function mapboxToken(): string | null {
-  const raw = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN;
-  if (typeof raw !== "string") return null;
-  const token = raw.trim();
-  return token.startsWith("pk.") && token.length > 20 ? token : null;
-}
+export const MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
+export const ALGERIA_MAP_BOUNDS: [[number, number], [number, number]] = [[-14, 14], [18, 44]];
+export type MapFailure = "webgl" | "offline" | "network";
 
 let webgl: boolean | null = null;
 export function supportsWebGL2(): boolean {
@@ -38,17 +16,13 @@ export function supportsWebGL2(): boolean {
 
 /** The first reason the map cannot be tried here, or null. */
 export function mapPrecondition(): MapFailure | null {
-  if (!mapboxToken()) return "token";
   if (typeof navigator !== "undefined" && navigator.onLine === false) return "offline";
   if (!supportsWebGL2()) return "webgl";
   return null;
 }
 
 /** Classifies an error the map reported while loading. */
-export function classifyMapError(error: unknown): MapFailure {
-  const status = (error as { status?: number } | null)?.status;
-  if (status === 401 || status === 403) return "token";
-  if (status === 429) return "quota";
+export function classifyMapError(): MapFailure {
   if (typeof navigator !== "undefined" && navigator.onLine === false) return "offline";
   return "network";
 }
@@ -58,10 +32,10 @@ export function classifyMapError(error: unknown): MapFailure {
     position: it is the edges of the map the person looked at. */
 export type Bbox = readonly [west: number, south: number, east: number, north: number];
 
-const r2 = (n: number) => Math.round(n * 100) / 100;
-
 export function bboxToParam(b: Bbox): string {
-  return b.map(r2).join(",");
+  // Round outwards so a zoomed-in viewport remains nonempty and its visible
+  // markers remain inside the shared area.
+  return b.map((n, index) => (index < 2 ? Math.floor(n * 100) : Math.ceil(n * 100)) / 100).join(",");
 }
 
 export function bboxFromParam(value: string | null): Bbox | null {

@@ -83,7 +83,7 @@ export function PostCard({
           {area && (
             <p className="flex items-start gap-2">
               <MapPin className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-              <span className="min-w-0 break-words">{isolate(area)}</span>
+              <span className="min-w-0 break-words">{isolate(area)}{post.publicLocation && post.publicLocation.mode !== "administrative" ? ` · ${t("locationPicker.precision.area")}` : ""}</span>
             </p>
           )}
         </div>

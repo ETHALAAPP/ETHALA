@@ -128,7 +128,7 @@ export function pointToWilayaKm(point: readonly [number, number], wilayaId: stri
 /** The wilaya whose chef-lieu is nearest a device position — the approximate
     zone, never a claim about where the person lives (see the header). Null outside a plausible range of
     Algeria (more than 400 km from every chef-lieu). */
-export function nearestWilaya(lat: number, lng: number): string | null {
+export function nearestWilaya(lat: number, lng: number, maxKm = 400): string | null {
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
   let best: string | null = null;
   let bestKm = Number.POSITIVE_INFINITY;
@@ -139,5 +139,5 @@ export function nearestWilaya(lat: number, lng: number): string | null {
       best = id;
     }
   }
-  return bestKm <= 400 ? best : null;
+  return bestKm <= maxKm ? best : null;
 }

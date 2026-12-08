@@ -146,6 +146,9 @@ export default function SitterProfileView({
               <p className="mt-1 flex items-center gap-1.5 text-base text-muted-foreground">
                 <MapPin className="size-4 shrink-0" aria-hidden="true" />
                 <bdi>{location}</bdi>
+                {sitter.publicLocation && sitter.publicLocation.mode !== "administrative" && sitter.publicLocation.confirmed && (
+                  <span>· {t("locationPicker.precision.precise")}</span>
+                )}
               </p>
             )}
           </div>

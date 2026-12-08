@@ -73,6 +73,7 @@ export default function NeedPublish() {
       dates: need.dates,
       wilayaCode: need.wilayaCode,
       communeCode: need.communeCode,
+      publicLocation: need.publicLocation,
       ownerName: publicNameOf(account),
       status: "open",
       acceptedProposalId: null,
@@ -148,7 +149,9 @@ export default function NeedPublish() {
                 {t(`care.${need.careType}`)} · {formatDateRange(need.dates, locale)}
               </p>
               <p className="mt-1 text-muted-foreground">
-                {need.nearMe ? t("publish.areaFromPosition", { area: isolate(area ?? "") }) : isolate(area ?? "")}
+                {need.nearMe || (need.publicLocation && need.publicLocation.mode !== "administrative")
+                  ? t("publish.areaFromPosition", { area: isolate(area ?? "") })
+                  : isolate(area ?? "")}
               </p>
               <p className="mt-1 text-muted-foreground">
                 {pet.notes.trim() ? t("publish.needsShared") : pet.needsStatus === "nothing" ? t("publish.needsNothing") : t("publish.needsNone")}

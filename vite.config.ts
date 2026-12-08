@@ -13,6 +13,8 @@ export default defineConfig(() => ({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      // List-only visits should not download the renderer, its CSS or its worker.
+      workbox: { globIgnores: ["**/node_modules/**/*", "**/MapLibreMap-*", "**/maplibre-gl-worker-*"] },
       manifest: {
         name: 'ETHALA',
         short_name: 'ETHALA',

@@ -1,78 +1,24 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import mapboxgl from "mapbox-gl";
-import "mapbox-gl/dist/mapbox-gl.css";
+import * as maplibregl from "maplibre-gl";
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+import "maplibre-gl/dist/maplibre-gl.css";
 import { Loader2, LocateFixed, Search } from "lucide-react";
 
 import type { PositionError } from "@/hooks/use-device-position";
-import type { AppLocale } from "@/i18n";
+import { privacyRing } from "@/data/location";
 import { cn } from "@/lib/utils";
 
-import { classifyMapError, mapboxToken, type Bbox, type MapFailure } from "./map-support";
+import { ALGERIA_MAP_BOUNDS, MAP_STYLE_URL, classifyMapError, type Bbox, type MapFailure } from "./map-support";
 import type { MapZone } from "./zones";
 
-/* ---------------------------------------------------------------------------
-   THE MAP (ETHALA 1.0 §4) — Mapbox GL JS, loaded only when a map is shown.
-
-   ONE INSTANCE PER SCREEN. A map initialisation is a billed « load » (the
-   trial allows 5 000 a month), so the map is created once when the screen
-   first shows it and is then only fed new data: filters, selection and
-   theme never rebuild it. The parent keeps it mounted (hidden) while the
-   list is shown.
-
-   WHAT IS DRAWN. One marker per ZONE — the wilaya, placed at its chef-lieu
-   (`algeria/positions.ts`), never at anybody's address: ETHALA holds no
-   other position for a profile or a request, and this map never invents
-   one. Zones close together cluster (Mapbox's own GeoJSON clustering,
-   drawn as HTML so every marker is a real, focusable button). A zone with
-   one result shows its price when prices are comparable (one service
-   chosen), its animal for a published request, or a neutral paw.
-
-   The person's OWN position, when they asked for it this visit, is a dot —
-   coarse, in memory, sent by ETHALA to nobody (`data/device-position.ts`);
-   flying to it makes Mapbox serve that area's tiles, as panning does.
-
-   WHAT MAPBOX RECEIVES. Tile and style requests for the area on screen, and
-   the library's own load and performance events (events.mapbox.com, with an
-   anonymous id it keeps in localStorage). None of them carries the device
-   position or anything about a profile or a request.
-
-   Attribution and the Mapbox logo stay, as the terms require.
-   ------------------------------------------------------------------------ */
-
-/** A space token as a colour Mapbox reads (`hsl(h, s%, l%)`), or null. */
-function tokenColor(name: string, alpha = 1): string | null {
-  const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  const parts = raw.split(/\s+/);
-  if (parts.length !== 3) return null;
-  return alpha === 1 ? `hsl(${parts.join(", ")})` : `hsla(${parts.join(", ")}, ${alpha})`;
-}
-
-/** The map's land and water take the space's ground (owner cream, sitter
-    sage), so the map sits in the screen instead of on top of it. Only the
-    two base layers of the Mapbox style, and only when they exist. */
-function tintGround(map: mapboxgl.Map) {
-  const land = tokenColor("--card");
-  const water = tokenColor("--primary-soft");
-  try {
-    if (land && map.getLayer("land")) map.setPaintProperty("land", "background-color", land);
-    if (water && map.getLayer("water")) map.setPaintProperty("water", "fill-color", water);
-  } catch {
-    /* A style without these layers keeps its own colours. */
-  }
-}
-
-/** Algeria, with a margin wide enough that a northern zone can sit in the
-    middle of a tall phone map: the map never wanders to another continent,
-    but the coast is never pinned to the top edge either. */
-const BOUNDS: [[number, number], [number, number]] = [
-  [-14, 14],
-  [18, 44],
-];
 const START: { center: [number, number]; zoom: number } = { center: [2.6, 31.5], zoom: 3.9 };
 const LOAD_TIMEOUT_MS = 15_000;
 
-export type MapboxMapProps = {
+// Vite's optimized dependency and production chunk do not sit beside the upstream worker.
+maplibregl.setWorkerUrl(workerUrl);
+
+export type MapLibreMapProps = {
   zones: MapZone[];
   selectedId: string | null;
   onSelect: (id: string | null) => void;
@@ -89,21 +35,22 @@ export type MapboxMapProps = {
   locateError: PositionError | null;
   onAreaSearch: (bbox: Bbox) => void;
   onFailure: (reason: MapFailure) => void;
-  locale: AppLocale;
+  /** A private, draft-only selection mode sharing the same map configuration. */
+  picker?: { point: readonly [number, number]; onMove: (point: [number, number]) => void; onReady: (ready: boolean) => void; onMoving: (moving: boolean) => void };
   /** Accessible name of the map region. */
   label: string;
   className?: string;
 };
 
-function pointsBounds(points: readonly (readonly [number, number])[]): mapboxgl.LngLatBounds | null {
+function pointsBounds(points: readonly (readonly [number, number])[]): maplibregl.LngLatBounds | null {
   if (points.length === 0) return null;
-  const bounds = new mapboxgl.LngLatBounds();
+  const bounds = new maplibregl.LngLatBounds();
   for (const [lat, lng] of points) bounds.extend([lng, lat]);
   return bounds;
 }
 
 /* Reduced motion, from the device OR from Paramètres › Préférences (the
-   `reduce-motion` class): Mapbox only knows the device setting, so every
+   `reduce-motion` class): the renderer only knows the device setting, so every
    camera move asks both and jumps instead of flying when either is on. */
 function motionReduced(): boolean {
   return (
@@ -112,12 +59,12 @@ function motionReduced(): boolean {
   );
 }
 const stillCamera = (): { duration?: number } => (motionReduced() ? { duration: 0 } : {});
-function flyOrJump(map: mapboxgl.Map, target: { center: mapboxgl.LngLatLike; zoom: number }) {
+function flyOrJump(map: maplibregl.Map, target: { center: maplibregl.LngLatLike; zoom: number }) {
   if (motionReduced()) map.jumpTo(target);
   else map.flyTo(target);
 }
 
-export default function MapboxMap({
+export default function MapLibreMap({
   zones,
   selectedId,
   onSelect,
@@ -128,31 +75,28 @@ export default function MapboxMap({
   locateError,
   onAreaSearch,
   onFailure,
-  locale,
+  picker,
   label,
   className,
-}: MapboxMapProps) {
+}: MapLibreMapProps) {
   const { t } = useTranslation();
   const container = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<mapboxgl.Map | null>(null);
-  const markers = useRef(new Map<string, { marker: mapboxgl.Marker; el: HTMLButtonElement }>());
-  const userMarker = useRef<mapboxgl.Marker | null>(null);
+  const mapRef = useRef<maplibregl.Map | null>(null);
+  const markers = useRef(new Map<string, { marker: maplibregl.Marker; el: HTMLButtonElement }>());
+  const userMarker = useRef<maplibregl.Marker | null>(null);
   const [ready, setReady] = useState(false);
   const [moved, setMoved] = useState(false);
   const wantRecenter = useRef(false);
+  const zonesById = useMemo(() => new Map(zones.map((zone) => [zone.id, zone])), [zones]);
 
   /* The latest callbacks, read by handlers registered once at creation. */
-  const latest = useRef({ onSelect, onFailure });
-  latest.current = { onSelect, onFailure };
+  const latest = useRef({ onSelect, onFailure, picker });
+  latest.current = { onSelect, onFailure, picker };
 
   /* ------------------------------------------------------------- create */
   useEffect(() => {
-    const token = mapboxToken();
-    if (!container.current || !token) {
-      latest.current.onFailure("token");
-      return;
-    }
-    mapboxgl.accessToken = token;
+    if (!container.current) return;
+    const selection = latest.current.picker;
     let failed = false;
     const fail = (reason: MapFailure) => {
       if (failed) return;
@@ -160,59 +104,65 @@ export default function MapboxMap({
       latest.current.onFailure(reason);
     };
 
-    let map: mapboxgl.Map;
+    let map: maplibregl.Map;
     try {
-      map = new mapboxgl.Map({
+      map = new maplibregl.Map({
         container: container.current,
-        style: "mapbox://styles/mapbox/light-v11",
-        center: START.center,
-        zoom: START.zoom,
+        style: MAP_STYLE_URL,
+        center: selection ? [selection.point[1], selection.point[0]] : START.center,
+        zoom: selection ? 12 : START.zoom,
         minZoom: 3,
-        maxZoom: 12,
-        maxBounds: BOUNDS,
-        language: locale,
+        maxZoom: 17,
+        maxBounds: ALGERIA_MAP_BOUNDS,
+        renderWorldCopies: false,
         dragRotate: false,
-        pitchWithRotate: false,
+        maxPitch: 0,
         touchPitch: false,
         cooperativeGestures: false,
-        attributionControl: true,
+        attributionControl: { compact: true },
         locale: {
           "NavigationControl.ZoomIn": t("map.zoomIn"),
           "NavigationControl.ZoomOut": t("map.zoomOut"),
         },
       });
-    } catch (error) {
-      fail(classifyMapError(error));
+    } catch {
+      fail(classifyMapError());
       return;
     }
     mapRef.current = map;
-    /* Development only: lets the browser checks read the camera. */
-    if (import.meta.env.DEV) (window as unknown as { __ethalaMap?: mapboxgl.Map }).__ethalaMap = map;
     map.touchZoomRotate.disableRotation();
-    map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), document.dir === "rtl" ? "top-left" : "top-right");
+    map.keyboard.disableRotation();
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), document.dir === "rtl" ? "top-left" : "top-right");
     map.getCanvas().setAttribute("aria-label", label);
 
     const timer = window.setTimeout(() => {
-      if (!map.loaded()) fail("network");
+      fail("network");
     }, LOAD_TIMEOUT_MS);
 
-    map.on("error", (event) => {
-      const status = (event.error as { status?: number } | undefined)?.status;
-      /* Before the style is in, any error means no map. After it, a stray
-         tile is not worth losing the map for — but a refused token or the
-         quota is. */
-      if (!map.isStyleLoaded() || status === 401 || status === 403 || status === 429) fail(classifyMapError(event.error));
+    let loaded = false;
+    map.on("error", () => {
+      if (!loaded) fail(classifyMapError());
     });
 
     map.on("load", () => {
+      loaded = true;
       window.clearTimeout(timer);
-      tintGround(map);
+      if (selection) {
+        setReady(true);
+        latest.current.picker?.onReady(true);
+        return;
+      }
+      map.addSource("privacy-areas", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      const primary = getComputedStyle(document.documentElement).getPropertyValue("--primary").trim().split(/\s+/).join(", ");
+      const areaColor = `hsl(${primary})`;
+      map.addLayer({ id: "privacy-fill", type: "fill", source: "privacy-areas", paint: { "fill-color": areaColor, "fill-opacity": 0.14 } });
+      map.addLayer({ id: "privacy-outline", type: "line", source: "privacy-areas", paint: { "line-color": areaColor, "line-opacity": 0.8, "line-width": 1.5, "line-dasharray": [2, 2] } });
       map.addSource("zones", {
         type: "geojson",
         data: { type: "FeatureCollection", features: [] },
         cluster: true,
         clusterRadius: 46,
-        clusterMaxZoom: 8,
+        clusterMaxZoom: 13,
         clusterProperties: { total: ["+", ["get", "count"]] },
       });
       /* Invisible: it only makes the source's features queryable. */
@@ -222,7 +172,14 @@ export default function MapboxMap({
 
     /* « Rechercher dans cette zone » appears after the PERSON moved the map
        — never after the map framed results itself. */
+    if (selection) map.on("movestart", () => latest.current.picker?.onMoving(true));
     map.on("moveend", (event) => {
+      if (selection) {
+        const { lat, lng } = map.getCenter();
+        latest.current.picker?.onMove([lat, lng]);
+        latest.current.picker?.onMoving(false);
+        return;
+      }
       if ((event as { originalEvent?: Event }).originalEvent) setMoved(true);
     });
 
@@ -253,7 +210,7 @@ export default function MapboxMap({
       const cluster = Boolean(props.cluster);
       const key = cluster ? `c:${props.cluster_id}` : `z:${props.id}`;
       if (seen.has(key)) continue;
-      const zone = cluster ? null : zones.find((z) => z.id === String(props.id));
+      const zone = cluster ? null : zonesById.get(String(props.id));
       if (!cluster && !zone) continue;
       seen.add(key);
       let entry = markers.current.get(key);
@@ -263,32 +220,35 @@ export default function MapboxMap({
         /* Before the Marker: it adds role="img" to an element without one. */
         el.setAttribute("role", "button");
         el.classList.add("ethala-pin");
-        const marker = new mapboxgl.Marker({ element: el, anchor: "center" }).setLngLat(coords).addTo(map);
+        const marker = new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat(coords).addTo(map);
         entry = { marker, el };
         markers.current.set(key, entry);
         if (cluster) {
           const clusterId = Number(props.cluster_id);
-          el.addEventListener("click", (e) => {
+          el.addEventListener("click", async (e) => {
             e.stopPropagation();
-            (map.getSource("zones") as mapboxgl.GeoJSONSource).getClusterExpansionZoom(clusterId, (err, zoom) => {
-              if (err || zoom == null) return;
-              map.easeTo({ center: coords, zoom: zoom + 0.3, ...stillCamera() });
-            });
+            try {
+              const source = map.getSource<maplibregl.GeoJSONSource>("zones");
+              const zoom = await source?.getClusterExpansionZoom(clusterId);
+              if (zoom != null && el.isConnected) map.easeTo({ center: marker.getLngLat(), zoom: zoom + 0.3, ...stillCamera() });
+            } catch {
+              // The source may have changed while the worker was expanding the cluster.
+            }
           });
         } else {
           const id = String(props.id);
           el.addEventListener("click", (e) => {
             e.stopPropagation();
             latest.current.onSelect(id);
-            map.easeTo({ center: coords, offset: [0, -60], ...stillCamera() });
+            map.easeTo({ center: marker.getLngLat(), offset: [0, -60], ...stillCamera() });
           });
         }
       }
-      const { el } = entry;
+      const { el, marker } = entry;
+      const previous = marker.getLngLat();
+      if (previous.lng !== coords[0] || previous.lat !== coords[1]) marker.setLngLat(coords);
       if (cluster) {
         const total = Number(props.total) || 0;
-        /* Classes are Mapbox's to manage (`mapboxgl-marker` positions the
-           element); the look is driven by attributes. */
         el.dataset.variant = "cluster";
         el.textContent = String(total);
         el.setAttribute("aria-label", t("map.cluster", { count: total }));
@@ -299,6 +259,7 @@ export default function MapboxMap({
       el.dataset.variant = zone.art ? "art" : zone.label ? "price" : zone.count > 1 ? "count" : "dot";
       el.setAttribute("aria-pressed", String(isSelected));
       el.setAttribute("aria-label", zone.name);
+      el.dataset.approximate = String(Boolean(zone.approximate));
       /* Rebuilt only when what it shows changed: a marker is redrawn on every
          frame of a pan. */
       const signature = `${zone.art ?? ""}|${zone.label ?? ""}|${zone.count}`;
@@ -344,13 +305,21 @@ export default function MapboxMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready) return;
-    (map.getSource("zones") as mapboxgl.GeoJSONSource | undefined)?.setData({
+    map.getSource<maplibregl.GeoJSONSource>("zones")?.setData({
       type: "FeatureCollection",
       features: zones.map((z) => ({
         type: "Feature",
         geometry: { type: "Point", coordinates: [z.position[1], z.position[0]] },
         properties: { id: z.id, count: z.count },
       })),
+    });
+    map.getSource<maplibregl.GeoJSONSource>("privacy-areas")?.setData({
+      type: "FeatureCollection",
+      features: zones.flatMap(({ position, radiusM }) => radiusM ? [{
+        type: "Feature",
+        properties: {},
+        geometry: { type: "Polygon", coordinates: [privacyRing(position, radiusM)] },
+      }] : []),
     });
   }, [ready, zones]);
 
@@ -389,7 +358,7 @@ export default function MapboxMap({
       const el = document.createElement("span");
       el.className = "ethala-me";
       el.setAttribute("aria-hidden", "true");
-      userMarker.current = new mapboxgl.Marker({ element: el }).setLngLat(lngLat).addTo(map);
+      userMarker.current = new maplibregl.Marker({ element: el }).setLngLat(lngLat).addTo(map);
     } else {
       userMarker.current.setLngLat(lngLat);
     }
@@ -443,14 +412,17 @@ export default function MapboxMap({
         ref={container}
         role="region"
         aria-label={label}
-        /* Sized by height, not insets: mapbox-gl.css makes its container
-           `position: relative`, which would cancel `absolute inset-0`. */
         className="size-full"
         onClick={(e) => {
           /* A tap on the map itself, not a marker, clears the selection. */
           if ((e.target as HTMLElement).tagName === "CANVAS") onSelect(null);
         }}
       />
+      {picker && ready && (
+        <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 grid size-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-primary bg-card text-primary shadow-raised">
+          <LocateFixed className="size-5" />
+        </span>
+      )}
       {!ready && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center" role="status">
           <span className="flex items-center gap-2 rounded-full bg-card px-4 py-2 text-sm text-foreground shadow-pill">
@@ -459,7 +431,7 @@ export default function MapboxMap({
           </span>
         </div>
       )}
-      {ready && moved && (
+      {ready && !picker && moved && (
         <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">
           <button
             type="button"
@@ -471,7 +443,7 @@ export default function MapboxMap({
           </button>
         </div>
       )}
-      {ready && (
+      {ready && !picker && (
         <button
           type="button"
           onClick={recenter}

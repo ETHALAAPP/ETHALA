@@ -11,8 +11,9 @@ import { DemoNotice } from "@/components/shared/trust";
 import SitterCard from "@/components/sitter/SitterCard";
 import { useReasonLabel } from "@/components/sitter/use-reason-label";
 import { Button } from "@/components/ui/button";
-import { placeName } from "@/data/algeria";
+import { placeName, wilayaName, wilayaOfPlace } from "@/data/algeria";
 import { classificationOf, servicesFor } from "@/data/animal-catalogue";
+import { pointWilaya, publicPoint, type LocationPoint } from "@/data/location";
 import { kindsOf } from "@/data/animal-kinds";
 import {
   EMPTY_CRITERIA,
@@ -41,7 +42,7 @@ import ExploreMap from "./ExploreMap";
 import ExploreSheet from "./ExploreSheet";
 import LocationSheet from "./LocationSheet";
 import { bboxFromParam, bboxToParam, type Bbox } from "./map-support";
-import { groupByZone, inArea, zoneName, zonePosition, type MapZone } from "./zones";
+import { groupByZone, inArea, type MapZone } from "./zones";
 
 const ANY = "any";
 
@@ -78,8 +79,10 @@ export default function OwnerExplore({
   const criteria = useMemo(() => parseCriteria(new URLSearchParams(paramKey)), [paramKey]);
   const display: ExploreDisplay = params.get("display") === "map" ? "map" : "list";
   const area = useMemo(() => bboxFromParam(params.get("area")), [params]);
+  const [searchPoint, setSearchPoint] = useState<LocationPoint | null>(null);
+  const manualPoint = criteria.near || criteria.wilaya || criteria.commune ? null : searchPoint;
 
-  const write = (next: SearchCriteria, view: { display?: ExploreDisplay; area?: Bbox | null } = {}) => {
+  const write = (next: SearchCriteria, view: { display?: ExploreDisplay; area?: Bbox | null; preservePublicationPlace?: boolean } = {}) => {
     const normalized = normalizeCriteria(next);
     const d = view.display ?? display;
     const a = view.area === undefined ? area : view.area;
@@ -92,23 +95,42 @@ export default function OwnerExplore({
       },
       { replace: true, preventScrollReset: true },
     );
-    if (syncNeed) dispatch({ type: "setNeed", patch: needPatchFromCriteria(normalized) });
+    if (syncNeed) {
+      const patch = needPatchFromCriteria(normalized);
+      if (state.need.publicLocation || normalized.near || manualPoint || view.preservePublicationPlace) {
+        // Browsing from a private search origin must not replace the publication location.
+        delete patch.wilayaCode;
+        delete patch.communeCode;
+        delete patch.nearMe;
+      }
+      dispatch({ type: "setNeed", patch });
+    }
   };
 
   /* ----------------------------------------------------------- results */
   const device = useDevicePoint();
   const position = useDevicePosition();
   const point = useMemo(() => (device ? ([device.lat, device.lng] as const) : null), [device]);
+  const needLocation = syncNeed && criteria.wilaya === state.need.wilayaCode && criteria.commune === state.need.communeCode
+    ? state.need.publicLocation : null;
+  const needPoint = useMemo(() => needLocation && needLocation.mode !== "administrative"
+    ? publicPoint({ publicLocation: needLocation })?.point ?? null
+    : null, [needLocation]);
   const home = state.account?.wilayaId || state.account?.communeId ? { wilayaCode: state.account.wilayaId, communeCode: state.account.communeId } : null;
   const pool = useMemo(() => publicSitters(state, { excludeOwn: !syncNeed }), [state, syncNeed]);
-  const all = useMemo(() => matchSitters(pool, criteria, home, lng, point), [pool, criteria, home?.wilayaCode, home?.communeCode, lng, point]); // eslint-disable-line react-hooks/exhaustive-deps
+  const all = useMemo(
+    () => matchSitters(pool, manualPoint || (needPoint && !criteria.near) ? {
+      ...criteria, near: true, wilaya: manualPoint ? pointWilaya(manualPoint) : criteria.wilaya,
+    } : criteria, home, lng, manualPoint ?? (criteria.near ? point : needPoint)),
+    [pool, criteria, home?.wilayaCode, home?.communeCode, lng, point, manualPoint, needPoint], // eslint-disable-line react-hooks/exhaustive-deps
+  );
   const results = useMemo(() => all.filter((r) => inArea(area, r.sitter)), [all, area]);
   const { universal, perResult } = useMemo(() => partitionReasons(results), [results]);
   const reasonLabel = useReasonLabel();
   const groups = useMemo(() => splitByDistance(results), [results]);
   const search = new URLSearchParams(criteriaToParams(criteria)).toString();
 
-  const orderFrom = criteria.near && point ? "me" : criteria.commune || criteria.wilaya ? "zone" : home ? "home" : null;
+  const orderFrom = criteria.near && point ? "me" : manualPoint || criteria.commune || criteria.wilaya ? "zone" : home ? "home" : null;
   const priceOrder = criteria.sort === "price" && criteria.care !== null;
   const orderText =
     results.length < 2
@@ -126,7 +148,7 @@ export default function OwnerExplore({
         );
   const countText = t("explore.count", { count: results.length });
 
-  const placeLabel = criteria.near
+  const placeLabel = manualPoint ? t("locationPicker.searchPoint") : criteria.near
     ? t("needFlow.location.nearby")
     : (placeName({ wilayaCode: criteria.wilaya, communeCode: criteria.commune }, lng) ?? t("explore.anyWilaya"));
 
@@ -150,24 +172,26 @@ export default function OwnerExplore({
   const [mapOpened, setMapOpened] = useState(display === "map");
   if (display === "map" && !mapOpened) setMapOpened(true);
   const [selected, setSelected] = useState<string | null>(null);
-  const placed = useMemo(() => groupByZone(results.map((r) => ({ ...r, wilayaCode: r.sitter.wilayaCode, communeCode: r.sitter.communeCode }))), [results]);
+  const placed = useMemo(() => groupByZone(results, (r) => r.sitter), [results]);
   const zones: MapZone[] = useMemo(
     () =>
-      [...placed.zones].map(([id, items]) => ({
+      [...placed.zones].map(([id, { items, location }]) => ({
         id,
-        position: zonePosition(id),
+        position: location.point,
+        approximate: location.precision !== "precise",
         count: items.length,
         /* A price only where prices compare: one service chosen. */
         label: items.length === 1 && criteria.care ? formatDZD(items[0].rate.amount, lng) : null,
         art: null,
         name:
           items.length === 1
-            ? t("map.zoneOne", { name: items[0].sitter.publicName, zone: zoneName(id, lng) })
-            : t("map.zoneMany", { count: items.length, zone: zoneName(id, lng) }),
+            ? t(location.precision === "precise" ? "map.preciseMarker" : "map.zoneOne", { name: items[0].sitter.publicName, zone: placeName(items[0].sitter, lng) })
+            : t("map.zoneMany", { count: items.length, zone: wilayaName(wilayaOfPlace(items[0].sitter), lng) }),
       })),
     [placed, criteria.care, lng, t],
   );
-  const selectedItems = selected ? (placed.zones.get(selected) ?? []) : [];
+  const selection = selected ? placed.zones.get(selected) : null;
+  const selectedItems = selection?.items ?? [];
   const frameKey = new URLSearchParams(criteriaToParams({ ...criteria, sort: "default" })).toString();
 
   const card = (r: SearchResult) => (
@@ -300,12 +324,11 @@ export default function OwnerExplore({
               setSelected(null);
               write(criteria, { area: bbox });
             }}
-            locale={lng}
             label={t("map.label.owner")}
             onShowList={() => write(criteria, { display: "list" })}
             preview={
               selectedItems.length > 0 ? (
-                <ZonePreview zoneId={selected as string} onClose={() => setSelected(null)}>
+                <ZonePreview name={selectedItems.length === 1 ? placeName(selectedItems[0].sitter, lng) : wilayaName(wilayaOfPlace(selectedItems[0].sitter), lng)} precision={selection?.location.precision ?? "wilaya"} onClose={() => setSelected(null)}>
                   {selectedItems.map((r) => (
                     <SitterMini key={r.sitter.id} result={r} search={search} care={criteria.care} />
                   ))}
@@ -319,8 +342,11 @@ export default function OwnerExplore({
       <LocationSheet
         open={placeOpen}
         onOpenChange={setPlaceOpen}
-        value={{ near: criteria.near, wilaya: criteria.wilaya, commune: criteria.commune }}
-        onApply={(place) => write({ ...criteria, near: place.near, wilaya: place.wilaya, commune: place.commune }, { area: null })}
+        value={{ near: criteria.near, wilaya: criteria.wilaya, commune: criteria.commune, point: manualPoint }}
+        onApply={(place) => {
+          setSearchPoint(place.point ?? null);
+          write({ ...criteria, near: place.near, wilaya: place.wilaya, commune: place.commune }, { area: null, preservePublicationPlace: Boolean(place.point) });
+        }}
       />
 
       <ExploreSheet
@@ -451,21 +477,22 @@ export default function OwnerExplore({
 
 /** The card laid over the map's foot for the selected zone: one result, or a
     row to swipe through when the zone holds several. */
-export function ZonePreview({ zoneId, onClose, children }: { zoneId: string; onClose: () => void; children: ReactNode }) {
+export function ZonePreview({ name, precision, onClose, children }: { name: string | null; precision: "precise" | "area" | "commune" | "wilaya"; onClose: () => void; children: ReactNode }) {
   const { t } = useTranslation();
-  const lng = useAppLocale();
   return (
     /* One panel holding the zone, its close button and its results — at a
        readable width on a wide map, so « Fermer » never drifts away from
        what it closes. */
-    <div className="absolute inset-x-0 bottom-6 z-10 px-3 animate-fade-in">
+    <div className="absolute inset-x-0 bottom-14 z-10 px-3 animate-fade-in">
       <div className="mx-auto w-full max-w-2xl rounded-3xl bg-card p-2 shadow-raised">
         <div className="flex items-center justify-between gap-2 ps-2">
-          <p className="flex min-w-0 items-center gap-1.5 text-[0.8125rem] font-semibold text-foreground">
+          <div className="flex min-w-0 items-center gap-1.5 text-[0.8125rem] font-semibold text-foreground">
             <MapPin className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
-            <bdi className="truncate">{zoneName(zoneId, lng)}</bdi>
-            <span className="shrink-0 font-normal text-muted-foreground">· {t("map.approxShort")}</span>
-          </p>
+            <p className="min-w-0">
+              <bdi className="block truncate">{name}</bdi>
+              <span className="block font-normal text-muted-foreground">{t(`locationPicker.precision.${precision}`)}</span>
+            </p>
+          </div>
           <button
             type="button"
             onClick={onClose}

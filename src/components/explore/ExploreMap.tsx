@@ -6,10 +6,9 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import { mapPrecondition, type MapFailure } from "./map-support";
-import type { MapboxMapProps } from "./MapboxMap";
+import type { MapLibreMapProps } from "./MapLibreMap";
 
-/* Mapbox (≈ 1.5 MB) is fetched the first time a map is shown, never before. */
-const MapboxMap = lazy(() => import("./MapboxMap"));
+const MapLibreMap = lazy(() => import("./MapLibreMap"));
 
 /** A failed download of the map chunk (offline) lands on the fallback, not
     on the app-wide crash screen. */
@@ -27,8 +26,7 @@ class ChunkBoundary extends Component<{ onError: () => void; children: ReactNode
 }
 
 /**
- * The map, or why there is none (ETHALA 1.0 §4). Every failure — no token,
- * no WebGL 2, offline, a refused token, the trial quota, a network error —
+ * Map failures (WebGL, offline, network)
  * says so in one line and hands back to the list, which always holds the
  * same results. `preview` is the card of the selected zone, laid over the
  * map's foot.
@@ -70,23 +68,23 @@ export default function ExploreMap({
   preview,
   className,
   ...props
-}: Omit<MapboxMapProps, "onFailure"> & { onShowList: () => void; preview?: ReactNode; className?: string }) {
+}: Omit<MapLibreMapProps, "onFailure"> & { onShowList: () => void; preview?: ReactNode; className?: string }) {
   const { t } = useTranslation();
   const [failure, setFailure] = useState<MapFailure | null>(() => mapPrecondition());
   const [ref, height] = useFillHeight();
 
   return (
-    <div ref={ref} style={height ? { height } : undefined} className={cn("relative h-[26rem] overflow-hidden rounded-3xl bg-muted", className)}>
+    <div ref={ref} style={height && !props.picker ? { height } : undefined} className={cn("relative h-[26rem] overflow-hidden rounded-3xl bg-muted", className)}>
       {failure ? (
         <div role="status" className="flex size-full flex-col items-center justify-center gap-3 p-6 text-center">
           <span className="flex size-12 items-center justify-center rounded-full bg-card text-muted-foreground shadow-pill">
             <MapPinOff className="size-6" aria-hidden="true" />
           </span>
           <p className="max-w-[34ch] text-[0.9375rem] font-semibold text-foreground">{t("map.unavailable")}</p>
-          <p className="max-w-[40ch] text-sm text-muted-foreground">{t(`map.failure.${failure}`)}</p>
+          <p className="max-w-[40ch] text-sm text-muted-foreground">{t(props.picker ? "locationPicker.mapUnavailable" : `map.failure.${failure}`)}</p>
           <Button type="button" variant="surface" onClick={onShowList}>
-            <List aria-hidden="true" />
-            {t("map.showList")}
+            {!props.picker && <List aria-hidden="true" />}
+            {t(props.picker ? "needFlow.location.chooseManually" : "map.showList")}
           </Button>
         </div>
       ) : (
@@ -98,7 +96,10 @@ export default function ExploreMap({
               </div>
             }
           >
-            <MapboxMap {...props} onFailure={setFailure} />
+            <MapLibreMap {...props} onFailure={(reason) => {
+              props.picker?.onReady(false);
+              setFailure(reason);
+            }} />
           </Suspense>
         </ChunkBoundary>
       )}

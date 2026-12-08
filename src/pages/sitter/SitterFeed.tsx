@@ -10,7 +10,8 @@ import ExploreSheet from "@/components/explore/ExploreSheet";
 import LocationSheet from "@/components/explore/LocationSheet";
 import { ZonePreview } from "@/components/explore/OwnerExplore";
 import { bboxFromParam, bboxToParam, type Bbox } from "@/components/explore/map-support";
-import { groupByZone, inArea, zoneName, zonePosition, type MapZone } from "@/components/explore/zones";
+import { groupByZone, inArea, type MapZone } from "@/components/explore/zones";
+import { pointWilaya, type LocationPoint } from "@/data/location";
 import { ANIMAL_ART } from "@/components/illustrations/animal-art";
 import { AnimalPortrait } from "@/components/illustrations/animals";
 import { PostCard } from "@/components/posts/post-ui";
@@ -78,6 +79,8 @@ export default function SitterFeed() {
   const visibility = sitterVisibility(state);
   const device = useDevicePoint();
   const position = useDevicePosition();
+  const [searchPoint, setSearchPoint] = useState<LocationPoint | null>(null);
+  const manualPoint = criteria.near || criteria.wilaya || criteria.commune ? null : searchPoint;
   const point = useMemo(() => (device ? ([device.lat, device.lng] as const) : null), [device]);
 
   const write = (next: FeedCriteria, view: { display?: ExploreDisplay; area?: Bbox | null } = {}) => {
@@ -92,14 +95,15 @@ export default function SitterFeed() {
   /* Ordered from the device (asked this visit), a zone chosen, or the
      profile's own zone. */
   const origin = useMemo(() => {
+    if (manualPoint) return { wilayaCode: pointWilaya(manualPoint), communeCode: null, point: manualPoint };
     if (criteria.near && device) return { wilayaCode: device.wilayaId, communeCode: null, point };
-    if (criteria.wilaya || criteria.commune) return { wilayaCode: criteria.wilaya, communeCode: criteria.commune };
-    return profile ? { wilayaCode: profile.wilayaCode || null, communeCode: profile.communeCode || null } : null;
-  }, [criteria.near, criteria.wilaya, criteria.commune, device, point, profile]);
+    if (criteria.wilaya || criteria.commune) return { wilayaCode: criteria.wilaya, communeCode: criteria.commune, publicLocation: { mode: "administrative" as const } };
+    return profile ? { wilayaCode: profile.wilayaCode || null, communeCode: profile.communeCode || null, publicLocation: profile.publicLocation } : null;
+  }, [criteria.near, criteria.wilaya, criteria.commune, device, point, profile, manualPoint]);
 
   const { entries, counts } = useMemo(
-    () => (profile ? feedEntries(feedPosts(state), profile, criteria, origin, toISODate(today())) : { entries: [], counts: { forYou: 0, all: 0 } }),
-    [state, profile, criteria, origin],
+    () => (profile ? feedEntries(feedPosts(state), profile, manualPoint ? usableDistance({ ...criteria, near: true }, null) : criteria, origin, toISODate(today())) : { entries: [], counts: { forYou: 0, all: 0 } }),
+    [state, profile, criteria, origin, manualPoint],
   );
   const shown = useMemo(() => entries.filter((e) => inArea(area, e.post)), [entries, area]);
 
@@ -112,12 +116,14 @@ export default function SitterFeed() {
   const [mapOpened, setMapOpened] = useState(display === "map");
   if (display === "map" && !mapOpened) setMapOpened(true);
   const [selected, setSelected] = useState<string | null>(null);
-  const placed = useMemo(() => groupByZone(shown.map((e) => ({ ...e, wilayaCode: e.post.wilayaCode, communeCode: e.post.communeCode }))), [shown]);
+  const placed = useMemo(() => groupByZone(shown, (e) => e.post), [shown]);
   const zones: MapZone[] = useMemo(
     () =>
-      [...placed.zones].map(([id, items]) => ({
+      [...placed.zones].map(([id, { items, location }]) => ({
         id,
-        position: zonePosition(id),
+        position: location.point,
+        radiusM: location.radiusM,
+        approximate: true,
         count: items.length,
         label: null,
         /* The zone's animal: its illustration — the first request's when a
@@ -125,8 +131,8 @@ export default function SitterFeed() {
         art: ANIMAL_ART[items[0].post.pet.species].small,
         name:
           items.length === 1
-            ? t("map.zoneOne", { name: `${items[0].post.pet.name} (${categoryText(items[0].post.pet, t)})`, zone: zoneName(id, lng) })
-            : t("map.zoneMany", { count: items.length, zone: zoneName(id, lng) }),
+            ? t("map.zoneOne", { name: `${items[0].post.pet.name} (${categoryText(items[0].post.pet, t)})`, zone: placeName(items[0].post, lng) })
+            : t("map.zoneMany", { count: items.length, zone: placeName({ wilayaCode: items[0].post.wilayaCode }, lng) }),
       })),
     [placed, lng, t],
   );
@@ -136,14 +142,15 @@ export default function SitterFeed() {
 
   const listed = visibility === "listed";
   const undeclared = profile.acceptedSpecies.length === 0;
-  const selectedItems = selected ? (placed.zones.get(selected) ?? []) : [];
+  const selection = selected ? placed.zones.get(selected) : null;
+  const selectedItems = selection?.items ?? [];
   const frameKey = new URLSearchParams(feedToParams(criteria)).toString();
 
   const profilePlace = placeName({ wilayaCode: profile.wilayaCode, communeCode: profile.communeCode }, lng);
-  const placeLabel = criteria.near
+  const placeLabel = manualPoint ? t("locationPicker.searchPoint") : criteria.near
     ? t("needFlow.location.nearby")
     : (placeName({ wilayaCode: criteria.wilaya, communeCode: criteria.commune }, lng) ?? profilePlace ?? t("explore.anyWilaya"));
-  const orderFrom = criteria.near && point ? "me" : criteria.wilaya || criteria.commune ? "zone" : profilePlace ? "home" : null;
+  const orderFrom = criteria.near && point ? "me" : manualPoint || criteria.wilaya || criteria.commune ? "zone" : profilePlace ? "home" : null;
   const orderText = shown.length < 2 || !orderFrom ? null : t(`explore.sortedBy.${orderFrom}`);
   const widened = criteria.distance !== null || Boolean(area);
 
@@ -316,12 +323,11 @@ export default function SitterFeed() {
                   setSelected(null);
                   write(criteria, { area: bbox });
                 }}
-                locale={lng}
                 label={t("map.label.sitter")}
                 onShowList={() => write(criteria, { display: "list" })}
                 preview={
                   selectedItems.length > 0 ? (
-                    <ZonePreview zoneId={selected as string} onClose={() => setSelected(null)}>
+                    <ZonePreview name={placeName(selectedItems.length === 1 ? selectedItems[0].post : { wilayaCode: selectedItems[0].post.wilayaCode }, lng)} precision={selection?.location.precision ?? "wilaya"} onClose={() => setSelected(null)}>
                       {selectedItems.map((e) => (
                         <PostMini key={e.post.id} entry={e} undeclared={undeclared} />
                       ))}
@@ -337,9 +343,12 @@ export default function SitterFeed() {
       <LocationSheet
         open={placeOpen}
         onOpenChange={setPlaceOpen}
-        value={{ near: criteria.near, wilaya: criteria.wilaya, commune: criteria.commune }}
+        value={{ near: criteria.near, wilaya: criteria.wilaya, commune: criteria.commune, point: manualPoint }}
         anyWilayaLabel={profilePlace ? t("feed.place.profile", { place: profilePlace }) : undefined}
-        onApply={(place) => write({ ...criteria, near: place.near, wilaya: place.wilaya, commune: place.commune }, { area: null })}
+        onApply={(place) => {
+          setSearchPoint(place.point ?? null);
+          write({ ...criteria, near: place.near, wilaya: place.wilaya, commune: place.commune, distance: place.point && criteria.distance === "commune" ? null : criteria.distance }, { area: null });
+        }}
       />
 
       <ExploreSheet

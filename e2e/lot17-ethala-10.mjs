@@ -1,9 +1,6 @@
-/* ETHALA 1.0 — the shared explorer (place, « Filtres », count, List/Map),
-   the Mapbox map with its fallbacks, and « À proximité de moi » in the
-   explorer. Every map here is answered by `mockMapbox` (lib.mjs): no check
-   spends a real map load. The real service is exercised only by
-   `e2e/mapbox-smoke.mjs`, run by hand. One PASS/FAIL line per check. */
-import { ACCOUNT, BASE, check, clean, done, isoIn, mockMapbox, open, publishedSitter, seedState } from "./lib.mjs";
+/* Shared explorer and feed regression checks. Map resources are mocked here.
+   The separate OpenFreeMap smoke exercises the live service. */
+import { ACCOUNT, BASE, check, clean, done, isoIn, mockOpenFreeMap, open, publishedSitter, seedState } from "./lib.mjs";
 
 const owner = () => seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false } });
 const names = async (page) => (await page.locator("main ul[role=list] > li h2").allInnerTexts()).map((s) => clean(s).trim());
@@ -13,9 +10,9 @@ const pins = (page) => page.locator(".ethala-pin");
 /* 1. Accueil's explorer: the compact header and the shared bar. */
 {
   const { page, context } = await open({ state: owner() });
-  const mapboxRequests = [];
+  const providerRequests = [];
   page.on("request", (r) => {
-    if (/mapbox/.test(r.url())) mapboxRequests.push(r.url());
+    if (/openfreemap|MapLibreMap/.test(r.url())) providerRequests.push(r.url());
   });
   await page.goto(`${BASE}/?view=explore`);
   const main = clean(await page.locator("main").innerText());
@@ -29,7 +26,7 @@ const pins = (page) => page.locator(".ethala-pin");
   check("explorer: « Detailed search » is gone, « Filters » replaces it", !/Detailed search/i.test(main) && (await page.getByRole("button", { name: /^Filters/ }).count()) === 1);
   check("explorer: List is the default view", (await page.getByRole("button", { name: "List" }).getAttribute("aria-pressed")) === "true");
   check("explorer: a result count is announced", /\d+ sitters?/.test(clean(await page.locator('p[role="status"]').first().innerText())));
-  check("explorer: the map is not downloaded while the list shows", mapboxRequests.length === 0, mapboxRequests.slice(0, 2).join(" "));
+  check("explorer: the map is not downloaded while the list shows", providerRequests.length === 0, providerRequests.slice(0, 2).join(" "));
   await context.close();
 }
 
@@ -83,7 +80,7 @@ const pins = (page) => page.locator(".ethala-pin");
   check("map: markers are buttons with a name", await pins(page).evaluateAll((els) => els.length > 0 && els.every((e) => e.tagName === "BUTTON" && e.getAttribute("role") !== "img" && (e.getAttribute("aria-label") ?? "").length > 3)));
   const labels = await pins(page).evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
   check("map: a single result's marker names its area, not an address", labels.some((l) => / area$/.test(l)), labels.join(" | "));
-  check("map: the caption says the zones are approximate", /Approximate areas/.test(clean(await page.locator('p[role="status"]').first().innerText())));
+  check("map: the caption says the zones are approximate", /approximate areas/i.test(clean(await page.locator('p[role="status"]').first().innerText())));
   /* Expand any cluster first, then pick a zone with one sitter. */
   for (let i = 0; i < 4 && (await page.locator('.ethala-pin[data-variant="cluster"]').count()) > 0; i += 1) {
     await page.locator('.ethala-pin[data-variant="cluster"]').first().click();
@@ -116,7 +113,7 @@ const pins = (page) => page.locator(".ethala-pin");
   await page.goto(`${BASE}/?view=explore&display=map`);
   await pins(page).first().waitFor({ timeout: 15000 });
   check("area: no « Search this area » before the map is moved", (await page.getByRole("button", { name: "Search this area" }).count()) === 0);
-  const box = await page.locator(".mapboxgl-canvas").boundingBox();
+  const box = await page.locator(".maplibregl-canvas").boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2 + 140, box.y + box.height / 2 + 60, { steps: 8 });
@@ -135,13 +132,13 @@ const pins = (page) => page.locator(".ethala-pin");
 
 /* 5. Fallbacks: the map says why it is missing and hands back to the list. */
 for (const [label, setup, text] of [
-  ["refused token", (c) => mockMapbox(c, { status: 401 }), /not set up in this environment/],
-  ["quota", (c) => mockMapbox(c, { status: 429 }), /usage limit/],
-  ["network", (c) => mockMapbox(c, { abort: true }), /could not load|No connection/],
+  ["provider unavailable", (c) => mockOpenFreeMap(c, { status: 503 }), /could not load/],
+  ["provider rate limit", (c) => mockOpenFreeMap(c, { status: 429 }), /could not load/],
+  ["network", (c) => mockOpenFreeMap(c, { abort: true }), /could not load|No connection/],
   [
     "no WebGL",
     async (c) => {
-      await mockMapbox(c);
+      await mockOpenFreeMap(c);
       await c.addInitScript(() => {
         const original = HTMLCanvasElement.prototype.getContext;
         HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
@@ -219,7 +216,7 @@ for (const width of [320, 390]) {
   check(`ar ${width}: no raw i18n key`, !/\b(explore|map|search)\.[a-zA-Z]+/.test(await page.locator("main").innerText()));
   await page.goto(`${BASE}/?view=explore&display=map`);
   await pins(page).first().waitFor({ timeout: 15000 });
-  const zoom = await page.locator(".mapboxgl-ctrl-zoom-in").boundingBox();
+  const zoom = await page.locator(".maplibregl-ctrl-zoom-in").boundingBox();
   check(`ar ${width}: the zoom control sits on the left`, zoom && zoom.x < width / 2);
   check(`ar ${width}: no horizontal scroll on the map`, await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   await context.close();
@@ -361,8 +358,16 @@ for (const width of [320, 390]) {
    the address and on both views, what does not fit said in words, compact
    empty states that never ask to accept more animals, animal markers. */
 {
-  const sitterState = (extra) =>
-    seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: true }, activeWorkspace: "sitter", sitter: publishedSitter(extra) });
+  const distantDog = {
+    id: "post-distant-dog", createdAt: new Date().toISOString(), ownerName: "Amel H.",
+    pet: { id: "pet-distant-dog", name: "Atlas", species: "dog", details: {} },
+    careType: "boarding", dates: { start: isoIn(4), end: isoIn(8) },
+    wilayaCode: "tamanrasset", communeCode: "tamanrasset", status: "open",
+  };
+  const sitterState = (extra) => seedState({
+    account: ACCOUNT, capabilities: { owner: true, sitter: true }, activeWorkspace: "sitter",
+    sitter: publishedSitter(extra), posts: [distantDog],
+  });
   const { page, context } = await open({ state: sitterState() });
   const cards = page.locator("main ul[role=list] > li");
   const fits = () => page.getByText("Matches the animals you accept");
@@ -382,13 +387,14 @@ for (const width of [320, 390]) {
   await page.waitForFunction(() => location.search.includes("tab=all"));
   const all = await cards.count();
   check("feed: « All requests » shows more, each saying what does not fit", all > forYou && (await notThisAnimal().count()) >= 1, `${forYou} → ${all}`);
+  check("distance fixture: the distant dog appears without the distance filter", await cards.getByText("Atlas", { exact: true }).isVisible());
 
   /* Filters: written to the address, applied to the list and the map alike. */
   await page.getByRole("button", { name: /^Filters/ }).click();
   const sheet = page.getByRole("dialog");
   await sheet.waitFor();
   check("filters: opening the sheet does not focus a field (no keyboard, no picker)", await page.evaluate(() => !["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName ?? "")));
-  check("filters: animal, care, dates and maximum distance", (await sheet.getByText("Maximum distance").count()) === 1 && (await sheet.getByText(/Estimated between wilaya capitals/).count()) === 1);
+  check("filters: animal, care, dates and approximate public distances", (await sheet.getByText("Maximum distance").count()) === 1 && (await sheet.getByText(/Distances are estimates.*public area/).count()) === 1);
   await sheet.getByRole("radio", { name: "Dog" }).click();
   await sheet.getByRole("radio", { name: "Up to ~100 km" }).click();
   await sheet.getByRole("button", { name: "Show requests" }).click();
@@ -398,7 +404,8 @@ for (const width of [320, 390]) {
   const filtered = await cards.count();
   check(
     "filters: only dogs within ~100 km remain",
-    filtered >= 1 && filtered < all && (await cards.evaluateAll((lis) => lis.every((li) => /dog-/.test(li.querySelector("img")?.getAttribute("src") ?? "")))),
+    filtered >= 1 && filtered < all && (await cards.evaluateAll((lis) => lis.every((li) => /\bDog\b/.test(li.innerText))))
+      && (await cards.getByText("Atlas", { exact: true }).count()) === 0,
     `${filtered}`,
   );
   await page.getByRole("button", { name: "Map" }).click();

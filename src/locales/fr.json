@@ -263,10 +263,10 @@
     },
     "location": {
       "title": "Où proposez-vous vos services ?",
-      "intro": "Votre wilaya — et votre commune, si vous la précisez — permet aux propriétaires proches de vous trouver.",
+      "intro": "Choisissez le lieu d’intervention que les propriétaires verront en recherchant une garde.",
       "noCommune": "Ne pas préciser de commune",
       "wilayaRequired": "Choisissez la wilaya où vous proposez vos services.",
-      "privacy": "Le public voit votre commune et sa wilaya — ou seulement votre wilaya, si vous ne précisez pas de commune. Votre adresse exacte ne sera jamais visible publiquement : ETHALA ne la demande pas."
+      "privacy": "Une wilaya ou une commune s’affiche comme lieu approximatif sur votre profil public."
     },
     "about": {
       "title": "Vous et votre expérience",
@@ -1903,7 +1903,7 @@
     "duplicateOpen": "Voir la demande publiée",
     "demoTitle": "Publiée sur cet appareil uniquement",
     "demoBody": "La demande rejoint le fil pet-sitter de ce navigateur — les exemples et votre propre espace pet-sitter. Personne d'autre ne la reçoit.",
-    "areaFromPosition": "{{area}} (zone approximative, déduite de votre position)"
+    "areaFromPosition": "{{area}} (zone approximative autour du lieu choisi)"
   },
   "posts": {
     "example": "Exemple — aucun vrai propriétaire"
@@ -1972,7 +1972,7 @@
       "apply": "Voir les demandes",
       "datesHelp": "Les demandes dont les dates chevauchent cette période.",
       "distance": "Distance maximale",
-      "distanceNote": "Estimée entre chefs-lieux de wilaya depuis le lieu choisi — jamais une distance jusqu'à un domicile."
+      "distanceNote": "Les distances sont estimées entre le lieu de recherche choisi et la zone publique de chaque demande."
     },
     "place": {
       "profile": "Ma zone ({{place}})"
@@ -2134,7 +2134,7 @@
     "emptyTitle": "Aucun pet-sitter pour ces critères",
     "emptyBody": "Élargissez la zone ou retirez un filtre.",
     "fartherTitle": "Plus loin",
-    "fartherNote": "D'autres wilayas, les plus proches d'abord — une estimation entre chefs-lieux, pas une distance.",
+    "fartherNote": "Dans d’autres wilayas, les lieux estimés les plus proches d’abord.",
     "emptyArea": "Personne dans cette partie de la carte. Revenez à toute la zone.",
     "allMatch": "Tous correspondent à vos filtres.",
     "order": {},
@@ -2220,6 +2220,34 @@
     "sitter": "Pet-sitter",
     "current": "Espace actif : {{space}}"
   },
+  "locationPicker": {
+    "administrative": "Wilaya ou commune",
+    "gps": "Position GPS",
+    "map": "Choisir sur la carte",
+    "change": "Modifier le lieu",
+    "confirm": "Confirmer le lieu",
+    "confirmSitter": "Confirmer le lieu public",
+    "mapInstruction": "Déplacez la carte pour placer le viseur sur le lieu souhaité. Utilisez le zoom pour affiner le choix.",
+    "accuracy": "Précision GPS annoncée : {{meters}} m",
+    "inaccurate": "La mesure GPS est trop imprécise. Réessayez ou choisissez un lieu sur la carte.",
+    "unavailableArea": "Aucune zone approximative ne peut être calculée ici. Déplacez le viseur ou choisissez une wilaya ou une commune.",
+    "gpsConsent": "J’accepte d’afficher ce point précis sur mon profil public de pet-sitter.",
+    "areaPreview": "Zone approximative : {{wilaya}} · {{km}} km de diamètre",
+    "pointPreview": "Près de {{wilaya}} · {{point}}",
+    "searchPoint": "Point choisi sur la carte",
+    "mapUnavailable": "La carte n’a pas pu s’ouvrir. Utilisez le GPS ou choisissez une wilaya ou une commune.",
+    "disclosure": {
+      "owner": "Les pet-sitters verront une zone approximative. Votre point exact reste privé.",
+      "sitter": "Les propriétaires verront ce point précis sur votre profil public après l’enregistrement. Choisissez le lieu où vous proposez vos services.",
+      "search": "Ce point sert à trier les résultats pendant cette visite. Il n’est pas publié."
+    },
+    "precision": {
+      "precise": "Position précise",
+      "area": "Zone approximative",
+      "commune": "Commune approximative",
+      "wilaya": "Wilaya approximative"
+    }
+  },
   "map": {
     "label": {
       "owner": "Carte des pet-sitters (zones approximatives)",
@@ -2228,10 +2256,8 @@
     "loading": "Chargement de la carte…",
     "unavailable": "La carte n'est pas disponible",
     "failure": {
-      "token": "La carte n'est pas configurée sur cet environnement. Les mêmes résultats sont dans la liste.",
       "webgl": "Cet appareil ne peut pas afficher la carte. Les mêmes résultats sont dans la liste.",
       "offline": "Pas de connexion. Les mêmes résultats sont dans la liste.",
-      "quota": "La carte a atteint sa limite d'utilisation. Les mêmes résultats sont dans la liste.",
       "network": "La carte n'a pas pu se charger. Les mêmes résultats sont dans la liste."
     },
     "showList": "Voir la liste",
@@ -2257,7 +2283,8 @@
     "openProfile": "Voir le profil",
     "openRequest": "Voir la demande",
     "toConfirm": "Animal à confirmer",
-    "approxLine": "Zones approximatives (chef-lieu de wilaya)",
+    "approxLine": "Les repères en pointillés indiquent une zone approximative",
+    "preciseMarker": "{{name}}, position précise",
     "unplacedShort_one": "{{count}} dans la liste seulement",
     "unplacedShort_many": "{{count}} dans la liste seulement",
     "unplacedShort_other": "{{count}} dans la liste seulement",

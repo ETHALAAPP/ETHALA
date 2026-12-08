@@ -237,8 +237,8 @@ chips or online dots, because `SitterProfile` carries no such field. Every
 claim about a sitter wears a provenance byline (`ProvenanceLabel`,
 `src/components/shared/trust.tsx`); only the "declared" category may render,
 the others throw in development. Simulated actions carry a full-weight
-`DemoNotice`; information uses its compact form. Map positions are
-approximate wilaya zones. The owner's review after a care is local and said
+`DemoNotice`; information uses its compact form. Owner map positions are
+approximate. Sitter points are precise only after confirmation. The owner's review after a care is local and said
 to be so. Messages show when a note was written on this device and never
 "sent", "delivered", "read" or "seen".
 
@@ -250,7 +250,7 @@ a deep-teal home hero, profile folds) is retired; do not restore it.
 - Deep teal `#0B4B46` is the only action colour and every action is a pill.
 - Terracotta `#A84F32` for people, restrictions, endings and the labelled cancel/withdraw action.
 - Readex Pro Variable for Latin and Arabic, self-hosted, semibold display with negative tracking.
-- One explore kit (place, Filtres, count and order, List/Map) in both spaces, with an approximate-zone map.
+- One explore kit (place, Filtres, count and order, List/Map) in both spaces, with a shared Positron map.
 - An edge-to-edge welcome and an organic split for the first choice.
 - Provenance bylines instead of badges; demo notices at full weight on simulated actions; no read receipts.
 
@@ -703,19 +703,15 @@ results, the sitter feed).
   List / Map toggle: a `secondary` track whose current half is a card pill
   (`aria-pressed`). One grid, two arrangements: two rows on a phone, one row
   plus the count from md.
-- **LocationSheet:** « À proximité de moi » (position asked on that tap only,
-  kept for the visit) or a wilaya, then a commune where offered; a refused
-  position says why and leaves the manual choice open.
+- **LocationSheet:** GPS, a map point, or a wilaya and optional commune. Search origins stay in memory. The publication picker uses the same sheet and a fixed, teal crosshair. It previews the precision before confirmation, keeps the previous selection on close, and calls out the sitter's precise GPS visibility with a separate checkbox.
 - **ExploreSheet:** the bottom sheet for filters, at most 88dvh, card fill, a
   40px drag handle in `track`, a 640px content column, the footer pinned with
   `chrome-t` (ghost reset, large teal apply). It focuses itself on open.
-- **ExploreMap / MapboxMap:** Mapbox loaded on first show only. Positions are
-  **approximate wilaya zones** — everything in one wilaya is one marker,
-  never jittered, never a distance. Markers (`.ethala-pin*`, `src/index.css`)
+- **ExploreMap / MapLibreMap:** lazy MapLibre with the original Positron colors. Individual public points cluster at lower zooms, while co-located administrative areas share a marker. Dashed rings mark approximations. Owner point selections also show a geographic privacy area in translucent teal. Markers (`.ethala-pin*`, `src/index.css`)
   are real buttons with a 44px hit area and a smaller visible pill on the
   card fill: `price`, `count`, a paw `dot`, an `art` marker (48px, 16px
   radius, the request's animal) with a teal count badge, and `cluster`s
-  (Mapbox clustering, drawn as HTML) on the card fill with a 2px teal inset
+  (drawn as HTML) on the card fill with a 2px teal inset
   ring and teal figures — a group, not a choice, so a teal **fill** always
   means selected. Selected: teal fill and 1.08 scale, or a 3px teal ring on
   an art marker; pressed 0.95; focus an offset double ring (2px card, then
@@ -723,8 +719,7 @@ results, the sitter feed).
   without a point says why in a card line under the button. The
   selected zone opens `ZonePreview` over the map's foot: a pill with the
   zone's name « · approximatif », a close pill, and a snap-scrolling strip of
-  raised mini cards. Every failure (no token, no WebGL 2, offline, refused
-  token, quota) is one line on the ground with a `MapPinOff` tile and a way
+  raised mini cards. A WebGL, provider or offline failure is one line on the ground with a `MapPinOff` tile and a way
   back to the list, which always holds the same results.
 
 ### Sitter Accueil and request cards (ETHALA 1.0)
@@ -915,7 +910,7 @@ beside a 48px round teal send button, pinned on the ground with the
 - **Don't** nest a card inside a card, or turn a navigation row into a card of its own.
 - **Don't** render a trust badge, a public rating, a "verified" mark, response time, completed-stays count or online dot; there is no mechanism behind any of them.
 - **Don't** show the local review anywhere but the owner's own request, or present it as published.
-- **Don't** show a map position more precise than the wilaya zone, or a distance.
+- **Don't** show a precise owner location. Preserve the selected administrative precision and label approximate locations and distance estimates.
 - **Don't** show "sent", "delivered", "read" or "seen" in Messages, or present an unsent request with a status colour.
 - **Don't** render "available" from a sitter who has not declared themselves busy.
 - **Don't** use uppercase or letter-spacing on running labels, or a second typeface.

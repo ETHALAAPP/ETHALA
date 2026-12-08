@@ -260,10 +260,10 @@
     },
     "location": {
       "title": "Where do you offer your services?",
-      "intro": "Your wilaya — and your commune, if you give it — is how nearby owners find you.",
+      "intro": "Choose the service location owners will see when they look for care.",
       "noCommune": "Don't specify a commune",
       "wilayaRequired": "Choose the wilaya where you offer your services.",
-      "privacy": "The public sees your commune and its wilaya — or only your wilaya, if you don't give a commune. Your exact address is never public: ETHALA does not ask for it."
+      "privacy": "A wilaya or commune appears as an approximate location on your public profile."
     },
     "about": {
       "title": "You and your experience",
@@ -1870,7 +1870,7 @@
     "duplicateOpen": "See the published request",
     "demoTitle": "Published on this device only",
     "demoBody": "The request goes to the sitter feed of this browser — the examples and your own sitter space. Nobody else receives it.",
-    "areaFromPosition": "{{area}} (approximate area, from your position)"
+    "areaFromPosition": "{{area}} (approximate area around the selected location)"
   },
   "posts": {
     "example": "Example — no real owner"
@@ -1939,7 +1939,7 @@
       "apply": "Show requests",
       "datesHelp": "Requests whose dates overlap this period.",
       "distance": "Maximum distance",
-      "distanceNote": "Estimated between wilaya capitals from the place chosen — never a distance to anyone's home."
+      "distanceNote": "Distances are estimates from the selected search origin to each request’s public area."
     },
     "place": {
       "profile": "My area ({{place}})"
@@ -2096,7 +2096,7 @@
     "emptyTitle": "No sitter for these criteria",
     "emptyBody": "Widen the area or remove a filter.",
     "fartherTitle": "Farther away",
-    "fartherNote": "From other wilayas, nearest first — an estimate between chefs-lieux, not a distance.",
+    "fartherNote": "From other wilayas, nearest estimated locations first.",
     "emptyArea": "Nobody in this part of the map. Go back to the whole area.",
     "allMatch": "All of them match your filters.",
     "order": {},
@@ -2182,6 +2182,34 @@
     "sitter": "Pet-sitter",
     "current": "Active space: {{space}}"
   },
+  "locationPicker": {
+    "administrative": "Wilaya or commune",
+    "gps": "GPS location",
+    "map": "Select on map",
+    "change": "Change location",
+    "confirm": "Confirm location",
+    "confirmSitter": "Confirm public location",
+    "mapInstruction": "Move the map until the crosshair is over the location you want. Use the zoom buttons to refine it.",
+    "accuracy": "Reported GPS accuracy: {{meters}} m",
+    "inaccurate": "The GPS reading is too imprecise. Try again or pick a location on the map.",
+    "unavailableArea": "An approximate area is unavailable for this point. Move the pin or select a wilaya or commune.",
+    "gpsConsent": "I agree to share this precise location on my public sitter profile.",
+    "areaPreview": "Approximate area: {{wilaya}} · {{km}} km across",
+    "pointPreview": "Near {{wilaya}} · {{point}}",
+    "searchPoint": "Point selected on the map",
+    "mapUnavailable": "The map could not open. You can use GPS or select a wilaya or commune.",
+    "disclosure": {
+      "owner": "Sitters will see an approximate area. Your exact point stays private.",
+      "sitter": "Owners will see this exact point on your public profile once you save it. Choose the place where you offer care.",
+      "search": "This point orders your results during this visit. It is not published."
+    },
+    "precision": {
+      "precise": "Precise location",
+      "area": "Approximate area",
+      "commune": "Approximate commune",
+      "wilaya": "Approximate wilaya"
+    }
+  },
   "map": {
     "label": {
       "owner": "Map of sitters (approximate areas)",
@@ -2190,10 +2218,8 @@
     "loading": "Loading the map…",
     "unavailable": "The map is not available",
     "failure": {
-      "token": "The map is not set up in this environment. The same results are in the list.",
       "webgl": "This device cannot display the map. The same results are in the list.",
       "offline": "No connection. The same results are in the list.",
-      "quota": "The map has reached its usage limit. The same results are in the list.",
       "network": "The map could not load. The same results are in the list."
     },
     "showList": "Show the list",
@@ -2219,7 +2245,8 @@
     "openProfile": "View profile",
     "openRequest": "View request",
     "toConfirm": "Animal to confirm",
-    "approxLine": "Approximate areas (wilaya main town)",
+    "approxLine": "Dashed markers show approximate areas",
+    "preciseMarker": "{{name}}, precise location",
     "unplacedShort_one": "{{count}} in the list only",
     "unplacedShort_many": "{{count}} in the list only",
     "unplacedShort_other": "{{count}} in the list only",

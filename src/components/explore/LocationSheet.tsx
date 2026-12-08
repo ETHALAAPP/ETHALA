@@ -1,15 +1,18 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, Loader2, MapPin, Navigation } from "lucide-react";
+import { Check, Loader2, Map, MapPin, Navigation } from "lucide-react";
 
 import { LocationFields } from "@/components/shared/fields";
+import { wilayaPosition } from "@/data/algeria";
+import type { LocationPoint } from "@/data/location";
 import { POSITION_ERRORS, useDevicePosition } from "@/hooks/use-device-position";
 import { useAppLocale } from "@/hooks/use-locale";
 import { cn } from "@/lib/utils";
 
 import ExploreSheet from "./ExploreSheet";
+import PointLocationSheet from "./PointLocationSheet";
 
-export type Place = { near: boolean; wilaya: string | null; commune: string | null };
+export type Place = { near: boolean; wilaya: string | null; commune: string | null; point?: LocationPoint | null };
 
 /**
  * Where to look (ETHALA 1.0 §3.4, §4) — the place chip's sheet.
@@ -42,6 +45,7 @@ export default function LocationSheet({
   const locale = useAppLocale();
   const position = useDevicePosition();
   const [draft, setDraft] = useState<Place>(value);
+  const [mapOpen, setMapOpen] = useState(false);
 
   /* Each opening starts from what the page shows. */
   useEffect(() => {
@@ -64,7 +68,18 @@ export default function LocationSheet({
   const row =
     "flex w-full min-h-14 items-center gap-3 rounded-2xl border-2 px-4 py-3 text-start transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-  return (
+  return mapOpen && open ? (
+    <PointLocationSheet
+      mode="map"
+      purpose="search"
+      initial={draft.point ?? wilayaPosition(draft.wilaya)}
+      onClose={() => setMapOpen(false)}
+      onConfirm={(point) => {
+        onApply({ near: false, wilaya: null, commune: null, point });
+        onOpenChange(false);
+      }}
+    />
+  ) : (
     <ExploreSheet
       open={open}
       onOpenChange={onOpenChange}
@@ -76,7 +91,7 @@ export default function LocationSheet({
         onOpenChange(false);
       }}
       onReset={() => setDraft({ near: false, wilaya: null, commune: null })}
-      resetDisabled={!draft.near && !draft.wilaya}
+      resetDisabled={!draft.near && !draft.wilaya && !draft.point}
       applyDisabled={!canApply}
     >
       <div className="space-y-2">
@@ -122,9 +137,19 @@ export default function LocationSheet({
         )}
         <button
           type="button"
-          aria-pressed={!draft.near}
-          onClick={() => setDraft((d) => ({ ...d, near: false }))}
-          className={cn(row, !draft.near ? "border-primary bg-primary-soft/50" : "border-transparent bg-secondary")}
+          aria-haspopup="dialog"
+          aria-pressed={Boolean(draft.point)}
+          onClick={() => setMapOpen(true)}
+          className={cn(row, draft.point ? "border-primary bg-primary-soft/50" : "border-transparent bg-secondary")}
+        >
+          <Map className="size-5 shrink-0 text-primary" aria-hidden="true" />
+          <span className="font-semibold">{t("locationPicker.map")}</span>
+        </button>
+        <button
+          type="button"
+          aria-pressed={!draft.near && !draft.point}
+          onClick={() => setDraft((d) => ({ ...d, near: false, point: null }))}
+          className={cn(row, !draft.near && !draft.point ? "border-primary bg-primary-soft/50" : "border-transparent bg-secondary")}
         >
           <MapPin className="size-5 shrink-0 text-primary" aria-hidden="true" />
           <span className="min-w-0 flex-1">
@@ -134,7 +159,7 @@ export default function LocationSheet({
         </button>
       </div>
 
-      {!draft.near && (
+      {!draft.near && !draft.point && (
         <LocationFields
           locale={locale}
           wilayaCode={draft.wilaya}

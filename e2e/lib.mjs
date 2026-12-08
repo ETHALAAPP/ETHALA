@@ -54,7 +54,8 @@ let browser;
 const results = [];
 
 export async function launch() {
-  browser ??= await chromium.launch();
+  const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+  browser ??= await chromium.launch(executablePath ? { executablePath } : {});
   return browser;
 }
 
@@ -65,11 +66,9 @@ export async function launch() {
  */
 export async function open({ viewport = { width: 390, height: 844 }, lang = "en", state = null, reducedMotion, map = "mock" } = {}) {
   const b = await launch();
-  const context = await b.newContext({ viewport, deviceScaleFactor: 1, reducedMotion });
-  /* ETHALA 1.0: Mapbox is never reached by an ordinary check. Every request
-     to it is answered locally (`mockMapbox`), so no test spends one of the
-     account's map loads; only `e2e/mapbox-smoke.mjs` asks for `map: "real"`. */
-  if (map === "mock") await mockMapbox(context);
+  const context = await b.newContext({ viewport, deviceScaleFactor: 1, reducedMotion, serviceWorkers: "block" });
+  /* Routine tests render a local style. Only the dedicated smoke uses live tiles. */
+  if (map === "mock") await mockOpenFreeMap(context);
   else if (typeof map === "function") await map(context);
   await context.addInitScript(
     ({ lang, state }) => {
@@ -106,7 +105,7 @@ export async function open({ viewport = { width: 390, height: 844 }, lang = "en"
   return { context, page };
 }
 
-/** A blank but valid Mapbox style: the map initialises, draws its markers
+/** A blank but valid style: the map initialises, draws its markers
     (they are HTML, not tiles) and fires every event, with nothing fetched. */
 export const MOCK_STYLE = {
   version: 8,
@@ -115,14 +114,13 @@ export const MOCK_STYLE = {
   layers: [{ id: "background", type: "background", paint: { "background-color": "#E8EFEB" } }],
 };
 
-/** Answer every Mapbox request locally. `status` simulates a refusal (401
-    token, 429 quota); `abort` a network failure. */
-export async function mockMapbox(context, { status = 200, abort = false } = {}) {
-  await context.route(/^https:\/\/(api|events)\.mapbox\.com\//, (route) => {
+/** Exercise provider and network failures without live infrastructure. */
+export async function mockOpenFreeMap(context, { status = 200, abort = false } = {}) {
+  await context.route(/^https:\/\/tiles\.openfreemap\.org\//, (route) => {
     if (abort) return route.abort("internetdisconnected");
     const url = route.request().url();
     if (status !== 200) return route.fulfill({ status, contentType: "application/json", body: JSON.stringify({ message: "mock" }) });
-    if (/\/styles\/v1\//.test(url)) return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(MOCK_STYLE) });
+    if (url.endsWith("/styles/positron")) return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(MOCK_STYLE) });
     return route.fulfill({ status: 204, body: "" });
   });
 }

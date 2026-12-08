@@ -285,12 +285,12 @@
    (a slow 4% scale toward rest) while the promise rises into place. Seen
    once per device; reduced motion collapses both to their end state. */
 /* ---------------------------------------------------------------------------
-   MAP MARKERS (ETHALA 1.0). Drawn by Mapbox outside React, so they are
+   MAP MARKERS. Drawn by MapLibre outside React, so they are
    styled here. Every marker is a real button: focus ring, 44px hit area
    (the visible pill can be smaller), pressed state for the selected zone.
    ------------------------------------------------------------------------ */
 .ethala-pin {
-  /* No position here: `mapboxgl-marker` places it absolutely, and that
+  /* No position here: `maplibregl-marker` places it absolutely, and that
      also anchors the ::before pill. */
   display: inline-flex;
   align-items: center;
@@ -378,8 +378,11 @@
   box-shadow: 0 0 0 6px hsl(var(--info, 212 70% 45%) / 0.2);
   pointer-events: none;
 }
-.mapboxgl-ctrl-group { border-radius: 9999px !important; box-shadow: 0 1px 2px hsl(var(--shadow) / 0.06), 0 4px 12px -3px hsl(var(--shadow) / 0.10) !important; overflow: hidden; }
-.mapboxgl-ctrl-group button { width: 2.75rem !important; height: 2.75rem !important; }
+.maplibregl-ctrl-group { border-radius: 9999px !important; box-shadow: 0 1px 2px hsl(var(--shadow) / 0.06), 0 4px 12px -3px hsl(var(--shadow) / 0.10) !important; overflow: hidden; }
+.maplibregl-ctrl-group button { width: 2.75rem !important; height: 2.75rem !important; }
+.ethala-pin[data-approximate="true"] { border-radius: 9999px; outline: 1px dashed hsl(var(--primary)); }
+.ethala-pin[data-approximate="true"][data-variant="art"] { border-radius: 1rem; outline-offset: 2px; }
+.ethala-pin[data-approximate="true"]:focus-visible { outline: none; }
 
 /* ETHALA 1.0 — a day the sitter DECLARED unavailable: terracotta hatching
    on its soft ground (with a strike-through and a name in the markup — never

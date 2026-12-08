@@ -16,9 +16,8 @@
    nothing about them.
 
    The filters (animal, service, dates, maximum distance) and the place
-   apply to both tabs and to list and map alike; everything lives in the
-   address. A distance is an ORDER between chef-lieux, estimated, never a
-   measured distance to anybody's home.
+   apply to both tabs and to list and map alike. Private origins remain in
+   memory. Distance estimates use each request's public location.
    ------------------------------------------------------------------------ */
 
 import { compatibility, compatibilityRank, type Compatibility } from "./compatibility";
@@ -32,8 +31,7 @@ import { getWilaya, getWilayaOfCommune, normalizeCommuneId } from "./algeria";
 export type FeedTab = "forYou" | "all";
 export const FEED_TABS: readonly FeedTab[] = ["forYou", "all"];
 
-/** « Distance maximale », as tiers of the proximity order. `100` and `300`
-    are kilometres between chef-lieux — an estimate, said so on screen. */
+/** Administrative scopes or an estimated maximum distance in kilometres. */
 export type FeedDistance = "commune" | "wilaya" | "100" | "300";
 export const FEED_DISTANCES: readonly FeedDistance[] = ["commune", "wilaya", "100", "300"];
 
@@ -162,7 +160,7 @@ export function withinDistance(p: Proximity, distance: FeedDistance | null): boo
     case "wilaya":
       return p.tier <= 1;
     default:
-      return p.tier <= 1 || (p.tier === 2 && p.km <= Number(distance));
+      return p.tier < 3 && p.km <= Number(distance);
   }
 }
 

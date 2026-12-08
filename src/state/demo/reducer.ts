@@ -1,3 +1,5 @@
+import { restoreOwnerLocation, restoreSitterPoint } from "@/data/location";
+
 /* ---------------------------------------------------------------------------
    DEMO STATE — the whole application's mutable state, in one reducer.
 
@@ -363,17 +365,25 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
     case "setWorkspace":
       return { ...state, activeWorkspace: action.workspace };
 
-    case "setNeed":
+    case "setNeed": {
+      const { wilayaCode, communeCode, nearMe } = state.need;
+      const changedPlace = (action.patch.wilayaCode !== undefined && action.patch.wilayaCode !== wilayaCode)
+        || (action.patch.communeCode !== undefined && action.patch.communeCode !== communeCode)
+        || (action.patch.nearMe !== undefined && action.patch.nearMe !== nearMe);
       return {
         ...state,
         need: {
           ...state.need,
           ...action.patch,
+          publicLocation: action.patch.publicLocation !== undefined
+            ? restoreOwnerLocation(action.patch.publicLocation)
+            : changedPlace ? null : state.need.publicLocation,
           /* A step reached is the journey being touched: it is what lets the
              draft card say « en cours » truthfully. */
           updatedAt: action.patch.step ? new Date().toISOString() : (action.patch.updatedAt ?? state.need.updatedAt),
         },
       };
+    }
 
     case "clearNeed":
       return state.need === EMPTY_NEED ? state : { ...state, need: EMPTY_NEED };
@@ -587,7 +597,7 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
         return state;
       return {
         ...state,
-        posts: [action.post, ...state.posts],
+        posts: [{ ...action.post, publicLocation: restoreOwnerLocation(action.post.publicLocation) }, ...state.posts],
         need: { ...state.need, step: null, updatedAt: null },
       };
 
@@ -597,6 +607,7 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
       if (!post || !acceptsProposals(post, toISODate(today()))) return state;
       const at = new Date().toISOString();
       const next = { ...post, ...action.patch, updatedAt: at };
+      if (next.wilayaCode !== post.wilayaCode || next.communeCode !== post.communeCode) next.publicLocation = null;
       /* A proposal answered the request as it was. Once the service or the
          dates change it answers another one, so it can no longer be
          accepted: it becomes outdated, and the sitter may propose again. */
@@ -769,7 +780,19 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
 
     case "patchSitterProfile":
       return state.sitter
-        ? { ...state, sitter: { ...state.sitter, profile: { ...state.sitter.profile, ...action.patch } } }
+        ? {
+            ...state,
+            sitter: {
+              ...state.sitter,
+              profile: {
+                ...state.sitter.profile,
+                ...action.patch,
+                publicLocation: action.patch.publicLocation === undefined
+                  ? state.sitter.profile.publicLocation
+                  : restoreSitterPoint(action.patch.publicLocation),
+              },
+            },
+          }
         : state;
 
     case "setIdDocument":
@@ -962,6 +985,7 @@ function restoreSitter(value: unknown): SitterWorkspace | null {
        `.trim()`: a stored null or a pre-Localized string here took the
        results page down. */
     ...restoreSitterLocation(profile.wilayaCode, profile.communeCode),
+    publicLocation: restoreSitterPoint(profile.publicLocation),
     headline: normaliseLocalized(profile.headline, empty.headline),
     about: normaliseLocalized(profile.about, empty.about),
     limits: [
@@ -1061,6 +1085,7 @@ function restorePost(raw: Record<string, unknown>): CarePost[] {
       dates: { start: dates.start, end: dates.end },
       wilayaCode,
       communeCode: communeCode && getWilayaOfCommune(communeCode)?.id === wilayaCode ? communeCode : null,
+      publicLocation: restoreOwnerLocation(raw.publicLocation),
       ownerName: typeof raw.ownerName === "string" ? raw.ownerName : "",
       status: raw.status as CarePost["status"],
       acceptedProposalId: typeof raw.acceptedProposalId === "string" ? raw.acceptedProposalId : null,
@@ -1092,6 +1117,7 @@ function restoreNeed(value: unknown): OwnerNeed {
     petId: typeof value.petId === "string" ? value.petId : null,
     wilayaCode: normalizeWilayaId(typeof value.wilayaCode === "string" ? value.wilayaCode : null),
     communeCode: normalizeCommuneId(typeof value.communeCode === "string" ? value.communeCode : null),
+    publicLocation: restoreOwnerLocation(value.publicLocation),
     nearMe: value.nearMe === true,
     dates: isObject(dates) && isISODate(dates.start) && isISODate(dates.end) && dates.start <= dates.end ? { start: dates.start, end: dates.end } : null,
     careType,

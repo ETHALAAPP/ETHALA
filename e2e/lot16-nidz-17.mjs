@@ -208,7 +208,9 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   await btn(page, "Ferret").click();
   await btn(page, "Continue").click();
   check("a ferret (no useful classification) skips the breed step", /need\/about/.test(page.url()));
-  check("no dog-size question anywhere on the step", (await page.getByText(/size/i).count()) === 0);
+  await page.getByRole("heading", { name: "Name, age and photo" }).waitFor();
+  // The photo help mentions reducing the image's size. Only look for a size question.
+  check("no dog-size question anywhere on the step", (await page.locator("form").getByText(/^size$|dog(?:['’]s)? size|how (?:big|large)/i).count()) === 0);
   await page.goBack();
   await btn(page, "Rabbit").click();
   await btn(page, "Continue").click();
@@ -251,20 +253,18 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     const page = await context.newPage();
     await page.goto(`${BASE}/owner/need/location?pet=pet-1`);
     await page.waitForSelector("h1");
-    await page.getByRole("radio", { name: /Near me/ }).click();
+    await btn(page, "GPS location").click();
     check(`nearby (${mode}): no permission asked before pressing the button`, true);
     await btn(page, "Use my position").click();
     if (mode === "granted") {
-      /* ETHALA 1.0: the position orders results directly — no wilaya or
-         commune to confirm. (Retired: « the nearest wilaya is suggested, to
-         confirm ».) */
-      await page.getByText(/Position found/).waitFor({ timeout: 8000 });
-      check("nearby: position found, no wilaya/commune field to confirm", (await page.getByRole("combobox").count()) === 0 && (await page.getByText(/Approximate area: .*Algiers/).isVisible()));
+      await page.getByText(/Approximate area: .*Algiers/).waitFor({ timeout: 8000 });
+      check("GPS: confirms a public area without asking for a wilaya/commune", (await page.getByRole("dialog").getByRole("combobox").count()) === 0);
+      await btn(page, "Confirm location").click();
       await btn(page, "Continue").click();
       await page.waitForURL(/need\/care/);
       await page.getByRole("radio").first().waitFor();
       const s = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), STORAGE);
-      check("nearby: no coordinates are stored; only the approximate zone and the mode", !JSON.stringify(s).includes("36.75") && !JSON.stringify(s).includes("3.04") && s.need.wilayaCode === "alger" && s.need.nearMe === true && s.need.communeCode === null);
+      check("GPS: no precise coordinates are stored", !JSON.stringify(s).includes("36.75") && !JSON.stringify(s).includes("3.04") && s.need.wilayaCode === "alger" && s.need.nearMe === false && s.need.communeCode === null && s.need.publicLocation?.mode === "gps" && typeof s.need.publicLocation.cell === "string");
       const options = await page.getByRole("radio").allInnerTexts();
       check("fish: only home visits are offered", options.length === 1 && options[0].includes("Care at my home"));
       check("care step: both matching methods, no settings gear", (await btn(page, "See the sitters").count()) === 1 && (await btn(page, "Publish my request").count()) === 1 && (await page.getByRole("link", { name: "Settings" }).count()) === 0);

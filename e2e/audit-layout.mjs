@@ -27,7 +27,7 @@
 
    Exit code is non-zero when anything other than `truncated` is found.
    ------------------------------------------------------------------------ */
-import { ACCOUNT, BASE, isoIn, launch, publishedSitter, seedState } from "./lib.mjs";
+import { ACCOUNT, BASE, isoIn, launch, mockOpenFreeMap, publishedSitter, seedState } from "./lib.mjs";
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
@@ -157,6 +157,7 @@ const SCREENS = [
   ["login", "/login", { ...owner, signedIn: false }],
   ["start", "/start", owner],
   ["home-explore", "/?view=explore", owner],
+  ["map-owner", "/?view=explore&display=map", owner],
   ["need-breed", "/owner/need/breed", owner, false, { "need-animal": draft(animal({})) }],
   ["need-about", "/owner/need/about", owner, false, { "need-animal": draft(animal({ kindMode: "unknown" })) }],
   ["need-needs", "/owner/need/needs", owner, false, { "need-animal": draft(animal({ kindMode: "unknown", name: "Coco", ageMode: "unknown" })) }],
@@ -164,6 +165,7 @@ const SCREENS = [
   ["owner-requests-received", "/owner/requests?tab=received", both],
   ["owner-post", "/owner/posts/post-own", both],
   ["sitter-feed", "/sitter/feed", sitter],
+  ["map-sitter", "/sitter/feed?tab=all&display=map", sitter],
   ["sitter-post", "/sitter/posts/post-demo-mimi", sitter],
   ["sitter-propose", "/sitter/posts/post-demo-noisette/propose", sitter],
   ["sitter-requests-sent", "/sitter/requests?tab=sent", sitter],
@@ -198,7 +200,8 @@ const SCREENS = [
   ["sitter-start", "/sitter/start", fresh],
   ["sitter-name", "/sitter/join/name", fresh],
   ["sitter-phone", "/sitter/join/phone", fresh],
-  ["sitter-location", "/sitter/join/location", fresh],
+  ["sitter-location", "/sitter/join/location", sitter],
+  ["map-location-picker", "/sitter/join/location", sitter],
   ["sitter-requests", "/sitter/requests", sitter],
   ["sitter-profile", "/sitter/profile", sitter],
   ["sitter-about", "/sitter/profile/about", sitter],
@@ -380,6 +383,7 @@ async function worker() {
     const { lang, width, screen } = jobs[next++];
     const [name, path, state, openFolds, drafts] = screen;
     const context = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
+    await mockOpenFreeMap(context);
     await context.addInitScript(
       ({ lang, state, drafts }) => {
         if (sessionStorage.getItem("__seeded")) return;
@@ -395,6 +399,11 @@ async function worker() {
     try {
       await page.goto(`${BASE}${path}`);
       await page.waitForSelector("h1", { timeout: 15000 }).catch(() => {});
+      if (name === "map-location-picker") {
+        const mapLabel = { en: "Select on map", fr: "Choisir sur la carte", ar: "اختيار نقطة على الخريطة" }[lang];
+        await page.getByRole("button", { name: mapLabel, exact: true }).click({ timeout: 5000 });
+      }
+      if (name.startsWith("map-")) await page.locator(".maplibregl-ctrl-zoom-in").waitFor({ timeout: 15000 });
       await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
       await page.evaluate(() => document.fonts.ready);
       if (openFolds) {

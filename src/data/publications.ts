@@ -18,8 +18,8 @@
    WHAT A POST CARRIES, AND WHAT IT NEVER DOES. A sitter assessing an
    opportunity needs the animal (as `SharedPet`: no feeding plan, medication,
    vet or emergency contact), the service, the dates and an approximate area —
-   a wilaya, and a commune only if the owner gave one. Never a phone number,
-   an email, an address or a position: ETHALA holds no exact address for anyone,
+   a wilaya, an optional commune, or a deterministic public privacy cell.
+   Never a phone number, email, address or an owner's precise point.
    and the owner's public identity is a first name and an initial.
 
    ONE ACCEPTANCE PER POST. Accepting a proposal closes the post to new
@@ -32,6 +32,7 @@
    ------------------------------------------------------------------------ */
 
 import type { CareCompletion } from "./care-completion";
+import type { OwnerLocation } from "./location";
 import { CARE_TYPES, type CareType, type DateRange, type SharedPet } from "./types";
 
 export type PostStatus = "open" | "accepted" | "withdrawn" | "cancelled";
@@ -53,6 +54,7 @@ export type CarePost = {
   /** The approximate area: a wilaya, always; a commune only if given. */
   wilayaCode: string;
   communeCode: string | null;
+  publicLocation?: OwnerLocation | null;
   /** Public identity: first name and initial. */
   ownerName: string;
   status: PostStatus;

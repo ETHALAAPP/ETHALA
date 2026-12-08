@@ -1,4 +1,4 @@
-import { nearestWilaya } from "./algeria";
+import { pointWilaya } from "./location";
 
 /* ---------------------------------------------------------------------------
    THE DEVICE POSITION — in memory, for this visit only (ETHALA 1.0 §3.4).
@@ -7,8 +7,8 @@ import { nearestWilaya } from "./algeria";
    position the browser gives is kept HERE and nowhere else: not in the demo
    state, not in localStorage, not in a URL, not in a request or a published
    post, and ETHALA sends it to nobody. A reload forgets it; the person taps
-   again. One honest caveat: when the map flies to the person's dot, Mapbox
-   serves the tiles for that area, so Mapbox learns roughly which area is on
+   again. When the map flies to the person's dot, OpenFreeMap serves tiles
+   for that area, so the provider learns roughly which area is on
    screen — as it does for any area the person pans to. The point itself is
    never in a request.
 
@@ -41,7 +41,7 @@ const coarse = (deg: number) => Math.round(deg * 100) / 100;
 /** Records a browser answer; null when it falls outside the area ETHALA
     covers (no wilaya within range). */
 export function rememberDevicePoint(lat: number, lng: number, accuracyM: number): DevicePoint | null {
-  const wilayaId = nearestWilaya(lat, lng);
+  const wilayaId = pointWilaya([lat, lng]);
   current = wilayaId ? { lat: coarse(lat), lng: coarse(lng), accuracyM: Math.round(accuracyM), wilayaId } : null;
   listeners.forEach((l) => l());
   return current;

@@ -13,7 +13,9 @@
    and what it needs.
    ------------------------------------------------------------------------ */
 
-import { normalizeCommuneId, getWilaya, getWilayaOfCommune, nearestWilaya, pointToWilayaKm, wilayaDistanceKm, wilayaOfPlace } from "./algeria";
+import { normalizeCommuneId, getWilaya, getWilayaOfCommune, nearestWilaya, wilayaOfPlace } from "./algeria";
+import { haversineKm } from "./algeria/positions";
+import { publicPoint, type Placed } from "./location";
 import { serviceFits } from "./animal-catalogue";
 import { getKind } from "./animal-kinds";
 import { compatibility, compatibilityRank, type AnimalRef, type Compatibility } from "./compatibility";
@@ -277,40 +279,38 @@ export function reasonsFor(sitter: SitterProfile, c: SearchCriteria): MatchReaso
 /** Where results are ordered from: the zone searched, else the owner's own
     area when they gave one; with « À proximité de moi », the device position
     held in memory (`point`, never stored). */
-export type Origin = { wilayaCode: string | null; communeCode: string | null; point?: readonly [number, number] | null };
+export type Origin = Placed & { wilayaCode: string | null; communeCode: string | null; point?: readonly [number, number] | null };
 
 /**
  * How near a place is to the origin, as an ORDERING key (Nidz 1.7 §11, §13).
  *
  *   tier 0  the same commune;
  *   tier 1  the same wilaya;
- *   tier 2  another wilaya — `km` is the approximate distance between the two
- *           chefs-lieux (`algeria/positions.ts`), used only to order;
+ *   tier 2  another wilaya;
  *   tier 3  no origin, or a place ETHALA cannot locate.
  *
- * Never rendered as a distance: ETHALA has no position for any home, so « à
- * 2,1 km » would be a precision claim with nothing behind it. The screens say
- * « dans votre commune », « dans votre wilaya », « plus loin ».
+ * The target is always its public projection. Distance can be estimated
+ * from a private search origin or from the origin's own public point.
  */
-export type Proximity = { tier: 0 | 1 | 2 | 3; km: number };
+export type Proximity = { tier: 0 | 1 | 2 | 3; km: number; approximate?: boolean };
 
-export function proximity(origin: Origin | null, place: { wilayaCode?: string | null; communeCode?: string | null }): Proximity {
+export function proximity(origin: Origin | null, place: Placed): Proximity {
+  const target = publicPoint(place);
+  if (!target) return { tier: 3, km: Infinity };
   if (origin?.point) {
-    /* From the device: the commune the person is in is unknown (and not
-       asked), so the tiers are « the wilaya the position falls in » and
-       « further », ordered by the ESTIMATED distance to each chef-lieu. */
     const placeWilaya = wilayaOfPlace(place);
     if (!placeWilaya) return { tier: 3, km: Number.POSITIVE_INFINITY };
     const here = origin.wilayaCode ?? nearestWilaya(origin.point[0], origin.point[1]);
-    return { tier: placeWilaya === here ? 1 : 2, km: pointToWilayaKm(origin.point, placeWilaya) };
+    return { tier: placeWilaya === here ? 1 : 2, km: haversineKm(origin.point, target.point), approximate: true };
   }
   const originWilaya = origin ? (origin.wilayaCode ?? getWilayaOfCommune(origin.communeCode)?.id ?? null) : null;
   if (!origin || !originWilaya) return { tier: 3, km: Number.POSITIVE_INFINITY };
   const placeWilaya = wilayaOfPlace(place);
   if (!placeWilaya) return { tier: 3, km: Number.POSITIVE_INFINITY };
-  if (origin.communeCode && place.communeCode === origin.communeCode) return { tier: 0, km: 0 };
-  if (placeWilaya === originWilaya) return { tier: 1, km: 0 };
-  return { tier: 2, km: wilayaDistanceKm(originWilaya, placeWilaya) };
+  const from = publicPoint(origin);
+  if (!from) return { tier: 3, km: Infinity };
+  const tier = origin.communeCode && place.communeCode === origin.communeCode ? 0 : placeWilaya === originWilaya ? 1 : 2;
+  return { tier, km: haversineKm(from.point, target.point), approximate: from.precision !== "precise" || target.precision !== "precise" };
 }
 
 export function compareProximity(a: Proximity, b: Proximity): number {
@@ -530,7 +530,9 @@ export function searchOrigin(
   point: readonly [number, number] | null,
 ): Origin | null {
   if (c.near && point) return { wilayaCode: c.wilaya, communeCode: null, point };
-  return c.commune || c.wilaya ? { wilayaCode: c.wilaya, communeCode: c.commune } : home;
+  return c.commune || c.wilaya
+    ? { wilayaCode: c.wilaya, communeCode: c.commune, publicLocation: { mode: "administrative" } }
+    : home;
 }
 
 /** Whether ordering was by a place at all, and whether anything sits outside

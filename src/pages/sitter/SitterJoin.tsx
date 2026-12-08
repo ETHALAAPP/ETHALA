@@ -3,11 +3,14 @@ import { Helmet } from "react-helmet-async";
 import { Navigate, useNavigate } from "react-router-dom";
 
 import { NameStep, PhoneStep } from "@/components/account/AccountSteps";
+import LocationMethods from "@/components/explore/LocationMethods";
+import PointLocationSheet from "@/components/explore/PointLocationSheet";
 import FlowScreen from "@/components/shared/FlowScreen";
 import { useReturnToDashboard } from "@/hooks/use-return-to-dashboard";
 import { LocationFields } from "@/components/shared/fields";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
-import { checkLocation, normalizeCommuneId, normalizeWilayaId, wilayaOfPlace } from "@/data/algeria";
+import { checkLocation, normalizeCommuneId, normalizeWilayaId, wilayaName, wilayaOfPlace, wilayaPosition } from "@/data/algeria";
+import { pointWilaya, sitterLocation, type SitterLocation as ServiceLocation } from "@/data/location";
 import { useDraftField } from "@/hooks/use-form-draft";
 import { useSave } from "@/hooks/use-save";
 import { Button } from "@/components/ui/button";
@@ -91,10 +94,7 @@ const SCOPE = "sitter-location";
  * as the wilaya. `checkLocation` is the rule, shared with every other
  * location form.
  *
- * The privacy line is the field's own help text: §27 requires explaining why
- * location is asked, and the explanation belongs next to the thing it
- * explains. What a profile shows publicly is the commune — or the wilaya —
- * never an address: ETHALA never collects one.
+ * A device or map point is public only after the separate preview and confirmation.
  */
 export function SitterLocation() {
   const { t } = useTranslation();
@@ -107,7 +107,7 @@ export function SitterLocation() {
     scope: SCOPE,
     watch: (s) => {
       const p = s.sitter?.profile;
-      return p && { wilayaCode: p.wilayaCode, communeCode: p.communeCode };
+      return p && { wilayaCode: p.wilayaCode, communeCode: p.communeCode, publicLocation: p.publicLocation };
     },
   });
   /* Derived from the saved profile, so a returning sitter does not see an
@@ -134,13 +134,16 @@ export function SitterLocation() {
     },
   );
   const [error, setError] = useState<string>();
+  const [choice, setChoice] = useState<ServiceLocation>(profile?.publicLocation ?? { mode: "administrative" });
+  const [sheet, setSheet] = useState<"map" | "gps" | null>(null);
   const wilayaRef = useRef<HTMLButtonElement>(null);
 
   if (!state.sitter) return <Navigate to={NO_PROFILE} replace />;
   if (!state.account?.accountComplete) return <Navigate to="/sitter/join/name" replace />;
 
   const submit = (force = false) => {
-    const problem = checkLocation(location, { wilayaRequired: true });
+    const place = choice.mode === "administrative" ? location : { wilayaCode: pointWilaya(choice.point), communeCode: null };
+    const problem = checkLocation(place, { wilayaRequired: true });
     if (problem) {
       setError(t(problem === "wilayaRequired" ? "sitterFlow.location.wilayaRequired" : "location.invalid"));
       wilayaRef.current?.focus();
@@ -152,9 +155,10 @@ export function SitterLocation() {
           ? {
               type: "patchSitterProfile",
               patch: {
-                wilayaCode: location.wilayaCode!,
+                wilayaCode: place.wilayaCode!,
                 /* Empty when no commune was chosen: absent is honest. */
-                communeCode: location.communeCode ?? "",
+                communeCode: place.communeCode ?? "",
+                publicLocation: choice,
                 /* The public identity convention, the same one owners get on
                    their requests: first name and an initial (§27). */
                 publicName: `${base.account.firstName} ${base.account.lastName.charAt(0).toUpperCase()}.`,
@@ -190,12 +194,21 @@ export function SitterLocation() {
         <form
           id={FORM_ID}
           noValidate
+          className="space-y-6"
           onSubmit={(e) => {
             e.preventDefault();
             submit();
           }}
         >
-          <LocationFields
+          <LocationMethods
+            value={choice.mode}
+            onChange={(mode) => {
+              setError(undefined);
+              if (mode === "administrative") setChoice({ mode });
+              else setSheet(mode);
+            }}
+          />
+          {choice.mode === "administrative" ? <LocationFields
             locale={locale}
             wilayaCode={location.wilayaCode}
             communeCode={location.communeCode}
@@ -210,11 +223,28 @@ export function SitterLocation() {
             anyCommuneLabel={t("sitterFlow.location.noCommune")}
             help={t("sitterFlow.location.privacy")}
             error={error}
-          />
-          <p className="mt-6 text-sm text-muted-foreground">{t("need.location.coverage")}</p>
+          /> : (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-card p-3 text-sm">
+              <p>{t("locationPicker.precision.precise")} · <bdi>{wilayaName(pointWilaya(choice.point), locale)}</bdi></p>
+              <Button type="button" variant="surface" onClick={() => setSheet(choice.mode)}>{t("locationPicker.change")}</Button>
+            </div>
+          )}
+          {choice.mode === "administrative" && <p className="text-sm text-muted-foreground">{t("need.location.coverage")}</p>}
           <SaveFeedback className="mt-6" save={save} onRetry={() => submit()} onKeepMine={() => submit(true)} />
         </form>
       </FlowScreen>
+      {sheet && (
+        <PointLocationSheet
+          mode={sheet}
+          purpose="sitter"
+          initial={choice.mode === "administrative" ? wilayaPosition(location.wilayaCode) : choice.point}
+          onClose={() => setSheet(null)}
+          onConfirm={(point) => {
+            const next = sitterLocation(point, sheet, true);
+            if (next) setChoice(next);
+          }}
+        />
+      )}
     </>
   );
 }

@@ -271,8 +271,13 @@ const sitterState = (sitter = sitterDraft()) =>
   /* Every wilaya offers its communes — a sample from each era of the map. */
   for (const [wilaya, commune] of [["Adrar", "Reggane"], ["Tindouf", "Tindouf"], ["Aflou", "Sebgag"], ["Bou Saâda", "El Hamel"], ["Djanet", "Djanet"], ["Relizane", "Mazouna"]]) {
     await pickCombobox(page, "Wilaya", wilaya);
-    await page.getByRole("combobox", { name: /Commune/ }).click();
-    const has = await page.getByRole("option", { name: commune, exact: true }).count();
+    const trigger = page.getByRole("combobox", { name: /Commune/ });
+    await trigger.click();
+    // A closing wilaya popover can still contain the same label (Tindouf,
+    // Djanet). Check only the list opened by the commune field.
+    const popup = await trigger.getAttribute("aria-controls");
+    const option = page.locator(`[id="${popup}"]`).getByRole("option", { name: commune, exact: true });
+    const has = await option.waitFor({ timeout: 5000 }).then(() => option.count(), () => 0);
     await page.keyboard.press("Escape");
     check(`${wilaya}: communes are listed (${commune})`, has === 1);
   }
