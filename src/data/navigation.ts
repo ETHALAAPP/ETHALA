@@ -25,6 +25,7 @@ import { toISODate, today } from "@/utils/dates";
 
 const todayISO = () => toISODate(today());
 import { SITTER_DASHBOARD, SITTER_SECTIONS } from "./sitter-sections";
+import { APPLY } from "./admission";
 
 /* ------------------------------------------------------- sitter side */
 
@@ -45,8 +46,12 @@ export type SitterVisibility = "none" | "draft" | "listed" | "hidden";
 export function sitterVisibility(state: DemoState): SitterVisibility {
   const sitter = state.sitter;
   if (!sitter) return "none";
-  if (!sitter.published) return "draft";
-  return isPubliclyListed(state, sitter.profile) ? "listed" : "hidden";
+  /* ETHALA 1.2: nothing is public before an approval. An approved profile
+     that owners cannot find (not activated, hidden, suspended, a change to
+     review, an out-of-range rate) is `hidden`; everything before approval is
+     a `draft` of the application. */
+  if (isPubliclyListed(state, sitter.profile)) return "listed";
+  return sitter.application.status === "approved" ? "hidden" : "draft";
 }
 
 const IDENTITY = SITTER_SECTIONS.find((section) => section.id === "identity");
@@ -63,9 +68,11 @@ const IDENTITY = SITTER_SECTIONS.find((section) => section.id === "identity");
 export function sitterResumePath(state: DemoState): string {
   const sitter = state.sitter;
   if (!sitter) return "/sitter/start";
-  if (!state.account) return "/sitter/join/name";
-  if (!state.account.accountComplete) return "/sitter/join/phone";
-  if (IDENTITY && !IDENTITY.isAnswered(sitter.profile)) return "/sitter/join/location";
+  /* ETHALA 1.2: the application's first screen until the legal identity is
+     given, then the application dashboard, which names what is left. */
+  const general = sitter.application.general;
+  if (!general.legalFirstName.trim() || !general.legalLastName.trim() || !general.birthDate) return APPLY.identity;
+  if (IDENTITY && !IDENTITY.isAnswered(sitter.profile)) return APPLY.area;
   return SITTER_DASHBOARD;
 }
 
@@ -110,10 +117,13 @@ const PUBLIC_PATHS: readonly RegExp[] = [
   /^\/sitters\/[^/]+$/,
   /^\/help$/,
   /^\/policies$/,
+  /* The admin demo (ETHALA 1.2) is gated by its OWN, separate session
+     (`AdminGate`), never by the user's — a user account grants nothing there. */
+  /^\/admin(\/.*)?$/,
 ];
 /* `/sitter/:id` is the pre-1.3 address of a public profile (it redirects);
    these first segments are the sitter's own area, not profile ids. */
-const SITTER_AREA = new Set(["feed", "posts", "requests", "profile", "join", "preview", "published", "trust", "start", "register", "dashboard"]);
+const SITTER_AREA = new Set(["feed", "posts", "requests", "profile", "join", "preview", "published", "trust", "start", "register", "dashboard", "apply"]);
 
 /* ETHALA 1.0 §5.2: a screen that IS one decision draws no main navigation —
    the header keeps the wordmark and Back, and the screen pins its own single

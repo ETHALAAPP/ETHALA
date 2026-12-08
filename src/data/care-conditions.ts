@@ -266,7 +266,10 @@ export function restoreCareConditions(value: unknown, legacy: unknown): CareCond
 
 /** Which per-species blocks a sitter is asked about, given what they accept. */
 export function speciesBlocksFor(acceptedSpecies: readonly Species[]): Species[] {
-  return (["dog", "cat", "bird"] as const).filter((s) => acceptedSpecies.includes(s));
+  /* ETHALA 1.2: parrots (their own category since 1.7) reuse the bird block —
+     cage, flight time and diet are the same questions. */
+  const accepted = (s: Species) => acceptedSpecies.includes(s) || (s === "bird" && acceptedSpecies.includes("parrot"));
+  return (["dog", "cat", "bird"] as const).filter(accepted);
 }
 
 /**

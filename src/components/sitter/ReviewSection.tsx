@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Info, Star } from "lucide-react";
+import { Flag, Info, Star } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { RATINGS, summarise, type Rating, type Review } from "@/data/reviews";
@@ -23,17 +23,19 @@ const VISIBLE = 3;
  * wrong by accident.
  *
  * Deliberately not a Google Maps clone (§44). The useful parts are kept — a
- * summary, a distribution, dated entries, the sitter's reply threaded under
- * the review it answers, and a way to see the rest — and the decorative parts
- * are not.
+ * summary, a distribution, dated entries and a way to see the rest — and the
+ * decorative parts are not. Since ETHALA 1.2 sitters do not reply publicly.
  */
 export default function ReviewSection({
   reviews,
   sitterName,
   isDemoFixture,
   headingLevel = "h2",
+  onReport,
 }: {
   reviews: Review[];
+  /** Report a review as abusive (ETHALA 1.2). Absent where nobody may. */
+  onReport?: (reviewId: string) => void;
   sitterName: string;
   /** Same rule as the portfolio: one level below the sitter's name. */
   headingLevel?: "h2" | "h3";
@@ -55,9 +57,9 @@ export default function ReviewSection({
           (Audit 1.3 LOT 06): a reader who skims headings must not file six
           invented stays under "Avis" as real opinions. */}
       <SectionHeading id="sitter-reviews" className="text-title font-semibold text-foreground">
-        {isDemoFixture && summary ? t("reviews.titleExample") : t("reviews.title")}
+        {isDemoFixture && summary && reviews.every((r) => r.isDemoFixture) ? t("reviews.titleExample") : t("reviews.title")}
       </SectionHeading>
-      {isDemoFixture && summary && (
+      {isDemoFixture && summary && reviews.some((r) => r.isDemoFixture) && (
         <p className="mt-2 flex max-w-[64ch] items-start gap-2 text-sm font-medium text-foreground">
           <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           {t("reviews.demoNote")}
@@ -126,20 +128,29 @@ export default function ReviewSection({
                   </p>
                 </div>
                 <Stars value={review.rating} className="mt-1.5" />
-                <p className="mt-2 max-w-[70ch] text-base leading-relaxed text-foreground">{review.body}</p>
-
-                {review.reply && (
-                  /* Threaded under the review, indented by a rule on the inline
-                     start — a reply is an answer, not a second opinion of equal
-                     standing. */
-                  <div className="mt-3 rounded-md bg-card p-3">
-                    <p className="text-sm font-medium text-foreground">
-                      {t("reviews.replyFrom", { name: sitterName })}
-                    </p>
-                    <p className="mt-1 max-w-[68ch] text-sm leading-relaxed text-muted-foreground">
-                      {review.reply.body}
-                    </p>
-                  </div>
+                {review.isLocal && (
+                  /* ETHALA 1.2: a review written on this device after a care
+                     its owner confirmed — real in the demo, local to it. */
+                  <p className="mt-1.5 text-xs font-medium text-muted-foreground">{t("reviews.localTag")}</p>
+                )}
+                {review.commentHidden ? (
+                  <p className="mt-2 text-sm italic text-muted-foreground">{t("reviews.commentHidden")}</p>
+                ) : (
+                  review.body && <p className="mt-2 max-w-[70ch] text-base leading-relaxed text-foreground">{review.body}</p>
+                )}
+                {onReport && !review.commentHidden && (
+                  review.reported ? (
+                    <p className="mt-2 text-sm text-muted-foreground">{t("reviews.reported")}</p>
+                  ) : (
+                    <button
+                      type="button"
+                      className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                      onClick={() => onReport(review.id)}
+                    >
+                      <Flag className="size-3.5" aria-hidden="true" />
+                      {t("reviews.report")}
+                    </button>
+                  )
                 )}
               </li>
             ))}

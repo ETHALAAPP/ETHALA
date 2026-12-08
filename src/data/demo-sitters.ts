@@ -84,6 +84,7 @@ const SEEDS: DemoSitterSeed[] = [
       outdoor: "yard",
       residentPets: [{ species: "dog", count: 1 }],
       canSeparateAnimals: "no",
+      secureAccess: "unknown",
       conditions: {
         fr: "La cour est clôturée sur tout son périmètre. Je vis au rez-de-chaussée, sans escalier à monter.",
         en: "The yard is fenced all the way round. I live on the ground floor, with no stairs to climb.",
@@ -175,6 +176,7 @@ const SEEDS: DemoSitterSeed[] = [
       outdoor: "balcony",
       residentPets: [],
       canSeparateAnimals: "unknown",
+      secureAccess: "unknown",
       conditions: {
         fr: "Appartement au 3e étage avec ascenseur. Pas d'autre animal chez moi.",
         en: "Third-floor flat with a lift. No other animal at home.",
@@ -268,6 +270,7 @@ const SEEDS: DemoSitterSeed[] = [
       outdoor: "none",
       residentPets: [{ species: "cat", count: 2 }],
       canSeparateAnimals: "no",
+      secureAccess: "unknown",
       conditions: null,
     },
     care: {
@@ -351,6 +354,7 @@ const SEEDS: DemoSitterSeed[] = [
       outdoor: "balcony",
       residentPets: [],
       canSeparateAnimals: "unknown",
+      secureAccess: "unknown",
       conditions: {
         fr: "Balcon fermé et sécurisé. Immeuble calme, 2e étage sans ascenseur.",
         en: "Enclosed, secured balcony. Quiet building, second floor with no lift.",
@@ -436,6 +440,7 @@ const SEEDS: DemoSitterSeed[] = [
         { species: "dog", count: 1 },
       ],
       canSeparateAnimals: "yes",
+      secureAccess: "unknown",
       conditions: {
         fr: "Jardin entièrement clôturé. Deux enfants vivent à la maison.",
         en: "Fully fenced garden. Two children live at the house.",
@@ -535,6 +540,7 @@ const SEEDS: DemoSitterSeed[] = [
       outdoor: "none",
       residentPets: [],
       canSeparateAnimals: "unknown",
+      secureAccess: "unknown",
       conditions: null,
     },
     care: {
@@ -621,6 +627,7 @@ const SEEDS: DemoSitterSeed[] = [
       outdoor: "balcony",
       residentPets: [],
       canSeparateAnimals: "yes",
+      secureAccess: "unknown",
       conditions: {
         fr: "Une pièce réservée aux animaux, fenêtre grillagée. Pas de chat ni de chien à la maison.",
         en: "A room kept for the animals, with a screened window. No cat or dog at home.",
@@ -694,6 +701,7 @@ const SEEDS: DemoSitterSeed[] = [
       outdoor: "garden",
       residentPets: [],
       canSeparateAnimals: "yes",
+      secureAccess: "unknown",
       conditions: {
         fr: "Une pièce chauffée pour les terrariums. Mes deux tortues vivent dans le jardin, à part.",
         en: "A heated room for terrariums. My two tortoises live in the garden, apart.",

@@ -1,3 +1,4 @@
+import { emptyApplication } from "@/data/admission";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -56,7 +57,7 @@ export default function SitterStart() {
       navigate(
         sitterResumePath({
           ...state,
-          sitter: state.sitter ?? { profile: emptySitterProfile("my-profile"), published: false, hidden: false, idDocument: null },
+          sitter: state.sitter ?? { profile: emptySitterProfile("my-profile"), published: false, hidden: false, application: emptyApplication("my-profile") },
         }),
       );
     }

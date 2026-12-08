@@ -27,6 +27,8 @@ import type { Review } from "./reviews";
 import { addDays, toISODate, today } from "@/utils/dates";
 
 type ReviewSeed = Omit<Review, "createdAt" | "isDemoFixture"> & { daysAgo: number };
+/* ETHALA 1.2: sitters do not reply publicly to reviews, so the examples carry
+   no reply either. */
 
 const SEEDS: ReviewSeed[] = [
   /* ------------------------------------------------------------- amina-b */
@@ -37,10 +39,6 @@ const SEEDS: ReviewSeed[] = [
     rating: 5,
     careType: "boarding",
     body: "Amina sent a photo every evening without me having to ask. The yard is exactly as described and my dog came back tired and calm.",
-    reply: {
-      body: "Thank you Lyes. He got on well with my own dog from the first afternoon, which made the week easy.",
-      createdAt: "",
-    },
     daysAgo: 24,
   },
   {
@@ -50,7 +48,6 @@ const SEEDS: ReviewSeed[] = [
     rating: 4,
     careType: "walk",
     body: "Reliable and always on time. The walks are earlier in the morning than I would choose, but she told me that before I booked.",
-    reply: null,
     daysAgo: 51,
   },
   {
@@ -60,7 +57,6 @@ const SEEDS: ReviewSeed[] = [
     rating: 5,
     careType: "boarding",
     body: "Second stay. She asked about his medication before I thought to mention it.",
-    reply: null,
     daysAgo: 88,
   },
 
@@ -72,7 +68,6 @@ const SEEDS: ReviewSeed[] = [
     rating: 5,
     careType: "walk",
     body: "Three walks a day as agreed, and he messages if anything changes. My dog now waits by the door at the right time.",
-    reply: null,
     daysAgo: 12,
   },
   {
@@ -82,10 +77,6 @@ const SEEDS: ReviewSeed[] = [
     rating: 3,
     careType: "boarding",
     body: "Kind and careful with my dog. The flat is genuinely small though — fine for two nights, I would not do a fortnight there.",
-    reply: {
-      body: "That is fair, and it is why I only take one dog at a time and say so on my profile. Thank you for being direct.",
-      createdAt: "",
-    },
     daysAgo: 40,
   },
 
@@ -97,7 +88,6 @@ const SEEDS: ReviewSeed[] = [
     rating: 5,
     careType: "atOwner",
     body: "My cat hides from everyone. By the third visit Sarah had photos of her out from under the bed.",
-    reply: null,
     daysAgo: 9,
   },
   {
@@ -107,10 +97,6 @@ const SEEDS: ReviewSeed[] = [
     rating: 5,
     careType: "atOwner",
     body: "Gave the tablets twice a day for ten days without any trouble, and left the flat exactly as she found it.",
-    reply: {
-      body: "Thank you. He was much easier about the tablets than you warned me he would be.",
-      createdAt: "",
-    },
     daysAgo: 33,
   },
   {
@@ -120,7 +106,6 @@ const SEEDS: ReviewSeed[] = [
     rating: 4,
     careType: "atOwner",
     body: "Very good with the cats. The evening visit sometimes ran late, which mattered to us because of feeding times.",
-    reply: null,
     daysAgo: 70,
   },
 
@@ -132,7 +117,6 @@ const SEEDS: ReviewSeed[] = [
     rating: 5,
     careType: "boarding",
     body: "She insisted on meeting first, which I found reassuring rather than annoying. The garden is properly fenced.",
-    reply: null,
     daysAgo: 6,
   },
   {
@@ -142,10 +126,6 @@ const SEEDS: ReviewSeed[] = [
     rating: 5,
     careType: "boarding",
     body: "Our cat is nervous around dogs and Nadia kept them in separate parts of the house the whole week, exactly as she said she would.",
-    reply: {
-      body: "She settled quickly once she had the upstairs to herself. Happy to have her again.",
-      createdAt: "",
-    },
     daysAgo: 28,
   },
   {
@@ -155,7 +135,6 @@ const SEEDS: ReviewSeed[] = [
     rating: 4,
     careType: "walk",
     body: "Good walks and clear messages. Booking around her family's schedule took a few tries.",
-    reply: null,
     daysAgo: 62,
   },
   {
@@ -165,7 +144,6 @@ const SEEDS: ReviewSeed[] = [
     rating: 5,
     careType: "atOwner",
     body: "Came to us twice a day for two weeks. Left a note each time saying what he had eaten.",
-    reply: null,
     daysAgo: 105,
   },
 
@@ -177,22 +155,14 @@ const SEEDS: ReviewSeed[] = [
     rating: 4,
     careType: "walk",
     body: "Punctual and friendly. She is a student so the times are early or late, which suited me but might not suit everyone.",
-    reply: null,
     daysAgo: 17,
   },
 
   /* youcef-h has none. That is the point — see the note at the top. */
 ];
 
-export const DEMO_REVIEWS: Review[] = SEEDS.map(({ daysAgo, reply, ...seed }) => {
-  const createdAt = toISODate(addDays(today(), -daysAgo));
-  return {
-    ...seed,
-    createdAt,
-    /* A reply cannot predate the review it answers. Anchored a couple of days
-       after, rather than left blank or given "now", which would put every
-       reply in the future of its own review. */
-    reply: reply ? { body: reply.body, createdAt: toISODate(addDays(today(), -daysAgo + 2)) } : null,
-    isDemoFixture: true,
-  };
-});
+export const DEMO_REVIEWS: Review[] = SEEDS.map(({ daysAgo, ...seed }) => ({
+  ...seed,
+  createdAt: toISODate(addDays(today(), -daysAgo)),
+  isDemoFixture: true,
+}));

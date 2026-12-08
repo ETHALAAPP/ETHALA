@@ -13,6 +13,9 @@ import { isAbsenceReason, type MatchReason } from "@/data/criteria";
 import { placeName } from "@/data/algeria";
 import { CARE_UNIT_KEY, localized, type DateRange, type SitterProfile } from "@/data/types";
 import { useAppLocale } from "@/hooks/use-locale";
+import { useAction } from "@/hooks/use-action";
+import { SaveFeedback } from "@/components/shared/SaveFeedback";
+import { useDemo } from "@/state/demo/context";
 import { cn } from "@/lib/utils";
 import { formatDZD } from "@/utils/format";
 
@@ -54,6 +57,7 @@ export default function SitterProfileView({
   askedDates = null,
   /** Rendered at the end of the profile block — the example notice. */
   ledeAside,
+  allowReport = false,
 }: {
   sitter: SitterProfile;
   /** Whether the visitor arrived with a search. Passed in rather than derived
@@ -70,10 +74,16 @@ export default function SitterProfileView({
   /** The owner's dates, outlined on the calendar. */
   askedDates?: DateRange | null;
   ledeAside?: ReactNode;
+  /** Readers may report a review (the public page); a preview may not. */
+  allowReport?: boolean;
 }) {
   const { t } = useTranslation();
   const lng = useAppLocale();
-  const reviews = sitterReviews(sitter.id);
+  const { state } = useDemo();
+  const reviews = sitterReviews(state, sitter.id);
+  /* Reporting a review is a one-tap decision: through `useAction`, with its
+     feedback (ETHALA 1.2). */
+  const report = useAction();
   const portfolio = sitterPortfolio(sitter.id);
 
   const Heading = headingLevel;
@@ -261,7 +271,14 @@ export default function SitterProfileView({
           qualifies everything above rather than replacing it. */}
       <PortfolioSection items={portfolio} isDemoFixture={sitter.isDemoFixture} headingLevel={Section} />
 
-      <ReviewSection headingLevel={Section} reviews={reviews} sitterName={sitter.publicName} isDemoFixture={sitter.isDemoFixture} />
+      <ReviewSection
+        headingLevel={Section}
+        reviews={reviews}
+        sitterName={sitter.publicName}
+        isDemoFixture={sitter.isDemoFixture}
+        onReport={allowReport ? (reviewId) => report.run({ type: "reportReview", reviewId, at: new Date().toISOString() }) : undefined}
+      />
+      {allowReport && <SaveFeedback save={report.save} onRetry={report.retry} />}
     </div>
   );
 }

@@ -427,7 +427,7 @@ function LocationPrefs() {
       </Block>
       {state.sitter && (
         <div className={LIST_GROUP}>
-          <LinkRow to="/sitter/join/location" label={t("settings.location.sitterArea")} line={t("settings.location.sitterAreaLine")} />
+          <LinkRow to="/sitter/apply/area" label={t("settings.location.sitterArea")} line={t("settings.location.sitterAreaLine")} />
         </div>
       )}
     </>

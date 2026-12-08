@@ -118,7 +118,7 @@ export type ThemeSpace = Workspace | "neutral";
 
 /* Entry and account-opening screens belong to neither space: a person has
    not chosen one yet, or is signing in to both. */
-const NEUTRAL_PATHS: readonly RegExp[] = [/^\/welcome\/?$/, /^\/register(\/[^/]+)?\/?$/, /^\/login\/?$/, /^\/start\/?$/, /^\/auth\/?$/];
+const NEUTRAL_PATHS: readonly RegExp[] = [/^\/admin(\/.*)?$/, /^\/welcome\/?$/, /^\/register(\/[^/]+)?\/?$/, /^\/login\/?$/, /^\/start\/?$/, /^\/auth\/?$/];
 
 /**
  * Which ground to paint for `pathname`. The path decides when it belongs to

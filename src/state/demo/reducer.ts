@@ -62,6 +62,26 @@ import {
   type LocalReview,
 } from "@/data/care-completion";
 import type { AppLocale } from "@/i18n";
+import {
+  applyAdminDecision,
+  applySitterDecision,
+  approvedSnapshot,
+  emptyApplication,
+  migratedApplication,
+  publicNameFrom,
+  restoreApplication,
+  type Acknowledgments,
+  type AdminDecision,
+  type GeneralInfo,
+  type SitterApplication,
+} from "@/data/admission";
+import { DEMO_APPLICATIONS } from "@/data/demo-applications";
+import { restoreIdentity, type IdentityMaterials } from "@/data/identity-specimens";
+import type { QuizAttempt } from "@/data/quiz";
+import { getDemoAdmin } from "@/data/admins";
+import { restoreModeration, type ReviewModeration } from "@/data/review-moderation";
+import { isCapability, REQUIRED_CAPABILITIES } from "@/data/types";
+import { reviewEligibility, sitterAcceptsNewRequests, sitterMaySendProposals } from "@/data/eligibility";
 import { emptyCareConditions, restoreCareConditions } from "@/data/care-conditions";
 import { forSharing, restorePet, restorePhoto } from "@/data/pets";
 import { restoreRequestDraft, type RequestDraft } from "@/data/request-draft";
@@ -88,15 +108,19 @@ import {
 
     Pets need no version branch of their own: `restorePet` reads every shape
     ETHALA has shipped and runs on every path that reaches `restore`. */
-const STORAGE_VERSION = 4;
+const STORAGE_VERSION = 5;
 
 /** Versions whose records this build can read in full.
  *
  * v2 differs from v3 only in the pet shape, which `restorePet` normalises, so
  * a v2 record is upgraded on read rather than thrown away. Anything outside
  * this list is discarded — see `loadState`. */
-const READABLE_VERSIONS: readonly number[] = [2, 3, 4];
-/* v4 (Nidz 1.7): thirteen animal categories, published requests and
+const READABLE_VERSIONS: readonly number[] = [2, 3, 4, 5];
+/* v5 (ETHALA 1.2): the sitter's admission application, admin decisions on
+   the fictional applications, review reports and moderation. A v4 sitter
+   workspace is migrated in place: a profile that had published itself
+   becomes an application to review — never an approved one.
+   v4 (Nidz 1.7): thirteen animal categories, published requests and
    proposals, a local session, preferences and blocks. Every v3 field is read
    unchanged or migrated in place (`restorePet`, `restoreSitter`), so a v3
    record is upgraded on read, never discarded. */
@@ -153,17 +177,18 @@ export type DemoAccount = {
 
 export type SignInMethod = "google" | "apple" | "phone";
 
-/** The sitter's own profile-in-progress. `idDocument` records only that a
-    file was chosen locally. It is never uploaded and it NEVER becomes a
-    verification: an added document means "vérification en attente" and
-    nothing more (Audit p.449). */
+/** The sitter's own profile and its admission application (ETHALA 1.2).
+    `published` is the sitter's authorisation to be listed — meaningful only
+    once the application is approved (`admission.ts`): nothing is public
+    before an approval. The 1.7 `idDocument` (a chosen file's name) is gone:
+    identity is a simulation with fictional specimens on the application. */
 export type SitterWorkspace = {
   profile: SitterProfile;
   published: boolean;
   /** The sitter chose, in Paramètres, to stop being found for now — without
       unpublishing or losing anything (Nidz 1.7 §23.1). */
   hidden: boolean;
-  idDocument: { fileName: string; addedAt: string } | null;
+  application: SitterApplication;
 };
 
 export type DemoState = {
@@ -224,6 +249,12 @@ export type DemoState = {
   preferences: Preferences;
   /** Sitters this person chose not to see again. Local to this device. */
   blockedSitters: string[];
+  /** Admin demo decisions on the FICTIONAL applications, keyed by
+      application id: the record after the decision. The fixtures themselves
+      never change; this is what the demo admin did to them on this device. */
+  fixtureApplications: Record<string, SitterApplication>;
+  /** Reports and moderation of reviews, keyed by review id (ETHALA 1.2). */
+  reviewModeration: Record<string, ReviewModeration>;
 };
 
 export const INITIAL_STATE: DemoState = {
@@ -245,6 +276,8 @@ export const INITIAL_STATE: DemoState = {
   proposals: [],
   preferences: DEFAULT_PREFERENCES,
   blockedSitters: [],
+  fixtureApplications: {},
+  reviewModeration: {},
 };
 
 export function emptySitterProfile(id: string): SitterProfile {
@@ -292,6 +325,7 @@ export function emptySitterProfile(id: string): SitterProfile {
       outdoor: null,
       residentPets: [],
       canSeparateAnimals: "unknown",
+      secureAccess: "unknown",
       conditions: null,
     },
     care: emptyCareConditions(),
@@ -323,9 +357,18 @@ export type DemoAction =
   | { type: "markConversationSeen"; id: string; side: ConversationSide; at: string }
   | { type: "startSitterProfile"; id: string }
   | { type: "patchSitterProfile"; patch: Partial<SitterProfile> }
-  | { type: "setIdDocument"; fileName: string }
-  | { type: "clearIdDocument" }
   | { type: "publishSitterProfile" }
+  /* ETHALA 1.2 — the admission application */
+  | { type: "saveApplicationGeneral"; patch: Partial<GeneralInfo> }
+  | { type: "setApplicationIdentity"; identity: IdentityMaterials }
+  | { type: "addQuizAttempt"; attempt: QuizAttempt }
+  | { type: "setAcknowledgments"; patch: Partial<Acknowledgments> }
+  | { type: "submitApplication"; at: string }
+  | { type: "withdrawApplication"; at: string }
+  | { type: "revertCriticalChanges" }
+  | { type: "adminDecide"; applicationId: string; decision: AdminDecision }
+  | { type: "reportReview"; reviewId: string; at: string }
+  | { type: "moderateReview"; reviewId: string; adminId: string; at: string; hide: boolean; reason: string }
   | { type: "setSitterHidden"; hidden: boolean }
   /* Nidz 1.7 — session */
   | { type: "signIn" }
@@ -345,7 +388,7 @@ export type DemoAction =
   | { type: "cancelPostArrangement"; postId: string; by: "owner" | "sitter" }
   /* ETHALA 1.0 — the owner's « garde effectuée » and their review */
   | { type: "confirmCareDone"; target: "request" | "post"; id: string; at: string }
-  | { type: "addCareReview"; target: "request" | "post"; id: string; review: LocalReview }
+  | { type: "addCareReview"; target: "request" | "post"; id: string; review: Pick<LocalReview, "rating" | "body" | "createdAt"> }
   /* Nidz 1.7 — preferences and safety */
   /* A patch of what changed — one topic at a time — so a tab never sends
      back the other topics as it last rendered them. */
@@ -442,6 +485,10 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
     case "addRequest":
       /* The same request twice (a double tap, another tab) is one request. */
       if (state.requests.some((r) => r.id === action.request.id)) return state;
+      /* Only an approved, visible, eligible sitter receives a NEW request
+         (ETHALA 1.2) — checked here too, so a direct URL or a stale tab
+         cannot send one to a suspended, hidden or unapproved profile. */
+      if (!sitterAcceptsNewRequests(state, action.request.sitterId)) return state;
       return {
         ...state,
         requests: [action.request, ...state.requests],
@@ -647,6 +694,8 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
          still open. Fixture posts are open by construction. */
       if (state.proposals.some((p) => p.id === proposal.id)) return state;
       if (standingProposal(state.proposals, proposal.postId, proposal.sitterId)) return state;
+      /* Only an approved, visible, eligible sitter proposes (ETHALA 1.2). */
+      if (!sitterMaySendProposals(state, proposal.sitterId)) return state;
       const own = state.posts.find((p) => p.id === proposal.postId);
       if (own && own.status !== "open") return state;
       return { ...state, proposals: [proposal, ...state.proposals] };
@@ -727,7 +776,12 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
     /* One review, only after the confirmation. Local: it changes nothing on
        any sitter profile. */
     case "addCareReview": {
-      const review = makeReview(action.review.rating, action.review.body, action.review.createdAt);
+      /* Only the owner of an accepted, ended, confirmed arrangement, once,
+         never on their own sitter profile (ETHALA 1.2, `reviewEligibility`).
+         The public name is taken from the account here, not from the screen. */
+      if (reviewEligibility(state, action.target, action.id) !== null || !state.account) return state;
+      const authorName = publicNameFrom({ legalFirstName: state.account.firstName, legalLastName: state.account.lastName });
+      const review = makeReview(action.review.rating, action.review.body, action.review.createdAt, authorName);
       if (!review) return state;
       const add = <T extends { id: string; status: string; dates: DateRange; completion?: CareCompletion }>(item: T): T =>
         item.id === action.id && canReview(item) && item.completion ? { ...item, completion: { ...item.completion, review } } : item;
@@ -774,8 +828,23 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
       return {
         ...state,
         capabilities: { ...state.capabilities, sitter: true },
-        sitter:
-          state.sitter ?? { profile: emptySitterProfile(action.id), published: false, hidden: false, idDocument: null },
+        sitter: state.sitter ?? {
+          profile: emptySitterProfile(action.id),
+          published: false,
+          hidden: false,
+          /* Prefilled from the account: a person is never asked twice for
+             what they already gave (ETHALA 1.2). Still editable. */
+          application: {
+            ...emptyApplication(action.id),
+            general: {
+              legalFirstName: state.account?.firstName ?? "",
+              legalLastName: state.account?.lastName ?? "",
+              birthDate: state.account?.dateOfBirth ?? null,
+              phone: state.account?.phoneNumber ?? "",
+              email: "",
+            },
+          },
+        },
       };
 
     case "patchSitterProfile":
@@ -795,31 +864,157 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
           }
         : state;
 
-    case "setIdDocument":
+    case "publishSitterProfile":
+      /* ETHALA 1.2: « activer mon profil » — possible only once the
+         application is APPROVED and not suspended. Nothing self-publishes.
+         It is the moment the account moves to the sitter side. */
+      return state.sitter && state.sitter.application.status === "approved" && !state.sitter.application.suspension
+        ? { ...state, activeWorkspace: "sitter", sitter: { ...state.sitter, published: true } }
+        : state;
+
+    /* ---------------------------------------- the admission application */
+
+    case "saveApplicationGeneral": {
+      if (!state.sitter) return state;
+      const application = state.sitter.application;
+      const general = { ...application.general, ...action.patch };
+      const name = publicNameFrom(general);
+      return {
+        ...state,
+        sitter: {
+          ...state.sitter,
+          application: { ...application, general },
+          /* The only public form of the name, derived — never typed twice. */
+          profile: name ? { ...state.sitter.profile, publicName: name } : state.sitter.profile,
+        },
+      };
+    }
+
+    case "setApplicationIdentity":
       return state.sitter
         ? {
             ...state,
             sitter: {
               ...state.sitter,
-              /* Adding a document does NOT set any verified flag anywhere.
-                 There is no such flag, and there must not be one. */
-              idDocument: { fileName: action.fileName, addedAt: new Date().toISOString() },
+              application: { ...state.sitter.application, identity: restoreIdentity(action.identity) },
             },
           }
         : state;
 
-    case "clearIdDocument":
-      /* Back to null, not to an empty file name with a timestamp: on the one
-         screen where "a document is present" must never be overstated, the
-         state has to say plainly that none is. */
-      return state.sitter ? { ...state, sitter: { ...state.sitter, idDocument: null } } : state;
+    case "addQuizAttempt": {
+      const application = state.sitter?.application;
+      if (!state.sitter || !application || application.quiz.some((a) => a.id === action.attempt.id)) return state;
+      return { ...state, sitter: { ...state.sitter, application: { ...application, quiz: [...application.quiz, action.attempt] } } };
+    }
 
-    case "publishSitterProfile":
-      /* Publishing is the moment the sitter side becomes somewhere with
-         content, so it is the moment the account moves there. */
+    case "setAcknowledgments":
       return state.sitter
-        ? { ...state, activeWorkspace: "sitter", sitter: { ...state.sitter, published: true } }
+        ? {
+            ...state,
+            sitter: {
+              ...state.sitter,
+              application: {
+                ...state.sitter.application,
+                acknowledgments: { ...state.sitter.application.acknowledgments, ...action.patch },
+              },
+            },
+          }
         : state;
+
+    case "submitApplication": {
+      if (!state.sitter) return state;
+      const next = applySitterDecision(state.sitter.application, {
+        action: "submit",
+        at: action.at,
+        profile: state.sitter.profile,
+        todayISO: toISODate(today()),
+      });
+      return next ? { ...state, sitter: { ...state.sitter, application: next } } : state;
+    }
+
+    case "withdrawApplication": {
+      if (!state.sitter) return state;
+      const next = applySitterDecision(state.sitter.application, { action: "withdraw", at: action.at });
+      return next ? { ...state, sitter: { ...state.sitter, application: next } } : state;
+    }
+
+    case "revertCriticalChanges": {
+      /* Back to what was approved, for the critical facts only: routine edits
+         made since (rates, text, availability) are kept. */
+      const sitter = state.sitter;
+      const approved = sitter && approvedSnapshot(sitter.application);
+      if (!sitter || !approved) return state;
+      const before = approved.profile;
+      return {
+        ...state,
+        sitter: {
+          ...sitter,
+          application: { ...sitter.application, general: { ...approved.general }, identity: { ...approved.identity } },
+          profile: {
+            ...sitter.profile,
+            publicName: before.publicName,
+            acceptedSpecies: before.acceptedSpecies,
+            acceptedKinds: before.acceptedKinds,
+            services: before.services,
+            rates: Object.fromEntries(
+              before.services.map((c) => [c, sitter.profile.rates[c] ?? before.rates[c]]),
+            ) as SitterProfile["rates"],
+            maxAnimals: before.maxAnimals,
+            housing: before.housing,
+            care: before.care,
+          },
+        },
+      };
+    }
+
+    case "adminDecide": {
+      /* A fictional admin identity only — and the decision itself is checked
+         by the one transition table (`admission.ts`). */
+      if (!getDemoAdmin(action.decision.adminId)) return state;
+      const own = state.sitter;
+      if (own && own.application.id === action.applicationId) {
+        const decision =
+          action.decision.action === "reinstate" ? { ...action.decision, profile: own.profile } : action.decision;
+        const next = applyAdminDecision(own.application, decision);
+        if (!next) return state;
+        /* Approval publishes only with the sitter's authorisation (given at
+           submission); a profile already public stays public after a change
+           is approved. */
+        const published =
+          action.decision.action === "approve"
+            ? own.published || (approvedSnapshot(next)?.publishAfterApproval ?? false)
+            : own.published;
+        return { ...state, sitter: { ...own, application: next, published } };
+      }
+      const fixture = DEMO_APPLICATIONS.find((a) => a.id === action.applicationId);
+      if (!fixture) return state;
+      const current = state.fixtureApplications[fixture.id] ?? fixture;
+      const next = applyAdminDecision(current, action.decision);
+      return next ? { ...state, fixtureApplications: { ...state.fixtureApplications, [fixture.id]: next } } : state;
+    }
+
+    case "reportReview": {
+      if (state.reviewModeration[action.reviewId]) return state;
+      return {
+        ...state,
+        reviewModeration: { ...state.reviewModeration, [action.reviewId]: { reportedAt: action.at, decision: null } },
+      };
+    }
+
+    case "moderateReview": {
+      const current = state.reviewModeration[action.reviewId];
+      if (!current || !getDemoAdmin(action.adminId) || action.reason.trim().length < 3) return state;
+      return {
+        ...state,
+        reviewModeration: {
+          ...state.reviewModeration,
+          [action.reviewId]: {
+            ...current,
+            decision: { hide: action.hide, by: action.adminId, at: action.at, reason: action.reason.trim() },
+          },
+        },
+      };
+    }
 
     case "reset":
       return INITIAL_STATE;
@@ -994,7 +1189,8 @@ function restoreSitter(value: unknown): SitterWorkspace | null {
         .filter((l) => l.en.trim() || l.fr.trim() || l.ar.trim()),
       ...(sizeLimit ? [sizeLimit] : []),
     ],
-    experience: { ...empty.experience, ...(profile.experience ?? {}) },
+    experience: restoreExperience(profile.experience, empty.experience),
+    serviceDurations: restoreDurations(profile.serviceDurations),
     professional: {
       ...empty.professional,
       ...(profile.professional ?? {}),
@@ -1015,15 +1211,52 @@ function restoreSitter(value: unknown): SitterWorkspace | null {
       : [],
   };
 
+  /* ETHALA 1.2. A workspace stored before the admission application has
+     none: if it had published itself it is carried over FOR REVIEW (never
+     approved), and it stops being public until an administrator approves
+     it. Its declarations are all kept. */
+  const storedApplication = restoreApplication(workspace.application, restored.id);
+  const application = storedApplication ?? migratedApplication(restored.id, workspace.published === true, new Date().toISOString());
   return {
     profile: restored,
-    published: workspace.published === true,
+    published: storedApplication ? workspace.published === true && application.approvedVersion !== null : false,
     hidden: workspace.hidden === true,
-    idDocument:
-      typeof workspace.idDocument === "object" && workspace.idDocument !== null
-        ? (workspace.idDocument as SitterWorkspace["idDocument"])
-        : null,
+    application,
   };
+}
+
+/** Capability answers out of storage: a known answer is kept, anything else
+    is « not answered » — never promoted to a declaration (ETHALA 1.2). */
+function restoreExperience(value: unknown, empty: SitterProfile["experience"]): SitterProfile["experience"] {
+  if (!isObject(value)) return empty;
+  const out = { ...empty };
+  if (typeof value.years === "number" && Number.isInteger(value.years) && value.years >= 0 && value.years <= 80) out.years = value.years;
+  if (Array.isArray(value.species)) out.species = value.species.filter(isSpecies);
+  for (const key of REQUIRED_CAPABILITIES) out[key] = isCapability(value[key]) ? value[key] : "unknown";
+  out.volunteered = value.volunteered === "yes" || value.volunteered === "no" ? value.volunteered : "unknown";
+  return out;
+}
+
+function restoreDurations(value: unknown): SitterProfile["serviceDurations"] {
+  if (!isObject(value)) return {};
+  const out: NonNullable<SitterProfile["serviceDurations"]> = {};
+  for (const key of ["walk", "atOwner"] as const) {
+    const v = value[key];
+    if (typeof v === "number" && Number.isFinite(v)) out[key] = v;
+  }
+  return out;
+}
+
+/** The demo admin's decisions on fictional applications: only for ids that
+    exist, each record validated like the visitor's own. */
+function restoreFixtureApplications(value: unknown): Record<string, SitterApplication> {
+  if (!isObject(value)) return {};
+  const out: Record<string, SitterApplication> = {};
+  for (const fixture of DEMO_APPLICATIONS) {
+    const restored = restoreApplication(value[fixture.id], fixture.sitterId);
+    if (restored) out[fixture.id] = { ...restored, id: fixture.id, isDemoFixture: true };
+  }
+  return out;
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
@@ -1212,6 +1445,8 @@ function restore(parsed: Record<string, unknown>): DemoState {
     blockedSitters: Array.isArray(parsed.blockedSitters)
       ? [...new Set(parsed.blockedSitters.filter((id): id is string => typeof id === "string"))]
       : [],
+    fixtureApplications: restoreFixtureApplications(parsed.fixtureApplications),
+    reviewModeration: restoreModeration(parsed.reviewModeration),
   };
 }
 

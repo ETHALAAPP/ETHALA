@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Navigate } from "react-router-dom";
 import type { ReactNode } from "react";
 
-import { Chip } from "@/components/shared/Chip";
+import { Chip, ChipGroup } from "@/components/shared/Chip";
 import DeclaredField from "@/components/shared/DeclaredField";
 import FlowScreen from "@/components/shared/FlowScreen";
 import { useReturnToDashboard } from "@/hooks/use-return-to-dashboard";
@@ -29,12 +29,16 @@ import {
 } from "@/data/care-conditions";
 import { DECLARED_OPTIONS, type Declared } from "@/data/pets";
 import {
+  CAPABILITY_OPTIONS,
   PROFESSION_KINDS,
+  REQUIRED_CAPABILITIES,
   asLocalized,
   localized,
+  type Capability,
   type ProfessionalBackground,
   type SitterExperience,
 } from "@/data/types";
+import { useId } from "react";
 import { answersKeyedBy, listOf, oneOf } from "@/hooks/draft-validators";
 import { useDraftField } from "@/hooks/use-form-draft";
 import { useAppLocale } from "@/hooks/use-locale";
@@ -130,16 +134,43 @@ function Section({
 
 /* ------------------------------------------------------------- experience */
 
-const CAPABILITIES = [
-  "puppiesKittens",
-  "seniors",
-  "specialNeeds",
-  "oralMedication",
-  "multipleAnimals",
-  "reactiveAnimals",
-  "paidBefore",
-  "volunteered",
-] as const;
+/**
+ * A capability question with the answer ETHALA 1.2 adds: « jamais rencontré ».
+ *
+ * "No" (I cannot) and "never encountered" (I have not had the case) are
+ * different facts, and the admission review needs every capability answered
+ * one way or the other. `unknown` still selects nothing; its chip clears the
+ * row, as in `DeclaredField`.
+ */
+function CapabilityField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: Capability;
+  onChange: (next: Capability) => void;
+}) {
+  const { t } = useTranslation();
+  const id = useId();
+  return (
+    <div>
+      <p id={id} className="text-[0.9375rem] font-medium text-foreground">
+        {label}
+      </p>
+      <ChipGroup
+        className="mt-2"
+        labelledBy={id}
+        value={value === "unknown" ? null : value}
+        onChange={onChange}
+        options={CAPABILITY_OPTIONS.map((option) => ({
+          value: option,
+          label: option === "notEncountered" ? t("admission.capability.notEncountered") : t(`pets.declared.${option}`),
+        }))}
+      />
+    </div>
+  );
+}
 
 /**
  * What the sitter has actually done (§54).
@@ -148,9 +179,9 @@ const CAPABILITIES = [
  * whether someone can give a cat a tablet than "can you give oral medication"
  * does, and §54 is explicit that years alone must never be a proxy for safety.
  *
- * Every answer is optional and every one defaults to unanswered. A sitter who
- * says "I don't know" to reactive dogs has told an owner something true; a
- * sitter forced into "no" would have been filtered out of work they can do.
+ * ETHALA 1.2: the seven capability questions are part of the admission and
+ * each needs an answer — yes, no, or never encountered. Volunteering stays
+ * optional. Saving the section records it as answered (`confirmedSections`).
  */
 export function SectionExperience() {
   const { t } = useTranslation();
@@ -161,29 +192,44 @@ export function SectionExperience() {
     scope,
     watch: (s) => {
       const e = s.sitter?.profile.experience;
-      return e && Object.fromEntries(CAPABILITIES.map((key) => [key, e[key]]));
+      return e && Object.fromEntries([...REQUIRED_CAPABILITIES, "volunteered" as const].map((key) => [key, e[key]]));
     },
   });
 
-  const [answers, setAnswers] = useDraftField<Record<(typeof CAPABILITIES)[number], Declared>>(
+  const [answers, setAnswers] = useDraftField<Record<(typeof REQUIRED_CAPABILITIES)[number], Capability>>(
     scope,
     "answers",
     () =>
-      Object.fromEntries(CAPABILITIES.map((key) => [key, profile?.experience[key] ?? "unknown"])) as Record<
-        (typeof CAPABILITIES)[number],
-        Declared
+      Object.fromEntries(REQUIRED_CAPABILITIES.map((key) => [key, profile?.experience[key] ?? "unknown"])) as Record<
+        (typeof REQUIRED_CAPABILITIES)[number],
+        Capability
       >,
-    { validate: answersKeyedBy(CAPABILITIES, DECLARED_OPTIONS) },
+    { validate: answersKeyedBy(REQUIRED_CAPABILITIES, CAPABILITY_OPTIONS) },
   );
+  const [volunteered, setVolunteered] = useDraftField<Declared>(
+    scope,
+    "volunteered",
+    () => profile?.experience.volunteered ?? "unknown",
+    { validate: oneOf(DECLARED_OPTIONS) },
+  );
+  const [error, setError] = useState<string>();
 
   const save = ({ force }: { force: boolean }) => {
     if (!profile) return false;
+    const missing = REQUIRED_CAPABILITIES.find((key) => answers[key] === "unknown");
+    if (missing) {
+      setError(t("admission.capability.required"));
+      return false;
+    }
     return saver.save(
       patchProfile((current) => ({
         /* Spread first: this section owns the capability answers and nothing
            else, and rebuilding the record would reset the years and species
            the "about" section collects. */
-        experience: { ...current.experience, ...(answers as Partial<SitterExperience>) },
+        experience: { ...current.experience, ...(answers as Partial<SitterExperience>), volunteered },
+        confirmedSections: current.confirmedSections.includes("experience")
+          ? current.confirmedSections
+          : [...current.confirmedSections, "experience"],
       })),
       { force },
     );
@@ -195,16 +241,26 @@ export function SectionExperience() {
       intro={t("sitterExperience.intro")}
       onSave={save}
       save={saver}
+      error={error}
       footNote={<DemoLine>{t("sitterExperience.demoNote")}</DemoLine>}
     >
-      {CAPABILITIES.map((key) => (
-        <DeclaredField
+      {REQUIRED_CAPABILITIES.map((key) => (
+        <CapabilityField
           key={key}
           label={t(`sitterExperience.${key}.label`)}
           value={answers[key]}
-          onChange={(next) => setAnswers((prev) => ({ ...prev, [key]: next }))}
+          onChange={(next) => {
+            setAnswers((prev) => ({ ...prev, [key]: next }));
+            setError(undefined);
+          }}
         />
       ))}
+      <DeclaredField
+        label={t("sitterExperience.volunteered.label")}
+        help={t("admission.capability.optional")}
+        value={volunteered}
+        onChange={setVolunteered}
+      />
     </Section>
   );
 }

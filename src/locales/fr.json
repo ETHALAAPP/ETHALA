@@ -1185,7 +1185,6 @@
       "body": "Aucun avis pour le moment."
     },
     "demoNote": "Ces avis font partie de l’exemple. Ce pet-sitter n’est pas une personne réelle et aucune garde n’a eu lieu.",
-    "replyFrom": "Réponse de {{name}}",
     "showAll_one": "Afficher l’avis",
     "showAll_other": "Afficher les {{count}} avis",
     "ratingLabel": "{{value}} sur 5",
@@ -1194,7 +1193,11 @@
     "count_many": "{{count}} avis",
     "showAll_many": "Afficher les {{count}} avis",
     "distributionRow_many": "{{count}} avis à {{star}} étoiles",
-    "titleExample": "Avis — exemples"
+    "titleExample": "Avis — exemples",
+    "localTag": "Avis laissé sur cet appareil (démo)",
+    "commentHidden": "Commentaire masqué par l’équipe ETHALA après signalement. La note reste comptée.",
+    "report": "Signaler",
+    "reported": "Signalé"
   },
   "portfolio": {
     "title": "Moments de garde",
@@ -2367,6 +2370,529 @@
       "bodyLabel": "Votre commentaire (facultatif)",
       "submit": "Enregistrer mon avis",
       "savedOn": "Enregistré sur cet appareil le {{date}}."
+    }
+  },
+  "admission": {
+    "status": {
+      "draft": "Candidature en préparation",
+      "submitted": "Candidature envoyée",
+      "inReview": "En cours d’examen",
+      "correction": "Corrections demandées",
+      "approved": "Candidature acceptée",
+      "rejected": "Candidature refusée",
+      "withdrawn": "Candidature retirée",
+      "suspended": "Profil suspendu"
+    },
+    "statusBody": {
+      "draft": "Complétez chaque partie, à votre rythme : tout est enregistré. Une fois envoyée, votre candidature est examinée par l’équipe ETHALA avant que les propriétaires puissent vous trouver.",
+      "submitted": "Votre candidature est en attente d’examen. Aucun délai ne peut être garanti ; vous pouvez la retirer tant qu’elle n’est pas décidée.",
+      "inReview": "Un membre de l’équipe ETHALA examine votre candidature. Vous serez informé·e ici de la décision.",
+      "correction": "L’équipe ETHALA vous demande de compléter ou corriger certaines parties avant de poursuivre l’examen.",
+      "approved": "Votre candidature a été acceptée. Les propriétaires peuvent vous trouver une fois votre profil activé.",
+      "rejected": "Votre candidature n’a pas été acceptée. Vous pouvez la modifier et la renvoyer.",
+      "withdrawn": "Vous avez retiré votre candidature. Vous pouvez la reprendre et l’envoyer à nouveau quand vous le souhaitez.",
+      "suspended": "Votre profil est suspendu par l’équipe ETHALA : il n’apparaît plus dans les recherches et ne peut pas recevoir de nouvelles demandes. Vos gardes déjà acceptées restent visibles."
+    },
+    "event": {
+      "submit": "Candidature envoyée",
+      "withdraw": "Candidature retirée",
+      "startReview": "Examen commencé",
+      "approve": "Candidature acceptée",
+      "requestCorrection": "Corrections demandées",
+      "reject": "Candidature refusée",
+      "suspend": "Profil suspendu",
+      "reinstate": "Profil rétabli",
+      "migrated": "Profil publié avant ETHALA 1.2 : un examen est désormais nécessaire"
+    },
+    "section": {
+      "general": "Identité et contact",
+      "presentation": "Présentation",
+      "services": "Services et tarifs",
+      "animals": "Animaux et limites",
+      "experience": "Expérience",
+      "housing": "Logement",
+      "care": "Conditions de garde",
+      "identity": "Pièce d’identité"
+    },
+    "group": {
+      "general": "Informations générales",
+      "profile": "Profil et services",
+      "quiz": "Quiz d’admission",
+      "identity": "Pièce d’identité et selfie"
+    },
+    "requirement": {
+      "legalName": "Nom et prénom",
+      "birthDate": "Date de naissance (19 ans révolus)",
+      "phone": "Numéro de téléphone algérien",
+      "area": "Wilaya",
+      "photo": "Photo de profil",
+      "headline": "Phrase de présentation (80 caractères au plus)",
+      "services": "Au moins un service",
+      "rates": "Tarifs dans les limites",
+      "durations": "Durée de référence des promenades et visites",
+      "animals": "Animaux acceptés",
+      "limits": "Limites, ou « aucune restriction »",
+      "experience": "Questions d’expérience et espèces connues",
+      "professional": "Parcours professionnel (« aucun » est une réponse)",
+      "housing": "Logement pour la garde chez vous",
+      "boardingCare": "Conditions de garde chez vous",
+      "feeding": "Alimentation",
+      "emergency": "Vétérinaire et plan d’urgence",
+      "quiz": "Quiz d’admission réussi",
+      "identity": "Pièce d’identité et selfie"
+    },
+    "row": {
+      "identity": {
+        "label": "Identité",
+        "hint": "Nom, prénom et date de naissance — privés"
+      },
+      "contact": {
+        "label": "Contact",
+        "hint": "Téléphone et e-mail — privés"
+      },
+      "area": {
+        "label": "Zone",
+        "hint": "Wilaya et commune — publiques après acceptation"
+      },
+      "presentation": {
+        "label": "Présentation",
+        "hint": "Photo, phrase d’accroche et bio"
+      },
+      "services": {
+        "label": "Services et tarifs",
+        "hint": "Ce que vous proposez, le prix et la durée"
+      },
+      "animals": {
+        "label": "Animaux acceptés",
+        "hint": "Catégories, races et nombre d’animaux"
+      },
+      "limits": {
+        "label": "Mes limites",
+        "hint": "Ce que vous ne pouvez pas accepter"
+      },
+      "experience": {
+        "label": "Expérience",
+        "hint": "Ce que vous savez faire, en pratique"
+      },
+      "professional": {
+        "label": "Parcours professionnel",
+        "hint": "Déclaré, jamais vérifié"
+      },
+      "housing": {
+        "label": "Logement",
+        "hint": "Requis pour la garde chez vous"
+      },
+      "care": {
+        "label": "Conditions de garde",
+        "hint": "Présence, alimentation, vétérinaire et urgence"
+      },
+      "quiz": {
+        "label": "Quiz d’admission",
+        "hint": "10 questions, essais illimités"
+      },
+      "documents": {
+        "label": "Pièce d’identité et selfie",
+        "hint": "Simulation avec des spécimens fictifs"
+      }
+    },
+    "next": {
+      "complete": "Continuer ma candidature",
+      "submit": "Vérifier et envoyer",
+      "wait": "Voir ma candidature envoyée",
+      "correct": "Corriger et renvoyer",
+      "reapply": "Modifier et renvoyer",
+      "activate": "Activer mon profil",
+      "submitChanges": "Envoyer les modifications pour examen"
+    },
+    "visibility": {
+      "listed": "Visible par les propriétaires",
+      "hidden": "Masqué par vous",
+      "blocked": "Non visible pour le moment",
+      "notActivated": "Pas encore activé"
+    },
+    "blocker": {
+      "notApproved": "La candidature n’est pas acceptée.",
+      "suspended": "Le profil est suspendu.",
+      "notActivated": "Le profil n’est pas activé.",
+      "hidden": "Vous avez masqué votre profil (Paramètres).",
+      "invalidRates": "Un tarif est en dehors des limites : corrigez-le dans Services et tarifs.",
+      "missingEssentials": "Une information essentielle manque à votre profil.",
+      "reviewRequired": "Des modifications importantes attendent un nouvel examen."
+    },
+    "changes": {
+      "title": "Modifications à faire examiner",
+      "body": "Ces changements touchent à la sécurité des animaux ou à votre identité. Tant qu’ils ne sont pas examinés, votre profil n’apparaît plus dans les recherches ; la dernière version acceptée est conservée.",
+      "revert": "Annuler ces modifications",
+      "kind": {
+        "legalIdentity": "Votre nom ou votre date de naissance",
+        "photo": "Votre photo de profil",
+        "identityDocument": "Votre pièce d’identité ou votre selfie",
+        "newSpecies": "Une nouvelle catégorie d’animaux",
+        "newService": "Un nouveau service",
+        "capacity": "Un nombre d’animaux plus élevé",
+        "housing": "Votre logement",
+        "care": "Vos conditions de garde"
+      }
+    },
+    "capability": {
+      "notEncountered": "Jamais rencontré",
+      "required": "Répondez à chaque question : oui, non ou jamais rencontré.",
+      "optional": "Facultatif."
+    },
+    "housing": {
+      "separate": "Pouvez-vous séparer les animaux si nécessaire ?",
+      "secure": "Les portes, fenêtres et balcons peuvent-ils être sécurisés ?",
+      "secureHelp": "Pour éviter une fuite ou une chute pendant la garde."
+    },
+    "limits": {
+      "none": "Je n’ai aucune restriction particulière à déclarer",
+      "required": "Ajoutez au moins une limite, ou cochez « aucune restriction »."
+    },
+    "rates": {
+      "range": "Entre {{min}} et {{max}} {{unit}}, tout compris.",
+      "missing": "Indiquez un tarif pour « {{service}} ».",
+      "notWhole": "Le tarif de « {{service}} » doit être un nombre entier de dinars.",
+      "belowMin": "Le tarif de « {{service}} » est inférieur au minimum ({{min}}). Corrigez-le.",
+      "aboveMax": "Le tarif de « {{service}} » dépasse le maximum ({{max}}). Corrigez-le."
+    },
+    "duration": {
+      "label": "Durée de référence — {{service}}",
+      "help": "Une indication pour les propriétaires, entre {{min}} et {{max}} minutes. Ce n’est pas un forfait.",
+      "minutes": "min",
+      "invalid": "Indiquez une durée de référence pour « {{service}} », entre {{min}} et {{max}} minutes."
+    },
+    "presentation": {
+      "photoHelp": "Requise pour envoyer votre candidature : une photo nette de votre visage. Elle devient publique après acceptation et n’a rien à voir avec votre pièce d’identité.",
+      "counter": "{{n}} / {{max}} caractères",
+      "counterOptional": "{{n}} / {{max}} caractères — facultatif"
+    },
+    "errors": {
+      "firstRequired": "Indiquez votre prénom.",
+      "lastRequired": "Indiquez votre nom.",
+      "birthRequired": "Indiquez votre date de naissance.",
+      "tooYoung": "Il faut avoir {{age}} ans révolus pour devenir pet-sitter sur ETHALA.",
+      "phoneRequired": "Indiquez votre numéro de téléphone.",
+      "phoneInvalid": "Ce numéro n’est pas un numéro algérien valide (ex. 0550 12 34 56).",
+      "emailInvalid": "Cette adresse e-mail n’est pas valide.",
+      "headlineTooLong": "Votre phrase de présentation dépasse {{max}} caractères. Raccourcissez-la.",
+      "bioTooLong": "Votre bio dépasse {{max}} caractères. Raccourcissez-la."
+    },
+    "general": {
+      "progress": "Étape {{current}} sur {{total}}",
+      "identityTitle": "Votre identité",
+      "identityIntro": "Tels qu’ils figurent sur votre pièce d’identité. Seuls votre prénom et l’initiale de votre nom seront publics.",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "lastNameHelp": "Jamais affiché en entier : les propriétaires verront son initiale.",
+      "birthDate": "Date de naissance",
+      "birthHelp": "Privée. Il faut avoir {{age}} ans révolus.",
+      "privateNote": "Ces informations restent privées : seule l’équipe ETHALA les voit pendant l’examen.",
+      "contactTitle": "Vos coordonnées",
+      "contactIntro": "Pour que l’équipe ETHALA puisse vous joindre au sujet de votre candidature. Elles ne sont jamais publiées.",
+      "phone": "Téléphone",
+      "phoneHelp": "Un numéro algérien, mobile ou fixe.",
+      "email": "E-mail (facultatif)",
+      "emailHelp": "Facultatif.",
+      "phoneNotVerified": "Prototype : votre numéro est enregistré sur cet appareil, il n’est pas vérifié et aucun SMS n’est envoyé.",
+      "areaIntro": "Où vous proposez vos services. Après acceptation, les propriétaires verront la wilaya et, si vous la choisissez, la commune.",
+      "areaPrivacy": "Jamais d’adresse ni de position précise."
+    },
+    "hub": {
+      "title": "Ma candidature pet-sitter",
+      "statusLabel": "Où en est ma candidature",
+      "reviewerSays": "Message de l’équipe ETHALA",
+      "sectionsToFix": "À revoir : {{list}}.",
+      "remaining": "Encore {{n}} élément(s) à compléter avant l’envoi.",
+      "general": "1. Informations générales",
+      "generalHint": "Votre identité et vos coordonnées restent privées.",
+      "profile": "2. Profil et services",
+      "profileHint": "Ce que les propriétaires verront, et ce que l’équipe examine pour la sécurité des animaux.",
+      "checks": "3. Quiz et identité",
+      "checksHint": "Le quiz d’admission et la pièce d’identité simulée.",
+      "count": "{{done}} sur {{total}}",
+      "optional": "Facultatif",
+      "preview": "Aperçu de mon profil public",
+      "previewHint": "Exactement ce que verront les propriétaires après acceptation.",
+      "flagged": "À corriger",
+      "toDo": "à faire",
+      "history": "Historique",
+      "byTeam": "par l’équipe ETHALA",
+      "version": "version {{v}}",
+      "demoTitle": "Prototype : l’examen est simulé",
+      "demoBody": "Dans cette démonstration, l’examen se fait dans l’espace d’administration de démo, sur cet appareil. Aucune vérification réelle n’a lieu et aucun délai n’est garanti."
+    },
+    "quiz": {
+      "title": "Quiz d’admission",
+      "intro": "{{total}} questions sur des situations réelles de garde. Il faut {{pass}} bonnes réponses, dont toutes les questions critiques.",
+      "rule1": "Une question à la fois ; vous pouvez revenir en arrière et relire toutes vos réponses avant de les envoyer.",
+      "rule2": "Réussite : {{pass}}/{{total}} au moins, et toutes les questions critiques justes (urgence, fuite, agressivité ou peur, médicaments).",
+      "rule3": "Les explications sont données après l’envoi. Les essais sont gratuits et illimités.",
+      "rule4": "Vos essais sont conservés avec votre candidature et vus uniquement par l’équipe ETHALA.",
+      "start": "Commencer le quiz",
+      "retry": "Faire un nouvel essai",
+      "later": "Plus tard",
+      "progress": "Question {{current}} sur {{total}}",
+      "previous": "Question précédente",
+      "toReview": "Relire mes réponses",
+      "reviewTitle": "Relire mes réponses",
+      "reviewIntro": "Vérifiez chaque réponse. Vous pouvez encore en changer.",
+      "change": "Modifier",
+      "noAnswer": "Pas de réponse",
+      "submit": "Envoyer mes réponses",
+      "unanswered": "Répondez à toutes les questions avant d’envoyer.",
+      "score": "{{score}} / {{total}}",
+      "passedTitle": "Quiz réussi",
+      "failedTitle": "Quiz non réussi",
+      "failedScore": "Il faut au moins {{pass}} bonnes réponses sur {{total}}. Lisez les explications puis réessayez : c’est gratuit.",
+      "failedCritical": "Au moins une question critique est incorrecte : elle est indispensable pour la sécurité des animaux. Lisez les explications puis réessayez.",
+      "explanations": "Les réponses et leurs explications",
+      "correct": "Bonne réponse",
+      "incorrect": "Réponse incorrecte",
+      "critical": "Critique",
+      "yourAnswer": "Votre réponse :",
+      "rightAnswer": "La bonne réponse :",
+      "backToApplication": "Revenir à ma candidature",
+      "notProof": "Réussir ce quiz montre que vous connaissez ces règles de base ; ce n’est pas une preuve de compétence et ETHALA ne la présente jamais comme telle.",
+      "alreadyPassed": "Quiz réussi ({{score}}/{{total}}). Rien d’autre à faire ici.",
+      "attempts": "Mes essais",
+      "passedShort": "réussi",
+      "failedShort": "non réussi",
+      "seeAnswers": "Voir les réponses"
+    },
+    "identity": {
+      "title": "Pièce d’identité et selfie",
+      "intro": "Une pièce d’identité et une photo de vous, séparée, que l’équipe compare à la main.",
+      "demoTitle": "Simulation : rien n’est capturé ni envoyé",
+      "demoBody": "Dans ce prototype, vous choisissez parmi des spécimens fictifs dessinés par l’application. Aucune photo, aucun fichier, aucune donnée biométrique ; aucune vérification automatique. N’utilisez jamais une vraie pièce d’identité ici.",
+      "typeLabel": "Quelle pièce d’identité ?",
+      "type": {
+        "nationalId": "Carte d’identité nationale",
+        "drivingLicence": "Permis de conduire",
+        "passport": "Passeport"
+      },
+      "typeHint": {
+        "nationalId": "Recto et verso",
+        "drivingLicence": "Recto et verso",
+        "passport": "La page avec la photo"
+      },
+      "slot": {
+        "front": "Recto",
+        "back": "Verso",
+        "selfie": "Selfie"
+      },
+      "selfieTitle": "Selfie (photo de vous)",
+      "variant": {
+        "clear": "Spécimen net",
+        "blurred": "Spécimen flou",
+        "expired": "Spécimen expiré",
+        "faceA": "Visage fictif A",
+        "faceB": "Visage fictif B"
+      },
+      "choose": "Choisissez un spécimen fictif :",
+      "replace": "Remplacer",
+      "remove": "Retirer",
+      "missing": "Manquant",
+      "stillMissing": "Encore à fournir : {{list}}.",
+      "complete": "Pièce d’identité et selfie fournis.",
+      "expiredWarning": "Cette pièce est expirée : l’équipe vous demandera probablement une pièce valide.",
+      "photoSeparate": "Votre photo de profil publique est distincte : elle se règle dans « Présentation ».",
+      "watermark": "SPÉCIMEN FICTIF",
+      "expires": "Expire le {{date}}",
+      "documentAlt": "Spécimen fictif — {{document}}, {{side}}",
+      "selfieAlt": "Selfie fictif, visage {{face}}"
+    },
+    "submit": {
+      "title": "Vérifier et envoyer",
+      "pendingTitle": "Ma candidature envoyée",
+      "changesTitle": "Envoyer mes modifications",
+      "intro": "Relisez ce que l’équipe ETHALA va examiner, puis envoyez votre candidature.",
+      "missingTitle": "Encore {{n}} élément(s) avant l’envoi",
+      "allDone": "Tout est prêt",
+      "summary": "Ce qui sera envoyé",
+      "publicName": "Nom public",
+      "area": "Zone",
+      "services": "Services",
+      "private": "Reste privé",
+      "privateValue": "Nom complet, date de naissance, coordonnées, pièce d’identité",
+      "previewLink": "Voir l’aperçu de mon profil public",
+      "ackTitle": "Avant d’envoyer",
+      "ack": {
+        "accuracy": "Je certifie que les informations de ma candidature sont exactes et à jour.",
+        "responsibleCare": "Je m’engage à prendre soin des animaux de manière responsable, à respecter mes limites déclarées et à ne jamais confier une garde à quelqu’un d’autre sans l’accord du propriétaire.",
+        "privacyRead": "J’ai lu comment mes informations sont utilisées (ci-dessous).",
+        "publishAfterApproval": "Publier mon profil automatiquement si ma candidature est acceptée"
+      },
+      "publishHelp": "Facultatif. Sans cette autorisation, votre profil reste privé après acceptation jusqu’à ce que vous l’activiez vous-même.",
+      "privacyTitle": "Vos informations",
+      "privacyBody": "Votre nom complet, votre date de naissance, vos coordonnées et votre pièce d’identité servent uniquement à l’examen de votre candidature et ne sont jamais publiés. Après acceptation, les propriétaires voient votre prénom et l’initiale de votre nom, votre wilaya (et votre commune si vous l’avez choisie), votre photo et votre présentation. Dans ce prototype, tout reste sur cet appareil.",
+      "send": "Envoyer ma candidature",
+      "missingError": "Complétez les éléments manquants avant d’envoyer.",
+      "ackError": "Cochez les trois engagements avant d’envoyer.",
+      "withdraw": "Retirer ma candidature",
+      "withdrawConfirm": "Confirmer le retrait",
+      "withdrawWarning": "Retirer arrête l’examen. Vous pourrez renvoyer votre candidature plus tard.",
+      "demoTitle": "Prototype",
+      "demoBody": "L’envoi est simulé : rien ne quitte cet appareil. L’examen se fait dans l’espace d’administration de démo."
+    },
+    "preview": {
+      "intro": "Voici ce que les propriétaires verront si votre candidature est acceptée et votre profil activé.",
+      "back": "Revenir à ma candidature",
+      "notPublic": "Ce profil n’est pas public : personne d’autre que vous et l’équipe d’examen ne le voit pour l’instant."
+    }
+  },
+  "admin": {
+    "area": "Administration — démo",
+    "navLabel": "Administration",
+    "skip": "Aller au contenu",
+    "banner": "Espace d’administration de démonstration : identités fictives, aucune authentification ni sécurité réelle. Les décisions ne s’appliquent qu’à cet appareil.",
+    "signedInAs": "Connecté·e en tant que",
+    "signOut": "Quitter la session admin",
+    "nav": {
+      "overview": "Vue d’ensemble",
+      "applications": "Candidatures",
+      "sitters": "Pet-sitters acceptés",
+      "reviews": "Avis signalés",
+      "settings": "Session"
+    },
+    "login": {
+      "title": "Espace d’administration",
+      "intro": "Examen des candidatures pet-sitter, gestion des profils acceptés et modération des avis.",
+      "demoTitle": "Démonstration sans sécurité",
+      "demoBody": "Il n’y a ni mot de passe ni authentification : choisissez une identité d’administrateur fictive. Cette session est séparée de votre compte et n’y donne aucun droit.",
+      "choose": "Identité fictive",
+      "fictional": "Administratrice ou administrateur fictif",
+      "enter": "Ouvrir la session admin",
+      "failed": "La session n’a pas pu être enregistrée sur cet appareil. Réessayez."
+    },
+    "overview": {
+      "intro": "Les nombres ci-dessous sont comptés à partir des candidatures présentes sur cet appareil, rien de plus.",
+      "tile": {
+        "submitted": "À examiner",
+        "inReview": "En cours d’examen",
+        "correction": "Corrections demandées",
+        "approved": "Pet-sitters acceptés",
+        "suspended": "Profils suspendus",
+        "reported": "Avis signalés à traiter"
+      },
+      "recent": "Dernières décisions",
+      "noDecisions": "Aucune décision pour le moment."
+    },
+    "applications": {
+      "intro": "Les candidatures fictives d’exemple, et celle créée sur cet appareil une fois envoyée.",
+      "search": "Rechercher un nom ou une wilaya",
+      "status": "Statut",
+      "allStatuses": "Tous les statuts",
+      "wilaya": "Wilaya",
+      "allWilayas": "Toutes les wilayas",
+      "service": "Service",
+      "allServices": "Tous les services",
+      "shown": "{{n}} candidature(s) sur {{total}}",
+      "empty": "Aucune candidature ne correspond à ces filtres.",
+      "clear": "Effacer les filtres",
+      "fictional": "Exemple fictif",
+      "thisDevice": "Créée sur cet appareil",
+      "quizPassed": "Quiz {{score}}/10",
+      "quizNone": "Quiz non réussi"
+    },
+    "dossier": {
+      "back": "Toutes les candidatures",
+      "notFound": "Cette candidature n’existe pas.",
+      "private": "Informations privées",
+      "age": "{{n}} ans",
+      "publish": "Publication après acceptation",
+      "publishYes": "Autorisée par le pet-sitter",
+      "publishNo": "Non autorisée",
+      "phoneNote": "Le numéro n’a pas été vérifié : ETHALA n’envoie aucun code dans ce prototype.",
+      "identity": "Pièce d’identité et selfie",
+      "expired": "pièce expirée",
+      "manualCompare": "Comparez la photo de la pièce et le selfie à l’œil : il n’y a aucune comparaison automatique.",
+      "quiz": "Essais du quiz",
+      "noQuiz": "Aucun essai.",
+      "attempt": "Essai {{n}}",
+      "criticalMissed": "question critique manquée",
+      "requirements": "Éléments requis",
+      "requirementsOk": "Tous les éléments requis sont présents dans la version envoyée.",
+      "liveChanges": "Modifié depuis l’envoi : {{list}}.",
+      "preview": "Profil public (aperçu)",
+      "previewNote": "Le composant que verront les propriétaires, avec la version envoyée.",
+      "decision": "Décision",
+      "checklist": "Vérifications",
+      "bySitter": "le pet-sitter",
+      "bySystem": "ETHALA (migration)",
+      "approvedNote": "Candidature acceptée. La suspension se gère depuis",
+      "suspendedEligible": "Profil suspendu, rétablissable. Le rétablissement se gère depuis",
+      "waiting": {
+        "draft": "Pas encore envoyée par le pet-sitter.",
+        "correction": "En attente des corrections du pet-sitter.",
+        "rejected": "Refusée. Le pet-sitter peut renvoyer une candidature modifiée.",
+        "withdrawn": "Retirée par le pet-sitter."
+      }
+    },
+    "check": {
+      "documentReadable": "Pièce lisible et en cours de validité",
+      "identityConsistent": "Identité et âge cohérents avec la pièce",
+      "faceComparison": "Visage du selfie conforme à la pièce (comparaison manuelle)",
+      "quizPassed": "Quiz d’admission réussi",
+      "requiredFields": "Informations requises complètes",
+      "careConditions": "Conditions de garde adaptées aux animaux acceptés",
+      "emergencyPlan": "Accès vétérinaire et plan d’urgence crédibles"
+    },
+    "decision": {
+      "startReview": "Commencer l’examen",
+      "approve": "Accepter",
+      "requestCorrection": "Demander des corrections",
+      "reject": "Refuser",
+      "confirm": {
+        "approve": "Confirmer l’acceptation",
+        "requestCorrection": "Envoyer la demande de corrections",
+        "reject": "Confirmer le refus"
+      },
+      "sections": "Parties à corriger",
+      "reason": "Motif",
+      "reasonForSitter": "Motif, tel que le pet-sitter le lira",
+      "reasonRequired": "Indiquez un motif.",
+      "sectionsRequired": "Choisissez au moins une partie à corriger.",
+      "allChecks": "Toutes les vérifications doivent être cochées pour accepter.",
+      "quizMissing": "Le quiz d’admission n’est pas réussi.",
+      "willPublish": "Le pet-sitter a autorisé la publication : son profil sera visible dès l’acceptation.",
+      "willNotPublish": "Le pet-sitter n’a pas autorisé la publication : son profil restera privé jusqu’à ce qu’il l’active."
+    },
+    "sitters": {
+      "intro": "Les candidatures acceptées. Suspendre retire le profil des recherches et bloque les nouvelles demandes ; les gardes en cours sont conservées.",
+      "empty": "Aucun pet-sitter accepté.",
+      "suspend": "Suspendre",
+      "reinstate": "Rétablir",
+      "confirmSuspend": "Confirmer la suspension",
+      "confirmReinstate": "Confirmer le rétablissement",
+      "suspendedBecause": "Motif de la suspension :",
+      "notEligible": "Rétablissement impossible pour l’instant : le profil doit être complet, avec des tarifs valides et sans modification importante en attente.",
+      "hiddenBySitter": "Le pet-sitter a masqué son profil lui-même ; ce choix est respecté.",
+      "visibility": {
+        "visible": "visible",
+        "hidden": "masqué par le pet-sitter",
+        "private": "pas encore activé",
+        "suspended": "suspendu"
+      }
+    },
+    "reviews": {
+      "intro": "Les avis signalés par des lecteurs. Masquer un commentaire ne change jamais la note de son auteur.",
+      "empty": "Aucun avis signalé.",
+      "about": "Avis de {{author}} sur {{sitter}}",
+      "rating": "{{rating}} sur 5",
+      "noComment": "Sans commentaire.",
+      "awaiting": "En attente de décision",
+      "hidden": "Commentaire masqué par {{admin}}",
+      "kept": "Commentaire conservé par {{admin}}",
+      "hide": "Masquer le commentaire",
+      "keep": "Conserver",
+      "ratingStays": "La note reste comptée dans tous les cas."
+    },
+    "settings": {
+      "identity": "Identité fictive",
+      "since": "Session ouverte le",
+      "storage": "Où cette session est enregistrée",
+      "storageValue": "Dans ce navigateur uniquement, séparément de votre compte.",
+      "security": "Une vraie administration demandera un compte individuel avec authentification à plusieurs facteurs et des autorisations vérifiées par le serveur. Rien de cela n’existe dans ce prototype."
     }
   }
 }

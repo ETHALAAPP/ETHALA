@@ -1,0 +1,384 @@
+/* ---------------------------------------------------------------------------
+   DEMO APPLICATIONS (ETHALA 1.2) — fictional applicants for the admin demo.
+
+   Two kinds, both `isDemoFixture: true`:
+
+   - one APPROVED record per example sitter of `demo-sitters.ts`, so the admin
+     can manage approved sitters (suspend, reinstate) and the search can ask
+     the same eligibility question of every sitter;
+   - a handful of PENDING applicants in each state of the lifecycle, whose
+     profiles exist only here: they are not sitters, are never in the search
+     and have no public page.
+
+   Every person, document and portrait is invented. The identity materials
+   are specimen ids (`identity-specimens.ts`); nothing real is stored.
+   Dates are offsets from today so the demo never ages.
+   ------------------------------------------------------------------------ */
+
+import {
+  EMPTY_ACKS,
+  EMPTY_CHECKLIST,
+  makeSnapshot,
+  type ApplicationEvent,
+  type ApplicationStatus,
+  type CheckId,
+  type CorrectionSection,
+  type GeneralInfo,
+  type IdentityStatus,
+  type SitterApplication,
+} from "./admission";
+import { DEMO_SITTERS, getDemoSitter } from "./demo-sitters";
+import type { IdentityMaterials } from "./identity-specimens";
+import { makeAttempt, questionsForAttempt } from "./quiz";
+import { getQuestion } from "./quiz-bank";
+import { asLocalized, type CareType, type SitterProfile, type Species } from "./types";
+import { addDays, today } from "@/utils/dates";
+
+const daysAgo = (n: number, hour = 10) => {
+  const d = addDays(today(), -n);
+  d.setHours(hour, 0, 0, 0);
+  return d.toISOString();
+};
+
+/** A passing (or failing) attempt with `wrong` non-critical answers wrong. */
+function attempt(id: string, services: CareType[], species: Species[], at: string, wrong = 1, criticalWrong = false) {
+  const ids = questionsForAttempt(services, species, 0);
+  let left = wrong;
+  const answers = ids.map((qid) => {
+    const question = getQuestion(qid)!;
+    if (criticalWrong && question.critical) {
+      criticalWrong = false;
+      return (question.correct + 1) % question.options.length;
+    }
+    if (left > 0 && !question.critical) {
+      left -= 1;
+      return (question.correct + 1) % question.options.length;
+    }
+    return question.correct;
+  });
+  return makeAttempt(id, ids, answers, at, at)!;
+}
+
+const LEGAL_SURNAMES: Record<string, string> = {
+  "amina-b": "Benali",
+  "karim-b": "Bouzid",
+  "sarah-m": "Mansouri",
+  "youcef-h": "Haddad",
+  "nadia-l": "Laib",
+  "yasmine-t": "Taleb",
+  "lyna-r": "Rahmani",
+  "mehdi-s": "Saadi",
+};
+
+const ev = (
+  appId: string,
+  n: number,
+  action: ApplicationEvent["action"],
+  from: ApplicationStatus,
+  to: ApplicationStatus,
+  at: string,
+  admin: string | null,
+  extra: Partial<ApplicationEvent> = {},
+): ApplicationEvent => ({
+  id: `${appId}-e${n}`,
+  at,
+  actor: admin ? { kind: "admin", id: admin } : { kind: "sitter" },
+  action,
+  from,
+  to,
+  reason: null,
+  sections: [],
+  snapshotVersion: 1,
+  ...extra,
+});
+
+const ALL_CHECKED = Object.fromEntries(
+  (Object.keys(EMPTY_CHECKLIST) as CheckId[]).map((id) => [id, true]),
+) as Record<CheckId, boolean>;
+
+/** An example sitter's approved record. */
+function approvedRecord(profile: SitterProfile, index: number): SitterApplication {
+  const appId = `app-${profile.id}`;
+  const [first] = profile.publicName.split(" ");
+  const general: GeneralInfo = {
+    legalFirstName: first,
+    legalLastName: LEGAL_SURNAMES[profile.id] ?? "Exemple",
+    birthDate: `${1982 + index}-0${(index % 9) + 1}-1${index % 9}`,
+    phone: `+21355${String(1000000 + index * 7919).slice(0, 7)}`,
+    email: "",
+  };
+  const identity: IdentityMaterials = { documentType: "nationalId", front: "nid-front-a", back: "nid-back-a", selfie: "selfie-a" };
+  const submitted = daysAgo(120 + index * 9);
+  const quiz = [attempt(`${appId}-q1`, profile.services, profile.acceptedSpecies, submitted)];
+  const draft: SitterApplication = {
+    id: appId,
+    sitterId: profile.id,
+    status: "draft",
+    identityStatus: "notStarted",
+    general,
+    identity,
+    quiz,
+    acknowledgments: { ...EMPTY_ACKS, accuracy: true, responsibleCare: true, privacyRead: true, publishAfterApproval: true },
+    snapshots: [],
+    approvedVersion: null,
+    correction: null,
+    rejectionReason: null,
+    checklist: EMPTY_CHECKLIST,
+    suspension: null,
+    history: [],
+    migratedFromSelfPublication: false,
+    isDemoFixture: true,
+  };
+  const snapshot = makeSnapshot(draft, profile, submitted);
+  const reviewed = daysAgo(118 + index * 9, 14);
+  const admin = index % 2 === 0 ? "admin-nadia" : "admin-samir";
+  return {
+    ...draft,
+    status: "approved",
+    identityStatus: "demoVerified",
+    snapshots: [snapshot],
+    approvedVersion: 1,
+    checklist: ALL_CHECKED,
+    history: [
+      ev(appId, 1, "submit", "draft", "submitted", submitted, null),
+      ev(appId, 2, "startReview", "submitted", "inReview", reviewed, admin),
+      ev(appId, 3, "approve", "inReview", "approved", daysAgo(117 + index * 9, 11), admin),
+    ],
+  };
+}
+
+/* ------------------------------------------------------- pending applicants */
+
+type ApplicantSeed = {
+  id: string;
+  first: string;
+  last: string;
+  birthDate: string;
+  wilayaCode: string;
+  services: CareType[];
+  rates: Partial<Record<CareType, number>>;
+  species: Species[];
+  headline: string;
+  template: string;
+  identity: IdentityMaterials;
+  status: ApplicationStatus;
+  identityStatus: IdentityStatus;
+  daysAgo: number;
+  correction?: { sections: CorrectionSection[]; reason: string; admin: string };
+  rejection?: { reason: string; admin: string };
+};
+
+const SEEDS: ApplicantSeed[] = [
+  {
+    id: "rania-d",
+    first: "Rania",
+    last: "Djebbar",
+    birthDate: "1996-03-14",
+    wilayaCode: "oran",
+    services: ["boarding", "walk"],
+    rates: { boarding: 1400, walk: 500 },
+    species: ["dog", "cat"],
+    headline: "Pension familiale avec jardin clos, chiens et chats.",
+    template: "amina-b",
+    identity: { documentType: "nationalId", front: "nid-front-a", back: "nid-back-a", selfie: "selfie-a" },
+    status: "submitted",
+    identityStatus: "submitted",
+    daysAgo: 2,
+  },
+  {
+    id: "walid-k",
+    first: "Walid",
+    last: "Kaci",
+    birthDate: "1999-11-02",
+    wilayaCode: "constantine",
+    services: ["walk"],
+    rates: { walk: 450 },
+    species: ["dog"],
+    headline: "Promenades de chiens matin et soir, quartier par quartier.",
+    template: "karim-b",
+    identity: { documentType: "drivingLicence", front: "dl-front-a", back: "dl-back-a", selfie: "selfie-b" },
+    status: "inReview",
+    identityStatus: "pending",
+    daysAgo: 4,
+  },
+  {
+    id: "hocine-b",
+    first: "Hocine",
+    last: "Brahimi",
+    birthDate: "1988-07-21",
+    wilayaCode: "setif",
+    services: ["atOwner"],
+    rates: { atOwner: 900 },
+    species: ["cat", "bird"],
+    headline: "Visites à domicile pour chats et oiseaux, avec photos.",
+    template: "sarah-m",
+    identity: { documentType: "passport", front: "pp-page-expired", back: null, selfie: "selfie-a" },
+    status: "submitted",
+    identityStatus: "submitted",
+    daysAgo: 1,
+  },
+  {
+    id: "imane-s",
+    first: "Imane",
+    last: "Sahraoui",
+    birthDate: "1993-01-30",
+    wilayaCode: "blida",
+    services: ["boarding"],
+    rates: { boarding: 1100 },
+    species: ["cat"],
+    headline: "Chats en pension dans un appartement calme et sécurisé.",
+    template: "lyna-r",
+    identity: { documentType: "nationalId", front: "nid-front-blurred", back: "nid-back-a", selfie: "selfie-a" },
+    status: "correction",
+    identityStatus: "rejected",
+    daysAgo: 9,
+    correction: {
+      sections: ["identity", "presentation"],
+      reason: "Le recto du document est illisible et la photo publique ne montre pas clairement votre visage.",
+      admin: "admin-samir",
+    },
+  },
+  {
+    id: "sofiane-a",
+    first: "Sofiane",
+    last: "Amrani",
+    birthDate: "1990-05-08",
+    wilayaCode: "tizi-ouzou",
+    services: ["boarding", "walk"],
+    rates: { boarding: 900, walk: 400 },
+    species: ["dog"],
+    headline: "Grand terrain, chiens de toutes tailles.",
+    template: "nadia-l",
+    identity: { documentType: "nationalId", front: "nid-front-a", back: "nid-back-a", selfie: "selfie-a" },
+    status: "rejected",
+    identityStatus: "demoVerified",
+    daysAgo: 21,
+    rejection: {
+      reason: "Le plan d’urgence ne prévoit aucun accès vétérinaire et les animaux seraient seuls toute la journée.",
+      admin: "admin-nadia",
+    },
+  },
+  {
+    id: "lina-m",
+    first: "Lina",
+    last: "Meziane",
+    birthDate: "2001-09-17",
+    wilayaCode: "bejaia",
+    services: ["walk"],
+    rates: { walk: 350 },
+    species: ["dog"],
+    headline: "Étudiante, promenades en semaine.",
+    template: "karim-b",
+    identity: { documentType: "nationalId", front: "nid-front-a", back: "nid-back-a", selfie: "selfie-a" },
+    status: "withdrawn",
+    identityStatus: "notStarted",
+    daysAgo: 30,
+  },
+];
+
+function applicantProfile(seed: ApplicantSeed): SitterProfile {
+  const template = getDemoSitter(seed.template)!;
+  return {
+    ...template,
+    id: `applicant-${seed.id}`,
+    publicName: `${seed.first} ${seed.last.charAt(0)}.`,
+    wilayaCode: seed.wilayaCode,
+    communeCode: "",
+    publicLocation: null,
+    headline: asLocalized(seed.headline),
+    services: seed.services,
+    rates: seed.rates,
+    serviceDurations: {
+      ...(seed.services.includes("walk") ? { walk: 45 } : {}),
+      ...(seed.services.includes("atOwner") ? { atOwner: 30 } : {}),
+    },
+    acceptedSpecies: seed.species,
+    acceptedKinds: {},
+    experience: { ...template.experience, species: seed.species },
+    confirmedSections: ["experience", "limits", "housing", "availability"],
+    isDemoFixture: true,
+  };
+}
+
+function applicantRecord(seed: ApplicantSeed): { application: SitterApplication; profile: SitterProfile } {
+  const profile = applicantProfile(seed);
+  const appId = `app-${profile.id}`;
+  const submittedAt = daysAgo(seed.daysAgo);
+  const base: SitterApplication = {
+    id: appId,
+    sitterId: profile.id,
+    status: "draft",
+    identityStatus: "notStarted",
+    general: {
+      legalFirstName: seed.first,
+      legalLastName: seed.last,
+      birthDate: seed.birthDate,
+      phone: `+2136${seed.birthDate.replace(/-/g, "").slice(0, 8)}`,
+      email: "",
+    },
+    identity: seed.identity,
+    quiz: [
+      attempt(`${appId}-q1`, seed.services, seed.species, daysAgo(seed.daysAgo + 1), 3, true),
+      attempt(`${appId}-q2`, seed.services, seed.species, submittedAt, 1),
+    ],
+    acknowledgments: { accuracy: true, responsibleCare: true, privacyRead: true, publishAfterApproval: seed.id !== "hocine-b" },
+    snapshots: [],
+    approvedVersion: null,
+    correction: null,
+    rejectionReason: null,
+    checklist: EMPTY_CHECKLIST,
+    suspension: null,
+    history: [],
+    migratedFromSelfPublication: false,
+    isDemoFixture: true,
+  };
+  if (seed.status === "draft") return { application: base, profile };
+  const snapshot = makeSnapshot(base, profile, submittedAt);
+  const history: ApplicationEvent[] = [ev(appId, 1, "submit", "draft", "submitted", submittedAt, null)];
+  const reviewAt = daysAgo(seed.daysAgo - 1 < 0 ? 0 : seed.daysAgo - 1, 15);
+  const admin = seed.correction?.admin ?? seed.rejection?.admin ?? "admin-nadia";
+  if (seed.status !== "submitted" && seed.status !== "withdrawn") {
+    history.push(ev(appId, 2, "startReview", "submitted", "inReview", reviewAt, admin));
+  }
+  if (seed.status === "correction" && seed.correction) {
+    history.push(
+      ev(appId, 3, "requestCorrection", "inReview", "correction", reviewAt, admin, {
+        reason: seed.correction.reason,
+        sections: seed.correction.sections,
+      }),
+    );
+  }
+  if (seed.status === "rejected" && seed.rejection) {
+    history.push(ev(appId, 3, "reject", "inReview", "rejected", reviewAt, admin, { reason: seed.rejection.reason }));
+  }
+  if (seed.status === "withdrawn") {
+    history.push(ev(appId, 2, "withdraw", "submitted", "withdrawn", daysAgo(seed.daysAgo - 2), null));
+  }
+  return {
+    profile,
+    application: {
+      ...base,
+      status: seed.status,
+      identityStatus: seed.identityStatus,
+      snapshots: [snapshot],
+      correction: seed.correction ? { sections: seed.correction.sections, reason: seed.correction.reason } : null,
+      rejectionReason: seed.rejection?.reason ?? null,
+      history,
+    },
+  };
+}
+
+const APPLICANTS = SEEDS.map(applicantRecord);
+
+/** Every fictional application: the pending applicants, then the example
+    sitters' approved records. */
+export const DEMO_APPLICATIONS: readonly SitterApplication[] = [
+  ...APPLICANTS.map((a) => a.application),
+  ...DEMO_SITTERS.map(approvedRecord),
+];
+
+/** The profile a fictional application describes: an example sitter's own,
+    or an applicant's (admin demo only — applicants are never public). */
+export function demoApplicationProfile(sitterId: string): SitterProfile | null {
+  return getDemoSitter(sitterId) ?? APPLICANTS.find((a) => a.profile.id === sitterId)?.profile ?? null;
+}

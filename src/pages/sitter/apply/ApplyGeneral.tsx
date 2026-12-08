@@ -1,0 +1,412 @@
+import { useRef, useState, type ReactNode } from "react";
+import { Helmet } from "react-helmet-async";
+import { useTranslation } from "react-i18next";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
+
+import FlowScreen from "@/components/shared/FlowScreen";
+import { FieldShell, LocationFields } from "@/components/shared/fields";
+import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
+import { DemoLine } from "@/components/shared/trust";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  APPLY,
+  MIN_AGE,
+  emailValid,
+  normalizeAlgerianPhone,
+  oldEnough,
+  type GeneralInfo,
+} from "@/data/admission";
+import { checkLocation, normalizeCommuneId, normalizeWilayaId, wilayaOfPlace } from "@/data/algeria";
+import { cameFromDashboard } from "@/data/sitter-sections";
+import { useDraftField } from "@/hooks/use-form-draft";
+import { useAppLocale } from "@/hooks/use-locale";
+import { useReturnToDashboard } from "@/hooks/use-return-to-dashboard";
+import { useSave, type SaveController } from "@/hooks/use-save";
+import { useDemo } from "@/state/demo/context";
+import { toISODate, today } from "@/utils/dates";
+
+/* ---------------------------------------------------------------------------
+   ETHALA 1.2 — THE APPLICATION'S GENERAL INFORMATION, IN FOUR SHORT SCREENS.
+
+     1. legal name and date of birth   (private)
+     2. phone and, optionally, e-mail  (private)
+     3. wilaya and, optionally, commune (public after approval)
+     4. photo, headline and bio         (public after approval — the existing
+                                          « présentation » section)
+
+   What stays private is said on the screen that asks for it, every time. The
+   public name is derived (first name and initial) and never typed twice.
+   Nothing here is verified: the phone number is recorded, not checked, and
+   the screen says so rather than implying an SMS was sent.
+
+   Each screen chains to the next on a first pass; opened from the
+   application hub, it returns there instead.
+   ------------------------------------------------------------------------ */
+
+const TOTAL = 4;
+
+function useNext(next: string) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const back = useReturnToDashboard();
+  return () => (cameFromDashboard(location.state) ? back() : navigate(next));
+}
+
+function GeneralStep({
+  step,
+  title,
+  intro,
+  backTo,
+  formId,
+  save,
+  onSubmit,
+  children,
+  footNote,
+}: {
+  step: number;
+  title: string;
+  intro: string;
+  backTo: string;
+  formId: string;
+  save: SaveController;
+  onSubmit: (force: boolean) => void;
+  children: ReactNode;
+  footNote?: ReactNode;
+}) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <Helmet>
+        <title>
+          {t("common.appName")} — {title}
+        </title>
+        <meta name="robots" content="noindex" />
+      </Helmet>
+      <FlowScreen
+        backTo={backTo}
+        title={title}
+        intro={intro}
+        progress={{ current: step, total: TOTAL, label: t("admission.general.progress", { current: step, total: TOTAL }) }}
+        headerExtra={<DraftNotice save={save} />}
+        action={
+          <Button type="submit" form={formId} size="lg">
+            {t("common.continue")}
+          </Button>
+        }
+        footNote={footNote}
+      >
+        <form
+          id={formId}
+          noValidate
+          className="space-y-6"
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSubmit(false);
+          }}
+        >
+          {children}
+          <SaveFeedback save={save} onRetry={() => onSubmit(false)} onKeepMine={() => onSubmit(true)} />
+        </form>
+      </FlowScreen>
+    </>
+  );
+}
+
+const watchGeneral =
+  <K extends keyof GeneralInfo>(keys: readonly K[]) =>
+  (s: { sitter: { application: { general: GeneralInfo } } | null }) =>
+    s.sitter ? Object.fromEntries(keys.map((k) => [k, s.sitter!.application.general[k]])) : null;
+
+/* ------------------------------------------------------------ 1. identity */
+
+export function ApplyIdentity() {
+  const { t } = useTranslation();
+  const { state } = useDemo();
+  const general = state.sitter?.application.general;
+  const scope = "apply-identity";
+  const save = useSave({ scope, watch: watchGeneral(["legalFirstName", "legalLastName", "birthDate"]) });
+  const next = useNext(APPLY.contact);
+
+  const [first, setFirst] = useDraftField(scope, "first", () => general?.legalFirstName ?? "");
+  const [last, setLast] = useDraftField(scope, "last", () => general?.legalLastName ?? "");
+  const [birth, setBirth] = useDraftField(scope, "birth", () => general?.birthDate ?? "");
+  const [errors, setErrors] = useState<{ first?: string; last?: string; birth?: string }>({});
+  const firstRef = useRef<HTMLInputElement>(null);
+  const lastRef = useRef<HTMLInputElement>(null);
+  const birthRef = useRef<HTMLInputElement>(null);
+
+  if (!state.sitter) return <Navigate to="/sitter/start" replace />;
+
+  const todayISO = toISODate(today());
+  const submit = (force: boolean) => {
+    const found = {
+      first: first.trim() ? undefined : t("admission.errors.firstRequired"),
+      last: last.trim() ? undefined : t("admission.errors.lastRequired"),
+      birth: !birth
+        ? t("admission.errors.birthRequired")
+        : oldEnough(birth, todayISO)
+          ? undefined
+          : t("admission.errors.tooYoung", { age: MIN_AGE }),
+    };
+    setErrors(found);
+    if (found.first) return firstRef.current?.focus();
+    if (found.last) return lastRef.current?.focus();
+    if (found.birth) return birthRef.current?.focus();
+    const done = save.save(
+      { type: "saveApplicationGeneral", patch: { legalFirstName: first.trim(), legalLastName: last.trim(), birthDate: birth } },
+      { force },
+    );
+    if (done) next();
+  };
+
+  return (
+    <GeneralStep
+      step={1}
+      title={t("admission.general.identityTitle")}
+      intro={t("admission.general.identityIntro")}
+      backTo="/sitter/profile"
+      formId="apply-identity"
+      save={save}
+      onSubmit={submit}
+      footNote={<DemoLine>{t("admission.general.privateNote")}</DemoLine>}
+    >
+      <FieldShell label={t("admission.general.firstName")} error={errors.first}>
+        {({ id, describedBy, invalid }) => (
+          <Input
+            id={id}
+            ref={firstRef}
+            autoComplete="given-name"
+            value={first}
+            aria-describedby={describedBy}
+            aria-invalid={invalid || undefined}
+            onChange={(e) => setFirst(e.target.value)}
+          />
+        )}
+      </FieldShell>
+      <FieldShell label={t("admission.general.lastName")} help={t("admission.general.lastNameHelp")} error={errors.last}>
+        {({ id, describedBy, invalid }) => (
+          <Input
+            id={id}
+            ref={lastRef}
+            autoComplete="family-name"
+            value={last}
+            aria-describedby={describedBy}
+            aria-invalid={invalid || undefined}
+            onChange={(e) => setLast(e.target.value)}
+          />
+        )}
+      </FieldShell>
+      <FieldShell
+        label={t("admission.general.birthDate")}
+        help={t("admission.general.birthHelp", { age: MIN_AGE })}
+        error={errors.birth}
+      >
+        {({ id, describedBy, invalid }) => (
+          <Input
+            id={id}
+            ref={birthRef}
+            type="date"
+            autoComplete="bday"
+            max={todayISO}
+            className="max-w-[14rem]"
+            value={birth}
+            aria-describedby={describedBy}
+            aria-invalid={invalid || undefined}
+            onChange={(e) => setBirth(e.target.value)}
+          />
+        )}
+      </FieldShell>
+    </GeneralStep>
+  );
+}
+
+/* ------------------------------------------------------------- 2. contact */
+
+export function ApplyContact() {
+  const { t } = useTranslation();
+  const { state } = useDemo();
+  const general = state.sitter?.application.general;
+  const scope = "apply-contact";
+  const save = useSave({ scope, watch: watchGeneral(["phone", "email"]) });
+  const next = useNext(APPLY.area);
+
+  const [phone, setPhone] = useDraftField(scope, "phone", () => general?.phone ?? "");
+  const [email, setEmail] = useDraftField(scope, "email", () => general?.email ?? "");
+  const [errors, setErrors] = useState<{ phone?: string; email?: string }>({});
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+
+  if (!state.sitter) return <Navigate to="/sitter/start" replace />;
+
+  const submit = (force: boolean) => {
+    const normalized = normalizeAlgerianPhone(phone);
+    const found = {
+      phone: !phone.trim()
+        ? t("admission.errors.phoneRequired")
+        : normalized
+          ? undefined
+          : t("admission.errors.phoneInvalid"),
+      email: emailValid(email.trim()) ? undefined : t("admission.errors.emailInvalid"),
+    };
+    setErrors(found);
+    if (found.phone) return phoneRef.current?.focus();
+    if (found.email) return emailRef.current?.focus();
+    const done = save.save(
+      { type: "saveApplicationGeneral", patch: { phone: normalized!, email: email.trim() } },
+      { force },
+    );
+    if (done) next();
+  };
+
+  return (
+    <GeneralStep
+      step={2}
+      title={t("admission.general.contactTitle")}
+      intro={t("admission.general.contactIntro")}
+      backTo={APPLY.identity}
+      formId="apply-contact"
+      save={save}
+      onSubmit={submit}
+      footNote={<DemoLine>{t("admission.general.phoneNotVerified")}</DemoLine>}
+    >
+      <FieldShell label={t("admission.general.phone")} help={t("admission.general.phoneHelp")} error={errors.phone}>
+        {({ id, describedBy, invalid }) => (
+          <Input
+            id={id}
+            ref={phoneRef}
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            dir="ltr"
+            className="max-w-[16rem] text-start"
+            value={phone}
+            aria-describedby={describedBy}
+            aria-invalid={invalid || undefined}
+            onChange={(e) => setPhone(e.target.value)}
+          />
+        )}
+      </FieldShell>
+      <FieldShell label={t("admission.general.email")} help={t("admission.general.emailHelp")} error={errors.email}>
+        {({ id, describedBy, invalid }) => (
+          <Input
+            id={id}
+            ref={emailRef}
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            dir="ltr"
+            className="text-start"
+            value={email}
+            aria-describedby={describedBy}
+            aria-invalid={invalid || undefined}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        )}
+      </FieldShell>
+    </GeneralStep>
+  );
+}
+
+/* ---------------------------------------------------------------- 3. area */
+
+const AREA_SCOPE = "sitter-location";
+
+/**
+ * Where the sitter offers their services — the wilaya, and the commune when
+ * they want to give it.
+ *
+ * ETHALA 1.2: ADMINISTRATIVE ONLY. The application never asks for an address
+ * or a device position (the brief: « no exact address/GPS »); what becomes
+ * public after approval is the wilaya and, if chosen, the commune. A precise
+ * point saved under 1.1 is replaced by the administrative area on the next
+ * save here. `checkLocation` is the rule, shared with every location form.
+ */
+export function ApplyArea() {
+  const { t } = useTranslation();
+  const locale = useAppLocale();
+  const { state } = useDemo();
+  const profile = state.sitter?.profile;
+  const save = useSave({
+    scope: AREA_SCOPE,
+    watch: (s) => {
+      const p = s.sitter?.profile;
+      return p && { wilayaCode: p.wilayaCode, communeCode: p.communeCode, publicLocation: p.publicLocation };
+    },
+  });
+  const next = useNext(APPLY.about);
+  const [location, setLocation] = useDraftField<{ wilayaCode: string | null; communeCode: string | null }>(
+    AREA_SCOPE,
+    "location",
+    () => ({
+      wilayaCode: profile ? wilayaOfPlace(profile) : null,
+      communeCode: profile?.communeCode || null,
+    }),
+    {
+      validate: (raw) => {
+        if (typeof raw !== "object" || raw === null) return null;
+        const r = raw as { wilayaCode?: unknown; communeCode?: unknown };
+        const value = {
+          wilayaCode: normalizeWilayaId(typeof r.wilayaCode === "string" ? r.wilayaCode : null),
+          communeCode: normalizeCommuneId(typeof r.communeCode === "string" ? r.communeCode : null),
+        };
+        return checkLocation(value, { wilayaRequired: false }) ? null : value;
+      },
+    },
+  );
+  const [error, setError] = useState<string>();
+  const wilayaRef = useRef<HTMLButtonElement>(null);
+
+  if (!state.sitter) return <Navigate to="/sitter/start" replace />;
+
+  const submit = (force: boolean) => {
+    const problem = checkLocation(location, { wilayaRequired: true });
+    if (problem) {
+      setError(t(problem === "wilayaRequired" ? "sitterFlow.location.wilayaRequired" : "location.invalid"));
+      wilayaRef.current?.focus();
+      return;
+    }
+    const done = save.save(
+      {
+        type: "patchSitterProfile",
+        patch: {
+          wilayaCode: location.wilayaCode!,
+          communeCode: location.communeCode ?? "",
+          publicLocation: { mode: "administrative" },
+        },
+      },
+      { force },
+    );
+    if (done) next();
+  };
+
+  return (
+    <GeneralStep
+      step={3}
+      title={t("sitterFlow.location.title")}
+      intro={t("admission.general.areaIntro")}
+      backTo={APPLY.contact}
+      formId="apply-area"
+      save={save}
+      onSubmit={submit}
+    >
+      <LocationFields
+        locale={locale}
+        wilayaCode={location.wilayaCode}
+        communeCode={location.communeCode}
+        wilayaRef={wilayaRef}
+        onChange={(value) => {
+          setLocation(value);
+          setError(undefined);
+        }}
+        wilayaLabel={t("need.location.wilayaLabel")}
+        wilayaPlaceholder={t("need.location.wilayaPlaceholder")}
+        communeLabel={t("need.location.communeLabel")}
+        anyCommuneLabel={t("sitterFlow.location.noCommune")}
+        help={t("admission.general.areaPrivacy")}
+        error={error}
+      />
+      <p className="text-sm text-muted-foreground">{t("need.location.coverage")}</p>
+    </GeneralStep>
+  );
+}

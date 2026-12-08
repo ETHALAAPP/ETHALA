@@ -1,0 +1,216 @@
+import { useState } from "react";
+import { Helmet } from "react-helmet-async";
+import { useTranslation } from "react-i18next";
+import { Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { ClipboardList, Flag, LayoutDashboard, LogOut, Settings2, Users } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+
+import BrandMark from "@/components/shared/BrandMark";
+import OptionGroup from "@/components/shared/OptionGroup";
+import { DemoNotice } from "@/components/shared/trust";
+import { Button } from "@/components/ui/button";
+import { adminSignIn, adminSignOut, useAdminSession } from "@/data/admin-session";
+import { DEMO_ADMINS } from "@/data/admins";
+import { useAppLocale } from "@/hooks/use-locale";
+import { cn } from "@/lib/utils";
+
+/* ---------------------------------------------------------------------------
+   THE ADMIN DEMO (ETHALA 1.2) — the review desk, simulated in the browser.
+
+   A separate session (`admin-session.ts`) as one of two fictional
+   administrators; no password, no authentication, no security, and the
+   screens say so. Desktop-first (a reviewer compares documents side by side),
+   still usable on a phone. Every entry in the menu leads to a working screen.
+   ------------------------------------------------------------------------ */
+
+export const ADMIN = {
+  home: "/admin",
+  login: "/admin/login",
+  applications: "/admin/applications",
+  sitters: "/admin/sitters",
+  reviews: "/admin/reviews",
+  settings: "/admin/settings",
+} as const;
+
+const NAV: { to: string; key: string; icon: LucideIcon; end?: boolean }[] = [
+  { to: ADMIN.home, key: "overview", icon: LayoutDashboard, end: true },
+  { to: ADMIN.applications, key: "applications", icon: ClipboardList },
+  { to: ADMIN.sitters, key: "sitters", icon: Users },
+  { to: ADMIN.reviews, key: "reviews", icon: Flag },
+  { to: ADMIN.settings, key: "settings", icon: Settings2 },
+];
+
+/** Every admin route but the sign-in sits behind this. */
+export function AdminLayout() {
+  const { t } = useTranslation();
+  const admin = useAdminSession();
+  const location = useLocation();
+
+  if (!admin) {
+    return <Navigate to={`${ADMIN.login}?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
+  }
+
+  const link = ({ isActive }: { isActive: boolean }) =>
+    cn(
+      "flex min-h-11 shrink-0 items-center gap-3 rounded-full px-4 text-[0.9375rem] transition-colors duration-150",
+      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+      isActive ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-secondary",
+    );
+
+  return (
+    <div className="min-h-dvh bg-background md:grid md:grid-cols-[16rem_1fr]">
+      <Helmet>
+        <meta name="robots" content="noindex" />
+      </Helmet>
+      <a
+        href="#admin-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-card focus:px-4 focus:py-2"
+      >
+        {t("admin.skip")}
+      </a>
+      <aside className="border-b border-border bg-card md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:border-b-0 md:border-e">
+        <div className="flex items-center justify-between gap-3 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] md:block md:px-5 md:pt-6">
+          <div>
+            <BrandMark />
+            <p className="mt-1 text-sm font-medium text-muted-foreground">{t("admin.area")}</p>
+          </div>
+          <p className="text-sm text-foreground md:hidden">{admin.name}</p>
+        </div>
+        <nav aria-label={t("admin.navLabel")} className="px-3 pb-3 md:mt-6 md:flex-1">
+          <ul className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible">
+            {NAV.map(({ to, key, icon: Icon, end }) => (
+              <li key={key}>
+                <NavLink to={to} end={end} className={link}>
+                  <Icon className="size-[1.125rem] shrink-0" aria-hidden="true" />
+                  {t(`admin.nav.${key}`)}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="hidden border-t border-border px-5 py-4 md:block">
+          <p className="text-sm text-muted-foreground">{t("admin.signedInAs")}</p>
+          <p className="font-medium text-foreground">{admin.name}</p>
+          <Button variant="ghost" size="sm" className="-ms-3 mt-1" onClick={adminSignOut}>
+            <LogOut className="size-4" aria-hidden="true" />
+            {t("admin.signOut")}
+          </Button>
+        </div>
+      </aside>
+      <main id="admin-main" className="min-w-0 px-4 pb-16 pt-6 md:px-10 md:pt-10">
+        <div className="mx-auto max-w-6xl">
+          <p className="mb-6 rounded-2xl bg-secondary px-4 py-2.5 text-sm text-foreground">{t("admin.banner")}</p>
+          <Outlet />
+        </div>
+      </main>
+    </div>
+  );
+}
+
+export function AdminLogin() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const admin = useAdminSession();
+  const [choice, setChoice] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const raw = new URLSearchParams(location.search).get("next");
+  /* Only an admin address may follow: `next` is untrusted input. */
+  const next = raw && /^\/admin(\/[\w\-/]*)?(\?[\w=&%-]*)?$/.test(raw) && !raw.startsWith(ADMIN.login) ? raw : ADMIN.home;
+
+  if (admin) return <Navigate to={next} replace />;
+
+  const enter = () => {
+    if (!choice) return;
+    if (adminSignIn(choice)) navigate(next, { replace: true });
+    else setFailed(true);
+  };
+
+  return (
+    <div className="grid min-h-dvh place-items-center bg-background px-4 py-10">
+      <Helmet>
+        <title>
+          {t("common.appName")} — {t("admin.login.title")}
+        </title>
+        <meta name="robots" content="noindex" />
+      </Helmet>
+      <main className="w-full max-w-md">
+        <BrandMark size="lg" />
+        <h1 className="mt-8 text-h1 font-semibold text-foreground">{t("admin.login.title")}</h1>
+        <p className="mt-2 text-base leading-relaxed text-muted-foreground">{t("admin.login.intro")}</p>
+        <DemoNotice className="mt-6" compact title={t("admin.login.demoTitle")} body={t("admin.login.demoBody")} />
+        <form
+          className="mt-6 space-y-5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            enter();
+          }}
+        >
+          <p id="admin-choice" className="text-[0.9375rem] font-medium text-foreground">
+            {t("admin.login.choose")}
+          </p>
+          <OptionGroup
+            labelledBy="admin-choice"
+            value={choice}
+            onChange={(v) => {
+              setChoice(v);
+              setFailed(false);
+            }}
+            options={DEMO_ADMINS.map((a) => ({ value: a.id, label: a.name, description: t("admin.login.fictional") }))}
+          />
+          {failed && (
+            <p role="alert" className="text-sm font-medium text-destructive">
+              {t("admin.login.failed")}
+            </p>
+          )}
+          <Button type="submit" size="lg" className="w-full" disabled={!choice}>
+            {t("admin.login.enter")}
+          </Button>
+        </form>
+      </main>
+    </div>
+  );
+}
+
+export function AdminSettings() {
+  const { t } = useTranslation();
+  const lng = useAppLocale();
+  const admin = useAdminSession();
+  if (!admin) return null;
+  const since = admin.since ? new Date(admin.since) : null;
+  return (
+    <>
+      <Helmet>
+        <title>
+          {t("common.appName")} — {t("admin.nav.settings")}
+        </title>
+      </Helmet>
+      <h1 className="text-h1 font-semibold text-foreground">{t("admin.nav.settings")}</h1>
+      <section className="mt-6 max-w-xl rounded-3xl bg-card p-6 shadow-card">
+        <dl className="space-y-4">
+          <div>
+            <dt className="text-sm text-muted-foreground">{t("admin.settings.identity")}</dt>
+            <dd className="text-base font-medium text-foreground">{admin.name}</dd>
+          </div>
+          {since && !Number.isNaN(since.getTime()) && (
+            <div>
+              <dt className="text-sm text-muted-foreground">{t("admin.settings.since")}</dt>
+              <dd className="text-base text-foreground">
+                {new Intl.DateTimeFormat(lng, { dateStyle: "long", timeStyle: "short" }).format(since)}
+              </dd>
+            </div>
+          )}
+          <div>
+            <dt className="text-sm text-muted-foreground">{t("admin.settings.storage")}</dt>
+            <dd className="text-base text-foreground">{t("admin.settings.storageValue")}</dd>
+          </div>
+        </dl>
+        <p className="mt-6 text-base leading-relaxed text-muted-foreground">{t("admin.settings.security")}</p>
+        <Button variant="outline" className="mt-6" onClick={adminSignOut}>
+          <LogOut className="size-4" aria-hidden="true" />
+          {t("admin.signOut")}
+        </Button>
+      </section>
+    </>
+  );
+}

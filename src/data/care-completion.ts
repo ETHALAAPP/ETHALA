@@ -14,9 +14,10 @@
    accepted arrangement whose last day has come, and it closes cancellation
    (a care that happened cannot be called off).
 
-   A review may follow — once, only on a confirmed care. In this local
-   prototype it stays in this browser: it is not published on the sitter's
-   profile and is sent to nobody, and every place that shows it says so.
+   A review may follow — once, only on a confirmed care, only by the owner
+   (`eligibility.ts`). Since ETHALA 1.2 it appears on the sitter's public
+   profile on this device, marked as a local demo review, and counts in the
+   rating there; it is sent to nobody.
    ------------------------------------------------------------------------ */
 
 import { RATINGS, type Rating } from "./reviews";
@@ -29,6 +30,9 @@ export type LocalReview = {
   /** The owner's own words; may be empty — a rating alone is an opinion too. */
   body: string;
   createdAt: string;
+  /** The author's public name — first name and initial — taken from the
+      account when the review is written (ETHALA 1.2). */
+  authorName: string;
 };
 
 export type CareCompletion = {
@@ -66,9 +70,9 @@ export function isRating(value: unknown): value is Rating {
 }
 
 /** A review as typed, trimmed and bounded — or null when it is not one. */
-export function makeReview(rating: unknown, body: string, at: string): LocalReview | null {
+export function makeReview(rating: unknown, body: string, at: string, authorName = ""): LocalReview | null {
   if (!isRating(rating)) return null;
-  return { rating, body: body.trim().slice(0, REVIEW_BODY_MAX), createdAt: at };
+  return { rating, body: body.trim().slice(0, REVIEW_BODY_MAX), createdAt: at, authorName: authorName.trim().slice(0, 40) };
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -95,7 +99,9 @@ export function restoreCompletion(value: unknown, status: string, dates: DateRan
   if (value.confirmedAt.slice(0, 10) < dayBefore(dates.end)) return undefined;
   const raw = isRecord(value.review) ? value.review : null;
   const review =
-    raw && isTime(raw.createdAt) ? makeReview(raw.rating, typeof raw.body === "string" ? raw.body : "", raw.createdAt) : null;
+    raw && isTime(raw.createdAt)
+      ? makeReview(raw.rating, typeof raw.body === "string" ? raw.body : "", raw.createdAt, typeof raw.authorName === "string" ? raw.authorName : "")
+      : null;
   return { confirmedAt: value.confirmedAt, review };
 }
 

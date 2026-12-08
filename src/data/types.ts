@@ -159,6 +159,9 @@ export type SitterHousing = {
       The single most useful thing an owner of a nervous animal can know, and
       the difference between "I have a dog" being a dealbreaker or not. */
   canSeparateAnimals: Declared;
+  /** Windows, balcony, doors and gate secured against an escape (ETHALA 1.2,
+      asked of boarding sitters). Declared, never inspected. */
+  secureAccess: Declared;
   conditions: Localized | null;
 };
 
@@ -228,19 +231,42 @@ export type ProfessionalBackground = {
  * Years alone is never a proxy for safety, and nothing ranks on it.
  */
 export type SitterExperience = {
-  /** Years of caring for animals, as declared. */
+  /** Years of caring for animals, as declared. Zero is a real answer. */
   years: number;
   /** Species the sitter says they have the most experience with. */
   species: Species[];
-  puppiesKittens: Declared;
-  seniors: Declared;
-  specialNeeds: Declared;
-  oralMedication: Declared;
-  multipleAnimals: Declared;
-  reactiveAnimals: Declared;
-  paidBefore: Declared;
+  puppiesKittens: Capability;
+  seniors: Capability;
+  specialNeeds: Capability;
+  oralMedication: Capability;
+  multipleAnimals: Capability;
+  reactiveAnimals: Capability;
+  paidBefore: Capability;
+  /** Optional, so a plain declared answer. */
   volunteered: Declared;
 };
+
+/**
+ * A concrete capability answer (ETHALA 1.2): yes, no, or « jamais rencontré »
+ * — three explicit answers — plus `unknown`, which is the ABSENCE of an
+ * answer and never shown as one. « Never encountered » is not « no »: a
+ * sitter who has never been asked to give a tablet has not refused to.
+ */
+export type Capability = Declared | "notEncountered";
+export const CAPABILITY_OPTIONS: readonly Capability[] = ["yes", "no", "notEncountered", "unknown"];
+export const REQUIRED_CAPABILITIES = [
+  "puppiesKittens",
+  "seniors",
+  "specialNeeds",
+  "oralMedication",
+  "multipleAnimals",
+  "reactiveAnimals",
+  "paidBefore",
+] as const;
+
+export function isCapability(value: unknown): value is Capability {
+  return (CAPABILITY_OPTIONS as readonly unknown[]).includes(value);
+}
 
 /**
  * A public sitter profile.
@@ -271,8 +297,13 @@ export type SitterProfile = {
       merging them is how a declaration starts reading as a credential. */
   professional: ProfessionalBackground;
   services: CareType[];
-  /** A rate exists only for a service the sitter actually offers. */
+  /** A rate exists only for a service the sitter actually offers. Bounded per
+      unit by `rates.ts` (ETHALA 1.2); a stored out-of-range value is kept and
+      reported, never clamped. */
   rates: Partial<Record<CareType, number>>;
+  /** Reference duration in minutes for a walk or a home visit (ETHALA 1.2) —
+      a description of the sitter's usual visit, never a package. */
+  serviceDurations?: Partial<Record<"walk" | "atOwner", number>>;
   acceptedSpecies: Species[];
   /** Per accepted category, whether every breed / species is accepted or only
       some (Nidz 1.7 §19). A category with no entry, or one whose

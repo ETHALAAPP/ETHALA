@@ -58,12 +58,28 @@ const RequestSent = lazy(() => import("@/pages/owner/request/RequestSent"));
 const OwnerRequests = lazy(() => import("@/pages/owner/OwnerRequests"));
 const OwnerRequestDetail = lazy(() => import("@/pages/owner/OwnerRequestDetail"));
 const SitterStart = lazy(() => import("@/pages/sitter/SitterStart"));
-const joinStep = (name: "SitterName" | "SitterPhone" | "SitterVerify" | "SitterLocation") =>
-  lazy(() => import("@/pages/sitter/SitterJoin").then((m) => ({ default: m[name] })));
-const SitterName = joinStep("SitterName");
-const SitterPhone = joinStep("SitterPhone");
-const SitterVerify = joinStep("SitterVerify");
-const SitterLocation = joinStep("SitterLocation");
+/* ETHALA 1.2 — the admission application. */
+const applyStep = (name: "ApplyIdentity" | "ApplyContact" | "ApplyArea") =>
+  lazy(() => import("@/pages/sitter/apply/ApplyGeneral").then((m) => ({ default: m[name] })));
+const ApplyIdentity = applyStep("ApplyIdentity");
+const ApplyContact = applyStep("ApplyContact");
+const ApplyArea = applyStep("ApplyArea");
+const ApplyQuiz = lazy(() => import("@/pages/sitter/apply/ApplyQuiz"));
+const ApplyDocuments = lazy(() => import("@/pages/sitter/apply/ApplyDocuments"));
+const ApplySubmit = lazy(() => import("@/pages/sitter/apply/ApplySubmit"));
+/* ETHALA 1.2 — the admin demo. */
+const adminShell = (name: "AdminLayout" | "AdminLogin" | "AdminSettings") =>
+  lazy(() => import("@/pages/admin/AdminShell").then((m) => ({ default: m[name] })));
+const AdminLayout = adminShell("AdminLayout");
+const AdminLogin = adminShell("AdminLogin");
+const AdminSettings = adminShell("AdminSettings");
+const adminPage = (name: "AdminOverview" | "AdminApplications" | "AdminSitters" | "AdminReviews") =>
+  lazy(() => import("@/pages/admin/AdminPages").then((m) => ({ default: m[name] })));
+const AdminOverview = adminPage("AdminOverview");
+const AdminApplications = adminPage("AdminApplications");
+const AdminSitters = adminPage("AdminSitters");
+const AdminReviews = adminPage("AdminReviews");
+const AdminDossier = lazy(() => import("@/pages/admin/AdminDossier"));
 const builderStep = (
   name: "StepAbout" | "StepServices" | "StepAnimals" | "StepHousing" | "StepLimits" | "StepAvailability",
 ) => lazy(() => import("@/pages/sitter/SitterBuilder").then((m) => ({ default: m[name] })));
@@ -224,10 +240,28 @@ const App = () => {
             <Route path="/owner/request/:sitterId/sent" element={<RequestSent />} />
 
             <Route path="/sitter/start" element={<SitterStart />} />
-            <Route path="/sitter/join/name" element={<SitterName />} />
-            <Route path="/sitter/join/phone" element={<SitterPhone />} />
-            <Route path="/sitter/join/verify" element={<SitterVerify />} />
-            <Route path="/sitter/join/location" element={<SitterLocation />} />
+            {/* ETHALA 1.2: the join steps became the application's general
+                information. The old addresses still resolve. */}
+            <Route path="/sitter/join/name" element={<Navigate to="/sitter/apply/identity" replace />} />
+            <Route path="/sitter/join/phone" element={<Navigate to="/sitter/apply/contact" replace />} />
+            <Route path="/sitter/join/verify" element={<Navigate to="/sitter/apply/contact" replace />} />
+            <Route path="/sitter/join/location" element={<Navigate to="/sitter/apply/area" replace />} />
+            <Route path="/sitter/apply/identity" element={<ApplyIdentity />} />
+            <Route path="/sitter/apply/contact" element={<ApplyContact />} />
+            <Route path="/sitter/apply/area" element={<ApplyArea />} />
+            <Route path="/sitter/apply/quiz" element={<ApplyQuiz />} />
+            <Route path="/sitter/apply/documents" element={<ApplyDocuments />} />
+            <Route path="/sitter/apply/submit" element={<ApplySubmit />} />
+            {/* The admin demo: its own session and layout, no site chrome. */}
+            <Route path="/admin/login" element={<AdminLogin />} />
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<AdminOverview />} />
+              <Route path="applications" element={<AdminApplications />} />
+              <Route path="applications/:id" element={<AdminDossier />} />
+              <Route path="sitters" element={<AdminSitters />} />
+              <Route path="reviews" element={<AdminReviews />} />
+              <Route path="settings" element={<AdminSettings />} />
+            </Route>
             {/* The dashboard (§51) moved INSIDE the layout at Audit 1.3 LOT 04
                 (see below): it is the sitter's "Mon profil" tab. Its section
                 editors stay here — each is a full-screen form that returns to
@@ -255,9 +289,7 @@ const App = () => {
                   Back keep working; each serves one honest screen saying the
                   page is not part of this demonstration, rather than a
                   "coming soon" stub promising features nobody has committed
-                  to. Admin is here too: it was never gated, and an
-                  admin-looking screen with no authentication behind it is
-                  worse than an honest absence. */}
+                  to. (ETHALA 1.2: `/admin` is now the admin demo, above.) */}
               {/* Audit 1.2 made this real (§17). The old bare `/pets` address
                   redirects rather than 404s. */}
               {/* Mes animaux is part of Accueil since 1.7 (§15.1). */}
@@ -281,7 +313,6 @@ const App = () => {
               <Route path="/owner/posts/:id" element={<OwnerPostDetail />} />
               <Route path="/owner/bookings" element={<Navigate to="/owner/requests" replace />} />
               <Route path="/sitter/dashboard" element={<Navigate to="/sitter/requests" replace />} />
-              <Route path="/admin" element={<NotAvailable />} />
               <Route path="/policies" element={<Policies />} />
               <Route path="/help" element={<Help />} />
               {/* "Compte": shared by both spaces — it follows whichever is active

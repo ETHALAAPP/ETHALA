@@ -26,8 +26,12 @@ import { DEMO_REVIEWS } from "./demo-reviews";
 import { DEMO_SITTERS, getDemoSitter } from "./demo-sitters";
 import { publicItemsFor } from "./portfolio";
 import { reviewsFor } from "./reviews";
-import { canPublish } from "./sitter-sections";
 import type { CareRequest, SitterProfile } from "./types";
+import { applicationOf, sitterDiscoverable } from "./eligibility";
+import { DEMO_APPLICATIONS, demoApplicationProfile } from "./demo-applications";
+import type { SitterApplication } from "./admission";
+import { awaitingModeration, commentHidden } from "./review-moderation";
+import type { Review } from "./reviews";
 import { DEMO_POSTS } from "./demo-posts";
 import type { CarePost, Proposal } from "./publications";
 import type { DemoState } from "@/state/demo/reducer";
@@ -46,9 +50,10 @@ export function publicSitters(state: DemoState, { excludeOwn = false } = {}): Si
   const own = state.sitter;
   const ownListed = !excludeOwn && own && isPubliclyListed(state, own.profile) ? [own.profile] : [];
   /* A sitter this person blocked is not offered to them again (Nidz 1.7
-     §24). Local to this device, like the block itself. */
+     §24). Local to this device, like the block itself. An example sitter the
+     demo admin suspended is not offered to anybody (ETHALA 1.2). */
   const blocked = new Set(state.blockedSitters);
-  return [...DEMO_SITTERS, ...ownListed].filter((s) => !blocked.has(s.id));
+  return [...DEMO_SITTERS.filter((s) => sitterDiscoverable(state, s.id)), ...ownListed].filter((s) => !blocked.has(s.id));
 }
 
 /**
@@ -59,11 +64,11 @@ export function publicSitters(state: DemoState, { excludeOwn = false } = {}): Si
  * description) must not be reachable by link either (LOT 05 review).
  */
 export function isPubliclyListed(state: DemoState, sitter: SitterProfile): boolean {
-  if (sitter.isDemoFixture) return true;
-  const own = state.sitter;
-  /* `hidden` is the sitter's own choice in Paramètres to stop being found,
-     without unpublishing or losing anything (Nidz 1.7 §23.1). */
-  return Boolean(own && own.profile.id === sitter.id && own.published && !own.hidden && canPublish(own.profile));
+  /* ETHALA 1.2: one rule for every sitter, example or own — approved, demo
+     identity, visible (authorised, not hidden, not suspended), valid rates,
+     its essentials and no critical change awaiting review
+     (`eligibility.ts` → `admission.discoverable`). */
+  return sitterDiscoverable(state, sitter.id);
 }
 
 /**
@@ -99,12 +104,75 @@ export function sitterNameFor(state: DemoState, sitterId: string): string {
 
 /* ------------------------------------------------------------- evidence */
 
-/** Reviews of a sitter. Today only fixture EXAMPLES exist (labelled so).
-    Server: `GET /sitters/:id/reviews` — only for stays that really happened,
-    which needs a "completed" request status that does not exist yet. */
-export function sitterReviews(sitterId: string) {
-  return reviewsFor(DEMO_REVIEWS, sitterId);
+/**
+ * Reviews of a sitter: the fixture EXAMPLES (labelled so) and, since ETHALA
+ * 1.2, the reviews the owner on this device wrote after a care they
+ * confirmed — never one about their own sitter profile. Moderation hides a
+ * comment, never a rating.
+ *
+ * Server: `GET /sitters/:id/reviews` — eligibility re-checked server-side.
+ */
+export function sitterReviews(state: DemoState, sitterId: string): Review[] {
+  const ownSitterId = state.sitter?.profile.id ?? null;
+  const local: Review[] = [];
+  if (sitterId !== ownSitterId) {
+    for (const r of state.requests) {
+      const review = r.completion?.review;
+      if (r.sitterId === sitterId && r.status === "accepted" && review) {
+        local.push({ id: `local-request-${r.id}`, sitterId, authorName: review.authorName, rating: review.rating, body: review.body, createdAt: review.createdAt.slice(0, 10), careType: r.careType, isDemoFixture: false, isLocal: true });
+      }
+    }
+    for (const p of state.posts) {
+      const review = p.completion?.review;
+      const accepted = state.proposals.find((x) => x.id === p.acceptedProposalId && x.status === "accepted");
+      if (review && accepted?.sitterId === sitterId) {
+        local.push({ id: `local-post-${p.id}`, sitterId, authorName: review.authorName, rating: review.rating, body: review.body, createdAt: review.createdAt.slice(0, 10), careType: p.careType, isDemoFixture: false, isLocal: true });
+      }
+    }
+  }
+  return reviewsFor([...DEMO_REVIEWS, ...local], sitterId).map((review) => {
+    const moderation = state.reviewModeration[review.id];
+    return { ...review, commentHidden: commentHidden(moderation), reported: awaitingModeration(moderation) || Boolean(moderation) };
+  });
 }
+
+/** Every review anyone reported, for the admin demo's moderation list. */
+export function reportedReviews(state: DemoState): Review[] {
+  const ids = new Set(Object.keys(state.reviewModeration));
+  const sitterIds = new Set([...DEMO_SITTERS.map((s) => s.id), ...state.requests.map((r) => r.sitterId), ...state.proposals.map((p) => p.sitterId)]);
+  return [...sitterIds].flatMap((id) => sitterReviews(state, id)).filter((r) => ids.has(r.id));
+}
+
+/* --------------------------------------------------------- applications */
+
+/** Every application the admin demo can see: the visitor's own (when one
+    exists and has ever been submitted) and the fictional ones, with what the
+    demo admin did to them on this device.
+    Server: `GET /admin/applications` — administrators only. */
+export function allApplications(state: DemoState): SitterApplication[] {
+  const own = state.sitter?.application;
+  const fixtures = DEMO_APPLICATIONS.map((a) => state.fixtureApplications[a.id] ?? a);
+  return own && own.history.length > 0 ? [own, ...fixtures] : fixtures;
+}
+
+export function findApplication(state: DemoState, id: string | undefined): SitterApplication | null {
+  return allApplications(state).find((a) => a.id === id) ?? null;
+}
+
+/** The live profile an application describes (admin demo). */
+export function applicationProfile(state: DemoState, app: SitterApplication): SitterProfile | null {
+  if (state.sitter && state.sitter.application.id === app.id) return state.sitter.profile;
+  return demoApplicationProfile(app.sitterId);
+}
+
+/** The publication flags behind an application: the visitor's own, or an
+    example sitter's (published by construction). */
+export function publicationFlags(state: DemoState, app: SitterApplication): { published: boolean; hidden: boolean } {
+  if (state.sitter && state.sitter.application.id === app.id) return state.sitter;
+  return { published: Boolean(getDemoSitter(app.sitterId)), hidden: false };
+}
+
+export { applicationOf };
 
 /** Care moments a sitter chose to publish. Today fixture examples only.
     Server: `GET /sitters/:id/portfolio` (public items only). */

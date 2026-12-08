@@ -47,12 +47,17 @@ export type Review = {
   /** The service this followed, so a reader can tell a boarding review from a
       walk review — a five-star walk says little about a two-week stay. */
   careType: CareType;
-  /** The sitter's reply, when they made one. Threaded under the review rather
-      than presented as a second opinion. */
-  reply: { body: string; createdAt: string } | null;
   /** True for reviews shipped as part of a demo fixture. Read by every surface
       that renders one, exactly like `SitterProfile.isDemoFixture`. */
   isDemoFixture: boolean;
+  /** Written on this device by the owner of a confirmed care (ETHALA 1.2) —
+      a local demo review, shown as such. */
+  isLocal?: boolean;
+  /** Its comment was hidden by moderation. The rating still counts: no
+      moderation ever changes the author's score. */
+  commentHidden?: boolean;
+  /** Reported and awaiting a moderation decision. */
+  reported?: boolean;
 };
 
 export type ReviewSummary = {

@@ -1,15 +1,18 @@
 import { useTranslation } from "react-i18next";
 
-import logoUrl from "@/assets/brand/ethala-logo.svg";
+import logoUrl from "@/assets/brand/ethala-logo-transparent.svg";
 import { cn } from "@/lib/utils";
 
 /**
- * The ETHALA lockup: the official mark (`src/assets/brand/ethala-logo.svg`,
- * shapes, proportions and colours untouched) and the name.
+ * The ETHALA lockup: the official mark and the name.
  *
- * The mark is drawn on its own beige square, shown with an app-icon corner.
+ * ETHALA 1.2: the mark is TRANSPARENT — `ethala-logo-transparent.svg` is the
+ * official vector with only its beige background rectangle removed (shapes,
+ * proportions and colours untouched). No tile, no corner clipping, no
+ * shadow: it sits directly on the ground. The square beige version stays the
+ * source of the launcher icons and favicons, which are not changed here.
  * The name comes from `common.appName`. `tone="light"` sets the name in white
- * for a dark or photographic ground (the welcome screen).
+ * for a dark or photographic ground.
  */
 export default function BrandMark({
   className,
@@ -32,10 +35,7 @@ export default function BrandMark({
         width={size === "lg" ? 44 : 34}
         height={size === "lg" ? 44 : 34}
         decoding="async"
-        className={cn(
-          "shrink-0 shadow-[0_1px_2px_hsl(var(--shadow)/0.12)]",
-          size === "lg" ? "size-11 rounded-[0.8rem]" : "size-[2.125rem] rounded-[0.65rem]",
-        )}
+        className={cn("shrink-0 object-contain", size === "lg" ? "size-11" : "size-[2.125rem]")}
       />
       {withName && (
         <span

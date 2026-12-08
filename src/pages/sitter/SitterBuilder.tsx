@@ -11,6 +11,9 @@ import { servicesForAccepted } from "@/data/animal-catalogue";
 import { getKind } from "@/data/animal-kinds";
 import { acceptanceComplete, normalizeAcceptance } from "@/data/compatibility";
 import Chip from "@/components/shared/Chip";
+import DeclaredField from "@/components/shared/DeclaredField";
+import { Checkbox } from "@/components/ui/checkbox";
+import { DECLARED_OPTIONS, type Declared } from "@/data/pets";
 import FlowScreen from "@/components/shared/FlowScreen";
 import { useReturnToDashboard } from "@/hooks/use-return-to-dashboard";
 import OptionGroup from "@/components/shared/OptionGroup";
@@ -42,6 +45,8 @@ import { useDemo } from "@/state/demo/context";
 import { patchProfile, watchProfile } from "@/state/demo/profile-commit";
 import { formatDateRange } from "@/utils/dates";
 import { formatDZD, formatList } from "@/utils/format";
+import { BIO_MAX, HEADLINE_MAX } from "@/data/admission";
+import { DURATION_LIMITS, RATE_LIMITS, needsDuration, parseRate, type DurationService } from "@/data/rates";
 import { CARE_ICON, HOUSING_ICON, OUTDOOR_ICON } from "@/components/icons/domain-icons";
 
 /* ---------------------------------------------------------------------------
@@ -197,6 +202,17 @@ export function StepAbout() {
           headlineRef.current?.focus();
           return false;
         }
+        /* ETHALA 1.2: the limits are checked here AND at submission, so a
+           longer text saved before 1.2 is asked to be shortened — never cut. */
+        if (headline.trim().length > HEADLINE_MAX) {
+          setError(t("admission.errors.headlineTooLong", { max: HEADLINE_MAX }));
+          headlineRef.current?.focus();
+          return false;
+        }
+        if (about.trim().length > BIO_MAX) {
+          setError(t("admission.errors.bioTooLong", { max: BIO_MAX }));
+          return false;
+        }
         return save.save(
           patchProfile((current) => ({
             photoUrl,
@@ -218,7 +234,12 @@ export function StepAbout() {
         );
       }}
     >
-      <PhotoField label={t("sitterFlow.about.photoLabel")} value={photoUrl} onChange={setPhotoUrl} />
+      <div className="space-y-2">
+        <PhotoField label={t("sitterFlow.about.photoLabel")} value={photoUrl} onChange={setPhotoUrl} />
+        {/* ETHALA 1.2: required to submit the application, and distinct from
+            the identity materials — this one becomes public after approval. */}
+        <p className="text-sm text-muted-foreground">{t("admission.presentation.photoHelp")}</p>
+      </div>
 
       <FieldShell
         label={t("sitterFlow.about.headlineLabel")}
@@ -229,6 +250,7 @@ export function StepAbout() {
             id={id}
             ref={headlineRef}
             value={headline}
+            maxLength={HEADLINE_MAX + 40}
             placeholder={t("sitterFlow.about.headlinePlaceholder")}
             aria-describedby={describedBy}
             aria-invalid={invalid || undefined}
@@ -240,11 +262,27 @@ export function StepAbout() {
         )}
       </FieldShell>
 
+      <p className="-mt-6 text-sm tabular-nums text-muted-foreground" aria-live="polite">
+        {t("admission.presentation.counter", { n: headline.trim().length, max: HEADLINE_MAX })}
+      </p>
+
       <FieldShell label={t("sitterFlow.about.aboutLabel")} info={t("sitterFlow.about.aboutHelp")}>
         {({ id, describedBy }) => (
-          <Textarea id={id} rows={5} value={about} aria-describedby={describedBy} onChange={(e) => setAbout(e.target.value)} />
+          <Textarea
+            id={id}
+            rows={5}
+            value={about}
+            aria-describedby={describedBy}
+            onChange={(e) => {
+              setAbout(e.target.value);
+              setError(undefined);
+            }}
+          />
         )}
       </FieldShell>
+      <p className="-mt-6 text-sm tabular-nums text-muted-foreground">
+        {t("admission.presentation.counterOptional", { n: about.trim().length, max: BIO_MAX })}
+      </p>
 
       <FieldShell label={t("sitterFlow.about.yearsLabel")}>
         {({ id, describedBy }) => (
@@ -294,7 +332,7 @@ export function StepServices() {
   const lng = useAppLocale();
   const profile = useProfile();
   const scope = "sitter-services";
-  const save = useSave({ scope, watch: watchProfile(["services", "rates"]) });
+  const save = useSave({ scope, watch: watchProfile(["services", "rates", "serviceDurations"]) });
 
   const [services, setServices] = useDraftField<CareType[]>(scope, "services", () => profile?.services ?? [], {
     validate: listOf(CARE_TYPES),
@@ -308,9 +346,22 @@ export function StepServices() {
       ),
     { validate: stringsKeyedBy(CARE_TYPES) },
   );
+  /* A reference duration, in minutes, for the services sold per walk or per
+     visit (ETHALA 1.2) — one number the sitter states, never a package. */
+  const [durations, setDurations] = useDraftField<Partial<Record<CareType, string>>>(
+    scope,
+    "durations",
+    () =>
+      Object.fromEntries(
+        (Object.entries(profile?.serviceDurations ?? {}) as [CareType, number][]).map(([k, v]) => [k, String(v)]),
+      ),
+    { validate: stringsKeyedBy(CARE_TYPES) },
+  );
   const [error, setError] = useState<string>();
   const servicesRef = useRef<HTMLFieldSetElement>(null);
   const rateRefs = useRef<Partial<Record<CareType, HTMLInputElement | null>>>({});
+  const durationRefs = useRef<Partial<Record<CareType, HTMLInputElement | null>>>({});
+  const money = (n: number) => formatDZD(n, lng);
 
   return (
     <BuilderStep
@@ -324,24 +375,43 @@ export function StepServices() {
           servicesRef.current?.focus();
           return false;
         }
-        /* `!Number(x)` accepted "-500" as truthy and rejected a genuine "0".
-           A negative rate would also sort the sitter to the top of every
-           result list, since results are ordered by the displayed price. */
-        const invalid = services.find((s) => {
-          const n = Number(rates[s]);
-          return !Number.isFinite(n) || n <= 0;
+        /* ETHALA 1.2: one rule for every rate, `rates.ts` — whole dinars,
+           inside the approved per-unit range. Out of range is a question
+           back to the sitter, never a value quietly clamped. */
+        const parsed = services.map((s) => [s, parseRate(s, rates[s] ?? "")] as const);
+        for (const [service, result] of parsed) {
+          if (!("issue" in result)) continue;
+          setError(
+            t(`admission.rates.${result.issue}`, {
+              service: t(`care.${service}`),
+              min: money(RATE_LIMITS[service].min),
+              max: money(RATE_LIMITS[service].max),
+            }),
+          );
+          rateRefs.current[service]?.focus();
+          return false;
+        }
+        const minutes = (s: DurationService) => Number(durations[s]);
+        const badDuration = services.filter(needsDuration).find((s) => {
+          const n = minutes(s);
+          return !Number.isInteger(n) || n < DURATION_LIMITS.min || n > DURATION_LIMITS.max;
         });
-        if (invalid) {
-          setError(t("sitterFlow.services.priceRequired", { service: t(`care.${invalid}`) }));
-          rateRefs.current[invalid]?.focus();
+        if (badDuration) {
+          setError(
+            t("admission.duration.invalid", {
+              service: t(`care.${badDuration}`),
+              min: DURATION_LIMITS.min,
+              max: DURATION_LIMITS.max,
+            }),
+          );
+          durationRefs.current[badDuration]?.focus();
           return false;
         }
         return save.save(
           patchProfile(() => ({
             services,
-            rates: Object.fromEntries(
-              services.map((s): [CareType, number] => [s, Number(rates[s])]),
-            ),
+            rates: Object.fromEntries(parsed.map(([s, r]): [CareType, number] => [s, "value" in r ? r.value : 0])),
+            serviceDurations: Object.fromEntries(services.filter(needsDuration).map((s) => [s, minutes(s)])),
           })),
           { force },
         );
@@ -374,7 +444,15 @@ export function StepServices() {
       {services.length > 0 && (
         <div className="space-y-5">
           {CARE_TYPES.filter((c) => services.includes(c)).map((service) => (
-            <FieldShell key={service} label={t(`care.${service}`)} help={t(CARE_UNIT_KEY[service])}>
+            <div key={service} className="space-y-4">
+            <FieldShell
+              label={t(`care.${service}`)}
+              help={t("admission.rates.range", {
+                unit: t(CARE_UNIT_KEY[service]),
+                min: money(RATE_LIMITS[service].min),
+                max: money(RATE_LIMITS[service].max),
+              })}
+            >
               {({ id, describedBy }) => (
                 <div className="flex items-center gap-2">
                   <Input
@@ -383,8 +461,9 @@ export function StepServices() {
                       rateRefs.current[service] = node;
                     }}
                     type="number"
-                    min={1}
-                    max={100000}
+                    min={RATE_LIMITS[service].min}
+                    max={RATE_LIMITS[service].max}
+                    step={1}
                     inputMode="numeric"
                     className="max-w-[10rem] tabular-nums"
                     value={rates[service] ?? ""}
@@ -402,6 +481,37 @@ export function StepServices() {
                 </div>
               )}
             </FieldShell>
+            {needsDuration(service) && (
+              <FieldShell
+                label={t("admission.duration.label", { service: t(`care.${service}`) })}
+                help={t("admission.duration.help", { min: DURATION_LIMITS.min, max: DURATION_LIMITS.max })}
+              >
+                {({ id, describedBy }) => (
+                  <div className="flex items-center gap-2">
+                    <Input
+                      id={id}
+                      ref={(node) => {
+                        durationRefs.current[service] = node;
+                      }}
+                      type="number"
+                      min={DURATION_LIMITS.min}
+                      max={DURATION_LIMITS.max}
+                      step={5}
+                      inputMode="numeric"
+                      className="max-w-[8rem] tabular-nums"
+                      value={durations[service] ?? ""}
+                      aria-describedby={describedBy}
+                      onChange={(e) => {
+                        setDurations((d) => ({ ...d, [service]: e.target.value }));
+                        setError(undefined);
+                      }}
+                    />
+                    <span className="text-base text-muted-foreground">{t("admission.duration.minutes")}</span>
+                  </div>
+                )}
+              </FieldShell>
+            )}
+            </div>
           ))}
         </div>
       )}
@@ -570,8 +680,29 @@ export function StepHousing() {
     scope,
     watch: (s) => {
       const h = s.sitter?.profile.housing;
-      return h && { type: h.type, outdoor: h.outdoor, residentPets: h.residentPets, conditions: h.conditions };
+      return (
+        h && {
+          type: h.type,
+          outdoor: h.outdoor,
+          residentPets: h.residentPets,
+          conditions: h.conditions,
+          canSeparateAnimals: h.canSeparateAnimals,
+          secureAccess: h.secureAccess,
+        }
+      );
     },
+  });
+  /* ETHALA 1.2: two declarations the admission review reads for boarding —
+     whether animals can be kept apart, and whether doors, windows and
+     balconies can be secured. Left blank, they stay « non renseigné ». */
+  const [separate, setSeparate] = useDraftField<Declared>(
+    scope,
+    "separate",
+    () => profile?.housing.canSeparateAnimals ?? "unknown",
+    { validate: oneOf(DECLARED_OPTIONS) },
+  );
+  const [secure, setSecure] = useDraftField<Declared>(scope, "secure", () => profile?.housing.secureAccess ?? "unknown", {
+    validate: oneOf(DECLARED_OPTIONS),
   });
 
   /* Null until answered. Seeding "appartement / aucun espace extérieur" and
@@ -628,7 +759,12 @@ export function StepHousing() {
               outdoor,
               residentPets,
               conditions: conditions.trim() ? asLocalized(conditions.trim()) : null,
+              canSeparateAnimals: separate,
+              secureAccess: secure,
             },
+            confirmedSections: current.confirmedSections.includes("housing")
+              ? current.confirmedSections
+              : [...current.confirmedSections, "housing"],
           })),
           { force },
         );
@@ -689,6 +825,14 @@ export function StepHousing() {
         </FieldShell>
       </div>
 
+      <DeclaredField label={t("admission.housing.separate")} value={separate} onChange={setSeparate} />
+      <DeclaredField
+        label={t("admission.housing.secure")}
+        help={t("admission.housing.secureHelp")}
+        value={secure}
+        onChange={setSecure}
+      />
+
       <FieldShell label={t("sitterFlow.housing.conditionsLabel")}>
         {({ id, describedBy }) => (
           <Textarea
@@ -718,6 +862,15 @@ export function StepLimits() {
     validate: (raw) => (Array.isArray(raw) ? raw.filter((x): x is string => typeof x === "string") : null),
   });
   const [draft, setDraft] = useDraftField(scope, "draft", () => "");
+  /* ETHALA 1.2: « aucune restriction » is an answer the sitter gives, not
+     the absence of one — the application needs either a limit or this. */
+  const [none, setNone] = useDraftField<boolean>(
+    scope,
+    "none",
+    () => (profile ? profile.limits.length === 0 && profile.confirmedSections.includes("limits") : false),
+    { validate: (raw) => (typeof raw === "boolean" ? raw : null) },
+  );
+  const [error, setError] = useState<string>();
 
   const add = () => {
     const value = draft.trim();
@@ -731,10 +884,26 @@ export function StepLimits() {
       title={t("sitterFlow.limits.title")}
       intro={t("sitterFlow.limits.intro")}
       save={save}
+      error={error}
       onSubmit={({ force }) => {
         /* Anything typed but not yet added would otherwise be silently lost. */
         const all = draft.trim() ? [...items, draft.trim()] : items;
-        return save.save(patchProfile(() => ({ limits: all.map(asLocalized) })), { force });
+        if (all.length === 0 && !none) {
+          setError(t("admission.limits.required"));
+          return false;
+        }
+        return save.save(
+          patchProfile((current) => ({
+            limits: all.map(asLocalized),
+            confirmedSections:
+              all.length === 0
+                ? current.confirmedSections.includes("limits")
+                  ? current.confirmedSections
+                  : [...current.confirmedSections, "limits"]
+                : current.confirmedSections.filter((id) => id !== "limits"),
+          })),
+          { force },
+        );
       }}
     >
       {items.length > 0 && (
@@ -774,6 +943,19 @@ export function StepLimits() {
           </div>
         )}
       </FieldShell>
+
+      {items.length === 0 && !draft.trim() && (
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base text-foreground">
+          <Checkbox
+            checked={none}
+            onCheckedChange={(v) => {
+              setNone(v === true);
+              setError(undefined);
+            }}
+          />
+          {t("admission.limits.none")}
+        </label>
+      )}
     </BuilderStep>
   );
 }

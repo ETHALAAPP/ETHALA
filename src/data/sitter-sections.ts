@@ -1,6 +1,7 @@
 import { careAnswered } from "./care-conditions";
 import { acceptanceComplete } from "./compatibility";
 import { wilayaOfPlace } from "./algeria";
+import { ratesValid } from "./rates";
 import type { SitterProfile } from "./types";
 
 /* ---------------------------------------------------------------------------
@@ -84,7 +85,7 @@ export const SITTER_SECTIONS: readonly SitterSection[] = [
        area; it returns here. The wilaya is what is required — the commune is
        optional for every wilaya (Audit 1.3.1), so a profile with a wilaya and
        no commune is complete. */
-    path: "/sitter/join/location",
+    path: "/sitter/apply/area",
     labelKey: "sitterSections.identity.label",
     hintKey: "sitterSections.identity.hint",
     isAnswered: (p) => p.publicName.trim().length > 0 && wilayaOfPlace(p) !== null,
@@ -103,8 +104,11 @@ export const SITTER_SECTIONS: readonly SitterSection[] = [
     path: "/sitter/profile/services",
     labelKey: "sitterSections.services.label",
     hintKey: "sitterSections.services.hint",
-    /* A service with no price is not something an owner can be quoted for. */
-    isAnswered: (p) => p.services.length > 0 && p.services.every((c) => typeof p.rates[c] === "number"),
+    /* A service with no price is not something an owner can be quoted for —
+       nor one priced outside the approved per-unit limits (ETHALA 1.2,
+       `rates.ts`): a stored out-of-range rate is kept and reported here, so
+       the sitter corrects it; it is never clamped. */
+    isAnswered: (p) => ratesValid(p),
     requiredFor: ALWAYS,
   },
   {
