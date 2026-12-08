@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { Check } from "lucide-react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Navigate } from "react-router-dom";
@@ -68,6 +69,7 @@ function SlotPicker({
 }) {
   const { t } = useTranslation();
   const [choosing, setChoosing] = useState(value === null);
+  const picking = useRef(false);
   const current = getSpecimen(value);
   const options = specimensFor(type, slot);
   const headingId = `slot-${slot}`;
@@ -124,18 +126,31 @@ function SlotPicker({
                     checked={selected}
                     onChange={() => {
                       onChange(s.id);
-                      setChoosing(false);
+                      /* A tap or click chooses and closes. Arrow keys move
+                         the choice inside the group and must not close it,
+                         or a keyboard user could never browse the options. */
+                      if (picking.current) setChoosing(false);
+                      picking.current = false;
                     }}
                   />
                   <label
                     htmlFor={id}
+                    onPointerDown={() => {
+                      picking.current = true;
+                    }}
                     className={cn(
-                      "block cursor-pointer rounded-2xl bg-card p-2 shadow-card outline-none ring-offset-2 ring-offset-background transition-transform duration-150 ease-out active:scale-[0.97]",
+                      "relative block cursor-pointer rounded-2xl bg-card p-2 shadow-card outline-none ring-offset-2 ring-offset-background transition-transform duration-150 ease-out active:scale-[0.97]",
                       "peer-focus-visible:ring-2 peer-focus-visible:ring-ring",
                       selected && "ring-2 ring-primary",
                     )}
                   >
                     <Specimen specimen={s} className="rounded-xl" />
+                    {/* Selection is not only a ring: focus draws one too. */}
+                    {selected && (
+                      <span className="absolute end-1 top-1 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-card">
+                        <Check className="size-4" aria-hidden="true" />
+                      </span>
+                    )}
                     <span className="mt-2 block text-center text-sm text-foreground">
                       {t(`admission.identity.variant.${variantKey(s, todayISO)}`)}
                     </span>
@@ -146,7 +161,7 @@ function SlotPicker({
           </div>
           {current && (
             <Button type="button" variant="ghost" className="mt-2" onClick={() => setChoosing(false)}>
-              {t("common.cancel")}
+              {t("admission.identity.done")}
             </Button>
           )}
         </fieldset>

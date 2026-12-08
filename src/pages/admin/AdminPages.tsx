@@ -21,6 +21,7 @@ import { useAppLocale } from "@/hooks/use-locale";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
 import { formatDate } from "@/utils/dates";
+import { formatList, isolate } from "@/utils/format";
 
 import { ADMIN } from "./AdminShell";
 import { STATUSES, rowsOf, type Row } from "./admin-rows";
@@ -104,7 +105,7 @@ export function AdminOverview() {
               className="flex h-full flex-col justify-between gap-3 rounded-3xl bg-card p-5 shadow-card transition-transform duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98]"
             >
               <span className="text-sm text-muted-foreground">{t(`admin.overview.tile.${tile.key}`)}</span>
-              <span className="text-[2rem] font-semibold leading-none tabular-nums text-foreground">{tile.n}</span>
+              <span className="text-h1-lg font-semibold leading-none tabular-nums text-foreground">{tile.n}</span>
             </Link>
           </li>
         ))}
@@ -122,12 +123,12 @@ export function AdminOverview() {
               <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
                 <span className="min-w-0">
                   <Link to={`${ADMIN.applications}/${row.app.id}`} className="font-medium text-foreground underline-offset-4 hover:underline">
-                    {row.name}
+                    <bdi>{row.name}</bdi>
                   </Link>
                   <span className="text-muted-foreground"> · {t(`admission.event.${e.action}`)}</span>
                 </span>
                 <span className="text-sm text-muted-foreground">
-                  {formatDate(e.at.slice(0, 10), lng)} · {e.actor.kind === "admin" ? getDemoAdmin(e.actor.id)?.name : ""}
+                  {formatDate(e.at.slice(0, 10), lng)} · {e.actor.kind === "admin" ? <bdi>{getDemoAdmin(e.actor.id)?.name}</bdi> : ""}
                 </span>
               </li>
             ))}
@@ -245,17 +246,19 @@ export function AdminApplications() {
               <li key={r.app.id}>
                 <Link
                   to={`${ADMIN.applications}/${r.app.id}`}
-                  className="grid gap-x-4 gap-y-1 px-5 py-4 transition-colors duration-150 hover:bg-secondary/60 focus-visible:bg-secondary focus-visible:outline-none md:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1.5fr)_auto_auto] md:items-center"
+                  className="grid gap-x-4 gap-y-1 px-5 py-4 transition-colors duration-150 hover:bg-secondary/60 focus-visible:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring lg:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1.5fr)_auto_auto] lg:items-center"
                 >
                   <span className="min-w-0">
-                    <span className="block truncate font-medium text-foreground">{r.name}</span>
-                    <span className="block truncate text-sm text-muted-foreground">
-                      {r.profile?.publicName}
+                    <span className="block break-words font-medium text-foreground">
+                      <bdi>{r.name}</bdi>
+                    </span>
+                    <span className="block break-words text-sm text-muted-foreground">
+                      <bdi>{r.profile?.publicName}</bdi>
                       {r.app.isDemoFixture ? ` · ${t("admin.applications.fictional")}` : ` · ${t("admin.applications.thisDevice")}`}
                     </span>
                   </span>
                   <span className="text-sm text-foreground">{wilayaName(r.wilaya, lng) ?? "—"}</span>
-                  <span className="text-sm text-foreground">{r.services.map((s) => t(`care.${s}`)).join(", ") || "—"}</span>
+                  <span className="text-sm text-foreground">{formatList(r.services.map((s) => t(`care.${s}`)), lng) || "—"}</span>
                   <span className="text-sm tabular-nums text-muted-foreground">
                     {quiz ? t("admin.applications.quizPassed", { score: quiz.score }) : t("admin.applications.quizNone")}
                   </span>
@@ -336,10 +339,10 @@ function SitterRow({ row, lng }: { row: Row; lng: ReturnType<typeof useAppLocale
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <Link to={`${ADMIN.applications}/${app.id}`} className="font-medium text-foreground underline-offset-4 hover:underline">
-            {row.name}
+            <bdi>{row.name}</bdi>
           </Link>
           <p className="text-sm text-muted-foreground">
-            {row.profile?.publicName} · {wilayaName(row.wilaya, lng) ?? "—"} · {t(`admin.sitters.visibility.${visibility}`)}
+            <bdi>{row.profile?.publicName}</bdi> · {wilayaName(row.wilaya, lng) ?? "—"} · {t(`admin.sitters.visibility.${visibility}`)}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -347,7 +350,7 @@ function SitterRow({ row, lng }: { row: Row; lng: ReturnType<typeof useAppLocale
           <Button
             variant={suspended ? "default" : "outline"}
             size="sm"
-            className={suspended ? undefined : "text-brand"}
+            className={suspended ? undefined : "text-brand hover:bg-brand-soft hover:text-brand"}
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
           >
@@ -443,7 +446,7 @@ function ReviewRow({ id, sitter, author, rating, body }: { id: string; sitter: s
     <li className="rounded-3xl bg-card p-5 shadow-card">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium text-foreground">
-          {t("admin.reviews.about", { sitter, author })}
+          {t("admin.reviews.about", { sitter: isolate(sitter), author: isolate(author) })}
         </p>
         <span className="inline-flex items-center gap-1 text-sm text-foreground">
           <Star className="size-4 fill-current text-foreground" aria-hidden="true" />
@@ -453,7 +456,7 @@ function ReviewRow({ id, sitter, author, rating, body }: { id: string; sitter: s
       <p className="mt-2 whitespace-pre-line text-base text-foreground">{body || t("admin.reviews.noComment")}</p>
       <p className="mt-2 text-sm text-muted-foreground">
         {decided
-          ? t(decided.hide ? "admin.reviews.hidden" : "admin.reviews.kept", { admin: getDemoAdmin(decided.by)?.name ?? "" })
+          ? t(decided.hide ? "admin.reviews.hidden" : "admin.reviews.kept", { admin: isolate(getDemoAdmin(decided.by)?.name ?? "") })
           : t("admin.reviews.awaiting")}
         {decided?.reason ? ` — ${decided.reason}` : ""}
       </p>
@@ -476,7 +479,7 @@ function ReviewRow({ id, sitter, author, rating, body }: { id: string; sitter: s
           </p>
         )}
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="outline" className="text-brand" onClick={() => decide(true)}>
+          <Button size="sm" variant="outline" className="text-brand hover:bg-brand-soft hover:text-brand" onClick={() => decide(true)}>
             {t("admin.reviews.hide")}
           </Button>
           <Button size="sm" variant="ghost" onClick={() => decide(false)}>

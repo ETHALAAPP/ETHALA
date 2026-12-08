@@ -116,7 +116,7 @@ export default function ApplySubmit() {
             <Button
               variant="ghost"
               size="lg"
-              className="text-brand"
+              className="text-brand hover:bg-brand-soft hover:text-brand"
               onClick={() => {
                 if (!confirmWithdraw) return setConfirmWithdraw(true);
                 if (action.run({ type: "withdrawApplication", at: new Date().toISOString() })) setConfirmWithdraw(false);

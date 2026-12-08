@@ -30,6 +30,7 @@ import { useAction } from "@/hooks/use-action";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useDemo } from "@/state/demo/context";
 import { formatDate, toISODate, today } from "@/utils/dates";
+import { formatList } from "@/utils/format";
 
 import { StatusPill } from "./AdminPages";
 import { ADMIN } from "./AdminShell";
@@ -131,7 +132,9 @@ export default function AdminDossier() {
         {t("admin.dossier.back")}
       </Link>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-h1 font-semibold text-foreground md:text-h1-lg">{name || app.id}</h1>
+        <h1 className="text-h1 font-semibold text-foreground md:text-h1-lg">
+          <bdi>{name || app.id}</bdi>
+        </h1>
         <StatusPill app={app} />
       </div>
       <p className="mt-1 text-sm text-muted-foreground">
@@ -139,7 +142,7 @@ export default function AdminDossier() {
         {snapshot ? ` · ${t("admission.hub.version", { v: snapshot.version })} · ${formatDate(snapshot.submittedAt.slice(0, 10), lng)}` : ""}
       </p>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="mt-8 grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-10">
           {/* --------------------------------------------- private info */}
           <section aria-labelledby="d-private" className="rounded-3xl bg-card p-5 shadow-card">
@@ -235,7 +238,7 @@ export default function AdminDossier() {
             )}
             {changes.length > 0 && (
               <p className="mt-3 text-sm text-foreground">
-                {t("admin.dossier.liveChanges", { list: changes.map((c) => t(`admission.changes.kind.${c}`)).join(", ") })}
+                {t("admin.dossier.liveChanges", { list: formatList(changes.map((c) => t(`admission.changes.kind.${c}`)), lng) })}
               </p>
             )}
           </section>
@@ -271,14 +274,14 @@ export default function AdminDossier() {
                   <p className="text-sm text-muted-foreground">
                     {formatDate(e.at.slice(0, 10), lng)} ·{" "}
                     {e.actor.kind === "admin"
-                      ? getDemoAdmin(e.actor.id)?.name
+                      ? <bdi>{getDemoAdmin(e.actor.id)?.name}</bdi>
                       : e.actor.kind === "sitter"
                         ? t("admin.dossier.bySitter")
                         : t("admin.dossier.bySystem")}
                     {e.snapshotVersion ? ` · ${t("admission.hub.version", { v: e.snapshotVersion })}` : ""}
                   </p>
                   {e.sections.length > 0 && (
-                    <p className="text-sm text-foreground">{e.sections.map((s) => t(`admission.section.${s}`)).join(", ")}</p>
+                    <p className="text-sm text-foreground">{formatList(e.sections.map((s) => t(`admission.section.${s}`)), lng)}</p>
                   )}
                   {e.reason && <p className="mt-1 whitespace-pre-line text-sm text-foreground">{e.reason}</p>}
                 </li>
@@ -288,7 +291,7 @@ export default function AdminDossier() {
         </div>
 
         {/* ------------------------------------------------- decision rail */}
-        <aside aria-labelledby="d-decision" className="lg:sticky lg:top-6 lg:self-start">
+        <aside aria-labelledby="d-decision" className="xl:sticky xl:top-6 xl:self-start">
           <div className="space-y-5 rounded-3xl bg-card p-5 shadow-card">
             <h2 id="d-decision" className="text-title font-semibold text-foreground">
               {t("admin.dossier.decision")}
@@ -333,7 +336,7 @@ export default function AdminDossier() {
                       role="radio"
                       aria-checked={mode === m}
                       variant={mode === m ? "default" : "outline"}
-                      className={mode !== m && m === "reject" ? "text-brand" : undefined}
+                      className={mode !== m && m === "reject" ? "text-brand hover:bg-brand-soft hover:text-brand" : undefined}
                       onClick={() => {
                         setMode(m);
                         setError(undefined);

@@ -124,7 +124,7 @@ export default function Start() {
             className={cn(
               art,
               "-mt-2 max-h-[20rem] object-right-bottom rtl:object-left-bottom",
-              "md:absolute md:bottom-20 md:end-[max(2.5rem,calc((100vw-72rem)/2+2.5rem))] md:mt-0 md:h-[72%] md:max-h-[26rem] md:min-h-0 md:w-auto md:max-w-[54%] md:flex-none",
+              "md:absolute md:bottom-20 md:end-[max(2.5rem,calc((100vw-72rem)/2+2.5rem))] md:mt-0 md:h-[72%] md:max-h-[26rem] md:min-h-0 md:w-auto md:max-w-[min(54%,calc(min(100%,72rem)-29rem))] md:flex-none",
             )}
           />
         </div>
@@ -145,6 +145,10 @@ export default function Start() {
           {/* One smooth asymmetric arc — a single bend, no wave. */}
           <path className="fill-primary" d="M0 104C300 22 760 -6 1060 30c160 19 280 44 380 62V120H0Z" />
         </svg>
+        {/* Each picture is capped to the room the copy column leaves —
+            the container (72rem at most) minus the 24rem column, its 2.5rem
+            padding on both sides and a 1.5rem gap — so a title, subtitle or
+            arrow never sits on the artwork at any width. */}
         <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 md:static md:px-10">
           <div className={cn(copy, "welcome-rise self-end [animation-delay:90ms]")}>
             <h2 id="start-sitter" className={cn(title, "text-white")}>
@@ -173,7 +177,7 @@ export default function Start() {
             className={cn(
               art,
               "mt-1 max-h-[24rem] object-left-bottom rtl:object-right-bottom",
-              "md:absolute md:bottom-0 md:start-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))] md:mt-0 md:h-[96%] md:max-h-[32rem] md:min-h-0 md:w-auto md:max-w-[60%] md:flex-none",
+              "md:absolute md:bottom-0 md:start-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))] md:mt-0 md:h-[96%] md:max-h-[32rem] md:min-h-0 md:w-auto md:max-w-[min(60%,calc(min(100%,72rem)-29rem))] md:flex-none",
             )}
           />
         </div>

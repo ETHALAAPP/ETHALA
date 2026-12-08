@@ -66,7 +66,7 @@ export default function Specimen({
   /** The accessible name; defaults to the specimen's kind and side. */
   label?: string;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const blurId = useId();
   const watermark = t("admission.identity.watermark");
   const isSelfie = specimen.slot === "selfie";
@@ -147,14 +147,14 @@ export default function Specimen({
       {/* The watermark sits outside the blur, so a degraded specimen still
           says what it is. */}
       <g transform={`translate(${width / 2} ${height / 2}) rotate(-18)`} pointerEvents="none">
-        <rect x="-128" y="-17" width="256" height="34" rx="17" fill="#FFF9F2" opacity="0.82" />
+        <rect x="-128" y="-17" width="256" height="34" rx="17" fill="#FFF9F2" />
         <text
           x="0"
           y="6"
           textAnchor="middle"
           fontSize="16"
           fontWeight="700"
-          letterSpacing="1.5"
+          letterSpacing={i18n.language === "ar" ? 0 : 1.5}
           fill="#A84F32"
           fontFamily="inherit"
         >

@@ -2653,6 +2653,7 @@
       "choose": "Choose a fictional specimen:",
       "replace": "Replace",
       "remove": "Remove",
+      "done": "Done",
       "missing": "Missing",
       "stillMissing": "Still needed: {{list}}.",
       "complete": "Identity document and selfie provided.",

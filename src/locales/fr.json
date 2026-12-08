@@ -2691,6 +2691,7 @@
       "choose": "Choisissez un spécimen fictif :",
       "replace": "Remplacer",
       "remove": "Retirer",
+      "done": "Terminé",
       "missing": "Manquant",
       "stillMissing": "Encore à fournir : {{list}}.",
       "complete": "Pièce d’identité et selfie fournis.",

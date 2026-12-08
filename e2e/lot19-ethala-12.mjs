@@ -198,6 +198,15 @@ await page.goto(`${BASE}/sitter/apply/documents`);
 t = await body(page);
 check("the identity step is a simulation that asks for no real document", t.includes("Simulation: nothing is captured or sent") && t.includes("Never use a real identity document here."));
 await page.getByRole("radio", { name: /National identity card/ }).click();
+{
+  /* Keyboard: arrow keys move the choice and leave the specimens open. */
+  const front = page.locator("section", { has: page.getByRole("heading", { name: "Front", exact: true }) });
+  const options = await front.getByRole("radio").count();
+  await front.getByRole("radio").first().focus();
+  await page.keyboard.press("ArrowRight");
+  await page.waitForTimeout(150);
+  check("arrow keys browse the specimens without closing the choice", options > 1 && (await front.getByRole("radio").count()) === options, `${options} options`);
+}
 for (const [slot, choice] of [
   ["Front", "Clear specimen"],
   ["Back", "Clear specimen"],

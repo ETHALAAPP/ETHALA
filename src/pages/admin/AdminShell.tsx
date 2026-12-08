@@ -53,12 +53,12 @@ export function AdminLayout() {
   const link = ({ isActive }: { isActive: boolean }) =>
     cn(
       "flex min-h-11 shrink-0 items-center gap-3 rounded-full px-4 text-[0.9375rem] transition-colors duration-150",
-      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
       isActive ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-secondary",
     );
 
   return (
-    <div className="min-h-dvh bg-background md:grid md:grid-cols-[16rem_1fr]">
+    <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[16rem_1fr]">
       <Helmet>
         <meta name="robots" content="noindex" />
       </Helmet>
@@ -68,16 +68,18 @@ export function AdminLayout() {
       >
         {t("admin.skip")}
       </a>
-      <aside className="border-b border-border bg-card md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:border-b-0 md:border-e">
-        <div className="flex items-center justify-between gap-3 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] md:block md:px-5 md:pt-6">
+      <aside className="border-b border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-b-0 lg:border-e">
+        <div className="flex items-center justify-between gap-3 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] lg:block lg:px-5 lg:pt-6">
           <div>
             <BrandMark />
             <p className="mt-1 text-sm font-medium text-muted-foreground">{t("admin.area")}</p>
           </div>
-          <p className="text-sm text-foreground md:hidden">{admin.name}</p>
+          <p className="text-sm text-foreground lg:hidden">
+            <bdi>{admin.name}</bdi>
+          </p>
         </div>
-        <nav aria-label={t("admin.navLabel")} className="px-3 pb-3 md:mt-6 md:flex-1">
-          <ul className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible">
+        <nav aria-label={t("admin.navLabel")} className="px-3 pb-3 lg:mt-6 lg:flex-1">
+          <ul className="flex gap-1 overflow-x-auto p-1 lg:flex-col lg:overflow-visible">
             {NAV.map(({ to, key, icon: Icon, end }) => (
               <li key={key}>
                 <NavLink to={to} end={end} className={link}>
@@ -88,16 +90,18 @@ export function AdminLayout() {
             ))}
           </ul>
         </nav>
-        <div className="hidden border-t border-border px-5 py-4 md:block">
+        <div className="hidden border-t border-border px-5 py-4 lg:block">
           <p className="text-sm text-muted-foreground">{t("admin.signedInAs")}</p>
-          <p className="font-medium text-foreground">{admin.name}</p>
+          <p className="font-medium text-foreground">
+            <bdi>{admin.name}</bdi>
+          </p>
           <Button variant="ghost" size="sm" className="-ms-3 mt-1" onClick={adminSignOut}>
             <LogOut className="size-4" aria-hidden="true" />
             {t("admin.signOut")}
           </Button>
         </div>
       </aside>
-      <main id="admin-main" className="min-w-0 px-4 pb-16 pt-6 md:px-10 md:pt-10">
+      <main id="admin-main" className="min-w-0 px-4 pb-16 pt-6 md:px-8 md:pt-8 lg:px-10 lg:pt-10">
         <div className="mx-auto max-w-6xl">
           <p className="mb-6 rounded-2xl bg-secondary px-4 py-2.5 text-sm text-foreground">{t("admin.banner")}</p>
           <Outlet />
@@ -190,7 +194,9 @@ export function AdminSettings() {
         <dl className="space-y-4">
           <div>
             <dt className="text-sm text-muted-foreground">{t("admin.settings.identity")}</dt>
-            <dd className="text-base font-medium text-foreground">{admin.name}</dd>
+            <dd className="text-base font-medium text-foreground">
+              <bdi>{admin.name}</bdi>
+            </dd>
           </div>
           {since && !Number.isNaN(since.getTime()) && (
             <div>

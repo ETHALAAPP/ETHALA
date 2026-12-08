@@ -56,7 +56,7 @@
     --primary-soft: 162 29% 88%;        /* #D9EAE5 selected rows, active tab — teal text 8.0:1 */
     /* Kept as names: the deep field IS the primary now. Text on it. */
     --primary-deep: 175 74% 17%;
-    --primary-on-deep: 160 28% 86%;     /* #CFE3DC — 7.9:1 on deep teal */
+    --primary-on-deep: 160 28% 86%;     /* ≈#D1E5DF — 7.6:1 on deep teal */
 
     /* Neutral fills — secondary buttons and the one hover surface. */
     --secondary: 40 14% 90%;

@@ -145,7 +145,11 @@ const draft = (fields) => ({ v: 2, fields: { __form: fields }, base: null, saved
 const animal = (over) => ({ category: "parrot", otherCategory: "", kindMode: "", kindId: "", kindOther: "", name: "", ageMode: "", ageYears: 0, ageMonths: 0, photo: "", notes: "", needs: "", ...over });
 const req = `care=boarding&from=${isoIn(5)}&to=${isoIn(7)}&pet=pet-rex`;
 
-/* name, path, state, open every fold after load, drafts to seed */
+/* The demo admin session (ETHALA 1.2): separate from the account's. */
+const ADMIN = { "ethala.admin.session": JSON.stringify({ adminId: "admin-nadia", since: new Date().toISOString() }) };
+
+/* name, path, state, open every fold after load, drafts to seed, raw
+   storage entries */
 const SCREENS = [
   ["welcome", "/welcome", null],
   /* Nidz 1.7 */
@@ -198,10 +202,15 @@ const SCREENS = [
   ["help", "/help", owner],
   ["policies", "/policies", owner],
   ["sitter-start", "/sitter/start", fresh],
-  ["sitter-name", "/sitter/join/name", fresh],
-  ["sitter-phone", "/sitter/join/phone", fresh],
-  ["sitter-location", "/sitter/join/location", sitter],
-  ["map-location-picker", "/sitter/join/location", sitter],
+  /* ETHALA 1.2: the application replaced the join steps (their old
+     addresses still forward here). */
+  ["apply-identity", "/sitter/apply/identity", sitter],
+  ["apply-contact", "/sitter/apply/contact", sitter],
+  ["apply-area", "/sitter/apply/area", sitter],
+  ["map-location-picker", "/sitter/apply/area", sitter],
+  ["apply-quiz", "/sitter/apply/quiz", sitter],
+  ["apply-documents", "/sitter/apply/documents", sitter],
+  ["apply-submit", "/sitter/apply/submit", sitter],
   ["sitter-requests", "/sitter/requests", sitter],
   ["sitter-profile", "/sitter/profile", sitter],
   ["sitter-about", "/sitter/profile/about", sitter],
@@ -221,7 +230,15 @@ const SCREENS = [
   ["thread", "/messages/conv-1", both],
   ["thread-new", "/messages/to/amina-b", both],
   ["notfound", "/nowhere", owner],
-  ["not-available", "/admin", owner],
+  ["not-available", "/book/x", owner],
+  /* ETHALA 1.2: the admin demo, with its own session. */
+  ["admin-login", "/admin/login", owner],
+  ["admin-overview", "/admin", owner, false, null, ADMIN],
+  ["admin-applications", "/admin/applications", owner, false, null, ADMIN],
+  ["admin-dossier", "/admin/applications/app-applicant-rania-d", owner, false, null, ADMIN],
+  ["admin-sitters", "/admin/sitters", owner, false, null, ADMIN],
+  ["admin-reviews", "/admin/reviews", owner, false, null, ADMIN],
+  ["admin-settings", "/admin/settings", owner, false, null, ADMIN],
 ].filter(([name]) => name.includes(filter));
 
 /* ------------------------------------------------------- the measurement */
@@ -381,19 +398,20 @@ let next = 0;
 async function worker() {
   while (next < jobs.length) {
     const { lang, width, screen } = jobs[next++];
-    const [name, path, state, openFolds, drafts] = screen;
+    const [name, path, state, openFolds, drafts, entries] = screen;
     const context = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
     await mockOpenFreeMap(context);
     await context.addInitScript(
-      ({ lang, state, drafts }) => {
+      ({ lang, state, drafts, entries }) => {
         if (sessionStorage.getItem("__seeded")) return;
         sessionStorage.setItem("__seeded", "1");
         localStorage.clear();
         localStorage.setItem("nidz.lang", lang);
         if (state) localStorage.setItem("nidz.demo", JSON.stringify(state));
         for (const [scope, value] of Object.entries(drafts ?? {})) localStorage.setItem(`nidz.draft.${scope}`, JSON.stringify(value));
+        for (const [key, value] of Object.entries(entries ?? {})) localStorage.setItem(key, value);
       },
-      { lang, state, drafts },
+      { lang, state, drafts, entries },
     );
     const page = await context.newPage();
     try {
