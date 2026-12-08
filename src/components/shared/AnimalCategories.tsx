@@ -84,7 +84,8 @@ function CardBody({
       <span className="flex min-h-[2.75rem] items-center px-2.5 py-2">
         <span
           className={cn(
-            "line-clamp-2 text-[0.875rem] font-semibold leading-tight transition-colors duration-200 sm:text-[0.9375rem]",
+            /* A category name is never clamped: « Tortoises and turtles » may take a third line at 320px. */
+            "break-words text-[0.875rem] font-semibold leading-tight transition-colors duration-200 sm:text-[0.9375rem]",
             receded ? "text-muted-foreground" : "text-foreground",
           )}
         >

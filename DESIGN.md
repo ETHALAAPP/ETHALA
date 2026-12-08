@@ -666,8 +666,11 @@ Envoyées / Validées, Conversations / Notifications. A card pill (`p-1`,
 `pill` shadow) with one `primary-soft` capsule that slides under the selected
 label (transform and width, 200ms ease-out; it jumps under reduced motion);
 the selected label is teal and semibold. `stretch` fills the width, equal
-segments by default; a segment may carry a teal count. Tabs semantics, arrow
-keys mirrored in Arabic, one tab stop. The view lives in the address.
+segments by default (`minmax(min-content, 1fr)`: equal while every label fits,
+never narrower than its own label — the others give up the difference, so a
+label is never cut at 320px); a segment may carry a teal count. Under 360px
+the labels are 13px with 10px sides. Tabs semantics, arrow keys mirrored in
+Arabic, one tab stop. The view lives in the address.
 
 ### Entry: welcome and the organic split (ETHALA 1.0)
 `src/pages/onboarding/`, on the neutral theme.

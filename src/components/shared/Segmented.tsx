@@ -89,7 +89,10 @@ export default function Segmented<K extends string>({
       aria-label={label}
       className={cn(
         "relative isolate max-w-full rounded-full bg-card p-1 shadow-pill",
-        stretch ? cn("grid grid-flow-col", equal ? "auto-cols-fr" : "auto-cols-auto") : "inline-flex",
+        /* Equal shares while every label fits in one; a share never narrower
+           than its own label, so « Reçues 1 » is never cut to « Reç… » at
+           320px — the other tabs give up the difference. */
+        stretch ? cn("grid grid-flow-col", equal ? "auto-cols-[minmax(min-content,1fr)]" : "auto-cols-auto") : "inline-flex",
         className,
       )}
     >
@@ -132,7 +135,7 @@ export default function Segmented<K extends string>({
               event.preventDefault();
             }}
             className={cn(
-              "relative inline-flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-full px-3 text-sm transition-colors duration-150 sm:px-4",
+              "relative inline-flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-full px-2.5 text-[0.8125rem] transition-colors duration-150 min-[360px]:px-3 min-[360px]:text-sm sm:px-4",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               /* Before the first measurement the capsule is not drawn yet:
                  the selected tab carries its own ground so nothing flashes. */

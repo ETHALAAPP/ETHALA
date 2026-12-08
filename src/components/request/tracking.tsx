@@ -111,9 +111,10 @@ export function ChosenSitter({
             <bdi>{name}</bdi>
           </p>
           {location && (
-            <p className="mt-0.5 flex items-center gap-1 text-sm text-muted-foreground">
-              <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
-              <bdi className="min-w-0 truncate">{location}</bdi>
+            <p className="mt-0.5 flex items-start gap-1 text-sm text-muted-foreground">
+              <MapPin className="mt-[0.1875rem] size-3.5 shrink-0" aria-hidden="true" />
+              {/* A place is information: it wraps beside the rate, never « Hydra, Alg… ». */}
+              <bdi className="min-w-0 break-words">{location}</bdi>
             </p>
           )}
         </div>

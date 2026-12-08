@@ -91,14 +91,16 @@ export default function Combobox({
           aria-invalid={invalid || undefined}
           disabled={disabled}
           className={cn(
-            "flex h-12 w-full items-center justify-between gap-2 rounded-md border border-input bg-card px-4 py-2 text-start text-base",
+            "flex min-h-12 w-full items-center justify-between gap-2 rounded-md border border-input bg-card px-4 py-2.5 text-start text-base",
             "transition-[box-shadow,border-color,background-color] duration-150 hover:bg-secondary",
             "focus-visible:border-primary focus-visible:shadow-[inset_0_0_0_1px_hsl(var(--primary))] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15",
             "aria-[invalid=true]:border-destructive disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-card",
             className,
           )}
         >
-          <span className={cn("truncate", !selected && "font-light text-muted-foreground")}>
+          {/* The chosen place wraps: « Je préfère ne pas le préciser » or a long
+              commune is never cut at 320px. */}
+          <span className={cn("min-w-0 break-words", !selected && "font-light text-muted-foreground")}>
             {selected ? selected.label : placeholder}
           </span>
           <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />

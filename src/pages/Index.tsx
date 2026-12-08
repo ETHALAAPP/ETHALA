@@ -139,14 +139,17 @@ function MyAnimals({ pets }: { pets: Pet[] }) {
                 </span>
                 <ArrowRight className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
               </Link>
-              <div className="mt-2 grid gap-2 border-t border-border pt-3 min-[480px]:grid-cols-2">
-                <Button asChild variant="default" className="min-w-0 px-3">
+              {/* Side by side only when both labels fit the CARD (a viewport
+                  breakpoint cut them in a two-column grid at 768px); else
+                  each takes the row. */}
+              <div className="mt-2 flex flex-wrap gap-2 border-t border-border pt-3">
+                <Button asChild variant="default" className="min-w-0 grow px-3">
                   <Link to={careStart(pet, "search")}>
                     <Search aria-hidden="true" />
                     <span className="truncate">{t("home.animals.find")}</span>
                   </Link>
                 </Button>
-                <Button asChild variant="surface" className="min-w-0 px-3">
+                <Button asChild variant="surface" className="min-w-0 grow px-3">
                   <Link to={careStart(pet, "publish")}>
                     <Megaphone aria-hidden="true" />
                     <span className="truncate">{t("home.animals.publish")}</span>
