@@ -11,56 +11,34 @@ const ownerState = seedState({
   },
 });
 const sitterState = seedState({ account: ACCOUNT, sitter, capabilities: { owner: true, sitter: true }, activeWorkspace: "sitter" });
-const path = "/sitter/join/location";
+const path = "/sitter/apply/area";
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 
+/* Retired in ETHALA 1.2 (brief §2: « no exact address/GPS » on a sitter's
+   public profile): « GPS permission alone cannot publish a sitter point »,
+   « cancelling a precise draft preserves the saved sitter location »,
+   « confirmed sitter GPS persists the chosen coordinates and consent », « a
+   sitter can replace a public GPS point with an administrative area » and
+   the four « GPS <failure>: actionable error » checks of the sitter picker.
+   A sitter now states a wilaya and a commune only. What replaces them: */
 {
-  const { page, context } = await open({ state: sitterState });
-  await context.grantPermissions(["geolocation"], { origin: BASE });
-  await context.setGeolocation(geolocation);
+  const precise = publishedSitter({ wilayaCode: "alger", communeCode: "hydra", publicLocation: { mode: "gps", point: [geolocation.latitude, geolocation.longitude], confirmed: true } });
+  const { page, context } = await open({ state: seedState({ account: ACCOUNT, sitter: precise, capabilities: { owner: true, sitter: true }, activeWorkspace: "sitter" }) });
   await page.goto(BASE + path);
-  await button(page, "GPS location").click();
-  const before = await storedState(page);
-  await button(page, "Use my position").click();
-  const consent = page.getByRole("checkbox");
-  await consent.waitFor();
-  const confirm = button(page, "Confirm public location");
-  check("GPS permission alone cannot publish a sitter point", await confirm.isDisabled() && !JSON.stringify(await storedState(page)).includes(String(geolocation.latitude)));
-  await page.keyboard.press("Escape");
-  await page.getByRole("dialog").waitFor({ state: "hidden" });
-  check("cancelling a precise draft preserves the saved sitter location", JSON.stringify((await storedState(page)).sitter.profile) === JSON.stringify(before.sitter.profile));
-
-  await button(page, "GPS location").click();
-  await button(page, "Use my position").click();
-  await consent.check();
-  await confirm.click();
+  check("the sitter's area step offers no GPS or map point", (await button(page, "GPS location").count()) === 0 && (await button(page, "Select on map").count()) === 0);
   await button(page, "Continue").click();
-  await page.waitForURL((url) => !url.pathname.endsWith("/location"));
+  await page.waitForURL((url) => !url.pathname.endsWith("/area"));
   const saved = (await storedState(page)).sitter.profile;
-  check("confirmed sitter GPS persists the chosen coordinates and consent", saved.publicLocation.mode === "gps" && saved.publicLocation.confirmed && saved.publicLocation.point[0] === geolocation.latitude);
-
-  await page.goto(BASE + path);
-  await button(page, "Wilaya or commune").click();
-  await button(page, "Continue").click();
-  await page.waitForURL((url) => !url.pathname.endsWith("/location"));
-  const administrative = (await storedState(page)).sitter.profile;
-  check("a sitter can replace a public GPS point with an administrative area", administrative.publicLocation.mode === "administrative" && !JSON.stringify(administrative).includes(String(geolocation.latitude)));
+  check("a precise point stored before 1.2 is read as the administrative area, its coordinates gone", saved.publicLocation?.mode === "administrative" && !JSON.stringify(saved).includes(String(geolocation.latitude)));
   await context.close();
 }
-
-for (const failure of ["timeout", "unavailable", "inaccurate", "outside"]) {
-  const { page, context } = await open({ state: sitterState });
-  await context.addInitScript(({ failure, geolocation }) => {
-    Object.defineProperty(navigator.geolocation, "getCurrentPosition", {
-      value: (success, error) => failure === "timeout" || failure === "unavailable"
-        ? error({ code: failure === "timeout" ? 3 : 2 })
-        : success({ coords: failure === "outside" ? { latitude: 36.8, longitude: 10.2, accuracy: 20 } : { ...geolocation, accuracy: 2000 } }),
-    });
-  }, { failure, geolocation });
-  await page.goto(BASE + path);
-  await button(page, "GPS location").click();
-  await button(page, "Use my position").click();
-  check(`GPS ${failure}: actionable error and confirmation disabled`, await page.getByRole("alert").isVisible() && await button(page, "Confirm public location").isDisabled());
+{
+  const precise = publishedSitter({ wilayaCode: "alger", communeCode: "hydra", publicLocation: { mode: "gps", point: [geolocation.latitude, geolocation.longitude], confirmed: true } });
+  const { page, context } = await open({ state: seedState({ account: ACCOUNT, sitter: precise, capabilities: { owner: true, sitter: false } }), reducedMotion: "reduce" });
+  await page.goto(`${BASE}/search?wilaya=alger&display=map`);
+  await page.locator(".ethala-pin").first().waitFor();
+  const labels = await page.locator(".ethala-pin").evaluateAll((pins) => pins.map((p) => p.getAttribute("aria-label") ?? ""));
+  check("no sitter marker is announced as a precise position", !labels.some((l) => /exact|precise/i.test(l)), labels.slice(0, 3).join(" | "));
   await context.close();
 }
 

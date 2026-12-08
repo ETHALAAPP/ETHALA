@@ -17,7 +17,8 @@ import { DECLARED_OPTIONS, type Declared } from "@/data/pets";
 import FlowScreen from "@/components/shared/FlowScreen";
 import { useReturnToDashboard } from "@/hooks/use-return-to-dashboard";
 import OptionGroup from "@/components/shared/OptionGroup";
-import { DateRangeField, FieldShell, PhotoField } from "@/components/shared/fields";
+import { DateRangeField, FieldShell } from "@/components/shared/fields";
+import PhotoField from "@/components/shared/PhotoField";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
 import { DemoLine } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
@@ -173,8 +174,10 @@ export function StepAbout() {
     },
   });
 
-  /* The photo is an object URL: kept while moving between screens, never
-     across a reload, where it would point at nothing. */
+  /* ETHALA 1.2: the photo is required to send the application, so it is a
+     small data URL made on the device (`utils/photo.ts`), which survives a
+     reload once saved — an object URL was dropped by the store and silently
+     reopened the requirement. An unsaved choice stays out of the draft. */
   const [photoUrl, setPhotoUrl] = useDraftField<string | undefined>(scope, "photoUrl", () => profile?.photoUrl, {
     transient: true,
   });
@@ -235,7 +238,18 @@ export function StepAbout() {
       }}
     >
       <div className="space-y-2">
-        <PhotoField label={t("sitterFlow.about.photoLabel")} value={photoUrl} onChange={setPhotoUrl} />
+        <PhotoField
+          label={t("sitterFlow.about.photoLabel")}
+          value={photoUrl ?? null}
+          onChange={(url) => setPhotoUrl(url ?? undefined)}
+          shape="circle"
+          required
+          placeholder={
+            <span className="flex size-full items-center justify-center bg-brand-soft text-2xl font-semibold text-foreground">
+              {(profile?.publicName.trim().charAt(0) || "·").toUpperCase()}
+            </span>
+          }
+        />
         {/* ETHALA 1.2: required to submit the application, and distinct from
             the identity materials — this one becomes public after approval. */}
         <p className="text-sm text-muted-foreground">{t("admission.presentation.photoHelp")}</p>

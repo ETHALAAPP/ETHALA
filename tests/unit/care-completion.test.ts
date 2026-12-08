@@ -67,7 +67,21 @@ const accepted = {
   status: "accepted",
   respondedAt: "2026-01-02T00:00:00Z",
 } as unknown as DemoState["proposals"][number];
-const withRequest = (r: CareRequest): DemoState => ({ ...INITIAL_STATE, requests: [r] });
+/* Updated in ETHALA 1.2: a review is written by the signed-in OWNER of the
+   arrangement, so the state carries their account (the review takes its
+   public name, first name + initial, from it). */
+const OWNER = {
+  firstName: "Lina",
+  lastName: "Kaci",
+  dateOfBirth: null,
+  wilayaId: "alger",
+  communeId: null,
+  ownedSpecies: [],
+  phoneNumber: "",
+  accountComplete: true,
+  createdAt: "2026-01-01T00:00:00Z",
+};
+const withRequest = (r: CareRequest): DemoState => ({ ...INITIAL_STATE, account: OWNER, signedIn: true, requests: [r] });
 
 describe("« garde effectuée » — the owner's confirmation", () => {
   test("is recorded on an accepted request whose last day has come", () => {
@@ -155,7 +169,7 @@ describe("the review — once, only after the confirmation", () => {
   test("is kept trimmed after it, and only the first one", () => {
     const done = reducer(withRequest(request()), { type: "confirmCareDone", target: "request", id: "r1", at });
     const reviewed = reducer(done, { type: "addCareReview", target: "request", id: "r1", review });
-    assert.deepEqual(reviewed.requests[0].completion?.review, { rating: 5, body: "Très attentionnée.", createdAt: at });
+    assert.deepEqual(reviewed.requests[0].completion?.review, { rating: 5, body: "Très attentionnée.", createdAt: at, authorName: "Lina K." });
     const again = reducer(reviewed, { type: "addCareReview", target: "request", id: "r1", review: { ...review, rating: 1 } });
     assert.equal(again.requests[0].completion?.review?.rating, 5);
   });

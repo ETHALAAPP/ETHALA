@@ -74,8 +74,11 @@ const owner = seedState({
    draft (1.6). Nidz 1.7: « My sitter profile » is under Compte, so it has
    Back (it was a tab root in 1.6). */
 {
-  const draft = publishedSitter();
+  /* Updated in ETHALA 1.2: an unpublished profile is a DRAFT application
+     (identity and area given), never an approved one waiting to be shown. */
+  const draft = publishedSitter({}, { application: null });
   draft.published = false;
+  draft.application = { status: "draft", general: { legalFirstName: "Lina", legalLastName: "Kaci", birthDate: "1990-04-02", phone: "", email: "" } };
   const { page, context } = await open({ state: seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: true }, sitter: draft }) });
   await page.goto(`${BASE}/sitter/profile`);
   await page.waitForSelector("h1");
@@ -127,8 +130,11 @@ const owner = seedState({
   await context.close();
 }
 {
-  const draft = publishedSitter();
+  /* Updated in ETHALA 1.2: an unpublished profile is a DRAFT application
+     (identity and area given), never an approved one waiting to be shown. */
+  const draft = publishedSitter({}, { application: null });
   draft.published = false;
+  draft.application = { status: "draft", general: { legalFirstName: "Lina", legalLastName: "Kaci", birthDate: "1990-04-02", phone: "", email: "" } };
   const { page, context } = await open({ state: seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: true }, activeWorkspace: "sitter", sitter: draft }) });
   await page.goto(`${BASE}/account`);
   await page.waitForSelector("h1");

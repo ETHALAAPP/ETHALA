@@ -1,5 +1,5 @@
 import { useId, useRef } from "react";
-import { CircleAlert, ImagePlus, Paperclip, X } from "lucide-react";
+import { CircleAlert, Paperclip } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -424,96 +424,6 @@ export function DateRangeField({
           )}
         </FieldShell>
       )}
-    </div>
-  );
-}
-
-/**
- * A local image preview.
- *
- * There is no server in this project, so nothing is uploaded and nothing is
- * stored: the file becomes an object URL, is shown, and is forgotten on
- * reload. The copy says exactly that. Anything that looked like a completed
- * upload would be claiming infrastructure ETHALA does not have.
- */
-export function PhotoField({
-  label,
-  help,
-  value,
-  onChange,
-  className,
-}: {
-  label: string;
-  help?: string;
-  value?: string;
-  onChange: (url: string | undefined) => void;
-  className?: string;
-}) {
-  const { t } = useTranslation();
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  /* Deliberately NO revoke on unmount. The URL outlives this field: it is
-     handed to the caller, stored on the pet, and read again when the owner
-     comes back to the step or reaches the request summary. Revoking on unmount
-     killed the image the moment the step was left, so Back rendered a broken
-     frame over a button reading "Changer la photo". The field revokes only the
-     URLs it actually replaces or removes, below. */
-
-  return (
-    <div className={className}>
-      <p className="mb-2 text-sm font-medium text-foreground">{label}</p>
-      <div className="flex items-center gap-4">
-        <span
-          aria-hidden="true"
-          className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-secondary"
-        >
-          {value ? (
-            <img src={value} alt="" className="size-full object-cover" />
-          ) : (
-            <ImagePlus className="size-6 text-muted-foreground" />
-          )}
-        </span>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" variant="outline" onClick={() => inputRef.current?.click()}>
-            {value ? t("common.changePhoto") : t("common.addPhoto")}
-          </Button>
-          {value && (
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => {
-                URL.revokeObjectURL(value);
-                onChange(undefined);
-                if (inputRef.current) inputRef.current.value = "";
-              }}
-            >
-              <X className="size-4" aria-hidden="true" />
-              {t("common.remove")}
-            </Button>
-          )}
-        </div>
-      </div>
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        className="sr-only"
-        aria-label={label}
-        /* Out of the tab order: the visible button is the control, and a
-           second, invisible stop for the same action is a trap for keyboard
-           users. */
-        tabIndex={-1}
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          /* Cleared unconditionally: without it, picking the same file twice
-             in a row fires no change event and the control looks broken. */
-          e.target.value = "";
-          if (!file) return;
-          if (value) URL.revokeObjectURL(value);
-          onChange(URL.createObjectURL(file));
-        }}
-      />
-      <p className="mt-2 text-sm text-muted-foreground">{help ?? t("common.photoLocalOnly")}</p>
     </div>
   );
 }

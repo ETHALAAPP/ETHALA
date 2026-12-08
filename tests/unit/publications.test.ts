@@ -1,3 +1,4 @@
+import { publishableProfile, sitterWorkspace } from "./fixtures";
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 
@@ -64,18 +65,21 @@ describe("publishing", () => {
 });
 
 describe("proposals", () => {
+  /* Updated in ETHALA 1.2: only an approved, visible sitter may propose, so
+     the proposers are example sitters with an approved application rather
+     than made-up ids the eligibility guard now refuses. */
   test("one live proposal per sitter per post; withdrawing allows proposing again", () => {
-    let s = reducer(published(), { type: "addProposal", proposal: proposal("a", "s1") });
-    s = reducer(s, { type: "addProposal", proposal: proposal("b", "s1") });
+    let s = reducer(published(), { type: "addProposal", proposal: proposal("a", "amina-b") });
+    s = reducer(s, { type: "addProposal", proposal: proposal("b", "amina-b") });
     assert.equal(s.proposals.length, 1);
     s = reducer(s, { type: "withdrawProposal", id: "a" });
-    assert.equal(liveProposal(s.proposals, "post-1", "s1"), null);
-    s = reducer(s, { type: "addProposal", proposal: proposal("c", "s1") });
-    assert.equal(liveProposal(s.proposals, "post-1", "s1")?.id, "c");
+    assert.equal(liveProposal(s.proposals, "post-1", "amina-b"), null);
+    s = reducer(s, { type: "addProposal", proposal: proposal("c", "amina-b") });
+    assert.equal(liveProposal(s.proposals, "post-1", "amina-b")?.id, "c");
   });
   test("accepting one closes the post and marks the others not chosen — never two acceptances", () => {
-    let s = reducer(published(), { type: "addProposal", proposal: proposal("a", "s1") });
-    s = reducer(s, { type: "addProposal", proposal: proposal("b", "s2") });
+    let s = reducer(published(), { type: "addProposal", proposal: proposal("a", "amina-b") });
+    s = reducer(s, { type: "addProposal", proposal: proposal("b", "karim-b") });
     s = reducer(s, { type: "respondToProposal", id: "a", status: "accepted" });
     assert.equal(s.posts[0].status, "accepted");
     assert.equal(s.posts[0].acceptedProposalId, "a");
@@ -83,23 +87,23 @@ describe("proposals", () => {
     const again = reducer(s, { type: "respondToProposal", id: "b", status: "accepted" });
     assert.equal(again.proposals.filter((p) => p.status === "accepted").length, 1);
     /* …and a closed post takes no new proposal. */
-    const late = reducer(s, { type: "addProposal", proposal: proposal("c", "s3") });
+    const late = reducer(s, { type: "addProposal", proposal: proposal("c", "sarah-m") });
     assert.equal(late.proposals.length, 2);
   });
   test("declining touches only that proposal", () => {
-    let s = reducer(published(), { type: "addProposal", proposal: proposal("a", "s1") });
+    let s = reducer(published(), { type: "addProposal", proposal: proposal("a", "amina-b") });
     s = reducer(s, { type: "respondToProposal", id: "a", status: "declined" });
     assert.equal(s.proposals[0].status, "declined");
     assert.equal(s.posts[0].status, "open");
   });
   test("withdrawing a post closes its waiting proposals", () => {
-    let s = reducer(published(), { type: "addProposal", proposal: proposal("a", "s1") });
+    let s = reducer(published(), { type: "addProposal", proposal: proposal("a", "amina-b") });
     s = reducer(s, { type: "withdrawPost", id: "post-1" });
     assert.equal(s.posts[0].status, "withdrawn");
     assert.equal(s.proposals[0].status, "notRetained");
   });
   test("an accepted arrangement can be called off, and says by whom", () => {
-    let s = reducer(published(), { type: "addProposal", proposal: proposal("a", "s1") });
+    let s = reducer(published(), { type: "addProposal", proposal: proposal("a", "amina-b") });
     s = reducer(s, { type: "respondToProposal", id: "a", status: "accepted" });
     s = reducer(s, { type: "cancelPostArrangement", postId: "post-1", by: "owner" });
     assert.equal(s.posts[0].status, "cancelled");
@@ -107,7 +111,7 @@ describe("proposals", () => {
     assert.equal(s.proposals[0].cancelledBy, "owner");
   });
   test("received and sent are the two sides of the same proposals; simulations are never « sent »", () => {
-    let s: DemoState = { ...published(), sitter: { profile: { id: "me" } as never, published: true, hidden: false, idDocument: null } };
+    let s: DemoState = { ...published(), sitter: sitterWorkspace(publishableProfile("me")) };
     s = reducer(s, { type: "addProposal", proposal: proposal("a", "me") });
     s = reducer(s, { type: "addProposal", proposal: proposal("b", "amina-b", { simulated: true }) });
     assert.deepEqual(proposalsReceived(s).map((p) => p.id).sort(), ["a", "b"]);

@@ -16,7 +16,13 @@ const inViewport = (page, locator) =>
    each half ONE link, whole, with no button or arrow. Retired in ETHALA 1.0:
    « "Find care" is a button » (it is now the owner half's link, « Get my pet
    looked after »); the guarantees — visible without scrolling, not masked,
-   going where it says — are checked on the halves' titles and links. */
+   going where it says — are checked on the halves' titles and links.
+   Updated in ETHALA 1.2 (brief §1): the halves are no longer links. Each
+   section carries ONE round arrow link, under its text, named by the
+   section's title; the guarantees are checked on the titles and on those
+   arrows. Retired in ETHALA 1.2: « each half is one link » and « a tap on
+   the empty part of the half still goes » — the brief makes the arrow the
+   only control, and a stray tap on the picture now does nothing. */
 const SIGNED_IN = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false } });
 const CASES = [
   { lang: "en", viewport: { width: 390, height: 844 }, open: "Open an account", signIn: "Sign in", find: "Get my pet looked after", become: "Become a pet-sitter" },
@@ -54,15 +60,19 @@ for (const c of CASES) {
   {
     const { page, context } = await open({ lang: c.lang, viewport: c.viewport, state: SIGNED_IN });
     await page.goto(`${BASE}/start`);
-    const find = page.getByRole("link", { name: new RegExp(`^${c.find}`) });
-    const become = page.getByRole("link", { name: new RegExp(`^${c.become}`) });
-    const findTitle = find.getByText(c.find, { exact: true });
-    const becomeTitle = become.getByText(c.become, { exact: true });
+    const findTitle = page.getByRole("heading", { name: c.find, exact: true });
+    const becomeTitle = page.getByRole("heading", { name: c.become, exact: true });
+    const find = page.getByRole("link", { name: c.find, exact: true });
+    const become = page.getByRole("link", { name: c.become, exact: true });
     check(`${tag} first choice: "${c.find}" visible without scrolling`, await inViewport(page, findTitle));
     check(`${tag} first choice: "${c.become}" visible without scrolling`, await inViewport(page, becomeTitle));
+    check(`${tag} first choice: both arrows visible without scrolling`, (await inViewport(page, find)) && (await inViewport(page, become)));
     check(`${tag} first choice: no horizontal scroll`, await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-    check(`${tag} first choice: no overlay above the titles`, (await unmasked(findTitle)) && (await unmasked(becomeTitle)));
-    check(`${tag} first choice: each half is one link, with no button inside`, (await find.locator("button, a").count()) === 0 && (await become.locator("button, a").count()) === 0);
+    check(`${tag} first choice: no overlay above the titles or the arrows`, (await unmasked(findTitle)) && (await unmasked(becomeTitle)) && (await unmasked(find)) && (await unmasked(become)));
+    const links = async (id) => page.locator(`section[aria-labelledby="${id}"] a, section[aria-labelledby="${id}"] button`).count();
+    check(`${tag} first choice: each section has exactly one control, its arrow`, (await links("start-owner")) === 1 && (await links("start-sitter")) === 1);
+    const box = await find.boundingBox();
+    check(`${tag} first choice: arrows are at least 44 px`, box && box.width >= 44 && box.height >= 44);
     await context.close();
   }
 }
@@ -85,15 +95,18 @@ for (const c of CASES) {
   const { page, context } = await open({ lang: "en", state: SIGNED_IN });
   await page.goto(`${BASE}/start`);
   const t0 = Date.now();
-  await page.getByRole("link", { name: /^Get my pet looked after/ }).click();
+  await page.getByRole("link", { name: "Get my pet looked after", exact: true }).click();
   await page.waitForURL(/\/owner\/need\/pet/);
-  check("owner half → need flow, without a timed wait", Date.now() - t0 < 2000);
+  check("owner arrow → need flow, without a timed wait", Date.now() - t0 < 2000);
   await page.goto(`${BASE}/start`);
-  /* A tap on the empty part of the half, not on its words, still goes. */
-  const half = await page.getByRole("link", { name: /^Become a pet-sitter/ }).boundingBox();
-  await page.mouse.click(half.x + half.width - 12, half.y + half.height - 12);
+  /* ETHALA 1.2: a tap on the section's picture does nothing; the arrow goes. */
+  const section = await page.locator('section[aria-labelledby="start-sitter"]').boundingBox();
+  await page.mouse.click(section.x + section.width - 12, section.y + section.height - 12);
+  await page.waitForTimeout(300);
+  check("a tap on the sitter picture does not navigate", page.url().endsWith("/start"), page.url());
+  await page.getByRole("link", { name: "Become a pet-sitter", exact: true }).click();
   await page.waitForURL(/\/sitter\/start/);
-  check("sitter half (tapped in its empty corner) → sitter introduction", true);
+  check("sitter arrow → sitter introduction", true);
   check("no page errors", page.errors.length === 0, page.errors.join(" | "));
   await context.close();
 }

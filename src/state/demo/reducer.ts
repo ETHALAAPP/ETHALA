@@ -858,7 +858,7 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
                 ...action.patch,
                 publicLocation: action.patch.publicLocation === undefined
                   ? state.sitter.profile.publicLocation
-                  : restoreSitterPoint(action.patch.publicLocation),
+                  : sitterPublicArea(action.patch.publicLocation),
               },
             },
           }
@@ -1142,6 +1142,14 @@ function restoreAcceptedKinds(value: unknown, accepted: readonly Species[]): Par
   return out;
 }
 
+/** ETHALA 1.2 (brief §2): a sitter's public place is the wilaya and the
+    commune — never an exact point. A precise point stored by 1.1 (GPS or
+    map) is read as the administrative area and its coordinates are dropped
+    from the record at the next write; a patch can no longer set one. */
+function sitterPublicArea(value: unknown): SitterProfile["publicLocation"] {
+  return restoreSitterPoint(value) ? { mode: "administrative" } : null;
+}
+
 function restoreSitter(value: unknown): SitterWorkspace | null {
   if (typeof value !== "object" || value === null) return null;
   const workspace = value as Record<string, unknown>;
@@ -1180,7 +1188,7 @@ function restoreSitter(value: unknown): SitterWorkspace | null {
        `.trim()`: a stored null or a pre-Localized string here took the
        results page down. */
     ...restoreSitterLocation(profile.wilayaCode, profile.communeCode),
-    publicLocation: restoreSitterPoint(profile.publicLocation),
+    publicLocation: sitterPublicArea(profile.publicLocation),
     headline: normaliseLocalized(profile.headline, empty.headline),
     about: normaliseLocalized(profile.about, empty.about),
     limits: [
@@ -1216,7 +1224,25 @@ function restoreSitter(value: unknown): SitterWorkspace | null {
      approved), and it stops being public until an administrator approves
      it. Its declarations are all kept. */
   const storedApplication = restoreApplication(workspace.application, restored.id);
-  const application = storedApplication ?? migratedApplication(restored.id, workspace.published === true, new Date().toISOString());
+  let application = storedApplication ?? migratedApplication(restored.id, workspace.published === true, new Date().toISOString());
+  /* A snapshot's profile is read with the same rules as the live one (a
+     snapshot missing `care` would otherwise crash the comparison). An
+     approval whose snapshot does not survive is not believed. */
+  const snapshots = application.snapshots.flatMap((s) => {
+    const read = restoreSitter({ profile: s.profile })?.profile;
+    if (!read) return [];
+    const { photoUrl: _photo, ...rest } = read;
+    return [{ ...s, profile: rest }];
+  });
+  application = { ...application, snapshots };
+  if (application.approvedVersion !== null && !snapshots.some((s) => s.version === application.approvedVersion)) {
+    application = {
+      ...application,
+      approvedVersion: null,
+      status: application.status === "approved" ? "draft" : application.status,
+      identityStatus: application.identityStatus === "demoVerified" ? "notStarted" : application.identityStatus,
+    };
+  }
   return {
     profile: restored,
     published: storedApplication ? workspace.published === true && application.approvedVersion !== null : false,

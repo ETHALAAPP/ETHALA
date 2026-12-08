@@ -215,6 +215,9 @@ export default function AdminDossier() {
             <h2 id="d-req" className="text-title font-semibold text-foreground">
               {t("admin.dossier.requirements")}
             </h2>
+            {app.isDemoFixture && app.status === "approved" && missing.length > 0 && (
+              <p className="mt-2 text-sm text-muted-foreground">{t("admin.dossier.requirementsLegacy")}</p>
+            )}
             {missing.length === 0 ? (
               <p className="mt-2 flex items-center gap-2 text-base text-foreground">
                 <Check className="size-4 text-primary" aria-hidden="true" />

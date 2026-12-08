@@ -24,7 +24,13 @@ const request = (over = {}) => ({
   respondedAt: null,
   ...over,
 });
-const draftSitter = () => ({ ...publishedSitter(), published: false });
+/* Updated in ETHALA 1.2: a draft is a DRAFT APPLICATION (legal identity and
+   area given), never an approved profile left unpublished. */
+const draftSitter = () => ({
+  ...publishedSitter({}, { application: null }),
+  published: false,
+  application: { status: "draft", general: { legalFirstName: "Lina", legalLastName: "Kaci", birthDate: "1990-04-02", phone: "", email: "" } },
+});
 /* The phone bar (the desktop header carries the same list, hidden below md). */
 const BAR = "nav.md\\:hidden";
 const tabs = async (page) => (await page.locator(`${BAR} li`).allInnerTexts()).map((s) => clean(s).trim());
@@ -116,7 +122,7 @@ const current = async (page) =>
   await page.waitForURL(/\/sitter\//);
   check("NAV-01 the switch resumes the draft at Mon profil pet-sitter", page.url().endsWith("/sitter/profile"));
   check("the draft has the sitter bar; the profile sits under Compte", (await current(page)) === "Compte" && (await tabs(page)).length === 4);
-  check("…and says it is not published yet", (await page.locator("main").innerText()).includes("Pas encore publié"));
+  check("…and says the application is in preparation", (await page.locator("main").innerText()).includes("Candidature en préparation"));
   /* Nidz 1.7: the wordmark is « Accueil » and goes where that tab goes —
      the feed, which offers to resume the profile (never the sign-up start). */
   await page.getByRole("link", { name: /^ETHALA/ }).click();
@@ -125,11 +131,11 @@ const current = async (page) =>
   /* §17: the sitter's Accueil (the feed) offers to finish the profile. */
   await page.getByRole("link", { name: "Accueil", exact: true }).click();
   await page.waitForURL(/\/sitter\/feed/);
-  check("the feed offers to resume the unfinished profile", (await page.getByRole("link", { name: "Compléter mon profil" }).count()) >= 1);
+  check("the feed offers to resume the unfinished profile", (await page.getByRole("link", { name: "Voir ma candidature" }).count()) >= 1);
   await page.getByRole("link", { name: "Demandes" }).click();
   await page.waitForURL(/\/sitter\/requests/);
   check("the inbox says the profile is not visible yet", (await page.locator("main").innerText()).includes("pas encore visible"));
-  await page.getByRole("link", { name: "Continuer mon profil" }).click();
+  await page.getByRole("link", { name: "Continuer ma candidature" }).click();
   await page.waitForURL(/\/sitter\//);
   check("NAV-01 the inbox resumes the profile, never the sign-up start", page.url().endsWith("/sitter/profile"));
   await page.goto(`${BASE}/account`);
@@ -140,18 +146,21 @@ const current = async (page) =>
   await page.waitForURL(/\/sitter\//);
   check("NAV-01 Compte's switch lands on the same place", page.url().endsWith("/sitter/profile"));
   await page.goto(`${BASE}/sitter/start`);
-  check("the introduction offers to continue, not to start over", await page.getByRole("button", { name: "Continuer mon profil" }).isVisible());
+  check("the introduction offers to continue, not to start over", await page.getByRole("button", { name: "Continuer ma candidature" }).isVisible());
   await context.close();
 }
 
-/* An owner account becoming a sitter is not asked its name and number again. */
+/* Updated in ETHALA 1.2: an owner account becoming a sitter starts the
+   application on its LEGAL identity — private, and never taken from the
+   account's display name. Retired: « owner account → straight to the area
+   step » (/sitter/join is gone). */
 {
   const state = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false } });
   const { page, context } = await open({ lang: "fr", state });
   await page.goto(`${BASE}/sitter/start`);
   await page.getByRole("button", { name: /Commencer|Créer/ }).click();
-  await page.waitForURL(/\/sitter\/join\//);
-  check("owner account → straight to the area step", page.url().endsWith("/sitter/join/location"));
+  await page.waitForURL(/\/sitter\/apply\//);
+  check("owner account → the application's legal identity step", page.url().endsWith("/sitter/apply/identity"));
   await context.close();
 }
 
@@ -165,12 +174,13 @@ const current = async (page) =>
   check("NAV-02 a hidden profile is not announced as published", !text.includes("Votre profil est publié") && text.includes("n'est plus visible"));
   check("NAV-02 no link to a public page owners cannot open", (await page.locator("a[href^='/sitters/']").count()) === 0);
   check("NAV-02 the missing essential is a link", (await page.getByRole("link", { name: /Services et tarifs/ }).count()) === 1);
-  await page.getByRole("link", { name: "Compléter mon profil" }).click();
+  await page.getByRole("link", { name: "Voir ma candidature" }).click();
   await page.waitForURL(/\/sitter\/profile$/);
   check("NAV-02 the action leads to the dashboard", page.url().endsWith("/sitter/profile"));
-  check("the dashboard says hidden", (await page.locator("main").innerText()).includes("Masqué des résultats"));
+  /* Updated in ETHALA 1.2: the application dashboard states it. */
+  check("the dashboard says not visible, and why", (await page.locator("main").innerText()).includes("Non visible pour le moment") && (await page.locator("main").innerText()).includes("information essentielle manque"));
   await page.goto(`${BASE}/sitter/requests`);
-  check("the inbox says it no longer appears, with no public link", (await page.locator("main").innerText()).includes("n'apparaît plus") && (await page.locator("main a[href^='/sitters/']").count()) === 0);
+  check("the inbox says it no longer appears, with no public link", /n.apparaît pas/.test(await page.locator("main").innerText()) && (await page.locator("main a[href^='/sitters/']").count()) === 0);
   await page.goto(`${BASE}/account`);
   check("Compte offers no public profile while hidden", (await page.getByRole("link", { name: /Mon profil public/ }).count()) === 0);
   await context.close();

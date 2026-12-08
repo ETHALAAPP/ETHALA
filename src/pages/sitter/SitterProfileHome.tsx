@@ -136,7 +136,9 @@ export default function SitterProfileHome() {
             {app.suspension ? t("admission.status.suspended") : t(`admission.status.${app.status}`)}
           </h2>
           <p className="mt-2 max-w-[60ch] text-base leading-relaxed text-muted-foreground">
-            {app.suspension ? t("admission.statusBody.suspended") : t(`admission.statusBody.${app.status}`)}
+            {app.suspension
+              ? t("admission.statusBody.suspended")
+              : t(`admission.statusBody.${app.status === "approved" && flags.published ? "approvedActive" : app.status}`)}
           </p>
 
           {app.status === "correction" && app.correction && (

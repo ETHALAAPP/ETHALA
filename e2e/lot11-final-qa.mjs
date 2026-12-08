@@ -8,7 +8,7 @@
    search to sent request; a question changes no status; a decision does. */
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { BASE, check, clean, done, isoIn, open, pickCombobox, storedState } from "./lib.mjs";
+import { BASE, check, clean, done, isoIn, open, pickCombobox, publishedSitter, storedState } from "./lib.mjs";
 
 const SHOTS = process.env.QA_SHOTS ?? null;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
@@ -110,39 +110,37 @@ await page.waitForURL(/\/account/);
 await page.getByRole("link", { name: /Espace pet-sitter/ }).or(page.getByRole("button", { name: /Espace pet-sitter/ })).first().click();
 await page.waitForURL(/\/sitter\/start/);
 await page.getByRole("link", { name: "Créer mon profil" }).or(page.getByRole("button", { name: "Créer mon profil" })).first().click();
-/* The account already holds the name and the number: straight to the area. */
-await page.waitForURL(/\/sitter\/join\/location/);
-check("SITTER: the account's name and phone are not asked again", page.url().endsWith("/sitter/join/location"));
-await pickCombobox(page, "Wilaya", "Alger");
-await pickCombobox(page, "Commune", "Hydra");
-await continuer(page).click();
-await page.waitForURL(/\/sitter\/profile$/);
-check("SITTER: « Pour publier » and « Enrichir mon profil »", (await main(page)).includes("Pour publier") && (await main(page)).includes("Enrichir mon profil"));
-await page.getByRole("link", { name: /À propos de vous/ }).first().click();
-await page.getByLabel("En une phrase").fill("Je promène les chiens à Hydra.");
-await page.getByRole("button", { name: "Enregistrer" }).click();
-await page.waitForURL(/\/sitter\/profile$/);
-await page.getByRole("link", { name: /Services et tarifs/ }).first().click();
-await page.getByRole("checkbox", { name: "Promenade" }).click();
-await page.getByLabel("Promenade").fill("500");
-await page.getByRole("button", { name: "Enregistrer" }).click();
-await page.waitForURL(/\/sitter\/profile$/);
-await page.getByRole("link", { name: /Animaux que vous acceptez/ }).first().click();
-await page.getByRole("checkbox", { name: "Chiens", exact: true }).click();
-/* Retired in ETHALA 1.0: « ticking dogs asks about breeds » — the sitter
-   states categories only. */
-check("SITTER: ticking dogs asks no breed question", (await page.getByRole("radio", { name: /Toutes les races|Certaines races/ }).count()) === 0);
-await page.getByRole("button", { name: "Enregistrer" }).click();
-await page.waitForURL(/\/sitter\/profile$/);
+/* Updated in ETHALA 1.2: the application opens on the LEGAL identity, which
+   is private and never taken from the account's display name. */
+await page.waitForURL(/\/sitter\/apply\/identity/);
+check("SITTER: « Créer mon profil » opens the application on the legal identity", page.url().endsWith("/sitter/apply/identity"));
+/* Updated in ETHALA 1.2: the whole admission path (general information,
+   profile, quiz, specimens, submission, the admin's review) is covered by
+   lot19. Here the account's own profile arrives APPROVED by a fictional
+   administrator, so the rest of this journey — a request received, a local
+   question, an acceptance — is checked exactly as before.
+   Retired in ETHALA 1.2, with their reason: « the account's name and phone
+   are not asked again » (/sitter/join is gone), « Pour publier » and
+   « Enrichir mon profil », « 4 sur 4 », « Publier mon profil » and
+   « published locally » (no self-publication exists). */
+await page.evaluate((sitter) => {
+  const s = JSON.parse(localStorage.getItem("nidz.demo"));
+  s.sitter = sitter;
+  s.capabilities = { ...s.capabilities, sitter: true };
+  localStorage.setItem("nidz.demo", JSON.stringify(s));
+}, publishedSitter({
+  headline: { fr: "Je promène les chiens à Hydra.", en: "Je promène les chiens à Hydra.", ar: "Je promène les chiens à Hydra." },
+  services: ["walk"],
+  rates: { walk: 500 },
+  serviceDurations: { walk: 45 },
+  housing: { type: null, outdoor: null, residentPets: [], canSeparateAnimals: "unknown", conditions: null },
+}));
+await page.goto(`${BASE}/sitter/profile`);
 await shot(page, "tableau-de-bord-sitter");
-check("SITTER: minimum complete (4 sur 4), enrichment optional", (await main(page)).includes("4 sur 4 renseignées."));
-await page.getByRole("link", { name: "Voir ce que verraient les propriétaires" }).click();
-await page.waitForURL(/\/sitter\/preview/);
+check("SITTER: the dashboard says the application is approved", /acceptée|approuvée/i.test(await main(page)));
+await page.goto(`${BASE}/sitter/preview`);
 await shot(page, "apercu");
-check("SITTER: preview = public profile component (glance with price and unit)", /Promenade\s*·\s*500\s?DA\s*par promenade/.test(await main(page)));
-await page.getByRole("button", { name: "Publier mon profil" }).click();
-await page.waitForURL(/\/sitter\/published/);
-check("SITTER: published locally", (await storedState(page)).sitter.published === true);
+check("SITTER: preview = public profile component (glance with price and unit)", /Promenade\s*·\s*500\s?DA\s*par promenade/.test(await main(page)), (await main(page)).match(/Promenade[^\n]*/)?.[0]);
 
 /* A request reaches the sitter: through the separated test tool. */
 await page.goto(`${BASE}/settings/account`);

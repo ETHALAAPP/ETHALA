@@ -217,7 +217,9 @@ describe("persistence (Audit 1.3.1)", () => {
       const request = {
         id: "r1",
         createdAt: "2026-01-01T00:00:00Z",
-        sitterId: "me",
+        /* Updated in ETHALA 1.2: a new request goes only to a sitter with an
+           approved application — an example sitter here. */
+        sitterId: "amina-b",
         pet: { id: "p", name: "Rex", age: "", sex: "unknown", notes: "", species: "cat", details: { neutered: "unknown", indoorOnly: "unknown", goodWithDogs: "unknown", goodWithCats: "unknown", litterNotes: "" } },
         careType: "boarding",
         dates: { start: "2030-01-01", end: "2030-01-03" },

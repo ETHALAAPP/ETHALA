@@ -18,6 +18,7 @@ import { canCancelArrangement, canConfirmCompletion, careEnded, trackingOf } fro
 import { awaitingReplyFrom, canClarify } from "@/data/clarification";
 import { requestAwaitsSitter } from "@/data/publications";
 import { findRequest, sitterNameFor } from "@/data/repository";
+import { reviewEligibility } from "@/data/eligibility";
 import { useAction } from "@/hooks/use-action";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useDemo } from "@/state/demo/context";
@@ -189,6 +190,7 @@ export default function OwnerRequestDetail() {
               headingRef={reviewHeading}
               sitterName={sitterName}
               review={request.completion.review}
+              blocked={reviewEligibility(state, "request", request.id)}
               onSubmit={(rating, body) =>
                 action.run({
                   type: "addCareReview",

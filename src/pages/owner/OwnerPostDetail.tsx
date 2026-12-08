@@ -30,6 +30,7 @@ import {
   type Proposal,
 } from "@/data/publications";
 import { findPost, publicSitters, sitterNameFor } from "@/data/repository";
+import { reviewEligibility } from "@/data/eligibility";
 import { CARE_UNIT_KEY } from "@/data/types";
 import { useAction } from "@/hooks/use-action";
 import { useAppLocale } from "@/hooks/use-locale";
@@ -266,6 +267,7 @@ export default function OwnerPostDetail() {
                   headingRef={reviewHeading}
                   sitterName={sitterName}
                   review={post.completion.review}
+                  blocked={reviewEligibility(state, "post", post.id)}
                   onSubmit={(rating, body) =>
                     action.run({
                       type: "addCareReview",

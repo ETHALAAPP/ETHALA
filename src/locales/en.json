@@ -8,9 +8,6 @@
     "back": "Back",
     "continue": "Continue",
     "remove": "Remove",
-    "addPhoto": "Add a photo",
-    "changePhoto": "Change the photo",
-    "photoLocalOnly": "The photo stays on your device: this demonstration does not upload or store any file.",
     "progress": "Progress",
     "backToRequests": "Back to my requests",
     "loading": "Loading…",
@@ -268,7 +265,7 @@
     "about": {
       "title": "You and your experience",
       "intro": "This is the first thing an owner reads to get a sense of you.",
-      "photoLabel": "Your photo (optional)",
+      "photoLabel": "Your photo",
       "headlineLabel": "In one sentence",
       "headlineRequired": "Write one sentence describing what you offer.",
       "aboutLabel": "About you",
@@ -750,9 +747,9 @@
       "cancelled": "This arrangement was cancelled."
     },
     "draftTitle": "Your profile is not visible yet",
-    "draftBody": "Owners can only send you a request once your profile is published.",
-    "hiddenTitle": "Your profile no longer appears in results",
-    "hiddenBody": "Something it needs to be published was removed. Complete it and owners will find you again.",
+    "draftBody": "Owners can send you a request once your application is approved and your profile activated.",
+    "hiddenTitle": "Your profile does not appear in results",
+    "hiddenBody": "Owners cannot find it right now. Your application page says why and what to do.",
     "expiredNote": "These dates are past: this request can no longer be answered.",
     "ownerConfirmed": "The owner confirmed on {{date}} that the care took place — it is their statement."
   },
@@ -1002,8 +999,8 @@
   "workspace": {
     "toSitter": "Switch to my sitter side",
     "toOwner": "Switch to my owner side",
-    "continueSitter": "Continue my profile",
-    "completeSitter": "Complete my profile"
+    "continueSitter": "Continue my application",
+    "completeSitter": "See my application"
   },
   "location": {
     "searchWilaya": "Search a wilaya",
@@ -1573,9 +1570,9 @@
       "owner": "Owner space",
       "sitter": "Sitter space",
       "current": "The space you are using now",
-      "sitterDraft": "Your profile is not published yet — continue it",
+      "sitterDraft": "Your application is not approved yet — continue it",
       "sitterNone": "Look after animals: describe what you offer",
-      "sitterHidden": "Your profile no longer appears in results — complete it"
+      "sitterHidden": "Your profile does not appear in results — see why"
     },
     "help": {
       "title": "Help and safety",
@@ -1895,14 +1892,14 @@
       "cancelled": "Arrangement cancelled"
     },
     "notListed": {
-      "action": "Complete my profile",
+      "action": "See my application",
       "draft": {
         "title": "Your profile is not visible yet",
-        "body": "You can read the requests; to propose your services, finish what publishing needs."
+        "body": "You can read the requests; you can propose your services once your application is approved."
       },
       "hidden": {
-        "title": "Your profile is no longer visible",
-        "body": "Something publishing needs was removed. Fill it in again to propose."
+        "title": "Your profile is not visible",
+        "body": "Owners cannot find it right now. Your application page says why and what to do before you propose."
       }
     },
     "demoTitle": "Examples and your own requests",
@@ -2323,7 +2320,7 @@
     "review": {
       "title": "Your review",
       "simTitle": "Simulation.",
-      "simBody": "This review stays in this browser: it appears on no profile and is sent to nobody.",
+      "simBody": "This review stays in this browser and is sent to nobody. It appears on {{name}}'s profile on this device only, marked as a review left on this device.",
       "lead": "How did the care with {{name}} go?",
       "stars_one": "{{count}} star",
       "stars_many": "{{count}} stars",
@@ -2331,7 +2328,9 @@
       "needRating": "Choose a rating from 1 to 5 stars.",
       "bodyLabel": "Your comment (optional)",
       "submit": "Save my review",
-      "savedOn": "Saved on this device on {{date}}."
+      "savedOn": "Saved on this device on {{date}}.",
+      "blockedSelf": "This care was with your own pet-sitter profile: you cannot review yourself.",
+      "blocked": "A review is not possible for this care."
     }
   },
   "admission": {
@@ -2353,7 +2352,8 @@
       "approved": "Your application was approved. Owners can find you once your profile is activated.",
       "rejected": "Your application was not approved. You can change it and send it again.",
       "withdrawn": "You withdrew your application. You can pick it up and send it again whenever you like.",
-      "suspended": "Your profile is suspended by the ETHALA team: it no longer appears in searches and cannot receive new requests. Care you already agreed to stays visible."
+      "suspended": "Your profile is suspended by the ETHALA team: it no longer appears in searches and cannot receive new requests. Care you already agreed to stays visible.",
+      "approvedActive": "Your application was approved and your profile is activated. Below: whether owners can find it right now."
     },
     "event": {
       "submit": "Application sent",
@@ -2426,7 +2426,7 @@
       },
       "animals": {
         "label": "Animals accepted",
-        "hint": "Categories, breeds and number of animals"
+        "hint": "Categories and number of animals"
       },
       "limits": {
         "label": "My limits",
@@ -2564,7 +2564,7 @@
       "statusLabel": "Where my application stands",
       "reviewerSays": "Message from the ETHALA team",
       "sectionsToFix": "To revisit: {{list}}.",
-      "remaining": "{{n}} item(s) left to complete before sending.",
+      "remaining": "Still to complete before sending: {{n}}.",
       "general": "1. General information",
       "generalHint": "Your identity and contact details stay private.",
       "profile": "2. Profile and services",
@@ -2668,7 +2668,7 @@
       "pendingTitle": "My sent application",
       "changesTitle": "Send my changes",
       "intro": "Read over what the ETHALA team will review, then send your application.",
-      "missingTitle": "{{n}} item(s) left before sending",
+      "missingTitle": "Still to complete before sending: {{n}}",
       "allDone": "Everything is ready",
       "summary": "What will be sent",
       "publicName": "Public name",
@@ -2748,7 +2748,7 @@
       "allWilayas": "All wilayas",
       "service": "Service",
       "allServices": "All services",
-      "shown": "{{n}} of {{total}} application(s)",
+      "shown": "Applications shown: {{n}} of {{total}}",
       "empty": "No application matches these filters.",
       "clear": "Clear filters",
       "fictional": "Fictional example",
@@ -2788,7 +2788,8 @@
         "correction": "Waiting for the sitter’s corrections.",
         "rejected": "Declined. The sitter can send a changed application.",
         "withdrawn": "Withdrawn by the sitter."
-      }
+      },
+      "requirementsLegacy": "Fictional example approved before the ETHALA 1.2 requirements: what a new submission would still need is listed for illustration."
     },
     "check": {
       "documentReadable": "Document readable and valid",

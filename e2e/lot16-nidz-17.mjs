@@ -1,7 +1,7 @@
 /* Nidz 1.7 — navigation, account creation, the 13-animal journey, the two
    matching methods (direct search and published requests), the unified bars
    and the enriched settings. One PASS/FAIL line per check, like every lot. */
-import { BASE, check, done, isoIn, launch, open } from "./lib.mjs";
+import { BASE, approvedApplication, check, done, isoIn, launch, open } from "./lib.mjs";
 
 const STORAGE = "nidz.demo";
 const account = (over = {}) => ({
@@ -18,11 +18,12 @@ const account = (over = {}) => ({
   ...over,
 });
 const L = (s) => ({ fr: s, en: s, ar: s });
-const sitter = (over = {}) => ({
-  published: true,
-  hidden: false,
-  idDocument: null,
-  profile: {
+/* Updated in ETHALA 1.2: the device's own sitter carries an application
+   approved by a fictional administrator — the only way it is found by
+   owners, sends proposals or receives requests. The approved snapshot is the
+   profile itself, so nothing reads as a change awaiting review. */
+const sitter = (over = {}) => {
+  const profile = {
     id: "my-profile",
     publicName: "Lina K.",
     wilayaCode: "alger",
@@ -42,10 +43,11 @@ const sitter = (over = {}) => ({
     confirmedSections: [],
     isDemoFixture: false,
     ...over,
-  },
-});
+  };
+  return { published: true, hidden: false, idDocument: null, profile, application: approvedApplication(profile) };
+};
 const state = (over = {}) => ({
-  version: 4,
+  version: 5,
   entered: true,
   signedIn: true,
   activeWorkspace: "owner",

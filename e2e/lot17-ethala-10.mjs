@@ -274,7 +274,10 @@ for (const width of [320, 390]) {
     sitter: publishedSitter(),
     requests: [
       req("r-pending", {}),
-      req("r-ended", { status: "accepted", respondedAt: at(-5), dates: { start: isoIn(-3), end: isoIn(-1) } }),
+      /* Updated in ETHALA 1.2: the reviewed care is with another sitter —
+         nobody reviews their own sitter profile (`r-self` checks that). */
+      req("r-ended", { sitterId: "amina-b", status: "accepted", respondedAt: at(-5), dates: { start: isoIn(-3), end: isoIn(-1) } }),
+      req("r-self", { status: "accepted", respondedAt: at(-5), dates: { start: isoIn(-3), end: isoIn(-1) }, completion: { confirmedAt: at(-0.5), review: null } }),
       req("r-soon", { status: "accepted", respondedAt: at(-1) }),
     ],
     posts: [
@@ -321,7 +324,9 @@ for (const width of [320, 390]) {
     const r = st.requests.find((x) => x.id === "r-ended");
     return r.status === "accepted" && typeof r.completion?.confirmedAt === "string" && r.completion.review === null;
   }));
-  check("review: marked as a local simulation", await page.getByText(/This review stays in this browser: it appears on no profile/).isVisible());
+  /* Updated in ETHALA 1.2: a local review is shown on the sitter's profile
+     in this browser, marked as such — the note says exactly that. */
+  check("review: marked as a local simulation", await page.getByText(/This review stays in this browser and is sent to nobody\. It appears on .*profile on this device only/).isVisible());
   await page.getByRole("button", { name: "Save my review" }).click();
   check("review: a rating is required, said in words", await page.getByRole("alert").filter({ hasText: "Choose a rating" }).isVisible());
   await page.locator("label").filter({ hasText: "4 stars" }).click();
@@ -332,10 +337,19 @@ for (const width of [320, 390]) {
     const r = st.requests.find((x) => x.id === "r-ended").completion.review;
     return r.rating === 4 && r.body === "Rex came home calm.";
   }) && (await page.getByRole("button", { name: "Save my review" }).count()) === 0);
-  check("review: the sitter's public profile is unchanged", await (async () => {
-    await page.goto(`${BASE}/sitters/sitter-local`);
-    return !/Rex came home calm/.test(await page.locator("main").innerText());
+  /* Updated in ETHALA 1.2 (brief §4): a review after a confirmed care
+     appears on the sitter's profile, marked as left on this device, under
+     the first name and initial. (Was: « the sitter's public profile is
+     unchanged ».) */
+  check("review: shown on the sitter's profile, marked as left on this device", await (async () => {
+    await page.goto(`${BASE}/sitters/amina-b`);
+    const all = page.getByRole("button", { name: /Show all \d+ reviews|Show the review/ });
+    if (await all.count()) await all.first().click();
+    const text = await page.locator("main").innerText();
+    return /Rex came home calm/.test(text) && /Review left on this device \(demo\)/.test(text) && /Lina K\./.test(text);
   })());
+  await page.goto(`${BASE}/owner/requests/r-self`);
+  check("no review of one's own sitter profile: the form is not offered, and why", (await page.getByRole("button", { name: "Save my review" }).count()) === 0 && (await page.getByText(/you cannot review yourself/).isVisible()));
 
   await page.goto(`${BASE}/owner/posts/post-open`);
   check("post: proposals lead, with the rate range to compare", /Rates: .*900.* to .*1,200.* per night/.test(flat(await page.locator("#post-proposals").locator("..").innerText())));

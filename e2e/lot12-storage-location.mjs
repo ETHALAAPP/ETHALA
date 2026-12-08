@@ -169,20 +169,23 @@ const sitterState = (sitter = sitterDraft()) =>
 }
 
 {
-  /* Publishing and sending a request: never a success screen for nothing. */
+  /* Activating and sending a request: never a success for nothing.
+     Updated in ETHALA 1.2: a sitter no longer publishes; an APPROVED
+     application is activated from the dashboard (« Activate my profile »),
+     the same one-tap write with the same refusal and retry. */
   const sitter = publishedSitter();
   sitter.published = false;
   const { context, newTab } = await tabs({ state: sitterState(sitter) });
-  const page = await newTab("/sitter/preview");
+  const page = await newTab("/sitter/profile");
   await breakStorage(page);
-  await page.getByRole("button", { name: "Publish my profile" }).click();
+  await page.getByRole("button", { name: "Activate my profile" }).click();
   await page.waitForTimeout(300);
-  check("refused publish: no 'published' screen", page.url().includes("/sitter/preview") && (await storedState(page)).sitter.published === false);
+  check("refused activation: not reported as public", (await storedState(page)).sitter.published === false);
   check("…and the reason is shown", await page.locator("[data-save-failure=storage]").isVisible());
   await repairStorage(page);
   await page.getByRole("button", { name: "Try again" }).click();
-  await page.waitForURL(/\/sitter\/published/);
-  check("…retry publishes", (await storedState(page)).sitter.published === true);
+  await page.waitForTimeout(300);
+  check("…retry activates", (await storedState(page)).sitter.published === true);
 
   const st = await storedState(page);
   await page.evaluate((s) => localStorage.setItem("nidz.demo", JSON.stringify(s)), { ...st, pets: [{ id: "pet-rex", name: "Rex", age: "", sex: "unknown", notes: "", species: "dog", details: { size: "medium" } }] });
@@ -252,6 +255,8 @@ const sitterState = (sitter = sitterDraft()) =>
   await stale.getByRole("radio", { name: /Sitter/ }).first().click().catch(() => {});
   await stale.goto(`${BASE}/sitter/profile/limits`);
   await stale.waitForSelector("h1");
+  /* ETHALA 1.2: « no restrictions » is an explicit answer, not silence. */
+  await stale.getByRole("checkbox", { name: "I have no particular restriction to declare" }).check();
   await stale.getByRole("button", { name: "Save" }).click();
   await stale.waitForURL(/\/sitter\/profile$/);
   check("a stale tab saving its own section keeps the other tab's animal", (await storedState(stale)).pets.some((p) => p.name === "Kiwi"));
@@ -264,7 +269,10 @@ const sitterState = (sitter = sitterDraft()) =>
   fresh.profile.communeCode = "";
   fresh.profile.publicName = "";
   const { context, newTab } = await tabs({ state: sitterState(fresh) });
-  const page = await newTab("/sitter/join/location");
+  /* Updated in ETHALA 1.2: the area is the application's third step,
+     /sitter/apply/area (the /sitter/join steps are gone), and it continues
+     to the presentation. */
+  const page = await newTab("/sitter/apply/area");
   await page.getByRole("button", { name: "Continue" }).click();
   check("no wilaya: registration asks for it", await page.getByText("Choose the wilaya where you offer your services.").isVisible());
 
@@ -286,23 +294,24 @@ const sitterState = (sitter = sitterDraft()) =>
   /* A wilaya alone is enough to continue. */
   await pickCombobox(page, "Wilaya", "Aflou");
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.waitForURL(/\/sitter\/profile$/);
+  await page.waitForURL(/\/sitter\/profile\/about$/);
   let st = await storedState(page);
   check("wilaya only: registration continues", st.sitter.profile.wilayaCode === "aflou" && st.sitter.profile.communeCode === "");
+  await page.goto(`${BASE}/sitter/profile`);
   const identityDone = await page
-    .getByRole("link", { name: /Your public name and area — answered/ })
+    .getByRole("link", { name: /Area — answered/ })
     .first()
     .waitFor({ timeout: 5000 })
     .then(() => true, () => false);
   check("…and the identity section counts as done", identityDone);
 
   /* A commune can still be given, and must belong to the wilaya. */
-  await page.goto(`${BASE}/sitter/join/location`);
+  await page.goto(`${BASE}/sitter/apply/area`);
   await page.waitForSelector("h1");
   check("saved wilaya is shown again", clean(await page.getByRole("combobox", { name: "Wilaya" }).innerText()).includes("Aflou"));
   await pickCombobox(page, "Commune (optional)", "Sebgag");
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.waitForURL(/\/sitter\/profile$/);
+  await page.waitForURL(/\/sitter\/profile\/about$/);
   st = await storedState(page);
   check("wilaya + commune: both saved", st.sitter.profile.wilayaCode === "aflou" && st.sitter.profile.communeCode === "sebgag");
   check("no page errors (location)", page.errors.length === 0, page.errors.join(" | "));
@@ -318,7 +327,7 @@ const sitterState = (sitter = sitterDraft()) =>
   const t = await text(page);
   check("wilaya search finds the wilaya-only sitter", t.includes("Lina K."));
   check("…shown as the wilaya, never as a commune", /Lina K\.[\s\S]{0,80}Aflou \(wilaya\)/.test(t));
-  await page.goto(`${BASE}/sitter/join/location`);
+  await page.goto(`${BASE}/sitter/apply/area`);
   await page.waitForSelector("h1");
   check("FR: 'Commune (facultatif)' and 'Ne pas préciser de commune'", (await page.getByText("Commune (facultatif)").count()) > 0 && clean(await page.getByRole("combobox", { name: /Commune/ }).innerText()).includes("Ne pas préciser de commune"));
   await context.close();

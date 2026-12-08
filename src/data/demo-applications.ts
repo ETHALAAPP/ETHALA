@@ -31,7 +31,8 @@ import { DEMO_SITTERS, getDemoSitter } from "./demo-sitters";
 import type { IdentityMaterials } from "./identity-specimens";
 import { makeAttempt, questionsForAttempt } from "./quiz";
 import { getQuestion } from "./quiz-bank";
-import { asLocalized, type CareType, type SitterProfile, type Species } from "./types";
+import type { CareConditions } from "./care-conditions";
+import { REQUIRED_CAPABILITIES, asLocalized, type CareType, type SitterProfile, type Species } from "./types";
 import { addDays, today } from "@/utils/dates";
 
 const daysAgo = (n: number, hour = 10) => {
@@ -166,6 +167,8 @@ type ApplicantSeed = {
   daysAgo: number;
   correction?: { sections: CorrectionSection[]; reason: string; admin: string };
   rejection?: { reason: string; admin: string };
+  /** What this applicant declared that differs from the template. */
+  care?: Partial<Pick<CareConditions, "maxHoursAlone" | "presence">> & { canReachVet?: "yes" | "no" };
 };
 
 const SEEDS: ApplicantSeed[] = [
@@ -253,6 +256,8 @@ const SEEDS: ApplicantSeed[] = [
     status: "rejected",
     identityStatus: "demoVerified",
     daysAgo: 21,
+    /* What the refusal below is about. */
+    care: { maxHoursAlone: 10, presence: "shortVisits", canReachVet: "no" },
     rejection: {
       reason: "Le plan d’urgence ne prévoit aucun accès vétérinaire et les animaux seraient seuls toute la journée.",
       admin: "admin-nadia",
@@ -276,12 +281,46 @@ const SEEDS: ApplicantSeed[] = [
   },
 ];
 
+/** A synthetic portrait for a fictional applicant — the same drawn faces as
+    the identity specimens (`components/admission/Specimen.tsx`), never a
+    photograph. Applicants have no public page; this is what the reviewer
+    compares with the selfie specimen. */
+function portrait(face: "a" | "b"): string {
+  const skin = face === "a" ? "#C98F6B" : "#8D5A3B";
+  const hair =
+    face === "a"
+      ? '<path d="M31 40c0-16 9-24 19-24s19 8 19 24c-3-8-9-12-19-12s-16 4-19 12Z" fill="#2B2522"/>'
+      : '<path d="M30 46c-2-20 8-31 20-31s22 11 20 31c-4-12-9-17-20-17s-16 5-20 17Z" fill="#6B4A2E"/><rect x="35" y="40" width="30" height="7" rx="3.5" fill="none" stroke="#18211F" stroke-width="2"/>';
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#E9E1D6"/>` +
+    `<path d="M12 100c4-22 20-32 38-32s34 10 38 32Z" fill="${face === "a" ? "#0B4B46" : "#A84F32"}"/>` +
+    `<rect x="42" y="56" width="16" height="16" rx="5" fill="${skin}"/><ellipse cx="50" cy="42" rx="18" ry="22" fill="${skin}"/>${hair}` +
+    `<circle cx="43" cy="43" r="1.8" fill="#18211F"/><circle cx="57" cy="43" r="1.8" fill="#18211F"/>` +
+    `<path d="M45 53c3 2 7 2 10 0" stroke="#18211F" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+const DEFAULT_PLAN = {
+  fr: "J’appellerais d’abord le propriétaire, puis le vétérinaire le plus proche, que je connais déjà.",
+  en: "I would call the owner first, then the nearest vet, whom I already know.",
+  ar: "سأتصل بالمالك أولاً، ثم بأقرب طبيب بيطري أعرفه مسبقاً.",
+};
+
 function applicantProfile(seed: ApplicantSeed): SitterProfile {
   const template = getDemoSitter(seed.template)!;
+  const boarding = seed.services.includes("boarding");
+  const care = template.care;
+  /* An applicant's record is COMPLETE as submitted: every answer the
+     application asks for is given (« not encountered » is an answer). The
+     example sitters it borrows its wording from predate those questions. */
+  const experience = { ...template.experience, species: seed.species };
+  for (const key of REQUIRED_CAPABILITIES) if (experience[key] === "unknown") experience[key] = "notEncountered";
+  const declared = (v: "yes" | "no" | "unknown") => (v === "unknown" ? "no" : v);
   return {
     ...template,
     id: `applicant-${seed.id}`,
     publicName: `${seed.first} ${seed.last.charAt(0)}.`,
+    photoUrl: portrait(seed.identity.selfie === "selfie-b" ? "b" : "a"),
     wilayaCode: seed.wilayaCode,
     communeCode: "",
     publicLocation: null,
@@ -294,7 +333,29 @@ function applicantProfile(seed: ApplicantSeed): SitterProfile {
     },
     acceptedSpecies: seed.species,
     acceptedKinds: {},
-    experience: { ...template.experience, species: seed.species },
+    experience,
+    housing: {
+      ...template.housing,
+      canSeparateAnimals: declared(template.housing.canSeparateAnimals),
+      secureAccess: declared(template.housing.secureAccess ?? "unknown"),
+    },
+    care: {
+      ...care,
+      presence: seed.care?.presence ?? care.presence ?? "mostOfDay",
+      maxHoursAlone: seed.care?.maxHoursAlone ?? care.maxHoursAlone ?? 4,
+      ...(boarding
+        ? {
+            movement: care.movement ?? "someRooms",
+            sleeping: care.sleeping ?? "livingSpace",
+            containment: care.containment.use ? care.containment : { use: "never", reason: { en: "", fr: "", ar: "" } },
+          }
+        : {}),
+      feeding: care.feeding ?? "ownerFoodAndRoutine",
+      emergency: {
+        canReachVet: seed.care?.canReachVet ?? (care.emergency.canReachVet === "unknown" ? "yes" : care.emergency.canReachVet),
+        plan: care.emergency.plan.fr ? care.emergency.plan : DEFAULT_PLAN,
+      },
+    },
     confirmedSections: ["experience", "limits", "housing", "availability"],
     isDemoFixture: true,
   };

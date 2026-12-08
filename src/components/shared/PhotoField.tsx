@@ -10,7 +10,9 @@ import { photoToDataUrl } from "@/utils/photo";
    A PHOTOGRAPH, CHOSEN ON THE DEVICE (Nidz 1.7 §8.3, §3) — preview, replace,
    remove.
 
-   Optional everywhere it appears, and it says so. The file never leaves the
+   Optional everywhere it appears, and it says so — except the sitter's
+   presentation photo, which an application needs (ETHALA 1.2): `required`
+   drops the « optional » mark there. The file never leaves the
    device: it is reduced to a small JPEG (`utils/photo.ts`) and kept in this
    browser, which the line under the control states in words. While the image
    is being prepared the button says so and cannot be pressed twice; a file
@@ -29,6 +31,7 @@ export default function PhotoField({
   placeholder,
   shape = "rounded",
   help,
+  required = false,
 }: {
   label: string;
   value: string | null;
@@ -36,6 +39,7 @@ export default function PhotoField({
   placeholder: ReactNode;
   shape?: "rounded" | "circle";
   help?: string;
+  required?: boolean;
 }) {
   const { t } = useTranslation();
   const id = useId();
@@ -63,7 +67,8 @@ export default function PhotoField({
   return (
     <div role="group" aria-labelledby={`${id}-label`}>
       <p id={`${id}-label`} className="text-[0.9375rem] font-medium text-foreground">
-        {label} <span className="font-normal text-muted-foreground">· {t("common.optional")}</span>
+        {label}
+        {!required && <span className="font-normal text-muted-foreground"> · {t("common.optional")}</span>}
       </p>
       <div className="mt-3 flex items-center gap-4">
         <div className={frame}>

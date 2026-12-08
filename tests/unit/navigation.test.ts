@@ -14,6 +14,8 @@ import { newMessage } from "@/data/clarification";
 import { isDestinationActive, workspaceDestinations } from "@/components/layout/workspace-nav";
 import { INITIAL_STATE, emptySitterProfile, type DemoAccount, type DemoState } from "@/state/demo/reducer";
 import type { CareRequest, SitterProfile } from "@/data/types";
+import { APPLY, emptyApplication, type SitterApplication } from "@/data/admission";
+import { approvedApplication } from "./fixtures";
 
 const account = (complete = true): DemoAccount => ({
   firstName: "Lina",
@@ -39,13 +41,27 @@ const publishable = (): SitterProfile => ({
   acceptedSpecies: ["cat"],
 });
 
-const withSitter = (profile: SitterProfile, published: boolean, extra: Partial<DemoState> = {}): DemoState => ({
+/* Updated in ETHALA 1.2: a workspace carries its admission application.
+   `published` alone never lists a profile; the application must be approved
+   (by default for the profile `publishable()` describes). */
+const withSitter = (
+  profile: SitterProfile,
+  published: boolean,
+  extra: Partial<DemoState> = {},
+  application: SitterApplication = published ? approvedApplication(publishable()) : emptyApplication(profile.id),
+): DemoState => ({
   ...INITIAL_STATE,
   entered: true,
   account: account(),
   capabilities: { owner: true, sitter: true },
-  sitter: { profile, published, idDocument: null },
+  sitter: { profile, published, hidden: false, idDocument: null, application },
   ...extra,
+});
+
+/** A draft application whose legal identity is filled in. */
+const identified = (id = "me"): SitterApplication => ({
+  ...emptyApplication(id),
+  general: { legalFirstName: "Lina", legalLastName: "Kaci", birthDate: "1990-04-02", phone: "", email: "" },
 });
 
 const request = (over: Partial<CareRequest> = {}): CareRequest => ({
@@ -69,31 +85,36 @@ describe("sitter visibility (NAV-02)", () => {
     assert.equal(sitterVisibility(withSitter(publishable(), false)), "draft");
     assert.equal(sitterVisibility(withSitter(publishable(), true)), "listed");
   });
-  test("published but missing an essential is hidden, not listed", () => {
+  test("ETHALA 1.2 — « published » without an approved application is never listed", () => {
+    assert.equal(sitterVisibility(withSitter(publishable(), true, {}, emptyApplication("me"))), "draft");
+  });
+  test("approved but missing an essential is hidden, not listed", () => {
     const lost = { ...publishable(), services: [], rates: {} };
     assert.equal(sitterVisibility(withSitter(lost, true)), "hidden");
   });
 });
 
 describe("where the sitter space begins (NAV-01)", () => {
-  test("a started, unpublished profile resumes at the dashboard, never the introduction", () => {
-    const state = withSitter(publishable(), false);
+  test("a started, unapproved profile resumes at the application dashboard, never the introduction", () => {
+    const state = withSitter(publishable(), false, {}, identified());
     assert.equal(workspaceHome(state, "sitter"), "/sitter/profile");
     assert.notEqual(workspaceHome(state, "sitter"), "/sitter/start");
   });
   test("the same draft resolves to the same place from every entry", () => {
-    const state = withSitter({ ...emptySitterProfile("me"), publicName: "Lina K.", wilayaCode: "alger" }, false);
+    const state = withSitter({ ...emptySitterProfile("me"), publicName: "Lina K.", wilayaCode: "alger" }, false, {}, identified());
     assert.equal(workspaceHome(state, "sitter"), sitterResumePath(state));
     assert.equal(sitterResumePath(state), "/sitter/profile");
   });
-  test("an owner account skips the name and phone it already gave", () => {
-    const state = withSitter(emptySitterProfile("me"), false);
-    assert.equal(sitterResumePath(state), "/sitter/join/location");
+  /* Retired in ETHALA 1.2: « an owner account skips the name and phone it
+     already gave » and « join steps in order when the account is missing ».
+     The /sitter/join steps are gone; the application asks the LEGAL identity
+     (never shown publicly) whatever the account holds. */
+  test("ETHALA 1.2 — no legal identity yet: the application's first step", () => {
+    assert.equal(sitterResumePath(withSitter(emptySitterProfile("me"), false)), APPLY.identity);
+    assert.equal(sitterResumePath({ ...withSitter(emptySitterProfile("me"), false), account: null }), APPLY.identity);
   });
-  test("join steps in order when the account is missing or incomplete", () => {
-    const base = withSitter(emptySitterProfile("me"), false);
-    assert.equal(sitterResumePath({ ...base, account: null }), "/sitter/join/name");
-    assert.equal(sitterResumePath({ ...base, account: account(false) }), "/sitter/join/phone");
+  test("ETHALA 1.2 — identity given, no area yet: the area step", () => {
+    assert.equal(sitterResumePath(withSitter(emptySitterProfile("me"), false, {}, identified())), APPLY.area);
   });
   test("no profile at all: the introduction", () => {
     assert.equal(workspaceHome({ ...INITIAL_STATE }, "sitter"), "/sitter/start");

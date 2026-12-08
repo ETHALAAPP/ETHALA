@@ -21,6 +21,7 @@ import {
 } from "@/data/care-completion";
 import { kindLabel } from "@/data/pets";
 import { RATINGS, type Rating } from "@/data/reviews";
+import type { ReviewBlock } from "@/data/eligibility";
 import { findSitter, sitterNameFor } from "@/data/repository";
 import { CARE_UNIT_KEY, type CareType, type DateRange, type SharedPet } from "@/data/types";
 import { useAppLocale } from "@/hooks/use-locale";
@@ -339,8 +340,12 @@ function StepMarker({ state }: { state: TrackStep["state"] }) {
 
 /**
  * The owner's review, after they confirmed the care. Local: kept in this
- * browser, shown on no profile, sent to nobody — said above the form and
- * again on the saved review, at full weight.
+ * browser, sent to nobody, and shown — marked as a review left on this
+ * device — on the sitter's profile in this browser only (ETHALA 1.2). Said
+ * above the form at full weight.
+ *
+ * `blocked` is `reviewEligibility`'s answer: when the owner may not review
+ * (their own sitter profile), the form is not offered and the reason is said.
  */
 export function CareReview({
   sitterName,
@@ -348,9 +353,11 @@ export function CareReview({
   onSubmit,
   draftScope,
   headingRef,
+  blocked = null,
 }: {
   sitterName: string;
   review: LocalReview | null;
+  blocked?: ReviewBlock | null;
   onSubmit: (rating: Rating, body: string) => void;
   /** The review being typed is a draft like any other form (`nidz.draft.*`):
       it survives a reload until it is saved. */
@@ -384,7 +391,7 @@ export function CareReview({
       <p className="mt-2 flex items-start gap-2 rounded-2xl bg-sand/70 p-3 text-sm text-foreground">
         <FlaskConical className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         <span>
-          <span className="font-semibold">{t("tracking.review.simTitle")}</span> {t("tracking.review.simBody")}
+          <span className="font-semibold">{t("tracking.review.simTitle")}</span> {t("tracking.review.simBody", { name: isolate(sitterName) })}
         </span>
       </p>
 
@@ -402,6 +409,8 @@ export function CareReview({
           )}
           <p className="mt-2 text-sm text-muted-foreground">{t("tracking.review.savedOn", { date: dayOf(review.createdAt, lng) })}</p>
         </div>
+      ) : blocked ? (
+        <p className="mt-4 text-base text-foreground">{t(blocked === "selfReview" ? "tracking.review.blockedSelf" : "tracking.review.blocked")}</p>
       ) : (
         <form
           className="mt-4"

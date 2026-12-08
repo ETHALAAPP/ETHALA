@@ -63,23 +63,23 @@ const withPost = (patch: Partial<CarePost> = {}, proposals: Proposal[] = []): De
 
 describe("a decline is final for that post", () => {
   test("a declined sitter cannot propose again on the same post", () => {
-    let s = withPost({}, [proposal("a", "s1")]);
+    let s = withPost({}, [proposal("a", "amina-b")]);
     s = reducer(s, { type: "respondToProposal", id: "a", status: "declined" });
-    s = reducer(s, { type: "addProposal", proposal: proposal("b", "s1") });
+    s = reducer(s, { type: "addProposal", proposal: proposal("b", "amina-b") });
     assert.equal(s.proposals.length, 1);
-    assert.equal(standingProposal(s.proposals, "post-1", "s1")?.status, "declined");
+    assert.equal(standingProposal(s.proposals, "post-1", "amina-b")?.status, "declined");
   });
   test("withdrawing still allows a new proposal", () => {
-    let s = withPost({}, [proposal("a", "s1")]);
+    let s = withPost({}, [proposal("a", "amina-b")]);
     s = reducer(s, { type: "withdrawProposal", id: "a" });
-    s = reducer(s, { type: "addProposal", proposal: proposal("b", "s1") });
+    s = reducer(s, { type: "addProposal", proposal: proposal("b", "amina-b") });
     assert.equal(s.proposals.length, 2);
   });
 });
 
 describe("editing a post", () => {
   test("changing the dates makes waiting proposals outdated — they answered another request", () => {
-    let s = withPost({}, [proposal("a", "s1"), proposal("b", "s2", { status: "declined" })]);
+    let s = withPost({}, [proposal("a", "amina-b"), proposal("b", "karim-b", { status: "declined" })]);
     s = reducer(s, { type: "updatePost", id: "post-1", patch: { dates: { start: "2030-02-01", end: "2030-02-03" } } });
     assert.equal(s.proposals.find((p) => p.id === "a")?.status, "outdated");
     assert.equal(s.proposals.find((p) => p.id === "b")?.status, "declined");
@@ -87,11 +87,11 @@ describe("editing a post", () => {
     s = reducer(s, { type: "respondToProposal", id: "a", status: "accepted" });
     assert.equal(s.posts[0].status, "open");
     /* The sitter may propose again on the new request. */
-    s = reducer(s, { type: "addProposal", proposal: proposal("c", "s1") });
-    assert.equal(s.proposals.filter((p) => p.sitterId === "s1").length, 2);
+    s = reducer(s, { type: "addProposal", proposal: proposal("c", "amina-b") });
+    assert.equal(s.proposals.filter((p) => p.sitterId === "amina-b").length, 2);
   });
   test("an edit that changes neither service nor dates keeps them waiting", () => {
-    let s = withPost({}, [proposal("a", "s1")]);
+    let s = withPost({}, [proposal("a", "amina-b")]);
     s = reducer(s, { type: "updatePost", id: "post-1", patch: { careType: "boarding" } });
     assert.equal(s.proposals[0].status, "pending");
   });
@@ -129,11 +129,11 @@ describe("past items cannot be decided, nor counted as waiting", () => {
     assert.equal(reducer(s, { type: "respondToRequest", id: "r1", status: "accepted" }).requests[0].status, "pending");
   });
   test("a proposal on a past post cannot be accepted, and is not in the owner's badge", () => {
-    const s = { ...withPost({ dates: PAST }, [proposal("a", "s1")]), account, signedIn: true };
+    const s = { ...withPost({ dates: PAST }, [proposal("a", "amina-b")]), account, signedIn: true };
     assert.equal(proposalAwaitsOwner(s.proposals[0], s.posts[0], "2026-11-25"), false);
     assert.equal(reducer(s, { type: "respondToProposal", id: "a", status: "accepted" }).posts[0].status, "open");
     assert.equal(navBadge(s, "owner", "/owner/requests"), 0);
-    const live = { ...withPost({}, [proposal("a", "s1")]), account, signedIn: true };
+    const live = { ...withPost({}, [proposal("a", "amina-b")]), account, signedIn: true };
     assert.equal(navBadge(live, "owner", "/owner/requests"), 1);
   });
 });
@@ -179,7 +179,7 @@ describe("photos across tabs", () => {
 
 describe("storage validation", () => {
   test("a stored rate must name a real service; an unparseable answer time is dropped", () => {
-    const p = restoreProposal({ ...proposal("a", "s1"), displayedRate: { amount: 500, careType: "teleport" }, respondedAt: "yesterday" });
+    const p = restoreProposal({ ...proposal("a", "amina-b"), displayedRate: { amount: 500, careType: "teleport" }, respondedAt: "yesterday" });
     assert.equal(p?.displayedRate, null);
     assert.equal(p?.respondedAt, null);
   });

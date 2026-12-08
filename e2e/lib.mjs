@@ -30,12 +30,12 @@ export function isoIn(days) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-/** The smallest stored state that skips the introduction (Nidz 1.7: a v4
+/** The smallest stored state that skips the introduction (ETHALA 1.2: a v5
     record; a seed carrying an account is a signed-in session unless the
     caller says otherwise). */
 export function seedState(extra = {}) {
   const session = extra.account ? { signedIn: true } : {};
-  return { version: 4, entered: true, ...session, ...extra };
+  return { version: 5, entered: true, ...session, ...extra };
 }
 
 export const ACCOUNT = {
@@ -156,29 +156,91 @@ export function loose(text) {
   return new RegExp([...text].map(esc).join("[\\u2066-\\u2069]*"));
 }
 
-/** A published local sitter profile — the smallest record the app restores. */
-export function publishedSitter(extra = {}) {
-  const text = (s) => ({ en: s, fr: s, ar: s });
-  return {
-    profile: {
-      id: "sitter-local",
-      publicName: "Lina K.",
-      communeCode: "hydra",
-      headline: text("I look after dogs at home."),
-      about: text(""),
-      services: ["boarding"],
-      rates: { boarding: 900 },
-      acceptedSpecies: ["dog"],
-      acceptedKinds: {},
-      maxAnimals: 1,
-      limits: [],
-      declaredUnavailable: [],
-      housing: { type: "house", outdoor: "yard", residentPets: [], canSeparateAnimals: "unknown", conditions: null },
-      isDemoFixture: false,
-      ...extra,
-    },
-    published: true,
-    hidden: false,
-    idDocument: null,
+/** An admission application approved by a fictional administrator for this
+    profile (ETHALA 1.2): the only way a local sitter becomes discoverable.
+    The approved snapshot is the profile itself, so nothing reads as a
+    change awaiting review. */
+export function approvedApplication(profile, { status = "approved", suspension = null } = {}) {
+  const at = "2026-01-02T10:00:00.000Z";
+  const general = {
+    legalFirstName: "Lina",
+    legalLastName: "Kaci",
+    birthDate: "1990-04-02",
+    phone: "+213550123456",
+    email: "",
   };
+  const identity = { documentType: "nationalId", front: "nid-front-a", back: "nid-back-a", selfie: "selfie-a" };
+  const { photoUrl: _photo, ...snapshotProfile } = profile;
+  const event = (n, action, from, to, actor = { kind: "admin", id: "admin-nadia" }) => ({
+    id: `app-${profile.id}-e${n}`,
+    at,
+    actor,
+    action,
+    from,
+    to,
+    reason: null,
+    sections: [],
+    snapshotVersion: 1,
+  });
+  return {
+    id: `app-${profile.id}`,
+    sitterId: profile.id,
+    status,
+    identityStatus: "demoVerified",
+    general,
+    identity,
+    quiz: [],
+    acknowledgments: { accuracy: true, responsibleCare: true, privacyRead: true, publishAfterApproval: true },
+    snapshots: [
+      {
+        version: 1,
+        submittedAt: at,
+        profile: snapshotProfile,
+        photoKey: null,
+        general,
+        identity,
+        quizAttemptId: null,
+        publishAfterApproval: true,
+      },
+    ],
+    approvedVersion: 1,
+    correction: null,
+    rejectionReason: null,
+    checklist: {},
+    suspension,
+    history: [
+      event(1, "submit", "draft", "submitted", { kind: "sitter" }),
+      event(2, "startReview", "submitted", "inReview"),
+      event(3, "approve", "inReview", "approved"),
+    ],
+    migratedFromSelfPublication: false,
+    isDemoFixture: false,
+  };
+}
+
+/** A local sitter profile, approved and activated (ETHALA 1.2) — the smallest
+    record the app restores as discoverable. `application: null` gives the
+    pre-1.2 shape: a self-published record that migrates to review. */
+export function publishedSitter(extra = {}, { application } = {}) {
+  const text = (s) => ({ en: s, fr: s, ar: s });
+  const profile = {
+    id: "sitter-local",
+    publicName: "Lina K.",
+    communeCode: "hydra",
+    headline: text("I look after dogs at home."),
+    about: text(""),
+    services: ["boarding"],
+    rates: { boarding: 900 },
+    acceptedSpecies: ["dog"],
+    acceptedKinds: {},
+    maxAnimals: 1,
+    limits: [],
+    declaredUnavailable: [],
+    housing: { type: "house", outdoor: "yard", residentPets: [], canSeparateAnimals: "unknown", conditions: null },
+    isDemoFixture: false,
+    ...extra,
+  };
+  const workspace = { profile, published: true, hidden: false, idDocument: null };
+  if (application === null) return workspace;
+  return { ...workspace, application: application ?? approvedApplication(profile) };
 }

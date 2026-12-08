@@ -8,9 +8,6 @@
     "back": "Retour",
     "continue": "Continuer",
     "remove": "Retirer",
-    "addPhoto": "Ajouter une photo",
-    "changePhoto": "Changer la photo",
-    "photoLocalOnly": "La photo reste sur votre appareil : cette démonstration n'envoie et n'enregistre aucun fichier.",
     "progress": "Progression",
     "backToRequests": "Retour à mes demandes",
     "loading": "Chargement…",
@@ -271,7 +268,7 @@
     "about": {
       "title": "Vous et votre expérience",
       "intro": "C'est ce qu'un propriétaire lit en premier pour se faire une idée de vous.",
-      "photoLabel": "Votre photo (facultatif)",
+      "photoLabel": "Votre photo",
       "headlineLabel": "En une phrase",
       "headlineRequired": "Écrivez une phrase qui décrit ce que vous proposez.",
       "aboutLabel": "Présentation",
@@ -769,9 +766,9 @@
       "cancelled": "Cette garde a été annulée."
     },
     "draftTitle": "Votre profil n'est pas encore visible",
-    "draftBody": "Les propriétaires ne peuvent vous adresser une demande qu'une fois votre profil publié.",
-    "hiddenTitle": "Votre profil n'apparaît plus dans les résultats",
-    "hiddenBody": "Une rubrique nécessaire à la publication a été retirée. Complétez-la pour que les propriétaires vous retrouvent.",
+    "draftBody": "Les propriétaires pourront vous adresser une demande une fois votre candidature acceptée et votre profil activé.",
+    "hiddenTitle": "Votre profil n’apparaît pas dans les résultats",
+    "hiddenBody": "Les propriétaires ne peuvent pas le trouver pour le moment. La page de votre candidature dit pourquoi et quoi faire.",
     "expiredNote": "Ces dates sont passées : cette demande ne peut plus recevoir de réponse.",
     "ownerConfirmed": "Le propriétaire a confirmé le {{date}} que la garde a eu lieu — c'est sa déclaration."
   },
@@ -1025,8 +1022,8 @@
   "workspace": {
     "toSitter": "Passer à mon espace pet-sitter",
     "toOwner": "Passer à mon espace propriétaire",
-    "continueSitter": "Continuer mon profil",
-    "completeSitter": "Compléter mon profil"
+    "continueSitter": "Continuer ma candidature",
+    "completeSitter": "Voir ma candidature"
   },
   "location": {
     "searchWilaya": "Rechercher une wilaya",
@@ -1603,9 +1600,9 @@
       "owner": "Espace propriétaire",
       "sitter": "Espace pet-sitter",
       "current": "L'espace que vous utilisez",
-      "sitterDraft": "Votre profil n'est pas encore publié — continuez-le",
+      "sitterDraft": "Votre candidature n’est pas encore validée — continuez-la",
       "sitterNone": "Garder des animaux : décrivez ce que vous proposez",
-      "sitterHidden": "Votre profil n'apparaît plus dans les résultats — complétez-le"
+      "sitterHidden": "Votre profil n’apparaît pas dans les résultats — voir pourquoi"
     },
     "help": {
       "title": "Aide et sécurité",
@@ -1928,14 +1925,14 @@
       "cancelled": "Garde annulée"
     },
     "notListed": {
-      "action": "Compléter mon profil",
+      "action": "Voir ma candidature",
       "draft": {
         "title": "Votre profil n'est pas encore visible",
-        "body": "Vous pouvez lire les demandes ; pour proposer vos services, terminez ce que la publication demande."
+        "body": "Vous pouvez lire les demandes ; vous pourrez proposer vos services une fois votre candidature acceptée."
       },
       "hidden": {
-        "title": "Votre profil n'est plus visible",
-        "body": "Un élément nécessaire à la publication a été retiré. Complétez-le pour proposer."
+        "title": "Votre profil n’est pas visible",
+        "body": "Les propriétaires ne peuvent pas le trouver pour le moment. La page de votre candidature dit pourquoi et quoi faire avant de proposer."
       }
     },
     "demoTitle": "Exemples et vos propres demandes",
@@ -2361,7 +2358,7 @@
     "review": {
       "title": "Votre avis",
       "simTitle": "Simulation.",
-      "simBody": "Cet avis reste dans ce navigateur : il n'apparaît sur aucun profil et n'est envoyé à personne.",
+      "simBody": "Cet avis reste dans ce navigateur et n’est envoyé à personne. Il apparaît sur le profil de {{name}} sur cet appareil uniquement, marqué comme avis laissé sur cet appareil.",
       "lead": "Comment s'est passée la garde avec {{name}} ?",
       "stars_one": "{{count}} étoile",
       "stars_many": "{{count}} étoiles",
@@ -2369,7 +2366,9 @@
       "needRating": "Choisissez une note de 1 à 5 étoiles.",
       "bodyLabel": "Votre commentaire (facultatif)",
       "submit": "Enregistrer mon avis",
-      "savedOn": "Enregistré sur cet appareil le {{date}}."
+      "savedOn": "Enregistré sur cet appareil le {{date}}.",
+      "blockedSelf": "Cette garde concernait votre propre profil pet-sitter : vous ne pouvez pas vous évaluer vous-même.",
+      "blocked": "Un avis n’est pas possible pour cette garde."
     }
   },
   "admission": {
@@ -2391,7 +2390,8 @@
       "approved": "Votre candidature a été acceptée. Les propriétaires peuvent vous trouver une fois votre profil activé.",
       "rejected": "Votre candidature n’a pas été acceptée. Vous pouvez la modifier et la renvoyer.",
       "withdrawn": "Vous avez retiré votre candidature. Vous pouvez la reprendre et l’envoyer à nouveau quand vous le souhaitez.",
-      "suspended": "Votre profil est suspendu par l’équipe ETHALA : il n’apparaît plus dans les recherches et ne peut pas recevoir de nouvelles demandes. Vos gardes déjà acceptées restent visibles."
+      "suspended": "Votre profil est suspendu par l’équipe ETHALA : il n’apparaît plus dans les recherches et ne peut pas recevoir de nouvelles demandes. Vos gardes déjà acceptées restent visibles.",
+      "approvedActive": "Votre candidature a été acceptée et votre profil est activé. Ci-dessous : si les propriétaires peuvent le trouver en ce moment."
     },
     "event": {
       "submit": "Candidature envoyée",
@@ -2464,7 +2464,7 @@
       },
       "animals": {
         "label": "Animaux acceptés",
-        "hint": "Catégories, races et nombre d’animaux"
+        "hint": "Catégories et nombre d’animaux"
       },
       "limits": {
         "label": "Mes limites",
@@ -2602,7 +2602,7 @@
       "statusLabel": "Où en est ma candidature",
       "reviewerSays": "Message de l’équipe ETHALA",
       "sectionsToFix": "À revoir : {{list}}.",
-      "remaining": "Encore {{n}} élément(s) à compléter avant l’envoi.",
+      "remaining": "Encore à compléter avant l’envoi : {{n}}.",
       "general": "1. Informations générales",
       "generalHint": "Votre identité et vos coordonnées restent privées.",
       "profile": "2. Profil et services",
@@ -2706,7 +2706,7 @@
       "pendingTitle": "Ma candidature envoyée",
       "changesTitle": "Envoyer mes modifications",
       "intro": "Relisez ce que l’équipe ETHALA va examiner, puis envoyez votre candidature.",
-      "missingTitle": "Encore {{n}} élément(s) avant l’envoi",
+      "missingTitle": "Encore à compléter avant l’envoi : {{n}}",
       "allDone": "Tout est prêt",
       "summary": "Ce qui sera envoyé",
       "publicName": "Nom public",
@@ -2786,7 +2786,7 @@
       "allWilayas": "Toutes les wilayas",
       "service": "Service",
       "allServices": "Tous les services",
-      "shown": "{{n}} candidature(s) sur {{total}}",
+      "shown": "Candidatures affichées : {{n}} sur {{total}}",
       "empty": "Aucune candidature ne correspond à ces filtres.",
       "clear": "Effacer les filtres",
       "fictional": "Exemple fictif",
@@ -2826,7 +2826,8 @@
         "correction": "En attente des corrections du pet-sitter.",
         "rejected": "Refusée. Le pet-sitter peut renvoyer une candidature modifiée.",
         "withdrawn": "Retirée par le pet-sitter."
-      }
+      },
+      "requirementsLegacy": "Exemple fictif approuvé avant les exigences d’ETHALA 1.2 : ce qu’il lui manquerait pour un nouveau dépôt est listé à titre d’illustration."
     },
     "check": {
       "documentReadable": "Pièce lisible et en cours de validité",
