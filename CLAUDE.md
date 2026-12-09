@@ -11,6 +11,20 @@ The brief [docs/ETHALA-1.3-IMPLEMENTATION-PROMPT.md](docs/ETHALA-1.3-IMPLEMENTAT
 
 For an actionable UI design, redesign or polish request, invoke `impeccable` with the concrete task/target first, then `emil-design-eng` with that same target before substantial UI implementation. For a narrow interaction-only task, Emil may lead. Inspect only the relevant screens, references and dependencies unless a real regression risk warrants more. Use the applicable Impeccable playbook and real rendered checks; report blockers honestly. The latest explicit user brief determines the visual direction; preserve mandatory product safeguards.
 
+## Claude Code — skill routing for web-first and premium design
+
+Project skills are installed in `.claude/skills/<name>/SKILL.md`. Invoke the corresponding skill (e.g. `/frontend-design`) when relevant; if invocation is unavailable, read the skill file and follow its workflow. The seven functional skills also have a Codex copy under `.agents/skills/`; do not load both copies in a Claude session.
+
+For substantial UI/UX work, keep **Impeccable** as primary design lead and **emil-design-eng** as interaction specialist, as described above. Use the following complementary skills by scope, not as competing design authorities:
+- `frontend-design`: distinctive art direction, layout, type, and design critique. For major redesigns, develop and compare coherent directions before implementing; obey explicit user approval boundaries.
+- `ui-ux-pro-max`: research patterns, generate design-system proposals and check accessibility; use its local Python search selectively, and do not automatically override ETHALA's approved brand anchors or install a different UI framework.
+- `web-design-guidelines`: audit affected routes/components for desktop, mobile, keyboard, responsive behavior and accessibility using the bundled reference. If asked for a whole-app audit, discover the relevant screens/files without asking the user for a file pattern.
+- `vercel-react-best-practices`: diagnose measured rendering, bundle and interaction bottlenecks. ETHALA is React 18 + Vite, not Next.js; apply compatible client-side rules only, do not adopt React 19/Next.js APIs or switch stacks without authorization.
+
+For nontrivial functional changes, use `brainstorming`, `deliver-edge-cases`, `deliver-acceptance-criteria` and `writing-plans` as appropriate; combine planning outputs, avoid redundant approval requests, and keep the user's established product decisions. Use `test-driven-development` for logic changes, `playwright` for real browser checks and `verification-before-completion` before reporting success. For browser validation use the existing e2e harness or the project-local Playwright CLI wrapper as appropriate. Do not run both unnecessarily. Use synthetic accounts and fixtures, never real identity documents.
+
+For a web-first overhaul, audit the full application before changes, then prioritize reproducible defects and compare before/after screenshots at representative viewport widths, in supported locales including RTL. Preserve mobile functionality and product safeguards. Measure performance when possible; report untested browser environments and missing evidence honestly. Do not use every skill on every minor change; load only relevant rules and references. See `docs/CLAUDE-SKILLS.md` for sources and prerequisites.
+
 ## Commands
 
 ```sh
