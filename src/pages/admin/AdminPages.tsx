@@ -246,7 +246,7 @@ export function AdminApplications() {
               <li key={r.app.id}>
                 <Link
                   to={`${ADMIN.applications}/${r.app.id}`}
-                  className="grid gap-x-4 gap-y-1 px-5 py-4 transition-colors duration-150 hover:bg-secondary/60 focus-visible:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring lg:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1.5fr)_auto_auto] lg:items-center"
+                  className="grid gap-x-4 gap-y-1 px-5 py-4 transition-colors duration-150 hover:bg-secondary/60 focus-visible:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring lg:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1.5fr)_minmax(0,1.3fr)_auto] lg:items-center"
                 >
                   <span className="min-w-0">
                     <span className="block break-words font-medium text-foreground">
@@ -257,9 +257,9 @@ export function AdminApplications() {
                       {r.app.isDemoFixture ? ` · ${t("admin.applications.fictional")}` : ` · ${t("admin.applications.thisDevice")}`}
                     </span>
                   </span>
-                  <span className="text-sm text-foreground">{wilayaName(r.wilaya, lng) ?? "—"}</span>
-                  <span className="text-sm text-foreground">{formatList(r.services.map((s) => t(`care.${s}`)), lng) || "—"}</span>
-                  <span className="text-sm tabular-nums text-muted-foreground">
+                  <span className="min-w-0 break-words text-sm text-foreground">{wilayaName(r.wilaya, lng) ?? "—"}</span>
+                  <span className="min-w-0 break-words text-sm text-foreground">{formatList(r.services.map((s) => t(`care.${s}`)), lng) || "—"}</span>
+                  <span className="min-w-0 break-words text-sm tabular-nums text-muted-foreground">
                     {quiz
                       ? quiz.criticalOk
                         ? t("admin.applications.assessment", { score: quiz.score })

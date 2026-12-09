@@ -251,6 +251,11 @@ function measure() {
     return `${tag}${el.id ? `#${el.id}` : ""} "${t.slice(0, 60)}"`;
   };
   const visible = (el) => {
+    /* ETHALA 1.3: the content of a closed <details> is not drawn (it keeps
+       stale boxes), only its <summary> is. */
+    for (let e = el, prev = null; e; prev = e, e = e.parentElement) {
+      if (e.tagName === "DETAILS" && !e.open && !(prev && prev.tagName === "SUMMARY" && prev.parentElement === e)) return false;
+    }
     for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
       const s = getComputedStyle(e);
       if (s.display === "none" || s.visibility === "hidden" || Number(s.opacity) === 0) return false;

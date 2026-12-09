@@ -103,9 +103,11 @@ for that reason: this is an Operate-mode refinement of an established world.
 | `npm run typecheck` | clean |
 | `npm run lint` | 0 errors; the 7 pre-existing shadcn fast-refresh warnings |
 | `npm run check:locales` | OK (fr `_one/_many/_other`, ar six categories for the new plurals) |
-| `npm run build` | see the commit's report |
+| `npm run build` | passes (only the existing chunk-size notice) |
 | `e2e/lot20-ethala-13.mjs` (new) | 44/44: 0/10 with critical mistakes is finalised and sent; inline confirmation; lock across reload; no score shown; justified approval refused without text; « Terminer mon profil » walks presentation → rates → availability; activation; FR/AR no raw keys, RTL, no overflow at 390 px; reduced motion |
-| lots 05, 12, 19 | updated with « Updated in ETHALA 1.3 » notes (hub, deferred rates, years moved, reassessment instead of retry, activation essentials) |
+| lots 05, 12, 15, 19 | updated with « Updated in ETHALA 1.3 » notes (hub, deferred rates, years moved, reassessment instead of retry, activation essentials) |
+| Full `npm run test:e2e` | 17/19 files on the first run: lot05 (a timing flake under load, now waits for the message) and lot15 (1.2 hub wording, updated). Both pass on rerun, and lots 19 and 20 pass again after the last fixes |
+| `e2e/audit-layout.mjs` (apply, sitter-*, admin) | 0 new problems. The sweep now ignores content of a closed `<details>`, which is not drawn. The admin list's columns now shrink and wrap (the longer assessment label overlapped the wilaya at 1024 px). The remaining findings are older: the specimen's « FICTIONAL SPECIMEN » watermark crossing its text by design, and the feed's two-line clamps |
 | Impeccable `detect` on the changed screens | no findings |
 | Rendered checks | hub (FR 390, AR 390 RTL, EN 1280), disclosed steps, assessment intro, confirmation, done screen, submit, pending hub, admin dossier (1280), approved hub (FR 390). The confirmation warning was moved beside the buttons, and the preview hint changed to « une fois votre profil actif », after these captures. |
 

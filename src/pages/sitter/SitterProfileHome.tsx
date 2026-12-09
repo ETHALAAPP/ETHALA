@@ -363,7 +363,7 @@ function StepMeter({
           <span key={i} className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-track">
             <span
               className={cn(
-                "absolute inset-0 origin-left rounded-full bg-primary transition-transform duration-[240ms] ease-out motion-reduce:transition-none rtl:origin-right",
+                "absolute inset-0 origin-left rounded-full bg-primary transition-transform ease-out [transition-duration:240ms] motion-reduce:transition-none rtl:origin-right",
                 i < progress.done ? "scale-x-100" : "scale-x-0",
               )}
             />

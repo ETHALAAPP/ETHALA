@@ -122,7 +122,9 @@ const current = async (page) =>
   await page.waitForURL(/\/sitter\//);
   check("NAV-01 the switch resumes the draft at Mon profil pet-sitter", page.url().endsWith("/sitter/profile"));
   check("the draft has the sitter bar; the profile sits under Compte", (await current(page)) === "Compte" && (await tabs(page)).length === 4);
-  check("…and says the application is in preparation", (await page.locator("main").innerText()).includes("Candidature en préparation"));
+  /* Updated in ETHALA 1.3: the stage card titles a draft « Votre candidature »
+     and continues it, instead of the 1.2 status line. */
+  check("…and says the application is in preparation", (await page.locator("main").innerText()).includes("Votre candidature") && (await page.getByRole("link", { name: "Continuer ma candidature" }).count()) === 1);
   /* Nidz 1.7: the wordmark is « Accueil » and goes where that tab goes —
      the feed, which offers to resume the profile (never the sign-up start). */
   await page.getByRole("link", { name: /^ETHALA/ }).click();
