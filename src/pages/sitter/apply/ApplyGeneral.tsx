@@ -13,6 +13,7 @@ import {
   APPLY,
   MIN_AGE,
   emailValid,
+  guidedNextPath,
   normalizeAlgerianPhone,
   oldEnough,
   type GeneralInfo,
@@ -24,16 +25,15 @@ import { useAppLocale } from "@/hooks/use-locale";
 import { isGuided, useReturnToDashboard } from "@/hooks/use-return-to-dashboard";
 import { useSave, type SaveController } from "@/hooks/use-save";
 import { useDemo } from "@/state/demo/context";
+import type { SitterWorkspace } from "@/state/demo/reducer";
 import { toISODate, today } from "@/utils/dates";
 
 /* ---------------------------------------------------------------------------
-   ETHALA 1.2 — THE APPLICATION'S PERSONAL DETAILS, IN THREE SHORT SCREENS
-   (ETHALA 1.3 moved the fourth — photo, headline and bio — to the
-   « finish my profile » steps after approval).
+   PROFILE COMPLETION — personal details, after application submission.
 
-     1. legal name and date of birth   (private)
-     2. phone and, optionally, e-mail  (private)
-     3. wilaya and, optionally, commune (public after approval)
+     1. missing legal name or date of birth (private)
+     2. missing phone or corrections to stored contact information (private)
+     3. wilaya and optional commune (public once activated)
 
    What stays private is said on the screen that asks for it, every time. The
    public name is derived (first name and initial) and never typed twice.
@@ -47,6 +47,12 @@ import { toISODate, today } from "@/utils/dates";
    ------------------------------------------------------------------------ */
 
 const TOTAL = 3;
+
+function beforeSubmission(sitter: SitterWorkspace): string | null {
+  return sitter.application.snapshots.length === 0
+    ? guidedNextPath(sitter.application, sitter, sitter.profile, toISODate(today()))
+    : null;
+}
 
 /** `next` null: the end of the first pass — continue along the guided path. */
 function useNext(next: string | null) {
@@ -144,15 +150,26 @@ export function ApplyIdentity() {
   const birthRef = useRef<HTMLInputElement>(null);
 
   if (!state.sitter) return <Navigate to="/sitter/start" replace />;
+  const admission = beforeSubmission(state.sitter);
+  if (admission) return <Navigate to={admission} replace state={{ guided: true }} />;
 
   const todayISO = toISODate(today());
+  const correctingGeneral = state.sitter.application.correction?.sections.includes("general");
+  const askFirst = correctingGeneral || !general?.legalFirstName.trim();
+  const askLast = correctingGeneral || !general?.legalLastName.trim();
+  const askBirth = correctingGeneral || !oldEnough(general?.birthDate ?? null, todayISO);
+  if (!askFirst && !askLast && !askBirth) return <Navigate to={APPLY.contact} replace />;
+
   const submit = (force: boolean) => {
+    const legalFirstName = (askFirst ? first : general?.legalFirstName ?? "").trim();
+    const legalLastName = (askLast ? last : general?.legalLastName ?? "").trim();
+    const birthDate = askBirth ? birth : general?.birthDate ?? null;
     const found = {
-      first: first.trim() ? undefined : t("admission.errors.firstRequired"),
-      last: last.trim() ? undefined : t("admission.errors.lastRequired"),
-      birth: !birth
+      first: legalFirstName ? undefined : t("admission.errors.firstRequired"),
+      last: legalLastName ? undefined : t("admission.errors.lastRequired"),
+      birth: !birthDate
         ? t("admission.errors.birthRequired")
-        : oldEnough(birth, todayISO)
+        : oldEnough(birthDate, todayISO)
           ? undefined
           : t("admission.errors.tooYoung", { age: MIN_AGE }),
     };
@@ -161,7 +178,7 @@ export function ApplyIdentity() {
     if (found.last) return lastRef.current?.focus();
     if (found.birth) return birthRef.current?.focus();
     const done = save.save(
-      { type: "saveApplicationGeneral", patch: { legalFirstName: first.trim(), legalLastName: last.trim(), birthDate: birth } },
+      { type: "saveApplicationGeneral", patch: { legalFirstName, legalLastName, birthDate } },
       { force },
     );
     if (done) next(done);
@@ -178,7 +195,7 @@ export function ApplyIdentity() {
       onSubmit={submit}
       footNote={<DemoLine>{t("admission.general.privateNote")}</DemoLine>}
     >
-      <FieldShell label={t("admission.general.firstName")} error={errors.first}>
+      {askFirst && <FieldShell label={t("admission.general.firstName")} error={errors.first}>
         {({ id, describedBy, invalid }) => (
           <Input
             id={id}
@@ -190,8 +207,8 @@ export function ApplyIdentity() {
             onChange={(e) => setFirst(e.target.value)}
           />
         )}
-      </FieldShell>
-      <FieldShell label={t("admission.general.lastName")} help={t("admission.general.lastNameHelp")} error={errors.last}>
+      </FieldShell>}
+      {askLast && <FieldShell label={t("admission.general.lastName")} help={t("admission.general.lastNameHelp")} error={errors.last}>
         {({ id, describedBy, invalid }) => (
           <Input
             id={id}
@@ -203,8 +220,8 @@ export function ApplyIdentity() {
             onChange={(e) => setLast(e.target.value)}
           />
         )}
-      </FieldShell>
-      <FieldShell
+      </FieldShell>}
+      {askBirth && <FieldShell
         label={t("admission.general.birthDate")}
         help={t("admission.general.birthHelp", { age: MIN_AGE })}
         error={errors.birth}
@@ -223,7 +240,7 @@ export function ApplyIdentity() {
             onChange={(e) => setBirth(e.target.value)}
           />
         )}
-      </FieldShell>
+      </FieldShell>}
     </GeneralStep>
   );
 }
@@ -245,22 +262,28 @@ export function ApplyContact() {
   const emailRef = useRef<HTMLInputElement>(null);
 
   if (!state.sitter) return <Navigate to="/sitter/start" replace />;
+  const admission = beforeSubmission(state.sitter);
+  if (admission) return <Navigate to={admission} replace state={{ guided: true }} />;
+  const existingPhone = normalizeAlgerianPhone(general?.phone ?? "");
+  const askPhone = !existingPhone || state.sitter.application.correction?.sections.includes("general");
+  if (!askPhone && emailValid(general?.email ?? "")) return <Navigate to={APPLY.area} replace />;
 
   const submit = (force: boolean) => {
-    const normalized = normalizeAlgerianPhone(phone);
+    const normalized = askPhone ? normalizeAlgerianPhone(phone) : existingPhone;
+    const nextEmail = general?.email ? email.trim() : "";
     const found = {
-      phone: !phone.trim()
+      phone: askPhone && !phone.trim()
         ? t("admission.errors.phoneRequired")
         : normalized
           ? undefined
           : t("admission.errors.phoneInvalid"),
-      email: emailValid(email.trim()) ? undefined : t("admission.errors.emailInvalid"),
+      email: emailValid(nextEmail) ? undefined : t("admission.errors.emailInvalid"),
     };
     setErrors(found);
     if (found.phone) return phoneRef.current?.focus();
     if (found.email) return emailRef.current?.focus();
     const done = save.save(
-      { type: "saveApplicationGeneral", patch: { phone: normalized!, email: email.trim() } },
+      { type: "saveApplicationGeneral", patch: { phone: normalized!, email: nextEmail } },
       { force },
     );
     if (done) next(done);
@@ -271,13 +294,13 @@ export function ApplyContact() {
       step={2}
       title={t("admission.general.contactTitle")}
       intro={t("admission.general.contactIntro")}
-      backTo={APPLY.identity}
+      backTo="/sitter/profile"
       formId="apply-contact"
       save={save}
       onSubmit={submit}
       footNote={<DemoLine>{t("admission.general.phoneNotVerified")}</DemoLine>}
     >
-      <FieldShell label={t("admission.general.phone")} help={t("admission.general.phoneHelp")} error={errors.phone}>
+      {askPhone && <FieldShell label={t("admission.general.phone")} help={t("admission.general.phoneHelp")} error={errors.phone}>
         {({ id, describedBy, invalid }) => (
           <Input
             id={id}
@@ -293,8 +316,8 @@ export function ApplyContact() {
             onChange={(e) => setPhone(e.target.value)}
           />
         )}
-      </FieldShell>
-      <FieldShell label={t("admission.general.email")} help={t("admission.general.emailHelp")} error={errors.email}>
+      </FieldShell>}
+      {general?.email && <FieldShell label={t("admission.general.email")} help={t("admission.general.emailHelp")} error={errors.email}>
         {({ id, describedBy, invalid }) => (
           <Input
             id={id}
@@ -310,7 +333,7 @@ export function ApplyContact() {
             onChange={(e) => setEmail(e.target.value)}
           />
         )}
-      </FieldShell>
+      </FieldShell>}
     </GeneralStep>
   );
 }
@@ -365,6 +388,8 @@ export function ApplyArea() {
   const wilayaRef = useRef<HTMLButtonElement>(null);
 
   if (!state.sitter) return <Navigate to="/sitter/start" replace />;
+  const admission = beforeSubmission(state.sitter);
+  if (admission) return <Navigate to={admission} replace state={{ guided: true }} />;
 
   const submit = (force: boolean) => {
     const problem = checkLocation(location, { wilayaRequired: true });
@@ -392,7 +417,7 @@ export function ApplyArea() {
       step={3}
       title={t("sitterFlow.location.title")}
       intro={t("admission.general.areaIntro")}
-      backTo={APPLY.contact}
+      backTo="/sitter/profile"
       formId="apply-area"
       save={save}
       onSubmit={submit}

@@ -314,7 +314,10 @@ describe("suspension and reinstatement", () => {
 describe("changes after approval", () => {
   const approved = () => {
     const { app, profile } = completeApplicant();
-    return { app: admin(admin(submit(app, profile)!, { action: "startReview" })!, { action: "approve", checklist: ALL_CHECKED })!, profile };
+    const sent = submit(app, profile)!;
+    // Before 1.4 this profile was reviewed as part of the application.
+    const legacy = { ...sent, snapshots: sent.snapshots.map((snapshot) => ({ ...snapshot, scope: undefined })) };
+    return { app: admin(admin(legacy, { action: "startReview" })!, { action: "approve", checklist: ALL_CHECKED })!, profile };
   };
   test("a rate, the presentation or removing a service are routine", () => {
     const { app, profile } = approved();

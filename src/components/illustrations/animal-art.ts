@@ -28,8 +28,7 @@ import snake192 from "@/assets/illustrations/animals/snake-192.webp";
 import snake384 from "@/assets/illustrations/animals/snake-384.webp";
 import turtle192 from "@/assets/illustrations/animals/turtle-192.webp";
 import turtle384 from "@/assets/illustrations/animals/turtle-384.webp";
-import other192 from "@/assets/illustrations/animals/other-192.webp";
-import other384 from "@/assets/illustrations/animals/other-384.webp";
+import paw from "@/assets/illustrations/animals/3d-paw.svg";
 
 export const ANIMAL_ART: Record<PetCategory, { small: string; large: string }> = {
   dog: { small: dog192, large: dog384 },
@@ -45,5 +44,5 @@ export const ANIMAL_ART: Record<PetCategory, { small: string; large: string }> =
   turtle: { small: turtle192, large: turtle384 },
   snake: { small: snake192, large: snake384 },
   chameleon: { small: chameleon192, large: chameleon384 },
-  other: { small: other192, large: other384 },
+  other: { small: paw, large: paw },
 };

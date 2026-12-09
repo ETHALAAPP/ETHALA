@@ -12,11 +12,11 @@ import { Button } from "@/components/ui/button";
 import { placeName } from "@/data/algeria";
 import { postPath } from "@/data/navigation";
 import { forSharing, kindLabel } from "@/data/pets";
-import { duplicateOpenPost, publicNameOf, type CarePost } from "@/data/publications";
+import { duplicateOpenPost, publicNameOf, validPostCare, type CarePost } from "@/data/publications";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useSave } from "@/hooks/use-save";
 import { useDemo } from "@/state/demo/context";
-import { formatDateRange } from "@/utils/dates";
+import { formatDateRange, toISODate, today } from "@/utils/dates";
 import { isolate } from "@/utils/format";
 
 import { stepPath, useNeedFlow } from "./animal-draft";
@@ -51,7 +51,9 @@ export default function NeedPublish() {
   const account = state.account;
   if (!account) return <Navigate to="/welcome" replace />;
   if (!pet || !need.wilayaCode) return <Navigate to={stepPath("pet", "")} replace />;
-  if (!need.careType || !need.dates) return <Navigate to={stepPath("care", flow.search)} replace />;
+  if (!need.careType || !need.dates || !validPostCare(pet.species, need.careType, need.dates, toISODate(today()))) {
+    return <Navigate to={stepPath("care", flow.search)} replace />;
+  }
 
   const duplicate = duplicateOpenPost(state.posts, {
     petId: pet.id,

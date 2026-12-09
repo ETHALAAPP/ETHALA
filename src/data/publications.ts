@@ -34,6 +34,15 @@
 import type { CareCompletion } from "./care-completion";
 import type { OwnerLocation } from "./location";
 import { CARE_TYPES, type CareType, type DateRange, type SharedPet } from "./types";
+import { servicesFor } from "./animal-catalogue";
+import { isISODate } from "@/utils/dates";
+
+export function validPostCare(species: SharedPet["species"], care: CareType | null, dates: DateRange | null, todayISO: string): boolean {
+  return care !== null && servicesFor(species).includes(care) && Boolean(
+    dates && isISODate(dates.start) && isISODate(dates.end) && dates.start >= todayISO && dates.end >= dates.start &&
+    (care !== "walk" || dates.start === dates.end),
+  );
+}
 
 export type PostStatus = "open" | "accepted" | "withdrawn" | "cancelled";
 export const POST_STATUSES: readonly PostStatus[] = ["open", "accepted", "withdrawn", "cancelled"];

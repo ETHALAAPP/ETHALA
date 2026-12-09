@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
+import { Megaphone, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate } from "react-router-dom";
 
@@ -12,6 +13,7 @@ import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
 import { Button } from "@/components/ui/button";
 import { checkLocation, normalizeCommuneId, normalizeWilayaId, wilayaName, wilayaPosition } from "@/data/algeria";
 import { ownerLocation, pointWilaya, publicPoint, type OwnerLocation } from "@/data/location";
+import { criteriaFromNeed, criteriaToParams } from "@/data/criteria";
 import { useDraftField } from "@/hooks/use-form-draft";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useSave } from "@/hooks/use-save";
@@ -21,6 +23,7 @@ import { stepPath, useNeedFlow } from "./animal-draft";
 
 const FORM_ID = "need-location";
 const SCOPE = "need-location";
+type Destination = "search" | "publish" | "continue";
 
 export default function NeedLocation() {
   const { t } = useTranslation();
@@ -52,6 +55,7 @@ export default function NeedLocation() {
   );
   const [error, setError] = useState<string>();
   const wilayaRef = useRef<HTMLButtonElement>(null);
+  const lastAction = useRef<Destination>("continue");
   const selectedPoint = choice.mode === "administrative" ? null : publicPoint({ publicLocation: choice });
   const selectedWilaya = selectedPoint ? pointWilaya(selectedPoint.point) : null;
 
@@ -59,7 +63,8 @@ export default function NeedLocation() {
   const pet = petId ? state.pets.find((p) => p.id === petId) : null;
   if (!pet) return <Navigate to={stepPath("pet", "")} replace />;
 
-  const submit = () => {
+  const submit = (destination: Destination) => {
+    lastAction.current = destination;
     const place = choice.mode === "administrative" ? location : { wilayaCode: selectedWilaya, communeCode: null };
     const problem = checkLocation(place, { wilayaRequired: true });
     if (problem) {
@@ -79,7 +84,16 @@ export default function NeedLocation() {
         step: "care",
       },
     });
-    if (saved) navigate(stepPath("care", flow.search));
+    if (!saved) return;
+    if (destination === "search") {
+      const criteria = criteriaFromNeed({ ...saved.need, careType: null, dates: null, minPrice: null, maxPrice: null });
+      navigate({ pathname: "/search", search: new URLSearchParams(criteriaToParams(criteria)).toString() });
+      return;
+    }
+    const params = new URLSearchParams(flow.search);
+    if (destination === "publish") params.set("intent", "publish");
+    else params.delete("intent");
+    navigate(stepPath("care", params.size ? `?${params}` : ""));
   };
 
   return (
@@ -93,9 +107,13 @@ export default function NeedLocation() {
         intro={t("needFlow.location.intro")}
         titleAdornment={<InfoTip topic={t("need.location.title")}>{t("locationPicker.disclosure.owner")}</InfoTip>}
         headerExtra={<DraftNotice save={save} />}
-        action={<Button type="submit" form={FORM_ID} size="lg">{t("common.continue")}</Button>}
+        action={<Button type="button" size="lg" onClick={() => submit("search")}><Search aria-hidden="true" />{t("needFlow.care.see")}</Button>}
+        secondaryAction={<>
+          <Button type="button" variant="surface" size="lg" onClick={() => submit("publish")}><Megaphone aria-hidden="true" />{t("needFlow.care.publish")}</Button>
+          <Button type="submit" form={FORM_ID} variant="ghost" size="lg">{t("common.continue")}</Button>
+        </>}
       >
-        <form id={FORM_ID} noValidate className="space-y-6" onSubmit={(event) => { event.preventDefault(); submit(); }}>
+        <form id={FORM_ID} noValidate className="space-y-6" onSubmit={(event) => { event.preventDefault(); submit("continue"); }}>
           <LocationMethods
             value={choice.mode}
             onChange={(mode) => {
@@ -124,7 +142,7 @@ export default function NeedLocation() {
               <Button type="button" variant="surface" onClick={() => setSheet(choice.mode)}>{t("locationPicker.change")}</Button>
             </div>
           )}
-          <SaveFeedback save={save} onRetry={submit} />
+          <SaveFeedback save={save} onRetry={() => submit(lastAction.current)} />
         </form>
       </FlowScreen>
       {sheet && (

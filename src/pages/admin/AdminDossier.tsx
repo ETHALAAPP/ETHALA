@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAdminSession } from "@/data/admin-session";
 import { getDemoAdmin } from "@/data/admins";
 import {
-  CHECK_IDS,
+  reviewChecks,
   CORRECTION_SECTIONS,
   EMPTY_CHECKLIST,
   JUSTIFICATION_MIN,
@@ -103,7 +103,8 @@ export default function AdminDossier() {
   const expired = documentExpired(identity, todayISO);
   const changes = live ? criticalChanges(app, live) : [];
   const reviewing = app.status === "inReview";
-  const allChecked = CHECK_IDS.every((c) => checklist[c]);
+  const checks = reviewChecks(app);
+  const allChecked = checks.every((c) => checklist[c]);
   const name = `${general.legalFirstName} ${general.legalLastName}`.trim();
 
   const run = (decision: Parameters<typeof action.run>[0]) => {
@@ -243,7 +244,7 @@ export default function AdminDossier() {
           </section>
 
           {/* --------------------------------------------- public preview */}
-          {submitted && (
+          {submitted && snapshot?.scope !== "assessmentIdentity" && (
             <section aria-labelledby="d-preview" className="rounded-3xl bg-background">
               <h2 id="d-preview" className="text-title font-semibold text-foreground">
                 {t("admin.dossier.preview")}
@@ -310,7 +311,7 @@ export default function AdminDossier() {
                 <fieldset>
                   <legend className="text-sm font-medium text-foreground">{t("admin.dossier.checklist")}</legend>
                   <ul className="mt-3 space-y-2.5">
-                    {CHECK_IDS.map((c) => (
+                    {checks.map((c) => (
                       <li key={c}>
                         <label className="flex cursor-pointer items-start gap-3 text-[0.9375rem] leading-snug text-foreground">
                           <Checkbox
@@ -350,7 +351,7 @@ export default function AdminDossier() {
                   <fieldset>
                     <legend className="text-sm font-medium text-foreground">{t("admin.decision.sections")}</legend>
                     <ul className="mt-2 grid grid-cols-2 gap-2">
-                      {CORRECTION_SECTIONS.map((s) => (
+                      {CORRECTION_SECTIONS.filter((s) => snapshot?.scope !== "assessmentIdentity" || s === "assessment" || s === "identity").map((s) => (
                         <li key={s}>
                           <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
                             <Checkbox

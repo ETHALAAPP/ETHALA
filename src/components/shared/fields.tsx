@@ -358,6 +358,7 @@ export function LocationFields({
  */
 export function DateRangeField({
   singleDay,
+  requireEndSelection = false,
   value,
   onChange,
   startLabel,
@@ -369,6 +370,7 @@ export function DateRangeField({
 }: {
   startRef?: React.Ref<HTMLInputElement>;
   singleDay: boolean;
+  requireEndSelection?: boolean;
   value: DateRange | null;
   onChange: (next: DateRange | null) => void;
   startLabel: string;
@@ -384,7 +386,7 @@ export function DateRangeField({
     if (singleDay) return onChange({ start, end: start });
     /* An end before the new start is not an error to report, it is a value to
        correct: pull it along rather than making the owner fix it. */
-    const end = value && value.end >= start ? value.end : start;
+    const end = value && value.end >= start ? value.end : requireEndSelection ? "" : start;
     onChange({ start, end });
   };
 
@@ -418,7 +420,7 @@ export function DateRangeField({
               disabled={!value?.start}
               aria-describedby={describedBy}
               onChange={(e) =>
-                value?.start && onChange({ start: value.start, end: e.target.value || value.start })
+                value?.start && onChange({ start: value.start, end: e.target.value || (requireEndSelection ? "" : value.start) })
               }
             />
           )}

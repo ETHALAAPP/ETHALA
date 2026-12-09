@@ -1,4 +1,17 @@
 {
+  "ethala14": {
+    "applicationPending": "En attente",
+    "profilePendingHint": "Complétez ces trois rubriques obligatoires pendant l’examen de votre candidature.",
+    "food": {
+      "question": "Fournissez-vous la nourriture de l’animal ?",
+      "yes": "Oui",
+      "no": "Non",
+      "required": "Indiquez si vous fournissez la nourriture de l’animal.",
+      "provided": "Nourriture fournie",
+      "notProvided": "Nourriture non fournie",
+      "unspecified": "Nourriture : non renseigné"
+    }
+  },
   "common": {
     "appName": "ETHALA",
     "language": "Langue",
@@ -2620,8 +2633,8 @@
       "publicProfileHint": "Ce que verront les propriétaires une fois le profil activé. Une bio, une galerie et des préférences facultatives peuvent être ajoutées à tout moment.",
       "approvedApplication": "Ma candidature acceptée",
       "approvedApplicationHint": "Modifier votre identité, votre zone, vos animaux ou vos conditions de garde les renvoie en examen.",
-      "application": "Les cinq étapes",
-      "applicationHint": "Dans l’ordre que vous voulez. Les tarifs, la photo et les disponibilités viennent après l’acceptation."
+      "application": "Candidature",
+      "applicationHint": "Terminez l’évaluation, puis ajoutez la carte d’identité et le selfie."
     },
     "quiz": {
       "title": "Évaluation",
@@ -2734,8 +2747,8 @@
       "withdrawWarning": "Retirer arrête l’examen. Vous pourrez renvoyer votre candidature plus tard.",
       "demoTitle": "Prototype",
       "demoBody": "L’envoi est simulé : rien ne quitte cet appareil. L’examen se fait dans l’espace d’administration de démo.",
-      "afterTitle": "Après l’acceptation",
-      "afterBody": "Votre profil reste privé. Vous ajoutez ensuite une photo et une phrase d’accroche, vos tarifs et vos disponibilités, et vous l’activez vous-même quand vous êtes prêt."
+      "afterTitle": "Pendant l’examen",
+      "afterBody": "Vous pouvez compléter votre profil pendant l’examen de votre candidature. Vous pourrez l’activer une fois la candidature acceptée et le profil complet."
     },
     "preview": {
       "intro": "Voici ce que les propriétaires verront si votre candidature est acceptée et votre profil activé.",
@@ -2745,7 +2758,7 @@
     "stage": {
       "preparing": {
         "title": "Votre candidature",
-        "body": "Cinq étapes courtes. Vos réponses sont enregistrées au fur et à mesure ; envoyez la candidature quand tout est prêt."
+        "body": "Répondez aux 10 questions d’évaluation, puis terminez l’étape d’identité pour envoyer votre candidature."
       },
       "pending": {
         "title": "Candidature envoyée",
@@ -2761,7 +2774,7 @@
       },
       "approvedIncomplete": {
         "title": "Candidature acceptée",
-        "body": "Votre profil reste privé pour l’instant. Terminez trois étapes courtes — présentation, tarifs et disponibilités — puis activez-le quand vous êtes prêt."
+        "body": "Complétez les rubriques obligatoires, puis activez votre profil quand vous êtes prêt."
       },
       "ready": {
         "title": "Prêt à être activé",
@@ -2779,15 +2792,15 @@
     "step": {
       "personal": {
         "label": "Informations personnelles",
-        "hint": "Nom, date de naissance, téléphone et wilaya — privés"
+        "hint": "Coordonnées, zone d’intervention et présentation publique"
       },
       "experience": {
         "label": "Expérience et services",
-        "hint": "Les animaux acceptés, vos services et ce que vous savez faire"
+        "hint": "Animaux acceptés, expérience, services, tarifs et nourriture"
       },
       "care": {
         "label": "Garde et sécurité",
-        "hint": "Conditions de garde, plan d’urgence et vos limites"
+        "hint": "Conditions de garde, plan d’urgence, limites et disponibilités"
       },
       "assessment": {
         "label": "Évaluation",
@@ -2814,7 +2827,7 @@
       "step": "Étape {{current}} sur {{total}} · {{name}}",
       "meter": "Étapes terminées : {{done}}/{{total}} · Ensuite : {{name}}",
       "allDone": {
-        "admission": "Les cinq étapes sont terminées.",
+        "admission": "Les deux étapes de candidature sont terminées.",
         "publication": "Votre profil public est complet."
       },
       "label": {

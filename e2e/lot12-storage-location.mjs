@@ -175,11 +175,23 @@ const sitterState = (sitter = sitterDraft()) =>
      Updated in ETHALA 1.2: a sitter no longer publishes; an APPROVED
      application is activated from the dashboard (« Activate my profile »),
      the same one-tap write with the same refusal and retry.
-     Updated in ETHALA 1.3: activation needs the publication essentials, so
-     the seed carries a photo and a confirmed availability. */
+     ETHALA 1.4: the seed meets all three profile sections. */
+  const text = (value) => ({ en: value, fr: value, ar: value });
   const sitter = publishedSitter({
     photoUrl: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
-    confirmedSections: ["availability"],
+    confirmedSections: ["availability", "experience", "housing", "limits"],
+    foodProvided: true,
+    experience: {
+      species: ["dog"], puppiesKittens: "yes", seniors: "yes", specialNeeds: "notEncountered",
+      oralMedication: "yes", multipleAnimals: "yes", reactiveAnimals: "no", paidBefore: "no",
+    },
+    professional: { kind: "none" },
+    housing: { type: "house", outdoor: "yard", residentPets: [], canSeparateAnimals: "yes", secureAccess: "yes", conditions: null },
+    care: {
+      presence: "mostOfDay", maxHoursAlone: 4, movement: "wholeHome", sleeping: "livingSpace",
+      containment: { use: "never" }, feeding: "sitterProvides",
+      emergency: { canReachVet: "yes", plan: text("Call the owner and contact the local veterinarian.") },
+    },
   });
   sitter.published = false;
   const { context, newTab } = await tabs({ state: sitterState(sitter) });
@@ -305,10 +317,7 @@ const sitterState = (sitter = sitterDraft()) =>
   let st = await storedState(page);
   check("wilaya only: registration continues", st.sitter.profile.wilayaCode === "aflou" && st.sitter.profile.communeCode === "");
   await page.goto(`${BASE}/sitter/profile`);
-  /* Updated in ETHALA 1.3: this seed's application is approved, so its
-     steps sit under « My approved application », and the area is one of
-     the screens the personal-details step discloses. */
-  await page.locator("summary", { hasText: "My approved application" }).click();
+  /* The area is one of the screens the personal-details step discloses. */
   await page.locator("summary", { hasText: "Personal details" }).click();
   const identityDone = await page
     .getByRole("link", { name: /Area — answered/ })

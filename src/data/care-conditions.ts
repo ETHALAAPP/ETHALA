@@ -86,6 +86,13 @@ export const FEEDING_PLANS: readonly FeedingPlan[] = [
   "sitterProvides",
 ];
 
+/** Keep the detailed routine consistent with the pricing declaration. */
+export function feedingForOffer(plan: FeedingPlan | null, foodProvided?: boolean | null): FeedingPlan | null {
+  if (foodProvided === true) return "sitterProvides";
+  if (foodProvided === false && plan === "sitterProvides") return null;
+  return plan;
+}
+
 /** How the animal travels, if it travels at all. */
 export type TransportMode = "onFoot" | "ownVehicle" | "taxi" | "noTransport";
 export const TRANSPORT_MODES: readonly TransportMode[] = [

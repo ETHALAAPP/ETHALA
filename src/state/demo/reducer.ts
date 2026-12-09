@@ -50,6 +50,7 @@ import {
   restoreProposal,
   type CarePost,
   type Proposal,
+  validPostCare,
 } from "@/data/publications";
 import { DEFAULT_PREFERENCES, restorePreferences, type Preferences } from "@/data/preferences";
 import {
@@ -65,7 +66,9 @@ import type { AppLocale } from "@/i18n";
 import {
   applyAdminDecision,
   applySitterDecision,
+  profileReviewBaseline,
   approvedSnapshot,
+  makeSnapshot,
   emptyApplication,
   migratedApplication,
   publicNameFrom,
@@ -84,7 +87,7 @@ import { getDemoAdmin } from "@/data/admins";
 import { restoreModeration, type ReviewModeration } from "@/data/review-moderation";
 import { isCapability, REQUIRED_CAPABILITIES } from "@/data/types";
 import { reviewEligibility, sitterAcceptsNewRequests, sitterMaySendProposals } from "@/data/eligibility";
-import { emptyCareConditions, restoreCareConditions } from "@/data/care-conditions";
+import { emptyCareConditions, feedingForOffer, restoreCareConditions } from "@/data/care-conditions";
 import { forSharing, restorePet, restorePhoto } from "@/data/pets";
 import { restoreRequestDraft, type RequestDraft } from "@/data/request-draft";
 import { canClarify, restoreThread, type ClarificationMessage } from "@/data/clarification";
@@ -322,6 +325,7 @@ export function emptySitterProfile(id: string): SitterProfile {
     },
     services: [],
     rates: {},
+    foodProvided: null,
     acceptedSpecies: [],
     acceptedKinds: {},
     maxAnimals: 1,
@@ -636,6 +640,7 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
     /* ------------------------------------------------ published requests */
 
     case "publishPost":
+      if (!validPostCare(action.post.pet.species, action.post.careType, action.post.dates, toISODate(today()))) return state;
       /* Idempotent on the id the confirmation screen minted once, so a second
          tap — or a second tab replaying the same confirmation — cannot
          publish the same request twice (§13.2). */
@@ -664,6 +669,7 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
       if (!post || !acceptsProposals(post, toISODate(today()))) return state;
       const at = new Date().toISOString();
       const next = { ...post, ...action.patch, updatedAt: at };
+      if (!validPostCare(next.pet.species, next.careType, next.dates, toISODate(today()))) return state;
       if (next.wilayaCode !== post.wilayaCode || next.communeCode !== post.communeCode) next.publicLocation = null;
       /* A proposal answered the request as it was. Once the service or the
          dates change it answers another one, so it can no longer be
@@ -839,7 +845,10 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
         ...state,
         capabilities: { ...state.capabilities, sitter: true },
         sitter: state.sitter ?? {
-          profile: emptySitterProfile(action.id),
+          profile: {
+            ...emptySitterProfile(action.id),
+            publicName: publicNameFrom({ legalFirstName: state.account?.firstName ?? "", legalLastName: state.account?.lastName ?? "" }),
+          },
           published: false,
           hidden: false,
           /* Prefilled from the account: a person is never asked twice for
@@ -857,32 +866,38 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
         },
       };
 
-    case "patchSitterProfile":
-      return state.sitter
-        ? {
-            ...state,
-            sitter: {
-              ...state.sitter,
-              profile: {
-                ...state.sitter.profile,
-                ...action.patch,
-                publicLocation: action.patch.publicLocation === undefined
-                  ? state.sitter.profile.publicLocation
-                  : sitterPublicArea(action.patch.publicLocation),
-              },
-            },
-          }
-        : state;
+    case "patchSitterProfile": {
+      const sitter = state.sitter;
+      if (!sitter) return state;
+      const profile = { ...sitter.profile, ...action.patch };
+      const feeding = feedingForOffer(profile.care.feeding, profile.foodProvided);
+      return {
+        ...state,
+        sitter: {
+          ...sitter,
+          profile: {
+            ...profile,
+            care: feeding === profile.care.feeding ? profile.care : { ...profile.care, feeding },
+            publicLocation: action.patch.publicLocation === undefined
+              ? sitter.profile.publicLocation
+              : sitterPublicArea(action.patch.publicLocation),
+          },
+        },
+      };
+    }
 
-    case "publishSitterProfile":
+    case "publishSitterProfile": {
       /* « Activer mon profil » — ETHALA 1.3: only once the application is
          APPROVED, not suspended, nothing critical awaits review AND the
          publication requirements are met (`canActivate`). Nothing
          self-publishes, and approval alone publishes nothing. It is the
          moment the account moves to the sitter side. */
-      return state.sitter && canActivate(state.sitter.application, state.sitter.profile)
-        ? { ...state, activeWorkspace: "sitter", sitter: { ...state.sitter, published: true } }
-        : state;
+      const sitter = state.sitter;
+      if (!sitter || !canActivate(sitter.application, sitter.profile)) return state;
+      const app = sitter.application;
+      const activationBaseline = app.activationBaseline ?? makeSnapshot(app, sitter.profile, new Date().toISOString());
+      return { ...state, activeWorkspace: "sitter", sitter: { ...sitter, published: true, application: { ...app, activationBaseline } } };
+    }
 
     /* ---------------------------------------- the admission application */
 
@@ -903,7 +918,7 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
     }
 
     case "setApplicationIdentity":
-      return state.sitter
+      return state.sitter && state.sitter.application.status !== "submitted" && state.sitter.application.status !== "inReview"
         ? {
             ...state,
             sitter: {
@@ -956,8 +971,21 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
       /* Back to what was approved, for the critical facts only: routine edits
          made since (rates, text, availability) are kept. */
       const sitter = state.sitter;
-      const approved = sitter && approvedSnapshot(sitter.application);
-      if (!sitter || !approved) return state;
+      const decision = sitter && approvedSnapshot(sitter.application);
+      if (!sitter || !decision) return state;
+      const approved = profileReviewBaseline(sitter.application);
+      if (!approved) {
+        const current = sitter.application.general;
+        const general = { ...current, ...Object.fromEntries(Object.entries(decision.general).filter(([, value]) => value)) };
+        return {
+          ...state,
+          sitter: {
+            ...sitter,
+            application: { ...sitter.application, identity: { ...decision.identity }, general },
+            profile: { ...sitter.profile, publicName: publicNameFrom(general) },
+          },
+        };
+      }
       const before = approved.profile;
       return {
         ...state,
@@ -975,7 +1003,7 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
             ) as SitterProfile["rates"],
             maxAnimals: before.maxAnimals,
             housing: before.housing,
-            care: before.care,
+            care: { ...before.care, feeding: feedingForOffer(before.care.feeding, sitter.profile.foodProvided) },
           },
         },
       };
@@ -1209,6 +1237,7 @@ function restoreSitter(value: unknown): SitterWorkspace | null {
     ],
     experience: restoreExperience(profile.experience, empty.experience),
     serviceDurations: restoreDurations(profile.serviceDurations),
+    foodProvided: typeof profile.foodProvided === "boolean" ? profile.foodProvided : null,
     professional: {
       ...empty.professional,
       ...(profile.professional ?? {}),
@@ -1234,17 +1263,21 @@ function restoreSitter(value: unknown): SitterWorkspace | null {
      approved), and it stops being public until an administrator approves
      it. Its declarations are all kept. */
   const storedApplication = restoreApplication(workspace.application, restored.id);
+  restored.care.feeding = feedingForOffer(restored.care.feeding, restored.foodProvided);
   let application = storedApplication ?? migratedApplication(restored.id, workspace.published === true, new Date().toISOString());
   /* A snapshot's profile is read with the same rules as the live one (a
      snapshot missing `care` would otherwise crash the comparison). An
      approval whose snapshot does not survive is not believed. */
-  const snapshots = application.snapshots.flatMap((s) => {
+  const restoreSnapshotProfile = (s: NonNullable<typeof application.activationBaseline>) => {
     const read = restoreSitter({ profile: s.profile })?.profile;
     if (!read) return [];
     const { photoUrl: _photo, ...rest } = read;
     return [{ ...s, profile: rest }];
-  });
-  application = { ...application, snapshots };
+  };
+  const snapshots = application.snapshots.flatMap(restoreSnapshotProfile);
+  const activationBaseline = application.activationBaseline ? restoreSnapshotProfile(application.activationBaseline)[0] : undefined;
+  application = { ...application, snapshots, activationBaseline };
+  if (!restored.publicName.trim()) restored.publicName = publicNameFrom(application.general);
   if (application.approvedVersion !== null && !snapshots.some((s) => s.version === application.approvedVersion)) {
     application = {
       ...application,

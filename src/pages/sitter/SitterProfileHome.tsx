@@ -4,16 +4,13 @@ import { useTranslation } from "react-i18next";
 import { Link, Navigate } from "react-router-dom";
 import {
   ArrowRight,
-  CalendarDays,
   Check,
   ChevronDown,
   ClipboardCheck,
   HandHeart,
   House,
   IdCard,
-  ImageIcon,
   UserRound,
-  Wallet,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -55,20 +52,9 @@ import type { AppLocale } from "@/i18n";
 /**
  * « Mon profil pet-sitter » — the sitter's application and public profile.
  *
- * ETHALA 1.3 simplified it. It used to be three permanent checklists of
- * thirteen rows. It is now, in order:
- *
- *   1. ONE stage card — where things stand, the team's message when there is
- *      one, a compact step meter, and ONE primary action that opens the next
- *      unanswered step (`guidedNextPath`); each step then continues to the
- *      next as it is saved.
- *   2. The steps themselves, compact: five for the application (personal
- *      details; experience and services; care and safety; assessment;
- *      identity), each disclosing its screens only when opened; after
- *      approval, the three « finish my profile » steps (presentation; rates
- *      and durations; availability) — and the approved application folded
- *      away, since changing it means a new review.
- *   3. The history.
+ * The application begins with assessment and identity. While it is under
+ * review, the required profile sections appear above the application status.
+ * Approval opens activation only after those profile sections are complete.
  *
  * No review time is promised anywhere, because none can be. Completeness is
  * administrative (§118): it says what is answered, never how good or how
@@ -83,9 +69,6 @@ const STEP_ICON: Record<AdmissionStep | PublicationStep, LucideIcon> = {
   care: House,
   assessment: ClipboardCheck,
   identity: IdCard,
-  presentation: ImageIcon,
-  rates: Wallet,
-  availability: CalendarDays,
 };
 
 export default function SitterProfileHome() {
@@ -110,57 +93,73 @@ export default function SitterProfileHome() {
   const next = nextAction(app, flags, profile, todayISO);
   const guided = guidedNextPath(app, flags, profile, todayISO);
   const admission = admissionRequirements(app, profile, todayISO);
-  const publication = publicationRequirements(profile);
+  const publication = publicationRequirements(app, profile);
   const changes = criticalChanges(app, profile);
   const visibility = sitterVisibility(state);
   const approved = app.status === "approved";
   const editable = stage === "preparing" || stage === "correction" || stage === "rejected";
   const correctionSections = app.status === "correction" ? (app.correction?.sections ?? []) : [];
 
-  /* The meter follows the stage: the five application steps while it is
-     being written, the three publication steps once approved. */
+  /* The application and the profile have independent progress meters. */
   const meter =
     editable ? stepProgress(admission, ADMISSION_STEPS) : stage === "approvedIncomplete" || stage === "ready" ? stepProgress(publication, PUBLICATION_STEPS) : null;
-  const blockers = stage === "active" ? notDiscoverableReasons(app, flags, profile).filter((b) => b !== "notActivated" && b !== "notApproved" && b !== "suspended" && b !== "publicationIncomplete") : [];
+  const blockers = stage === "active" ? notDiscoverableReasons(app, flags, profile).filter((b) => b !== "notActivated" && b !== "notApproved" && b !== "suspended") : [];
 
   const ok = (...ids: string[]) => ids.every((id) => admission.find((r) => r.id === id)?.ok ?? true);
-  const boarding = profile.services.includes("boarding");
   const admissionSubs: Record<AdmissionStep, Sub[]> = {
-    personal: [
-      { id: "identity", path: APPLY.identity, done: ok("legalName", "birthDate") },
-      { id: "contact", path: APPLY.contact, done: ok("phone") },
-      { id: "area", path: APPLY.area, done: ok("area") },
-    ],
-    experience: [
-      { id: "animals", path: APPLY.animals, done: ok("animals") },
-      { id: "services", path: APPLY.services, done: ok("services") },
-      { id: "experience", path: APPLY.experience, done: ok("experience") },
-      { id: "professional", path: APPLY.professional, done: ok("professional") },
-    ],
-    care: [
-      ...(boarding ? [{ id: "housing", path: APPLY.housing, done: ok("housing") }] : []),
-      { id: "care", path: APPLY.care, done: ok("boardingCare", "feeding", "emergency") },
-      { id: "limits", path: APPLY.limits, done: ok("limits") },
-    ],
     assessment: [{ id: "quiz", path: APPLY.quiz, done: ok("assessment") }],
     identity: [{ id: "documents", path: APPLY.documents, done: ok("identity") }],
   };
-  /* Which application steps the team asked to correct. */
-  const STEP_SECTIONS: Record<AdmissionStep, string[]> = {
-    personal: ["general"],
+  const STEP_SECTIONS: Record<AdmissionStep | PublicationStep, string[]> = {
+    personal: ["general", "presentation"],
     experience: ["services", "animals", "experience"],
     care: ["housing", "care"],
     assessment: ["assessment"],
     identity: ["identity"],
   };
-  const flagged = (step: AdmissionStep) => STEP_SECTIONS[step].some((s) => correctionSections.includes(s as never));
+  const flagged = (step: AdmissionStep | PublicationStep) => STEP_SECTIONS[step].some((section) => correctionSections.some((selected) => selected === section));
 
   const pubOk = (...ids: string[]) => ids.every((id) => publication.find((r) => r.id === id)?.ok ?? true);
   const publicationSubs: Record<PublicationStep, Sub[]> = {
-    presentation: [{ id: "presentation", path: APPLY.about, done: pubOk("photo", "headline", "area", "animals", "housing") }],
-    rates: [{ id: "rates", path: APPLY.services, done: pubOk("rates", "durations") }],
-    availability: [{ id: "availability", path: APPLY.availability, done: pubOk("availability") }],
+    personal: [
+      ...(!pubOk("legalName", "birthDate") ? [{ id: "identity", path: APPLY.identity, done: false }] : []),
+      ...(!pubOk("phone") ? [{ id: "contact", path: APPLY.contact, done: false }] : []),
+      { id: "area", path: APPLY.area, done: pubOk("area") },
+      { id: "presentation", path: APPLY.about, done: pubOk("photo", "headline") },
+    ],
+    experience: [
+      { id: "animals", path: APPLY.animals, done: pubOk("animals") },
+      { id: "services", path: APPLY.services, done: pubOk("services", "rates", "durations", "foodProvided") },
+      { id: "experience", path: APPLY.experience, done: pubOk("experience") },
+      { id: "professional", path: APPLY.professional, done: pubOk("professional") },
+    ],
+    care: [
+      ...(profile.services.includes("boarding") ? [{ id: "housing", path: APPLY.housing, done: pubOk("housing") }] : []),
+      { id: "care", path: APPLY.care, done: pubOk("boardingCare", "feeding", "emergency") },
+      { id: "limits", path: APPLY.limits, done: pubOk("limits") },
+      { id: "availability", path: APPLY.availability, done: pubOk("availability") },
+    ],
   };
+  const profileSteps = (
+    <section aria-labelledby="pub-steps" className="mt-8">
+      <h2 id="pub-steps" className="text-title font-semibold text-foreground">{t("admission.hub.publicProfile")}</h2>
+      <p className="mt-1.5 max-w-[64ch] text-sm text-muted-foreground">
+        {stage === "pending" ? t("ethala14.profilePendingHint") : t("admission.hub.publicProfileHint")}
+      </p>
+      <div className="mt-3">
+        <StepList steps={PUBLICATION_STEPS} subs={publicationSubs} requirements={publication} flagged={flagged} />
+      </div>
+      {approved && <div className={`mt-3 ${LIST_GROUP}`}>
+        <Link to="/sitter/preview" state={FROM_DASHBOARD} className={REGISTER_ROW}>
+          <span className="min-w-0">
+            <span className="block font-medium text-foreground">{t("admission.hub.preview")}</span>
+            <span className="mt-0.5 block text-sm text-muted-foreground">{t("admission.hub.previewHint")}</span>
+          </span>
+          <ArrowRight className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
+        </Link>
+      </div>}
+    </section>
+  );
 
   const applicationList = (
     <StepList
@@ -185,11 +184,12 @@ export default function SitterProfileHome() {
           {t("admission.hub.title")}
         </h1>
 
-        {/* ------------------------------------------------- the stage card */}
+        {stage === "pending" && profileSteps}
         <section aria-labelledby="app-status" className="mt-5 rounded-3xl bg-card p-5 shadow-card md:p-7">
           <h2 id="app-status" className="text-title font-semibold text-foreground">
-            {t(`admission.stage.${stage}.title`)}
+            {stage === "pending" ? t("admission.hub.application") : t(`admission.stage.${stage}.title`)}
           </h2>
+          {stage === "pending" && <p className="mt-2 inline-flex rounded-full bg-secondary px-3 py-1 text-sm font-semibold text-foreground">{t("ethala14.applicationPending")}</p>}
           <p className="mt-2 max-w-[60ch] text-base leading-relaxed text-muted-foreground">{t(`admission.stage.${stage}.body`)}</p>
 
           <TeamMessage
@@ -262,24 +262,7 @@ export default function SitterProfileHome() {
         {/* ------------------------------------------------- the steps */}
         {approved ? (
           <>
-            <section aria-labelledby="pub-steps" className="mt-10">
-              <h2 id="pub-steps" className="text-title font-semibold text-foreground">
-                {t("admission.hub.publicProfile")}
-              </h2>
-              <p className="mt-1.5 max-w-[64ch] text-sm text-muted-foreground">{t("admission.hub.publicProfileHint")}</p>
-              <div className="mt-3">
-                <StepList steps={PUBLICATION_STEPS} subs={publicationSubs} requirements={publication} flagged={() => false} />
-              </div>
-              <div className={`mt-3 ${LIST_GROUP}`}>
-                <Link to="/sitter/preview" state={FROM_DASHBOARD} className={REGISTER_ROW}>
-                  <span className="min-w-0">
-                    <span className="block font-medium text-foreground">{t("admission.hub.preview")}</span>
-                    <span className="mt-0.5 block text-sm text-muted-foreground">{t("admission.hub.previewHint")}</span>
-                  </span>
-                  <ArrowRight className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
-                </Link>
-              </div>
-            </section>
+            {profileSteps}
 
             <details className="group/app mt-10">
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl text-title font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
@@ -293,7 +276,7 @@ export default function SitterProfileHome() {
               <div className="mt-3">{applicationList}</div>
             </details>
           </>
-        ) : (
+        ) : stage !== "pending" && (
           <section aria-labelledby="app-steps" className="mt-10">
             <div className="flex items-end justify-between gap-4">
               <h2 id="app-steps" className="text-title font-semibold text-foreground">
@@ -304,6 +287,7 @@ export default function SitterProfileHome() {
             <div className="mt-3">{applicationList}</div>
           </section>
         )}
+        {stage === "correction" && profileSteps}
 
         {app.history.length > 0 && <History events={app.history} locale={lng} />}
 

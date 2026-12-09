@@ -24,8 +24,7 @@ import { findPost, isPubliclyListed, proposalsReceived, requestsReceived, reques
 import { toISODate, today } from "@/utils/dates";
 
 const todayISO = () => toISODate(today());
-import { SITTER_DASHBOARD, SITTER_SECTIONS } from "./sitter-sections";
-import { APPLY } from "./admission";
+import { SITTER_DASHBOARD } from "./sitter-sections";
 
 /* ------------------------------------------------------- sitter side */
 
@@ -54,25 +53,15 @@ export function sitterVisibility(state: DemoState): SitterVisibility {
   return sitter.application.status === "approved" ? "hidden" : "draft";
 }
 
-const IDENTITY = SITTER_SECTIONS.find((section) => section.id === "identity");
-
 /**
  * The next thing a sitter has to do, as an address.
  *
- * A returning sitter is never sent to the introduction again once a profile
- * exists, and never asked again for what the account already holds: an owner
- * who already gave a name and a number goes straight to the area step. Once
- * the join steps are done, the dashboard ("Mon profil") is where the rest is
- * resumed — it names the missing essentials and links to each.
+ * A returning sitter resumes from the dashboard. It points to the next
+ * application or profile step and shows the status of a submitted application.
  */
 export function sitterResumePath(state: DemoState): string {
   const sitter = state.sitter;
   if (!sitter) return "/sitter/start";
-  /* ETHALA 1.2: the application's first screen until the legal identity is
-     given, then the application dashboard, which names what is left. */
-  const general = sitter.application.general;
-  if (!general.legalFirstName.trim() || !general.legalLastName.trim() || !general.birthDate) return APPLY.identity;
-  if (IDENTITY && !IDENTITY.isAnswered(sitter.profile)) return APPLY.area;
   return SITTER_DASHBOARD;
 }
 

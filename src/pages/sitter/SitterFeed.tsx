@@ -19,6 +19,7 @@ import { categoryText } from "@/components/request/pet-facts";
 import { ChipGroup } from "@/components/shared/Chip";
 import EmptyState from "@/components/shared/EmptyState";
 import Segmented, { SegmentPanel } from "@/components/shared/Segmented";
+import { SPECIES_ICON } from "@/components/shared/species";
 import { DateRangeField } from "@/components/shared/fields";
 import { DemoNotice } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
@@ -39,7 +40,7 @@ import {
 import { WELCOME_PATH, hasSession, postPath, sitterResumePath, sitterVisibility } from "@/data/navigation";
 import { standingProposal } from "@/data/publications";
 import { feedPosts } from "@/data/repository";
-import { CARE_TYPES, SPECIES, type CareType, type PetCategory } from "@/data/types";
+import { CARE_TYPES, PET_CATEGORIES, type CareType, type PetCategory } from "@/data/types";
 import { positionError, useDevicePoint, useDevicePosition } from "@/hooks/use-device-position";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useDemo } from "@/state/demo/context";
@@ -374,7 +375,7 @@ export default function SitterFeed() {
             onChange={(v) => setDraft({ ...draft, species: v === ANY ? null : (v as PetCategory) })}
             options={[
               { value: ANY, label: t("explore.anyAnimal") },
-              ...SPECIES.map((sp) => ({ value: sp, label: t(`species.${sp}`) })),
+              ...PET_CATEGORIES.map((sp) => ({ value: sp, label: t(`species.${sp}`), icon: sp === "other" ? SPECIES_ICON.other : undefined })),
             ]}
           />
         </fieldset>

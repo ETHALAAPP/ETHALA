@@ -24,7 +24,7 @@ import { compatibility, compatibilityRank, type Compatibility } from "./compatib
 import { compareProximity, petRef, proximity, type Origin, type Proximity } from "./criteria";
 import { offeredServices, overlapsDeclaredUnavailable } from "./offer";
 import { acceptsProposals, type CarePost } from "./publications";
-import { CARE_TYPES, SPECIES, type CareType, type DateRange, type PetCategory, type SitterProfile } from "./types";
+import { CARE_TYPES, PET_CATEGORIES, type CareType, type DateRange, type PetCategory, type SitterProfile } from "./types";
 import { isISODate } from "@/utils/dates";
 import { getWilaya, getWilayaOfCommune, normalizeCommuneId } from "./algeria";
 
@@ -74,7 +74,7 @@ export function parseFeed(params: URLSearchParams): FeedCriteria {
   const distance = one("dist", FEED_DISTANCES);
   return {
     tab: params.get("tab") === "all" ? "all" : "forYou",
-    species: one("species", SPECIES),
+    species: one("species", PET_CATEGORIES),
     care: one("care", CARE_TYPES),
     dates: isISODate(from) && isISODate(to) && from <= to ? { start: from, end: to } : null,
     /* « Ma commune » needs a commune to measure from: never with the device

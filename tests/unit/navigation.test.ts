@@ -14,7 +14,7 @@ import { newMessage } from "@/data/clarification";
 import { isDestinationActive, workspaceDestinations } from "@/components/layout/workspace-nav";
 import { INITIAL_STATE, emptySitterProfile, type DemoAccount, type DemoState } from "@/state/demo/reducer";
 import type { CareRequest, SitterProfile } from "@/data/types";
-import { APPLY, emptyApplication, type SitterApplication } from "@/data/admission";
+import { emptyApplication, type SitterApplication } from "@/data/admission";
 import { approvedApplication } from "./fixtures";
 
 const account = (complete = true): DemoAccount => ({
@@ -95,7 +95,7 @@ describe("sitter visibility (NAV-02)", () => {
 });
 
 describe("where the sitter space begins (NAV-01)", () => {
-  test("a started, unapproved profile resumes at the application dashboard, never the introduction", () => {
+  test("a started, unapproved profile resumes at the application dashboard", () => {
     const state = withSitter(publishable(), false, {}, identified());
     assert.equal(workspaceHome(state, "sitter"), "/sitter/profile");
     assert.notEqual(workspaceHome(state, "sitter"), "/sitter/start");
@@ -105,16 +105,8 @@ describe("where the sitter space begins (NAV-01)", () => {
     assert.equal(workspaceHome(state, "sitter"), sitterResumePath(state));
     assert.equal(sitterResumePath(state), "/sitter/profile");
   });
-  /* Retired in ETHALA 1.2: « an owner account skips the name and phone it
-     already gave » and « join steps in order when the account is missing ».
-     The /sitter/join steps are gone; the application asks the LEGAL identity
-     (never shown publicly) whatever the account holds. */
-  test("ETHALA 1.2 — no legal identity yet: the application's first step", () => {
-    assert.equal(sitterResumePath(withSitter(emptySitterProfile("me"), false)), APPLY.identity);
-    assert.equal(sitterResumePath({ ...withSitter(emptySitterProfile("me"), false), account: null }), APPLY.identity);
-  });
-  test("ETHALA 1.2 — identity given, no area yet: the area step", () => {
-    assert.equal(sitterResumePath(withSitter(emptySitterProfile("me"), false, {}, identified())), APPLY.area);
+  test("the workspace does not route a draft through personal details first", () => {
+    assert.equal(sitterResumePath(withSitter(emptySitterProfile("me"), false)), "/sitter/profile");
   });
   test("no profile at all: the introduction", () => {
     assert.equal(workspaceHome({ ...INITIAL_STATE }, "sitter"), "/sitter/start");

@@ -1,7 +1,12 @@
-import { Bird, Cat, Dog, Fish, PawPrint, Rabbit, Rat, Turtle, Worm } from "lucide-react";
+import { Bird, Cat, Dog, Fish, PawPrint, Rabbit, Rat, Turtle, Worm, createLucideIcon } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import type { PetCategory } from "@/data/types";
+import { ANIMAL_ART } from "@/components/illustrations/animal-art";
+
+const OtherAnimal = createLucideIcon("OtherAnimal", [
+  ["image", { href: ANIMAL_ART.other.small, width: "24", height: "24", key: "paw" }],
+]);
 
 /**
  * One small icon per category, defined once — for chips and dense rows where
@@ -24,5 +29,5 @@ export const SPECIES_ICON: Record<PetCategory, LucideIcon> = {
   turtle: Turtle,
   snake: Worm,
   chameleon: PawPrint,
-  other: PawPrint,
+  other: OtherAnimal,
 };

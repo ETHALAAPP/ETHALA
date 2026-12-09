@@ -301,6 +301,8 @@ export type SitterProfile = {
       unit by `rates.ts` (ETHALA 1.2); a stored out-of-range value is kept and
       reported, never clamped. */
   rates: Partial<Record<CareType, number>>;
+  /** Sitter's declaration. Missing/null in profiles saved before this field. */
+  foodProvided?: boolean | null;
   /** Reference duration in minutes for a walk or a home visit (ETHALA 1.2) —
       a description of the sitter's usual visit, never a package. */
   serviceDurations?: Partial<Record<"walk" | "atOwner", number>>;

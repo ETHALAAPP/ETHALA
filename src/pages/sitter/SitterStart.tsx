@@ -1,4 +1,3 @@
-import { emptyApplication } from "@/data/admission";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -10,8 +9,9 @@ import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import { DemoLine } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { useSave } from "@/hooks/use-save";
+import { guidedNextPath } from "@/data/admission";
 import { sitterResumePath } from "@/data/navigation";
-import { emptySitterProfile } from "@/state/demo/reducer";
+import { toISODate, today } from "@/utils/dates";
 import { useDemo } from "@/state/demo/context";
 import { AnimalPortrait } from "@/components/illustrations/animals";
 
@@ -50,16 +50,12 @@ export default function SitterStart() {
       { type: "enter" },
       { type: "startSitterProfile", id: base.sitter?.profile.id ?? "my-profile" },
     ]);
-    /* Then the next thing to do — not always the name step: an owner whose
-       account already holds a name and a number goes straight to the area
-       (`sitterResumePath`, the rule Compte and the switch use too). */
-    if (saved) {
-      navigate(
-        sitterResumePath({
-          ...state,
-          sitter: state.sitter ?? { profile: emptySitterProfile("my-profile"), published: false, hidden: false, application: emptyApplication("my-profile") },
-        }),
-      );
+    if (saved?.sitter) {
+      const { sitter } = saved;
+      const path = sitter.application.status === "draft"
+        ? guidedNextPath(sitter.application, sitter, sitter.profile, toISODate(today()))
+        : null;
+      navigate(path ?? sitterResumePath(saved), { state: { guided: true } });
     }
   };
 

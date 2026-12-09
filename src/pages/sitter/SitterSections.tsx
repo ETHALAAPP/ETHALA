@@ -574,7 +574,7 @@ export function SectionCare() {
   const profile = state.sitter?.profile;
   const care = profile?.care ?? emptyCareConditions();
   const scope = "sitter-care";
-  const saver = useSave({ scope, watch: watchProfile(["care"]) });
+  const saver = useSave({ scope, watch: watchProfile(["care", "foodProvided"]) });
   /* Each species block is checked by the same reader that checks a stored
      profile, so a draft can never carry an answer the profile could not. */
   const dogCare = (raw: unknown) => restoreCareConditions({ dog: raw }, null).dog;
@@ -766,14 +766,14 @@ export function SectionCare() {
           value={maxHoursAlone}
           onChange={setMaxHoursAlone}
         />
-        <ChoiceField
+        {profile?.foodProvided !== true && <ChoiceField
           id="care-feeding"
           label={t("sitterCare.feedingLabel")}
-          values={FEEDING_PLANS}
+          values={profile?.foodProvided === false ? FEEDING_PLANS.filter((plan) => plan !== "sitterProvides") : FEEDING_PLANS}
           labelFor={(v) => t(`sitterCare.feeding.${v}`)}
-          value={feeding}
+          value={profile?.foodProvided === false && feeding === "sitterProvides" ? null : feeding}
           onChange={(next) => setFeeding(next)}
-        />
+        />}
         <FieldShell label={t("sitterCare.enrichmentLabel")} info={t("sitterCare.enrichmentHelp")}>
           {({ id, describedBy }) => (
             <Textarea

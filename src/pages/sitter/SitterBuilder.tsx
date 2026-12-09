@@ -302,13 +302,11 @@ export function StepServices() {
   const { t } = useTranslation();
   const lng = useAppLocale();
   const profile = useProfile();
-  /* ETHALA 1.3: before approval this screen asks only WHICH services (an
-     admission answer); the rates and reference durations are publication
-     fields, asked once the application is approved. Rates already stored
-     are kept untouched. */
-  const priced = useDemo().state.sitter?.application.status === "approved";
   const scope = "sitter-services";
-  const save = useSave({ scope, watch: watchProfile(["services", "rates", "serviceDurations"]) });
+  const save = useSave({ scope, watch: watchProfile(["services", "rates", "serviceDurations", "foodProvided"]) });
+  const [food, setFood] = useDraftField<"yes" | "no" | null>(scope, "foodProvided", () =>
+    typeof profile?.foodProvided === "boolean" ? (profile.foodProvided ? "yes" : "no") : null,
+  { validate: oneOf(["yes", "no"] as const) });
 
   const [services, setServices] = useDraftField<CareType[]>(scope, "services", () => profile?.services ?? [], {
     validate: listOf(CARE_TYPES),
@@ -335,14 +333,15 @@ export function StepServices() {
   );
   const [error, setError] = useState<string>();
   const servicesRef = useRef<HTMLFieldSetElement>(null);
+  const foodRef = useRef<HTMLDivElement>(null);
   const rateRefs = useRef<Partial<Record<CareType, HTMLInputElement | null>>>({});
   const durationRefs = useRef<Partial<Record<CareType, HTMLInputElement | null>>>({});
   const money = (n: number) => formatDZD(n, lng);
 
   return (
     <BuilderStep
-      title={priced ? t("sitterFlow.services.title") : t("admission.servicesOnly.title")}
-      intro={priced ? t("sitterFlow.services.intro") : t("admission.servicesOnly.intro")}
+      title={t("sitterFlow.services.title")}
+      intro={t("sitterFlow.services.intro")}
       error={error}
       save={save}
       onSubmit={({ force }) => {
@@ -351,7 +350,11 @@ export function StepServices() {
           servicesRef.current?.focus();
           return false;
         }
-        if (!priced) return save.save(patchProfile(() => ({ services })), { force });
+        if (food === null) {
+          setError(t("ethala14.food.required"));
+          foodRef.current?.focus();
+          return false;
+        }
         /* ETHALA 1.2: one rule for every rate, `rates.ts` — whole dinars,
            inside the approved per-unit range. Out of range is a question
            back to the sitter, never a value quietly clamped. */
@@ -387,6 +390,7 @@ export function StepServices() {
         return save.save(
           patchProfile(() => ({
             services,
+            foodProvided: food === "yes",
             rates: Object.fromEntries(parsed.map(([s, r]): [CareType, number] => [s, "value" in r ? r.value : 0])),
             serviceDurations: Object.fromEntries(services.filter(needsDuration).map((s) => [s, minutes(s)])),
           })),
@@ -418,9 +422,22 @@ export function StepServices() {
 
       {/* Prices appear only for services actually offered — the unit belongs
           to the service, so there is no such thing as a rate without one. */}
-      {!priced && <p className="text-sm text-muted-foreground">{t("admission.servicesOnly.later")}</p>}
-      {priced && services.length > 0 && (
+      {services.length > 0 && (
         <div className="space-y-5">
+          <div>
+            <p id="food-offer" className="mb-3 text-[0.9375rem] font-medium text-foreground">{t("ethala14.food.question")}</p>
+            <OptionGroup
+              labelledBy="food-offer"
+              groupRef={foodRef}
+              className="grid-cols-2"
+              value={food}
+              onChange={(value) => { setFood(value); setError(undefined); }}
+              options={[
+                { value: "yes", label: t("ethala14.food.yes") },
+                { value: "no", label: t("ethala14.food.no") },
+              ]}
+            />
+          </div>
           {CARE_TYPES.filter((c) => services.includes(c)).map((service) => (
             <div key={service} className="space-y-4">
             <FieldShell

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { AnimalPortrait } from "@/components/illustrations/animals";
+import FoodOffering from "@/components/sitter/FoodOffering";
 import { MatchReasonList } from "@/components/sitter/match";
 import { ProvenanceLabel } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
@@ -162,6 +163,7 @@ export default function SitterCard({
             )}
           </div>
 
+          <FoodOffering sitter={sitter} className={cn(row && "lg:col-start-2")} />
           {sizeNote && <p className={cn("text-sm font-semibold text-foreground", row && "lg:col-start-2")}>{sizeNote}</p>}
           {sitter.limits.length > 0 && askedSpecies && (
             <p className={cn("text-sm text-muted-foreground", row && "lg:col-start-2")}>

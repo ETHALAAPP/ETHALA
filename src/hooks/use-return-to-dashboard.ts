@@ -78,12 +78,11 @@ export function useGuidedProgress(): { current: number; total: number; label: st
   const { state } = useDemo();
   const sitter = state.sitter;
   if (!sitter || !isGuided(location.state)) return undefined;
-  const approved = sitter.application.status === "approved";
-  const steps: readonly string[] = approved ? PUBLICATION_STEPS : ADMISSION_STEPS;
-  const requirements = approved
-    ? publicationRequirements(sitter.profile)
-    : admissionRequirements(sitter.application, sitter.profile, toISODate(today()));
-  const step = stepOfPath(requirements, location.pathname);
+  const { application, profile } = sitter;
+  const admission = admissionRequirements(application, profile, toISODate(today()));
+  const applicantStep = stepOfPath(admission, location.pathname);
+  const steps: readonly string[] = applicantStep && ADMISSION_STEPS.some((step) => step === applicantStep) ? ADMISSION_STEPS : PUBLICATION_STEPS;
+  const step = applicantStep ?? stepOfPath(publicationRequirements(application, profile), location.pathname);
   if (!step) return undefined;
   const current = steps.indexOf(step) + 1;
   return {

@@ -1,4 +1,17 @@
 {
+  "ethala14": {
+    "applicationPending": "Pending",
+    "profilePendingHint": "Complete these three required sections while your application is under review.",
+    "food": {
+      "question": "Do you provide pet food?",
+      "yes": "Yes",
+      "no": "No",
+      "required": "Choose whether you provide pet food.",
+      "provided": "Food provided",
+      "notProvided": "Food not provided",
+      "unspecified": "Food provision not specified"
+    }
+  },
   "common": {
     "appName": "ETHALA",
     "language": "Language",
@@ -2582,8 +2595,8 @@
       "publicProfileHint": "What owners will see once you activate it. A bio, a gallery and optional preferences can be added at any time.",
       "approvedApplication": "My approved application",
       "approvedApplicationHint": "Changing your identity, area, animals or care conditions sends them back for review.",
-      "application": "The five steps",
-      "applicationHint": "Do them in any order. Rates, photo and availability come after approval."
+      "application": "Application",
+      "applicationHint": "Complete the assessment, then add the identity card and selfie."
     },
     "quiz": {
       "title": "Assessment",
@@ -2696,8 +2709,8 @@
       "withdrawWarning": "Withdrawing stops the review. You can send your application again later.",
       "demoTitle": "Prototype",
       "demoBody": "Sending is simulated: nothing leaves this device. The review happens in the demo admin area.",
-      "afterTitle": "After approval",
-      "afterBody": "Your profile stays private. You then add a photo and a headline, your rates and your availability, and activate it yourself when you are ready."
+      "afterTitle": "While you wait",
+      "afterBody": "You can complete your profile while the application is pending. You can activate it once the application is approved and the profile is complete."
     },
     "preview": {
       "intro": "This is what owners will see if your application is approved and your profile activated.",
@@ -2707,7 +2720,7 @@
     "stage": {
       "preparing": {
         "title": "Your application",
-        "body": "Five short steps. Your answers are saved as you go; send the application when everything is ready."
+        "body": "Answer the 10 assessment questions, then complete the identity step to submit your application."
       },
       "pending": {
         "title": "Application sent",
@@ -2723,7 +2736,7 @@
       },
       "approvedIncomplete": {
         "title": "Application approved",
-        "body": "Your profile stays private for now. Finish three short steps — presentation, rates and availability — then activate it when you are ready."
+        "body": "Complete the required profile sections, then activate your profile when you’re ready."
       },
       "ready": {
         "title": "Ready to activate",
@@ -2741,15 +2754,15 @@
     "step": {
       "personal": {
         "label": "Personal details",
-        "hint": "Name, date of birth, phone and wilaya — private"
+        "hint": "Personal and contact details, service area and public presentation"
       },
       "experience": {
         "label": "Experience and services",
-        "hint": "The animals you accept, your services and what you know how to do"
+        "hint": "Animals you accept, experience, services, prices and food"
       },
       "care": {
         "label": "Care and safety",
-        "hint": "Care conditions, emergency plan and your limits"
+        "hint": "Care conditions, emergency plan, limits and availability"
       },
       "assessment": {
         "label": "Assessment",
@@ -2776,7 +2789,7 @@
       "step": "Step {{current}} of {{total}} · {{name}}",
       "meter": "Steps complete: {{done}}/{{total}} · Next: {{name}}",
       "allDone": {
-        "admission": "All five steps are complete.",
+        "admission": "Both application steps are complete.",
         "publication": "Your public profile is complete."
       },
       "label": {

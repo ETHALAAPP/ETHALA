@@ -9,7 +9,7 @@ import sitterArt600 from "@/assets/illustrations/journeys/sitter-600.webp";
 import sitterArt1200 from "@/assets/illustrations/journeys/sitter-1200.webp";
 import { ArrowRight } from "lucide-react";
 
-import { Leash, Suitcase } from "@/components/icons/ethala-icons";
+import { DogWalker, Suitcase } from "@/components/icons/ethala-icons";
 import BrandMark from "@/components/shared/BrandMark";
 import { WELCOME_PATH, hasSession, workspaceHome } from "@/data/navigation";
 import { cn } from "@/lib/utils";
@@ -27,7 +27,7 @@ import { useDemo } from "@/state/demo/context";
  *
  * The seam is one smooth organic curve (a single asymmetric arc), mirrored in
  * Arabic with everything else. Each title keeps its subtitle, and the
- * subtitle opens with its pictogram — the suitcase, the leash — inline, in
+ * subtitle opens with its pictogram — the suitcase or dog walker — inline, in
  * the subtitle's colour, with no circle around it. (The brief's supplied
  * suitcase / dog-walker SVGs and new artwork were not in the repository;
  * the shipped in-app pictograms and pictures stand in until they are —
@@ -155,7 +155,7 @@ export default function Start() {
               {t("start.sitter.title")}
             </h2>
             <p className={cn(subtitle, "text-primary-on-deep")}>
-              <Leash className="mt-0.5 size-5 shrink-0" aria-hidden="true" strokeWidth={1.75} />
+              <DogWalker className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
               <span>{t("start.sitter.body")}</span>
             </p>
             <Link

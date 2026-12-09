@@ -96,10 +96,10 @@ await seedApplicant(page);
 /* ------------------------------------------------- 1. assessment, 0/10 */
 await page.goto(`${BASE}/sitter/profile`);
 let t = await text(page);
-check("the hub is one stage card with a five-step meter", t.includes("Your application") && /Steps complete: 4\/5 · Next: Assessment/.test(t), t.match(/Steps complete[^\n]*/)?.[0]);
+check("the hub has a two-step application meter", t.includes("Your application") && /Steps complete: 1\/2 · Next: Assessment/.test(t), t.match(/Steps complete[^\n]*/)?.[0]);
 check("…and one primary action", (await page.getByRole("link", { name: "Continue my application" }).count()) === 1);
 const meter = page.getByRole("progressbar", { name: "Application progress" });
-check("the meter exposes its value to assistive technology", (await meter.getAttribute("aria-valuenow")) === "4" && (await meter.getAttribute("aria-valuemax")) === "5");
+check("the meter exposes its value to assistive technology", (await meter.getAttribute("aria-valuenow")) === "1" && (await meter.getAttribute("aria-valuemax")) === "2");
 
 await page.getByRole("link", { name: "Continue my application" }).click();
 await page.waitForURL(/\/apply\/quiz/);
@@ -129,12 +129,12 @@ await page.reload();
 check("a reload shows the locked attempt, never a new one", (await body(page)).includes("Your answers are locked") && (await page.getByRole("button", { name: "Start", exact: true }).count()) === 0);
 await page.goto(`${BASE}/sitter/profile`);
 t = await text(page);
-check("all five steps are complete", t.includes("All five steps are complete."));
+check("both application steps are complete", t.includes("Both application steps are complete."));
 
 await page.getByRole("link", { name: "Review and send" }).click();
 await page.waitForURL(/\/apply\/submit/);
 t = await text(page);
-check("the submit screen says what happens after approval", t.includes("After approval") && t.includes("activate it yourself"));
+check("the submit screen explains profile completion while waiting", t.includes("While you wait") && t.includes("once the application is approved and the profile is complete"));
 check("no publish-on-approval consent remains", !/Publish my profile automatically/.test(t));
 for (const ack of ["I confirm that the information", "I commit to caring for animals", "I have read how my information is used"]) {
   await page.getByText(ack).click();
@@ -168,9 +168,6 @@ for (const c of [
   "Identity and age consistent with the document",
   "Selfie face matches the document (manual comparison)",
   "Assessment read, including any critical mistake",
-  "Required information complete",
-  "Care conditions suit the animals accepted",
-  "Credible vet access and emergency plan",
 ]) {
   await page.getByLabel(c).check();
 }
@@ -187,7 +184,7 @@ check("approved with the justification on record, nothing published", st.sitter.
 /* ---------------------------------------- 3. finish the profile, activate */
 await page.goto(`${BASE}/sitter/profile`);
 t = await text(page);
-check("approved: private, with three publication steps", t.includes("Application approved") && /Steps complete: 0\/3 · Next: Presentation/.test(t), t.match(/Steps complete[^\n]*/)?.[0]);
+check("approved: private, with three publication steps", t.includes("Application approved") && /Steps complete: 0\/3 · Next: Personal details/.test(t), t.match(/Steps complete[^\n]*/)?.[0]);
 check("the justification is for the team only", !t.includes("Discussed by phone"));
 check("no activation before the essentials", (await page.getByRole("button", { name: "Activate my profile" }).count()) === 0);
 await page.goto(`${BASE}/sitters/sitter-local`);
@@ -196,13 +193,14 @@ check("approved but not activated: not public", (await text(page)).includes("Thi
 await page.goto(`${BASE}/sitter/profile`);
 await page.getByRole("link", { name: "Finish my profile" }).click();
 await page.waitForURL(/\/sitter\/profile\/about/);
-check("guided step 1: presentation, with a compact progress", (await page.getByRole("progressbar").getAttribute("aria-valuetext")) === "Step 1 of 3 · Presentation");
+check("guided step 1: personal details", (await page.getByRole("progressbar").getAttribute("aria-valuetext")) === "Step 1 of 3 · Personal details");
 await page.locator('input[type="file"]').setInputFiles({ name: "me.png", mimeType: "image/png", buffer: PNG });
 await page.waitForTimeout(300);
 await page.getByLabel("In one sentence").fill("I visit cats at home and walk calm dogs.");
 await page.getByRole("button", { name: "Save and continue" }).click();
 await page.waitForURL(/\/sitter\/profile\/services/);
-check("guided step 2: rates and durations", (await page.getByRole("progressbar").getAttribute("aria-valuetext")) === "Step 2 of 3 · Rates and durations");
+check("guided step 2: experience and services", (await page.getByRole("progressbar").getAttribute("aria-valuetext")) === "Step 2 of 3 · Experience and services");
+await page.getByRole("radio", { name: "Yes", exact: true }).click();
 await page.getByRole("spinbutton").first().fill("700");
 const minutes = page.getByRole("spinbutton").nth(1);
 if (await minutes.count()) await minutes.fill("45");
@@ -214,7 +212,7 @@ if (page.url().includes("/services")) {
   await page.getByRole("button", { name: "Save and continue" }).click();
   await page.waitForURL(/\/sitter\/profile\/availability/);
 }
-check("guided step 3: availability", (await page.getByRole("progressbar").getAttribute("aria-valuetext")) === "Step 3 of 3 · Availability");
+check("guided step 3: care and safety", (await page.getByRole("progressbar").getAttribute("aria-valuetext")) === "Step 3 of 3 · Care and safety");
 await page.getByRole("button", { name: "Save and continue" }).click();
 await page.waitForURL(/\/sitter\/profile$/);
 t = await text(page);
@@ -239,8 +237,7 @@ for (const lang of ["fr", "ar"]) {
   check(`${lang.toUpperCase()}: no raw keys on the hub`, !/admission\.[a-z]+\./.test(t), t.match(/admission\.[a-zA-Z.]+/)?.[0]);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   check(`${lang.toUpperCase()}: no horizontal overflow at 390px`, overflow <= 1, String(overflow));
-  await page.locator("summary", { hasText: lang === "ar" ? "الخبرة والخدمات" : "Expérience et services" }).click();
-  check(`${lang.toUpperCase()}: a step discloses its screens`, (await page.locator("details[open] a").count()) >= 4);
+  check(`${lang.toUpperCase()}: the application exposes two steps`, (await page.locator('section[aria-labelledby="app-steps"] a').count()) === 2);
   await page.goto(`${BASE}/sitter/apply/quiz`);
   t = await body(page);
   check(`${lang.toUpperCase()}: no raw keys on the assessment`, !/admission\.[a-z]+\./.test(t));

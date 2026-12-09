@@ -265,7 +265,7 @@ describe("admission does not wait for the commercial fields", () => {
     const { app, profile } = admissionOnlyApplicant();
     assert.deepEqual(missingRequirements(app, profile, TODAY).map((r) => r.id), []);
     assert.deepEqual(
-      missingPublication(profile).map((r) => r.id),
+      missingPublication(app, profile).map((r) => r.id),
       ["photo", "headline", "rates", "durations", "availability"],
     );
   });
@@ -274,20 +274,51 @@ describe("admission does not wait for the commercial fields", () => {
     const approved = admin(inReview(app, profile), { action: "approve", checklist: ALL_CHECKED })!;
     assert.equal(approved.status, "approved");
   });
-  test("admission still requires every safety answer", () => {
+  test("safety and services are required for publication, while documents and acknowledgments gate submission", () => {
     const { app, profile } = admissionOnlyApplicant();
     const noPlan = { ...profile, care: { ...profile.care, emergency: { ...profile.care.emergency, plan: { en: "", fr: "", ar: "" } } } };
-    assert.ok(missingRequirements(app, noPlan, TODAY).some((r) => r.id === "emergency"));
+    assert.ok(missingPublication(app, noPlan).some((r) => r.id === "emergency"));
     const noLimits = { ...profile, limits: [], confirmedSections: profile.confirmedSections.filter((s) => s !== "limits") };
-    assert.ok(missingRequirements(app, noLimits, TODAY).some((r) => r.id === "limits"));
+    assert.ok(missingPublication(app, noLimits).some((r) => r.id === "limits"));
     const noServices = { ...profile, services: [] };
-    assert.ok(missingRequirements(app, noServices, TODAY).some((r) => r.id === "services"));
+    assert.ok(missingPublication(app, noServices).some((r) => r.id === "services"));
     assert.ok(missingRequirements({ ...app, identity: { ...app.identity, selfie: null } }, profile, TODAY).some((r) => r.id === "identity"));
     assert.equal(canSubmit({ ...app, acknowledgments: { ...app.acknowledgments, accuracy: false } }, profile, TODAY), false);
   });
 });
 
 describe("activation — private until finished, then a deliberate act", () => {
+  test("the pricing declaration and the detailed feeding plan cannot disagree", () => {
+    const profile = emptySitterProfile("me");
+    const state = { ...INITIAL_STATE, sitter: sitterWorkspace(profile, { approved: false, published: false }) };
+    const withFood = reducer(state, { type: "patchSitterProfile", patch: { foodProvided: true } });
+    assert.equal(withFood.sitter?.profile.care.feeding, "sitterProvides");
+    const withoutFood = reducer(withFood, { type: "patchSitterProfile", patch: { foodProvided: false } });
+    assert.equal(withoutFood.sitter?.profile.care.feeding, null);
+  });
+
+  test("evaluation and identity alone can be sent and approved, but an incomplete profile cannot activate", () => {
+    const { app } = admissionOnlyApplicant();
+    const profile = emptySitterProfile("me");
+    assert.equal(guidedNextPath(emptyApplication("me"), NOT_PUBLISHED, profile, TODAY), APPLY.quiz);
+    const pending = submit({ ...app, general: emptyApplication("me").general }, profile);
+    assert.ok(pending);
+    assert.equal(pending.status, "submitted");
+    assert.equal(canActivate(pending, profile), false);
+    const reviewing = admin(pending, { action: "startReview" })!;
+    const approved = admin(reviewing, { action: "approve", checklist: {
+      ...EMPTY_CHECKLIST, documentReadable: true, identityConsistent: true, faceComparison: true, assessmentReviewed: true,
+    } });
+    assert.ok(approved);
+    assert.equal(canActivate(approved, profile), false);
+    const full = { ...finished(admissionOnlyApplicant().profile), foodProvided: false };
+    assert.equal(canActivate(approved, full), false, "personal details are also required");
+    const ready = { ...approved, general: app.general };
+    assert.equal(canActivate(ready, full), true);
+    assert.equal(canActivate(ready, { ...full, foodProvided: null }), false);
+    assert.equal(canActivate(ready, { ...full, limits: [], confirmedSections: full.confirmedSections.filter((id) => id !== "limits") }), false);
+  });
+
   const approvedApplicant = () => {
     const { app, profile } = admissionOnlyApplicant();
     return { app: admin(inReview(app, profile), { action: "approve", checklist: ALL_CHECKED })!, profile };
@@ -360,7 +391,10 @@ describe("activation — private until finished, then a deliberate act", () => {
     const { app, profile } = approvedApplicant();
     const full = finished(profile);
     assert.equal(canActivate({ ...app, suspension: { reason: "x", at: AT, by: "admin-nadia" } }, full), false);
-    assert.equal(canActivate(app, { ...full, maxAnimals: full.maxAnimals + 1 }), false);
+    const activated = reducer(workspace(app, full), { type: "publishSitterProfile" });
+    const restored = stateFromRaw(JSON.stringify({ ...activated, version: 6 }));
+    assert.ok(restored.sitter?.application.activationBaseline);
+    assert.equal(canActivate(restored.sitter.application, { ...full, maxAnimals: full.maxAnimals + 1 }), false);
   });
   test("replacing a photo the reviewer saw is still a change to review", () => {
     const profile = publishableProfile("me", { photoUrl: "data:image/png;base64,BBBB" });
@@ -375,7 +409,8 @@ describe("the guided path", () => {
     assert.equal(guidedNextPath({ ...app, quiz: [] }, NOT_PUBLISHED, profile, TODAY), APPLY.quiz);
     assert.equal(guidedNextPath(app, NOT_PUBLISHED, profile, TODAY), APPLY.submit);
     const fresh = emptyApplication("me");
-    assert.equal(guidedNextPath(fresh, NOT_PUBLISHED, emptySitterProfile("me"), TODAY), APPLY.identity);
+    assert.equal(guidedNextPath(fresh, NOT_PUBLISHED, emptySitterProfile("me"), TODAY), APPLY.quiz);
+    assert.equal(guidedNextPath({ ...app, identity: fresh.identity }, NOT_PUBLISHED, profile, TODAY), APPLY.documents);
   });
   test("after approval: the publication steps, then nothing (activate from the hub)", () => {
     const { app, profile } = admissionOnlyApplicant();

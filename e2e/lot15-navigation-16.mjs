@@ -162,7 +162,7 @@ const current = async (page) =>
   await page.goto(`${BASE}/sitter/start`);
   await page.getByRole("button", { name: /Commencer|Créer/ }).click();
   await page.waitForURL(/\/sitter\/apply\//);
-  check("owner account → the application's legal identity step", page.url().endsWith("/sitter/apply/identity"));
+  check("owner account → the sitter assessment", page.url().endsWith("/sitter/apply/quiz"));
   await context.close();
 }
 

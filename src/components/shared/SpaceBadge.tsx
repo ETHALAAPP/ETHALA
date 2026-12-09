@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import { Leash, Suitcase } from "@/components/icons/ethala-icons";
+import { DogWalker, Suitcase } from "@/components/icons/ethala-icons";
 import type { Workspace } from "@/data/workspace";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
  */
 export default function SpaceBadge({ workspace, className }: { workspace: Workspace; className?: string }) {
   const { t } = useTranslation();
-  const Icon = workspace === "sitter" ? Leash : Suitcase;
+  const Icon = workspace === "sitter" ? DogWalker : Suitcase;
   const label = t(workspace === "sitter" ? "space.sitter" : "space.owner");
   return (
     <span

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Navigate } from "react-router-dom";
 
 import Specimen from "@/components/admission/Specimen";
+import { APPLY, assessedAttempt } from "@/data/admission";
 import FlowScreen from "@/components/shared/FlowScreen";
 import OptionGroup from "@/components/shared/OptionGroup";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
@@ -176,15 +177,23 @@ export default function ApplyDocuments() {
   const back = useReturnToDashboard();
   const progress = useGuidedProgress();
   const application = state.sitter?.application;
+  const legacyDocument = application?.snapshots.some((snapshot) => snapshot.scope !== "assessmentIdentity");
+  const allowedDocument = (raw: unknown) => {
+    const restored = restoreIdentity(raw);
+    if (legacyDocument || restored.documentType === "nationalId") return restored;
+    return { ...restored, documentType: "nationalId" as const, front: null, back: null };
+  };
   const save = useSave({ scope: SCOPE, watch: (s) => s.sitter?.application.identity ?? null });
   const [materials, setMaterials] = useDraftField<IdentityMaterials>(
     SCOPE,
     "materials",
-    () => application?.identity ?? restoreIdentity(null),
-    { validate: (raw) => restoreIdentity(raw) },
+    () => allowedDocument(application?.identity),
+    { validate: allowedDocument },
   );
 
   if (!state.sitter || !application) return <Navigate to="/sitter/start" replace />;
+  if (application.status === "submitted" || application.status === "inReview") return <Navigate to={APPLY.submit} replace />;
+  if (!assessedAttempt(application)) return <Navigate to={APPLY.quiz} replace state={{ guided: true }} />;
 
   const todayISO = toISODate(today());
   const missing = missingSlots(materials);
@@ -192,7 +201,7 @@ export default function ApplyDocuments() {
 
   const submit = (force = false) => {
     const saved = save.save({ type: "setApplicationIdentity", identity: materials }, { force });
-    if (saved) back(saved);
+    if (saved) back(saved, { guided: missing.length === 0 });
   };
 
   return (
@@ -210,7 +219,7 @@ export default function ApplyDocuments() {
         progress={progress}
         headerExtra={<DraftNotice save={save} />}
         action={
-          <Button size="lg" onClick={() => submit()}>
+          <Button size="lg" onClick={() => submit()} disabled={missing.length > 0}>
             {progress ? t("admission.saveContinue") : t("sitterSections.save")}
           </Button>
         }
@@ -229,7 +238,7 @@ export default function ApplyDocuments() {
                 /* Another document: its sides no longer belong. The selfie stays. */
                 setMaterials((m) => ({ documentType: type, front: null, back: null, selfie: m.selfie }))
               }
-              options={ID_DOCUMENT_TYPES.map((type) => ({
+              options={(legacyDocument ? ID_DOCUMENT_TYPES : ["nationalId"] as const).map((type) => ({
                 value: type,
                 label: t(`admission.identity.type.${type}`),
                 description: t(`admission.identity.typeHint.${type}`),

@@ -67,6 +67,7 @@ async function seedApplicant(page) {
       ...base,
       services: ["walk"],
       rates: { walk: 600 },
+      foodProvided: false,
       serviceDurations: { walk: 45 },
       acceptedSpecies: ["cat"],
       maxAnimals: 2,
@@ -99,7 +100,12 @@ async function seedApplicant(page) {
         account,
         capabilities: { owner: true, sitter: true },
         activeWorkspace: "sitter",
-        sitter: { profile, published: false, hidden: false, idDocument: null, application: emptyApplication("sitter-local") },
+        sitter: { profile, published: false, hidden: false, idDocument: null, application: {
+          ...emptyApplication("sitter-local"), general: {
+            legalFirstName: account.firstName, legalLastName: account.lastName,
+            birthDate: null, phone: "", email: "",
+          },
+        } },
       }),
     );
   }, ACCOUNT);
@@ -148,15 +154,81 @@ async function adminDecide(page, applicationLink, steps) {
 const { page, context } = await open();
 await seedApplicant(page);
 
-/* ---------------------------------------------------------------- 1. general */
-await page.goto(`${BASE}/sitter/profile`);
-let t = await text(page);
-check("the empty application starts as « Your application », with personal details next", t.includes("Your application") && /Steps complete: 2\/5 · Next: Personal details/.test(t), t.slice(0, 300));
+let t;
+let st;
+await page.goto(`${BASE}/sitter/apply/identity`);
+await page.waitForURL(/\/apply\/quiz/);
+check("the application opens with the assessment", (await text(page)).includes("Assessment"));
 
+/* ------------------------------------------------------------------- 2. quiz */
+const bank = await quizBank(page);
+await page.goto(`${BASE}/sitter/apply/quiz`);
+check("the assessment states there is no pass mark", (await body(page)).includes("There is no pass mark"));
+await page.getByRole("button", { name: "Start", exact: true }).click();
+await takeQuiz(page, bank, { failCritical: true });
+t = await body(page);
+check("a completed attempt with a critical mistake is finalised", t.includes("Assessment finalised"), t.slice(0, 300));
+check("no score, correction or critical verdict is shown to the applicant", !/9 \/ 10|Right answer|Wrong answer|Critical/.test(t));
+check("the assessment is never presented as a certification", t.includes("it is not a certification"));
+await page.reload();
+t = await body(page);
+check("a reload keeps it locked, with no new attempt offered", t.includes("Your answers are locked") && (await page.getByRole("button", { name: "Start", exact: true }).count()) === 0);
+st = await storedState(page);
+check("one attempt is kept with the application", st.sitter.application.quiz.length === 1 && st.sitter.application.quiz[0].criticalMistakes.length === 1);
+
+/* -------------------------------------------------------------- 3. documents */
+await page.goto(`${BASE}/sitter/apply/documents`);
+t = await body(page);
+check("the identity step is a simulation that asks for no real document", t.includes("Simulation: nothing is captured or sent") && t.includes("Never use a real identity document here."));
+check("the national identity card is the default document", await page.getByRole("radio", { name: /^National identity card/ }).getAttribute("aria-checked") === "true");
+{
+  /* Keyboard: arrow keys move the choice and leave the specimens open. */
+  const front = page.locator("section", { has: page.getByRole("heading", { name: "Front", exact: true }) });
+  const options = await front.getByRole("radio").count();
+  await front.getByRole("radio").first().focus();
+  await page.keyboard.press("ArrowRight");
+  await page.waitForTimeout(150);
+  check("arrow keys browse the specimens without closing the choice", options > 1 && (await front.getByRole("radio").count()) === options, `${options} options`);
+}
+for (const [slot, choice] of [
+  ["Front", "Clear specimen"],
+  ["Back", "Clear specimen"],
+  ["Selfie (a photo of you)", "Fictional face A"],
+]) {
+  const section = page.locator("section", { has: page.getByRole("heading", { name: slot, exact: true }) });
+  await section.getByText(choice, { exact: true }).first().click();
+}
+check("every specimen is watermarked as fictional", (await page.locator("svg").filter({ hasText: "FICTIONAL SPECIMEN" }).count()) >= 3);
+await page.getByRole("button", { name: /^(Save|Save and continue)$/ }).click();
+await page.waitForTimeout(300);
+st = await storedState(page);
+check("the identity materials are specimen ids, never files", st.sitter.application.identity.front === "nid-front-a" && st.sitter.application.identity.selfie?.startsWith("selfie-"), JSON.stringify(st.sitter.application.identity));
+
+/* ----------------------------------------------------------------- 4. submit */
+await page.goto(`${BASE}/sitter/apply/submit`);
+t = await body(page);
+check("the submission says what stays private", t.includes("never published"));
+/* `aria-disabled`, not `disabled`: the button stays reachable and says why
+   when pressed. Playwright waits for « enabled », so the press is forced. */
+await page.getByRole("button", { name: "Send my application" }).click({ force: true });
+await page.waitForTimeout(200);
+check("sending without the three commitments is refused", (await body(page)).includes("Tick the three commitments before sending."));
+for (const ack of ["I confirm that the information", "I commit to caring for animals", "I have read how my information is used"]) {
+  await page.getByText(ack).click();
+}
+await page.getByRole("button", { name: "Send my application" }).click();
+await page.waitForTimeout(400);
+st = await storedState(page);
+check("the application is sent, as version 1", st.sitter.application.status === "submitted" && st.sitter.application.snapshots.length === 1);
+check("the version sent carries the assessed attempt", st.sitter.application.snapshots[0].assessment?.id === st.sitter.application.quiz[0].id);
+await page.goto(`${BASE}/sitter/profile`);
+t = await text(page);
+check("the sitter sees Pending and no guaranteed time", t.includes("Pending") && /no timeframe is guaranteed/i.test(t));
+
+/* Personal details can be completed while the submitted application is under review. */
 await page.goto(`${BASE}/sitter/apply/identity`);
 check("identity step: step 1 of 3 general screens", (await page.getByRole("progressbar").getAttribute("aria-valuetext")) === "Step 1 of 3");
-await page.getByLabel("First name").fill("Lina");
-await page.getByLabel("Last name").fill("Kaci");
+check("the profile reuses the account name", (await page.getByLabel("First name").count()) === 0 && (await page.getByLabel("Last name").count()) === 0);
 await page.getByLabel("Date of birth").fill("2015-01-01");
 await page.getByRole("button", { name: "Continue" }).click();
 await page.waitForTimeout(200);
@@ -180,7 +252,7 @@ await page.getByRole("option", { name: "Algiers", exact: true }).click();
 await page.getByRole("button", { name: "Continue" }).click();
 await page.waitForURL((u) => !u.pathname.includes("/apply/area"));
 
-let st = await storedState(page);
+st = await storedState(page);
 check("public name is first name and last-name initial", st.sitter.profile.publicName === "Lina K.", st.sitter.profile.publicName);
 check("the phone is stored normalised, privately", st.sitter.application.general.phone === "+213550123456", st.sitter.application.general.phone);
 check("no precise point is stored for the sitter", JSON.stringify(st.sitter.profile.publicLocation) === JSON.stringify({ mode: "administrative" }));
@@ -196,76 +268,6 @@ await page.waitForTimeout(400);
 await page.reload();
 st = await storedState(page);
 check("the photo is kept as a device data URL, so a reload keeps it", /^data:image\//.test(st.sitter.profile.photoUrl ?? ""), String(st.sitter.profile.photoUrl).slice(0, 30));
-
-await page.goto(`${BASE}/sitter/profile`);
-t = await text(page);
-check("personal details are complete: the assessment is next", /Steps complete: 3\/5 · Next: Assessment/.test(t), t.match(/Steps complete[^\n]*/)?.[0]);
-check("rates and photo are not asked before approval", t.includes("Rates, photo and availability come after approval."));
-
-/* ------------------------------------------------------------------- 2. quiz */
-const bank = await quizBank(page);
-await page.goto(`${BASE}/sitter/apply/quiz`);
-check("the assessment states there is no pass mark", (await body(page)).includes("There is no pass mark"));
-await page.getByRole("button", { name: "Start", exact: true }).click();
-await takeQuiz(page, bank, { failCritical: true });
-t = await body(page);
-check("a completed attempt with a critical mistake is finalised", t.includes("Assessment finalised"), t.slice(0, 300));
-check("no score, correction or critical verdict is shown to the applicant", !/9 \/ 10|Right answer|Wrong answer|Critical/.test(t));
-check("the assessment is never presented as a certification", t.includes("it is not a certification"));
-await page.reload();
-t = await body(page);
-check("a reload keeps it locked, with no new attempt offered", t.includes("Your answers are locked") && (await page.getByRole("button", { name: "Start", exact: true }).count()) === 0);
-st = await storedState(page);
-check("one attempt is kept with the application", st.sitter.application.quiz.length === 1 && st.sitter.application.quiz[0].criticalMistakes.length === 1);
-
-/* -------------------------------------------------------------- 3. documents */
-await page.goto(`${BASE}/sitter/apply/documents`);
-t = await body(page);
-check("the identity step is a simulation that asks for no real document", t.includes("Simulation: nothing is captured or sent") && t.includes("Never use a real identity document here."));
-await page.getByRole("radio", { name: /National identity card/ }).click();
-{
-  /* Keyboard: arrow keys move the choice and leave the specimens open. */
-  const front = page.locator("section", { has: page.getByRole("heading", { name: "Front", exact: true }) });
-  const options = await front.getByRole("radio").count();
-  await front.getByRole("radio").first().focus();
-  await page.keyboard.press("ArrowRight");
-  await page.waitForTimeout(150);
-  check("arrow keys browse the specimens without closing the choice", options > 1 && (await front.getByRole("radio").count()) === options, `${options} options`);
-}
-for (const [slot, choice] of [
-  ["Front", "Clear specimen"],
-  ["Back", "Clear specimen"],
-  ["Selfie (a photo of you)", "Fictional face A"],
-]) {
-  const section = page.locator("section", { has: page.getByRole("heading", { name: slot, exact: true }) });
-  await section.getByText(choice, { exact: true }).first().click();
-}
-check("every specimen is watermarked as fictional", (await page.locator("svg").filter({ hasText: "FICTIONAL SPECIMEN" }).count()) >= 3);
-await page.getByRole("button", { name: "Save" }).click();
-await page.waitForTimeout(300);
-st = await storedState(page);
-check("the identity materials are specimen ids, never files", st.sitter.application.identity.front === "nid-front-a" && st.sitter.application.identity.selfie?.startsWith("selfie-"), JSON.stringify(st.sitter.application.identity));
-
-/* ----------------------------------------------------------------- 4. submit */
-await page.goto(`${BASE}/sitter/apply/submit`);
-t = await body(page);
-check("the submission says what stays private", t.includes("Full name, date of birth, contact details, identity document"));
-/* `aria-disabled`, not `disabled`: the button stays reachable and says why
-   when pressed. Playwright waits for « enabled », so the press is forced. */
-await page.getByRole("button", { name: "Send my application" }).click({ force: true });
-await page.waitForTimeout(200);
-check("sending without the three commitments is refused", (await body(page)).includes("Tick the three commitments before sending."));
-for (const ack of ["I confirm that the information", "I commit to caring for animals", "I have read how my information is used"]) {
-  await page.getByText(ack).click();
-}
-await page.getByRole("button", { name: "Send my application" }).click();
-await page.waitForTimeout(400);
-st = await storedState(page);
-check("the application is sent, as version 1", st.sitter.application.status === "submitted" && st.sitter.application.snapshots.length === 1);
-check("the version sent carries the assessed attempt", st.sitter.application.snapshots[0].assessment?.id === st.sitter.application.quiz[0].id);
-await page.goto(`${BASE}/sitter/profile`);
-t = await text(page);
-check("the sitter sees « Application sent » and no guaranteed time", t.includes("Application sent") && /no timeframe is guaranteed/i.test(t));
 await page.goto(`${BASE}/sitters/sitter-local`);
 check("a sent application is not a public profile", (await text(page)).includes("This profile does not exist"));
 
@@ -286,7 +288,7 @@ check("the admin session is not the account's session", st.signedIn === true && 
 
 await adminDecide(page, /Lina/, async () => {
   t = await body(page);
-  check("the dossier shows the private facts to the reviewer only", t.includes("Kaci") && t.includes("+213550123456"));
+  check("the dossier reads the identity details from the submitted snapshot", t.includes("Kaci") && !t.includes("+213550123456"));
   check("the dossier shows the attempt, its score and the critical mistake", t.includes("Attempt 1") && t.includes("9 / 10") && t.includes("1 critical mistake") && t.includes("The right answer:"));
   check("the face comparison is manual", t.includes("there is no automatic matching"));
   await page.getByRole("button", { name: "Start the review" }).click();
@@ -337,9 +339,6 @@ await adminDecide(page, /Lina/, async () => {
     "Identity and age consistent with the document",
     "Selfie face matches the document (manual comparison)",
     "Assessment read, including any critical mistake",
-    "Required information complete",
-    "Care conditions suit the animals accepted",
-    "Credible vet access and emergency plan",
   ]) {
     await page.getByLabel(c).check();
   }

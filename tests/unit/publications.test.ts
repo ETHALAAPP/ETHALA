@@ -43,6 +43,15 @@ const proposal = (id: string, sitterId: string, patch: Partial<Proposal> = {}): 
 const published = (): DemoState => reducer(INITIAL_STATE, { type: "publishPost", post: post() });
 
 describe("publishing", () => {
+  test("publishing requires a care type and a complete ordered date range", () => {
+    for (const invalid of [
+      { careType: null }, { dates: null }, { dates: { start: "2030-01-10" } },
+      { dates: { end: "2030-01-12" } }, { dates: { start: "2030-01-12", end: "2030-01-10" } },
+    ]) {
+      const candidate = { ...post(), ...invalid } as CarePost;
+      assert.equal(reducer(INITIAL_STATE, { type: "publishPost", post: candidate }), INITIAL_STATE);
+    }
+  });
   test("publishing the same id twice is one post", () => {
     const once = published();
     const twice = reducer(once, { type: "publishPost", post: post() });

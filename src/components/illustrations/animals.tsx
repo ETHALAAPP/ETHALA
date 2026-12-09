@@ -52,7 +52,7 @@ export function AnimalPortrait({
   return (
     <img
       src={art.small}
-      srcSet={`${art.small} 192w, ${art.large} 384w`}
+      srcSet={art.small === art.large ? undefined : `${art.small} 192w, ${art.large} 384w`}
       sizes={sizes}
       alt=""
       aria-hidden="true"

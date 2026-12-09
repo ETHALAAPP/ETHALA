@@ -9,6 +9,8 @@ import NativeSelect from "@/components/shared/NativeSelect";
 import { DateRangeField } from "@/components/shared/fields";
 import { DemoNotice } from "@/components/shared/trust";
 import SitterCard from "@/components/sitter/SitterCard";
+import FoodOffering from "@/components/sitter/FoodOffering";
+import { SPECIES_ICON } from "@/components/shared/species";
 import { useReasonLabel } from "@/components/sitter/use-reason-label";
 import { Button } from "@/components/ui/button";
 import { placeName, wilayaName, wilayaOfPlace } from "@/data/algeria";
@@ -373,6 +375,7 @@ export default function OwnerExplore({
             options={[
               { value: ANY, label: t("explore.anyAnimal") },
               ...SPECIES.map((sp) => ({ value: sp, label: t(`species.${sp}`) })),
+              ...(criteria.species === "other" ? [{ value: "other", label: t("catalogue.other"), icon: SPECIES_ICON.other }] : []),
             ]}
           />
         </fieldset>
@@ -531,6 +534,7 @@ function SitterMini({ result, search, care }: { result: SearchResult; search: st
           <span className="block truncate text-[0.9375rem] font-semibold text-foreground">
             <bdi>{sitter.publicName}</bdi>
           </span>
+          <FoodOffering sitter={sitter} className="my-1 px-2 text-xs" />
           <span className="mt-0.5 block text-sm text-foreground">
             {rate.isFrom && <span className="text-muted-foreground">{t("search.card.from")} </span>}
             <span className="font-semibold tabular-nums">{formatDZD(rate.amount, lng)}</span>{" "}

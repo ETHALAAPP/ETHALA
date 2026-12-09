@@ -1,0 +1,103 @@
+import { ACCOUNT, BASE, check, done, isoIn, open, seedState, storedState } from "./lib.mjs";
+
+const pet = { id: "ethala14-cat", name: "Milo", species: "cat", details: {}, care: {} };
+const location = `${BASE}/owner/need/location?pet=${pet.id}`;
+const ownerState = seedState({ account: ACCOUNT, pets: [pet] });
+const button = (page, name) => page.getByRole("button", { name, exact: true });
+
+{
+  const { page, context } = await open({ state: { ...ownerState, need: { careType: "boarding", dates: { start: isoIn(1), end: isoIn(5) } } } });
+  await page.goto(location);
+  for (const name of ["See the sitters", "Publish my request", "Continue"]) {
+    check(`location step offers ${name}`, await button(page, name).isVisible());
+  }
+  await button(page, "See the sitters").click();
+  await page.waitForURL(/\/search\?/);
+  const params = new URL(page.url()).searchParams;
+  check("direct browsing uses the pet and location without carrying stale care or dates", params.get("species") === "cat" && params.get("wilaya") === "alger" && ["care", "from", "to"].every((key) => !params.has(key)));
+  check("the results list shows sitter food declarations", await page.getByText(/^(Food provided|Food not provided)$/).first().isVisible());
+  await page.goto(`${page.url()}&display=map`);
+  await page.locator(".ethala-pin").first().waitFor();
+  await page.locator(".ethala-pin").first().click();
+  check("the map result card shows a food declaration", await page.getByText(/^(Food provided|Food not provided)$/).first().isVisible());
+  await page.goto(`${BASE}/sitters/amina-b`);
+  check("the public profile shows the food declaration", await page.getByText("Food not provided", { exact: true }).isVisible());
+  await context.close();
+}
+
+{
+  const { page, context } = await open({ state: ownerState });
+  await page.goto(location);
+  await button(page, "Continue").click();
+  await page.waitForURL(/\/need\/care/);
+  check("Continue opens the guided care step", !new URL(page.url()).searchParams.has("intent"));
+  await page.goto(location);
+  await button(page, "Publish my request").click();
+  await page.waitForURL(/\/need\/care.*intent=publish/);
+  await button(page, "Publish my request").click();
+  check("publishing requires a care choice", await page.getByText("Choose a kind of care.", { exact: true }).isVisible());
+  await page.getByRole("radio", { name: /Boarding at the sitter/ }).click();
+  await page.getByLabel("Start date", { exact: true }).fill(isoIn(3));
+  await page.reload();
+  await button(page, "Publish my request").click();
+  check("publishing waits for the end date, including after reload", await page.getByLabel("End date", { exact: true }).inputValue() === "" && new URL(page.url()).pathname.endsWith("/care"));
+  await page.getByLabel("End date", { exact: true }).fill(isoIn(5));
+  await button(page, "Publish my request").click();
+  await page.waitForURL(/\/need\/publish/);
+  check("complete care details lead to confirmation before publication", (await storedState(page)).posts.length === 0);
+  await button(page, "Continue").click();
+  await page.waitForURL(/published=1/);
+  check("the published request carries the selected care and dates", (await storedState(page)).posts.some((post) => post.careType === "boarding" && post.dates.start === isoIn(3) && post.dates.end === isoIn(5)));
+  await context.close();
+}
+
+{
+  const { page, context } = await open({ state: seedState({ account: { ...ACCOUNT, phoneNumber: "+213550123456" } }), reducedMotion: "reduce" });
+  await page.goto(`${BASE}/sitter/start`);
+  await page.getByRole("button", { name: /Create my profile|Start my application/ }).click();
+  await page.waitForURL(/\/apply\/quiz/);
+  check("new sitters open the assessment with no repeated personal fields", await page.getByRole("heading", { name: "Assessment", exact: true }).first().isVisible() && await page.getByRole("textbox").count() === 0);
+  await button(page, "Start").click();
+  for (let i = 0; i < 10; i++) {
+    const next = button(page, i === 9 ? "Review my answers" : "Continue");
+    if (i === 0) check("an unanswered assessment question cannot advance", await next.isDisabled());
+    await page.getByRole("radio").first().click();
+    await next.click();
+  }
+  await button(page, "Finalise my answers").click();
+  await button(page, "Yes, finalise").click();
+  await button(page, "Continue").click();
+  await page.waitForURL(/\/apply\/documents/);
+  const save = button(page, "Save and continue");
+  check("identity requires the ID sides and selfie", await save.isDisabled());
+  await page.locator('[for="specimen-nid-front-a"]').click();
+  await page.locator('[for="specimen-nid-back-a"]').click();
+  check("a national ID without a selfie cannot proceed", await save.isDisabled());
+  await page.locator('[for="specimen-selfie-a"]').click();
+  await save.click();
+  await page.waitForURL(/\/apply\/submit/);
+  for (const ack of ["I confirm that the information", "I commit to caring for animals", "I have read how my information is used"]) {
+    await page.getByText(ack).click();
+  }
+  await button(page, "Send my application").click();
+  await page.waitForURL(/\/sitter\/profile$/);
+  const state = await storedState(page);
+  check("evaluation and identity submit with an otherwise untouched profile", state.sitter.application.status === "submitted" && state.sitter.profile.services.length === 0 && state.sitter.published === false);
+  const screen = await page.locator("main").innerText();
+  check("all three profile steps precede the Pending application status", ["Personal details", "Experience and services", "Care and safety"].every((label) => screen.indexOf(label) >= 0 && screen.indexOf(label) < screen.indexOf("Pending")));
+  check("a pending sitter cannot activate", await button(page, "Activate my profile").count() === 0);
+
+  await page.locator("summary", { hasText: "Experience and services" }).click();
+  await page.getByRole("link", { name: /^Services and rates/ }).click();
+  await page.waitForURL(/\/profile\/services/);
+  await page.getByRole("checkbox", { name: /Boarding at the sitter/ }).click();
+  await page.getByRole("spinbutton").fill("1200");
+  await page.getByRole("radio", { name: "No", exact: true }).click();
+  await button(page, "Save").click();
+  await page.waitForURL(/\/sitter\/profile$/);
+  check("prices and an explicit No are saved while pending", (await storedState(page)).sitter.profile.foodProvided === false);
+  check("the application journey has no browser errors", page.errors.length === 0, page.errors.join(" | "));
+  await context.close();
+}
+
+await done();

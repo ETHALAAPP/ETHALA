@@ -45,10 +45,10 @@ const state = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter:
   await page.goto(`${BASE}/sitter/profile`);
   let t = await text(page);
   check(
-    "five steps, named",
-    ["Personal details", "Experience and services", "Care and safety", "Assessment", "Identity"].every((s) => t.includes(s)),
+    "the two application steps are named",
+    ["Assessment", "Identity"].every((s) => t.includes(s)) && !t.includes("Experience and services"),
   );
-  check("the meter says what is done and what is next, in words", /Steps complete: \d\/5 · Next: /.test(t), t.match(/Steps complete[^\n]*/)?.[0]);
+  check("the meter says what is done and what is next, in words", /Steps complete: \d\/2 · Next: /.test(t), t.match(/Steps complete[^\n]*/)?.[0]);
   check("no « (s) » anywhere", !/\(s\)/.test(t));
   check("one primary action: continue the application", (await page.getByRole("link", { name: "Continue my application" }).count()) === 1);
   check("no send action while requirements are missing", (await page.getByRole("link", { name: "Review and send" }).count()) === 0);
@@ -60,14 +60,22 @@ const state = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter:
   check("the preview is reachable before approval and says it is not public", /not public/i.test(preview0));
   check("the preview offers no publication", (await page.getByRole("button", { name: /Publish/i }).count()) === 0);
 
-  /* Services: boarding makes the home required. Back never reopens the form. */
+  /* A pending application opens the profile steps. The fixtures here only
+     set the status, the application submission itself is covered in lot21. */
+  await page.evaluate(() => {
+    const state = JSON.parse(localStorage.getItem("nidz.demo"));
+    state.sitter.application = { status: "submitted" };
+    localStorage.setItem("nidz.demo", JSON.stringify(state));
+  });
   await page.goto(`${BASE}/sitter/profile`);
   await page.locator("summary", { hasText: "Experience and services" }).click();
   await page.getByRole("link", { name: /Services and rates/ }).first().click();
   await page.waitForURL(/\/services/);
   t = await text(page);
-  check("before approval the services screen asks no price", t.includes("Prices and durations are set after approval") && (await page.getByRole("spinbutton").count()) + (await page.getByRole("textbox").count()) === 0);
   await page.getByRole("checkbox", { name: "Boarding at the sitter's home" }).click();
+  check("the sitter can set rates while the application is pending", (await page.getByRole("spinbutton").count()) === 1);
+  await page.getByRole("spinbutton").fill("900");
+  await page.getByRole("radio", { name: "Yes", exact: true }).click();
   await page.getByRole("button", { name: "Save" }).click();
   await page.waitForURL(/\/sitter\/profile$/);
   await page.locator("summary", { hasText: "Care and safety" }).click();
@@ -97,7 +105,7 @@ const state = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter:
   check("preview shows the declared facts", preview.includes("Lina K.") && /\bDogs?\b/.test(preview) && !/Sloughi/.test(preview), preview.slice(0, 300));
   check("preview never calls the profile verified", !/\bverified (profile|sitter)\b|profil vérifié/i.test(preview));
   const st = await storedState(page);
-  check("nothing was published", st.sitter.published === false && st.sitter.application.status === "draft");
+  check("nothing was published", st.sitter.published === false && st.sitter.application.status === "submitted");
   check("no page errors", page.errors.length === 0, page.errors.join(" | "));
   await context.close();
 }
@@ -115,6 +123,7 @@ const state = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter:
 
   /* Rates are set after approval (moved here in ETHALA 1.3). */
   await page.goto(`${BASE}/sitter/profile/services`);
+  await page.getByRole("radio", { name: "No", exact: true }).click();
   await page.getByLabel("Boarding at the sitter's home").last().fill("450");
   await page.getByRole("button", { name: "Save" }).click();
   await page.getByText(/below the minimum/).first().waitFor({ timeout: 5000 }).catch(() => {});
@@ -156,7 +165,7 @@ const state = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter:
   const { page, context } = await open({ lang: "fr", state });
   await page.goto(`${BASE}/sitter/profile`);
   const t = await text(page);
-  check("FR: the five steps and the meter", t.includes("Informations personnelles") && t.includes("Évaluation") && /Étapes terminées : \d\/5/.test(t), t.slice(0, 300));
+  check("FR: the two application steps and the meter", t.includes("Identité") && t.includes("Évaluation") && /Étapes terminées : \d\/2/.test(t), t.slice(0, 300));
   await context.close();
 }
 

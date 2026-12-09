@@ -4,21 +4,14 @@
 
    Self-publication is gone. A sitter profile reaches owners only through a
    resumable APPLICATION reviewed by an administrator, then a deliberate
-   ACTIVATION by the sitter (ETHALA 1.3 separates the two):
+   ACTIVATION by the sitter:
 
-     ADMISSION   personal details → experience and services → care and
-                 safety → assessment → identity (simulation) → submission →
-                 admin review
-     PUBLICATION (after approval) photo and presentation → rates and
-                 durations → availability → activation
+     ADMISSION   assessment → identity specimens → submission → admin review
+     PROFILE     personal information, experience and services, care and safety
+     ACTIVATION  approved application + complete profile + explicit activation
 
-   Admission asks only what a reviewer needs to judge whether someone may
-   look after animals (`admissionRequirements`). What an owner needs to
-   choose between sitters — the public photo, headline and bio, the rates
-   and their reference durations, the availability set-up — is asked after
-   approval (`publicationRequirements`) and never blocks admission or the
-   admin's approval. An approved profile stays private until those are
-   complete AND the sitter activates it (`canActivate`).
+   The sitter can work on the profile while the application is pending.
+   Acknowledgments accompany submission and the simulated review is manual.
 
    THREE STATES, KEPT APART:
 
@@ -30,7 +23,8 @@
 
    Only an APPROVED application with a demo-verified identity, VISIBLE (the
    sitter activated it and did not hide it, no suspension), valid rates, its
-   listing essentials and no critical change awaiting review is discoverable, can receive a new request or send a proposal
+   applicable profile requirements and no critical change awaiting review
+   is discoverable, can receive a new request or send a proposal
    (`discoverable`). Every surface and every reducer guard asks that one
    function — the search, the public profile by direct URL, the request flow,
    the proposal flow.
@@ -60,6 +54,7 @@ import { invalidRates, missingDurations, ratesValid } from "./rates";
 import { SITTER_SECTIONS, missingRequired } from "./sitter-sections";
 import { REQUIRED_CAPABILITIES, type Species, type SitterProfile } from "./types";
 import { wilayaOfPlace } from "./algeria";
+import { toISODate, today } from "@/utils/dates";
 
 /* ------------------------------------------------------------------ states */
 
@@ -138,6 +133,7 @@ export type ApplicationSnapshot = {
       1.3): the reviewer reads the very attempt that was submitted, and it
       survives anything that later happens to the list of attempts. */
   assessment: QuizAttempt | null;
+  scope?: "assessmentIdentity";
 };
 
 export const CHECK_IDS = [
@@ -157,6 +153,12 @@ export const EMPTY_CHECKLIST: Checklist = Object.freeze(
   Object.fromEntries(CHECK_IDS.map((id) => [id, false])) as Checklist,
 );
 const IDENTITY_CHECKS: readonly CheckId[] = ["documentReadable", "identityConsistent", "faceComparison"];
+
+export function reviewChecks(app: SitterApplication): readonly CheckId[] {
+  return app.snapshots.at(-1)?.scope === "assessmentIdentity"
+    ? [...IDENTITY_CHECKS, "assessmentReviewed"]
+    : CHECK_IDS;
+}
 
 /** The parts of an application a correction can point at. */
 export const CORRECTION_SECTIONS = [
@@ -223,6 +225,8 @@ export type SitterApplication = {
   snapshots: ApplicationSnapshot[];
   /** The version last approved, kept through later changes. */
   approvedVersion: number | null;
+  /** The first activated profile under the current publication rules. */
+  activationBaseline?: ApplicationSnapshot;
   /** The open correction request, while `status` is `correction`. */
   correction: { sections: CorrectionSection[]; reason: string } | null;
   /** The reason of the last refusal. */
@@ -318,10 +322,10 @@ export function publicNameFrom(general: Pick<GeneralInfo, "legalFirstName" | "le
     steps after approval. */
 export type RequirementGroup = "personal" | "experience" | "care" | "assessment" | "identity" | "publication";
 
-export const ADMISSION_STEPS = ["personal", "experience", "care", "assessment", "identity"] as const;
+export const ADMISSION_STEPS = ["assessment", "identity"] as const;
 export type AdmissionStep = (typeof ADMISSION_STEPS)[number];
 
-export const PUBLICATION_STEPS = ["presentation", "rates", "availability"] as const;
+export const PUBLICATION_STEPS = ["personal", "experience", "care"] as const;
 export type PublicationStep = (typeof PUBLICATION_STEPS)[number];
 
 export type Requirement = {
@@ -396,19 +400,8 @@ export function canStartAssessment(app: Pick<SitterApplication, "status" | "quiz
 
 /* ------------------------------------------------------- admission */
 
-/**
- * What the APPLICATION needs before it can be sent (ETHALA 1.3): identity,
- * contact and age; the service area; the intended services and animals;
- * relevant experience and professional status; the care, housing and safety
- * conditions that apply (limits and the emergency plan included); a
- * completed assessment; the identity specimens. The acknowledgments are
- * checked by `canSubmit`.
- *
- * NOT here, by design: the public photo, the headline and bio, the rates
- * and their reference durations, the availability. Those are
- * `publicationRequirements`, asked after approval.
- */
-export function admissionRequirements(
+/** The three profile sections, including care requirements that vary by service. */
+function profileCompletionRequirements(
   app: SitterApplication,
   profile: SitterProfile,
   todayISO: string,
@@ -420,7 +413,7 @@ export function admissionRequirements(
   const housing = profile.housing;
   const req = (
     id: string,
-    group: AdmissionStep,
+    group: PublicationStep,
     section: CorrectionSection | null,
     path: string,
     ok: boolean,
@@ -430,7 +423,7 @@ export function admissionRequirements(
     req("legalName", "personal", "general", APPLY.identity, Boolean(g.legalFirstName.trim() && g.legalLastName.trim())),
     req("birthDate", "personal", "general", APPLY.identity, oldEnough(g.birthDate, todayISO)),
     req("phone", "personal", "general", APPLY.contact, normalizeAlgerianPhone(g.phone) !== null && emailValid(g.email)),
-    req("area", "personal", "general", APPLY.area, wilayaOfPlace(profile) !== null),
+    req("area", "personal", "general", APPLY.area, wilayaOfPlace(profile) !== null && Boolean(profile.publicName.trim())),
 
     req("animals", "experience", "animals", APPLY.animals, missingRequired(profile).every((s) => s.id !== "animals") && profile.acceptedSpecies.length > 0),
     req("services", "experience", "services", APPLY.services, profile.services.length > 0),
@@ -482,8 +475,22 @@ export function admissionRequirements(
     ),
     req("limits", "care", "animals", APPLY.limits, profile.limits.length > 0 || profile.confirmedSections.includes("limits")),
 
-    req("assessment", "assessment", "assessment", APPLY.quiz, assessedAttempt(app) !== null),
-    req("identity", "identity", "identity", APPLY.documents, identityComplete(app.identity)),
+  ];
+}
+
+export function admissionRequirements(app: SitterApplication, profile: SitterProfile, todayISO: string): Requirement[] {
+  const previous = app.snapshots.at(-1);
+  const fullReview = (previous && previous.scope !== "assessmentIdentity") || app.activationBaseline;
+  const sectionCorrections = fullReview
+    ? profileCompletionRequirements(app, profile, todayISO).filter((rule) => rule.section && app.correction?.sections.includes(rule.section))
+    : [];
+  return [
+    { id: "assessment", group: "assessment", step: "assessment", section: "assessment", path: APPLY.quiz, ok: assessedAttempt(app) !== null },
+    {
+      id: "identity", group: "identity", step: "identity", section: "identity", path: APPLY.documents,
+      ok: identityComplete(app.identity) && (app.identity.documentType === "nationalId" || Boolean(previous && previous.scope !== "assessmentIdentity")),
+    },
+    ...sectionCorrections,
   ];
 }
 
@@ -513,21 +520,8 @@ export function canSubmit(app: SitterApplication, profile: SitterProfile, todayI
 
 const AVAILABILITY_SECTION = SITTER_SECTIONS.find((section) => section.id === "availability")!;
 
-/**
- * What an APPROVED profile needs before the sitter can activate it (ETHALA
- * 1.3), in the order the « finish my profile » steps ask it:
- *
- *   presentation  the public photo, a headline (bio optional, within its limit)
- *   rates         a valid rate per offered service, a reference duration
- *                 per walk / visit — `rates.ts`, never clamped
- *   availability  an explicit set-up: saved once, with or without declared
- *                 unavailable days. A statement, never a guarantee.
- *
- * and the listing essentials an edit could have undone since the review (the
- * area, the animals, the home for boarding). The bio, any gallery and every
- * optional preference never block activation.
- */
-export function publicationRequirements(profile: SitterProfile): Requirement[] {
+/** Requirements for activation. Sitters may fill these while review is pending. */
+export function publicationRequirements(app: SitterApplication, profile: SitterProfile): Requirement[] {
   const req = (id: string, step: PublicationStep, path: string, ok: boolean): Requirement => ({
     id,
     group: "publication",
@@ -537,21 +531,21 @@ export function publicationRequirements(profile: SitterProfile): Requirement[] {
     ok,
   });
   const headline = text(profile.headline);
-  const missingSections = new Set(missingRequired(profile).map((s) => s.id));
+  const todayISO = toISODate(today());
   return [
-    req("photo", "presentation", APPLY.about, Boolean(profile.photoUrl)),
-    req("headline", "presentation", APPLY.about, headline.length > 0 && headline.length <= HEADLINE_MAX && text(profile.about).length <= BIO_MAX),
-    req("rates", "rates", APPLY.services, ratesValid(profile)),
-    req("durations", "rates", APPLY.services, missingDurations(profile).length === 0),
-    req("availability", "availability", APPLY.availability, AVAILABILITY_SECTION.isAnswered(profile)),
-    ...(missingSections.has("identity") ? [req("area", "presentation", APPLY.area, false)] : []),
-    ...(missingSections.has("animals") ? [req("animals", "presentation", APPLY.animals, false)] : []),
-    ...(missingSections.has("housing") ? [req("housing", "presentation", APPLY.housing, false)] : []),
+    ...profileCompletionRequirements(app, profile, todayISO),
+    req("photo", "personal", APPLY.about, Boolean(profile.photoUrl)),
+    req("headline", "personal", APPLY.about, headline.length > 0 && headline.length <= HEADLINE_MAX && text(profile.about).length <= BIO_MAX),
+    req("rates", "experience", APPLY.services, ratesValid(profile)),
+    req("durations", "experience", APPLY.services, missingDurations(profile).length === 0),
+    req("foodProvided", "experience", APPLY.services, typeof profile.foodProvided === "boolean"),
+    req("availability", "care", APPLY.availability, AVAILABILITY_SECTION.isAnswered(profile)),
   ];
 }
 
-export function missingPublication(profile: SitterProfile): Requirement[] {
-  return publicationRequirements(profile).filter((r) => !r.ok);
+export function missingPublication(app: SitterApplication, profile: SitterProfile): Requirement[] {
+  const requirements = publicationRequirements(app, profile);
+  return PUBLICATION_STEPS.flatMap((step) => requirements.filter((r) => r.step === step && !r.ok));
 }
 
 /**
@@ -565,7 +559,7 @@ export function canActivate(app: SitterApplication, profile: SitterProfile): boo
     app.identityStatus === "demoVerified" &&
     !app.suspension &&
     criticalChanges(app, profile).length === 0 &&
-    missingPublication(profile).length === 0
+    missingPublication(app, profile).length === 0
   );
 }
 
@@ -686,6 +680,9 @@ export function applySitterDecision(app: SitterApplication, decision: SitterDeci
   }
   if (!canSubmit(app, decision.profile, decision.todayISO)) return null;
   const snapshot = makeSnapshot(app, decision.profile, decision.at);
+  if (!app.activationBaseline && (app.snapshots.length === 0 || app.snapshots.at(-1)?.scope === "assessmentIdentity")) {
+    snapshot.scope = "assessmentIdentity";
+  }
   const prior = app.snapshots.at(-1);
   /* The identity stays demo-verified only if the same materials and the same
      legal identity were already accepted; anything new is submitted again. */
@@ -722,8 +719,9 @@ export function applyAdminDecision(app: SitterApplication, decision: AdminDecisi
          checks stand on. No score decides: a completed assessment is read,
          and a critical mistake needs a written justification to approve. */
       if (!canTransition(app, "approve")) return null;
-      if (!CHECK_IDS.every((id) => decision.checklist[id])) return null;
-      if (!submittedAssessment(app) || !identityComplete(app.identity)) return null;
+      if (!reviewChecks(app).every((id) => decision.checklist[id])) return null;
+      const submitted = app.snapshots.at(-1);
+      if (!submitted?.assessment || !identityComplete(submitted.identity)) return null;
       const justification = (decision.justification ?? "").trim();
       if (approvalNeedsJustification(app) && justification.length < JUSTIFICATION_MIN) return null;
       const version = app.snapshots.at(-1)?.version ?? null;
@@ -831,6 +829,11 @@ export function approvedSnapshot(app: SitterApplication): ApplicationSnapshot | 
   return app.approvedVersion === null ? null : (app.snapshots.find((s) => s.version === app.approvedVersion) ?? null);
 }
 
+export function profileReviewBaseline(app: SitterApplication): ApplicationSnapshot | null {
+  const approved = approvedSnapshot(app);
+  return approved?.scope === "assessmentIdentity" ? app.activationBaseline ?? null : approved;
+}
+
 /**
  * The changes since the last APPROVED snapshot that need a new review.
  * Empty before any approval (there is nothing to compare with) and for
@@ -840,18 +843,22 @@ export function approvedSnapshot(app: SitterApplication): ApplicationSnapshot | 
 export function criticalChanges(app: SitterApplication, profile: SitterProfile): CriticalChange[] {
   const approved = approvedSnapshot(app);
   if (!approved) return [];
-  const before = approved.profile;
   const out: CriticalChange[] = [];
-  const g0 = approved.general;
+  const baseline = profileReviewBaseline(app);
+  const g0 = baseline?.general ?? approved.general;
   const g1 = app.general;
-  if (g0.legalFirstName !== g1.legalFirstName || g0.legalLastName !== g1.legalLastName || g0.birthDate !== g1.birthDate) {
+  const changed = (key: "legalFirstName" | "legalLastName" | "birthDate") =>
+    g0[key] !== g1[key] && (baseline !== null || Boolean(g0[key]));
+  if (changed("legalFirstName") || changed("legalLastName") || changed("birthDate")) {
     out.push("legalIdentity");
   }
   /* ETHALA 1.3: the public photo is a publication field, added after
      approval without a new review. Only a photo the reviewer actually saw
      (one in the approved snapshot) is a critical change when it changes. */
-  if (approved.photoKey !== null && approved.photoKey !== photoKey(profile.photoUrl)) out.push("photo");
+  if (baseline?.photoKey && baseline.photoKey !== photoKey(profile.photoUrl)) out.push("photo");
   if (JSON.stringify(approved.identity) !== JSON.stringify(app.identity)) out.push("identityDocument");
+  if (!baseline) return out;
+  const before = baseline.profile;
   if (profile.acceptedSpecies.some((s: Species) => !before.acceptedSpecies.includes(s))) out.push("newSpecies");
   if (profile.services.some((s) => !before.services.includes(s))) out.push("newService");
   if (profile.maxAnimals > before.maxAnimals) out.push("capacity");
@@ -907,6 +914,7 @@ export function discoverable(app: SitterApplication, flags: PublicationFlags, pr
     visibilityOf(app, flags) === "visible" &&
     ratesValid(profile) &&
     missingRequired(profile).length === 0 &&
+    (!(app.activationBaseline || approvedSnapshot(app)?.scope === "assessmentIdentity") || missingPublication(app, profile).length === 0) &&
     criticalChanges(app, profile).length === 0
   );
 }
@@ -931,7 +939,7 @@ export function notDiscoverableReasons(
   if (app.status !== "approved" || app.identityStatus !== "demoVerified") out.push("notApproved");
   if (app.suspension) out.push("suspended");
   if (app.status === "approved" && !flags.published) out.push("notActivated");
-  if (app.status === "approved" && !flags.published && missingPublication(profile).length > 0) out.push("publicationIncomplete");
+  if (app.status === "approved" && (!flags.published || app.activationBaseline || approvedSnapshot(app)?.scope === "assessmentIdentity") && missingPublication(app, profile).length > 0) out.push("publicationIncomplete");
   if (flags.hidden) out.push("hidden");
   if (invalidRates(profile).length > 0) out.push("invalidRates");
   if (missingRequired(profile).length > 0) out.push("missingEssentials");
@@ -967,7 +975,7 @@ export function nextAction(app: SitterApplication, flags: PublicationFlags, prof
     case "approved":
       if (criticalChanges(app, profile).length > 0) return "submitChanges";
       if (flags.published) return "none";
-      return missingPublication(profile).length > 0 ? "finishProfile" : "activate";
+      return missingPublication(app, profile).length > 0 ? "finishProfile" : "activate";
   }
 }
 
@@ -1009,7 +1017,7 @@ export function sitterStage(app: SitterApplication, flags: PublicationFlags, pro
       return "rejected";
     case "approved":
       if (flags.published) return "active";
-      return missingPublication(profile).length > 0 ? "approvedIncomplete" : "ready";
+      return missingPublication(app, profile).length > 0 ? "approvedIncomplete" : "ready";
   }
 }
 
@@ -1114,6 +1122,7 @@ function restoreSnapshot(value: unknown, attempts: readonly QuizAttempt[]): Appl
       general: restoreGeneral(value.general),
       identity: restoreIdentity(value.identity),
       assessment: snapshotAssessment(value, attempts),
+      ...(value.scope === "assessmentIdentity" ? { scope: "assessmentIdentity" as const } : {}),
     },
   ];
 }
@@ -1174,6 +1183,7 @@ export function restoreApplication(value: unknown, sitterId: string): SitterAppl
     },
     snapshots,
     approvedVersion: everApproved ? approvedVersion : null,
+    activationBaseline: everApproved ? restoreSnapshot(value.activationBaseline, stored)[0] : undefined,
     correction:
       status === "correction" && correctionRaw && typeof correctionRaw.reason === "string"
         ? { reason: correctionRaw.reason, sections: sections(correctionRaw.sections) }
@@ -1237,14 +1247,12 @@ export function guidedNextPath(app: SitterApplication, flags: PublicationFlags, 
     return missingRequirements(app, profile, todayISO)[0]?.path ?? APPLY.submit;
   }
   if (app.status === "approved" && !flags.published && criticalChanges(app, profile).length === 0) {
-    return missingPublication(profile)[0]?.path ?? null;
+    return missingPublication(app, profile)[0]?.path ?? null;
   }
   return null;
 }
 
-/** Progress through the five admission steps or the three publication
-    steps, for the compact indicator: how many are complete, and which one
-    the guided path is on. */
+/** Progress through the application or profile steps for the compact indicator. */
 export function stepProgress(
   requirements: readonly Requirement[],
   steps: readonly (AdmissionStep | PublicationStep)[],

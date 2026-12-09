@@ -72,11 +72,9 @@ export const Suitcase = createLucideIcon("Suitcase", [
   ["path", { d: "M7.5 19v2M16.5 19v2", key: "wheels" }],
 ]);
 
-/** The sitter's journey: a walking leash — a looped handle, the cord, the
-    clip (ETHALA 1.0 space indicator and split screen). */
-export const Leash = createLucideIcon("Leash", [
-  ["path", { d: "M9.4 9.1C11.3 7.6 11.2 4.3 9 3.3 7 2.4 4.3 3.4 4.1 5.9 3.9 8.4 6.3 10.2 9.4 9.1Z", key: "loop" }],
-  ["path", { d: "M9.4 9.1c1.5 2.3.6 4.7 2.7 6.7 1.3 1.3 2.9 1.6 4.2 2.4", key: "cord" }],
-  ["circle", { cx: "17.9", cy: "19.1", r: "1.6", key: "ring" }],
-  ["path", { d: "m19.1 20.3 1.6 1.6", key: "clip" }],
+/** Supplied ETHALA dog-walker artwork, scaled from its 48px viewBox. */
+export const DogWalker = createLucideIcon("DogWalker", [
+  ["circle", { cx: "11", cy: "7", r: "3.5", transform: "scale(.5)", strokeWidth: "2.5", key: "head" }],
+  ["path", { d: "M11 14 L11 27 L5 41 M11 27 L19 41 M11 15 L18 22 L24 23 M24 23 L35 29", transform: "scale(.5)", strokeWidth: "2.5", key: "walker" }],
+  ["path", { d: "M25 29 L28 33 L36 33 L39 28 L39 24 L43 28 L46 29 L45 33 L41 33 L39 37 L39 42 M36 37 L29 36 L28 42 M28 33 L24 28", transform: "scale(.5)", strokeWidth: "2.5", key: "dog" }],
 ]);

@@ -32,11 +32,8 @@ import { toISODate, today } from "@/utils/dates";
    What is still missing (each a link), a short summary of what will be sent,
    the acknowledgments and the privacy information — then one action.
 
-   ETHALA 1.3: approval never publishes. The optional « publish as soon as
-   approved » box is gone; after approval the sitter finishes the public
-   profile (photo, presentation, rates, availability) and activates it
-   themselves. The screen says so before sending, so nothing is expected of
-   the review that it does not do.
+   Sitters can complete the required profile sections while review is
+   pending. Activation is a separate action after approval and completion.
 
    The same screen withdraws a pending application, resubmits after a
    correction or a refusal, and sends the critical changes of an approved
@@ -171,7 +168,7 @@ export default function ApplySubmit() {
             </section>
           )}
 
-          <section aria-labelledby="submit-summary" className="rounded-3xl bg-card p-5 shadow-card">
+          {app.status === "approved" && <section aria-labelledby="submit-summary" className="rounded-3xl bg-card p-5 shadow-card">
             <h2 id="submit-summary" className="text-name font-semibold text-foreground">
               {t("admission.submit.summary")}
             </h2>
@@ -202,7 +199,7 @@ export default function ApplySubmit() {
                 <dd className="text-foreground">{t("admission.submit.privateValue")}</dd>
               </div>
             </dl>
-          </section>
+          </section>}
 
           {app.status !== "approved" && (
             <section aria-labelledby="submit-after">

@@ -12,7 +12,7 @@ import { DateRangeField } from "@/components/shared/fields";
 import { Button } from "@/components/ui/button";
 import { servicesFor } from "@/data/animal-catalogue";
 import { criteriaFromNeed, criteriaToParams } from "@/data/criteria";
-import { canEditPost } from "@/data/publications";
+import { canEditPost, validPostCare } from "@/data/publications";
 import { findPost } from "@/data/repository";
 import { postPath } from "@/data/navigation";
 import { CARE_TYPES, type CareType, type DateRange } from "@/data/types";
@@ -20,7 +20,7 @@ import { dateRangeOrNull, oneOf } from "@/hooks/draft-validators";
 import { useDraftField } from "@/hooks/use-form-draft";
 import { useSave } from "@/hooks/use-save";
 import { useDemo } from "@/state/demo/context";
-import { toISODate, today } from "@/utils/dates";
+import { isISODate, toISODate, today } from "@/utils/dates";
 
 import { stepPath, useNeedFlow } from "./animal-draft";
 
@@ -60,7 +60,12 @@ export default function NeedCare() {
     validate: oneOf(CARE_TYPES),
   });
   const [dates, setDates] = useDraftField<DateRange | null>(scope, "dates", () => post?.dates ?? state.need.dates, {
-    validate: dateRangeOrNull,
+    validate: (raw) => {
+      if (typeof raw === "object" && raw !== null && "end" in raw && raw.end === "" && "start" in raw && isISODate(raw.start)) {
+        return { start: raw.start, end: "" };
+      }
+      return dateRangeOrNull(raw);
+    },
   });
   const [errors, setErrors] = useState<{ care?: string; dates?: string }>({});
   const careRef = useRef<HTMLDivElement>(null);
@@ -82,11 +87,12 @@ export default function NeedCare() {
   const validate = () => {
     const next: typeof errors = {};
     if (!chosen) next.care = t("need.care.careRequired");
-    if (!dates) next.dates = t("need.care.datesRequired");
+    if (!dates?.start || !dates.end) next.dates = t("need.care.datesRequired");
     /* `min` on the input prevents a past date in the picker, but it can still
        be typed, and a stay that started last month is not a request anyone
        can answer. */
     else if (dates.start < toISODate(today())) next.dates = t("need.care.datesPast");
+    else if (chosen && !validPostCare(species, chosen, dates, toISODate(today()))) next.dates = t("need.care.datesRequired");
     setErrors(next);
     if (next.care) careRef.current?.focus();
     else if (next.dates) datesRef.current?.focus();
@@ -177,6 +183,7 @@ export default function NeedCare() {
                 /* A walk is one day. Collapse an existing range rather than
                    silently carrying an end date the service cannot use. */
                 if (value === "walk" && dates) setDates({ start: dates.start, end: dates.start });
+                else if (singleDay && dates) setDates({ start: dates.start, end: "" });
               }}
               options={services.map((c) => ({
                 value: c,
@@ -199,6 +206,7 @@ export default function NeedCare() {
 
           <DateRangeField
             singleDay={singleDay}
+            requireEndSelection
             value={dates}
             onChange={(next) => {
               setDates(next);

@@ -8,6 +8,7 @@ import PortfolioSection from "@/components/sitter/PortfolioSection";
 import ReviewSection from "@/components/sitter/ReviewSection";
 import AvailabilityCalendar from "@/components/sitter/profile/AvailabilityCalendar";
 import { AcceptedAnimals, HostingConditions, ProfileSection, Restrictions, ServicesRates } from "@/components/sitter/profile/ProfileSections";
+import FoodOffering from "@/components/sitter/FoodOffering";
 import { sitterPortfolio, sitterReviews } from "@/data/repository";
 import { isAbsenceReason, type MatchReason } from "@/data/criteria";
 import { placeName } from "@/data/algeria";
@@ -164,6 +165,7 @@ export default function SitterProfileView({
           </div>
         </div>
         {headline && <p className="mt-5 max-w-[60ch] text-lg leading-relaxed text-foreground">{headline}</p>}
+        <FoodOffering sitter={sitter} className="mt-4" />
         {/* Scopes the whole page: everything below is what this person says
             about themselves. Said once. */}
         <ProvenanceLabel className="mt-4" />
