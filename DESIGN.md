@@ -275,7 +275,7 @@ triplets with the WCAG formula.
   highlight via `--accent`, the area chip), my message bubble, interface icon
   tiles. Teal text on it 8.0:1 (CSS comment).
 - **On-Teal Text** (`primary-on-deep`, `#CFE3DC`): secondary text on a teal
-  field (the sitter half of `/start`). 7.9:1 (CSS comment). `primary-deep`
+  field (the sitter half of `/start`). 7.6:1 computed. `primary-deep`
   remains only as an alias of `primary`; the 1.4 deep-teal hero is gone.
 
 ### Secondary: terracotta
@@ -684,13 +684,30 @@ Arabic, one tab stop. The view lives in the address.
   entry, which would disable every `min-[…]`/`max-[…]` variant) a cream veil
   runs from the start edge, the pills return to teal and `surface`, and in
   Arabic the scene is mirrored so the people still face the words.
-- **Start** (`/start`): the « Immersive Organic Split », two halves of equal
-  weight stacked and joined by one soft asymmetric curve. Top, the owner, on
-  `owner` beige with an `owner-surface` icon tile (suitcase) and the owner's
-  picture; bottom, the sitter, on deep teal (`bg-primary`, body in
-  `primary-on-deep`, 7.6:1 computed) with a leash. **Each half is one whole
-  link** — no button, no arrow; the curve is painted by the sitter link's SVG
-  so the hit areas meet along the visible seam. Mirrored in Arabic.
+- **Start** (`/start`, ETHALA 1.2): beige owner section above a deep-teal
+  sitter section (`bg-primary`, subtitle in `primary-on-deep`, 7.6:1), joined
+  by one smooth asymmetric curve. Owner copy on the start side and picture on
+  the end side; sitter picture on the start side (larger) and copy on the end
+  side; mirrored in Arabic. The suitcase and leash sit inline before each
+  subtitle, in its colour, with no tile. **Only the round 56 px arrow under
+  each copy block navigates** (teal on beige, white on teal, each with a ring
+  offset in its own ground); sections and pictures are not links. Each
+  picture is capped to the room the copy column leaves.
+- **BrandMark** (ETHALA 1.2): the transparent official mark sits directly on
+  the ground — no tile, no clipping, no shadow.
+- **Sitter application** (ETHALA 1.2, `pages/sitter/apply/`): `FlowScreen`
+  steps with a progress bar (general information is « Step n of 4 »); the
+  dashboard groups requirements in three numbered groups plus an optional one,
+  each counted. Identity specimens are fictional SVG cards watermarked
+  « FICTIONAL SPECIMEN » on a solid paper band; a chosen specimen carries the
+  teal ring **and** a check badge (focus draws a ring alone).
+- **Admin demo** (ETHALA 1.2, `/admin`, Operate mode, neutral paper): a side
+  navigation from `lg` (a scrolling pill strip below), a demo banner on every
+  page, status pills (teal for approved, terracotta for declined and
+  suspended, neutral otherwise — always with their label), table rows from
+  `lg` and stacked below, the dossier's decision panel beside it from `xl`.
+  Ending decisions (decline, suspend, hide) are terracotta outline buttons
+  with a `brand-soft` hover; confirmations are teal.
 
 ### The explore kit (ETHALA 1.0)
 `src/components/explore/`, the same in both spaces (owner Accueil › Explorer,
@@ -703,7 +720,7 @@ results, the sitter feed).
   List / Map toggle: a `secondary` track whose current half is a card pill
   (`aria-pressed`). One grid, two arrangements: two rows on a phone, one row
   plus the count from md.
-- **LocationSheet:** GPS, a map point, or a wilaya and optional commune. Search origins stay in memory. The publication picker uses the same sheet and a fixed, teal crosshair. It previews the precision before confirmation, keeps the previous selection on close, and calls out the sitter's precise GPS visibility with a separate checkbox.
+- **LocationSheet:** GPS, a map point, or a wilaya and optional commune. Search origins stay in memory. The publication picker uses the same sheet and a fixed, teal crosshair. It previews the precision before confirmation and keeps the previous selection on close. (Its 1.1 `purpose="sitter"` branch, with the precise-GPS checkbox, has no caller since ETHALA 1.2: a sitter's area is chosen administratively in the application, and the store refuses a precise sitter point.)
 - **ExploreSheet:** the bottom sheet for filters, at most 88dvh, card fill, a
   40px drag handle in `track`, a 640px content column, the footer pinned with
   `chrome-t` (ghost reset, large teal apply). It focuses itself on open.
@@ -909,8 +926,8 @@ beside a 48px round teal send button, pinned on the ground with the
 - **Don't** use destructive red for an ending (withdraw, cancel, decline); it is a normal outcome. Red is for destruction and errors.
 - **Don't** nest a card inside a card, or turn a navigation row into a card of its own.
 - **Don't** render a trust badge, a public rating, a "verified" mark, response time, completed-stays count or online dot; there is no mechanism behind any of them.
-- **Don't** show the local review anywhere but the owner's own request, or present it as published.
-- **Don't** show a precise owner location. Preserve the selected administrative precision and label approximate locations and distance estimates.
+- **Don't** show a local review without its « left on this device (demo) » tag, or let moderation change a rating (ETHALA 1.2: it appears on the sitter's profile).
+- **Don't** show a precise owner location, or any precise sitter point (ETHALA 1.2: administrative only). Preserve the selected administrative precision and label approximate locations and distance estimates.
 - **Don't** show "sent", "delivered", "read" or "seen" in Messages, or present an unsent request with a status colour.
 - **Don't** render "available" from a sitter who has not declared themselves busy.
 - **Don't** use uppercase or letter-spacing on running labels, or a second typeface.
