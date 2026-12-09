@@ -2,6 +2,11 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+
+## Active release — ETHALA 1.3
+
+On branch `ETHALA-1.3`, a request to start or begin means implement the pending brief in [docs/ETHALA-1.3-IMPLEMENTATION-PROMPT.md](docs/ETHALA-1.3-IMPLEMENTATION-PROMPT.md) end to end, including its acceptance checks and commit. This brief supersedes conflicting ETHALA 1.2 admission and activation rules only; all other repository safeguards remain. Once implemented, mark the release brief completed and record the outcome so future sessions do not repeat it.
+
 ## UI tasks — mandatory startup order (ETHALA 1.7)
 
 For an actionable UI design, redesign or polish request, invoke `impeccable` with the concrete task/target first, then `emil-design-eng` with that same target before substantial UI implementation. For a narrow interaction-only task, Emil may lead. Inspect only the relevant screens, references and dependencies unless a real regression risk warrants more. Use the applicable Impeccable playbook and real rendered checks; report blockers honestly. The latest explicit user brief determines the visual direction; preserve mandatory product safeguards.
