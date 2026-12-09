@@ -2,60 +2,58 @@ import { useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate } from "react-router-dom";
-import { Check, CircleAlert, X } from "lucide-react";
+import { CircleAlert, Lock } from "lucide-react";
 
 import FlowScreen from "@/components/shared/FlowScreen";
 import OptionGroup from "@/components/shared/OptionGroup";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import { DemoLine } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
+import { canStartAssessment, latestAttemptDate, openReassessment } from "@/data/admission";
 import { getQuestion, type QuizQuestion } from "@/data/quiz-bank";
-import {
-  QUIZ_LENGTH,
-  QUIZ_PASS_SCORE,
-  makeAttempt,
-  passedAttempt,
-  questionsForAttempt,
-  type QuizAttempt,
-} from "@/data/quiz";
+import { QUIZ_LENGTH, makeAttempt, questionsForAttempt } from "@/data/quiz";
 import { localized } from "@/data/types";
 import { useDraftField } from "@/hooks/use-form-draft";
 import { useAppLocale } from "@/hooks/use-locale";
+import { useReturnToDashboard } from "@/hooks/use-return-to-dashboard";
 import { useSave } from "@/hooks/use-save";
 import { useDemo } from "@/state/demo/context";
 import { cn } from "@/lib/utils";
+import { formatDate } from "@/utils/dates";
 
 /* ---------------------------------------------------------------------------
-   ETHALA 1.2 — THE ADMISSION QUIZ.
+   ETHALA 1.3 — THE ADMISSION ASSESSMENT (formerly « quiz »).
 
    Ten questions: eight common to every sitter and two adapted to the
    services and animals declared, drawn from a versioned bank (`quiz-bank.ts`).
-   Passing needs 8/10 AND every critical question right (emergency, escape,
-   aggression or fear, medication) — `quiz.ts` decides, never this screen.
 
-   One question at a time with its progress; a review of every answer before
-   anything is submitted; the explanations only after. Retries are free and
-   unlimited, each attempt is kept privately with the application, and the
-   next attempt draws a different selection. Passing it shows that the sitter
-   read and answered ten questions correctly — not that they are competent,
-   and the result screen says exactly that.
+   AN ASSESSMENT, NOT AN EXAM. There is no pass mark: completing it is what
+   the application needs, and the team reads the answers with the rest of the
+   application. This screen therefore shows NO score, NO correction and NO
+   right answer — not after sending, not later — so a reassessment, if the
+   team asks for one, is not answered from a corrected copy.
+
+   One question at a time; a review of every answer, still changeable; then
+   sending, confirmed inline. The first completed attempt is LOCKED — it is
+   stored with the application, so a reload changes nothing. Another attempt
+   exists only when the team asks for a reassessment (`canStartAssessment`).
 
    The attempt in progress is a draft: it survives a reload and leaving the
-   screen, and is cleared once submitted.
+   screen, and is cleared once sent.
    ------------------------------------------------------------------------ */
 
 const SCOPE = "apply-quiz";
 const BACK = "/sitter/profile";
 
-type Phase = "intro" | "question" | "review" | "result";
+type Phase = "intro" | "question" | "review";
 
 export default function ApplyQuiz() {
   const { t } = useTranslation();
   const lng = useAppLocale();
   const { state } = useDemo();
   const sitter = state.sitter;
-  const attempts = sitter?.application.quiz ?? [];
   const save = useSave({ scope: SCOPE });
+  const continueGuided = useReturnToDashboard();
 
   const [phase, setPhase] = useDraftField<Phase>(SCOPE, "phase", () => "intro", {
     validate: (raw) => (raw === "intro" || raw === "question" || raw === "review" ? raw : null),
@@ -76,47 +74,61 @@ export default function ApplyQuiz() {
     validate: (raw) => (Number.isInteger(raw) && (raw as number) >= 0 && (raw as number) < QUIZ_LENGTH ? (raw as number) : null),
   });
   const [startedAt, setStartedAt] = useDraftField(SCOPE, "startedAt", () => "");
-  /* The attempt just submitted, shown with its explanations. Not a draft:
-     it is stored with the application and re-read from there. */
-  const [resultId, setResultId] = useState<string | null>(null);
+  /* Sending is an ending action: one more tap confirms it, inline. */
+  const [confirming, setConfirming] = useState(false);
+  /* Set once THIS visit sent the attempt: the « sent » screen. */
+  const [justSent, setJustSent] = useState(false);
   const [error, setError] = useState<string>();
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   if (!sitter) return <Navigate to="/sitter/start" replace />;
 
-  const passed = passedAttempt(attempts);
-  const shown: QuizAttempt | null = resultId ? attempts.find((a) => a.id === resultId) ?? null : null;
+  const app = sitter.application;
+  const allowed = canStartAssessment(app);
+  const reassessment = openReassessment(app);
   const questions = ids.map((id) => getQuestion(id)).filter((q): q is QuizQuestion => Boolean(q));
-  const inProgress = phase !== "intro" && questions.length === QUIZ_LENGTH;
+  const inProgress = allowed && phase !== "intro" && questions.length === QUIZ_LENGTH;
+  const lastDone = latestAttemptDate(app);
 
   const start = () => {
-    const next = questionsForAttempt(sitter.profile.services, sitter.profile.acceptedSpecies, attempts.length);
-    setIds(next);
+    /* Reproducible from the attempt number: resuming after a reload, or
+       starting again before sending, asks the very same questions. */
+    setIds(questionsForAttempt(sitter.profile.services, sitter.profile.acceptedSpecies, app.quiz.length));
     setAnswers(Array(QUIZ_LENGTH).fill(null));
     setIndex(0);
     setStartedAt(new Date().toISOString());
-    setResultId(null);
     setError(undefined);
+    setConfirming(false);
     setPhase("question");
   };
 
-  const submit = () => {
+  const send = () => {
     if (answers.some((a) => a === null)) {
       setError(t("admission.quiz.unanswered"));
+      return;
+    }
+    if (!confirming) {
+      setConfirming(true);
       return;
     }
     const id = `quiz-${Date.now().toString(36)}`;
     const attempt = makeAttempt(id, ids, answers, startedAt || new Date().toISOString(), new Date().toISOString());
     if (!attempt) return;
-    const done = save.save({ type: "addQuizAttempt", attempt });
-    if (done) {
-      setResultId(id);
-      setPhase("intro");
-      setIds([]);
-      setAnswers([]);
-      setIndex(0);
-      requestAnimationFrame(() => headingRef.current?.focus());
+    const saved = save.save({ type: "addQuizAttempt", attempt });
+    if (!saved) return;
+    if (!saved.sitter?.application.quiz.some((a) => a.id === id)) {
+      /* Refused by the rules (another tab sent one first): nothing changed. */
+      setError(t("admission.quiz.refused"));
+      setConfirming(false);
+      return;
     }
+    setIds([]);
+    setAnswers([]);
+    setIndex(0);
+    setPhase("intro");
+    setConfirming(false);
+    setJustSent(true);
+    requestAnimationFrame(() => headingRef.current?.focus());
   };
 
   const title = t("admission.quiz.title");
@@ -129,89 +141,44 @@ export default function ApplyQuiz() {
     </Helmet>
   );
 
-  /* ------------------------------------------------------------ result */
-  if (shown) {
+  /* ---------------------------------------- sent, or locked, or waiting */
+  if (!inProgress && !allowed) {
+    const sentNow = justSent;
     return (
       <>
         {helmet}
         <FlowScreen
           backTo={BACK}
-          title={shown.passed ? t("admission.quiz.passedTitle") : t("admission.quiz.failedTitle")}
-          intro={t("admission.quiz.score", { score: shown.score, total: QUIZ_LENGTH })}
+          title={sentNow ? t("admission.quiz.doneTitle") : app.quiz.length > 0 ? t("admission.quiz.lockedTitle") : title}
+          intro={
+            sentNow
+              ? t("admission.quiz.doneBody")
+              : app.quiz.length > 0 && lastDone
+                ? t("admission.quiz.lockedBody", { date: formatDate(lastDone.slice(0, 10), lng) })
+                : t("admission.quiz.notNow")
+          }
           action={
-            shown.passed ? (
-              <Button asChild size="lg">
-                <Link to={BACK}>{t("admission.quiz.backToApplication")}</Link>
+            sentNow ? (
+              <Button size="lg" onClick={() => continueGuided(state, { guided: true })}>
+                {t("admission.quiz.continue")}
               </Button>
             ) : (
-              <Button size="lg" onClick={start}>
-                {t("admission.quiz.retry")}
-              </Button>
-            )
-          }
-          secondaryAction={
-            shown.passed ? undefined : (
-              <Button asChild variant="ghost" size="lg">
-                <Link to={BACK}>{t("admission.quiz.later")}</Link>
+              <Button asChild size="lg">
+                <Link to={BACK}>{t("admission.quiz.backToApplication")}</Link>
               </Button>
             )
           }
           footNote={<DemoLine>{t("admission.quiz.notProof")}</DemoLine>}
         >
           <h2 ref={headingRef} tabIndex={-1} className="sr-only">
-            {t("admission.quiz.explanations")}
+            {sentNow ? t("admission.quiz.doneTitle") : t("admission.quiz.lockedTitle")}
           </h2>
-          {!shown.passed && (
-            <p className="mb-6 rounded-2xl bg-secondary p-4 text-base leading-relaxed text-foreground">
-              {shown.criticalOk
-                ? t("admission.quiz.failedScore", { pass: QUIZ_PASS_SCORE, total: QUIZ_LENGTH })
-                : t("admission.quiz.failedCritical")}
+          {app.quiz.length > 0 && (
+            <p className="flex items-start gap-3 rounded-2xl bg-secondary p-4 text-base leading-relaxed text-foreground">
+              <Lock className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              {t("admission.quiz.lockedNote")}
             </p>
           )}
-          <ol className="space-y-4">
-            {shown.questionIds.map((qid, i) => {
-              const q = getQuestion(qid);
-              if (!q) return null;
-              const chosen = shown.answers[i];
-              const right = chosen === q.correct;
-              return (
-                <li key={qid} className="rounded-2xl bg-card p-4 shadow-card">
-                  <div className="flex items-start gap-3">
-                    <span
-                      className={cn(
-                        "mt-0.5 grid size-6 shrink-0 place-items-center rounded-full",
-                        right ? "bg-primary text-primary-foreground" : "bg-destructive text-destructive-foreground",
-                      )}
-                      aria-hidden="true"
-                    >
-                      {right ? <Check className="size-3.5" /> : <X className="size-3.5" />}
-                    </span>
-                    <div className="min-w-0 space-y-2">
-                      <p className="text-base font-medium leading-snug text-foreground">
-                        <span className="sr-only">{right ? t("admission.quiz.correct") : t("admission.quiz.incorrect")} — </span>
-                        {localized(q.scenario, lng)}
-                        {q.critical && (
-                          <span className="ms-2 inline-block rounded-full bg-secondary px-2 py-0.5 align-middle text-xs font-medium text-foreground">
-                            {t("admission.quiz.critical")}
-                          </span>
-                        )}
-                      </p>
-                      {!right && chosen !== null && (
-                        <p className="text-sm text-muted-foreground">
-                          {t("admission.quiz.yourAnswer")} <bdi>{localized(q.options[chosen], lng)}</bdi>
-                        </p>
-                      )}
-                      <p className="text-sm text-foreground">
-                        {t("admission.quiz.rightAnswer")} <bdi className="font-medium">{localized(q.options[q.correct], lng)}</bdi>
-                      </p>
-                      <p className="text-sm leading-relaxed text-muted-foreground">{localized(q.explanation, lng)}</p>
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-          <SaveFeedback className="mt-6" save={save} onRetry={submit} />
         </FlowScreen>
       </>
     );
@@ -224,53 +191,27 @@ export default function ApplyQuiz() {
         {helmet}
         <FlowScreen
           backTo={BACK}
-          title={title}
-          intro={t("admission.quiz.intro", { total: QUIZ_LENGTH, pass: QUIZ_PASS_SCORE })}
+          title={reassessment ? t("admission.quiz.reassessTitle") : title}
+          intro={reassessment ? t("admission.quiz.reassessBody") : t("admission.quiz.intro", { total: QUIZ_LENGTH })}
           action={
-            passed ? (
-              <Button asChild size="lg">
-                <Link to={BACK}>{t("admission.quiz.backToApplication")}</Link>
-              </Button>
-            ) : (
-              <Button size="lg" onClick={start}>
-                {attempts.length > 0 ? t("admission.quiz.retry") : t("admission.quiz.start")}
-              </Button>
-            )
+            <Button size="lg" onClick={start}>
+              {t("admission.quiz.start")}
+            </Button>
           }
           footNote={<DemoLine>{t("admission.quiz.notProof")}</DemoLine>}
         >
-          <ul className="space-y-3 text-base leading-relaxed text-foreground">
-            <li>{t("admission.quiz.rule1", { total: QUIZ_LENGTH })}</li>
-            <li>{t("admission.quiz.rule2", { pass: QUIZ_PASS_SCORE, total: QUIZ_LENGTH })}</li>
+          {reassessment && (
+            <div className="mb-6 rounded-2xl bg-secondary p-4">
+              <p className="text-sm font-medium text-foreground">{t("admission.hub.reviewerSays")}</p>
+              <p className="mt-1 whitespace-pre-line text-base text-foreground">{reassessment.reason}</p>
+            </div>
+          )}
+          <ul className="list-disc space-y-3 ps-5 text-base leading-relaxed text-foreground marker:text-muted-foreground">
+            <li>{t("admission.quiz.rule1")}</li>
+            <li>{t("admission.quiz.rule2")}</li>
             <li>{t("admission.quiz.rule3")}</li>
             <li>{t("admission.quiz.rule4")}</li>
           </ul>
-          {passed && (
-            <p className="mt-6 flex items-center gap-2 rounded-2xl bg-primary-soft p-4 text-base font-medium text-foreground">
-              <Check className="size-5 shrink-0 text-primary" aria-hidden="true" />
-              {t("admission.quiz.alreadyPassed", { score: passed.score, total: QUIZ_LENGTH })}
-            </p>
-          )}
-          {attempts.length > 0 && (
-            <section aria-labelledby="quiz-attempts" className="mt-8">
-              <h2 id="quiz-attempts" className="text-name font-semibold text-foreground">
-                {t("admission.quiz.attempts")}
-              </h2>
-              <ul className="mt-3 divide-y divide-border">
-                {[...attempts].reverse().map((a) => (
-                  <li key={a.id} className="flex items-center justify-between gap-3 py-3">
-                    <span className="text-base tabular-nums text-foreground">
-                      {t("admission.quiz.score", { score: a.score, total: QUIZ_LENGTH })} ·{" "}
-                      {a.passed ? t("admission.quiz.passedShort") : t("admission.quiz.failedShort")}
-                    </span>
-                    <Button variant="ghost" size="sm" onClick={() => setResultId(a.id)}>
-                      {t("admission.quiz.seeAnswers")}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
         </FlowScreen>
       </>
     );
@@ -278,6 +219,7 @@ export default function ApplyQuiz() {
 
   /* ------------------------------------------------------------ review */
   if (phase === "review") {
+    const missing = answers.filter((a) => a === null).length;
     return (
       <>
         {helmet}
@@ -285,14 +227,31 @@ export default function ApplyQuiz() {
           backTo={BACK}
           title={t("admission.quiz.reviewTitle")}
           intro={t("admission.quiz.reviewIntro")}
+          footNote={
+            confirming && missing === 0 ? (
+              /* Beside « Yes, finalise », where it is read before the press —
+                 never scrolled away under the list. */
+              <p aria-hidden="true" className="flex items-start gap-2 text-base font-medium text-foreground">
+                <Lock className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
+                {t("admission.quiz.confirmWarning")}
+              </p>
+            ) : undefined
+          }
           action={
-            <Button size="lg" onClick={submit}>
-              {t("admission.quiz.submit")}
+            <Button size="lg" onClick={send}>
+              {confirming ? t("admission.quiz.confirmSend") : t("admission.quiz.submit")}
             </Button>
           }
           secondaryAction={
-            <Button variant="ghost" size="lg" onClick={() => setPhase("question")}>
-              {t("common.back")}
+            <Button
+              variant="ghost"
+              size="lg"
+              onClick={() => {
+                if (confirming) return setConfirming(false);
+                setPhase("question");
+              }}
+            >
+              {confirming ? t("admission.quiz.notYet") : t("common.back")}
             </Button>
           }
         >
@@ -313,22 +272,30 @@ export default function ApplyQuiz() {
                   size="sm"
                   className="shrink-0"
                   onClick={() => {
+                    setConfirming(false);
                     setIndex(i);
                     setPhase("question");
                   }}
                 >
                   {t("admission.quiz.change")}
+                  <span className="sr-only"> — {t("admission.quiz.progress", { current: i + 1, total: QUIZ_LENGTH })}</span>
                 </Button>
               </li>
             ))}
           </ol>
-          {error && (
-            <p role="alert" className="mt-4 flex items-center gap-2 text-sm font-medium text-destructive">
-              <CircleAlert className="size-4" aria-hidden="true" />
-              {error}
-            </p>
-          )}
-          <SaveFeedback className="mt-6" save={save} onRetry={submit} />
+          <div aria-live="polite" className="mt-4 space-y-2">
+            {confirming && missing === 0 && (
+              /* Announced here; shown beside the buttons (the footnote). */
+              <p className="sr-only">{t("admission.quiz.confirmWarning")}</p>
+            )}
+            {error && (
+              <p role="alert" className="flex items-center gap-2 text-sm font-medium text-destructive">
+                <CircleAlert className="size-4" aria-hidden="true" />
+                {error}
+              </p>
+            )}
+          </div>
+          <SaveFeedback className="mt-6" save={save} onRetry={send} />
         </FlowScreen>
       </>
     );
@@ -347,11 +314,7 @@ export default function ApplyQuiz() {
         stepKey={`q-${index}`}
         progress={{ current: index + 1, total: QUIZ_LENGTH, label: t("admission.quiz.progress", { current: index + 1, total: QUIZ_LENGTH }) }}
         action={
-          <Button
-            size="lg"
-            disabled={answer === null}
-            onClick={() => (last ? setPhase("review") : setIndex(index + 1))}
-          >
+          <Button size="lg" disabled={answer === null} onClick={() => (last ? setPhase("review") : setIndex(index + 1))}>
             {last ? t("admission.quiz.toReview") : t("common.continue")}
           </Button>
         }
@@ -370,7 +333,10 @@ export default function ApplyQuiz() {
           className="mt-6"
           labelledBy="quiz-scenario"
           value={answer === null ? null : String(answer)}
-          onChange={(v) => setAnswers((list) => list.map((a, i) => (i === index ? Number(v) : a)))}
+          onChange={(v) => {
+            setAnswers((list) => list.map((a, i) => (i === index ? Number(v) : a)));
+            setError(undefined);
+          }}
           options={q.options.map((option, i) => ({ value: String(i), label: localized(option, lng) }))}
         />
       </FlowScreen>

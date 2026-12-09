@@ -61,12 +61,14 @@ only place a rule lives.
   essentials complete, rates within limits, no critical change waiting.
 - Rates: 200–1 000 DZD (walk), 500–3 000 DZD (boarding, home visit), whole
   dinars, reference length 10–240 min — validated on every write.
-- Quiz: questions drawn and scored on the server; pass ≥ 8/10 and every
-  critical question; attempts stored privately with the bank version.
+- Quiz: questions drawn and scored on the server; attempts stored privately
+  with the bank version. *Superseded in ETHALA 1.3: no pass mark — see
+  [ETHALA-1.3-BACKEND-HANDOFF.md](ETHALA-1.3-BACKEND-HANDOFF.md).*
 - Reviews: only the authenticated owner of an accepted, ended,
   owner-confirmed arrangement, once per arrangement; no self-review; rating
   1–5, comment ≤ 1 000; moderation hides a comment, never alters a rating.
-- Admin decisions: approve only with the checklist complete and a passed quiz;
+- Admin decisions: approve only with the checklist complete and a passed quiz
+  (*1.3: an assessed attempt, and a justification after a critical mistake*);
   corrections and refusals require a reason; reinstatement only when eligible.
 - Location: a sitter's public place is the wilaya and optional commune; no
   precise point is stored or served.

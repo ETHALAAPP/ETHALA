@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { Chip, ChipGroup } from "@/components/shared/Chip";
 import DeclaredField from "@/components/shared/DeclaredField";
 import FlowScreen from "@/components/shared/FlowScreen";
-import { useReturnToDashboard } from "@/hooks/use-return-to-dashboard";
+import { useGuidedProgress, useReturnToDashboard } from "@/hooks/use-return-to-dashboard";
 import OptionGroup from "@/components/shared/OptionGroup";
 import { FieldShell } from "@/components/shared/fields";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
@@ -32,11 +32,13 @@ import {
   CAPABILITY_OPTIONS,
   PROFESSION_KINDS,
   REQUIRED_CAPABILITIES,
+  SPECIES,
   asLocalized,
   localized,
   type Capability,
   type ProfessionalBackground,
   type SitterExperience,
+  type Species,
 } from "@/data/types";
 import { useId } from "react";
 import { answersKeyedBy, listOf, oneOf } from "@/hooks/draft-validators";
@@ -81,13 +83,15 @@ function Section({
 }) {
   const { t } = useTranslation();
   const returnToDashboard = useReturnToDashboard();
+  const progress = useGuidedProgress();
   const { state } = useDemo();
   const formId = "sitter-section";
 
   if (!state.sitter) return <Navigate to="/sitter/start" replace />;
 
   const run = (force = false) => {
-    if (onSave({ force })) returnToDashboard();
+    const saved = onSave({ force });
+    if (saved) returnToDashboard(saved);
   };
 
   return (
@@ -102,10 +106,11 @@ function Section({
         backTo={DASHBOARD}
         title={title}
         intro={intro}
+        progress={progress}
         headerExtra={<DraftNotice save={save} />}
         action={
           <Button type="submit" form={formId} size="lg">
-            {t("sitterSections.save")}
+            {progress ? t("admission.saveContinue") : t("sitterSections.save")}
           </Button>
         }
         footNote={footNote}
@@ -182,6 +187,10 @@ function CapabilityField({
  * ETHALA 1.2: the seven capability questions are part of the admission and
  * each needs an answer — yes, no, or never encountered. Volunteering stays
  * optional. Saving the section records it as answered (`confirmedSections`).
+ *
+ * ETHALA 1.3: the years of experience and the animals the sitter knows moved
+ * here from the public presentation, which is now asked after approval —
+ * the admission needs them, the presentation does not.
  */
 export function SectionExperience() {
   const { t } = useTranslation();
@@ -192,7 +201,7 @@ export function SectionExperience() {
     scope,
     watch: (s) => {
       const e = s.sitter?.profile.experience;
-      return e && Object.fromEntries([...REQUIRED_CAPABILITIES, "volunteered" as const].map((key) => [key, e[key]]));
+      return e && Object.fromEntries([...REQUIRED_CAPABILITIES, "volunteered" as const, "years" as const, "species" as const].map((key) => [key, e[key]]));
     },
   });
 
@@ -212,21 +221,38 @@ export function SectionExperience() {
     () => profile?.experience.volunteered ?? "unknown",
     { validate: oneOf(DECLARED_OPTIONS) },
   );
+  const [years, setYears] = useDraftField(scope, "years", () =>
+    profile?.experience.years ? String(profile.experience.years) : "",
+  );
+  const [species, setSpecies] = useDraftField<Species[]>(scope, "species", () => profile?.experience.species ?? [], {
+    validate: listOf(SPECIES),
+  });
   const [error, setError] = useState<string>();
+  const speciesRef = useRef<HTMLFieldSetElement>(null);
 
   const save = ({ force }: { force: boolean }) => {
     if (!profile) return false;
+    if (species.length === 0) {
+      setError(t("admission.experienceSpecies.required"));
+      speciesRef.current?.focus();
+      return false;
+    }
     const missing = REQUIRED_CAPABILITIES.find((key) => answers[key] === "unknown");
     if (missing) {
       setError(t("admission.capability.required"));
       return false;
     }
+    const parsedYears = Number(years);
     return saver.save(
       patchProfile((current) => ({
-        /* Spread first: this section owns the capability answers and nothing
-           else, and rebuilding the record would reset the years and species
-           the "about" section collects. */
-        experience: { ...current.experience, ...(answers as Partial<SitterExperience>), volunteered },
+        /* Spread first: this section owns these answers and nothing else. */
+        experience: {
+          ...current.experience,
+          ...(answers as Partial<SitterExperience>),
+          volunteered,
+          years: Number.isInteger(parsedYears) && parsedYears >= 0 && parsedYears <= 60 ? parsedYears : 0,
+          species,
+        },
         confirmedSections: current.confirmedSections.includes("experience")
           ? current.confirmedSections
           : [...current.confirmedSections, "experience"],
@@ -244,6 +270,40 @@ export function SectionExperience() {
       error={error}
       footNote={<DemoLine>{t("sitterExperience.demoNote")}</DemoLine>}
     >
+      <fieldset ref={speciesRef} tabIndex={-1} className="focus:outline-none">
+        <legend className="mb-3 text-[0.9375rem] font-medium text-foreground">{t("sitterFlow.about.speciesLabel")}</legend>
+        <div className="flex flex-wrap gap-2">
+          {SPECIES.map((s) => (
+            <Chip
+              key={s}
+              selected={species.includes(s)}
+              onClick={() => {
+                setSpecies(species.includes(s) ? species.filter((x) => x !== s) : [...species, s]);
+                setError(undefined);
+              }}
+            >
+              {t(`speciesPlural.${s}`)}
+            </Chip>
+          ))}
+        </div>
+      </fieldset>
+
+      <FieldShell label={t("sitterFlow.about.yearsLabel")}>
+        {({ id, describedBy }) => (
+          <Input
+            id={id}
+            type="number"
+            min={0}
+            max={60}
+            inputMode="numeric"
+            className="max-w-[8rem]"
+            value={years}
+            aria-describedby={describedBy}
+            onChange={(e) => setYears(e.target.value)}
+          />
+        )}
+      </FieldShell>
+
       {REQUIRED_CAPABILITIES.map((key) => (
         <CapabilityField
           key={key}

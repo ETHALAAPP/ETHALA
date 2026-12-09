@@ -3,9 +3,9 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 
-## Active release — ETHALA 1.3
+## Release ETHALA 1.3 — completed
 
-On branch `ETHALA-1.3`, a request to start or begin means implement the pending brief in [docs/ETHALA-1.3-IMPLEMENTATION-PROMPT.md](docs/ETHALA-1.3-IMPLEMENTATION-PROMPT.md) end to end, including its acceptance checks and commit. This brief supersedes conflicting ETHALA 1.2 admission and activation rules only; all other repository safeguards remain. Once implemented, mark the release brief completed and record the outcome so future sessions do not repeat it.
+The brief [docs/ETHALA-1.3-IMPLEMENTATION-PROMPT.md](docs/ETHALA-1.3-IMPLEMENTATION-PROMPT.md) is **implemented and committed on `ETHALA-1.3`** (outcome: [docs/ETHALA-1.3-PROGRESS.md](docs/ETHALA-1.3-PROGRESS.md)). Do not implement it again: « start » or « begin » on this branch no longer means re-running it. It superseded the conflicting ETHALA 1.2 admission and activation rules only; the rules it set are summarised in « ETHALA 1.3 — sitter admission » below.
 
 ## UI tasks — mandatory startup order (ETHALA 1.7)
 
@@ -115,12 +115,21 @@ Direction: one account with **owner and sitter workspaces** (capabilities plus a
 
 `docs/ETHALA-1.2-PROGRESS.md` records what changed, the tests and the open blocker (the supplied `design/source/Images ethala.zip` is not in the repository); `docs/ETHALA-1.2-BACKEND-HANDOFF.md` what a server must own. What to respect:
 
-- **No self-publication.** A sitter is findable only with an APPROVED application that the sitter activated (or allowed to publish on approval), not suspended, not hidden, essentials complete and no critical change waiting — `sitterDiscoverable` and friends in `src/data/eligibility.ts`, the only place this is decided. Never read `sitter.published` alone.
+- **No self-publication.** A sitter is findable only with an APPROVED application that the sitter activated (1.3: always by the sitter's own act — the publish-on-approval consent is gone), not suspended, not hidden, essentials complete and no critical change waiting — `sitterDiscoverable` and friends in `src/data/eligibility.ts`, the only place this is decided. Never read `sitter.published` alone.
 - **The application** (`src/data/admission.ts`): statuses and `TRANSITIONS`, `applicationRequirements` (one list for the dashboard, the submit screen and the admin dossier), versioned snapshots, `criticalChanges` (they hide the profile until reviewed, keeping the last approved version). Paths are `APPLY.*`. Rates and durations: `src/data/rates.ts` (refuse out of range, never clamp). Quiz: `quiz.ts` + versioned `quiz-bank.ts` (change a question's meaning = new version). Identity: fictional specimens only (`identity-specimens.ts`); never accept a real document or file.
 - **Admin demo** at `/admin` (`src/pages/admin/`): its own session (`ethala.admin.session`, `data/admin-session.ts`), fictional admins (`data/admins.ts`), no security and it says so. An admin session never gives the account rights, and an account never opens the admin session.
 - **Reviews:** `reviewEligibility` (the owner of an accepted, ended, owner-confirmed arrangement, once; never self-review) guards both the screen and the reducer. Moderation hides a comment, never a rating. Unrated = « New on ETHALA ».
 - **Commission:** the beta is 0 %, and there is no financial UI; do not add one.
 - `e2e/lot19-ethala-12.mjs` covers 1.2 end to end; lots 02–18 were updated with « Updated / Retired in ETHALA 1.2 » notes.
+
+## ETHALA 1.3 — sitter admission (branch `ETHALA-1.3`)
+
+`docs/ETHALA-1.3-PROGRESS.md` records the outcome; `docs/ETHALA-1.3-BACKEND-HANDOFF.md` the server rules. What to respect:
+
+- **Admission and publication are two lists** in `src/data/admission.ts`: `admissionRequirements` (five steps, `ADMISSION_STEPS`: personal, experience, care, assessment, identity — what blocks sending and approval) and `publicationRequirements` (`PUBLICATION_STEPS`: presentation, rates, availability — what blocks activation, via `canActivate`). Photo, headline, rates, durations and availability never block admission; bio, gallery and optional preferences never block activation.
+- **The assessment is not an exam.** No pass mark and no `passed` field (`data/quiz.ts`); completion is what is required. The first finished attempt is locked (`canStartAssessment`, `recordAttempt`); another attempt exists only against an admin grant (`Reassessment`, created by a correction naming « assessment »). Snapshots carry a copy of the assessed attempt. The applicant never sees a score, a correction or the right answers; the dossier shows them. Approving after a critical mistake needs a justification (`JUSTIFICATION_MIN`); the checklist item is `assessmentReviewed`.
+- **Approval publishes nothing.** The sitter finishes the profile and activates it; the hub's stage (`sitterStage`) and its one primary action (`nextAction` + `guidedNextPath`) come from the domain, never from the screen. Guided screens use `useGuidedProgress` / `useReturnToDashboard(saved, { guided })` with the state the save returned.
+- Storage is v6 (v5 records migrate: snapshot attempt ids become copies, the publish consent is dropped, nothing approved is reopened). `e2e/lot20-ethala-13.mjs` covers 1.3; lots 05, 12 and 19 carry « Updated in ETHALA 1.3 » notes.
 
 Both marketplace journeys are implemented end to end, entirely in the browser. There is still **no backend**, and that is load-bearing context for every change:
 

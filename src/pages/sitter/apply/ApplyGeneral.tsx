@@ -21,36 +21,43 @@ import { checkLocation, normalizeCommuneId, normalizeWilayaId, wilayaOfPlace } f
 import { cameFromDashboard } from "@/data/sitter-sections";
 import { useDraftField } from "@/hooks/use-form-draft";
 import { useAppLocale } from "@/hooks/use-locale";
-import { useReturnToDashboard } from "@/hooks/use-return-to-dashboard";
+import { isGuided, useReturnToDashboard } from "@/hooks/use-return-to-dashboard";
 import { useSave, type SaveController } from "@/hooks/use-save";
 import { useDemo } from "@/state/demo/context";
 import { toISODate, today } from "@/utils/dates";
 
 /* ---------------------------------------------------------------------------
-   ETHALA 1.2 — THE APPLICATION'S GENERAL INFORMATION, IN FOUR SHORT SCREENS.
+   ETHALA 1.2 — THE APPLICATION'S PERSONAL DETAILS, IN THREE SHORT SCREENS
+   (ETHALA 1.3 moved the fourth — photo, headline and bio — to the
+   « finish my profile » steps after approval).
 
      1. legal name and date of birth   (private)
      2. phone and, optionally, e-mail  (private)
      3. wilaya and, optionally, commune (public after approval)
-     4. photo, headline and bio         (public after approval — the existing
-                                          « présentation » section)
 
    What stays private is said on the screen that asks for it, every time. The
    public name is derived (first name and initial) and never typed twice.
    Nothing here is verified: the phone number is recorded, not checked, and
    the screen says so rather than implying an SMS was sent.
 
-   Each screen chains to the next on a first pass; opened from the
-   application hub, it returns there instead.
+   Each screen chains to the next on a first pass, and the last one continues
+   along the guided path; opened from the hub's single action it continues
+   along the guided path too, and opened from a step row it returns to the
+   hub.
    ------------------------------------------------------------------------ */
 
-const TOTAL = 4;
+const TOTAL = 3;
 
-function useNext(next: string) {
+/** `next` null: the end of the first pass — continue along the guided path. */
+function useNext(next: string | null) {
   const navigate = useNavigate();
   const location = useLocation();
   const back = useReturnToDashboard();
-  return () => (cameFromDashboard(location.state) ? back() : navigate(next));
+  return (saved: unknown) => {
+    if (cameFromDashboard(location.state) || isGuided(location.state)) back(saved);
+    else if (next) navigate(next);
+    else back(saved, { guided: true });
+  };
 }
 
 function GeneralStep({
@@ -157,7 +164,7 @@ export function ApplyIdentity() {
       { type: "saveApplicationGeneral", patch: { legalFirstName: first.trim(), legalLastName: last.trim(), birthDate: birth } },
       { force },
     );
-    if (done) next();
+    if (done) next(done);
   };
 
   return (
@@ -256,7 +263,7 @@ export function ApplyContact() {
       { type: "saveApplicationGeneral", patch: { phone: normalized!, email: email.trim() } },
       { force },
     );
-    if (done) next();
+    if (done) next(done);
   };
 
   return (
@@ -334,7 +341,7 @@ export function ApplyArea() {
       return p && { wilayaCode: p.wilayaCode, communeCode: p.communeCode, publicLocation: p.publicLocation };
     },
   });
-  const next = useNext(APPLY.about);
+  const next = useNext(null);
   const [location, setLocation] = useDraftField<{ wilayaCode: string | null; communeCode: string | null }>(
     AREA_SCOPE,
     "location",
@@ -377,7 +384,7 @@ export function ApplyArea() {
       },
       { force },
     );
-    if (done) next();
+    if (done) next(done);
   };
 
   return (

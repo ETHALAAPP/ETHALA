@@ -41,7 +41,8 @@ const daysAgo = (n: number, hour = 10) => {
   return d.toISOString();
 };
 
-/** A passing (or failing) attempt with `wrong` non-critical answers wrong. */
+/** A completed assessment with `wrong` non-critical answers wrong and,
+    optionally, one critical mistake. There is no pass mark (ETHALA 1.3). */
 function attempt(id: string, services: CareType[], species: Species[], at: string, wrong = 1, criticalWrong = false) {
   const ids = questionsForAttempt(services, species, 0);
   let left = wrong;
@@ -119,7 +120,8 @@ function approvedRecord(profile: SitterProfile, index: number): SitterApplicatio
     general,
     identity,
     quiz,
-    acknowledgments: { ...EMPTY_ACKS, accuracy: true, responsibleCare: true, privacyRead: true, publishAfterApproval: true },
+    reassessments: [],
+    acknowledgments: { ...EMPTY_ACKS, accuracy: true, responsibleCare: true, privacyRead: true },
     snapshots: [],
     approvedVersion: null,
     correction: null,
@@ -361,6 +363,15 @@ function applicantProfile(seed: ApplicantSeed): SitterProfile {
   };
 }
 
+const ASSESSMENT_SEEDS: Record<string, { wrong: number; critical: boolean }> = {
+  "rania-d": { wrong: 1, critical: false },
+  "walid-k": { wrong: 1, critical: true },
+  "hocine-b": { wrong: 4, critical: false },
+  "imane-s": { wrong: 2, critical: false },
+  "sofiane-a": { wrong: 3, critical: true },
+  "lina-m": { wrong: 0, critical: false },
+};
+
 function applicantRecord(seed: ApplicantSeed): { application: SitterApplication; profile: SitterProfile } {
   const profile = applicantProfile(seed);
   const appId = `app-${profile.id}`;
@@ -378,11 +389,21 @@ function applicantRecord(seed: ApplicantSeed): { application: SitterApplication;
       email: "",
     },
     identity: seed.identity,
+    /* ONE completed attempt each (ETHALA 1.3), across the range a reviewer
+       meets: a high score, a critical mistake that needs a written
+       justification to approve, a low score. None decides by itself. */
     quiz: [
-      attempt(`${appId}-q1`, seed.services, seed.species, daysAgo(seed.daysAgo + 1), 3, true),
-      attempt(`${appId}-q2`, seed.services, seed.species, submittedAt, 1),
+      attempt(
+        `${appId}-q1`,
+        seed.services,
+        seed.species,
+        daysAgo(seed.daysAgo + 1),
+        ASSESSMENT_SEEDS[seed.id]?.wrong ?? 1,
+        ASSESSMENT_SEEDS[seed.id]?.critical ?? false,
+      ),
     ],
-    acknowledgments: { accuracy: true, responsibleCare: true, privacyRead: true, publishAfterApproval: seed.id !== "hocine-b" },
+    reassessments: [],
+    acknowledgments: { accuracy: true, responsibleCare: true, privacyRead: true },
     snapshots: [],
     approvedVersion: null,
     correction: null,

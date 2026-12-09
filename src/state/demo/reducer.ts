@@ -70,6 +70,8 @@ import {
   migratedApplication,
   publicNameFrom,
   restoreApplication,
+  canActivate,
+  recordAttempt,
   type Acknowledgments,
   type AdminDecision,
   type GeneralInfo,
@@ -108,15 +110,23 @@ import {
 
     Pets need no version branch of their own: `restorePet` reads every shape
     ETHALA has shipped and runs on every path that reaches `restore`. */
-const STORAGE_VERSION = 5;
+const STORAGE_VERSION = 6;
 
 /** Versions whose records this build can read in full.
  *
  * v2 differs from v3 only in the pet shape, which `restorePet` normalises, so
  * a v2 record is upgraded on read rather than thrown away. Anything outside
  * this list is discarded — see `loadState`. */
-const READABLE_VERSIONS: readonly number[] = [2, 3, 4, 5];
-/* v5 (ETHALA 1.2): the sitter's admission application, admin decisions on
+const READABLE_VERSIONS: readonly number[] = [2, 3, 4, 5, 6];
+/* v6 (ETHALA 1.3): admission separated from activation. Attempts are
+   assessments (no `passed`), the snapshot copies the assessed attempt, an
+   application carries the reassessments an administrator granted, the
+   « publish on approval » authorisation is gone and the checklist reads
+   « assessment reviewed ». A v5 record is upgraded on read
+   (`restoreApplication`): every status is kept — an approved application is
+   never reopened, a published profile stays published — and a 1.2 snapshot's
+   attempt id is resolved to the attempt itself.
+   v5 (ETHALA 1.2): the sitter's admission application, admin decisions on
    the fictional applications, review reports and moderation. A v4 sitter
    workspace is migrated in place: a profile that had published itself
    becomes an application to review — never an approved one.
@@ -865,10 +875,12 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
         : state;
 
     case "publishSitterProfile":
-      /* ETHALA 1.2: « activer mon profil » — possible only once the
-         application is APPROVED and not suspended. Nothing self-publishes.
-         It is the moment the account moves to the sitter side. */
-      return state.sitter && state.sitter.application.status === "approved" && !state.sitter.application.suspension
+      /* « Activer mon profil » — ETHALA 1.3: only once the application is
+         APPROVED, not suspended, nothing critical awaits review AND the
+         publication requirements are met (`canActivate`). Nothing
+         self-publishes, and approval alone publishes nothing. It is the
+         moment the account moves to the sitter side. */
+      return state.sitter && canActivate(state.sitter.application, state.sitter.profile)
         ? { ...state, activeWorkspace: "sitter", sitter: { ...state.sitter, published: true } }
         : state;
 
@@ -902,9 +914,11 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
         : state;
 
     case "addQuizAttempt": {
-      const application = state.sitter?.application;
-      if (!state.sitter || !application || application.quiz.some((a) => a.id === action.attempt.id)) return state;
-      return { ...state, sitter: { ...state.sitter, application: { ...application, quiz: [...application.quiz, action.attempt] } } };
+      /* ETHALA 1.3: one locked attempt, another only with a reassessment an
+         administrator granted (`recordAttempt` refuses anything else). */
+      if (!state.sitter) return state;
+      const application = recordAttempt(state.sitter.application, action.attempt);
+      return application ? { ...state, sitter: { ...state.sitter, application } } : state;
     }
 
     case "setAcknowledgments":
@@ -977,14 +991,10 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
           action.decision.action === "reinstate" ? { ...action.decision, profile: own.profile } : action.decision;
         const next = applyAdminDecision(own.application, decision);
         if (!next) return state;
-        /* Approval publishes only with the sitter's authorisation (given at
-           submission); a profile already public stays public after a change
-           is approved. */
-        const published =
-          action.decision.action === "approve"
-            ? own.published || (approvedSnapshot(next)?.publishAfterApproval ?? false)
-            : own.published;
-        return { ...state, sitter: { ...own, application: next, published } };
+        /* ETHALA 1.3: approval never publishes — activation is the sitter's
+           own act, once the public profile is finished. A profile already
+           active stays active after a change is approved. */
+        return { ...state, sitter: { ...own, application: next } };
       }
       const fixture = DEMO_APPLICATIONS.find((a) => a.id === action.applicationId);
       if (!fixture) return state;

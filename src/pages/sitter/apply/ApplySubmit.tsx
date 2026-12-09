@@ -11,13 +11,13 @@ import { DemoNotice } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
+  ADMISSION_STEPS,
   TRANSITIONS,
   acknowledgmentsComplete,
   applicationRequirements,
   canSubmit,
   criticalChanges,
   type Acknowledgments,
-  type RequirementGroup,
 } from "@/data/admission";
 import { wilayaName, communeName, wilayaOfPlace } from "@/data/algeria";
 import { FROM_DASHBOARD } from "@/data/sitter-sections";
@@ -30,17 +30,18 @@ import { toISODate, today } from "@/utils/dates";
    ETHALA 1.2 — SENDING THE APPLICATION.
 
    What is still missing (each a link), a short summary of what will be sent,
-   the public preview one tap away, the two acknowledgments and the privacy
-   information — then one action. Publishing after approval is a separate,
-   optional authorisation, never pre-ticked: approval alone publishes
-   nothing.
+   the acknowledgments and the privacy information — then one action.
+
+   ETHALA 1.3: approval never publishes. The optional « publish as soon as
+   approved » box is gone; after approval the sitter finishes the public
+   profile (photo, presentation, rates, availability) and activates it
+   themselves. The screen says so before sending, so nothing is expected of
+   the review that it does not do.
 
    The same screen withdraws a pending application, resubmits after a
    correction or a refusal, and sends the critical changes of an approved
    profile for review. Nowhere does it promise how long a review takes.
    ------------------------------------------------------------------------ */
-
-const GROUPS: RequirementGroup[] = ["general", "profile", "quiz", "identity"];
 
 export default function ApplySubmit() {
   const { t } = useTranslation();
@@ -146,10 +147,10 @@ export default function ApplySubmit() {
                 </ul>
               ) : (
                 <ul className="mt-2 grid gap-1 sm:grid-cols-2">
-                  {GROUPS.map((g) => (
+                  {ADMISSION_STEPS.map((g) => (
                     <li key={g} className="flex items-center gap-2 text-base text-foreground">
                       <Check className="size-4 text-primary" aria-hidden="true" />
-                      {t(`admission.group.${g}`)}
+                      {t(`admission.step.${g}.label`)}
                     </li>
                   ))}
                 </ul>
@@ -201,11 +202,16 @@ export default function ApplySubmit() {
                 <dd className="text-foreground">{t("admission.submit.privateValue")}</dd>
               </div>
             </dl>
-            <Link to="/sitter/preview" state={FROM_DASHBOARD} className={`${ACTION_LINK} mt-3`}>
-              {t("admission.submit.previewLink")}
-              <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden="true" />
-            </Link>
           </section>
+
+          {app.status !== "approved" && (
+            <section aria-labelledby="submit-after">
+              <h2 id="submit-after" className="text-name font-semibold text-foreground">
+                {t("admission.submit.afterTitle")}
+              </h2>
+              <p className="mt-1 max-w-[60ch] text-base leading-relaxed text-muted-foreground">{t("admission.submit.afterBody")}</p>
+            </section>
+          )}
 
           {!pending && (
             <fieldset className="space-y-4">
@@ -223,19 +229,6 @@ export default function ApplySubmit() {
                   <span>{t(`admission.submit.ack.${key}`)}</span>
                 </label>
               ))}
-              <div className="rounded-2xl bg-secondary p-4">
-                <label className="flex cursor-pointer items-start gap-3 text-base leading-relaxed text-foreground">
-                  <Checkbox
-                    className="mt-1"
-                    checked={acks.publishAfterApproval}
-                    onCheckedChange={(v) => setAck({ publishAfterApproval: v === true })}
-                  />
-                  <span>
-                    {t("admission.submit.ack.publishAfterApproval")}
-                    <span className="mt-1 block text-sm text-muted-foreground">{t("admission.submit.publishHelp")}</span>
-                  </span>
-                </label>
-              </div>
             </fieldset>
           )}
 

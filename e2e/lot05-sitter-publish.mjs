@@ -20,7 +20,16 @@
    Kept: Back never reopens a saved form; boarding makes the home required;
    categories only; preview never says verified; edits after approval reach
    the public page; a profile that lost an essential is neither served nor
-   requestable; the preview's outline. */
+   requestable; the preview's outline.
+
+   Updated in ETHALA 1.3 (admission simplification):
+   - « three numbered groups and an optional one », « each group is counted
+     on its own », « FR: the three groups » — the hub is a stage card with a
+     five-step meter and a disclosed step list; the checks read those.
+   - The rate refusal moved to the approved block: before approval the
+     services screen asks for the services only (rates come after it).
+   - Multi-screen steps disclose their screens: the test opens a step
+     before following one of its links. */
 import { ACCOUNT, BASE, check, clean, done, open, publishedSitter, seedState, storedState } from "./lib.mjs";
 
 const text = async (page) => clean(await page.locator("main").innerText());
@@ -36,11 +45,12 @@ const state = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter:
   await page.goto(`${BASE}/sitter/profile`);
   let t = await text(page);
   check(
-    "three numbered groups and an optional one",
-    t.includes("1. General information") && t.includes("2. Profile and services") && t.includes("3. Quiz and identity") && t.includes("Optional"),
+    "five steps, named",
+    ["Personal details", "Experience and services", "Care and safety", "Assessment", "Identity"].every((s) => t.includes(s)),
   );
-  check("each group is counted on its own", /1\. General information\s*\d+ of 4/.test(t) && /3\. Quiz and identity\s*0 of 2/.test(t), t.match(/\d+ of \d+/g)?.join(","));
-  check("what is left is said as a number, without « (s) »", /Still to complete before sending: \d+\./.test(t) && !/\(s\)/.test(t));
+  check("the meter says what is done and what is next, in words", /Steps complete: \d\/5 · Next: /.test(t), t.match(/Steps complete[^\n]*/)?.[0]);
+  check("no « (s) » anywhere", !/\(s\)/.test(t));
+  check("one primary action: continue the application", (await page.getByRole("link", { name: "Continue my application" }).count()) === 1);
   check("no send action while requirements are missing", (await page.getByRole("link", { name: "Review and send" }).count()) === 0);
   check("the review is announced as simulated, with no guaranteed time", /review is simulated/i.test(t) && /no timeframe is guaranteed/i.test(t));
 
@@ -52,20 +62,17 @@ const state = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter:
 
   /* Services: boarding makes the home required. Back never reopens the form. */
   await page.goto(`${BASE}/sitter/profile`);
+  await page.locator("summary", { hasText: "Experience and services" }).click();
   await page.getByRole("link", { name: /Services and rates/ }).first().click();
   await page.waitForURL(/\/services/);
-  await page.getByRole("checkbox", { name: "Boarding at the sitter's home" }).click();
-  await page.getByLabel("Boarding at the sitter's home").fill("450");
-  await page.getByRole("button", { name: "Save" }).click();
-  await page.waitForTimeout(300);
   t = await text(page);
-  check("a rate under the minimum is refused with the limit, and the page stays", page.url().includes("/services") && /below the minimum \(DZD\s500\)/.test(t), page.url());
-  check("…and the typed value is kept, never clamped", (await page.getByLabel("Boarding at the sitter's home").inputValue()) === "450");
-  await page.getByLabel("Boarding at the sitter's home").fill("900");
+  check("before approval the services screen asks no price", t.includes("Prices and durations are set after approval") && (await page.getByRole("spinbutton").count()) + (await page.getByRole("textbox").count()) === 0);
+  await page.getByRole("checkbox", { name: "Boarding at the sitter's home" }).click();
   await page.getByRole("button", { name: "Save" }).click();
   await page.waitForURL(/\/sitter\/profile$/);
+  await page.locator("summary", { hasText: "Care and safety" }).click();
   t = await text(page);
-  check("boarding adds the home to the profile group", /Home\s*— to do\s*Required for boarding/.test(t));
+  check("boarding adds the home to the care step", /Home\s*— to do/.test(t), t.match(/Care and safety[\s\S]{0,200}/)?.[0]);
   await page.goBack();
   await page.waitForTimeout(300);
   check("Back from the dashboard does not reopen the saved form", !page.url().includes("/services"), page.url());
@@ -75,6 +82,7 @@ const state = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter:
      sitter side; precision goes into the stated limits. Retired in Nidz 1.7:
      « a dog without sizes is refused ».) */
   await page.goto(`${BASE}/sitter/profile`);
+  await page.locator("summary", { hasText: "Experience and services" }).click();
   await page.getByRole("link", { name: /Animals accepted/ }).first().click();
   await page.getByRole("checkbox", { name: "Dogs", exact: true }).click();
   check("ticking dogs asks no breed question (categories only)", (await page.getByRole("radio", { name: /All breeds|Certain breeds/ }).count()) === 0);
@@ -84,7 +92,9 @@ const state = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter:
   await page.goto(`${BASE}/sitter/preview`);
   const preview = await text(page);
   /* ETHALA 1.0: the profile lists accepted animals by category name (« Dog »). */
-  check("preview shows the declared facts", preview.includes("Lina K.") && /\bDogs?\b/.test(preview) && !/Sloughi/.test(preview) && /per night/.test(preview), preview.slice(0, 300));
+  /* Updated in ETHALA 1.3: no price before approval, so the preview shows none
+     (« per night » was dropped from this check). */
+  check("preview shows the declared facts", preview.includes("Lina K.") && /\bDogs?\b/.test(preview) && !/Sloughi/.test(preview), preview.slice(0, 300));
   check("preview never calls the profile verified", !/\bverified (profile|sitter)\b|profil vérifié/i.test(preview));
   const st = await storedState(page);
   check("nothing was published", st.sitter.published === false && st.sitter.application.status === "draft");
@@ -102,6 +112,15 @@ const state = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter:
   await page.waitForURL(/\/sitter\/profile$/);
   await page.goto(`${BASE}/sitters/sitter-local`);
   check("edit after approval reaches the public profile", (await text(page)).includes("Grand jardin, chiens bienvenus."));
+
+  /* Rates are set after approval (moved here in ETHALA 1.3). */
+  await page.goto(`${BASE}/sitter/profile/services`);
+  await page.getByLabel("Boarding at the sitter's home").last().fill("450");
+  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByText(/below the minimum/).first().waitFor({ timeout: 5000 }).catch(() => {});
+  const t = await text(page);
+  check("a rate under the minimum is refused with the limit, and the page stays", page.url().includes("/services") && /below the minimum \(DZD\s500\)/.test(t), page.url());
+  check("…and the typed value is kept, never clamped", (await page.getByLabel("Boarding at the sitter's home").last().inputValue()) === "450");
   await context.close();
 }
 
@@ -137,7 +156,7 @@ const state = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter:
   const { page, context } = await open({ lang: "fr", state });
   await page.goto(`${BASE}/sitter/profile`);
   const t = await text(page);
-  check("FR: the three groups", /1\. /.test(t) && /2\. /.test(t) && /3\. /.test(t) && t.includes("Facultatif"), t.slice(0, 200));
+  check("FR: the five steps and the meter", t.includes("Informations personnelles") && t.includes("Évaluation") && /Étapes terminées : \d\/5/.test(t), t.slice(0, 300));
   await context.close();
 }
 

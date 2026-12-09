@@ -1,14 +1,25 @@
 /* ---------------------------------------------------------------------------
-   ADMISSION QUIZ — attempts and scoring (ETHALA 1.2).
+   ADMISSION ASSESSMENT — attempts and scoring (ETHALA 1.2, reworked in 1.3).
 
    Ten questions per attempt: the eight common ones (shuffled) and two
    adapted to the services and animals the applicant declares, rotated from
-   one attempt to the next. Pass = at least 8/10 AND every critical question
-   right. Retries are free and unlimited; every attempt is kept, privately,
-   with the bank version it was asked from.
+   one attempt to the next.
+
+   ETHALA 1.3 — AN ASSESSMENT, NOT AN EXAM. There is no pass mark. A
+   COMPLETED attempt (every question answered, then finalised by the
+   applicant) is what the application needs; the score and the critical
+   mistakes are information for the administrator who reviews it, and
+   nothing decides on them automatically — no automatic approval, no
+   automatic refusal. The applicant never sees the score, the corrections or
+   the right answers.
+
+   One attempt. The first completed attempt is locked; another one exists
+   only when an administrator asks for a reassessment (`admission.ts`,
+   `canStartAssessment`). Every attempt is kept, with the bank version it was
+   asked from.
 
    Pure functions only: the reducer stores what these return, and the screens
-   read it. A passed attempt is NOT a proof of competence.
+   read it. A score is NOT a proof of competence, high or low.
    ------------------------------------------------------------------------ */
 
 import {
@@ -21,7 +32,6 @@ import {
 import type { CareType, Species } from "./types";
 
 export const QUIZ_LENGTH = 10;
-export const QUIZ_PASS_SCORE = 8;
 
 export type QuizAttempt = {
   id: string;
@@ -29,10 +39,12 @@ export type QuizAttempt = {
   questionIds: string[];
   /** One chosen option index per question, in `questionIds` order. */
   answers: number[];
+  /** Out of `QUIZ_LENGTH`. For the administrator only. */
   score: number;
-  /** Every critical question answered correctly. */
+  /** Every critical question answered correctly. For the administrator only. */
   criticalOk: boolean;
-  passed: boolean;
+  /** The ids of the critical questions answered wrongly, in order. */
+  criticalMistakes: string[];
   startedAt: string;
   submittedAt: string;
 };
@@ -91,19 +103,20 @@ export function questionsForAttempt(
 export function scoreAttempt(
   questionIds: readonly string[],
   answers: readonly (number | null)[],
-): { score: number; criticalOk: boolean; passed: boolean } | null {
+): { score: number; criticalOk: boolean; criticalMistakes: string[] } | null {
   if (questionIds.length !== QUIZ_LENGTH || answers.length !== questionIds.length) return null;
+  if (new Set(questionIds).size !== questionIds.length) return null;
   let score = 0;
-  let criticalOk = true;
+  const criticalMistakes: string[] = [];
   for (let i = 0; i < questionIds.length; i++) {
     const question = getQuestion(questionIds[i]);
     const answer = answers[i];
     if (!question || typeof answer !== "number" || answer < 0 || answer >= question.options.length) return null;
     const right = answer === question.correct;
     if (right) score += 1;
-    else if (question.critical) criticalOk = false;
+    else if (question.critical) criticalMistakes.push(question.id);
   }
-  return { score, criticalOk, passed: score >= QUIZ_PASS_SCORE && criticalOk };
+  return { score, criticalOk: criticalMistakes.length === 0, criticalMistakes };
 }
 
 export function makeAttempt(
@@ -126,22 +139,25 @@ export function makeAttempt(
   };
 }
 
-/** The latest passing attempt, if any. */
-export function passedAttempt(attempts: readonly QuizAttempt[]): QuizAttempt | null {
-  return [...attempts].reverse().find((a) => a.passed) ?? null;
+/** The most recent completed attempt, if any. */
+export function latestAttempt(attempts: readonly QuizAttempt[]): QuizAttempt | null {
+  return attempts.at(-1) ?? null;
 }
 
 /** Storage is untrusted: an attempt is re-scored from its answers, never
-    believed on its stored `passed` flag. */
+    believed on a stored score (nor on the `passed` flag 1.2 stored). */
 export function restoreAttempts(value: unknown): QuizAttempt[] {
   if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
   return value.flatMap((raw): QuizAttempt[] => {
     if (typeof raw !== "object" || raw === null) return [];
     const r = raw as Record<string, unknown>;
     if (typeof r.id !== "string" || !Array.isArray(r.questionIds) || !Array.isArray(r.answers)) return [];
     if (typeof r.startedAt !== "string" || typeof r.submittedAt !== "string") return [];
     const ids = r.questionIds.filter((x): x is string => typeof x === "string");
+    if (seen.has(r.id)) return [];
     const attempt = makeAttempt(r.id, ids, r.answers as (number | null)[], r.startedAt, r.submittedAt);
+    if (attempt) seen.add(r.id);
     return attempt ? [{ ...attempt, bankVersion: typeof r.bankVersion === "string" ? r.bankVersion : attempt.bankVersion }] : [];
   });
 }

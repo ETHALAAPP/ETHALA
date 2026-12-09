@@ -1,5 +1,9 @@
 # ETHALA 1.3 — Sitter admission simplification
 
+> **Status: completed** on branch `ETHALA-1.3`. Outcome, test results and
+> limitations: [ETHALA-1.3-PROGRESS.md](ETHALA-1.3-PROGRESS.md). Do not
+> implement this brief again.
+
 Implement this release on ETHALA-1.3, following CLAUDE.md and the existing design system. Keep the current local prototype; no backend, real identity capture or unrelated redesign.
 
 ## 1. Assessment, not an exam

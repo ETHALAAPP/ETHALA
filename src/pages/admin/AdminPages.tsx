@@ -12,7 +12,7 @@ import { useAdminSession } from "@/data/admin-session";
 import { getDemoAdmin } from "@/data/admins";
 import { reinstateEligible, visibilityOf, type SitterApplication } from "@/data/admission";
 import { wilayaName } from "@/data/algeria";
-import { passedAttempt } from "@/data/quiz";
+import { latestAttempt } from "@/data/quiz";
 import { allApplications, publicationFlags, reportedReviews, sitterNameFor } from "@/data/repository";
 import { awaitingModeration } from "@/data/review-moderation";
 import { CARE_TYPES, type CareType } from "@/data/types";
@@ -241,7 +241,7 @@ export function AdminApplications() {
       ) : (
         <ul className="mt-3 divide-y divide-border overflow-hidden rounded-3xl bg-card shadow-card">
           {shown.map((r) => {
-            const quiz = passedAttempt(r.app.quiz);
+            const quiz = latestAttempt(r.app.quiz);
             return (
               <li key={r.app.id}>
                 <Link
@@ -260,7 +260,11 @@ export function AdminApplications() {
                   <span className="text-sm text-foreground">{wilayaName(r.wilaya, lng) ?? "—"}</span>
                   <span className="text-sm text-foreground">{formatList(r.services.map((s) => t(`care.${s}`)), lng) || "—"}</span>
                   <span className="text-sm tabular-nums text-muted-foreground">
-                    {quiz ? t("admin.applications.quizPassed", { score: quiz.score }) : t("admin.applications.quizNone")}
+                    {quiz
+                      ? quiz.criticalOk
+                        ? t("admin.applications.assessment", { score: quiz.score })
+                        : t("admin.applications.assessmentCritical", { score: quiz.score, count: quiz.criticalMistakes.length })
+                      : t("admin.applications.quizNone")}
                   </span>
                   <span className="flex items-center gap-2">
                     <StatusPill app={r.app} />

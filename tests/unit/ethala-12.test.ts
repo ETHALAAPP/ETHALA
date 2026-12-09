@@ -1,5 +1,9 @@
 /* ETHALA 1.2 — sitter admission, rates, quiz, the admin decisions, the
-   migration of self-published profiles, and the confirmed-care review rule. */
+   migration of self-published profiles, and the confirmed-care review rule.
+   Updated in ETHALA 1.3: the quiz has no pass mark (an assessment the admin
+   reads), « publish on approval » is gone, and the photo, headline, rates and
+   durations moved from admission to publication. The 1.3 rules themselves
+   are in `ethala-13.test.ts`. */
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 
@@ -26,7 +30,7 @@ import { DEMO_APPLICATIONS, demoApplicationProfile } from "@/data/demo-applicati
 import { DEMO_SITTERS } from "@/data/demo-sitters";
 import { DEMO_REVIEWS } from "@/data/demo-reviews";
 import { sitterDiscoverable, reviewEligibility } from "@/data/eligibility";
-import { QUIZ_LENGTH, makeAttempt, passedAttempt, questionsForAttempt, restoreAttempts, scoreAttempt } from "@/data/quiz";
+import { QUIZ_LENGTH, latestAttempt, makeAttempt, questionsForAttempt, restoreAttempts, scoreAttempt } from "@/data/quiz";
 import { COMMON_QUESTIONS, getQuestion } from "@/data/quiz-bank";
 import { RATE_LIMITS, invalidRates, parseRate, rateIssue, ratesValid } from "@/data/rates";
 import { isPubliclyListed, sitterReviews } from "@/data/repository";
@@ -90,7 +94,7 @@ describe("rates — the approved per-unit limits, never clamped", () => {
 const correctAnswers = (ids: readonly string[]) => ids.map((id) => getQuestion(id)!.correct);
 const wrong = (id: string) => (getQuestion(id)!.correct + 1) % getQuestion(id)!.options.length;
 
-describe("quiz — ten questions, eight to pass, every critical one right", () => {
+describe("quiz — ten questions, scored for the reviewer (Updated in ETHALA 1.3: no pass mark)", () => {
   test("eight common and two adapted to what the applicant offers", () => {
     const ids = questionsForAttempt(["walk"], ["dog"], 0);
     assert.equal(ids.length, QUIZ_LENGTH);
@@ -103,39 +107,41 @@ describe("quiz — ten questions, eight to pass, every critical one right", () =
     assert.deepEqual(questionsForAttempt(["boarding"], ["cat"], 1), questionsForAttempt(["boarding"], ["cat"], 1));
     assert.notDeepEqual(questionsForAttempt(["boarding"], ["cat"], 0), questionsForAttempt(["boarding"], ["cat"], 1));
   });
-  test("8/10 with every critical question right passes", () => {
+  test("8/10 with every critical question right: a score, no verdict", () => {
     const ids = questionsForAttempt(["walk"], ["dog"], 0);
     const answers = correctAnswers(ids);
     const nonCritical = ids.map((id, i) => (getQuestion(id)!.critical ? -1 : i)).filter((i) => i >= 0).slice(0, 2);
     for (const i of nonCritical) answers[i] = wrong(ids[i]);
-    assert.deepEqual(scoreAttempt(ids, answers), { score: 8, criticalOk: true, passed: true });
+    assert.deepEqual(scoreAttempt(ids, answers), { score: 8, criticalOk: true, criticalMistakes: [] });
   });
-  test("7/10 fails", () => {
+  test("7/10 is still a completed attempt", () => {
     const ids = questionsForAttempt(["walk"], ["dog"], 0);
     const answers = correctAnswers(ids);
     const nonCritical = ids.map((id, i) => (getQuestion(id)!.critical ? -1 : i)).filter((i) => i >= 0).slice(0, 3);
     for (const i of nonCritical) answers[i] = wrong(ids[i]);
-    assert.equal(scoreAttempt(ids, answers)?.passed, false);
+    assert.equal(scoreAttempt(ids, answers)?.score, 7);
+    assert.equal("passed" in makeAttempt("q", ids, answers, AT, AT)!, false, "no pass/fail anywhere");
   });
-  test("9/10 with a critical question wrong fails", () => {
+  test("9/10 with a critical question wrong names the critical mistake", () => {
     const ids = questionsForAttempt(["walk"], ["dog"], 0);
     const critical = ids.findIndex((id) => getQuestion(id)!.critical);
     assert.ok(critical >= 0, "every attempt carries critical questions");
     const answers = correctAnswers(ids);
     answers[critical] = wrong(ids[critical]);
-    assert.deepEqual(scoreAttempt(ids, answers), { score: 9, criticalOk: false, passed: false });
+    assert.deepEqual(scoreAttempt(ids, answers), { score: 9, criticalOk: false, criticalMistakes: [ids[critical]] });
   });
   test("an incomplete attempt is not scored", () => {
     const ids = questionsForAttempt(["walk"], ["dog"], 0);
     assert.equal(scoreAttempt(ids, [...correctAnswers(ids).slice(0, 9), null]), null);
   });
-  test("a stored « passed » is re-scored, never believed", () => {
+  test("a stored score is re-scored, never believed", () => {
     const ids = questionsForAttempt(["walk"], ["dog"], 0);
     const failed = makeAttempt("q1", ids, ids.map(wrong), AT, AT)!;
-    const forged = { ...failed, passed: true, score: 10, criticalOk: true };
+    const forged = { ...failed, passed: true, score: 10, criticalOk: true, criticalMistakes: [] };
     const [restored] = restoreAttempts([forged]);
-    assert.equal(restored.passed, false);
-    assert.equal(passedAttempt(restoreAttempts([forged])), null);
+    assert.equal(restored.score, 0);
+    assert.equal(restored.criticalOk, false);
+    assert.equal(latestAttempt(restoreAttempts([forged]))?.score, 0);
   });
 });
 
@@ -177,7 +183,7 @@ function completeApplicant(): { app: SitterApplication; profile: SitterProfile }
     general: { legalFirstName: "Lina", legalLastName: "Kaci", birthDate: "1990-04-02", phone: "0550123456", email: "" },
     identity: { documentType: "nationalId", front: "nid-front-a", back: "nid-back-a", selfie: "selfie-a" },
     quiz: [makeAttempt("q1", ids, correctAnswers(ids), AT, AT)!],
-    acknowledgments: { accuracy: true, responsibleCare: true, privacyRead: true, publishAfterApproval: true },
+    acknowledgments: { accuracy: true, responsibleCare: true, privacyRead: true },
   };
   return { app, profile };
 }
@@ -198,12 +204,12 @@ describe("the application — submit, review, decide", () => {
     assert.deepEqual(missingRequirements(app, profile, TODAY).map((r) => r.id), []);
     assert.equal(canSubmit(app, profile, TODAY), true);
   });
-  test("nothing is submitted without the three acknowledgments; publishing after approval stays optional", () => {
+  test("nothing is submitted without the three acknowledgments (Updated in ETHALA 1.3: publish-on-approval retired)", () => {
     const { app, profile } = completeApplicant();
     assert.equal(canSubmit({ ...app, acknowledgments: { ...app.acknowledgments, privacyRead: false } }, profile, TODAY), false);
-    assert.equal(canSubmit({ ...app, acknowledgments: { ...app.acknowledgments, publishAfterApproval: false } }, profile, TODAY), true);
+    assert.equal("publishAfterApproval" in app.acknowledgments, false);
   });
-  test("no submission without a passed quiz or the identity specimens", () => {
+  test("no submission without a completed assessment or the identity specimens", () => {
     const { app, profile } = completeApplicant();
     assert.equal(canSubmit({ ...app, quiz: [] }, profile, TODAY), false);
     assert.equal(canSubmit({ ...app, identity: { ...app.identity, selfie: null } }, profile, TODAY), false);

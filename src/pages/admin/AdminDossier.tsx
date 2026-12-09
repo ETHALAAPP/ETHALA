@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Check, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, X } from "lucide-react";
 
 import Specimen from "@/components/admission/Specimen";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
@@ -16,15 +16,22 @@ import {
   CHECK_IDS,
   CORRECTION_SECTIONS,
   EMPTY_CHECKLIST,
+  JUSTIFICATION_MIN,
   applicationRequirements,
+  approvalNeedsJustification,
   completedYears,
   criticalChanges,
   reinstateEligible,
+  submittedAssessment,
   type Checklist,
   type CorrectionSection,
 } from "@/data/admission";
 import { documentExpired, getSpecimen, slotsFor } from "@/data/identity-specimens";
-import { QUIZ_LENGTH, passedAttempt } from "@/data/quiz";
+import { QUIZ_LENGTH, type QuizAttempt } from "@/data/quiz";
+import { getQuestion } from "@/data/quiz-bank";
+import { localized } from "@/data/types";
+import type { AppLocale } from "@/i18n";
+import { cn } from "@/lib/utils";
 import { applicationProfile, findApplication } from "@/data/repository";
 import { useAction } from "@/hooks/use-action";
 import { useAppLocale } from "@/hooks/use-locale";
@@ -46,6 +53,12 @@ import { ADMIN } from "./AdminShell";
    matching. Approval needs every check ticked (the domain refuses it
    otherwise); a correction names its sections and a reason; a refusal, a
    suspension and a reinstatement need a reason.
+
+   ETHALA 1.3: the assessment is READ here, never passed or failed — the
+   score out of ten, each selected answer against the right one, the
+   explanations, the critical mistakes and every attempt. Approving after a
+   critical mistake needs a written justification; naming « assessment » in
+   a correction grants one new attempt. The applicant sees none of this.
    ------------------------------------------------------------------------ */
 
 type Mode = "approve" | "requestCorrection" | "reject" | null;
@@ -62,6 +75,7 @@ export default function AdminDossier() {
   const [mode, setMode] = useState<Mode>(null);
   const [reason, setReason] = useState("");
   const [sections, setSections] = useState<CorrectionSection[]>([]);
+  const [justification, setJustification] = useState("");
   const [error, setError] = useState<string>();
 
   if (!app) {
@@ -82,7 +96,8 @@ export default function AdminDossier() {
   const submitted = snapshot ? { ...snapshot.profile, photoUrl: live?.photoUrl } : live;
   const general = snapshot?.general ?? app.general;
   const identity = snapshot?.identity ?? app.identity;
-  const passed = passedAttempt(app.quiz);
+  const assessed = submittedAssessment(app);
+  const needsJustification = approvalNeedsJustification(app);
   const requirements = submitted ? applicationRequirements({ ...app, general, identity }, submitted, todayISO) : [];
   const missing = requirements.filter((r) => !r.ok);
   const expired = documentExpired(identity, todayISO);
@@ -105,8 +120,15 @@ export default function AdminDossier() {
     const at = new Date().toISOString();
     if (mode === "approve") {
       if (!allChecked) return setError(t("admin.decision.allChecks"));
-      if (!passed) return setError(t("admin.decision.quizMissing"));
-      return run({ type: "adminDecide", applicationId: app.id, decision: { action: "approve", at, adminId: admin.id, checklist } });
+      if (!assessed) return setError(t("admin.decision.quizMissing"));
+      if (needsJustification && justification.trim().length < JUSTIFICATION_MIN) {
+        return setError(t("admin.decision.justificationRequired", { min: JUSTIFICATION_MIN }));
+      }
+      return run({
+        type: "adminDecide",
+        applicationId: app.id,
+        decision: { action: "approve", at, adminId: admin.id, checklist, justification: needsJustification ? justification.trim() : undefined },
+      });
     }
     if (reason.trim().length < 3) return setError(t("admin.decision.reasonRequired"));
     if (mode === "requestCorrection") {
@@ -158,7 +180,6 @@ export default function AdminDossier() {
               />
               <Fact label={t("admission.general.phone")} value={general.phone} ltr />
               <Fact label={t("admission.general.email")} value={general.email} ltr />
-              <Fact label={t("admin.dossier.publish")} value={snapshot?.publishAfterApproval ? t("admin.dossier.publishYes") : t("admin.dossier.publishNo")} />
             </dl>
             <p className="mt-4 text-sm text-muted-foreground">{t("admin.dossier.phoneNote")}</p>
           </section>
@@ -188,30 +209,8 @@ export default function AdminDossier() {
             <p className="mt-3 text-sm text-muted-foreground">{t("admin.dossier.manualCompare")}</p>
           </section>
 
-          {/* ----------------------------------------------------- quiz */}
-          <section aria-labelledby="d-quiz">
-            <h2 id="d-quiz" className="text-title font-semibold text-foreground">
-              {t("admin.dossier.quiz")}
-            </h2>
-            {app.quiz.length === 0 ? (
-              <p className="mt-2 text-base text-muted-foreground">{t("admin.dossier.noQuiz")}</p>
-            ) : (
-              <ul className="mt-3 divide-y divide-border rounded-3xl bg-card shadow-card">
-                {app.quiz.map((a, i) => (
-                  <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
-                    <span className="text-base text-foreground">
-                      {t("admin.dossier.attempt", { n: i + 1 })} · {t("admission.quiz.score", { score: a.score, total: QUIZ_LENGTH })}
-                    </span>
-                    <span className="text-sm text-muted-foreground">
-                      {a.passed ? t("admission.quiz.passedShort") : a.criticalOk ? t("admission.quiz.failedShort") : t("admin.dossier.criticalMissed")}
-                      {" · "}
-                      {formatDate(a.submittedAt.slice(0, 10), lng)} · {a.bankVersion}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+          {/* ------------------------------------------------ assessment */}
+          <Assessment app={app} assessedId={assessed?.id ?? null} locale={lng} />
 
           {/* ------------------------------------------- requirements */}
           <section aria-labelledby="d-req">
@@ -373,14 +372,38 @@ export default function AdminDossier() {
                   </label>
                 )}
 
-                {mode === "approve" && (
-                  <p className="text-sm text-muted-foreground">
-                    {snapshot?.publishAfterApproval ? t("admin.decision.willPublish") : t("admin.decision.willNotPublish")}
-                  </p>
+                {mode === "approve" && needsJustification && (
+                  <label className="block">
+                    <span className="text-sm font-medium text-foreground">{t("admin.decision.justification")}</span>
+                    <span className="mt-0.5 block text-sm text-muted-foreground">{t("admin.decision.justificationHelp")}</span>
+                    <Textarea
+                      className="mt-1"
+                      rows={4}
+                      value={justification}
+                      onChange={(e) => {
+                        setJustification(e.target.value);
+                        setError(undefined);
+                      }}
+                    />
+                  </label>
+                )}
+
+                {mode === "approve" && <p className="text-sm text-muted-foreground">{t("admin.decision.staysPrivate")}</p>}
+
+                {mode === "requestCorrection" && sections.includes("assessment") && (
+                  <p className="text-sm text-muted-foreground">{t("admin.decision.reassessNote")}</p>
                 )}
 
                 {mode && (
-                  <Button className="w-full" onClick={decide} aria-disabled={mode === "approve" && (!allChecked || !passed) ? true : undefined}>
+                  <Button
+                    className="w-full"
+                    onClick={decide}
+                    aria-disabled={
+                      mode === "approve" && (!allChecked || !assessed || (needsJustification && justification.trim().length < JUSTIFICATION_MIN))
+                        ? true
+                        : undefined
+                    }
+                  >
                     {t(`admin.decision.confirm.${mode}`)}
                   </Button>
                 )}
@@ -425,5 +448,145 @@ function Fact({ label, value, ltr = false }: { label: string; value: string; ltr
         {value || "—"}
       </dd>
     </div>
+  );
+}
+
+/** The assessment as the reviewer reads it: every attempt, newest first, the
+    one this version was submitted with open. Right and wrong are said in
+    words and icons, never by colour alone. */
+function Assessment({
+  app,
+  assessedId,
+  locale,
+}: {
+  app: Parameters<typeof submittedAssessment>[0];
+  assessedId: string | null;
+  locale: AppLocale;
+}) {
+  const { t } = useTranslation();
+  return (
+    <section aria-labelledby="d-quiz">
+      <h2 id="d-quiz" className="text-title font-semibold text-foreground">
+        {t("admin.dossier.assessment")}
+      </h2>
+      <p className="mt-1 max-w-[64ch] text-sm text-muted-foreground">{t("admin.dossier.assessmentNote")}</p>
+      {app.quiz.length === 0 ? (
+        <p className="mt-2 text-base text-muted-foreground">{t("admin.dossier.noQuiz")}</p>
+      ) : (
+        <ol className="mt-3 space-y-3">
+          {[...app.quiz].reverse().map((attempt) => (
+            <li key={attempt.id}>
+              <AttemptDetail
+                attempt={attempt}
+                number={app.quiz.indexOf(attempt) + 1}
+                versions={app.snapshots.filter((s) => s.assessment?.id === attempt.id).map((s) => s.version)}
+                open={attempt.id === assessedId}
+                locale={locale}
+              />
+            </li>
+          ))}
+        </ol>
+      )}
+      {app.reassessments.length > 0 && (
+        <ul className="mt-4 space-y-2">
+          {app.reassessments.map((r) => (
+            <li key={r.id} className="text-sm text-foreground">
+              {t("admin.dossier.reassessment", {
+                date: formatDate(r.at.slice(0, 10), locale),
+                name: getDemoAdmin(r.by)?.name ?? "—",
+              })}{" "}
+              <span className="text-muted-foreground">
+                {r.attemptId
+                  ? t("admin.dossier.reassessmentUsed", { n: app.quiz.findIndex((a) => a.id === r.attemptId) + 1 })
+                  : t("admin.dossier.reassessmentOpen")}
+              </span>
+              <span className="mt-0.5 block whitespace-pre-line text-muted-foreground">{r.reason}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function AttemptDetail({
+  attempt,
+  number,
+  versions,
+  open,
+  locale,
+}: {
+  attempt: QuizAttempt;
+  number: number;
+  versions: number[];
+  open: boolean;
+  locale: AppLocale;
+}) {
+  const { t } = useTranslation();
+  return (
+    <details open={open} className="group/attempt rounded-3xl bg-card shadow-card">
+      <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-3xl px-5 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+        <span className="text-base font-medium text-foreground">
+          {t("admin.dossier.attempt", { n: number })} ·{" "}
+          <span className="tabular-nums">{t("admission.quiz.score", { score: attempt.score, total: QUIZ_LENGTH })}</span>
+        </span>
+        <span className="flex items-center gap-3 text-sm text-muted-foreground">
+          <span className={cn(!attempt.criticalOk && "font-medium text-foreground")}>
+            {attempt.criticalOk
+              ? t("admin.dossier.noCritical")
+              : t("admin.dossier.criticalCount", { count: attempt.criticalMistakes.length })}
+          </span>
+          <span>
+            {formatDate(attempt.submittedAt.slice(0, 10), locale)} · {attempt.bankVersion}
+            {versions.length > 0 ? ` · ${t("admin.dossier.sentWith", { list: versions.join(", ") })}` : ""}
+          </span>
+          <ChevronDown
+            className="size-5 shrink-0 transition-transform duration-200 ease-out group-open/attempt:rotate-180 motion-reduce:transition-none"
+            aria-hidden="true"
+          />
+        </span>
+      </summary>
+      <ol className="divide-y divide-border border-t border-border px-5">
+        {attempt.questionIds.map((qid, i) => {
+          const q = getQuestion(qid);
+          if (!q) return null;
+          const chosen = attempt.answers[i];
+          const right = chosen === q.correct;
+          return (
+            <li key={qid} className="flex items-start gap-3 py-4">
+              <span
+                className={cn(
+                  "mt-0.5 grid size-6 shrink-0 place-items-center rounded-full",
+                  right ? "bg-primary text-primary-foreground" : "bg-destructive text-destructive-foreground",
+                )}
+                aria-hidden="true"
+              >
+                {right ? <Check className="size-3.5" /> : <X className="size-3.5" />}
+              </span>
+              <div className="min-w-0 space-y-1.5">
+                <p className="text-base font-medium leading-snug text-foreground">
+                  <span className="sr-only">{right ? t("admission.quiz.correct") : t("admission.quiz.incorrect")} — </span>
+                  {localized(q.scenario, locale)}
+                  {q.critical && (
+                    <span className="ms-2 inline-block rounded-full bg-secondary px-2 py-0.5 align-middle text-xs font-medium text-foreground">
+                      {t("admission.quiz.critical")}
+                    </span>
+                  )}
+                </p>
+                <p className="text-sm text-foreground">
+                  {t("admission.quiz.yourAnswer")} <bdi>{localized(q.options[chosen], locale)}</bdi>
+                </p>
+                {!right && (
+                  <p className="text-sm text-foreground">
+                    {t("admission.quiz.rightAnswer")} <bdi className="font-medium">{localized(q.options[q.correct], locale)}</bdi>
+                  </p>
+                )}
+                <p className="text-sm leading-relaxed text-muted-foreground">{localized(q.explanation, locale)}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </details>
   );
 }

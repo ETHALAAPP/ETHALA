@@ -784,6 +784,37 @@ and a published one, each fact said once:
   `tone="brand"` for an ending. Its result goes through `useAction` and
   `SaveFeedback`.
 
+### The admission hub (ETHALA 1.3)
+`src/pages/sitter/SitterProfileHome.tsx` replaced the 1.2 permanent
+checklist with three layers, read top to bottom:
+- **The stage card** (`.surface`, `3xl` radius): one title and one sentence
+  per stage (`sitterStage`: preparing, pending, correction, rejected,
+  approved-incomplete, ready, active, suspended), the team's message when
+  there is one (on `secondary`), the meter, then **one** primary pill. The
+  pill follows `guidedNextPath`, so « Continuer ma candidature » and
+  « Terminer mon profil » open the next missing screen, not a list.
+- **The step meter**: one 6px track segment per step (five before approval,
+  three after), filled in `primary`, with the same fact in words beside it
+  (« Étapes terminées : 3/5 · Ensuite : Évaluation ») and `role=progressbar`.
+  A segment fills with `scale-x` from its start edge (`rtl:origin-right`),
+  240ms `ease-out`; none under reduced motion.
+- **The step list**: the grouped-list rows, one per step, with the done check
+  on the icon tile. A one-screen step is a link; a multi-screen step is a
+  native `<details>` whose chevron turns 200ms. After approval the five
+  admission steps fold away under « Ma candidature acceptée ».
+- **Guided screens** carry the compact progress in the flow header (« Étape
+  2 sur 3 · Tarifs et durées ») and « Enregistrer et continuer »; opened from
+  a row, they keep their own title and return to the hub.
+- **The assessment** never shows a score. Finalising is an inline second
+  press: the action pair becomes « Oui, valider » / « Pas encore » and the
+  irreversible sentence sits in the action bar's footnote, above the
+  buttons, with a lock — never under the scrolled list.
+- **The admin dossier** reads each attempt as a `<details>` card: score,
+  critical count, date and bank version in the summary; per question a
+  check or cross tile (icon and words, never colour alone), the selected
+  answer, the right one when different, a « Critique » pill and the
+  explanation.
+
 ### Honesty components
 - **ProvenanceLabel:** the byline described in the Overview. Not a badge.
 - **DemoNotice** (`src/components/shared/trust.tsx`), two weights:

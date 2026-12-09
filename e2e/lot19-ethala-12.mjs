@@ -19,7 +19,31 @@
       reinstatement restores it.
    8. A reader reports a review; the admin hides the comment; the rating
       still counts.
-   9. Arabic: the application and the admin area render right to left. */
+   9. Arabic: the application and the admin area render right to left.
+
+   Updated in ETHALA 1.3 (sitter admission simplification), each change with
+   its reason:
+   - The hub is a stage card with a five-step meter, not three counted
+     groups: « general group to do / 4 of 4 / Still to complete: 2 » now
+     read the meter (« Steps complete: n/5 »).
+   - The general screens are three (identity, contact, area): « Step 1 of 4 »
+     became « Step 1 of 3 »; the photo moved to publication but its
+     reload check is kept.
+   - The quiz is an assessment: retired « states the pass rule », « 9/10
+     with a critical wrong is not a pass », « explanations are shown after
+     sending », « a retry passes » — there is no pass mark, nothing is shown
+     to the applicant and there is no free retry. Instead: the attempt is
+     finalised behind an inline confirmation, locked across a reload, and a
+     new attempt exists only once the admin asks for it (the correction
+     request now names « Assessment » instead of « Presentation »).
+   - Retired « publication after approval was left off » — the consent no
+     longer exists; approval never publishes. The snapshot keeps the
+     assessed attempt instead.
+   - The checklist item is « Assessment read… », not « Admission quiz
+     passed »; the dossier shows attempts, score and critical mistakes.
+   - Activation needs the publication essentials: « Finish my profile »
+     leads to availability before « Activate my profile » appears.
+   lot20 covers the rest of 1.3. */
 import { ACCOUNT, BASE, check, clean, done, open, storedState } from "./lib.mjs";
 
 const PNG = Buffer.from(
@@ -107,7 +131,9 @@ async function takeQuiz(page, bank, { failCritical = false } = {}) {
     await page.getByRole("radio", { name: miss ? q.wrong : q.right, exact: true }).click();
     await page.getByRole("button", { name: i === 9 ? "Review my answers" : "Continue" }).click();
   }
-  await page.getByRole("button", { name: "Send my answers" }).click();
+  await page.getByRole("button", { name: "Finalise my answers" }).click();
+  await page.waitForTimeout(150);
+  await page.getByRole("button", { name: "Yes, finalise" }).click();
   await page.waitForTimeout(300);
   return wrong;
 }
@@ -125,10 +151,10 @@ await seedApplicant(page);
 /* ---------------------------------------------------------------- 1. general */
 await page.goto(`${BASE}/sitter/profile`);
 let t = await text(page);
-check("the empty application starts in progress, with the general group to do", t.includes("Application in progress") && /1\. General information\s*0 of 4/.test(t), t.slice(0, 300));
+check("the empty application starts as « Your application », with personal details next", t.includes("Your application") && /Steps complete: 2\/5 · Next: Personal details/.test(t), t.slice(0, 300));
 
 await page.goto(`${BASE}/sitter/apply/identity`);
-check("identity step: step 1 of 4 general screens", (await page.getByRole("progressbar").getAttribute("aria-valuetext")) === "Step 1 of 4");
+check("identity step: step 1 of 3 general screens", (await page.getByRole("progressbar").getAttribute("aria-valuetext")) === "Step 1 of 3");
 await page.getByLabel("First name").fill("Lina");
 await page.getByLabel("Last name").fill("Kaci");
 await page.getByLabel("Date of birth").fill("2015-01-01");
@@ -173,25 +199,24 @@ check("the photo is kept as a device data URL, so a reload keeps it", /^data:ima
 
 await page.goto(`${BASE}/sitter/profile`);
 t = await text(page);
-check("general information is complete (4 of 4)", /1\. General information\s*4 of 4/.test(t), t.match(/\d+ of \d+/g)?.join(","));
-check("only the quiz and the identity document remain", /Still to complete before sending: 2\./.test(t), t.match(/Still to complete[^.]*\./)?.[0]);
+check("personal details are complete: the assessment is next", /Steps complete: 3\/5 · Next: Assessment/.test(t), t.match(/Steps complete[^\n]*/)?.[0]);
+check("rates and photo are not asked before approval", t.includes("Rates, photo and availability come after approval."));
 
 /* ------------------------------------------------------------------- 2. quiz */
 const bank = await quizBank(page);
 await page.goto(`${BASE}/sitter/apply/quiz`);
-check("the quiz states the pass rule before starting", /at least 8\/10/.test(await body(page)));
-await page.getByRole("button", { name: "Start the quiz" }).click();
+check("the assessment states there is no pass mark", (await body(page)).includes("There is no pass mark"));
+await page.getByRole("button", { name: "Start", exact: true }).click();
 await takeQuiz(page, bank, { failCritical: true });
 t = await body(page);
-check("9/10 with a critical question wrong is not a pass", t.includes("Quiz not passed") && t.includes("9 / 10") && t.includes("At least one critical question is wrong"), t.slice(0, 400));
-check("explanations are shown after sending", t.includes("The answers and their explanations"));
-check("the quiz is never presented as a proof of competence", t.includes("it is not proof of competence"));
-await page.getByRole("button", { name: "Try again" }).click();
-await takeQuiz(page, bank);
+check("a completed attempt with a critical mistake is finalised", t.includes("Assessment finalised"), t.slice(0, 300));
+check("no score, correction or critical verdict is shown to the applicant", !/9 \/ 10|Right answer|Wrong answer|Critical/.test(t));
+check("the assessment is never presented as a certification", t.includes("it is not a certification"));
+await page.reload();
 t = await body(page);
-check("a retry with every answer right passes", t.includes("Quiz passed") && t.includes("10 / 10"));
+check("a reload keeps it locked, with no new attempt offered", t.includes("Your answers are locked") && (await page.getByRole("button", { name: "Start", exact: true }).count()) === 0);
 st = await storedState(page);
-check("both tries are kept with the application", st.sitter.application.quiz.length === 2 && st.sitter.application.quiz.filter((a) => a.passed).length === 1);
+check("one attempt is kept with the application", st.sitter.application.quiz.length === 1 && st.sitter.application.quiz[0].criticalMistakes.length === 1);
 
 /* -------------------------------------------------------------- 3. documents */
 await page.goto(`${BASE}/sitter/apply/documents`);
@@ -237,10 +262,10 @@ await page.getByRole("button", { name: "Send my application" }).click();
 await page.waitForTimeout(400);
 st = await storedState(page);
 check("the application is sent, as version 1", st.sitter.application.status === "submitted" && st.sitter.application.snapshots.length === 1);
-check("publication after approval was left off", st.sitter.application.snapshots[0].publishAfterApproval === false);
+check("the version sent carries the assessed attempt", st.sitter.application.snapshots[0].assessment?.id === st.sitter.application.quiz[0].id);
 await page.goto(`${BASE}/sitter/profile`);
 t = await text(page);
-check("the sitter sees « Application sent » and no guaranteed time", t.includes("Application sent") && t.includes("No timeframe can be guaranteed"));
+check("the sitter sees « Application sent » and no guaranteed time", t.includes("Application sent") && /no timeframe is guaranteed/i.test(t));
 await page.goto(`${BASE}/sitters/sitter-local`);
 check("a sent application is not a public profile", (await text(page)).includes("This profile does not exist"));
 
@@ -262,7 +287,7 @@ check("the admin session is not the account's session", st.signedIn === true && 
 await adminDecide(page, /Lina/, async () => {
   t = await body(page);
   check("the dossier shows the private facts to the reviewer only", t.includes("Kaci") && t.includes("+213550123456"));
-  check("the dossier shows both quiz tries", t.includes("Try 1") && t.includes("Try 2") && t.includes("critical question missed"));
+  check("the dossier shows the attempt, its score and the critical mistake", t.includes("Attempt 1") && t.includes("9 / 10") && t.includes("1 critical mistake") && t.includes("The right answer:"));
   check("the face comparison is manual", t.includes("there is no automatic matching"));
   await page.getByRole("button", { name: "Start the review" }).click();
   await page.waitForTimeout(200);
@@ -270,8 +295,9 @@ await adminDecide(page, /Lina/, async () => {
   await page.getByRole("button", { name: "Send the correction request" }).click();
   await page.waitForTimeout(200);
   check("a correction request needs a part and a reason", /Choose at least one part to correct\.|Enter a reason\./.test(await body(page)));
-  await page.getByLabel("Presentation").check();
-  await page.getByLabel("Reason, as the sitter will read it").fill("Please use a photo where your face is clearly visible.");
+  await page.getByLabel("Assessment (one new attempt)").check();
+  check("asking to correct the assessment says it grants one attempt", (await body(page)).includes("grants exactly one new attempt"));
+  await page.getByLabel("Reason, as the sitter will read it").fill("Please take the assessment again after reading the emergency guide.");
   await page.getByRole("button", { name: "Send the correction request" }).click();
   await page.waitForTimeout(300);
 });
@@ -280,12 +306,14 @@ check("the application is waiting for corrections", st.sitter.application.status
 
 await page.goto(`${BASE}/sitter/profile`);
 t = await text(page);
-check("the sitter reads the team's message and the part to revisit", t.includes("Corrections requested") && t.includes("Please use a photo where your face is clearly visible.") && t.includes("To revisit: Presentation."));
-await page.goto(`${BASE}/sitter/profile/about`);
-await page.locator('input[type="file"]').setInputFiles({ name: "me2.png", mimeType: "image/png", buffer: PNG });
-await page.waitForTimeout(300);
-await page.getByRole("button", { name: /^(Save|Continue)$/ }).first().click();
-await page.waitForTimeout(300);
+check("the sitter reads the team's message and the part to revisit", t.includes("Corrections requested") && t.includes("Please take the assessment again") && t.includes("To revisit: Assessment (one new attempt)."));
+await page.goto(`${BASE}/sitter/apply/quiz`);
+t = await body(page);
+check("the new attempt is introduced with the team's reason", t.includes("A new attempt") && t.includes("Please take the assessment again"));
+await page.getByRole("button", { name: "Start", exact: true }).click();
+await takeQuiz(page, bank);
+st = await storedState(page);
+check("the earlier attempt is kept and the grant is used", st.sitter.application.quiz.length === 2 && st.sitter.application.reassessments[0]?.attemptId === st.sitter.application.quiz[1].id);
 await page.goto(`${BASE}/sitter/apply/submit`);
 for (const ack of ["I confirm that the information", "I commit to caring for animals", "I have read how my information is used"]) {
   const box = page.getByRole("checkbox", { name: new RegExp(ack) });
@@ -300,7 +328,7 @@ await adminDecide(page, /Lina/, async () => {
   await page.getByRole("button", { name: "Start the review" }).click();
   await page.waitForTimeout(200);
   await page.getByRole("radio", { name: "Approve" }).click();
-  check("the approval says the profile stays private until activated", (await body(page)).includes("their profile will stay private until they activate it"));
+  check("the approval says it publishes nothing", (await body(page)).includes("Approval publishes nothing"));
   await page.getByRole("button", { name: "Confirm approval" }).click({ force: true });
   await page.waitForTimeout(200);
   check("approval is refused until every check is ticked", (await body(page)).includes("Every check must be ticked to approve."));
@@ -308,7 +336,7 @@ await adminDecide(page, /Lina/, async () => {
     "Document readable and valid",
     "Identity and age consistent with the document",
     "Selfie face matches the document (manual comparison)",
-    "Admission quiz passed",
+    "Assessment read, including any critical mistake",
     "Required information complete",
     "Care conditions suit the animals accepted",
     "Credible vet access and emergency plan",
@@ -326,6 +354,13 @@ check("the history records every step with its actor", st.sitter.application.his
 await page.goto(`${BASE}/sitters/sitter-local`);
 check("approved but not activated: still not public", (await text(page)).includes("This profile does not exist"));
 await page.goto(`${BASE}/sitter/profile`);
+t = await text(page);
+check("approved with a gap: « Finish my profile », no activation yet", t.includes("Application approved") && (await page.getByRole("button", { name: "Activate my profile" }).count()) === 0);
+await page.getByRole("link", { name: "Finish my profile" }).click();
+await page.waitForURL(/\/sitter\/profile\/availability/);
+await page.getByRole("button", { name: "Save and continue" }).click();
+await page.waitForURL(/\/sitter\/profile$/);
+check("the profile is ready to activate", (await text(page)).includes("Ready to activate"));
 await page.getByRole("button", { name: "Activate my profile" }).click();
 await page.waitForTimeout(400);
 check("activated: visible to owners", (await text(page)).includes("Visible to owners"));

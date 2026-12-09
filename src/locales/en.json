@@ -2374,13 +2374,8 @@
       "experience": "Experience",
       "housing": "Home",
       "care": "Care conditions",
-      "identity": "Identity document"
-    },
-    "group": {
-      "general": "General information",
-      "profile": "Profile and services",
-      "quiz": "Admission quiz",
-      "identity": "Identity document and selfie"
+      "identity": "Identity document",
+      "assessment": "Assessment (one new attempt)"
     },
     "requirement": {
       "legalName": "First and last name",
@@ -2400,8 +2395,9 @@
       "boardingCare": "Care conditions for boarding",
       "feeding": "Feeding",
       "emergency": "Vet and emergency plan",
-      "quiz": "Admission quiz passed",
-      "identity": "Identity document and selfie"
+      "identity": "Identity document and selfie",
+      "assessment": "Assessment completed (10 questions)",
+      "availability": "Availability set up"
     },
     "row": {
       "identity": {
@@ -2449,12 +2445,20 @@
         "hint": "Presence, feeding, vet and emergencies"
       },
       "quiz": {
-        "label": "Admission quiz",
-        "hint": "10 questions, unlimited tries"
+        "label": "Assessment",
+        "hint": "10 questions, answered once"
       },
       "documents": {
         "label": "Identity document and selfie",
         "hint": "Simulated with fictional specimens"
+      },
+      "rates": {
+        "label": "Rates and durations",
+        "hint": "Your prices, within the limits"
+      },
+      "availability": {
+        "label": "Availability",
+        "hint": "Periods you cannot take"
       }
     },
     "next": {
@@ -2464,7 +2468,8 @@
       "correct": "Correct and send again",
       "reapply": "Change and send again",
       "activate": "Activate my profile",
-      "submitChanges": "Send the changes for review"
+      "submitChanges": "Send the changes for review",
+      "finishProfile": "Finish my profile"
     },
     "visibility": {
       "listed": "Visible to owners",
@@ -2479,7 +2484,8 @@
       "hidden": "You hid your profile (Settings).",
       "invalidRates": "A rate is outside the limits: correct it in Services and rates.",
       "missingEssentials": "Something essential is missing from your profile.",
-      "reviewRequired": "Important changes are waiting for a new review."
+      "reviewRequired": "Important changes are waiting for a new review.",
+      "publicationIncomplete": "Your public profile is not complete."
     },
     "changes": {
       "title": "Changes to be reviewed",
@@ -2561,38 +2567,32 @@
     },
     "hub": {
       "title": "My pet-sitter application",
-      "statusLabel": "Where my application stands",
       "reviewerSays": "Message from the ETHALA team",
       "sectionsToFix": "To revisit: {{list}}.",
-      "remaining": "Still to complete before sending: {{n}}.",
-      "general": "1. General information",
-      "generalHint": "Your identity and contact details stay private.",
-      "profile": "2. Profile and services",
-      "profileHint": "What owners will see, and what the team reviews for the animals’ safety.",
-      "checks": "3. Quiz and identity",
-      "checksHint": "The admission quiz and the simulated identity document.",
-      "count": "{{done}} of {{total}}",
-      "optional": "Optional",
       "preview": "Preview of my public profile",
-      "previewHint": "Exactly what owners will see after approval.",
+      "previewHint": "Exactly what owners will see once your profile is active.",
       "flagged": "To correct",
       "toDo": "to do",
       "history": "History",
       "byTeam": "by the ETHALA team",
       "version": "version {{v}}",
       "demoTitle": "Prototype: the review is simulated",
-      "demoBody": "In this demonstration, the review happens in the demo admin area, on this device. No real check takes place and no timeframe is guaranteed."
+      "demoBody": "In this demonstration, the review happens in the demo admin area, on this device. No real check takes place and no timeframe is guaranteed.",
+      "publicProfile": "My public profile",
+      "publicProfileHint": "What owners will see once you activate it. A bio, a gallery and optional preferences can be added at any time.",
+      "approvedApplication": "My approved application",
+      "approvedApplicationHint": "Changing your identity, area, animals or care conditions sends them back for review.",
+      "application": "The five steps",
+      "applicationHint": "Do them in any order. Rates, photo and availability come after approval."
     },
     "quiz": {
-      "title": "Admission quiz",
-      "intro": "{{total}} questions about real care situations. You need {{pass}} right answers, including every critical question.",
-      "rule1": "One question at a time; you can go back and review all your answers before sending them.",
-      "rule2": "To pass: at least {{pass}}/{{total}}, and every critical question right (emergency, escape, aggression or fear, medication).",
-      "rule3": "Explanations are given after you send. Tries are free and unlimited.",
-      "rule4": "Your tries are kept with your application and seen only by the ETHALA team.",
-      "start": "Start the quiz",
-      "retry": "Try again",
-      "later": "Later",
+      "title": "Assessment",
+      "intro": "{{total}} questions about real care situations. There is no pass mark: the ETHALA team reads your answers with the rest of your application.",
+      "rule1": "One question at a time; you can go back and review every answer before finalising.",
+      "rule2": "Once finalised, your answers are locked: there is one attempt, and only the team can grant another.",
+      "rule3": "No score or correction is shown: the team discusses them with you if needed.",
+      "rule4": "Your answers are kept with your application and seen only by the ETHALA team.",
+      "start": "Start",
       "progress": "Question {{current}} of {{total}}",
       "previous": "Previous question",
       "toReview": "Review my answers",
@@ -2600,26 +2600,29 @@
       "reviewIntro": "Check each answer. You can still change them.",
       "change": "Change",
       "noAnswer": "No answer",
-      "submit": "Send my answers",
+      "submit": "Finalise my answers",
       "unanswered": "Answer every question before sending.",
       "score": "{{score}} / {{total}}",
-      "passedTitle": "Quiz passed",
-      "failedTitle": "Quiz not passed",
-      "failedScore": "You need at least {{pass}} right answers out of {{total}}. Read the explanations and try again: it is free.",
-      "failedCritical": "At least one critical question is wrong: it is essential for the animals’ safety. Read the explanations and try again.",
-      "explanations": "The answers and their explanations",
       "correct": "Right answer",
       "incorrect": "Wrong answer",
       "critical": "Critical",
       "yourAnswer": "Your answer:",
       "rightAnswer": "The right answer:",
       "backToApplication": "Back to my application",
-      "notProof": "Passing this quiz shows you know these basic rules; it is not proof of competence, and ETHALA never presents it as one.",
-      "alreadyPassed": "Quiz passed ({{score}}/{{total}}). Nothing else to do here.",
-      "attempts": "My tries",
-      "passedShort": "passed",
-      "failedShort": "not passed",
-      "seeAnswers": "See the answers"
+      "notProof": "This assessment helps the team understand how you would react; it is not a certification, and ETHALA never presents it as one.",
+      "confirmSend": "Yes, finalise",
+      "notYet": "Not yet",
+      "confirmWarning": "After this, your answers can no longer be changed.",
+      "refused": "These answers could not be recorded: an assessment was already finalised for this application.",
+      "doneTitle": "Assessment finalised",
+      "doneBody": "Your answers are recorded with your application. The ETHALA team will read them during the review.",
+      "continue": "Continue",
+      "lockedTitle": "Assessment finalised",
+      "lockedBody": "You finalised your answers on {{date}}.",
+      "lockedNote": "Your answers are locked. Only the ETHALA team can ask you for a new attempt.",
+      "notNow": "The assessment cannot be taken while your application is under review.",
+      "reassessTitle": "A new attempt",
+      "reassessBody": "The ETHALA team asked you to take the assessment again. Your earlier answers are kept with your application."
     },
     "identity": {
       "title": "Identity document and selfie",
@@ -2677,15 +2680,12 @@
       "services": "Services",
       "private": "Stays private",
       "privateValue": "Full name, date of birth, contact details, identity document",
-      "previewLink": "See the preview of my public profile",
       "ackTitle": "Before sending",
       "ack": {
         "accuracy": "I confirm that the information in my application is accurate and up to date.",
         "responsibleCare": "I commit to caring for animals responsibly, respecting my declared limits, and never handing a stay to someone else without the owner’s agreement.",
-        "privacyRead": "I have read how my information is used (below).",
-        "publishAfterApproval": "Publish my profile automatically if my application is approved"
+        "privacyRead": "I have read how my information is used (below)."
       },
-      "publishHelp": "Optional. Without this permission, your profile stays private after approval until you activate it yourself.",
       "privacyTitle": "Your information",
       "privacyBody": "Your full name, date of birth, contact details and identity document are used only to review your application and are never published. After approval, owners see your first name and last-name initial, your wilaya (and your commune if you chose it), your photo and your presentation. In this prototype, everything stays on this device.",
       "send": "Send my application",
@@ -2695,12 +2695,103 @@
       "withdrawConfirm": "Confirm withdrawal",
       "withdrawWarning": "Withdrawing stops the review. You can send your application again later.",
       "demoTitle": "Prototype",
-      "demoBody": "Sending is simulated: nothing leaves this device. The review happens in the demo admin area."
+      "demoBody": "Sending is simulated: nothing leaves this device. The review happens in the demo admin area.",
+      "afterTitle": "After approval",
+      "afterBody": "Your profile stays private. You then add a photo and a headline, your rates and your availability, and activate it yourself when you are ready."
     },
     "preview": {
       "intro": "This is what owners will see if your application is approved and your profile activated.",
       "back": "Back to my application",
       "notPublic": "This profile is not public: nobody but you and the review team sees it for now."
+    },
+    "stage": {
+      "preparing": {
+        "title": "Your application",
+        "body": "Five short steps. Your answers are saved as you go; send the application when everything is ready."
+      },
+      "pending": {
+        "title": "Application sent",
+        "body": "The ETHALA team is reviewing it. Their decision will appear here. Nothing is public in the meantime."
+      },
+      "correction": {
+        "title": "Corrections requested",
+        "body": "The team needs a few changes before deciding. Revisit the steps marked below, then send again."
+      },
+      "rejected": {
+        "title": "Application not accepted",
+        "body": "Read the team’s reason below. You can change your application and send it again."
+      },
+      "approvedIncomplete": {
+        "title": "Application approved",
+        "body": "Your profile stays private for now. Finish three short steps — presentation, rates and availability — then activate it when you are ready."
+      },
+      "ready": {
+        "title": "Ready to activate",
+        "body": "Your profile is complete. It stays private until you activate it; owners will then be able to find it and send you requests."
+      },
+      "active": {
+        "title": "Profile active",
+        "body": "Owners can find your profile and send you requests. The availability you declare is your own statement, never a guaranteed booking."
+      },
+      "suspended": {
+        "title": "Profile suspended",
+        "body": "The ETHALA team suspended your profile. Owners cannot see it."
+      }
+    },
+    "step": {
+      "personal": {
+        "label": "Personal details",
+        "hint": "Name, date of birth, phone and wilaya — private"
+      },
+      "experience": {
+        "label": "Experience and services",
+        "hint": "The animals you accept, your services and what you know how to do"
+      },
+      "care": {
+        "label": "Care and safety",
+        "hint": "Care conditions, emergency plan and your limits"
+      },
+      "assessment": {
+        "label": "Assessment",
+        "hint": "10 care situations, answered once"
+      },
+      "identity": {
+        "label": "Identity",
+        "hint": "Simulated document and selfie"
+      },
+      "presentation": {
+        "label": "Presentation",
+        "hint": "A photo, a headline and, if you like, a bio"
+      },
+      "rates": {
+        "label": "Rates and durations",
+        "hint": "Your prices, within the limits"
+      },
+      "availability": {
+        "label": "Availability",
+        "hint": "The periods you cannot take, or none"
+      }
+    },
+    "progress": {
+      "step": "Step {{current}} of {{total}} · {{name}}",
+      "meter": "Steps complete: {{done}}/{{total}} · Next: {{name}}",
+      "allDone": {
+        "admission": "All five steps are complete.",
+        "publication": "Your public profile is complete."
+      },
+      "label": {
+        "admission": "Application progress",
+        "publication": "Public profile progress"
+      }
+    },
+    "saveContinue": "Save and continue",
+    "servicesOnly": {
+      "title": "The services you offer",
+      "intro": "Choose what you can do. The team reviews your care conditions for each service.",
+      "later": "Prices and durations are set after approval, before you activate your profile."
+    },
+    "experienceSpecies": {
+      "required": "Choose at least one species you know."
     }
   },
   "admin": {
@@ -2754,25 +2845,22 @@
       "clear": "Clear filters",
       "fictional": "Fictional example",
       "thisDevice": "Created on this device",
-      "quizPassed": "Quiz {{score}}/10",
-      "quizNone": "Quiz not passed"
+      "quizNone": "No assessment",
+      "assessment": "Assessment {{score}}/10",
+      "assessmentCritical_one": "Assessment {{score}}/10 · {{count}} critical mistake",
+      "assessmentCritical_other": "Assessment {{score}}/10 · {{count}} critical mistakes"
     },
     "dossier": {
       "back": "All applications",
       "notFound": "This application does not exist.",
       "private": "Private information",
       "age": "{{n}} years old",
-      "publish": "Publication after approval",
-      "publishYes": "Allowed by the sitter",
-      "publishNo": "Not allowed",
       "phoneNote": "The number was not verified: ETHALA sends no code in this prototype.",
       "identity": "Identity document and selfie",
       "expired": "expired document",
       "manualCompare": "Compare the document photo and the selfie by eye: there is no automatic matching.",
-      "quiz": "Quiz tries",
-      "noQuiz": "No tries.",
-      "attempt": "Try {{n}}",
-      "criticalMissed": "critical question missed",
+      "noQuiz": "No attempt yet.",
+      "attempt": "Attempt {{n}}",
       "requirements": "Required items",
       "requirementsOk": "Every required item is present in the sent version.",
       "liveChanges": "Changed since sending: {{list}}.",
@@ -2790,16 +2878,25 @@
         "rejected": "Declined. The sitter can send a changed application.",
         "withdrawn": "Withdrawn by the sitter."
       },
-      "requirementsLegacy": "Fictional example approved before the ETHALA 1.2 requirements: what a new submission would still need is listed for illustration."
+      "requirementsLegacy": "Fictional example approved before the ETHALA 1.2 requirements: what a new submission would still need is listed for illustration.",
+      "assessment": "Assessment",
+      "assessmentNote": "There is no pass mark: read the answers and weigh them with the rest of the file. The applicant sees none of this.",
+      "noCritical": "No critical mistake",
+      "sentWith": "sent with version {{list}}",
+      "reassessment": "{{date}}: new attempt granted by {{name}}.",
+      "reassessmentUsed": "Used by attempt {{n}}.",
+      "reassessmentOpen": "Not used yet.",
+      "criticalCount_one": "{{count}} critical mistake",
+      "criticalCount_other": "{{count}} critical mistakes"
     },
     "check": {
       "documentReadable": "Document readable and valid",
       "identityConsistent": "Identity and age consistent with the document",
       "faceComparison": "Selfie face matches the document (manual comparison)",
-      "quizPassed": "Admission quiz passed",
       "requiredFields": "Required information complete",
       "careConditions": "Care conditions suit the animals accepted",
-      "emergencyPlan": "Credible vet access and emergency plan"
+      "emergencyPlan": "Credible vet access and emergency plan",
+      "assessmentReviewed": "Assessment read, including any critical mistake"
     },
     "decision": {
       "startReview": "Start the review",
@@ -2817,9 +2914,12 @@
       "reasonRequired": "Enter a reason.",
       "sectionsRequired": "Choose at least one part to correct.",
       "allChecks": "Every check must be ticked to approve.",
-      "quizMissing": "The admission quiz is not passed.",
-      "willPublish": "The sitter allowed publication: their profile will be visible as soon as it is approved.",
-      "willNotPublish": "The sitter did not allow publication: their profile will stay private until they activate it."
+      "quizMissing": "No assessment was sent with this application.",
+      "justification": "Why approve despite a critical mistake",
+      "justificationHelp": "Required. Kept in the history for the team; the applicant does not see it.",
+      "justificationRequired": "Write a justification of at least {{min}} characters.",
+      "staysPrivate": "Approval publishes nothing: the profile stays private until the sitter completes it and activates it.",
+      "reassessNote": "Asking to correct the assessment grants exactly one new attempt. Earlier attempts are kept."
     },
     "sitters": {
       "intro": "Approved applications. Suspending removes the profile from searches and blocks new requests; ongoing care is kept.",

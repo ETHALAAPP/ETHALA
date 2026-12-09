@@ -24,7 +24,7 @@ import {
   type Specimen as SpecimenData,
 } from "@/data/identity-specimens";
 import { useDraftField } from "@/hooks/use-form-draft";
-import { useReturnToDashboard } from "@/hooks/use-return-to-dashboard";
+import { useGuidedProgress, useReturnToDashboard } from "@/hooks/use-return-to-dashboard";
 import { useSave } from "@/hooks/use-save";
 import { useDemo } from "@/state/demo/context";
 import { cn } from "@/lib/utils";
@@ -174,6 +174,7 @@ export default function ApplyDocuments() {
   const { t } = useTranslation();
   const { state } = useDemo();
   const back = useReturnToDashboard();
+  const progress = useGuidedProgress();
   const application = state.sitter?.application;
   const save = useSave({ scope: SCOPE, watch: (s) => s.sitter?.application.identity ?? null });
   const [materials, setMaterials] = useDraftField<IdentityMaterials>(
@@ -190,7 +191,8 @@ export default function ApplyDocuments() {
   const expired = documentExpired(materials, todayISO);
 
   const submit = (force = false) => {
-    if (save.save({ type: "setApplicationIdentity", identity: materials }, { force })) back();
+    const saved = save.save({ type: "setApplicationIdentity", identity: materials }, { force });
+    if (saved) back(saved);
   };
 
   return (
@@ -205,10 +207,11 @@ export default function ApplyDocuments() {
         backTo="/sitter/profile"
         title={t("admission.identity.title")}
         intro={t("admission.identity.intro")}
+        progress={progress}
         headerExtra={<DraftNotice save={save} />}
         action={
           <Button size="lg" onClick={() => submit()}>
-            {t("sitterSections.save")}
+            {progress ? t("admission.saveContinue") : t("sitterSections.save")}
           </Button>
         }
       >

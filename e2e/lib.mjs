@@ -158,6 +158,8 @@ export function loose(text) {
 
 /** An admission application approved by a fictional administrator for this
     profile (ETHALA 1.2): the only way a local sitter becomes discoverable.
+    Updated in ETHALA 1.3: the snapshot carries the assessed attempt (none
+    here) and approval no longer carries a publish-on-approval consent.
     The approved snapshot is the profile itself, so nothing reads as a
     change awaiting review. */
 export function approvedApplication(profile, { status = "approved", suspension = null } = {}) {
@@ -190,7 +192,7 @@ export function approvedApplication(profile, { status = "approved", suspension =
     general,
     identity,
     quiz: [],
-    acknowledgments: { accuracy: true, responsibleCare: true, privacyRead: true, publishAfterApproval: true },
+    acknowledgments: { accuracy: true, responsibleCare: true, privacyRead: true },
     snapshots: [
       {
         version: 1,
@@ -199,8 +201,7 @@ export function approvedApplication(profile, { status = "approved", suspension =
         photoKey: null,
         general,
         identity,
-        quizAttemptId: null,
-        publishAfterApproval: true,
+        assessment: null,
       },
     ],
     approvedVersion: 1,
@@ -208,6 +209,7 @@ export function approvedApplication(profile, { status = "approved", suspension =
     rejectionReason: null,
     checklist: {},
     suspension,
+    reassessments: [],
     history: [
       event(1, "submit", "draft", "submitted", { kind: "sitter" }),
       event(2, "startReview", "submitted", "inReview"),

@@ -15,7 +15,7 @@ import DeclaredField from "@/components/shared/DeclaredField";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DECLARED_OPTIONS, type Declared } from "@/data/pets";
 import FlowScreen from "@/components/shared/FlowScreen";
-import { useReturnToDashboard } from "@/hooks/use-return-to-dashboard";
+import { useGuidedProgress, useReturnToDashboard } from "@/hooks/use-return-to-dashboard";
 import OptionGroup from "@/components/shared/OptionGroup";
 import { DateRangeField, FieldShell } from "@/components/shared/fields";
 import PhotoField from "@/components/shared/PhotoField";
@@ -103,6 +103,7 @@ function BuilderStep({
 }) {
   const { t } = useTranslation();
   const returnToDashboard = useReturnToDashboard();
+  const progress = useGuidedProgress();
   const { state } = useDemo();
   const formId = "builder-section";
 
@@ -111,7 +112,8 @@ function BuilderStep({
   if (!state.sitter) return <Navigate to="/sitter/start" replace />;
 
   const run = (force = false) => {
-    if (onSubmit({ force })) returnToDashboard();
+    const saved = onSubmit({ force });
+    if (saved) returnToDashboard(saved);
   };
 
   return (
@@ -125,10 +127,11 @@ function BuilderStep({
         backTo={DASHBOARD}
         title={title}
         intro={intro}
+        progress={progress}
         headerExtra={<DraftNotice save={save} />}
         action={
           <Button type="submit" form={formId} size="lg">
-            {t("sitterSections.save")}
+            {progress ? t("admission.saveContinue") : t("sitterSections.save")}
           </Button>
         }
         footNote={footNote}
@@ -170,25 +173,20 @@ export function StepAbout() {
     scope,
     watch: (s) => {
       const p = s.sitter?.profile;
-      return p && { headline: p.headline, about: p.about, years: p.experience.years, species: p.experience.species };
+      return p && { headline: p.headline, about: p.about };
     },
   });
 
-  /* ETHALA 1.2: the photo is required to send the application, so it is a
-     small data URL made on the device (`utils/photo.ts`), which survives a
-     reload once saved — an object URL was dropped by the store and silently
-     reopened the requirement. An unsaved choice stays out of the draft. */
+  /* The public photo: required to ACTIVATE the profile (ETHALA 1.3 — it no
+     longer blocks the application). A small data URL made on the device
+     (`utils/photo.ts`), which survives a reload once saved — an object URL
+     was dropped by the store and silently reopened the requirement. An
+     unsaved choice stays out of the draft. */
   const [photoUrl, setPhotoUrl] = useDraftField<string | undefined>(scope, "photoUrl", () => profile?.photoUrl, {
     transient: true,
   });
   const [headline, setHeadline] = useDraftField(scope, "headline", () => (profile ? localized(profile.headline, lng) : ""));
   const [about, setAbout] = useDraftField(scope, "about", () => (profile ? localized(profile.about, lng) : ""));
-  const [years, setYears] = useDraftField(scope, "years", () =>
-    profile?.experience.years ? String(profile.experience.years) : "",
-  );
-  const [species, setSpecies] = useDraftField<Species[]>(scope, "species", () => profile?.experience.species ?? [], {
-    validate: listOf(SPECIES),
-  });
   const [error, setError] = useState<string>();
   const headlineRef = useRef<HTMLInputElement>(null);
 
@@ -217,21 +215,12 @@ export function StepAbout() {
           return false;
         }
         return save.save(
-          patchProfile((current) => ({
+          patchProfile(() => ({
             photoUrl,
             /* One typed string in every locale slot: this is the sitter's own
                words, and ETHALA does not translate what people write. */
             headline: asLocalized(headline.trim()),
             about: asLocalized(about.trim()),
-            /* Spread the existing record: this step owns only the years and
-               the species, and rebuilding the object from those two would
-               silently reset the eight capability answers the experience
-               section collects. */
-            experience: {
-              ...current.experience,
-              years: Number(years) || 0,
-              species,
-            },
           })),
           { force },
         );
@@ -250,8 +239,8 @@ export function StepAbout() {
             </span>
           }
         />
-        {/* ETHALA 1.2: required to submit the application, and distinct from
-            the identity materials — this one becomes public after approval. */}
+        {/* Required to activate the profile, and distinct from the identity
+            materials — this one is public once the profile is active. */}
         <p className="text-sm text-muted-foreground">{t("admission.presentation.photoHelp")}</p>
       </div>
 
@@ -298,38 +287,6 @@ export function StepAbout() {
         {t("admission.presentation.counterOptional", { n: about.trim().length, max: BIO_MAX })}
       </p>
 
-      <FieldShell label={t("sitterFlow.about.yearsLabel")}>
-        {({ id, describedBy }) => (
-          <Input
-            id={id}
-            type="number"
-            min={0}
-            max={60}
-            inputMode="numeric"
-            className="max-w-[8rem]"
-            value={years}
-            aria-describedby={describedBy}
-            onChange={(e) => setYears(e.target.value)}
-          />
-        )}
-      </FieldShell>
-
-      <fieldset>
-        <legend className="mb-3 text-sm font-medium text-foreground">{t("sitterFlow.about.speciesLabel")}</legend>
-        <div className="flex flex-wrap gap-2">
-          {SPECIES.map((s) => (
-            <Chip
-              key={s}
-              icon={s === "dog" ? Dog : Cat}
-              selected={species.includes(s)}
-              onClick={() => setSpecies(toggle(species, s))}
-            >
-              {t(`speciesPlural.${s}`)}
-            </Chip>
-          ))}
-        </div>
-      </fieldset>
-
       {/* The professional declaration moved to its own section at Audit 1.2.
           It was a free-text box here, which made "veterinarian" one of forty
           spellings and put a qualification claim in the middle of a paragraph
@@ -345,6 +302,11 @@ export function StepServices() {
   const { t } = useTranslation();
   const lng = useAppLocale();
   const profile = useProfile();
+  /* ETHALA 1.3: before approval this screen asks only WHICH services (an
+     admission answer); the rates and reference durations are publication
+     fields, asked once the application is approved. Rates already stored
+     are kept untouched. */
+  const priced = useDemo().state.sitter?.application.status === "approved";
   const scope = "sitter-services";
   const save = useSave({ scope, watch: watchProfile(["services", "rates", "serviceDurations"]) });
 
@@ -379,8 +341,8 @@ export function StepServices() {
 
   return (
     <BuilderStep
-      title={t("sitterFlow.services.title")}
-      intro={t("sitterFlow.services.intro")}
+      title={priced ? t("sitterFlow.services.title") : t("admission.servicesOnly.title")}
+      intro={priced ? t("sitterFlow.services.intro") : t("admission.servicesOnly.intro")}
       error={error}
       save={save}
       onSubmit={({ force }) => {
@@ -389,6 +351,7 @@ export function StepServices() {
           servicesRef.current?.focus();
           return false;
         }
+        if (!priced) return save.save(patchProfile(() => ({ services })), { force });
         /* ETHALA 1.2: one rule for every rate, `rates.ts` — whole dinars,
            inside the approved per-unit range. Out of range is a question
            back to the sitter, never a value quietly clamped. */
@@ -455,7 +418,8 @@ export function StepServices() {
 
       {/* Prices appear only for services actually offered — the unit belongs
           to the service, so there is no such thing as a rate without one. */}
-      {services.length > 0 && (
+      {!priced && <p className="text-sm text-muted-foreground">{t("admission.servicesOnly.later")}</p>}
+      {priced && services.length > 0 && (
         <div className="space-y-5">
           {CARE_TYPES.filter((c) => services.includes(c)).map((service) => (
             <div key={service} className="space-y-4">

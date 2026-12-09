@@ -4,18 +4,14 @@ import { useTranslation } from "react-i18next";
 import { Link, Navigate } from "react-router-dom";
 import {
   ArrowRight,
-  BookOpen,
-  CalendarOff,
+  CalendarDays,
   Check,
+  ChevronDown,
   ClipboardCheck,
   HandHeart,
   House,
   IdCard,
-  ListChecks,
-  MapPin,
-  PawPrint,
-  Phone,
-  Send,
+  ImageIcon,
   UserRound,
   Wallet,
 } from "lucide-react";
@@ -29,41 +25,69 @@ import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import { DemoNotice } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import {
+  ADMISSION_STEPS,
   APPLY,
-  applicationRequirements,
+  PUBLICATION_STEPS,
+  admissionRequirements,
   criticalChanges,
+  guidedNextPath,
   nextAction,
   notDiscoverableReasons,
+  publicationRequirements,
+  sitterStage,
+  stepProgress,
+  type AdmissionStep,
   type ApplicationEvent,
+  type PublicationStep,
   type Requirement,
 } from "@/data/admission";
 import { sitterVisibility } from "@/data/navigation";
 import { publicationFlags } from "@/data/repository";
-import { FROM_DASHBOARD, SITTER_SECTIONS } from "@/data/sitter-sections";
+import { FROM_DASHBOARD } from "@/data/sitter-sections";
 import { useAction } from "@/hooks/use-action";
 import { useAppLocale } from "@/hooks/use-locale";
+import { GUIDED } from "@/hooks/use-return-to-dashboard";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
 import { formatDate, toISODate, today } from "@/utils/dates";
 import type { AppLocale } from "@/i18n";
 
 /**
- * « Mon profil pet-sitter » — since ETHALA 1.2, THE ADMISSION APPLICATION.
+ * « Mon profil pet-sitter » — the sitter's application and public profile.
  *
- * Self-publication is gone. A sitter completes a resumable application —
- * general information, profile and services, the admission quiz, the identity
- * simulation — and submits it; an ETHALA team member reviews it in `/admin`.
- * Only an approved application can be activated and found by owners.
+ * ETHALA 1.3 simplified it. It used to be three permanent checklists of
+ * thirteen rows. It is now, in order:
  *
- * The screen answers, in order: where the application stands and what to do
- * next (one action), why (the reviewer's reasons and the sections they named),
- * what is still missing (each item a link to the screen that answers it), and
- * what happened so far (the history). No review time is promised anywhere,
- * because none can be.
+ *   1. ONE stage card — where things stand, the team's message when there is
+ *      one, a compact step meter, and ONE primary action that opens the next
+ *      unanswered step (`guidedNextPath`); each step then continues to the
+ *      next as it is saved.
+ *   2. The steps themselves, compact: five for the application (personal
+ *      details; experience and services; care and safety; assessment;
+ *      identity), each disclosing its screens only when opened; after
+ *      approval, the three « finish my profile » steps (presentation; rates
+ *      and durations; availability) — and the approved application folded
+ *      away, since changing it means a new review.
+ *   3. The history.
  *
- * Completeness is administrative (§118): it says what is answered, never how
- * good or how safe a sitter is.
+ * No review time is promised anywhere, because none can be. Completeness is
+ * administrative (§118): it says what is answered, never how good or how
+ * safe a sitter is.
  */
+
+type Sub = { id: string; path: string; done: boolean };
+
+const STEP_ICON: Record<AdmissionStep | PublicationStep, LucideIcon> = {
+  personal: UserRound,
+  experience: HandHeart,
+  care: House,
+  assessment: ClipboardCheck,
+  identity: IdCard,
+  presentation: ImageIcon,
+  rates: Wallet,
+  availability: CalendarDays,
+};
+
 export default function SitterProfileHome() {
   const { t } = useTranslation();
   const lng = useAppLocale();
@@ -81,39 +105,71 @@ export default function SitterProfileHome() {
   const app = workspace.application;
   const profile = workspace.profile;
   const todayISO = toISODate(today());
-  const requirements = applicationRequirements(app, profile, todayISO);
   const flags = publicationFlags(state, app);
+  const stage = sitterStage(app, flags, profile);
   const next = nextAction(app, flags, profile, todayISO);
+  const guided = guidedNextPath(app, flags, profile, todayISO);
+  const admission = admissionRequirements(app, profile, todayISO);
+  const publication = publicationRequirements(profile);
   const changes = criticalChanges(app, profile);
   const visibility = sitterVisibility(state);
-  const blockers = app.status === "approved" ? notDiscoverableReasons(app, flags, profile) : [];
-  const missing = requirements.filter((r) => !r.ok);
-  const correctionSections = app.status === "correction" ? app.correction?.sections ?? [] : [];
+  const approved = app.status === "approved";
+  const editable = stage === "preparing" || stage === "correction" || stage === "rejected";
+  const correctionSections = app.status === "correction" ? (app.correction?.sections ?? []) : [];
 
-  const ok = (...ids: string[]) => ids.every((id) => requirements.find((r) => r.id === id)?.ok ?? true);
-  const flagged = (section: string) => correctionSections.includes(section as never);
+  /* The meter follows the stage: the five application steps while it is
+     being written, the three publication steps once approved. */
+  const meter =
+    editable ? stepProgress(admission, ADMISSION_STEPS) : stage === "approvedIncomplete" || stage === "ready" ? stepProgress(publication, PUBLICATION_STEPS) : null;
+  const blockers = stage === "active" ? notDiscoverableReasons(app, flags, profile).filter((b) => b !== "notActivated" && b !== "notApproved" && b !== "suspended" && b !== "publicationIncomplete") : [];
 
-  const generalRows: Row[] = [
-    { id: "identity", icon: UserRound, path: APPLY.identity, done: ok("legalName", "birthDate"), section: "general" },
-    { id: "contact", icon: Phone, path: APPLY.contact, done: ok("phone"), section: "general" },
-    { id: "area", icon: MapPin, path: APPLY.area, done: ok("area"), section: "general" },
-    { id: "presentation", icon: BookOpen, path: APPLY.about, done: ok("photo", "headline"), section: "presentation" },
-  ];
+  const ok = (...ids: string[]) => ids.every((id) => admission.find((r) => r.id === id)?.ok ?? true);
   const boarding = profile.services.includes("boarding");
-  const profileRows: Row[] = [
-    { id: "services", icon: Wallet, path: APPLY.services, done: ok("services", "rates", "durations"), section: "services" },
-    { id: "animals", icon: PawPrint, path: APPLY.animals, done: ok("animals"), section: "animals" },
-    { id: "limits", icon: ListChecks, path: APPLY.limits, done: ok("limits"), section: "animals" },
-    { id: "experience", icon: HandHeart, path: APPLY.experience, done: ok("experience"), section: "experience" },
-    { id: "professional", icon: IdCard, path: APPLY.professional, done: ok("professional"), section: "experience" },
-    ...(boarding ? [{ id: "housing", icon: House, path: APPLY.housing, done: ok("housing"), section: "housing" } as Row] : []),
-    { id: "care", icon: HandHeart, path: APPLY.care, done: ok("boardingCare", "feeding", "emergency"), section: "care" },
-  ];
-  const checkRows: Row[] = [
-    { id: "quiz", icon: ClipboardCheck, path: APPLY.quiz, done: ok("quiz"), section: null },
-    { id: "documents", icon: IdCard, path: APPLY.documents, done: ok("identity"), section: "identity" },
-  ];
-  const availability = SITTER_SECTIONS.find((s) => s.id === "availability")!;
+  const admissionSubs: Record<AdmissionStep, Sub[]> = {
+    personal: [
+      { id: "identity", path: APPLY.identity, done: ok("legalName", "birthDate") },
+      { id: "contact", path: APPLY.contact, done: ok("phone") },
+      { id: "area", path: APPLY.area, done: ok("area") },
+    ],
+    experience: [
+      { id: "animals", path: APPLY.animals, done: ok("animals") },
+      { id: "services", path: APPLY.services, done: ok("services") },
+      { id: "experience", path: APPLY.experience, done: ok("experience") },
+      { id: "professional", path: APPLY.professional, done: ok("professional") },
+    ],
+    care: [
+      ...(boarding ? [{ id: "housing", path: APPLY.housing, done: ok("housing") }] : []),
+      { id: "care", path: APPLY.care, done: ok("boardingCare", "feeding", "emergency") },
+      { id: "limits", path: APPLY.limits, done: ok("limits") },
+    ],
+    assessment: [{ id: "quiz", path: APPLY.quiz, done: ok("assessment") }],
+    identity: [{ id: "documents", path: APPLY.documents, done: ok("identity") }],
+  };
+  /* Which application steps the team asked to correct. */
+  const STEP_SECTIONS: Record<AdmissionStep, string[]> = {
+    personal: ["general"],
+    experience: ["services", "animals", "experience"],
+    care: ["housing", "care"],
+    assessment: ["assessment"],
+    identity: ["identity"],
+  };
+  const flagged = (step: AdmissionStep) => STEP_SECTIONS[step].some((s) => correctionSections.includes(s as never));
+
+  const pubOk = (...ids: string[]) => ids.every((id) => publication.find((r) => r.id === id)?.ok ?? true);
+  const publicationSubs: Record<PublicationStep, Sub[]> = {
+    presentation: [{ id: "presentation", path: APPLY.about, done: pubOk("photo", "headline", "area", "animals", "housing") }],
+    rates: [{ id: "rates", path: APPLY.services, done: pubOk("rates", "durations") }],
+    availability: [{ id: "availability", path: APPLY.availability, done: pubOk("availability") }],
+  };
+
+  const applicationList = (
+    <StepList
+      steps={ADMISSION_STEPS}
+      subs={admissionSubs}
+      requirements={admission}
+      flagged={flagged}
+    />
+  );
 
   return (
     <div className="container pb-10 pt-4 md:pb-16 md:pt-8">
@@ -129,47 +185,35 @@ export default function SitterProfileHome() {
           {t("admission.hub.title")}
         </h1>
 
-        {/* ------------------------------------------------ where it stands */}
-        <section aria-labelledby="app-status" className="mt-5 rounded-3xl bg-card p-5 shadow-card md:p-6">
-          <p className="text-sm text-muted-foreground">{t("admission.hub.statusLabel")}</p>
-          <h2 id="app-status" className="mt-1 text-title font-semibold text-foreground">
-            {app.suspension ? t("admission.status.suspended") : t(`admission.status.${app.status}`)}
+        {/* ------------------------------------------------- the stage card */}
+        <section aria-labelledby="app-status" className="mt-5 rounded-3xl bg-card p-5 shadow-card md:p-7">
+          <h2 id="app-status" className="text-title font-semibold text-foreground">
+            {t(`admission.stage.${stage}.title`)}
           </h2>
-          <p className="mt-2 max-w-[60ch] text-base leading-relaxed text-muted-foreground">
-            {app.suspension
-              ? t("admission.statusBody.suspended")
-              : t(`admission.statusBody.${app.status === "approved" && flags.published ? "approvedActive" : app.status}`)}
-          </p>
+          <p className="mt-2 max-w-[60ch] text-base leading-relaxed text-muted-foreground">{t(`admission.stage.${stage}.body`)}</p>
 
-          {app.status === "correction" && app.correction && (
-            <div className="mt-4 rounded-2xl bg-secondary p-4">
-              <p className="text-sm font-medium text-foreground">{t("admission.hub.reviewerSays")}</p>
-              <p className="mt-1 whitespace-pre-line text-base text-foreground">{app.correction.reason}</p>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {t("admission.hub.sectionsToFix", {
-                  list: app.correction.sections.map((s) => t(`admission.section.${s}`)).join(", "),
-                })}
-              </p>
-            </div>
-          )}
-          {app.status === "rejected" && app.rejectionReason && (
-            <div className="mt-4 rounded-2xl bg-secondary p-4">
-              <p className="text-sm font-medium text-foreground">{t("admission.hub.reviewerSays")}</p>
-              <p className="mt-1 whitespace-pre-line text-base text-foreground">{app.rejectionReason}</p>
-            </div>
-          )}
-          {app.suspension && (
-            <div className="mt-4 rounded-2xl bg-secondary p-4">
-              <p className="text-sm font-medium text-foreground">{t("admission.hub.reviewerSays")}</p>
-              <p className="mt-1 whitespace-pre-line text-base text-foreground">{app.suspension.reason}</p>
-            </div>
-          )}
+          <TeamMessage
+            text={
+              app.suspension?.reason ??
+              (app.status === "correction" ? app.correction?.reason : app.status === "rejected" ? app.rejectionReason : null) ??
+              null
+            }
+            extra={
+              app.status === "correction" && app.correction
+                ? t("admission.hub.sectionsToFix", {
+                    list: app.correction.sections.map((s) => t(`admission.section.${s}`)).join(", "),
+                  })
+                : null
+            }
+          />
 
-          {app.status === "approved" && !app.suspension && (
-            <p className="mt-3 flex flex-wrap items-center gap-x-4 text-sm">
+          {meter && <StepMeter progress={meter} kind={editable ? "admission" : "publication"} />}
+
+          {stage === "active" && (
+            <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
               <span className={cn("inline-flex items-center gap-1.5 font-medium", visibility === "listed" ? "text-primary" : "text-foreground")}>
                 <span aria-hidden="true" className={cn("size-2 rounded-full", visibility === "listed" ? "bg-primary" : "bg-track")} />
-                {t(`admission.visibility.${visibility === "listed" ? "listed" : flags.hidden ? "hidden" : flags.published ? "blocked" : "notActivated"}`)}
+                {t(`admission.visibility.${visibility === "listed" ? "listed" : flags.hidden ? "hidden" : "blocked"}`)}
               </span>
               {visibility === "listed" && (
                 <Link to={`/sitters/${profile.id}`} className={ACTION_LINK}>
@@ -178,23 +222,19 @@ export default function SitterProfileHome() {
               )}
             </p>
           )}
-          {blockers.length > 0 && flags.published && !app.suspension && (
+          {blockers.length > 0 && (
             <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
-              {blockers
-                .filter((b) => b !== "notActivated" && b !== "notApproved" && b !== "suspended")
-                .map((b) => (
-                  <li key={b}>{t(`admission.blocker.${b}`)}</li>
-                ))}
+              {blockers.map((b) => (
+                <li key={b}>{t(`admission.blocker.${b}`)}</li>
+              ))}
             </ul>
           )}
 
-          <div className="mt-5 flex flex-wrap gap-3">
-            <NextStep next={next} missing={missing} onActivate={() => action.run({ type: "publishSitterProfile" })} />
-          </div>
+          <PrimaryAction next={next} guided={guided} onActivate={() => action.run({ type: "publishSitterProfile" })} />
           <SaveFeedback className="mt-3" save={action.save} onRetry={action.retry} />
         </section>
 
-        {/* ----------------------------------- approved: changes to review */}
+        {/* ------------------------------ approved: changes to review */}
         {changes.length > 0 && (
           <section aria-labelledby="app-changes" className="mt-6 rounded-3xl bg-card p-5 shadow-card md:p-6">
             <h2 id="app-changes" className="text-name font-semibold text-foreground">
@@ -219,25 +259,51 @@ export default function SitterProfileHome() {
           </section>
         )}
 
-        <Group id="general" title={t("admission.hub.general")} hint={t("admission.hub.generalHint")} rows={generalRows} flagged={flagged} />
-        <Group id="profile" title={t("admission.hub.profile")} hint={t("admission.hub.profileHint")} rows={profileRows} flagged={flagged} />
-        <Group id="checks" title={t("admission.hub.checks")} hint={t("admission.hub.checksHint")} rows={checkRows} flagged={flagged} />
+        {/* ------------------------------------------------- the steps */}
+        {approved ? (
+          <>
+            <section aria-labelledby="pub-steps" className="mt-10">
+              <h2 id="pub-steps" className="text-title font-semibold text-foreground">
+                {t("admission.hub.publicProfile")}
+              </h2>
+              <p className="mt-1.5 max-w-[64ch] text-sm text-muted-foreground">{t("admission.hub.publicProfileHint")}</p>
+              <div className="mt-3">
+                <StepList steps={PUBLICATION_STEPS} subs={publicationSubs} requirements={publication} flagged={() => false} />
+              </div>
+              <div className={`mt-3 ${LIST_GROUP}`}>
+                <Link to="/sitter/preview" state={FROM_DASHBOARD} className={REGISTER_ROW}>
+                  <span className="min-w-0">
+                    <span className="block font-medium text-foreground">{t("admission.hub.preview")}</span>
+                    <span className="mt-0.5 block text-sm text-muted-foreground">{t("admission.hub.previewHint")}</span>
+                  </span>
+                  <ArrowRight className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
+                </Link>
+              </div>
+            </section>
 
-        <section aria-labelledby="app-optional" className="mt-10">
-          <h2 id="app-optional" className="text-title font-semibold text-foreground">
-            {t("admission.hub.optional")}
-          </h2>
-          <div className={`mt-3 ${LIST_GROUP}`}>
-            <Link to={availability.path} state={FROM_DASHBOARD} className={REGISTER_ROW}>
-              <RowBody icon={CalendarOff} label={t(availability.labelKey)} hint={t(availability.hintKey)} done={availability.isAnswered(profile)} />
-            </Link>
-            {app.status !== "draft" && (
-              <Link to="/sitter/preview" state={FROM_DASHBOARD} className={REGISTER_ROW}>
-                <RowBody icon={UserRound} label={t("admission.hub.preview")} hint={t("admission.hub.previewHint")} done={false} />
-              </Link>
-            )}
-          </div>
-        </section>
+            <details className="group/app mt-10">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl text-title font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+                {t("admission.hub.approvedApplication")}
+                <ChevronDown
+                  className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 ease-out group-open/app:rotate-180 motion-reduce:transition-none"
+                  aria-hidden="true"
+                />
+              </summary>
+              <p className="mt-1.5 max-w-[64ch] text-sm text-muted-foreground">{t("admission.hub.approvedApplicationHint")}</p>
+              <div className="mt-3">{applicationList}</div>
+            </details>
+          </>
+        ) : (
+          <section aria-labelledby="app-steps" className="mt-10">
+            <div className="flex items-end justify-between gap-4">
+              <h2 id="app-steps" className="text-title font-semibold text-foreground">
+                {t("admission.hub.application")}
+              </h2>
+            </div>
+            <p className="mt-1.5 max-w-[64ch] text-sm text-muted-foreground">{t("admission.hub.applicationHint")}</p>
+            <div className="mt-3">{applicationList}</div>
+          </section>
+        )}
 
         {app.history.length > 0 && <History events={app.history} locale={lng} />}
 
@@ -247,123 +313,207 @@ export default function SitterProfileHome() {
   );
 }
 
-type Row = { id: string; icon: LucideIcon; path: string; done: boolean; section: string | null };
+/* ------------------------------------------------------------- pieces */
 
-function NextStep({ next, missing, onActivate }: { next: ReturnType<typeof nextAction>; missing: Requirement[]; onActivate: () => void }) {
+function TeamMessage({ text, extra }: { text: string | null; extra: string | null }) {
   const { t } = useTranslation();
+  if (!text) return null;
+  return (
+    <div className="mt-4 rounded-2xl bg-secondary p-4">
+      <p className="text-sm font-medium text-foreground">{t("admission.hub.reviewerSays")}</p>
+      <p className="mt-1 whitespace-pre-line text-base text-foreground">{text}</p>
+      {extra && <p className="mt-2 text-sm text-muted-foreground">{extra}</p>}
+    </div>
+  );
+}
+
+/**
+ * The compact progress indicator: one segment per step, filled when the step
+ * is complete, with the same fact in words (never colour alone). The fill
+ * eases in when a step completes (transform only, 240 ms ease-out; none
+ * under reduced motion).
+ */
+function StepMeter({
+  progress,
+  kind,
+}: {
+  progress: ReturnType<typeof stepProgress>;
+  kind: "admission" | "publication";
+}) {
+  const { t } = useTranslation();
+  const label = progress.current
+    ? t("admission.progress.meter", {
+        done: progress.done,
+        total: progress.total,
+        name: t(`admission.step.${progress.current}.label`),
+      })
+    : t(`admission.progress.allDone.${kind}`);
+  return (
+    <div className="mt-5">
+      <div
+        role="progressbar"
+        aria-label={t(`admission.progress.label.${kind}`)}
+        aria-valuemin={0}
+        aria-valuemax={progress.total}
+        aria-valuenow={progress.done}
+        aria-valuetext={label}
+        className="flex gap-1.5"
+      >
+        {Array.from({ length: progress.total }, (_, i) => (
+          <span key={i} className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-track">
+            <span
+              className={cn(
+                "absolute inset-0 origin-left rounded-full bg-primary transition-transform duration-[240ms] ease-out motion-reduce:transition-none rtl:origin-right",
+                i < progress.done ? "scale-x-100" : "scale-x-0",
+              )}
+            />
+          </span>
+        ))}
+      </div>
+      <p className="mt-2 text-sm text-foreground" aria-hidden="true">
+        {label}
+      </p>
+    </div>
+  );
+}
+
+function PrimaryAction({
+  next,
+  guided,
+  onActivate,
+}: {
+  next: ReturnType<typeof nextAction>;
+  guided: string | null;
+  onActivate: () => void;
+}) {
+  const { t } = useTranslation();
+  const wrap = (node: React.ReactNode) => <div className="mt-6">{node}</div>;
   switch (next) {
-    case "complete": {
-      const first = missing[0];
-      return (
-        <div className="w-full">
-          <Button asChild size="lg" className="w-full sm:w-auto">
-            <Link to={first?.path ?? APPLY.identity} state={FROM_DASHBOARD}>
-              {t("admission.next.complete")}
-              <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden="true" />
-            </Link>
-          </Button>
-          <p className="mt-3 text-sm text-muted-foreground">{t("admission.hub.remaining", { n: missing.length })}</p>
-        </div>
-      );
-    }
+    case "complete":
     case "submit":
     case "correct":
     case "reapply":
-    case "submitChanges":
-      return (
+    case "finishProfile":
+      return wrap(
         <Button asChild size="lg" className="w-full sm:w-auto">
-          <Link to={APPLY.submit} state={FROM_DASHBOARD}>
-            <Send className="size-4" aria-hidden="true" />
+          <Link to={guided ?? APPLY.submit} state={GUIDED}>
             {t(`admission.next.${next}`)}
+            <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden="true" />
           </Link>
-        </Button>
+        </Button>,
       );
     case "activate":
-      return (
+      return wrap(
         <Button size="lg" className="w-full sm:w-auto" onClick={onActivate}>
           {t("admission.next.activate")}
-        </Button>
+        </Button>,
       );
     case "wait":
-      return (
+      return wrap(
         <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
           <Link to={APPLY.submit} state={FROM_DASHBOARD}>
             {t("admission.next.wait")}
           </Link>
-        </Button>
+        </Button>,
       );
     default:
       return null;
   }
 }
 
-function RowBody({ icon: Icon, label, hint, done, flag }: { icon: LucideIcon; label: string; hint: string; done: boolean; flag?: string }) {
-  const { t } = useTranslation();
-  return (
-    <>
-      <span className="flex min-w-0 flex-1 items-center gap-3.5">
-        <span aria-hidden="true" className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
-          <Icon className="size-5" />
-          {done && (
-            <span className="absolute -bottom-0.5 -end-0.5 flex size-[1.125rem] items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-card">
-              <Check className="size-3" strokeWidth={3} />
-            </span>
-          )}
-        </span>
-        <span className="min-w-0">
-          <span className="block font-medium text-foreground">
-            {label}
-            <span className="sr-only"> — {done ? t("sitterSections.answeredState") : t("admission.hub.toDo")}</span>
-          </span>
-          <span className="mt-0.5 block text-sm text-muted-foreground">{hint}</span>
-          {flag && <span className="mt-1 block text-sm font-medium text-brand">{flag}</span>}
-        </span>
-      </span>
-      <ArrowRight className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
-    </>
-  );
+function DoneMark({ done }: { done: boolean }) {
+  return done ? (
+    <span className="absolute -bottom-0.5 -end-0.5 flex size-[1.125rem] items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-card">
+      <Check className="size-3" strokeWidth={3} />
+    </span>
+  ) : null;
 }
 
-function Group({
-  id,
-  title,
-  hint,
-  rows,
+/**
+ * The steps, compact. A step with one screen is a row that opens it; a step
+ * with several discloses its screens in place (native `<details>`: keyboard,
+ * screen readers and find-in-page work with nothing added).
+ */
+function StepList<S extends AdmissionStep | PublicationStep>({
+  steps,
+  subs,
+  requirements,
   flagged,
 }: {
-  id: string;
-  title: string;
-  hint: string;
-  rows: Row[];
-  flagged: (section: string) => boolean;
+  steps: readonly S[];
+  subs: Record<S, Sub[]>;
+  requirements: readonly Requirement[];
+  flagged: (step: S) => boolean;
 }) {
   const { t } = useTranslation();
-  const done = rows.filter((r) => r.done).length;
   return (
-    <section aria-labelledby={`group-${id}`} className="mt-10">
-      <div className="flex items-end justify-between gap-4">
-        <h2 id={`group-${id}`} className="text-title font-semibold text-foreground">
-          {title}
-        </h2>
-        <span className="shrink-0 pb-1 text-sm tabular-nums text-muted-foreground">
-          {t("admission.hub.count", { done, total: rows.length })}
-        </span>
-      </div>
-      <p className="mt-1.5 max-w-[64ch] text-sm text-muted-foreground">{hint}</p>
-      <div className={`mt-3 ${LIST_GROUP}`}>
-        {rows.map((row) => (
-          <Link key={row.id} to={row.path} state={FROM_DASHBOARD} className={REGISTER_ROW}>
-            <RowBody
-              icon={row.icon}
-              label={t(`admission.row.${row.id}.label`)}
-              hint={t(`admission.row.${row.id}.hint`)}
-              done={row.done}
-              flag={row.section && flagged(row.section) ? t("admission.hub.flagged") : undefined}
-            />
-          </Link>
-        ))}
-      </div>
-    </section>
+    <div className={LIST_GROUP}>
+      {steps.map((step) => {
+        const Icon: LucideIcon = STEP_ICON[step as AdmissionStep | PublicationStep];
+        const done = requirements.filter((r) => r.step === step).every((r) => r.ok);
+        const flag = flagged(step);
+        const head = (
+          <span className="flex min-w-0 flex-1 items-center gap-3.5">
+            <span aria-hidden="true" className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
+              <Icon className="size-5" />
+              <DoneMark done={done} />
+            </span>
+            <span className="min-w-0">
+              <span className="block font-medium text-foreground">
+                {t(`admission.step.${step}.label`)}
+                <span className="sr-only"> — {done ? t("sitterSections.answeredState") : t("admission.hub.toDo")}</span>
+              </span>
+              <span className="mt-0.5 block text-sm text-muted-foreground">{t(`admission.step.${step}.hint`)}</span>
+              {flag && <span className="mt-1 block text-sm font-medium text-brand">{t("admission.hub.flagged")}</span>}
+            </span>
+          </span>
+        );
+        const items = subs[step];
+        if (items.length === 1) {
+          return (
+            <Link key={step} to={items[0].path} state={FROM_DASHBOARD} className={REGISTER_ROW}>
+              {head}
+              <ArrowRight className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
+            </Link>
+          );
+        }
+        return (
+          <details key={step} className="group/step">
+            <summary className={cn(REGISTER_ROW, "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>
+              {head}
+              <ChevronDown
+                className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 ease-out group-open/step:rotate-180 motion-reduce:transition-none"
+                aria-hidden="true"
+              />
+            </summary>
+            <ul className="pb-2">
+              {items.map((sub) => (
+                <li key={sub.id}>
+                  <Link
+                    to={sub.path}
+                    state={FROM_DASHBOARD}
+                    className="flex min-h-11 items-center justify-between gap-3 py-2 pe-4 ps-[4.375rem] text-base text-foreground transition-colors hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      {sub.done ? (
+                        <Check className="size-4 shrink-0 text-primary" strokeWidth={2.5} aria-hidden="true" />
+                      ) : (
+                        <span aria-hidden="true" className="size-4 shrink-0 rounded-full border-2 border-muted-foreground/60" />
+                      )}
+                      <span className="min-w-0">
+                        {t(`admission.row.${sub.id}.label`)}
+                        <span className="sr-only"> — {sub.done ? t("sitterSections.answeredState") : t("admission.hub.toDo")}</span>
+                      </span>
+                    </span>
+                    <ArrowRight className="size-4 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </details>
+        );
+      })}
+    </div>
   );
 }
 
@@ -383,7 +533,8 @@ function History({ events, locale }: { events: ApplicationEvent[]; locale: AppLo
               {e.actor.kind === "admin" ? ` · ${t("admission.hub.byTeam")}` : ""}
               {e.snapshotVersion ? ` · ${t("admission.hub.version", { v: e.snapshotVersion })}` : ""}
             </p>
-            {e.reason && <p className="mt-1 whitespace-pre-line text-sm text-foreground">{e.reason}</p>}
+            {/* An approval's justification is for the team, not the sitter. */}
+            {e.reason && e.action !== "approve" && <p className="mt-1 whitespace-pre-line text-sm text-foreground">{e.reason}</p>}
           </li>
         ))}
       </ol>

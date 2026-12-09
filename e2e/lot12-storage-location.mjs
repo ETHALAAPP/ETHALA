@@ -59,15 +59,17 @@ const sitterDraft = () => {
 const sitterState = (sitter = sitterDraft()) =>
   seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: true }, sitter });
 
-/* ------------------------------------------------------------ A-01 drafts */
+/* ------------------------------------------------------------ A-01 drafts
+   Updated in ETHALA 1.3: years of experience moved from the presentation
+   to the experience screen (it is an admission answer, the presentation a
+   publication one), so the presentation draft is the headline alone. */
 {
   const { context, newTab } = await tabs({ state: sitterState() });
   let page = await newTab("/sitter/profile/about");
   await page.getByLabel("In one sentence").fill("Je garde les chats chez moi.");
-  await page.getByLabel(/How many years/).fill("4");
   await page.reload();
   await page.waitForSelector("h1");
-  check("sitter form: typed answers survive a reload", (await page.getByLabel("In one sentence").inputValue()) === "Je garde les chats chez moi." && (await page.getByLabel(/How many years/).inputValue()) === "4");
+  check("sitter form: typed answers survive a reload", (await page.getByLabel("In one sentence").inputValue()) === "Je garde les chats chez moi.");
   check("…and the screen says the draft is not saved yet", await page.getByText("It isn't saved yet.", { exact: false }).isVisible());
   const st = await storedState(page);
   check("…while the saved profile is unchanged", st.sitter.profile.headline.en === "I look after dogs at home.");
@@ -87,7 +89,7 @@ const sitterState = (sitter = sitterDraft()) =>
   await page.getByRole("button", { name: "Save" }).click();
   await page.waitForURL(/\/sitter\/profile$/);
   const saved = await storedState(page);
-  check("saving commits the draft…", saved.sitter.profile.headline.en === "Je garde les chats chez moi." && saved.sitter.profile.experience.years === 4);
+  check("saving commits the draft…", saved.sitter.profile.headline.en === "Je garde les chats chez moi.");
   check("…and removes it", await page.evaluate(() => localStorage.getItem("nidz.draft.sitter-about") === null));
   await page.goto(`${BASE}/sitter/profile/about`);
   await page.waitForSelector("h1");
@@ -172,8 +174,13 @@ const sitterState = (sitter = sitterDraft()) =>
   /* Activating and sending a request: never a success for nothing.
      Updated in ETHALA 1.2: a sitter no longer publishes; an APPROVED
      application is activated from the dashboard (« Activate my profile »),
-     the same one-tap write with the same refusal and retry. */
-  const sitter = publishedSitter();
+     the same one-tap write with the same refusal and retry.
+     Updated in ETHALA 1.3: activation needs the publication essentials, so
+     the seed carries a photo and a confirmed availability. */
+  const sitter = publishedSitter({
+    photoUrl: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+    confirmedSections: ["availability"],
+  });
   sitter.published = false;
   const { context, newTab } = await tabs({ state: sitterState(sitter) });
   const page = await newTab("/sitter/profile");
@@ -298,6 +305,11 @@ const sitterState = (sitter = sitterDraft()) =>
   let st = await storedState(page);
   check("wilaya only: registration continues", st.sitter.profile.wilayaCode === "aflou" && st.sitter.profile.communeCode === "");
   await page.goto(`${BASE}/sitter/profile`);
+  /* Updated in ETHALA 1.3: this seed's application is approved, so its
+     steps sit under « My approved application », and the area is one of
+     the screens the personal-details step discloses. */
+  await page.locator("summary", { hasText: "My approved application" }).click();
+  await page.locator("summary", { hasText: "Personal details" }).click();
   const identityDone = await page
     .getByRole("link", { name: /Area — answered/ })
     .first()
