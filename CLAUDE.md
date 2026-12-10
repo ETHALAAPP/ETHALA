@@ -39,6 +39,9 @@ See `docs/ETHALA-1.5-DESIGN-AGENCY.md` for role boundaries, sources and workflow
 
 ## ETHALA 1.5 — Design Studio operational protocol
 
+For any ETHALA 1.5 design, visual refinement or UX implementation, read [MASTER-GUIDELINES.md](docs/design-studio/MASTER-GUIDELINES.md) before substantive work (after the mandatory skill startup where applicable). It indexes the six user-approved reference categories under `docs/design-studio/references/`; assign each specialist only the relevant category GUIDELINES.md files. Extract principles, not third-party assets, exact layouts, colors or styles. Preserve ETHALA's approved identity and product safeguards. These references do not constitute final concept approval; retain the existing Impeccable approval gates, preflight and real validation requirements. Do not claim linked visual references were inspected unless actually accessed.
+
+
 Before the first major design session, run the capability preflight in `docs/design-studio/PREFLIGHT.md` and report actual PASS/BLOCKED/NOT TESTED results. No automatic installation, credential access or broad permission escalation. Web research is optional if the parent supplies visual references; actual image production requires an available authorized capability. A missing browser or image tool must be disclosed, not simulated.
 
 Use `docs/design-studio/README.md` as the index for shared memory, `QUALITY-STANDARDS.md` for test goals and gates, and the agency workflow document for agent routing. Creative specialists may create explicitly assigned, standalone prototypes under `docs/design-studio/prototypes/<task-id>/` only; the parent remains sole application implementation owner. These are behavioral scope instructions, not a security sandbox. Maintain ordinary Claude permission controls. Use read-only agents for independent review.
