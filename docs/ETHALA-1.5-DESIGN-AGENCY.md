@@ -24,3 +24,6 @@ The parent remains the design engineer and sole source-code integration owner. N
 
 ## Model and cost decisions
 Creative director and motion designer inherit the parent model with high effort; UX architect and visual identity designer use Sonnet/high; QA uses Sonnet/medium. Existing reviewers retain their official configurations except the two custom agents. These are initial defaults, not measured optimal settings. Limit each agent to a scoped handoff and bounded turns; do not invoke unused roles or repeat a whole-repository scan. All 18 existing Claude skills and Codex configuration are retained. Actual agent discovery/execution and browser tooling need verification in the Claude environment.
+
+## Operational extension
+The studio records, preflight, quality gates and role trials are indexed in [design-studio/README.md](design-studio/README.md). The three design specialists may create assigned isolated prototypes, not application changes. Creative Director may use public WebSearch/WebFetch if allowed. Actual tool access and trial results remain unverified until run in Claude.

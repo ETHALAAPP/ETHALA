@@ -37,6 +37,14 @@ The parent Claude session is the only implementation owner and coordinates the i
 
 See `docs/ETHALA-1.5-DESIGN-AGENCY.md` for role boundaries, sources and workflow. This routing prepares the next release; it does not implement its redesign or authorize an unrequested brand change.
 
+## ETHALA 1.5 — Design Studio operational protocol
+
+Before the first major design session, run the capability preflight in `docs/design-studio/PREFLIGHT.md` and report actual PASS/BLOCKED/NOT TESTED results. No automatic installation, credential access or broad permission escalation. Web research is optional if the parent supplies visual references; actual image production requires an available authorized capability. A missing browser or image tool must be disclosed, not simulated.
+
+Use `docs/design-studio/README.md` as the index for shared memory, `QUALITY-STANDARDS.md` for test goals and gates, and the agency workflow document for agent routing. Creative specialists may create explicitly assigned, standalone prototypes under `docs/design-studio/prototypes/<task-id>/` only; the parent remains sole application implementation owner. These are behavioral scope instructions, not a security sandbox. Maintain ordinary Claude permission controls. Use read-only agents for independent review.
+
+Run the role-specific acceptance exercises in `AGENT-TRIALS.md` before investing in a full overhaul. Integrate only after concept selection and the appropriate Impeccable approval gates. Capture and critique, fix material findings, and retest in bounded rounds; escalate missing evidence or unresolved blockers rather than repeating the same work indefinitely. Keep proposed, approved and shipped design decisions distinct. Do not claim a perfect score or backend readiness from configuration alone.
+
 ## Commands
 
 ```sh
