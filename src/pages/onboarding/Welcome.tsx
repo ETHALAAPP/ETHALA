@@ -16,11 +16,10 @@ import { useDemo } from "@/state/demo/context";
 /**
  * The first screen without a session (ETHALA 1.0 §3.1): edge to edge.
  *
- * The supplied welcome scene fills the whole screen. It is square, so it is
- * served as two derived canvases that continue its own sky and grass
- * (`welcome-portrait-*`, `welcome-landscape-*`): nothing in them is new
- * artwork, and nothing in them is text or a control — the title, the promise
- * and both actions are real elements laid over the picture.
+ * The supplied transparent welcome scene is served in two derived canvases
+ * (`welcome-portrait-*`, `welcome-landscape-*`). The page supplies the sky
+ * and grass tones independently in CSS; the title, promise and actions
+ * remain real accessible elements laid over the picture.
  *
  *   phone / portrait   brand top-start, language top-end, the text and the
  *                      two actions at the bottom over the grass, on a soft
@@ -43,7 +42,7 @@ export default function Welcome() {
   if (hasSession(state)) return <Navigate to={afterSignInPath(state)} replace />;
 
   return (
-    <div className="welcome relative isolate flex min-h-dvh flex-col overflow-hidden bg-[#5E8A5B] text-white landscape-wide:text-foreground">
+    <div className="welcome relative isolate flex min-h-dvh flex-col overflow-hidden bg-[#5E8A5B] bg-[linear-gradient(to_bottom,#F9F6E2_0%,#F7F4DB_28%,#A7B874_58%,#5E8A5B_100%)] text-white landscape-wide:bg-[linear-gradient(to_bottom,#FAF7E8_0%,#F7F4DB_48%,#B0C182_76%,#6D965F_100%)] landscape-wide:text-foreground">
       <Helmet>
         <title>
           {t("common.appName")} — {t("entry.title")}
