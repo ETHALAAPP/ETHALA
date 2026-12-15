@@ -3,5 +3,6 @@
     "ignoreRules": [],
     "ignoreFiles": [],
     "ignoreValues": []
-  }
+  },
+  "buildPath": "code"
 }

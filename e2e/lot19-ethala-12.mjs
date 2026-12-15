@@ -301,6 +301,10 @@ await adminDecide(page, /Lina/, async () => {
   check("asking to correct the assessment says it grants one attempt", (await body(page)).includes("grants exactly one new attempt"));
   await page.getByLabel("Reason, as the sitter will read it").fill("Please take the assessment again after reading the emergency guide.");
   await page.getByRole("button", { name: "Send the correction request" }).click();
+  await page.waitForTimeout(200);
+  /* Updated in ETHALA 1.5 (ADM-R07): a decision is confirmed in a dialog that repeats its consequence. */
+  check("the correction is confirmed in a dialog that repeats the reason", (await page.getByRole("alertdialog").innerText()).includes("Please take the assessment again"));
+  await page.getByRole("alertdialog").getByRole("button", { name: "Send the correction request" }).click();
   await page.waitForTimeout(300);
 });
 st = await storedState(page);
@@ -343,6 +347,10 @@ await adminDecide(page, /Lina/, async () => {
     await page.getByLabel(c).check();
   }
   await page.getByRole("button", { name: "Confirm approval" }).click();
+  await page.waitForTimeout(200);
+  /* Updated in ETHALA 1.5 (ADM-R07): a decision is confirmed in a dialog that repeats its consequence. */
+  check("the approval is confirmed in a dialog that says it publishes nothing", (await page.getByRole("alertdialog").innerText()).includes("Approval publishes nothing"));
+  await page.getByRole("alertdialog").getByRole("button", { name: "Confirm approval" }).dblclick();
   await page.waitForTimeout(300);
 });
 st = await storedState(page);
@@ -372,21 +380,25 @@ check("the public profile carries no phone or birth date", !t.includes("0550") &
 /* ---------------------------------------------------- 7. suspend / reinstate */
 await page.goto(`${BASE}/admin/sitters`);
 const row = page.locator("li", { has: page.getByRole("link", { name: /Lina/ }) }).first();
+/* Updated in ETHALA 1.5 (ADM-R08, D16): the row's quiet « Suspend » opens a
+   dialog that asks for the reason and holds the terracotta confirmation. */
+const dialog = page.getByRole("alertdialog");
 await row.getByRole("button", { name: "Suspend" }).click();
-await row.getByRole("button", { name: "Confirm suspension" }).click();
+await dialog.getByRole("button", { name: "Confirm suspension" }).click();
 await page.waitForTimeout(200);
-check("a suspension needs a reason", (await row.innerText()).includes("Enter a reason."));
-await row.getByLabel("Reason").fill("A report is being checked.");
-await row.getByRole("button", { name: "Confirm suspension" }).click();
+check("a suspension needs a reason", (await dialog.innerText()).includes("Enter a reason.") && (await dialog.innerText()).includes("At least 3 characters."));
+await dialog.getByLabel("Reason").fill("A report is being checked.");
+await dialog.getByRole("button", { name: "Confirm suspension" }).click();
 await page.waitForTimeout(300);
+check("the dialog closes once the suspension is written", (await dialog.count()) === 0);
 await page.goto(`${BASE}/sitters/sitter-local`);
 check("a suspended profile is not served", (await text(page)).includes("This profile does not exist"));
 await page.goto(`${BASE}/sitter/profile`);
 check("the sitter is told the profile is suspended", (await text(page)).includes("Profile suspended"));
 await page.goto(`${BASE}/admin/sitters`);
 await row.getByRole("button", { name: "Reinstate" }).click();
-await row.getByLabel("Reason").fill("Report checked: nothing to hold.");
-await row.getByRole("button", { name: "Confirm reinstatement" }).click();
+await dialog.getByLabel("Reason").fill("Report checked: nothing to hold.");
+await dialog.getByRole("button", { name: "Confirm reinstatement" }).click();
 await page.waitForTimeout(300);
 await page.goto(`${BASE}/sitters/sitter-local`);
 check("reinstated: the profile is served again", (await text(page)).includes("Lina K."));

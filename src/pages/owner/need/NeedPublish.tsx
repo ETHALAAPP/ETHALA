@@ -131,7 +131,7 @@ export default function NeedPublish() {
               <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
                 <Icon className="size-5" />
               </span>
-              <p className="pt-2 text-[0.9375rem] leading-relaxed text-foreground">{t(`publish.points.${key}`)}</p>
+              <p className="pt-2 text-ui leading-relaxed text-foreground">{t(`publish.points.${key}`)}</p>
             </li>
           ))}
         </ul>
@@ -143,7 +143,7 @@ export default function NeedPublish() {
           <div className="surface mt-3 flex gap-3.5 p-3.5">
             <AnimalPortrait species={pet.species} className="size-16 shrink-0 rounded-lg" sizes="64px" />
             <div className="min-w-0 text-sm">
-              <p className="text-[0.9375rem] font-semibold text-foreground">
+              <p className="text-ui font-semibold text-foreground">
                 <bdi>{pet.name}</bdi> · {animal}
                 {kind ? ` · ${kind}` : ""}
               </p>

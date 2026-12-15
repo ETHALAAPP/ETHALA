@@ -136,11 +136,11 @@ export default function RequestSummary({
       <dl className={cn("grid grid-cols-2 gap-x-4 gap-y-4", bare ? "py-4" : "p-5")}>
         {segments.map(({ key, label, value, icon: Icon, wide }) => (
           <div key={key} className={cn("min-w-0", wide && "col-span-2")}>
-            <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <dt className="flex items-center gap-1.5 text-caption text-muted-foreground">
               <Icon className="size-3.5 shrink-0" aria-hidden="true" />
               {label}
             </dt>
-            <dd className={cn("mt-1 text-[0.9375rem] font-semibold text-foreground", key === "rate" && "tabular-nums")}>
+            <dd className={cn("mt-1 text-ui font-semibold text-foreground", key === "rate" && "tabular-nums")}>
               <bdi>{value}</bdi>
             </dd>
           </div>
@@ -154,14 +154,14 @@ export default function RequestSummary({
         <div className={cn("space-y-4 rounded-lg bg-muted p-4", !bare && "mx-5 mb-5")}>
           {facts.length > 0 && (
             <div>
-              <Heading className="text-[0.9375rem] font-semibold text-foreground">
+              <Heading className="text-ui font-semibold text-foreground">
                 {t("request.summary.aboutPet", { name: isolate(pet.name) })}
               </Heading>
               <dl className="mt-2 grid gap-x-4 gap-y-2 sm:grid-cols-2">
                 {facts.map((fact) => (
                   <div key={fact.key} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 sm:block">
                     <dt className="text-sm text-muted-foreground">{fact.label}</dt>
-                    <dd className="text-[0.9375rem] text-foreground">
+                    <dd className="text-ui text-foreground">
                       <bdi>{fact.value}</bdi>
                     </dd>
                   </div>
@@ -173,7 +173,7 @@ export default function RequestSummary({
               needs in order to answer honestly. */}
           {pet.notes && (
             <div>
-              <Heading className="text-[0.9375rem] font-semibold text-foreground">{t("request.summary.needs")}</Heading>
+              <Heading className="text-ui font-semibold text-foreground">{t("request.summary.needs")}</Heading>
               <p dir="auto" className="mt-1.5 max-w-[64ch] text-base leading-relaxed text-foreground">{pet.notes}</p>
             </div>
           )}

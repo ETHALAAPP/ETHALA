@@ -35,20 +35,38 @@ export default {
 					   third-party font host, and the PWA has it offline. */
 					sans: ["Readex Pro Variable", "ui-sans-serif", "system-ui", "sans-serif"]
 				},
-				/* Type scale. Readex Pro is wide, so sizes sit a step below where
-				   Inter's were; display roles tighten their tracking. */
+				/* Type scale (ETHALA 1.5 « Le Fil », DESIGN-SYSTEM-CONTRACT §2.1). Operate
+				   screens use eight steps: h1 (fluid 24→30) · title 20 · name 17 · base 16 ·
+				   ui 15 · sm 14 · caption 13 · xs 12 (graphic labels only, never running
+				   text). The entry alone adds the persuade steps (display-entry,
+				   persuade-2/-3, lead). Readex Pro is wide, so sizes sit a step below
+				   where Inter's were; display roles tighten their tracking. */
 				fontSize: {
 					display: ['2.125rem', { lineHeight: '1.08', letterSpacing: '-0.03em' }],
 					'display-lg': ['3.25rem', { lineHeight: '1.04', letterSpacing: '-0.035em' }],
-					h1: ['1.75rem', { lineHeight: '1.14', letterSpacing: '-0.025em' }],
-					'h1-lg': ['2.25rem', { lineHeight: '1.1', letterSpacing: '-0.03em' }],
+					h1: ['clamp(1.5rem, 1.2vw + 1.125rem, 1.875rem)', { lineHeight: '1.14', letterSpacing: '-0.025em' }],
+					/* Alias of h1 since 1.5: one page-title size, fluid. */
+					'h1-lg': ['clamp(1.5rem, 1.2vw + 1.125rem, 1.875rem)', { lineHeight: '1.14', letterSpacing: '-0.025em' }],
 					title: ['1.25rem', { lineHeight: '1.25', letterSpacing: '-0.015em' }],
-					price: ['1.375rem', { lineHeight: '1.2', letterSpacing: '-0.02em' }],
-					name: ['1.125rem', { lineHeight: '1.3', letterSpacing: '-0.01em' }]
+					price: ['1.25rem', { lineHeight: '1.2', letterSpacing: '-0.02em' }],
+					name: ['1.0625rem', { lineHeight: '1.3', letterSpacing: '-0.01em' }],
+					ui: ['0.9375rem', { lineHeight: '1.4' }],
+					caption: ['0.8125rem', { lineHeight: '1.4' }],
+					'display-entry': ['clamp(2.25rem, 10.4vw, 3.5rem)', { lineHeight: '1.02', letterSpacing: '-0.035em' }],
+					'display-entry-lg': ['clamp(2.5rem, 4.45vw, 4.5rem)', { lineHeight: '1.0', letterSpacing: '-0.035em' }],
+					'persuade-2': ['clamp(1.875rem, 2.8vw, 2.75rem)', { lineHeight: '1.06', letterSpacing: '-0.03em' }],
+					'persuade-3': ['clamp(1.625rem, 2.3vw, 2.25rem)', { lineHeight: '1.1', letterSpacing: '-0.025em' }],
+					lead: ['clamp(1.0625rem, 1.39vw, 1.3125rem)', { lineHeight: '1.5' }]
 				},
 				colors: {
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
+				/* Le Fil (1.5): the terracotta thread, ticks, knots and rail progress
+				   (an alias of --brand, decorative); the ink selection outline; the
+				   neutral ring of a locked or future step. */
+				thread: 'hsl(var(--thread))',
+				'select-outline': 'hsl(var(--select-outline))',
+				'rail-locked': 'hsl(var(--rail-locked))',
 				ring: 'hsl(var(--ring))',
 				background: 'hsl(var(--background))',
 				foreground: 'hsl(var(--foreground))',
@@ -161,7 +179,9 @@ export default {
 				/* Emil Kowalski's ease-out family: fast start, long settle. */
 				out: 'cubic-bezier(0.23, 1, 0.32, 1)',
 				'in-out': 'cubic-bezier(0.77, 0, 0.175, 1)',
-				drawer: 'cubic-bezier(0.32, 0.72, 0, 1)'
+				drawer: 'cubic-bezier(0.32, 0.72, 0, 1)',
+				/* « Passer le fil »: the entry thread only, never a UI transition. */
+				draw: 'cubic-bezier(0.65, 0, 0.35, 1)'
 			},
 			keyframes: {
 				'accordion-down': {

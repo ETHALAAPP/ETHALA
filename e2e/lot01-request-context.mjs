@@ -76,7 +76,10 @@ const h1 = async (page) => clean(await page.locator("h1").innerText());
   check("Back from the summary → Amina's profile", page.url().includes("/sitters/amina-b") && page.url().includes("care=boarding"));
 
   /* Resume from its Draft card (Nidz 1.7 §20.3: drafts live in Requests). */
+  /* Updated in ETHALA 1.5 (D07): the draft card is under Sent; an empty
+     Received names it and leads there. */
   await page.goto(`${BASE}/owner/requests`);
+  await page.getByRole("button", { name: "See my drafts" }).click();
   const resume = page.getByRole("link", { name: loose("Your request to Amina B.") });
   check("Requests offers to resume the request to Amina", await resume.isVisible());
   await resume.click();

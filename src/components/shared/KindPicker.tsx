@@ -66,7 +66,7 @@ export default function KindPicker({
   return (
     <div>
       <div className="mb-2 flex items-center gap-2">
-        <p id={`${id}-label`} className="text-[0.9375rem] font-medium text-foreground">
+        <p id={`${id}-label`} className="text-ui font-medium text-foreground">
           {label} <span className="font-normal text-muted-foreground">· {t("common.optional")}</span>
         </p>
         <InfoTip topic={label}>{t("needFlow.breed.note")}</InfoTip>
@@ -122,7 +122,7 @@ export default function KindPicker({
         <button
           type="button"
           onClick={() => setExpanded(true)}
-          className="-ms-2 mt-1 inline-flex min-h-11 items-center rounded-full px-2 text-sm font-semibold text-primary hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="-ms-2 mt-1 inline-flex min-h-11 items-center rounded-full px-2 text-sm font-semibold text-primary hover:bg-secondary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
         >
           {t("pets.kind.showAll")}
         </button>
@@ -130,7 +130,7 @@ export default function KindPicker({
 
       {otherOpen && (
         <div className="mt-3 animate-fade-in">
-          <label htmlFor={`${id}-other`} className="mb-2 block text-[0.9375rem] font-medium text-foreground">
+          <label htmlFor={`${id}-other`} className="mb-2 block text-ui font-medium text-foreground">
             {t(`needFlow.breed.otherLabel.${classification}`)}
           </label>
           <Input

@@ -45,6 +45,17 @@ export function formatDate(iso: string, locale: AppLocale): string {
   return (DATE_FORMATS[locale] ?? DATE_FORMATS.en).format(fromISODate(iso));
 }
 
+const FULL_DATE_FORMATS: Record<AppLocale, Intl.DateTimeFormat> = {
+  en: new Intl.DateTimeFormat("en-DZ", { day: "numeric", month: "long", year: "numeric" }),
+  fr: new Intl.DateTimeFormat("fr-DZ", { day: "numeric", month: "long", year: "numeric" }),
+  ar: new Intl.DateTimeFormat("ar-DZ", { day: "numeric", month: "long", year: "numeric" }),
+};
+
+/** "31 mai 2034" — where the year is the point: a birth date, an expiry. */
+export function formatFullDate(iso: string, locale: AppLocale): string {
+  return (FULL_DATE_FORMATS[locale] ?? FULL_DATE_FORMATS.en).format(fromISODate(iso));
+}
+
 /** "12 – 16 août". Collapses to a single date when the range is one day, which
     is how a walk is stored (`start === end`). */
 export function formatDateRange(range: DateRange, locale: AppLocale): string {

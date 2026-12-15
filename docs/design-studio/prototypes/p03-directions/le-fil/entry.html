@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ETHALA — Bienvenue · Le Fil (P03)</title>
+<link rel="stylesheet" href="../shared/base.css">
+<script>
+  /* Language first, before layout: ?lang=ar sets Arabic and RTL. */
+  (function () {
+    var ar = /[?&]lang=ar(&|$)/.test(location.search);
+    var root = document.documentElement;
+    if (ar) { root.lang = "ar"; root.dir = "rtl"; }
+    root.classList.add("js");
+  })();
+</script>
+<style>
+  :root {
+    --rule: #DFDAD1;
+    --margin: clamp(24px, 5.5vw, 80px);
+    --content: 1280px;
+    --gutter: 24px;
+    --thread: var(--brand);
+    --ease-draw: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  html { background: var(--paper); }
+  body { background: var(--paper); caret-color: var(--primary); }
+  ::selection { background: var(--primary); color: #fff; }
+  a { color: inherit; }
+
+  .skip { position: absolute; inset-inline-start: 12px; inset-block-start: -80px; z-index: 50;
+    background: var(--primary); color: #fff; padding: 12px 20px; border-radius: 999px; text-decoration: none; }
+  .skip:focus { inset-block-start: 12px; }
+
+  /* One stage holds the hero, the next section and the thread layer between them. */
+  .stage { position: relative; isolation: isolate; }
+  .thread-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: visible; }
+  .thread { fill: none; stroke: var(--thread); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+  .wrap { width: 100%; max-width: calc(var(--content) + 2 * var(--margin)); margin-inline: auto; padding-inline: var(--margin); }
+
+  /* Header */
+  .bar { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between;
+    padding-block: 16px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding-inline-end: 8px;
+    text-decoration: none; color: var(--ink); font-weight: 600; font-size: 17px; letter-spacing: 0.06em; border-radius: 999px; }
+  .brand img { width: 34px; height: 34px; }
+  .lang { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 14px; border-radius: 999px;
+    font-size: 15px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+  .lang:hover { text-decoration-thickness: 2px; }
+
+  /* Hero */
+  .hero { position: relative; min-height: calc(max(100svh, 680px) - 76px); overflow: clip; display: flex; flex-direction: column; }
+  .hero-inner { position: relative; z-index: 3; padding-block-start: clamp(24px, 6.5vh, 72px); }
+  /* The copy block is opaque paper: the thread is drawn behind it, never over text. */
+  .copy { width: calc(7 / 12 * (100% - 11 * var(--gutter)) + 6 * var(--gutter)); background: var(--paper);
+    padding-block-end: 18px; }
+  h1 { margin: 0; font-size: clamp(40px, 4.45vw, 72px); line-height: 1.04; letter-spacing: -0.025em; text-wrap: balance; }
+  .lead { font-weight: 600; }
+  .cont { font-weight: 300; }
+  .sub { margin: 24px 0 0; max-width: 36ch; font-size: clamp(17px, 1.39vw, 21px); line-height: 1.5; color: var(--ink-soft); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 32px; }
+  .pill { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding-inline: 28px;
+    border-radius: 999px; font-size: 17px; font-weight: 500; text-decoration: none; position: relative; z-index: 1;
+    transition: background-color 180ms var(--ease-out), transform 160ms var(--ease-out); }
+  .pill:active { transform: scale(0.97); }
+  .pill-primary { background: var(--primary); color: var(--on-primary); }
+  .pill-primary:hover { background: var(--primary-hover); }
+  .pill-quiet { background: var(--paper); color: var(--primary); box-shadow: inset 0 0 0 1.5px var(--primary); }
+  .pill-quiet:hover { background: #E6ECE8; }
+
+  /* Art: existing journey pictures, never mirrored, bleeding off the two bottom corners. */
+  .art { position: absolute; z-index: 2; max-width: none; pointer-events: none; user-select: none; }
+  .art-owner { --w: min(42vw, 68svh); width: var(--w); inset-inline-start: calc(var(--w) * -0.066); inset-block-end: calc(var(--w) * -0.12); }
+  .art-sitter { --w: min(49vw, 80svh); width: var(--w); inset-inline-end: calc(var(--w) * -0.057); inset-block-end: calc(var(--w) * -0.1); }
+  .art-sitter-below { display: none; }
+
+  /* Second beat: the two ends of the thread (the /start choice). */
+  .roles { position: relative; z-index: 3; padding-block: clamp(56px, 9vh, 112px); }
+  .roles-title { margin: 0 0 24px; font-size: clamp(24px, 2.2vw, 32px); font-weight: 600; letter-spacing: -0.015em; }
+  .role-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); }
+  .role-list li:first-child { grid-column: 1 / span 5; }
+  .role-list li:last-child { grid-column: 8 / span 5; }
+  .role { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 16px; padding-block: 24px;
+    border-block-start: 1px solid var(--rule); text-decoration: none; border-radius: 4px; }
+  .role-title { display: block; font-size: clamp(22px, 1.9vw, 28px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
+  .role-body { display: block; margin-block-start: 4px; font-size: clamp(17px, 1.4vw, 20px); font-weight: 300; color: var(--ink-soft); }
+  .role-arrow { width: 28px; height: 28px; color: var(--primary); transition: transform 200ms var(--ease-out); }
+  .role:hover .role-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+  .role:hover .role-arrow { transform: translateX(4px); }
+  [dir="rtl"] .role-arrow { transform: scaleX(-1); }
+  [dir="rtl"] .role:hover .role-arrow { transform: scaleX(-1) translateX(4px); }
+
+  /* Signature motion « Passer le fil »: the thread draws from the pills to the sitter's hand. */
+  .js .thread { stroke-dasharray: 1 2; stroke-dashoffset: 1; animation: pass-thread 1.2s var(--ease-draw) 0.15s both; }
+  .js .art-owner { animation: art-in 0.7s var(--ease-out) 0.25s both; }
+  .js .art-sitter { animation: art-in 0.8s var(--ease-out) 0.85s both; }
+  @keyframes pass-thread { to { stroke-dashoffset: 0; } }
+  @keyframes art-in { from { opacity: 0; transform: translateY(14px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .js .thread { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; }
+    .js .art { animation: none; }
+  }
+
+  [lang="ar"] h1 { letter-spacing: 0; line-height: 1.22; }
+  [lang="ar"] .sub, [lang="ar"] .role-body { line-height: 1.7; }
+
+  @media (max-width: 1023.98px) {
+    .hero { min-height: calc(max(100svh, 720px) - 76px); }
+    .copy { width: 100%; padding-block-end: 14px; }
+    h1 { font-size: clamp(34px, 10.2vw, 52px); line-height: 1.06; }
+    .sub { margin-block-start: 16px; }
+    .actions { flex-direction: column; max-width: 440px; margin-block-start: 24px; }
+    .pill { width: 100%; min-height: 52px; }
+    .art-owner { --w: min(112vw, 720px); inset-inline-start: calc(var(--w) * -0.054); inset-block-end: calc(var(--w) * -0.08); }
+    .art-sitter { display: none; }
+    .art-sitter-below { display: block; position: relative; z-index: 2; width: min(100% + 2 * var(--margin), 640px); max-width: none; height: auto;
+      margin-inline: calc(-1 * var(--margin)); margin-block-end: 8px; }
+    .roles { padding-block: 0 72px; }
+    .role-list { display: block; }
+    .js .art-sitter-below { animation: art-in 0.8s var(--ease-out) 0.85s both; }
+  }
+  @media (max-width: 1023.98px) and (prefers-reduced-motion: reduce) { .js .art-sitter-below { animation: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-ar="الانتقال إلى المحتوى">Aller au contenu</a>
+<div class="stage">
+  <svg class="thread-layer" aria-hidden="true" focusable="false"><path class="thread" pathLength="1" d=""/></svg>
+
+  <header class="wrap bar">
+    <a class="brand" href="#" aria-label="ETHALA — Accueil" data-ar-label="ETHALA — الرئيسية">
+      <img src="../../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="34" height="34"><span>ETHALA</span>
+    </a>
+    <a class="lang" href="?lang=ar" hreflang="ar" lang="ar" data-swap-lang>العربية</a>
+  </header>
+  <main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-inner">
+      <div class="copy">
+        <h1 id="hero-title"><span class="lead" data-ar="رعاية حيوانك،">La garde de votre animal,</span> <span class="cont" data-ar="بكل ثقة.">en toute confiance.</span></h1>
+        <p class="sub" data-ar="اعثر على شخص يناسب رفيقك، بالقرب منك.">Trouvez une personne adaptée à votre compagnon, près de chez vous.</p>
+        <div class="actions">
+          <a class="pill pill-primary" href="#" data-ar="فتح حساب">Ouvrir un compte</a>
+          <a class="pill pill-quiet" href="#" data-ar="تسجيل الدخول">Se connecter</a>
+        </div>
+      </div>
+    </div>
+    <img class="art art-owner" src="../../../../../src/assets/illustrations/journeys/owner-1200.webp"
+      srcset="../../../../../src/assets/illustrations/journeys/owner-600.webp 600w, ../../../../../src/assets/illustrations/journeys/owner-1200.webp 1200w"
+      sizes="(min-width: 1024px) 42vw, 112vw" width="1200" height="831" alt="" decoding="async">
+    <img class="art art-sitter" src="../../../../../src/assets/illustrations/journeys/sitter-1200.webp"
+      srcset="../../../../../src/assets/illustrations/journeys/sitter-600.webp 600w, ../../../../../src/assets/illustrations/journeys/sitter-1200.webp 1200w"
+      sizes="49vw" width="1200" height="992" alt="" decoding="async">
+  </section>
+
+  <section class="wrap roles" aria-labelledby="roles-title">
+    <img class="art-sitter-below" src="../../../../../src/assets/illustrations/journeys/sitter-1200.webp"
+      srcset="../../../../../src/assets/illustrations/journeys/sitter-600.webp 600w, ../../../../../src/assets/illustrations/journeys/sitter-1200.webp 1200w"
+      sizes="100vw" width="1200" height="992" alt="" loading="lazy" decoding="async">
+    <h2 class="roles-title" id="roles-title" data-ar="من أين تريد أن تبدأ؟">Par quoi commencer ?</h2>
+    <ul class="role-list">
+      <li><a class="role" href="#">
+        <span><span class="role-title" data-ar="أريد رعاية لحيواني">Faire garder mon animal</span>
+        <span class="role-body" data-ar="سافر وأنت مطمئن.">Partez l'esprit tranquille.</span></span>
+        <svg class="role-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a></li>
+      <li><a class="role" href="#">
+        <span><span class="role-title" data-ar="كن حاضناً">Devenir pet-sitter</span>
+        <span class="role-body" data-ar="اعتنِ بالحيوانات واكسب المال.">Prenez soin des animaux. Gagnez de l'argent.</span></span>
+        <svg class="role-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a></li>
+    </ul>
+  </section>
+  </main>
+</div>
+<span class="proto-tag">Prototype P03 — Le Fil</span>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var rtl = root.dir === "rtl";
+
+  /* Arabic copy swap (strings are the app's own ar.json values). */
+  if (rtl) {
+    document.title = "ETHALA — مرحبًا · Le Fil (P03)";
+    document.querySelectorAll("[data-ar]").forEach(function (el) { el.textContent = el.getAttribute("data-ar"); });
+    document.querySelectorAll("[data-ar-label]").forEach(function (el) { el.setAttribute("aria-label", el.getAttribute("data-ar-label")); });
+    var sw = document.querySelector("[data-swap-lang]");
+    sw.textContent = "Français"; sw.setAttribute("href", "?lang=fr"); sw.setAttribute("hreflang", "fr"); sw.setAttribute("lang", "fr");
+  }
+
+  /* The thread: one path, recomputed from the real positions of the pills and the art.
+     Geometry is worked out in "u" space (distance from the inline-start edge) and
+     mirrored on output, so RTL mirrors the path while the art keeps its own anchors. */
+  var stage = document.querySelector(".stage");
+  var svg = stage.querySelector(".thread-layer");
+  var path = svg.querySelector(".thread");
+  var W = 0;
+
+  function rel(el) {
+    var r = el.getBoundingClientRect(), s = stage.getBoundingClientRect();
+    return { l: r.left - s.left, r: r.right - s.left, t: r.top - s.top, b: r.bottom - s.top, w: r.width, h: r.height };
+  }
+  function U(x) { return rtl ? W - x : x; }
+  function box(el) { var r = rel(el); return { s: U(rtl ? r.r : r.l), e: U(rtl ? r.l : r.r), t: r.t, b: r.b, w: r.w, h: r.h }; }
+  /* A point of a picture, in the picture's own (never mirrored) fractions. */
+  function at(img, fx, fy) { var r = rel(img); return { u: U(r.l + fx * r.w), y: r.t + fy * r.h }; }
+  function pt(p) { return (Math.round(U(p.u) * 10) / 10) + " " + (Math.round(p.y * 10) / 10); }
+  function add(a, v, k) { return { u: a.u + v.u * k, y: a.y + v.y * k }; }
+  function norm(u, y) { var l = Math.hypot(u, y) || 1; return { u: u / l, y: y / l }; }
+  function dist(a, b) { return Math.hypot(a.u - b.u, a.y - b.y); }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  /* The sprig loop: a leaf-shaped loop that hangs from the thread (from the sprig pattern
+     on the welcome figure's trousers). dir = +1 leaves toward the inline end, -1 toward the start. */
+  function leaf(B, L, dir, tilt) {
+    var Wd = 0.62 * L, c = Math.cos(tilt * dir), s = Math.sin(tilt * dir);
+    function R(x, y) { x *= dir; return { u: B.u + x * c - y * s, y: B.y + x * s + y * c }; }
+    function T(x, y) { var p = R(x, y); return norm(p.u - B.u, p.y - B.y); }
+    var a = 0.95 * Wd, b = 0.12 * L, e = 0.3 * Wd, f = 0.84 * L;   /* full belly, pointed tip */
+    var tin = T(a, b), tout = T(a, -b);
+    var d = " C " + pt(R(a, b)) + " " + pt(R(e, f)) + " " + pt(R(0, L)) +
+            " C " + pt(R(-e, f)) + " " + pt(R(-a, b)) + " " + pt(B);
+    return { d: d, tin: tin, tout: tout };
+  }
+
+  function build() {
+    var s = stage.getBoundingClientRect();
+    W = s.width;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + s.height);
+    svg.setAttribute("width", W); svg.setAttribute("height", s.height);
+    var desk = matchMedia("(min-width: 1024px)").matches;
+    var pills = document.querySelectorAll(".actions .pill");
+    var copy = box(document.querySelector(".copy"));
+    var owner = document.querySelector(".art-owner");
+    var d;
+
+    if (desk) {
+      var p = box(pills[0]);
+      var S = { u: p.s + p.w * 0.5, y: p.t + p.h * 0.5 };           /* starts behind « Ouvrir un compte » */
+      var head = at(owner, 0.45, 0.145);                               /* top of the dog's head */
+      var sitter = document.querySelector(".art-sitter");
+      var H = rtl ? at(sitter, 0.63, 0.615) : at(sitter, 0.235, 0.69); /* the hand nearest the centre */
+      var L = clamp((head.y - copy.b) * 0.56, 38, 84);
+      var B = { u: S.u + L * 1.1, y: Math.max(copy.b + 26, head.y - 26 - L * 0.96) };
+      var lf = leaf(B, L, 1, 0.32);
+      var k = dist(B, H);
+      var c1 = add(B, lf.tout, k * 0.36); c1.y = Math.max(c1.y, copy.b + 26);
+      var tH = norm(0.72, 0.7);
+      d = "M " + pt(S) +
+          " C " + pt({ u: S.u, y: S.y + (B.y - S.y) * 0.62 }) + " " + pt(add(B, lf.tin, -Math.max(24, (B.y - S.y) * 0.45))) + " " + pt(B) +
+          lf.d +
+          " C " + pt(c1) + " " + pt(add(H, tH, -k * 0.3)) + " " + pt(H);
+    } else {
+      var last = box(pills[pills.length - 1]);
+      var rear = at(owner, 0.2, 0.56);                                 /* the dog's back */
+      var hero = box(document.querySelector(".hero"));
+      var below = document.querySelector(".art-sitter-below");
+      var H2 = at(below, 0.235, 0.69);                                /* the hand pouring the food */
+      var side = rear.u < W / 2 ? 1 : -1, g = -side;                 /* the art is never mirrored: travel toward its anchor */
+      var S2 = { u: rear.u + side * W * 0.14, y: last.t + last.h * 0.5 }; /* behind the lower pill */
+      var L2 = clamp((rear.y - last.b) * 0.3, 34, 60);
+      var B2 = { u: S2.u + g * 14, y: last.b + 24 };
+      var lf2 = leaf(B2, L2, g, 0.38);
+      var G = { u: rear.u, y: hero.b };
+      d = "M " + pt(S2) +
+          " C " + pt({ u: S2.u, y: S2.y + (B2.y - S2.y) * 0.7 }) + " " + pt(add(B2, lf2.tin, -18)) + " " + pt(B2) +
+          lf2.d +
+          " C " + pt(add(B2, lf2.tout, 26)) + " " + pt({ u: rear.u, y: B2.y + (rear.y - B2.y) * 0.45 }) + " " + pt(rear) +
+          " L " + pt(G) +
+          " C " + pt({ u: G.u, y: G.y + (H2.y - G.y) * 0.55 }) + " " + pt({ u: H2.u - (H2.u - G.u) * 0.6, y: H2.y - (H2.y - G.y) * 0.22 }) + " " + pt(H2);
+    }
+    path.setAttribute("d", d);
+  }
+
+  var queued = false;
+  function schedule() { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; build(); }); }
+  build();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  document.querySelectorAll("img").forEach(function (img) { if (!img.complete) img.addEventListener("load", schedule); });
+  if ("ResizeObserver" in window) new ResizeObserver(schedule).observe(stage);
+  else addEventListener("resize", schedule);
+})();
+</script>
+</body>
+</html>

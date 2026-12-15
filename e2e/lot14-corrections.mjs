@@ -24,7 +24,10 @@ const owner = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter:
 {
   const { context, page } = await open({ lang: "fr", state: owner });
   await page.goto(`${BASE}/sitters/amina-b`);
-  const headings = (await page.locator("main h2").allInnerTexts()).map((h) => h.trim());
+  /* Updated in ETHALA 1.5: scoped to the profile sheet — from 1024 px the
+     « Votre demande » panel (an h2 of its own) sits beside it, outside the
+     profile's section order. */
+  const headings = (await page.locator("main article h2").allInnerTexts()).map((h) => h.trim());
   const order = ["Animaux acceptés", "Services et tarifs", "À propos", "Conditions d'accueil", "Restrictions", "Disponibilités"];
   const at = order.map((title) => headings.findIndex((h) => h.replace(/[’]/g, "'") === title));
   check("profile: open sections, in the 1.0 order", at.every((i, n) => i >= 0 && (n === 0 || i > at[n - 1])), headings.join(" | "));

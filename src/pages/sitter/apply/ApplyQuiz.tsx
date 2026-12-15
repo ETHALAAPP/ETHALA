@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate } from "react-router-dom";
@@ -9,7 +9,7 @@ import OptionGroup from "@/components/shared/OptionGroup";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import { DemoLine } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
-import { canStartAssessment, latestAttemptDate, openReassessment } from "@/data/admission";
+import { APPLY, admissionRequirements, canStartAssessment, latestAttemptDate, openReassessment } from "@/data/admission";
 import { getQuestion, type QuizQuestion } from "@/data/quiz-bank";
 import { QUIZ_LENGTH, makeAttempt, questionsForAttempt } from "@/data/quiz";
 import { localized } from "@/data/types";
@@ -19,7 +19,7 @@ import { useReturnToDashboard } from "@/hooks/use-return-to-dashboard";
 import { useSave } from "@/hooks/use-save";
 import { useDemo } from "@/state/demo/context";
 import { cn } from "@/lib/utils";
-import { formatDate } from "@/utils/dates";
+import { formatDate, toISODate, today } from "@/utils/dates";
 
 /* ---------------------------------------------------------------------------
    ETHALA 1.3 — THE ADMISSION ASSESSMENT (formerly « quiz »).
@@ -79,7 +79,18 @@ export default function ApplyQuiz() {
   /* Set once THIS visit sent the attempt: the « sent » screen. */
   const [justSent, setJustSent] = useState(false);
   const [error, setError] = useState<string>();
+  /* ETHALA 1.5 (SIT-004): a question opened from the review goes back to the
+     review, and the review puts focus back on that question's row. */
+  const [fromReview, setFromReview] = useState(false);
+  const [focusItem, setFocusItem] = useState<number | null>(null);
+  const [needAnswer, setNeedAnswer] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (phase !== "review" || focusItem === null) return;
+    document.querySelector<HTMLElement>(`[data-review-item="${focusItem}"]`)?.focus();
+    setFocusItem(null);
+  }, [phase, focusItem]);
 
   if (!sitter) return <Navigate to="/sitter/start" replace />;
 
@@ -102,7 +113,9 @@ export default function ApplyQuiz() {
     setPhase("question");
   };
 
-  const send = () => {
+  /* `clicks` is the event's `detail`: the second press of a double click
+     on « Valider » must not also confirm the lock (SIT-004). */
+  const send = (clicks = 1) => {
     if (answers.some((a) => a === null)) {
       setError(t("admission.quiz.unanswered"));
       return;
@@ -111,6 +124,7 @@ export default function ApplyQuiz() {
       setConfirming(true);
       return;
     }
+    if (clicks > 1) return;
     const id = `quiz-${Date.now().toString(36)}`;
     const attempt = makeAttempt(id, ids, answers, startedAt || new Date().toISOString(), new Date().toISOString());
     if (!attempt) return;
@@ -144,6 +158,14 @@ export default function ApplyQuiz() {
   /* ---------------------------------------- sent, or locked, or waiting */
   if (!inProgress && !allowed) {
     const sentNow = justSent;
+    /* SIT-005: the locked screen names what comes next, when anything does. */
+    const editable = app.status === "draft" || app.status === "withdrawn" || app.status === "correction";
+    const nextRequirement = editable ? admissionRequirements(app, sitter.profile, toISODate(today())).find((r) => !r.ok) : undefined;
+    const nextStep = editable
+      ? nextRequirement
+        ? { path: nextRequirement.path, label: t(`admission.step.${nextRequirement.step}.label`) }
+        : { path: APPLY.submit, label: t("admission.submit.title") }
+      : null;
     return (
       <>
         {helmet}
@@ -162,6 +184,10 @@ export default function ApplyQuiz() {
               <Button size="lg" onClick={() => continueGuided(state, { guided: true })}>
                 {t("admission.quiz.continue")}
               </Button>
+            ) : nextStep ? (
+              <Button asChild size="lg">
+                <Link to={nextStep.path}>{t("admission.quiz.continue")}</Link>
+              </Button>
             ) : (
               <Button asChild size="lg">
                 <Link to={BACK}>{t("admission.quiz.backToApplication")}</Link>
@@ -178,6 +204,9 @@ export default function ApplyQuiz() {
               <Lock className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
               {t("admission.quiz.lockedNote")}
             </p>
+          )}
+          {!sentNow && nextStep && (
+            <p className="mt-5 text-base font-medium text-foreground">{t("admission.quiz.nextStep", { step: nextStep.label })}</p>
           )}
         </FlowScreen>
       </>
@@ -238,7 +267,7 @@ export default function ApplyQuiz() {
             ) : undefined
           }
           action={
-            <Button size="lg" onClick={send}>
+            <Button size="lg" onClick={(e) => send(e.detail)}>
               {confirming ? t("admission.quiz.confirmSend") : t("admission.quiz.submit")}
             </Button>
           }
@@ -271,9 +300,11 @@ export default function ApplyQuiz() {
                   variant="ghost"
                   size="sm"
                   className="shrink-0"
+                  data-review-item={i}
                   onClick={() => {
                     setConfirming(false);
                     setIndex(i);
+                    setFromReview(true);
                     setPhase("question");
                   }}
                 >
@@ -295,7 +326,7 @@ export default function ApplyQuiz() {
               </p>
             )}
           </div>
-          <SaveFeedback className="mt-6" save={save} onRetry={send} />
+          <SaveFeedback className="mt-6" save={save} onRetry={() => send()} />
         </FlowScreen>
       </>
     );
@@ -314,19 +345,40 @@ export default function ApplyQuiz() {
         stepKey={`q-${index}`}
         progress={{ current: index + 1, total: QUIZ_LENGTH, label: t("admission.quiz.progress", { current: index + 1, total: QUIZ_LENGTH }) }}
         action={
-          <Button size="lg" disabled={answer === null} onClick={() => (last ? setPhase("review") : setIndex(index + 1))}>
-            {last ? t("admission.quiz.toReview") : t("common.continue")}
+          <Button
+            size="lg"
+            /* SIT-003: focusable while unanswered, with the reason in words. */
+            aria-disabled={answer === null || undefined}
+            aria-describedby={answer === null ? "quiz-need-answer" : undefined}
+            onClick={() => {
+              if (answer === null) return setNeedAnswer(true);
+              setNeedAnswer(false);
+              if (fromReview || last) {
+                setFromReview(false);
+                setFocusItem(index);
+                setPhase("review");
+              } else setIndex(index + 1);
+            }}
+          >
+            {fromReview ? t("admission.quiz.backToReview") : last ? t("admission.quiz.toReview") : t("common.continue")}
           </Button>
         }
+        footNote={
+          answer === null ? (
+            <p id="quiz-need-answer" role={needAnswer ? "alert" : undefined} className={cn("text-sm", needAnswer ? "font-medium text-destructive" : "text-muted-foreground")}>
+              {t("admission.quiz.needAnswer")}
+            </p>
+          ) : undefined
+        }
         secondaryAction={
-          index > 0 ? (
+          !fromReview && index > 0 ? (
             <Button variant="ghost" size="lg" onClick={() => setIndex(index - 1)}>
               {t("admission.quiz.previous")}
             </Button>
           ) : undefined
         }
       >
-        <p id="quiz-scenario" className="text-lg font-medium leading-relaxed text-foreground">
+        <p id="quiz-scenario" className="text-name font-medium leading-relaxed text-foreground">
           {localized(q.scenario, lng)}
         </p>
         <OptionGroup
@@ -336,6 +388,7 @@ export default function ApplyQuiz() {
           onChange={(v) => {
             setAnswers((list) => list.map((a, i) => (i === index ? Number(v) : a)));
             setError(undefined);
+            setNeedAnswer(false);
           }}
           options={q.options.map((option, i) => ({ value: String(i), label: localized(option, lng) }))}
         />

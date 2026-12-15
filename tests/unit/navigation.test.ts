@@ -2,6 +2,7 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  entryChoicePath,
   messagesPath,
   messagesTabFrom,
   navBadge,
@@ -15,6 +16,7 @@ import { isDestinationActive, workspaceDestinations } from "@/components/layout/
 import { INITIAL_STATE, emptySitterProfile, type DemoAccount, type DemoState } from "@/state/demo/reducer";
 import type { CareRequest, SitterProfile } from "@/data/types";
 import { emptyApplication, type SitterApplication } from "@/data/admission";
+import { sameOriginPath } from "@/utils/safe-path";
 import { approvedApplication } from "./fixtures";
 
 const account = (complete = true): DemoAccount => ({
@@ -189,5 +191,39 @@ describe("tab bars (Nidz 1.7: the same four on both sides)", () => {
     assert.ok(isDestinationActive(home, "/sitter/feed"));
     assert.ok(isDestinationActive(home, "/sitter/posts/post-1"));
     assert.ok(!isDestinationActive(home, "/sitters/me"));
+  });
+});
+
+/* ETHALA 1.5 (D01–D03): the role is chosen on /welcome, before any account.
+   Each arrow carries its destination in `next`; a device that already holds
+   an account signs in to it instead of opening a second one. */
+describe("entryChoicePath", () => {
+  test("no account here: opening an account, then the chosen journey", () => {
+    assert.equal(entryChoicePath(INITIAL_STATE, "owner"), "/register?next=%2Fowner%2Fneed%2Fpet");
+    assert.equal(entryChoicePath(INITIAL_STATE, "sitter"), "/register?next=%2Fsitter%2Fstart");
+  });
+
+  test("an account on this device: signing in to it, then the chosen journey", () => {
+    const state: DemoState = { ...INITIAL_STATE, account: account(), signedIn: false };
+    assert.equal(entryChoicePath(state, "owner"), "/login?next=%2Fowner%2Fneed%2Fpet");
+    assert.equal(entryChoicePath(state, "sitter"), "/login?next=%2Fsitter%2Fstart");
+  });
+
+  test("the destination passes the same-origin guard that Register applies", () => {
+    /* The guard parses with the browser's own URL parser and needs an origin. */
+    const g = globalThis as { window?: unknown };
+    const had = "window" in g;
+    const before = g.window;
+    g.window = { location: { origin: "http://127.0.0.1:8080" } };
+    try {
+      for (const choice of ["owner", "sitter"] as const) {
+        const next = new URLSearchParams(entryChoicePath(INITIAL_STATE, choice).split("?")[1]).get("next");
+        assert.ok(next);
+        assert.equal(sameOriginPath(next), next);
+      }
+    } finally {
+      if (had) g.window = before;
+      else delete g.window;
+    }
   });
 });

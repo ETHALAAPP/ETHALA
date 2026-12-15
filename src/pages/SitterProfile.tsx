@@ -10,6 +10,7 @@ import { DemoNotice } from "@/components/shared/trust";
 import BriefCapsule from "@/components/search/BriefCapsule";
 import { useBriefText } from "@/components/search/use-brief-text";
 import SitterProfileView, { QuotedRate } from "@/components/sitter/SitterProfileView";
+import RequestPanel from "@/components/sitter/profile/RequestPanel";
 import { Button } from "@/components/ui/button";
 import { parseCriteria, petFit, reasonsFor } from "@/data/criteria";
 import { hasSession } from "@/data/navigation";
@@ -101,7 +102,13 @@ export default function SitterProfile() {
      `rateFor` falls back to their whole offer, and the pinned bar would price
      a different service than the one the owner searched for, beside a CTA. */
   const quotable = !criteria.care || offeredServices(sitter).includes(criteria.care);
-  const rate = quotable ? rateFor(sitter, criteria.care ? [criteria.care] : []) : null;
+  /* The lowest rate is still what a budget is compared with when no service
+     was chosen (the mismatch below says « par prestation »)… */
+  const budgetRate = quotable ? rateFor(sitter, criteria.care ? [criteria.care] : []) : null;
+  /* …but the page quotes ONE price only once a service is chosen and offered
+     (ETHALA 1.5, D12): « à partir de » the cheapest service priced a
+     different service than the one the owner will pick at the next step. */
+  const rate = criteria.care && budgetRate ? { amount: budgetRate.amount, careType: budgetRate.careType } : null;
 
   /* Every criterion the visitor set that this sitter does not satisfy. Derived
      from the same reasons the fit section uses, so the two halves of the
@@ -126,7 +133,7 @@ export default function SitterProfile() {
       ? [t("profile.mismatch.zone", { zone: zoneLabel })]
       : []),
     ...(criteria.dates && !reasons.some((r) => r.kind === "dates") ? [t("profile.mismatch.dates")] : []),
-    ...(criteria.maxPrice !== null && rate && rate.amount > criteria.maxPrice
+    ...(criteria.maxPrice !== null && budgetRate && budgetRate.amount > criteria.maxPrice
       ? [
           t("profile.mismatch.price", {
             /* Never a price without its unit (Audit 1.3 LOT 03). */
@@ -161,18 +168,17 @@ export default function SitterProfile() {
   const uncertain = askedFit?.level === "unknown" ? [t(`compat.owner.unknown.${askedFit.reason}`)] : [];
 
   const canBlock = !isOwnProfile && hasSession(state);
+  const requestTo = { pathname: `/owner/request/${sitter.id}`, search: paramKey };
 
   /* Your own profile does not invite you to request care from yourself; it
-     offers the thing you would actually want from this page. The demo action
-     below it is what makes the sitter side reachable at all — see the notice
-     rendered with it. */
+     offers the thing you would actually want from this page. */
   const cta = isOwnProfile ? (
     <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
       <Link to="/sitter/profile">{t("sitterFlow.preview.edit")}</Link>
     </Button>
   ) : (
     <Button asChild size="lg" className="w-full sm:w-auto">
-      <Link to={{ pathname: `/owner/request/${sitter.id}`, search: paramKey }}>{t("profile.cta")}</Link>
+      <Link to={requestTo}>{t("profile.cta")}</Link>
     </Button>
   );
 
@@ -197,7 +203,7 @@ export default function SitterProfile() {
   ) : null;
 
   return (
-    <div className="has-pinned-action">
+    <div className="has-pinned-action-sm">
       <Helmet>
         <title>
           {t("common.appName")} — {sitter.publicName}
@@ -218,9 +224,14 @@ export default function SitterProfile() {
         label={hasCriteria ? t("profile.backToResults") : undefined}
       />
 
-      <div className="container pb-36 pt-2 md:pb-40 md:pt-6">
-        <div className="mx-auto max-w-[760px]">
-          {capsule && <div className="mb-3">{capsule}</div>}
+      {/* ETHALA 1.5 (OWN-011): from 1024 px the profile and a sticky « Votre
+          demande » panel sit side by side, and the panel replaces the pinned
+          bar. The panel is `sticky`, so nothing above it may clip overflow. */}
+      <div className="container pb-36 pt-2 md:pb-40 md:pt-6 lg:pb-16">
+        <div className="mx-auto max-w-[760px] lg:grid lg:max-w-[1120px] lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-x-10">
+          <div className="min-w-0">
+          {/* The panel states the same context on a wide screen. */}
+          {capsule && <div className="mb-3 lg:hidden">{capsule}</div>}
           {/* One sheet, its sections open and separated by hairlines. Edge to
               edge on a phone, so the page reads as the profile itself. */}
           <article className="-mx-4 rounded-[2rem] bg-card px-5 pb-4 pt-7 shadow-raised sm:mx-0 md:px-10 md:pt-10">
@@ -230,7 +241,7 @@ export default function SitterProfile() {
                  see a complete, plausible profile of a person who does not
                  exist, so the example notice sits in the profile block. */
               ledeAside={
-                sitter.isDemoFixture ? <DemoNotice compact title={t("profile.demo.title")} body={t("profile.demo.body")} /> : undefined
+                sitter.isDemoFixture ? <DemoNotice compact nested title={t("profile.demo.title")} body={t("profile.demo.body")} /> : undefined
               }
               sitter={sitter}
               hasCriteria={hasCriteria}
@@ -247,16 +258,29 @@ export default function SitterProfile() {
               <BlockControl sitterId={sitter.id} name={sitter.publicName} />
             </div>
           )}
+          </div>
+          <RequestPanel
+            className="hidden lg:sticky lg:top-[5.5rem] lg:block"
+            criteria={criteria}
+            animalLabel={petName ?? brief.title}
+            zoneLabel={zoneLabel}
+            rate={rate}
+            editTo={hasCriteria ? { pathname: "/search", search: paramKey } : null}
+            requestTo={requestTo}
+            askTo={askHref}
+            askLabel={t("messages.askName", { name: sitter.publicName })}
+            ownProfileTo={isOwnProfile ? "/sitter/profile" : null}
+          />
         </div>
       </div>
 
-      {/* THE action bar: the starting rate with its unit, the way to ask a
-          question, and « Demander une garde ». Pinned at every width — the
-          page has no tab bar under it. */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 bg-gradient-to-t from-background from-55% to-transparent px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-6">
+      {/* THE action bar below 1024 px: the rate of the chosen service with its
+          unit (none until a service is chosen, D12), the way to ask a
+          question, and « Demander une garde ». */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 lg:hidden bg-gradient-to-t from-background from-55% to-transparent px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-6">
         <div className="pointer-events-auto mx-auto flex max-w-[760px] items-center gap-2 rounded-full bg-card p-1.5 ps-5 shadow-raised">
           {/* The price keeps its width; the action's label wraps instead. */}
-          {rate ? <QuotedRate amount={rate.amount} careType={rate.careType} isFrom={rate.isFrom} compact className="shrink-0" /> : null}
+          {rate ? <QuotedRate amount={rate.amount} careType={rate.careType} isFrom={false} compact className="shrink-0" /> : null}
           {!isOwnProfile && (
             <Button asChild variant="secondary" size="icon" className="ms-auto size-12 shrink-0">
               <Link to={askHref} aria-label={t("messages.askName", { name: sitter.publicName })}>
@@ -264,7 +288,7 @@ export default function SitterProfile() {
               </Link>
             </Button>
           )}
-          <div className={cn("min-w-0 flex-1 [&>*]:w-full [&>*]:whitespace-normal [&>*]:px-3 [&>*]:text-[0.9375rem] [&>*]:leading-tight min-[360px]:[&>*]:px-4 sm:flex-none sm:[&>*]:px-6", isOwnProfile && "ms-auto")}>
+          <div className={cn("min-w-0 flex-1 [&>*]:w-full [&>*]:whitespace-normal [&>*]:px-3 [&>*]:text-ui [&>*]:leading-tight min-[360px]:[&>*]:px-4 sm:flex-none sm:[&>*]:px-6", isOwnProfile && "ms-auto")}>
             {cta}
           </div>
         </div>

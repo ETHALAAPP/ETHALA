@@ -1,0 +1,1125 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ETHALA Brand Identity Lab — « Le Fil » (Phase 04, proposed)</title>
+<link rel="stylesheet" href="../p03-directions/shared/base.css">
+<style>
+  /* ------------------------------------------------------------------
+     Lab chrome. Specimens (.spec / .stage) carry their own space tokens.
+     Everything here is a PROPOSAL for Phase 04; nothing is shipped.
+     ------------------------------------------------------------------ */
+  :root {
+    --lab-rule: #DFDAD1;
+    --brand-soft: #F8E9E2; --brand-hover: #8A4129;
+    --rail-locked: #5F6E69;                 /* PROPOSED: locked rail stroke only (ruling #6) */
+    --sand: #F5E7D6; --sky: #E2EFF8;
+    --success: #166534; --warning: #9A5700; --destructive: #B91C1C; --info: #1D4ED8;
+    --font-size-body: 16px;
+    /* per-space tokens; default = neutral paper */
+    --ground: #F5F3EF; --surface: #FFFFFF; --rule: #E2DFD9; --rule-strong: #B9B3A8;
+    --tint: #E9E7E2; --primary-soft: #D9EAE5;
+  }
+  [data-space="owner"]  { --ground: #F5E7D6; --surface: #FFF9F2; --rule: #E4D3BF; --rule-strong: #CDB79C; --tint: #F6EADC; --primary-soft: #D6E9E2; }
+  [data-space="sitter"] { --ground: #E3EEE9; --surface: #F7FBF9; --rule: #D0DDD6; --rule-strong: #A9BDB3; --tint: #E6EFEA; --primary-soft: #D2E8E0; }
+  [data-space="admin"], [data-space="public"] { --ground: #F5F3EF; --surface: #FFFFFF; --rule: #E2DFD9; --rule-strong: #B9B3A8; --tint: #E9E7E2; --primary-soft: #D9EAE5; }
+
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; background: var(--paper); }
+  body { background: var(--paper); font-size: 16px; line-height: 1.55; overflow-wrap: break-word; }
+  a { color: var(--primary); text-underline-offset: 3px; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; }
+  code { background: #ECE8E1; padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .skip { position: absolute; inset-inline-start: 12px; inset-block-start: -80px; z-index: 60; background: var(--primary); color: #fff; padding: 12px 20px; border-radius: 999px; text-decoration: none; }
+  .skip:focus { inset-block-start: 12px; }
+  .i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .i14 { width: 14px; height: 14px; } .i16 { width: 16px; height: 16px; } .i18 { width: 18px; height: 18px; } .i22 { width: 22px; height: 22px; }
+  [dir="rtl"] .mirror { transform: scaleX(-1); }
+  .num { font-variant-numeric: tabular-nums; }
+  .rr { text-decoration: underline dotted 1.5px; text-underline-offset: 4px; }
+
+  .lab-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 16px clamp(16px, 3vw, 40px); }
+  .lockup { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
+  .lockup img { width: 34px; height: 34px; }
+  .lockup b { font-weight: 600; font-size: 17px; letter-spacing: 0.06em; }
+  .lockup.lg img { width: 44px; height: 44px; } .lockup.lg b { font-size: 20px; }
+  .head-end { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 14px; color: var(--ink-soft); }
+  .loc-switch { display: inline-flex; padding: 4px; gap: 2px; border-radius: 999px; background: #ECE8E1; }
+  .loc-switch a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 16px; border-radius: 999px; text-decoration: none; color: var(--ink-soft); font-size: 15px; }
+  .loc-switch a[aria-current="true"] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(24,33,31,.1); }
+
+  .lab { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 0 clamp(24px, 3vw, 56px); max-width: 1560px; margin-inline: auto; padding: 0 clamp(16px, 3vw, 40px) 96px; }
+  .toc { position: sticky; inset-block-start: 0; align-self: start; max-height: 100svh; overflow-y: auto; padding-block: 8px 24px; }
+  .toc h2 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+  .toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: t; }
+  .toc a { display: flex; gap: 10px; align-items: baseline; min-height: 40px; padding: 8px 12px; border-radius: 12px; text-decoration: none; color: var(--ink); font-size: 15px; line-height: 1.3; }
+  .toc a:hover { background: #ECE8E1; }
+  .toc a[aria-current="location"] { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+  .toc a span { flex: none; min-width: 1.6em; color: var(--ink-soft); font-size: 12px; font-variant-numeric: tabular-nums; }
+  main { min-width: 0; }
+
+  .intro { padding-block: 24px 40px; max-width: 78ch; }
+  .intro h1 { margin: 0; font-size: clamp(34px, 4.2vw, 60px); line-height: 1.06; letter-spacing: -0.025em; text-wrap: balance; }
+  .intro h1 .lead { font-weight: 600; } .intro h1 .cont { font-weight: 300; }
+  .intro p { color: var(--ink-soft); font-size: 18px; margin: 16px 0 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 20px 0 0; padding: 0; list-style: none; font-size: 14px; }
+  .legend li { display: inline-flex; align-items: center; gap: 8px; }
+
+  .st { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding-inline: 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .st.approved { background: var(--ink); color: #fff; }
+  .st.proposed { box-shadow: inset 0 0 0 1.5px var(--ink); border: 1px dashed transparent; background: #fff; }
+  .st.deferred { background: #E4E0D8; color: var(--ink-soft); }
+
+  .sec { padding-block: 56px 24px; border-block-start: 1px solid var(--lab-rule); }
+  .sec > header { max-width: 80ch; }
+  .sec h2 { margin: 0; font-size: clamp(26px, 2.8vw, 38px); line-height: 1.12; letter-spacing: -0.02em; font-weight: 600; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+  .sec h2 .n { font-weight: 300; color: var(--rail-locked); font-variant-numeric: tabular-nums; }
+  .sec h3 { margin: 32px 0 12px; font-size: 18px; font-weight: 600; }
+  .sec p { margin: 12px 0 0; max-width: 78ch; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-block-start: 12px; font-size: 13px; color: var(--ink-soft); }
+  .note { font-size: 14px; color: var(--ink-soft); }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; margin-block-start: 20px; align-items: start; }
+  .cols > * { min-width: 0; }
+  .stage { border-radius: 24px; padding: clamp(16px, 2.2vw, 28px); background: var(--ground); color: var(--ink); min-width: 0; }
+  .stage > h3:first-child, .stage > .cap:first-child { margin-top: 0; }
+  .cap { margin: 0 0 12px; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+  .spec[lang="ar"] { line-height: 1.7; }
+  .spec[lang="ar"] .disp, .spec[lang="ar"] h2, .spec[lang="ar"] h3, .spec[lang="ar"] h4 { letter-spacing: 0; }
+
+  /* Do / Don't — always icon + word + figure, never colour alone */
+  .dd { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; margin-block-start: 28px; }
+  .dd figure { margin: 0; border-radius: 20px; background: #fff; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+  .dd .do { border: 1.5px solid var(--ink); }
+  .dd .dont { border: 1.5px dashed var(--rail-locked); }
+  .dd .fig { flex: 1; padding: 16px; min-height: 150px; display: grid; place-items: center; background: var(--ground); position: relative; overflow: hidden; }
+  .dd figcaption { padding: 12px 16px 14px; border-block-start: 1px solid var(--lab-rule); font-size: 14px; line-height: 1.45; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; margin-inline-end: 8px; font-weight: 600; }
+  .dont .tag { text-decoration: line-through; text-decoration-thickness: 1px; }
+  .dont .fig::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, transparent 0 14px, rgba(95,110,105,.09) 14px 15px); pointer-events: none; }
+
+  /* ---------- kit: primitives drawn once, used everywhere ---------- */
+  .pill { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding-inline: 26px; border: 0; border-radius: 999px; background: var(--primary); color: var(--on-primary);
+    font: 500 16px/1.2 var(--font); text-decoration: none; cursor: pointer; transition: background-color 180ms var(--ease-out), transform 160ms var(--ease-out); }
+  .pill:hover { background: var(--primary-hover); }
+  .pill:active { transform: scale(0.97); }
+  .pill--quiet { background: transparent; color: var(--primary); box-shadow: inset 0 0 0 1.5px var(--primary); }
+  .pill--quiet:hover { background: var(--primary-soft); }
+  .pill--ending { background: var(--brand); color: #fff; }
+  .pill--ending:hover { background: var(--brand-hover); }
+  .pill[aria-disabled="true"] { background: #DDE2DF; color: var(--rail-locked); box-shadow: none; cursor: not-allowed; transform: none; }
+  .pill.is-focus { outline: 3px solid var(--primary); outline-offset: 3px; }
+  .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-inline-end-color: transparent; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .stack { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .why { margin: 8px 0 0; font-size: 14px; color: var(--ink-soft); }
+
+  .badge { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding-inline: 12px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .badge--pending { background: var(--sand); box-shadow: inset 0 0 0 1px rgba(24,33,31,.14); }
+  .badge--ok { background: rgba(22,101,52,.1); color: var(--success); }
+  .badge--neutral { background: var(--tint); color: var(--ink-soft); box-shadow: inset 0 0 0 1px var(--rule); }
+  .restr { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: var(--brand); }
+
+  .seg { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--tint); box-shadow: inset 0 0 0 1px var(--rule); }
+  .seg button { min-height: 44px; min-width: 96px; padding-inline: 18px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-soft); font: 500 15px var(--font); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(24,33,31,.1); }
+
+  .rows { list-style: none; margin: 0; padding: 0 22px 0 0; }
+  [dir="rtl"] .rows, .spec[dir="rtl"] .rows { padding: 0 0 0 22px; }
+  .row { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 14px; padding: 16px 16px 18px; border-block-end: 1px solid var(--rule); border-radius: 0; }
+  .row.is-selected { background: var(--surface); border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--ink); border-block-end-color: transparent; }
+  .initials { width: 48px; height: 48px; border-radius: 999px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); font-weight: 600; font-size: 16px; }
+  .name { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.3; }
+  .name button { all: unset; cursor: pointer; border-radius: 6px; }
+  .name button:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+  .place { display: flex; align-items: center; gap: 6px; margin: 2px 0 0; font-size: 14px; color: var(--ink-soft); }
+  .headline { margin: 8px 0 0; font-size: 15px; line-height: 1.5; }
+  .rates { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; }
+  .rates li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 15px; }
+  .rates .price { font-weight: 600; } .rates .unit { font-weight: 400; color: var(--ink-soft); }
+  .fit { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 10px 0 0; font-size: 15px; }
+  .fit strong { font-weight: 600; } .fit span { color: var(--ink-soft); }
+  .fit-ok .i { color: var(--success); } .fit-ask .i { color: var(--warning); }
+  .ex { margin: 10px 0 0; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-soft); }
+  /* the thread's end beside a selection: < 24 px wide, aria-hidden, never alone */
+  .tick { position: absolute; inset-block-start: 34px; inset-inline-end: -16px; width: 22px; height: 3px; border-radius: 3px; background: var(--brand); opacity: 0; transform: scaleX(.3); transform-origin: left center; }
+  [dir="rtl"] .tick, .spec[dir="rtl"] .tick { transform-origin: right center; }
+  .row.is-selected .tick, .show-tick .tick { opacity: 1; transform: none; }
+  .marker { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding-inline: 14px; border-radius: 999px; border: 1px solid var(--rule-strong); background: var(--surface); color: var(--ink); font: 600 15px var(--font); box-shadow: 0 2px 6px rgba(24,33,31,.12); }
+  .marker[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .marker .tick { inset-block-start: calc(50% - 1.5px); inset-inline-end: calc(100% + 6px); }
+  .marker[aria-pressed="true"] .tick { opacity: 1; transform: none; }
+
+  /* The rail: the thread with its knots. Halves are drawn from each step's own centre, so the line always joins the knots. */
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .step { position: relative; }
+  .step-link { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 16px; align-items: center; min-height: 60px; padding-block: 8px; padding-inline: 0 12px; border-radius: 16px; }
+  .step-link::before, .step-link::after { content: ""; position: absolute; inset-inline-start: 14.5px; width: 3px; background: var(--brand); z-index: 1; }
+  .step-link::before { inset-block: 0 50%; } .step-link::after { inset-block: 50% 0; }
+  .step:first-child .step-link::before, .step:last-child .step-link::after { display: none; }
+  .is-locked .step-link::before, .is-locked .step-link::after { background: repeating-linear-gradient(to bottom, var(--rail-locked) 0 2px, transparent 2px 10px); }
+  .knot { position: relative; z-index: 2; width: 16px; height: 16px; justify-self: center; overflow: visible; }
+  .knot .ring { fill: var(--knot-ground, var(--ground)); stroke: var(--brand); stroke-width: 2; }
+  .knot .fill { fill: var(--brand); }
+  .is-locked .knot .ring { stroke: var(--rail-locked); }
+  .step-label { display: block; font-size: 16px; font-weight: 600; line-height: 1.35; }
+  .step-status { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-soft); }
+  .step.is-current { --knot-ground: var(--surface); }
+  .step.is-current > .step-link { background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule-strong); }
+  .is-locked .step-label { font-weight: 500; color: var(--ink-soft); }
+  .rail-h { margin: 0 0 6px; padding-inline-start: 48px; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+  .gapline { display: flex; align-items: center; gap: 8px; margin: 18px 0 14px; padding-inline-start: 48px; font-size: 15px; font-weight: 500; }
+  .gapline .i { color: var(--ink-soft); }
+
+  .demo { display: flex; align-items: center; gap: 12px; margin: 0 0 20px; padding: 14px 18px; border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--ink); font-size: 15px; font-weight: 600; line-height: 1.45; }
+  .empty { display: grid; justify-items: center; gap: 12px; padding: 24px 20px; text-align: center; border-radius: 22px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); }
+  .empty .tile { width: 64px; height: 64px; border-radius: 999px; background: var(--ground); display: grid; place-items: center; }
+  .empty .tile img { width: 48px; height: 48px; object-fit: contain; }
+  .empty p { margin: 0; max-width: 34ch; }
+  .fb { display: grid; grid-template-columns: auto 1fr; gap: 12px; padding-block: 16px; border-block: 1px solid var(--rule-strong); }
+  .fb .i { color: var(--destructive); margin-block-start: 2px; }
+  .fb h4 { margin: 0; font-size: 16px; font-weight: 600; }
+  .fb p { margin: 4px 0 14px; font-size: 14.5px; color: var(--ink-soft); }
+  .bar4 { display: grid; grid-template-columns: repeat(4, 1fr); border-radius: 18px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); overflow: hidden; }
+  .bar4 button { display: grid; justify-items: center; gap: 2px; min-height: 60px; padding-block: 8px 10px; border: 0; background: transparent; font: 400 12px var(--font); color: var(--ink-soft); cursor: pointer; }
+  .bar4 button[aria-current="page"] { color: var(--primary); font-weight: 600; background: var(--primary-soft); }
+  .bar4 button[aria-current="page"] .i { stroke-width: 2.2; }
+  .board > * + * { margin-block-start: 18px; }
+  .board h4.cap { margin-block-end: 0; }
+
+  .disp { margin: 0; font-size: clamp(30px, 3.6vw, 52px); line-height: 1.06; letter-spacing: -0.025em; text-wrap: balance; }
+  .disp .lead { font-weight: 600; } .disp .cont { font-weight: 300; }
+  .spec[lang="ar"] .disp, .ar-static .disp { line-height: 1.3; letter-spacing: 0; }
+
+  /* swatches */
+  .sws { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 12px; margin-block-start: 16px; }
+  .sw { margin: 0; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: inset 0 0 0 1px var(--lab-rule); font-size: 13px; line-height: 1.4; }
+  .sw i { display: block; height: 64px; box-shadow: inset 0 0 0 1px rgba(24,33,31,.10); }
+  .sw div { padding: 10px 12px 12px; }
+  .sw b { display: block; font-size: 14px; } .sw .mono { color: var(--ink-soft); }
+  .ctiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 10px; margin-block-start: 12px; }
+  .ctile { border-radius: 16px; padding: 14px 14px 12px; font-size: 13px; line-height: 1.35; box-shadow: inset 0 0 0 1px rgba(24,33,31,.08); }
+  .ctile strong { display: block; font-size: 30px; font-weight: 600; line-height: 1.1; }
+  .roles { display: grid; gap: 0; margin-block-start: 16px; border-block-start: 1px solid var(--lab-rule); }
+  .role { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.5fr) minmax(0, 2fr); gap: 8px 20px; padding-block: 16px; border-block-end: 1px solid var(--lab-rule); align-items: center; }
+  .role h4 { margin: 0; font-size: 16px; font-weight: 600; }
+  .role .why { margin: 0; }
+
+  .ladder { display: grid; gap: 0; }
+  .lad { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 20px; align-items: baseline; padding-block: 14px; border-block-end: 1px solid var(--rule); }
+  .lad small { font-size: 12px; color: var(--ink-soft); line-height: 1.35; }
+  .weights { display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 26px; }
+  .weights span small { display: block; font-size: 12px; font-weight: 400; color: var(--ink-soft); }
+
+  .shapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 12px; margin-block-start: 16px; }
+  .shp { margin: 0; padding: 14px; border-radius: 20px; background: #fff; box-shadow: inset 0 0 0 1px var(--lab-rule); display: grid; gap: 10px; justify-items: start; font-size: 13px; line-height: 1.4; }
+  .shp svg { width: 100%; height: 84px; }
+  .radii { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 12px; }
+  .radii div { width: 92px; height: 72px; display: grid; place-items: center; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--ink); font-size: 12px; text-align: center; line-height: 1.3; }
+
+  .hero-demo { position: relative; container-type: inline-size; aspect-ratio: 1000 / 560; background: var(--paper); border-radius: 24px; overflow: clip; box-shadow: inset 0 0 0 1px var(--lab-rule); }
+  .hero-demo .thr { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+  .hero-demo .art { position: absolute; z-index: 2; max-width: none; height: auto; pointer-events: none; }
+  .hero-demo .a-own { width: 42%; inset-inline-start: -2.77%; inset-block-end: -9%; }
+  .hero-demo .a-sit { width: 49%; inset-inline-end: -2.79%; inset-block-end: -8.75%; }
+  .hero-demo .copy { position: absolute; z-index: 3; inset-block-start: 0; inset-inline-start: 0; width: 62%; height: 52.2%; padding: 5cqw 0 0 4cqw; background: var(--paper); }
+  .hero-demo[dir="rtl"] .copy { padding: 5cqw 4cqw 0 0; }
+  .hero-demo h4 { margin: 0; font-size: 4cqw; line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; font-weight: 400; }
+  .hero-demo[dir="rtl"] h4 { letter-spacing: 0; line-height: 1.3; }
+  .hero-demo .lead { font-weight: 600; } .hero-demo .cont { font-weight: 300; }
+  .hero-demo .sub { margin: 1.4cqw 0 0; max-width: 36ch; font-size: max(11px, 1.46cqw); line-height: 1.5; color: var(--ink-soft); }
+  .hero-demo .pills { position: absolute; z-index: 4; inset-block-start: 43.6%; inset-inline-start: 4%; display: flex; gap: 1.2cqw; }
+  .hero-demo .pills .pill { min-height: max(30px, 3.9cqw); padding-inline: max(14px, 1.9cqw); font-size: max(11px, 1.18cqw); white-space: nowrap; }
+  .hero-demo .tp { fill: none; stroke: var(--brand); stroke-width: clamp(2px, 0.28cqw, 3px); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .hero-demo[dir="rtl"] .p-ltr, .hero-demo:not([dir="rtl"]) .p-rtl { display: none; }
+  .mob { position: relative; container-type: inline-size; width: min(100%, 300px); aspect-ratio: 300 / 560; background: var(--paper); border-radius: 24px; overflow: clip; box-shadow: inset 0 0 0 1px var(--lab-rule); }
+  .mob .thr { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+  .mob .art { position: absolute; z-index: 2; width: 112%; max-width: none; height: auto; inset-inline-start: -5.4%; inset-block-end: -4.8%; pointer-events: none; }
+  .mob .copy { position: absolute; z-index: 3; inset-block-start: 0; inset-inline: 0; height: 53.5%; background: var(--paper); padding: 4cqw 6cqw 0; }
+  .mob h4 { margin: 0; font-size: 9.6cqw; line-height: 1.08; letter-spacing: -0.025em; font-weight: 400; text-wrap: balance; }
+  .mob[dir="rtl"] h4 { letter-spacing: 0; line-height: 1.3; }
+  .mob .lead { font-weight: 600; } .mob .cont { font-weight: 300; }
+  .mob .sub { margin: 3cqw 0 0; font-size: 4cqw; line-height: 1.5; color: var(--ink-soft); }
+  .mob .pills { position: absolute; z-index: 4; inset-inline: 6cqw; inset-block-start: 36.4%; display: grid; gap: 3cqw; }
+  .mob .pills .pill { min-height: 13cqw; font-size: 4.4cqw; }
+  .mob[dir="rtl"] .p-ltr, .mob:not([dir="rtl"]) .p-rtl { display: none; }
+  .mob .tp { fill: none; stroke: var(--brand); stroke-width: 2.4px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .safe { position: absolute; z-index: 5; border: 1.5px dashed var(--ink); border-radius: 12px; font-size: 11px; font-weight: 600; padding: 3px 8px; pointer-events: none; background: rgba(255,255,255,.55); }
+  .only-desk { display: block; }
+  .assets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 12px; margin-block-start: 16px; }
+  .asset { margin: 0; border-radius: 20px; overflow: hidden; background: #fff; box-shadow: inset 0 0 0 1px var(--lab-rule); font-size: 13px; line-height: 1.4; }
+  .asset .ph { height: 150px; display: grid; place-items: center; background: var(--sand); }
+  .asset img { max-height: 140px; width: auto; max-width: 92%; }
+  .asset figcaption { padding: 10px 12px 12px; } .asset b { display: block; font-size: 14px; }
+
+  .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 124px), 1fr)); gap: 10px; margin-block-start: 12px; }
+  .ico { display: grid; justify-items: center; gap: 6px; padding: 12px 6px; border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); font-size: 12px; text-align: center; line-height: 1.3; }
+  .ico .i { width: 24px; height: 24px; }
+  .ico em { font-style: normal; color: var(--ink-soft); }
+
+  .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; margin-block-start: 16px; }
+  .tier { margin: 0; padding: 14px; border-radius: 20px; background: #fff; box-shadow: inset 0 0 0 1px var(--lab-rule); font-size: 14px; line-height: 1.45; }
+  .tier svg { width: 100%; height: auto; display: block; margin-block-end: 8px; }
+  .tier b { display: block; font-size: 16px; }
+  .tier .wf { fill: #E9E6DF; } .tier .wl { stroke: var(--brand); fill: none; stroke-width: 2.5; stroke-linecap: round; }
+  .tier .wk { fill: #fff; stroke: var(--ink); stroke-width: 1.5; }
+
+  .elev { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px; margin-block-start: 16px; }
+  .elev > div { padding: 18px; border-radius: 22px; min-height: 130px; font-size: 14px; line-height: 1.4; }
+  .e-paper { background: var(--ground); box-shadow: inset 0 0 0 1px var(--rule); }
+  .e-card { background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); }
+  .e-raised { background: var(--surface); box-shadow: 0 0 0 1px var(--rule), 0 10px 28px rgba(60,40,20,.14); }
+  .e-select { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .e-ground-wrap { padding: 14px; border-radius: 24px; background: var(--ground); }
+
+  .gr { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; margin-block-start: 8px; }
+  .gr > i { display: block; height: 28px; background: rgba(11,75,70,.1); border-radius: 6px; }
+  .gr > b { grid-row: 2; display: grid; place-items: center; min-height: 92px; padding: 8px; border-radius: 16px; font-size: 13px; line-height: 1.3; text-align: center; font-weight: 600; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .gr > b.alt { background: var(--tint); box-shadow: inset 0 0 0 1px var(--rule-strong); font-weight: 500; }
+  .space-bars { display: grid; gap: 6px; margin-block-start: 12px; }
+  .space-bars div { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: center; font-size: 13px; }
+  .space-bars i { display: block; height: 14px; border-radius: 4px; background: var(--primary); }
+
+  .motion-tl { display: grid; gap: 8px; margin-block-start: 12px; font-size: 13px; }
+  .motion-tl div { display: grid; grid-template-columns: 130px 1fr; gap: 12px; align-items: center; }
+  .motion-tl i { display: block; height: 14px; border-radius: 999px; background: var(--ink); }
+  .motion-tl i.soft { background: var(--rail-locked); }
+  .draw-path { fill: none; stroke: var(--brand); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .js .draw-path.go { stroke-dasharray: 1 2; stroke-dashoffset: 1; animation: pass-thread 1.2s cubic-bezier(.65,0,.35,1) .15s both; }
+  @keyframes pass-thread { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .js .draw-path.go { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; }
+    .spin { animation: none; border-style: dotted; }
+  }
+
+  .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; margin-block-start: 16px; }
+  .links a.pill { justify-content: space-between; width: 100%; text-align: start; }
+  .tw { overflow-x: auto; }
+
+  @media (max-width: 1100px) {
+    .only-desk { display: none; }
+    .role { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 899.98px) {
+    .lab { display: block; padding-inline: 16px; }
+    .toc { position: sticky; inset-block-start: 0; z-index: 40; max-height: none; margin-inline: -16px; padding: 6px 16px; background: var(--paper); border-block-end: 1px solid var(--lab-rule); }
+    .toc h2 { display: none; }
+    .toc ol { display: flex; overflow-x: auto; gap: 4px; scrollbar-width: thin; }
+    .toc a { flex: none; white-space: nowrap; }
+    html { scroll-padding-top: 64px; }
+    .lad { grid-template-columns: 1fr; }
+    .sec { padding-block-start: 40px; }
+  }
+  @media (forced-colors: active) {
+    .row.is-selected, .e-select, .demo { outline: 2px solid CanvasText; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#s1">Skip to the dimensions</a>
+
+<!-- icon symbols (Lucide-style grammar: 24 grid, stroke 1.75, round caps/joins, no fill) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20H4z"/><path d="M10 20v-5h4v5"/></symbol>
+    <symbol id="i-requests" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2.5"/><path d="M9 9h6M9 13h6M9 17h3"/></symbol>
+    <symbol id="i-messages" viewBox="0 0 24 24"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V16h0a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-account" viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.5"/><path d="M5.5 19.5c1.2-3 3.7-4.5 6.5-4.5s5.3 1.5 6.5 4.5"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 20.5s6-5.6 6-10.5a6 6 0 1 0-12 0c0 4.9 6 10.5 6 10.5z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+    <symbol id="i-zone" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="1.6"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.2 2.5 2.5 5-5.2"/></symbol>
+    <symbol id="i-ask" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" stroke-dasharray="3.2 2.6"/><path d="M9.8 9.6a2.3 2.3 0 1 1 3.4 2c-.8.5-1.2 1-1.2 1.9"/><path d="M12 16.6v.1"/></symbol>
+    <symbol id="i-declared" viewBox="0 0 24 24"><path d="M5 19.5h4l9.5-9.5a2.1 2.1 0 0 0-3-3L6 16.5z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2M12 7.8v.1"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.8v5M12 16.1v.1"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.5 12.5 4.2 4.2 8.8-9.4"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 8H5v-4"/><path d="M5.3 8A8 8 0 1 1 4 12.5"/></symbol>
+  </defs>
+</svg>
+
+<header class="lab-head">
+  <a class="lockup lg" href="#s1" aria-label="ETHALA — Brand Identity Lab"><img src="../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="44" height="44"><b>ETHALA</b></a>
+  <div class="head-end">
+    <span>Specimen language</span>
+    <nav class="loc-switch" aria-label="Specimen language">
+      <a href="?lang=fr" data-loc-link="fr" lang="fr">Français</a>
+      <a href="?lang=en" data-loc-link="en" lang="en">English</a>
+      <a href="?lang=ar" data-loc-link="ar" lang="ar" hreflang="ar">العربية</a>
+    </nav>
+  </div>
+</header>
+
+<div class="lab">
+  <nav class="toc" aria-label="Contents">
+    <h2>The 14 dimensions</h2>
+    <ol>
+      <li><a href="#s1"><span>01</span>Logo</a></li>
+      <li><a href="#s2"><span>02</span>Palette</a></li>
+      <li><a href="#s3"><span>03</span>Typography</a></li>
+      <li><a href="#s4"><span>04</span>Shape language</a></li>
+      <li><a href="#s5"><span>05</span>Illustration composition</a></li>
+      <li><a href="#s6"><span>06</span>Iconography</a></li>
+      <li><a href="#s7"><span>07</span>Surfaces and elevation</a></li>
+      <li><a href="#s8"><span>08</span>Signature: the thread grammar</a></li>
+      <li><a href="#s9"><span>09</span>Differentiation by space</a></li>
+      <li><a href="#s10"><span>10</span>Composition</a></li>
+      <li><a href="#s11"><span>11</span>Motion grammar (summary)</a></li>
+      <li><a href="#s12"><span>12</span>Rendered states</a></li>
+      <li><a href="#s13"><span>13</span>Brand book</a></li>
+      <li><a href="#s14"><span>14</span>Design system contract</a></li>
+    </ol>
+  </nav>
+
+  <main id="main">
+    <div class="intro">
+      <h1><span class="lead">Le Fil,</span> <span class="cont">as a working identity.</span></h1>
+      <p>Care is a thread passed from hand to hand. This lab turns the approved direction into one rendered, reviewable visual language: logo, palette, type, shape, illustration, icons, surfaces, the thread grammar, spaces, composition, motion and states.</p>
+      <ul class="legend" aria-label="Status legend">
+        <li><span class="st approved"><svg class="i i14"><use href="#i-check"/></svg>APPROVED</span> anchors and the direction itself</li>
+        <li><span class="st proposed"><svg class="i i14"><use href="#i-declared"/></svg>PROPOSED</span> everything else here</li>
+        <li><span class="st deferred"><svg class="i i14"><use href="#i-clock"/></svg>DEFERRED</span> not decided in Phase 04</li>
+        <li><span class="rr">dotted underline</span> = composed string, « à relire »</li>
+      </ul>
+      <p class="note">Specimen text is local synthetic fixture copy (<code>FIXTURES.md</code>, <code>fr/en/ar.json</code>). Nothing here is a shipped feature, a rating, an availability or a payment. Examples carry « Exemple ». Page chrome is English; specimens follow the language switch (Arabic flips specimens to <code>dir="rtl"</code>). The lab needs JavaScript for the specimen strings and the cloned state boards.</p>
+    </div>
+
+    <!-- ============================== 01 LOGO ============================== -->
+    <section class="sec" id="s1" aria-labelledby="h1">
+      <header>
+        <h2 id="h1"><span class="n">01</span>Logo</h2>
+        <p>No redesign. The mark is the existing transparent vector and the name is live text set in Readex Pro 600 with a 0.06em tracking (Latin only, as in <code>BrandMark.tsx</code>). The square beige original stays the source of launcher icons and favicons.</p>
+        <div class="meta"><span class="st approved"><svg class="i i14"><use href="#i-check"/></svg>APPROVED</span> mark, name, existing 34 / 44 px lockups · <span class="st proposed">PROPOSED</span> clear space and minimum sizes · source: <code>BrandMark.tsx</code>, DESIGN.md</div>
+      </header>
+
+      <div class="cols">
+        <div class="stage" data-space="owner"><p class="cap">Owner ground</p><a class="lockup lg" href="#s1"><img src="../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="44" height="44"><b>ETHALA</b></a></div>
+        <div class="stage" data-space="sitter"><p class="cap">Sitter ground</p><a class="lockup lg" href="#s1"><img src="../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="44" height="44"><b>ETHALA</b></a></div>
+        <div class="stage" data-space="public"><p class="cap">Entry / admin paper</p><a class="lockup lg" href="#s1"><img src="../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="44" height="44"><b>ETHALA</b></a></div>
+        <div class="stage" style="background:#fff;box-shadow:inset 0 0 0 1px var(--lab-rule)"><p class="cap">White card</p><a class="lockup lg" href="#s1"><img src="../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="44" height="44"><b>ETHALA</b></a></div>
+      </div>
+
+      <h3>Clear space and minimum sizes <span class="st proposed">PROPOSED</span></h3>
+      <div class="cols">
+        <div class="stage" data-space="public" style="display:grid;place-items:center;min-height:260px">
+          <div style="position:relative;padding:48px;outline:1.5px dashed var(--ink-soft);outline-offset:-1px;background:repeating-linear-gradient(135deg,rgba(11,75,70,.07) 0 6px,transparent 6px 12px)">
+            <div style="position:relative;z-index:1;background:var(--paper);outline:1px solid var(--ink);padding:0"><a class="lockup" href="#s1" style="--m:96px"><img src="../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="96" height="96" style="width:96px;height:96px"><b style="font-size:34px">ETHALA</b></a></div>
+            <span class="mono" style="position:absolute;inset-block-start:14px;inset-inline-start:50%;font-weight:600">x</span>
+            <span class="mono" style="position:absolute;inset-block-end:14px;inset-inline-start:50%;font-weight:600">x</span>
+            <span class="mono" style="position:absolute;inset-inline-start:18px;inset-block-start:50%;font-weight:600">x</span>
+            <span class="mono" style="position:absolute;inset-inline-end:18px;inset-block-start:50%;font-weight:600">x</span>
+          </div>
+          <p class="note" style="margin:12px 0 0">x = half the mark height, on all four sides of the lockup (here 48 px for a 96 px mark).</p>
+        </div>
+        <div class="stage" data-space="public">
+          <p class="cap">Sizes (mark height) · the 34 and 44 px lockups already ship</p>
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:20px">
+            <figure style="margin:0;text-align:center;font-size:12px"><img src="../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="24" height="24" style="width:24px;height:24px;margin:auto"><figcaption>24 px<br>mark only, minimum</figcaption></figure>
+            <figure style="margin:0;text-align:center;font-size:12px"><span class="lockup" style="gap:7px"><img src="../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="28" height="28" style="width:28px;height:28px"><b style="font-size:14px">ETHALA</b></span><figcaption>28 px<br>lockup, minimum</figcaption></figure>
+            <figure style="margin:0;text-align:center;font-size:12px"><span class="lockup"><img src="../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="34" height="34"><b>ETHALA</b></span><figcaption>34 px<br>bars, flows</figcaption></figure>
+            <figure style="margin:0;text-align:center;font-size:12px"><span class="lockup lg"><img src="../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="44" height="44"><b>ETHALA</b></span><figcaption>44 px<br>entry, sign-in</figcaption></figure>
+          </div>
+          <p class="cap" style="margin-block-start:24px">App icon tile (the beige square original)</p>
+          <div style="display:flex;align-items:center;gap:16px"><img src="../../../../src/assets/brand/ethala-logo.svg" alt="" width="64" height="64" style="width:64px;height:64px;border-radius:14px"><span class="note">Source of launcher icons and favicons. Not used as an in-app logo; no corner clipping on the transparent mark.</span></div>
+        </div>
+      </div>
+
+      <div class="dd">
+        <figure class="do"><div class="fig" data-space="owner"><div style="padding:24px;outline:1.5px dashed var(--ink-soft)"><a class="lockup lg" href="#s1"><img src="../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="44" height="44"><b>ETHALA</b></a></div></div>
+          <figcaption><span class="tag"><svg class="i i16"><use href="#i-check"/></svg>Do</span>Set the lockup on its ground, with the clear space free of thread, art and text.</figcaption></figure>
+        <figure class="dont"><div class="fig" data-space="owner" style="display:flex;flex-wrap:wrap;gap:20px;justify-content:center;align-items:center">
+            <img src="../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="44" height="44" style="width:80px;height:44px">
+            <img src="../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="44" height="44" style="width:44px;height:44px;filter:hue-rotate(150deg) saturate(1.6)">
+            <span style="position:relative;display:inline-block"><img src="../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="44" height="44" style="width:44px;height:44px;transform:scaleX(-1)"><svg viewBox="0 0 80 44" width="80" height="44" style="position:absolute;inset-block-start:0;inset-inline-start:-18px;overflow:visible" aria-hidden="true"><path d="M0 30C26 6 54 40 80 14" fill="none" stroke="#A84F32" stroke-width="3" stroke-linecap="round"/></svg></span></div>
+          <figcaption><span class="tag"><svg class="i i16"><use href="#i-x"/></svg>Don't</span>Stretch it, recolour it, mirror it in RTL, or run a thread through the mark.</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- ============================== 02 PALETTE ============================== -->
+    <section class="sec" id="s2" aria-labelledby="h2">
+      <header>
+        <h2 id="h2"><span class="n">02</span>Palette</h2>
+        <p>The anchors and the three grounds are pinned. No new colour is needed: one neutral stroke, <code>#5F6E69</code>, is proposed for the locked rail only. Terracotta means <b>people and progress marks, restrictions, ending actions</b> — and it never marks a selection on its own.</p>
+        <div class="meta"><span class="st approved"><svg class="i i14"><use href="#i-check"/></svg>APPROVED</span> teal, terracotta, ink, the grounds · <span class="st proposed">PROPOSED</span> role wording, <code>#5F6E69</code> · source: guardian ruling, <code>src/index.css</code></div>
+      </header>
+
+      <h3>Anchors and grounds</h3>
+      <div class="sws">
+        <figure class="sw"><i style="background:#0B4B46"></i><div><b>Teal — the only action colour</b><span class="mono">#0B4B46 · --primary</span><br>On pills. 8.19–9.96:1 (measured).</div></figure>
+        <figure class="sw"><i style="background:#A84F32"></i><div><b>Terracotta — the thread</b><span class="mono">#A84F32 · --brand</span><br>Not an action colour. 4.51–5.48:1.</div></figure>
+        <figure class="sw"><i style="background:#18211F"></i><div><b>Ink</b><span class="mono">#18211F · --foreground</span><br>13.54–16.46:1. Selection outline.</div></figure>
+        <figure class="sw"><i style="background:#F5E7D6"></i><div><b>Owner ground</b><span class="mono">#F5E7D6 · surface #FFF9F2</span></div></figure>
+        <figure class="sw"><i style="background:#E3EEE9"></i><div><b>Sitter ground</b><span class="mono">#E3EEE9 · surface #F7FBF9</span></div></figure>
+        <figure class="sw"><i style="background:#F5F3EF"></i><div><b>Paper (entry, admin)</b><span class="mono">#F5F3EF · cards white</span></div></figure>
+      </div>
+
+      <h3>Supporting tones</h3>
+      <div class="sws">
+        <figure class="sw"><i style="background:#4F5E5A"></i><div><b>Ink soft</b><span class="mono">#4F5E5A · --muted-foreground</span><br>5.9:1. Secondary and locked text.</div></figure>
+        <figure class="sw"><i style="background:#F8E9E2"></i><div><b>Brand soft</b><span class="mono">#F8E9E2 · --brand-soft</span><br>People fill only (initials).</div></figure>
+        <figure class="sw"><i style="background:linear-gradient(90deg,#D6E9E2 50%,#D2E8E0 50%)"></i><div><b>Primary soft</b><span class="mono">#D6E9E2 owner · #D2E8E0 sitter · #D9EAE5 paper</span><br>Selected tab, never an action.</div></figure>
+        <figure class="sw"><i style="background:#073833"></i><div><b>Teal pressed</b><span class="mono">#073833 · --primary-hover</span></div></figure>
+        <figure class="sw"><i style="background:#8A4129"></i><div><b>Terracotta pressed</b><span class="mono">#8A4129 · --brand-hover</span><br>White on it 7.32:1.</div></figure>
+        <figure class="sw"><i style="background:#5F6E69"></i><div><b>Rail locked <span class="st proposed" style="height:20px">PROPOSED</span></b><span class="mono">#5F6E69</span><br>Stroke only, est. ≈4.5:1 — measure on all four surfaces.</div></figure>
+        <figure class="sw"><i style="background:#F5E7D6;box-shadow:inset 0 0 0 1px rgba(24,33,31,.14)"></i><div><b>Sand · Sky</b><span class="mono">#F5E7D6 · #E2EFF8</span><br>Animal-art ground, pending badge.</div></figure>
+        <figure class="sw"><i style="background:linear-gradient(90deg,#166534 25%,#9A5700 25% 50%,#B91C1C 50% 75%,#1D4ED8 75%)"></i><div><b>Semantic</b><span class="mono">#166534 · #9A5700 · #B91C1C · #1D4ED8</span><br>Always icon + word. Red = danger only.</div></figure>
+      </div>
+
+      <h3>Measured contrast — terracotta text on each ground</h3>
+      <div class="ctiles">
+        <div class="ctile" style="background:#F5E7D6;color:#A84F32"><strong>4.51</strong>owner ground</div>
+        <div class="ctile" style="background:#FFF9F2;color:#A84F32"><strong>5.24</strong>owner card</div>
+        <div class="ctile" style="background:#E3EEE9;color:#A84F32"><strong>4.61</strong>sitter ground</div>
+        <div class="ctile" style="background:#F7FBF9;color:#A84F32"><strong>5.25</strong>sitter card</div>
+        <div class="ctile" style="background:#F5F3EF;color:#A84F32"><strong>4.95</strong>paper</div>
+        <div class="ctile" style="background:#FFFFFF;color:#A84F32"><strong>5.48</strong>white</div>
+      </div>
+      <p class="note">Measured by the parent (WCAG), per the ruling. Teal 8.19–9.96:1 and ink 13.54–16.46:1 on the same surfaces. Not yet measured, so not claimed: <code>#5F6E69</code> on the four surfaces; terracotta initials on <code>--brand-soft</code> (est. 4.4–4.6; if under 4.5, set the initials in ink).</p>
+
+      <h3>Semantic roles</h3>
+      <div class="roles spec" data-space="owner" style="padding:0 20px;border-radius:24px;background:var(--ground)">
+        <div class="role"><h4>Action</h4><div><button class="pill" type="button" data-t="cta.open">Ouvrir un compte</button></div><p class="why">Teal <code>--primary</code>, always a pill, always a verb. The only action colour.</p></div>
+        <div class="role"><h4>People and progress marks</h4><div class="stack"><span class="initials" aria-hidden="true">AB</span><svg class="knot" viewBox="0 0 16 16" width="28" height="28" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/><circle class="fill" cx="8" cy="8" r="5"/></svg><svg class="knot" viewBox="0 0 16 16" width="28" height="28" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/><path class="fill" d="M3 8a5 5 0 0 0 10 0z"/></svg></div><p class="why">Terracotta on initials, knots, the thread. The status word is always written beside a knot.</p></div>
+        <div class="role"><h4>Restrictions</h4><div><span class="restr"><svg class="i i18"><use href="#i-x"/></svg><span data-t="restr">Chats uniquement</span></span></div><p class="why">What a sitter states they do not take. Terracotta text with an icon and a word.</p></div>
+        <div class="role"><h4>Ending actions</h4><div><button class="pill pill--ending" type="button" data-t="btn.wd">Retirer la demande</button></div><p class="why">Cancel, withdraw: a terracotta pill whose label is a verb, behind a confirmation. A thread end is never one.</p></div>
+        <div class="role"><h4>Selection</h4><div><span class="marker" aria-pressed="true"><span class="num" data-t="p1200">1 200 DA</span></span></div><p class="why">Ink outline and ink marker fill, plus <code>aria-current</code> / <code>aria-pressed</code>. Never terracotta alone.</p></div>
+        <div class="role"><h4>Locked</h4><div class="step-status" style="color:var(--ink-soft)"><svg class="knot" viewBox="0 0 16 16" width="28" height="28" aria-hidden="true" style="--knot-ground:var(--ground)"><circle cx="8" cy="8" r="5" fill="none" stroke="#5F6E69" stroke-width="2"/></svg><svg class="i i16"><use href="#i-lock"/></svg><span data-t="s.lock">Verrouillé</span></div><p class="why">Neutral <code>#5F6E69</code> ring and dotted segment, <code>--ink-soft</code> label. Not terracotta.</p></div>
+        <div class="role"><h4>Fit status</h4><div class="stack"><span class="fit fit-ok" style="margin:0"><svg class="i"><use href="#i-ok"/></svg><strong data-t="fit.ok">Confirmé</strong></span><span class="fit fit-ask" style="margin:0"><svg class="i"><use href="#i-ask"/></svg><strong data-t="fit.ask">À confirmer</strong></span></div><p class="why">Green check vs amber dashed circle: different icon and word, so amber never reads as terracotta.</p></div>
+      </div>
+
+      <div class="dd">
+        <figure class="do"><div class="fig" data-space="owner"><div class="stack spec" data-space="owner" style="background:none;padding:0"><button class="pill" type="button" data-t="cta.open">Ouvrir un compte</button><button class="pill pill--ending" type="button" data-t="btn.wd">Retirer la demande</button></div></div>
+          <figcaption><span class="tag"><svg class="i i16"><use href="#i-check"/></svg>Do</span>Teal carries the action; terracotta carries the ending verb. Two roles, two pills.</figcaption></figure>
+        <figure class="dont"><div class="fig" data-space="owner"><div class="stack spec" data-space="owner" style="background:none;padding:0"><button class="pill" type="button" style="background:var(--brand)" data-t="cta.open">Ouvrir un compte</button><span style="color:var(--brand);text-decoration:underline" data-t="cta.in">Se connecter</span></div></div>
+          <figcaption><span class="tag"><svg class="i i16"><use href="#i-x"/></svg>Don't</span>Use terracotta for a primary action or for a link: it would blur « act » with « thread » and « end ».</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- ============================== 03 TYPOGRAPHY ============================== -->
+    <section class="sec" id="s3" aria-labelledby="h3">
+      <header>
+        <h2 id="h3"><span class="n">03</span>Typography</h2>
+        <p>Readex Pro only, one variable family for Latin and Arabic, self-hosted (<code>@fontsource-variable/readex-pro</code>, OFL). Expression comes from weight, not from a second face: a headline splits <b>bold lead</b> and <span style="font-weight:300">light continuation</span>. This page loads the same files through <code>base.css</code>.</p>
+        <div class="meta"><span class="st approved">APPROVED</span> Readex Pro, one family · <span class="st proposed">PROPOSED</span> the bold/light display split, the persuade size · source: contract FORM, DESIGN.md Typography</div>
+      </header>
+
+      <h3>Display split in three languages</h3>
+      <div class="cols">
+        <div class="stage" data-space="public" lang="fr" dir="ltr"><p class="cap">FR</p><h4 class="disp" style="font-weight:400"><span class="lead">La garde de votre animal,</span> <span class="cont">en toute confiance.</span></h4></div>
+        <div class="stage" data-space="public" lang="en" dir="ltr"><p class="cap">EN</p><h4 class="disp" style="font-weight:400"><span class="lead">Care for your pet,</span> <span class="cont">with complete confidence.</span></h4></div>
+        <div class="stage ar-static" data-space="public" lang="ar" dir="rtl"><p class="cap">AR · RTL</p><h4 class="disp" style="font-weight:400"><span class="lead">رعاية حيوانك،</span> <span class="cont">بكل ثقة.</span></h4></div>
+      </div>
+
+      <h3>Task hierarchy (follows the language switch)</h3>
+      <div class="stage spec" data-space="owner">
+        <div class="ladder">
+          <div class="lad"><small>Headline · 600 · 28 / 36 px · 1.14<br>one per screen</small><div style="font-size:28px;font-weight:600;line-height:1.14;letter-spacing:-0.025em" data-t="rail.h">Candidature</div></div>
+          <div class="lad"><small>Title · 600 · 20 px · 1.25</small><div style="font-size:20px;font-weight:600;line-height:1.25" data-t="st.assess">Évaluation</div></div>
+          <div class="lad"><small>Name · 600 · 18 px · 1.3<br>user text in &lt;bdi&gt;</small><div style="font-size:18px;font-weight:600;line-height:1.3"><bdi>Amina B.</bdi></div></div>
+          <div class="lad"><small>Price · 600 · 22 px · tabular</small><div class="num" style="font-size:22px;font-weight:600;line-height:1.2" data-t="p1200">1 200 DA</div></div>
+          <div class="lad"><small>Body · 400 · 16 px · 1.625<br>56–70 ch</small><div style="font-size:16px;line-height:1.625" data-t="facts">10 questions, en une seule fois.</div></div>
+          <div class="lad"><small>Label · 500/600 · 15 px</small><div style="font-size:15px;font-weight:500" data-t="svc.board">Garde chez le pet-sitter</div></div>
+          <div class="lad" style="border:0"><small>Caption · 400 · 12 px</small><div style="font-size:12px;color:var(--ink-soft)" data-t="tag.ex">Exemple</div></div>
+        </div>
+      </div>
+      <p class="note">Sizes are the shipped DESIGN.md scale (APPROVED as baseline). The persuade display (<code>clamp(40px, 4.45vw, 72px)</code>, 1.04–1.06) is the only PROPOSED size and lives on entry surfaces only.</p>
+
+      <h3>Weights and line height</h3>
+      <div class="cols">
+        <div class="stage" data-space="public">
+          <div class="weights"><span style="font-weight:300">Aa<small>300 · display only, ≥ 28 px</small></span><span style="font-weight:400">Aa<small>400 body</small></span><span style="font-weight:500">Aa<small>500 label</small></span><span style="font-weight:600">Aa<small>600 title, name</small></span></div>
+          <div class="weights ar-static" lang="ar" dir="rtl" style="margin-block-start:16px"><span style="font-weight:300">رعاية<small style="font-family:var(--font)">300</small></span><span style="font-weight:400">رعاية<small style="font-family:var(--font)">400</small></span><span style="font-weight:500">رعاية<small style="font-family:var(--font)">500</small></span><span style="font-weight:600">رعاية<small style="font-family:var(--font)">600</small></span></div>
+        </div>
+        <div class="stage" data-space="public">
+          <p class="cap">Latin 1.5–1.625 · Arabic 1.7 · Arabic display 1.22–1.3</p>
+          <p lang="fr" style="margin:0;font-size:16px;line-height:1.55;max-width:44ch">Trouvez une personne adaptée à votre compagnon, près de chez vous.</p>
+          <p lang="ar" dir="rtl" style="margin:12px 0 0;font-size:16px;line-height:1.7;max-width:44ch">اعثر على شخص يناسب رفيقك، بالقرب منك.</p>
+        </div>
+      </div>
+
+      <div class="dd">
+        <figure class="do"><div class="fig" data-space="public" lang="ar" dir="rtl"><h4 class="disp ar-static" style="font-weight:400;font-size:clamp(26px,3vw,36px)"><span class="lead">رعاية حيوانك،</span> <span class="cont">بكل ثقة.</span></h4></div>
+          <figcaption><span class="tag"><svg class="i i16"><use href="#i-check"/></svg>Do</span>Split by weight; zero tracking and a taller line height in Arabic.</figcaption></figure>
+        <figure class="dont"><div class="fig" data-space="public" lang="ar" dir="rtl"><h4 class="disp" style="font-weight:600;font-size:clamp(26px,3vw,36px);letter-spacing:0.12em;line-height:1.05;text-transform:uppercase">رعاية حيوانك، بكل ثقة.</h4></div>
+          <figcaption><span class="tag"><svg class="i i16"><use href="#i-x"/></svg>Don't</span>Track or tighten Arabic, or uppercase running labels: letters stop joining.</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- ============================== 04 SHAPE ============================== -->
+    <section class="sec" id="s4" aria-labelledby="h4">
+      <header>
+        <h2 id="h4"><span class="n">04</span>Shape language</h2>
+        <p>One continuous, smooth, round-capped line; a knot is a small circle on it; a tick is its short end; the basted dotted segment is what is locked. The only supporting motif is one leaf-shaped loop (the sprig loop), drawn from the sprig pattern already on the welcome figure — not a new mascot or logo.</p>
+        <div class="meta"><span class="st approved">APPROVED</span> pill rule, radius scale · <span class="st proposed">PROPOSED</span> thread, knot, tick, basted segment, loop · source: contract OWN-WORLD, P03 prototype, DESIGN.md Shapes</div>
+      </header>
+      <div class="shapes">
+        <figure class="shp"><svg viewBox="0 0 160 84" aria-hidden="true"><path d="M8 62C48 62 52 22 84 22s40 40 68 40" fill="none" stroke="#A84F32" stroke-width="3" stroke-linecap="round"/></svg><div><b>Thread</b><br>3 px, round caps, <code>--brand</code>, smooth cubic only.</div></figure>
+        <figure class="shp"><svg viewBox="0 0 160 84" aria-hidden="true"><g transform="translate(8 14) scale(3.6)"><circle cx="8" cy="8" r="5" fill="#F5E7D6" stroke="#A84F32" stroke-width="2"/></g><g transform="translate(60 14) scale(3.6)"><path d="M3 8a5 5 0 0 0 10 0z" fill="#A84F32"/><circle cx="8" cy="8" r="5" fill="none" stroke="#A84F32" stroke-width="2"/></g><g transform="translate(112 14) scale(3.6)"><circle cx="8" cy="8" r="5" fill="#A84F32" stroke="#A84F32" stroke-width="2"/></g></svg><div><b>Knot</b><br>16 px, r 5, ring 2 px: to do · in progress · done. Words beside it.</div></figure>
+        <figure class="shp"><svg viewBox="0 0 160 84" aria-hidden="true"><rect x="64" y="34" width="22" height="3" rx="1.5" fill="#A84F32"/><rect x="92" y="14" width="56" height="44" rx="14" fill="#FFF9F2" stroke="#18211F" stroke-width="1.5"/></svg><div><b>Tick</b><br>22 × 3 px thread end, only beside an ink-outlined selection.</div></figure>
+        <figure class="shp"><svg viewBox="0 0 160 84" aria-hidden="true"><path d="M20 8V76" fill="none" stroke="#5F6E69" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/><circle cx="20" cy="22" r="7" fill="#fff" stroke="#5F6E69" stroke-width="2"/><circle cx="20" cy="60" r="7" fill="#fff" stroke="#5F6E69" stroke-width="2"/><text x="40" y="46" font-size="13" fill="#4F5E5A" font-family="Readex Pro">Verrouillé</text></svg><div><b>Basted segment</b><br>Dash 2 / gap 8, neutral <code>#5F6E69</code> when locked, labelled.</div></figure>
+        <figure class="shp"><svg viewBox="0 0 160 84" aria-hidden="true"><path d="M6 20C30 20 40 20 52 26C80 22 84 62 58 62C38 62 32 34 52 26C80 14 120 30 154 64" fill="none" stroke="#A84F32" stroke-width="3" stroke-linecap="round"/></svg><div><b>Sprig loop</b><br>One per thread, leaf-shaped, tip pointing along the travel.</div></figure>
+        <figure class="shp"><svg viewBox="0 0 160 84" aria-hidden="true"><rect x="6" y="14" width="148" height="52" rx="26" fill="#0B4B46"/><text x="80" y="46" text-anchor="middle" font-size="15" font-weight="500" fill="#fff" font-family="Readex Pro">Ouvrir un compte</text></svg><div><b>Pill</b><br>Every action; 44 px target minimum, 52–56 px primary.</div></figure>
+      </div>
+      <h3>Radius scale (unchanged, DESIGN.md) <span class="st approved">APPROVED</span></h3>
+      <div class="radii">
+        <div style="border-radius:10px">sm 10<br>chips</div><div style="border-radius:14px">md 14<br>inputs</div><div style="border-radius:18px">lg 18<br>tiles</div><div style="border-radius:22px">xl 22<br>cards, rows</div><div style="border-radius:28px">2xl 28<br>map panel</div><div style="border-radius:36px">3xl 36<br>sheets</div><div style="border-radius:999px;width:120px">full<br>pills</div>
+      </div>
+      <p class="note">The P03 sketch used 16, 20, 24 px in places; the proposal snaps them to 18, 22, 28 so no new radius is introduced.</p>
+      <div class="dd">
+        <figure class="do"><div class="fig" data-space="public"><svg viewBox="0 0 240 90" width="100%" style="max-width:300px" aria-hidden="true"><path d="M8 70C60 70 70 30 110 30c20 0 30 24 14 30-14 5-24-14-8-26 40-30 90 6 116 40" fill="none" stroke="#A84F32" stroke-width="3" stroke-linecap="round"/></svg></div>
+          <figcaption><span class="tag"><svg class="i i16"><use href="#i-check"/></svg>Do</span>One smooth line and one loop.</figcaption></figure>
+        <figure class="dont"><div class="fig" data-space="public"><svg viewBox="0 0 240 90" width="100%" style="max-width:300px" aria-hidden="true"><path d="M6 60c14-40 26 20 40-18s26 30 40-10 26 34 40-12 26 32 40-6 26 24 40-6" fill="none" stroke="#A84F32" stroke-width="2" stroke-linecap="round"/><path d="M6 76c14-30 26 14 40-12s26 24 40-6 26 26 40-8 26 24 40-4 26 14 40-2" fill="none" stroke="#A84F32" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <figcaption><span class="tag"><svg class="i i16"><use href="#i-x"/></svg>Don't</span>Add squiggles or a second thread: it turns into generic decoration.</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- ============================== 05 ILLUSTRATION ============================== -->
+    <section class="sec" id="s5" aria-labelledby="h5">
+      <header>
+        <h2 id="h5"><span class="n">05</span>Illustration composition</h2>
+        <p>The supplied 3D clay pictures are used by their catalogued purpose and never redrawn. They are placed, not decorated: large, bleeding off the bottom edge on entry, small and round in task chips. The thread runs <b>behind</b> the art so it tucks under the hand. In RTL the layout and the thread mirror; the art never does.</p>
+        <div class="meta"><span class="st approved">APPROVED</span> the pictures and their purposes · <span class="st proposed">PROPOSED</span> placement, crop and safe zones · source: <code>ASSET-CATALOG.md</code>, <code>FIXTURES.md</code>, le-fil/entry.html</div>
+      </header>
+
+      <div class="only-desk">
+        <h3>/welcome at 1440 — LTR (FR) and RTL (AR)</h3>
+        <div class="cols" style="grid-template-columns:1fr">
+          <div class="hero-demo spec" data-loc="fr" aria-label="Diagram: welcome composition, left to right">
+            <svg class="thr" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="tp p-ltr" d="M118 262C118 284 132 296 150 306C184 300 180 338 154 338C134 338 126 314 150 306C215 292 500 430 653 483"/><path class="tp p-rtl" d="M905 262C905 284 890 296 868 306C834 300 838 338 864 338C884 338 892 314 868 306C803 292 480 380 281 453"/></svg>
+            <img class="art a-own" src="../../../../src/assets/illustrations/journeys/owner-1200.webp" srcset="../../../../src/assets/illustrations/journeys/owner-600.webp 600w, ../../../../src/assets/illustrations/journeys/owner-1200.webp 1200w" sizes="42vw" width="1200" height="831" alt="" decoding="async">
+            <img class="art a-sit" src="../../../../src/assets/illustrations/journeys/sitter-1200.webp" srcset="../../../../src/assets/illustrations/journeys/sitter-600.webp 600w, ../../../../src/assets/illustrations/journeys/sitter-1200.webp 1200w" sizes="49vw" width="1200" height="992" alt="" decoding="async">
+            <div class="copy"><h4><span class="lead" data-t="h.lead">La garde de votre animal,</span> <span class="cont" data-t="h.cont">en toute confiance.</span></h4><p class="sub" data-t="sub">Trouvez une personne adaptée à votre compagnon, près de chez vous.</p></div>
+            <div class="pills"><span class="pill" data-t="cta.open">Ouvrir un compte</span><span class="pill pill--quiet" style="background:var(--paper)" data-t="cta.in">Se connecter</span></div>
+          </div>
+          <div class="hero-demo spec" data-loc="ar" aria-label="Diagram: welcome composition, right to left">
+            <svg class="thr" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="tp p-ltr" d="M118 262C118 284 132 296 150 306C184 300 180 338 154 338C134 338 126 314 150 306C215 292 500 430 653 483"/><path class="tp p-rtl" d="M905 262C905 284 890 296 868 306C834 300 838 338 864 338C884 338 892 314 868 306C803 292 480 380 281 453"/></svg>
+            <img class="art a-own" src="../../../../src/assets/illustrations/journeys/owner-1200.webp" srcset="../../../../src/assets/illustrations/journeys/owner-600.webp 600w, ../../../../src/assets/illustrations/journeys/owner-1200.webp 1200w" sizes="42vw" width="1200" height="831" alt="" decoding="async">
+            <img class="art a-sit" src="../../../../src/assets/illustrations/journeys/sitter-1200.webp" srcset="../../../../src/assets/illustrations/journeys/sitter-600.webp 600w, ../../../../src/assets/illustrations/journeys/sitter-1200.webp 1200w" sizes="49vw" width="1200" height="992" alt="" decoding="async">
+            <div class="copy"><h4><span class="lead" data-t="h.lead">La garde de votre animal,</span> <span class="cont" data-t="h.cont">en toute confiance.</span></h4><p class="sub" data-t="sub">Trouvez une personne adaptée à votre compagnon, près de chez vous.</p></div>
+            <div class="pills"><span class="pill" data-t="cta.open">Ouvrir un compte</span><span class="pill pill--quiet" style="background:var(--paper)" data-t="cta.in">Se connecter</span></div>
+          </div>
+        </div>
+        <p class="note">Hand-placed from the P03 anchors (owner head at 45 % / 14.5 % of its picture; sitter hand at 23.5 % / 69 %, and 63 % / 61.5 % in RTL). Diagrammatic, not measured against the app. In RTL the copy block and the pills mirror, the owner art moves to the inline start, and the sitter art keeps its orientation, so the thread ends at the other hand.</p>
+      </div>
+
+      <h3>/welcome at 390 — thread drops from the lower pill into the art</h3>
+      <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),300px));justify-content:start">
+        <div class="mob spec" data-loc="fr" aria-label="Diagram: mobile welcome, left to right">
+          <svg class="thr" viewBox="0 0 300 560" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="tp p-ltr" d="M200 273C200 296 194 306 186 316C156 310 160 348 184 348C204 348 210 324 186 316C156 308 61 400 51 484"/><path class="tp p-rtl" d="M93 273C93 296 100 306 106 316C76 310 80 348 104 348C124 348 130 324 106 316C76 308 61 400 51 484"/></svg>
+          <img class="art" src="../../../../src/assets/illustrations/journeys/owner-1200.webp" srcset="../../../../src/assets/illustrations/journeys/owner-600.webp 600w, ../../../../src/assets/illustrations/journeys/owner-1200.webp 1200w" sizes="300px" width="1200" height="831" alt="" decoding="async">
+          <div class="copy"><h4><span class="lead" data-t="h.lead">La garde de votre animal,</span> <span class="cont" data-t="h.cont">en toute confiance.</span></h4><p class="sub" data-t="sub">Trouvez une personne adaptée à votre compagnon, près de chez vous.</p></div>
+          <div class="pills"><span class="pill" data-t="cta.open">Ouvrir un compte</span><span class="pill pill--quiet" style="background:var(--paper)" data-t="cta.in">Se connecter</span></div>
+        </div>
+        <div class="mob spec" data-loc="ar" aria-label="Diagram: mobile welcome, right to left">
+          <svg class="thr" viewBox="0 0 300 560" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="tp p-ltr" d="M200 273C200 296 194 306 186 316C156 310 160 348 184 348C204 348 210 324 186 316C156 308 61 400 51 484"/><path class="tp p-rtl" d="M93 273C93 296 100 306 106 316C76 310 80 348 104 348C124 348 130 324 106 316C76 308 61 400 51 484"/></svg>
+          <img class="art" src="../../../../src/assets/illustrations/journeys/owner-1200.webp" srcset="../../../../src/assets/illustrations/journeys/owner-600.webp 600w, ../../../../src/assets/illustrations/journeys/owner-1200.webp 1200w" sizes="300px" width="1200" height="831" alt="" decoding="async">
+          <div class="copy"><h4><span class="lead" data-t="h.lead">La garde de votre animal,</span> <span class="cont" data-t="h.cont">en toute confiance.</span></h4><p class="sub" data-t="sub">Trouvez une personne adaptée à votre compagnon, près de chez vous.</p></div>
+          <div class="pills"><span class="pill" data-t="cta.open">Ouvrir un compte</span><span class="pill pill--quiet" style="background:var(--paper)" data-t="cta.in">Se connecter</span></div>
+        </div>
+      </div>
+      <p class="note">On mobile the full-bleed art is physically identical in both directions; the thread runs to the same point on the dog's back and only its approach mirrors. The thread then continues into the next section toward the sitter's hand (see the P03 entry).</p>
+
+      <h3>Safe zones and rules <span class="st proposed">PROPOSED</span></h3>
+      <ul>
+        <li><b>Copy zone</b> (inline-start 7/12 on desktop, full width on mobile) is opaque paper: nothing but the thread's start passes behind it, and the art never enters it.</li>
+        <li><b>Bleed</b>: entry art crosses the bottom edge by 8–12 % of its own width; at most 6–7 % off a side. Never crop a face or a hand.</li>
+        <li><b>Layer order</b>: ground, thread, art, copy block, pills. The thread never touches the teal pill edge so it cannot read as an underline.</li>
+        <li><b>Alpha</b>: transparent WebP on the ground; on <code>#F5E7D6</code> art grounds nothing is added; no shadow, no outline filter.</li>
+        <li><b>RTL</b>: geometry mirrors, pictures do not. Alt text is empty because the art is decorative and the meaning is in the headline.</li>
+      </ul>
+
+      <h3>Existing pictures and their roles</h3>
+      <div class="assets">
+        <figure class="asset"><div class="ph"><img src="../../../../src/assets/illustrations/journeys/owner-600.webp" alt="" width="600" height="416"></div><figcaption><b>journeys/owner</b>a dog and a cat, no person: the animals to be cared for; role choice, owner side, « Faire garder mon animal ».</figcaption></figure>
+        <figure class="asset"><div class="ph"><img src="../../../../src/assets/illustrations/journeys/sitter-600.webp" alt="" width="600" height="496"></div><figcaption><b>journeys/sitter</b>a person feeding a dog (the master is named « playing, dog and cat »; described by what it shows); role choice, sitter side, « Devenir pet-sitter ».</figcaption></figure>
+        <figure class="asset"><div class="ph"><img src="../../../../src/assets/illustrations/services/boarding-600.webp" alt="" width="600" height="753"></div><figcaption><b>services/boarding</b>a man at home holding a dog and a cat; service choice « Garde chez le pet-sitter ». Never beside a named sitter: it would read as their portrait.</figcaption></figure>
+        <figure class="asset"><div class="ph"><img src="../../../../src/assets/illustrations/services/walking-600.webp" alt="" width="600" height="600"></div><figcaption><b>services/walking</b>a man walking four dogs; service choice « Promenade ». Same rule.</figcaption></figure>
+        <figure class="asset"><div class="ph"><img src="../../../../src/assets/illustrations/application/application-intro-600.webp" alt="" width="600" height="294"></div><figcaption><b>application/intro</b>a cat asleep on books; admission hub intro, beside the rail (desktop only).</figcaption></figure>
+        <figure class="asset"><div class="ph"><img src="../../../../src/assets/illustrations/application/commitments-600.webp" alt="" width="600" height="598"></div><figcaption><b>application/commitments</b>a dog high-fiving a hand; the commitments step.</figcaption></figure>
+        <figure class="asset"><div class="ph" style="gap:6px;grid-auto-flow:column"><img src="../../../../src/assets/illustrations/animals/dog-192.webp" alt="" width="64" height="64" style="width:56px;height:56px"><img src="../../../../src/assets/illustrations/animals/cat-192.webp" alt="" width="64" height="64" style="width:56px;height:56px"><img src="../../../../src/assets/illustrations/animals/rabbit-192.webp" alt="" width="64" height="64" style="width:56px;height:56px"></div><figcaption><b>animals/*</b>portraits in chips, animal choice and empty states, in round tiles; always named in text.</figcaption></figure>
+      </div>
+      <p class="note">Roles follow <code>FIXTURES.md</code> and the P03 prototypes; <code>ASSET-CATALOG.md</code> itself lists masters and dimensions, not screen purposes. <code>welcome-landscape-*</code> / <code>welcome-portrait-*</code> (a woman with a large dog and a cat) stay the /welcome signature hero (Gate B, 2026-12-11); the journeys pair follows it on the same page. Each picture above carries its real intrinsic size (600 px wide WebP; 1200 px variants).</p>
+
+      <div class="dd">
+        <figure class="do"><div class="fig" data-space="public" style="min-height:190px"><svg viewBox="0 0 240 150" width="100%" style="max-width:300px;position:absolute;inset:0;margin:auto" aria-hidden="true"><path d="M10 30C70 30 80 110 150 110S200 80 236 100" fill="none" stroke="#A84F32" stroke-width="3" stroke-linecap="round"/></svg><img src="../../../../src/assets/illustrations/journeys/owner-600.webp" alt="" width="600" height="416" style="position:relative;width:78%;margin-block-start:28px"></div>
+          <figcaption><span class="tag"><svg class="i i16"><use href="#i-check"/></svg>Do</span>Thread behind the art, art in its own orientation in LTR and RTL.</figcaption></figure>
+        <figure class="dont"><div class="fig" data-space="public" style="min-height:190px"><img src="../../../../src/assets/illustrations/journeys/owner-600.webp" alt="" width="600" height="416" style="position:relative;width:78%;margin-block-start:28px;transform:scaleX(-1)"><svg viewBox="0 0 240 150" width="100%" style="max-width:300px;position:absolute;inset:0;margin:auto;z-index:2" aria-hidden="true"><path d="M10 40C70 120 100 20 150 80S200 50 236 90" fill="none" stroke="#A84F32" stroke-width="3" stroke-linecap="round"/></svg></div>
+          <figcaption><span class="tag"><svg class="i i16"><use href="#i-x"/></svg>Don't</span>Mirror the picture for RTL, or draw the thread over the figures and faces.</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- ============================== 06 ICONOGRAPHY ============================== -->
+    <section class="sec" id="s6" aria-labelledby="h6">
+      <header>
+        <h2 id="h6"><span class="n">06</span>Iconography</h2>
+        <p>Lucide first, stroke 1.75–2 (2.2 for the current tab), round caps and joins, no fills. An <b>action icon</b> sits inside a labelled control and carries no meaning alone; a <b>pictogram</b> sits beside its words and is <code>aria-hidden</code>. Only icons with an inherent direction mirror in RTL.</p>
+        <div class="meta"><span class="st approved">APPROVED</span> Lucide-first, custom only where missing · <span class="st proposed">PROPOSED</span> stroke range and mirror list · source: DESIGN.md Iconography, P03 symbol set</div>
+      </header>
+      <div class="cols">
+        <div class="stage spec" data-space="owner" dir="ltr" lang="fr" data-loc="fr"><p class="cap">LTR</p>
+          <div class="icons">
+            <div class="ico"><svg class="i"><use href="#i-home"/></svg>home<em>fixed</em></div>
+            <div class="ico"><svg class="i"><use href="#i-requests"/></svg>requests<em>fixed</em></div>
+            <div class="ico"><svg class="i"><use href="#i-messages"/></svg>messages<em>fixed</em></div>
+            <div class="ico"><svg class="i"><use href="#i-account"/></svg>account<em>fixed</em></div>
+            <div class="ico"><svg class="i"><use href="#i-zone"/></svg>zone<em>fixed</em></div>
+            <div class="ico"><svg class="i"><use href="#i-sliders"/></svg>filters<em>fixed</em></div>
+            <div class="ico"><svg class="i"><use href="#i-ok"/></svg>confirmed<em>fixed</em></div>
+            <div class="ico"><svg class="i"><use href="#i-ask"/></svg>to confirm<em>fixed</em></div>
+            <div class="ico"><svg class="i"><use href="#i-lock"/></svg>locked<em>fixed</em></div>
+            <div class="ico"><svg class="i"><use href="#i-info"/></svg>demo notice<em>fixed</em></div>
+            <div class="ico"><svg class="i mirror"><use href="#i-arrow"/></svg>arrow<em>mirrors</em></div>
+            <div class="ico"><svg class="i mirror"><use href="#i-prev"/></svg>previous<em>mirrors</em></div>
+            <div class="ico"><svg class="i mirror"><use href="#i-next"/></svg>next<em>mirrors</em></div>
+          </div>
+        </div>
+        <div class="stage" data-space="owner" dir="rtl" lang="ar"><p class="cap">RTL</p>
+          <div class="icons">
+            <div class="ico"><svg class="i"><use href="#i-home"/></svg>home<em>fixed</em></div>
+            <div class="ico"><svg class="i"><use href="#i-requests"/></svg>requests<em>fixed</em></div>
+            <div class="ico"><svg class="i"><use href="#i-messages"/></svg>messages<em>fixed</em></div>
+            <div class="ico"><svg class="i"><use href="#i-account"/></svg>account<em>fixed</em></div>
+            <div class="ico"><svg class="i"><use href="#i-zone"/></svg>zone<em>fixed</em></div>
+            <div class="ico"><svg class="i"><use href="#i-sliders"/></svg>filters<em>fixed</em></div>
+            <div class="ico"><svg class="i"><use href="#i-ok"/></svg>confirmed<em>fixed</em></div>
+            <div class="ico"><svg class="i"><use href="#i-ask"/></svg>to confirm<em>fixed</em></div>
+            <div class="ico"><svg class="i"><use href="#i-lock"/></svg>locked<em>fixed</em></div>
+            <div class="ico"><svg class="i"><use href="#i-info"/></svg>demo notice<em>fixed</em></div>
+            <div class="ico"><svg class="i mirror"><use href="#i-arrow"/></svg>arrow<em>mirrors</em></div>
+            <div class="ico"><svg class="i mirror"><use href="#i-prev"/></svg>previous<em>mirrors</em></div>
+            <div class="ico"><svg class="i mirror"><use href="#i-next"/></svg>next<em>mirrors</em></div>
+          </div>
+        </div>
+      </div>
+      <h3>Action icon vs pictogram, sizes and states</h3>
+      <div class="stage spec" data-space="owner">
+        <div class="stack">
+          <button class="pill" type="button"><span data-t="cta.cont">Continuer l'évaluation</span><svg class="i i18 mirror"><use href="#i-arrow"/></svg></button>
+          <span class="place" style="margin:0"><svg class="i i16"><use href="#i-zone"/></svg><bdi>Hydra</bdi></span>
+          <span class="step-status"><svg class="i i14"><use href="#i-lock"/></svg><span data-t="s.lock">Verrouillé</span></span>
+          <span class="stack" style="gap:10px;color:var(--ink-soft)"><svg class="i i14"><use href="#i-zone"/></svg><svg class="i i16"><use href="#i-zone"/></svg><svg class="i i18"><use href="#i-zone"/></svg><svg class="i"><use href="#i-zone"/></svg><svg class="i i22"><use href="#i-zone"/></svg></span>
+        </div>
+        <p class="note" style="margin-block-end:0">14 px bylines and facts · 16–18 px buttons and chips · 20–22 px rows and bars. Disabled controls keep the icon and state the reason in text. Tab bar: current tab goes from 1.75 to 2.2 stroke, with a teal tint and a bold label.</p>
+      </div>
+      <div class="dd">
+        <figure class="do"><div class="fig spec" data-space="owner"><span class="fit fit-ask" style="margin:0"><svg class="i"><use href="#i-ask"/></svg><strong data-t="fit.ask">À confirmer</strong><span data-t="fit.with">avec ce pet-sitter</span></span></div>
+          <figcaption><span class="tag"><svg class="i i16"><use href="#i-check"/></svg>Do</span>A status icon always travels with its word.</figcaption></figure>
+        <figure class="dont"><div class="fig" data-space="owner" style="display:flex;gap:18px;align-items:center;justify-content:center"><svg class="i" style="color:var(--success)"><use href="#i-ok"/></svg><svg class="i" style="color:var(--warning);stroke-width:3.2"><use href="#i-ask"/></svg><svg class="i" style="color:var(--brand);fill:var(--brand)"><use href="#i-lock"/></svg></div>
+          <figcaption><span class="tag"><svg class="i i16"><use href="#i-x"/></svg>Don't</span>Icon alone, a heavier stroke, or filled glyphs; status by colour only.</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- ============================== 07 SURFACES ============================== -->
+    <section class="sec" id="s7" aria-labelledby="h7">
+      <header>
+        <h2 id="h7"><span class="n">07</span>Surfaces and elevation</h2>
+        <p>Structure comes from space, type and a hairline first; a surface on the ground second; real elevation only for what floats. Le Fil rests cards with a 1 px hairline ring instead of a shadow, and draws <b>selection as an ink outline</b>.</p>
+        <div class="meta"><span class="st approved">APPROVED</span> the One Idea Per Card and Floating Means Raised rules · <span class="st proposed">PROPOSED</span> hairline-ring resting card; ink selection outline · source: DESIGN.md Elevation, le-fil/discovery.html</div>
+      </header>
+      <div class="e-ground-wrap" data-space="owner" style="margin-block-start:16px">
+        <div class="elev">
+          <div class="e-paper"><b>Paper</b><br>The ground of the space. No texture, no gradient.</div>
+          <div class="e-card"><b>Card</b><br>Surface colour + 1 px hairline <code>--border</code>. Radius xl 22.</div>
+          <div class="e-raised"><b>Raised</b><br>Only what floats (map preview, sheets, popovers): hairline + one soft tinted shadow.</div>
+          <div class="e-select"><b>Selected</b><br>1.5 px inset ink outline. In forced colours it becomes a 2 px <code>CanvasText</code> outline.</div>
+        </div>
+      </div>
+      <div class="dd">
+        <figure class="do"><div class="fig" data-space="sitter"><div class="e-card" style="padding:14px 16px;border-radius:22px;width:100%;max-width:280px;font-size:14px"><b>Évaluation</b><br><span style="color:var(--ink-soft)">One idea, one surface.</span></div></div>
+          <figcaption><span class="tag"><svg class="i i16"><use href="#i-check"/></svg>Do</span>A flat card on the ground, divided inside by space and hairlines.</figcaption></figure>
+        <figure class="dont"><div class="fig" data-space="sitter"><div style="padding:14px;border-radius:22px;width:100%;max-width:280px;background:#fff;box-shadow:0 14px 34px rgba(0,0,0,.28)"><div style="padding:12px;border-radius:18px;background:#fff;box-shadow:0 10px 24px rgba(0,0,0,.25);font-size:14px"><b>Évaluation</b></div></div></div>
+          <figcaption><span class="tag"><svg class="i i16"><use href="#i-x"/></svg>Don't</span>Nest a card in a card, or put a heavy black shadow on a resting surface.</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- ============================== 08 THREAD ============================== -->
+    <section class="sec" id="s8" aria-labelledby="h8">
+      <header>
+        <h2 id="h8"><span class="n">08</span>The signature graphic principle: the thread grammar</h2>
+        <p>One principle recognisable on every surface, never a mascot. <b>One thread per surface.</b> The surface class decides how much of it appears: <b>Persuade</b> surfaces get the full thread; <b>Operate</b> surfaces get only the <b>tick</b> and the <b>rail</b>; <b>Read</b> surfaces get none. The thread is always decorative or a mark beside written words — it never carries a state alone.</p>
+        <div class="meta"><span class="st approved">APPROVED</span> direction « Le Fil » (Gate A) · <span class="st proposed">PROPOSED</span> the three-class grammar · source: contract THESIS and FORM, guardian ruling #1–#3</div>
+      </header>
+      <div class="tiers">
+        <figure class="tier"><svg viewBox="0 0 240 140" aria-hidden="true"><rect width="240" height="140" rx="14" fill="#F5F3EF"/><rect class="wf" x="14" y="14" width="110" height="10" rx="5"/><rect class="wf" x="14" y="30" width="80" height="10" rx="5" opacity=".6"/><rect x="14" y="52" width="58" height="18" rx="9" fill="#0B4B46"/><rect x="78" y="52" width="46" height="18" rx="9" fill="none" stroke="#0B4B46" stroke-width="1.5"/><path d="M42 61C42 80 54 84 64 92C80 90 78 108 64 108C54 108 52 96 64 92C110 86 150 110 190 112" class="wl"/><rect class="wf" x="-6" y="96" width="70" height="50" rx="20"/><rect class="wf" x="170" y="82" width="80" height="64" rx="24"/></svg><b>Persuade</b>Welcome, role choice, sign-in and account opening. The full thread, once, plus the sprig loop. <span class="st proposed" style="height:22px">full thread</span></figure>
+        <figure class="tier"><svg viewBox="0 0 240 140" aria-hidden="true"><rect width="240" height="140" rx="14" fill="#F5E7D6"/><rect x="14" y="14" width="118" height="30" rx="12" fill="#FFF9F2" stroke="#18211F" stroke-width="1.5"/><rect x="132" y="27" width="14" height="3" rx="1.5" fill="#A84F32"/><rect class="wf" x="14" y="52" width="118" height="26" rx="12" opacity=".7"/><rect class="wf" x="14" y="86" width="118" height="26" rx="12" opacity=".7"/><rect class="wf" x="156" y="14" width="70" height="98" rx="14" opacity=".5"/><path d="M178 70v34" stroke="#A84F32" stroke-width="2.5" stroke-linecap="round" opacity="0"/></svg><b>Operate — tick</b>Explore list and map, requests, messages. Only the tick beside an ink-outlined selection, on the row and its zone. <span class="st proposed" style="height:22px">tick only</span></figure>
+        <figure class="tier"><svg viewBox="0 0 240 140" aria-hidden="true"><rect width="240" height="140" rx="14" fill="#E3EEE9"/><path d="M30 24V76" stroke="#A84F32" stroke-width="2.5" stroke-linecap="round"/><path d="M30 92V124" stroke="#5F6E69" stroke-width="2.5" stroke-dasharray="1.5 6" stroke-linecap="round"/><circle cx="30" cy="24" r="6" fill="#A84F32"/><circle cx="30" cy="50" r="6" fill="#A84F32"/><circle cx="30" cy="76" r="6" fill="#E3EEE9" stroke="#A84F32" stroke-width="2"/><circle cx="30" cy="104" r="6" fill="#E3EEE9" stroke="#5F6E69" stroke-width="2"/><rect class="wf" x="48" y="19" width="80" height="10" rx="5"/><rect class="wf" x="48" y="45" width="96" height="10" rx="5"/><rect class="wf" x="48" y="71" width="70" height="10" rx="5"/><rect class="wf" x="48" y="99" width="88" height="10" rx="5" opacity=".5"/><rect x="156" y="64" width="64" height="22" rx="11" fill="#0B4B46"/></svg><b>Operate — rail</b>Admission hub, request tracking (proposed second use). Knots on a vertical thread, each with a written status. <span class="st proposed" style="height:22px">rail</span></figure>
+        <figure class="tier"><svg viewBox="0 0 240 140" aria-hidden="true"><rect width="240" height="140" rx="14" fill="#F5F3EF"/><rect class="wf" x="20" y="18" width="110" height="12" rx="6"/><rect class="wf" x="20" y="44" width="200" height="8" rx="4" opacity=".6"/><rect class="wf" x="20" y="60" width="190" height="8" rx="4" opacity=".6"/><rect class="wf" x="20" y="76" width="205" height="8" rx="4" opacity=".6"/><rect class="wf" x="20" y="92" width="150" height="8" rx="4" opacity=".6"/></svg><b>Everything else — none</b>Read surfaces (help, policies) and the Operate screens with no list↔map or progress: public sitter profile, settings, a message thread, the whole admin demo. Typography and spacing do the work. <span class="st proposed" style="height:22px">no thread</span></figure>
+      </div>
+      <h3>Anatomy and conditions (ruling) <span class="st proposed">PROPOSED</span></h3>
+      <ul>
+        <li><b>Thread</b>: <code>aria-hidden</code>, no meaning or state; never under or over text; never touches the teal pill edge; drawn at rest under reduced motion.</li>
+        <li><b>Knot</b>: fill is never the only cue; the status word is always visible text; no knot or segment is clickable.</li>
+        <li><b>Tick</b>: a thread end, <code>aria-hidden</code>, under 24 px wide, only beside an ink outline; a tick without the outline is rejected.</li>
+        <li><b>Locked</b>: neutral <code>#5F6E69</code> ring and dotted segment, <code>--ink-soft</code> label, the word « Verrouillé ».</li>
+      </ul>
+      <div class="dd">
+        <figure class="do"><div class="fig" data-space="public"><svg viewBox="0 0 240 120" width="100%" style="max-width:280px" aria-hidden="true"><rect width="240" height="120" rx="12" fill="#F5F3EF" stroke="#DFDAD1"/><rect x="14" y="14" width="96" height="9" rx="4.5" fill="#E9E6DF"/><rect x="14" y="48" width="56" height="18" rx="9" fill="#0B4B46"/><path d="M42 57C42 74 60 74 64 88C100 90 150 100 214 108" fill="none" stroke="#A84F32" stroke-width="2.6" stroke-linecap="round"/></svg></div>
+          <figcaption><span class="tag"><svg class="i i16"><use href="#i-check"/></svg>Do</span>Persuade surface: one thread, from behind the pill.</figcaption></figure>
+        <figure class="dont"><div class="fig" data-space="owner"><svg viewBox="0 0 240 120" width="100%" style="max-width:280px;position:relative;z-index:1" aria-hidden="true"><rect x="8" y="10" width="224" height="30" rx="12" fill="#FFF9F2" stroke="#18211F" stroke-width="1.5"/><rect x="8" y="48" width="224" height="30" rx="12" fill="#FFF9F2" opacity=".7"/><rect x="8" y="86" width="224" height="26" rx="12" fill="#FFF9F2" opacity=".7"/><path d="M14 8C80 40 100 20 140 58S200 80 232 110" fill="none" stroke="#A84F32" stroke-width="2.6" stroke-linecap="round"/></svg></div>
+          <figcaption><span class="tag"><svg class="i i16"><use href="#i-x"/></svg>Don't</span>Run a thread across an Operate list: decoration over a task.</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- ============================== 09 SPACES ============================== -->
+    <section class="sec" id="s9" aria-labelledby="h9">
+      <header>
+        <h2 id="h9"><span class="n">09</span>Differentiation by space</h2>
+        <p>One identity, four grounds. Only the tokens move: the ground, surface, hairline, tint and soft teal change per space, set once by <code>data-space</code>; components read the same variables. The thread's share changes with the surface class, not the space.</p>
+        <div class="meta"><span class="st approved">APPROVED</span> owner and sitter grounds, entry paper · <span class="st proposed">PROPOSED</span> admin = paper with white cards and no thread · source: ruling #5, <code>SpaceTheme</code></div>
+      </header>
+      <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">
+        <div class="stage spec board" data-space="owner" data-loc="primary"><p class="cap">Owner — warm · Operate: tick</p>
+          <span class="lockup"><img src="../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="34" height="34"><b>ETHALA</b></span>
+          <ol class="rows" style="margin-block-start:16px"><li class="row is-selected"><span class="initials" aria-hidden="true">AB</span><div><h4 class="name" style="margin:0"><bdi>Amina B.</bdi></h4><p class="place"><svg class="i i16"><use href="#i-zone"/></svg><span data-t="r.place1">Hydra, Alger</span></p></div><span class="tick" aria-hidden="true"></span></li></ol>
+          <div class="bar4" style="margin-block-start:16px"><button type="button" aria-current="page"><svg class="i"><use href="#i-home"/></svg><span data-t="nav.home">Accueil</span></button><button type="button"><svg class="i"><use href="#i-requests"/></svg><span data-t="nav.req">Demandes</span></button><button type="button"><svg class="i"><use href="#i-messages"/></svg><span data-t="nav.msg">Messages</span></button><button type="button"><svg class="i"><use href="#i-account"/></svg><span data-t="nav.acc">Compte</span></button></div>
+        </div>
+        <div class="stage spec board" data-space="sitter" data-loc="primary"><p class="cap">Sitter — sage · Operate: rail</p>
+          <span class="lockup"><img src="../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="34" height="34"><b>ETHALA</b></span>
+          <ol class="steps" style="margin-block-start:12px">
+            <li class="step"><div class="step-link"><svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/><circle class="fill" cx="8" cy="8" r="5"/></svg><span><span class="step-label" data-t="st.care">Garde et sécurité</span><span class="step-status" data-t="s.done">Terminé</span></span></div></li>
+            <li class="step is-current"><div class="step-link" aria-current="step"><svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/><path class="fill" d="M3 8a5 5 0 0 0 10 0z"/></svg><span><span class="step-label" data-t="st.assess">Évaluation</span><span class="step-status" data-t="s.cur">En cours</span></span></div></li>
+            <li class="step"><div class="step-link"><svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/></svg><span><span class="step-label" data-t="st.id">Identité</span><span class="step-status" data-t="s.todo">À faire</span></span></div></li>
+          </ol>
+          <div class="bar4" style="margin-block-start:16px"><button type="button"><svg class="i"><use href="#i-home"/></svg><span data-t="nav.home">Accueil</span></button><button type="button"><svg class="i"><use href="#i-requests"/></svg><span data-t="nav.req">Demandes</span></button><button type="button"><svg class="i"><use href="#i-messages"/></svg><span data-t="nav.msg">Messages</span></button><button type="button" aria-current="page"><svg class="i"><use href="#i-account"/></svg><span data-t="nav.acc">Compte</span></button></div>
+        </div>
+        <div class="stage spec board" data-space="admin" data-loc="primary"><p class="cap">Admin demo — paper, white cards · Read: no thread, no knots</p>
+          <span class="lockup"><img src="../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="34" height="34"><b>ETHALA</b></span>
+          <div style="margin-block-start:14px;padding:16px 18px;border-radius:22px;background:#fff;box-shadow:inset 0 0 0 1px var(--rule)"><h4 class="name" style="margin:0" data-t="rail.h">Candidature</h4><p class="place" style="margin-block-start:6px"><span data-t="st.assess">Évaluation</span> — <span data-t="s.cur">En cours</span></p></div>
+          <p class="note" style="margin:12px 0 0">Never borrows the owner or sitter ground. An admin session gives an account no rights.</p>
+        </div>
+        <div class="stage spec board" data-space="public" data-loc="primary"><p class="cap">Public entry — paper · Persuade: the full thread</p>
+          <span class="lockup"><img src="../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="34" height="34"><b>ETHALA</b></span>
+          <div style="margin-block-start:14px;position:relative">
+            <div style="position:relative;z-index:2;background:var(--paper);padding-block-end:14px"><h4 class="name" style="margin:0 0 12px;font-size:20px;line-height:1.2;font-weight:400"><span style="font-weight:600" data-t="h.lead">La garde de votre animal,</span> <span style="font-weight:300" data-t="h.cont">en toute confiance.</span></h4><button class="pill" type="button" data-t="cta.open">Ouvrir un compte</button></div>
+            <svg viewBox="0 0 200 70" width="100%" height="64" style="position:relative;z-index:1;display:block" aria-hidden="true"><path class="rtl-flip" d="M70 0C70 22 90 26 104 34C120 30 118 50 104 50C92 50 90 38 104 34C130 28 160 50 196 62" fill="none" stroke="#A84F32" stroke-width="2.6" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="dd">
+        <figure class="do"><div class="fig spec" data-space="admin" data-loc="primary"><div style="padding:14px 18px;border-radius:22px;background:#fff;box-shadow:inset 0 0 0 1px var(--rule);font-size:15px;font-weight:600" data-t="rail.h">Candidature</div></div>
+          <figcaption><span class="tag"><svg class="i i16"><use href="#i-check"/></svg>Do</span>Admin on paper with white cards: neutral, no thread, clearly a different place.</figcaption></figure>
+        <figure class="dont"><div class="fig spec" data-space="owner" data-loc="primary" style="background:linear-gradient(90deg,#F5E7D6 50%,#E3EEE9 50%)"><div style="padding:14px 18px;border-radius:22px;background:#FFF9F2;box-shadow:inset 0 0 0 1px #E4D3BF;font-size:15px;font-weight:600" data-t="rail.h">Candidature</div></div>
+          <figcaption><span class="tag"><svg class="i i16"><use href="#i-x"/></svg>Don't</span>Let admin borrow the owner ground, or mix two grounds on one screen.</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- ============================== 10 COMPOSITION ============================== -->
+    <section class="sec" id="s10" aria-labelledby="h10">
+      <header>
+        <h2 id="h10"><span class="n">10</span>Composition</h2>
+        <p>A 12-column grid with a 24 px gutter on desktop; mobile is a single column with a 16 px margin. Explore is a split — <b>list 5 / map 7</b> — where the list scrolls on its own and the map stays; entry is editorial, with asymmetric blocks and the art bleeding. Density is purposeful: rows and facts stay compact, entry gets space.</p>
+        <div class="meta"><span class="st proposed">PROPOSED</span> grid, spans, spacing scale · source: le-fil prototypes, DESIGN.md Layout (shipped measures stay the baseline)</div>
+      </header>
+      <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))">
+        <div class="stage" data-space="owner" dir="ltr"><p class="cap">Explore · LTR · list 1–5 · map 6–12</p>
+          <div class="gr"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b style="grid-column:1/6">List<br>scrolls alone</b><b class="alt" style="grid-column:6/13">Map<br>fixed, rounded 28</b></div></div>
+        <div class="stage" data-space="owner" dir="rtl" lang="ar"><p class="cap">Explore · RTL (the grid mirrors by flow)</p>
+          <div class="gr"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b style="grid-column:1/6">List</b><b class="alt" style="grid-column:6/13">Map</b></div></div>
+        <div class="stage" data-space="public" dir="ltr"><p class="cap">Entry · copy 1–7 · roles 1–5 and 8–12 · art bleeds</p>
+          <div class="gr"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b style="grid-column:1/8">Headline, subtitle, pills<br>(opaque paper block)</b><b class="alt" style="grid-column:8/13">Sitter art<br>bleeds off</b><b class="alt" style="grid-column:1/6;grid-row:3">Role 1</b><b class="alt" style="grid-column:8/13;grid-row:3">Role 2</b></div></div>
+        <div class="stage" data-space="sitter" dir="ltr"><p class="cap">Hub · rail 420 · gap 64 · detail beside the knot</p>
+          <div class="gr"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b style="grid-column:1/6">Rail<br>≈ 420 px</b><b class="alt" style="grid-column:7/13">Current step opens beside its knot, one primary action</b></div></div>
+      </div>
+      <h3>Spacing scale <span class="st proposed">PROPOSED</span> (the Tailwind 4 px steps already in use)</h3>
+      <div class="space-bars">
+        <div><span>4 · 2xs</span><i style="width:4px"></i></div><div><span>8 · xs</span><i style="width:8px"></i></div><div><span>12 · sm</span><i style="width:12px"></i></div><div><span>16 · md</span><i style="width:16px"></i></div><div><span>24 · lg</span><i style="width:24px"></i></div><div><span>32 · xl</span><i style="width:32px"></i></div><div><span>48 · 2xl</span><i style="width:48px"></i></div><div><span>64 · 3xl</span><i style="width:64px"></i></div><div><span>96 · 4xl</span><i style="width:96px"></i></div>
+      </div>
+      <p class="note">Gutter 24; page margin 16 on mobile, <code>clamp(16px, 2.2vw, 32px)</code> on tasks and <code>clamp(24px, 5.5vw, 80px)</code> on entry; entry content capped at 1280. Mobile bottom bar 60 px plus safe area.</p>
+      <div class="dd">
+        <figure class="do"><div class="fig" data-space="owner"><div style="display:grid;grid-template-columns:5fr 7fr;gap:10px;width:100%;max-width:300px;height:110px"><div style="border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--ink)"></div><div style="border-radius:22px;background:var(--tint);box-shadow:inset 0 0 0 1px var(--rule-strong)"></div></div></div>
+          <figcaption><span class="tag"><svg class="i i16"><use href="#i-check"/></svg>Do</span>List and map as one split that share a selection.</figcaption></figure>
+        <figure class="dont"><div class="fig" data-space="owner"><div style="width:100%;max-width:300px"><div style="height:22px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px var(--rule-strong);margin-block-end:8px"></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"><i style="height:44px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1px var(--rule)"></i><i style="height:44px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1px var(--rule)"></i><i style="height:44px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1px var(--rule)"></i><i style="height:44px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1px var(--rule)"></i><i style="height:44px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1px var(--rule)"></i><i style="height:44px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1px var(--rule)"></i></div></div></div>
+          <figcaption><span class="tag"><svg class="i i16"><use href="#i-x"/></svg>Don't</span>The category default: a search-bar hero over an equal photo-card grid.</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- ============================== 11 MOTION ============================== -->
+    <section class="sec" id="s11" aria-labelledby="h11">
+      <header>
+        <h2 id="h11"><span class="n">11</span>Motion grammar — summary</h2>
+        <p>Brand motion is rare and slow; functional motion is quick and quiet. The detail, timings under test and reduced-motion audit belong to the separate <a href="../motion-lab/">Motion Lab (<code>../motion-lab/</code>)</a>, which may not exist yet in this checkout.</p>
+        <div class="meta"><span class="st proposed">PROPOSED</span> · source: le-fil README « Passer le fil », DESIGN.md Motion · tested in Phase 06, not here</div>
+      </header>
+      <div class="cols">
+        <div class="stage" data-space="public"><p class="cap">« Passer le fil » — entry only, once</p>
+          <svg viewBox="0 0 320 110" width="100%" style="max-width:420px;display:block" aria-hidden="true"><path id="demo-path" class="draw-path" pathLength="1" d="M10 84C60 84 70 30 130 30c34 0 40 38 18 42-20 3-32-22-4-38 58-34 120 22 166 58"/></svg>
+          <div class="stack" style="margin-block-start:12px"><button class="pill pill--quiet" type="button" id="replay"><svg class="i i18"><use href="#i-undo"/></svg><span>Replay once</span></button><span class="note" id="replay-state" role="status">Drawn at rest.</span></div>
+          <div class="motion-tl"><div><span>thread draw</span><i style="width:100%"></i></div><div><span>owner art rise</span><i class="soft" style="width:60%;margin-inline-start:6%"></i></div><div><span>sitter art rise</span><i class="soft" style="width:67%;margin-inline-start:30%"></i></div></div>
+          <p class="note" style="margin-block-start:8px">0 – 1.2 s, then still. Nothing loops.</p>
+        </div>
+        <div class="stage" data-space="public">
+          <p class="cap">Summary of the grammar</p>
+          <ul style="margin:0;padding-inline-start:18px;font-size:15px;line-height:1.55">
+            <li><b>Thread draw</b>: <code>stroke-dashoffset</code> 1→0, 1.2 s, <code>cubic-bezier(.65,0,.35,1)</code>, 150 ms delay, once on arrival.</li>
+            <li><b>Art</b>: opacity and a 14 px rise, 0.7–0.8 s, ease-out <code>(.23,1,.32,1)</code>, transform and opacity only.</li>
+            <li><b>Tick</b>: scaleX .3→1, 200–220 ms; <b>press</b> scale .97; <b>state change</b> 150–220 ms.</li>
+            <li><b>Operate</b> surfaces: functional only. No thread draw, no parallax, no pinning, no scroll hijack.</li>
+            <li><b>Reduced motion</b>: nothing animates, the thread is drawn at rest, the art is visible at once. Motion never blocks an action.</li>
+            <li><b>RTL</b>: the draw mirrors with the geometry; the art does not.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="dd">
+        <figure class="do"><div class="fig" data-space="public"><div class="motion-tl" style="width:100%;max-width:300px"><div><span>draw</span><i style="width:100%"></i></div><div><span>then</span><i class="soft" style="width:2px"></i></div></div></div>
+          <figcaption><span class="tag"><svg class="i i16"><use href="#i-check"/></svg>Do</span>Draw once, then rest. Under reduced motion it is already drawn.</figcaption></figure>
+        <figure class="dont"><div class="fig" data-space="public"><div class="motion-tl" style="width:100%;max-width:300px"><div><span>loop</span><i style="width:100%;background:repeating-linear-gradient(90deg,#18211F 0 30px,transparent 30px 40px)"></i></div><div><span>&#8734;</span><i class="soft" style="width:100%"></i></div></div></div>
+          <figcaption><span class="tag"><svg class="i i16"><use href="#i-x"/></svg>Don't</span>Loop, wiggle or scroll-tie the thread, or run it on a task screen.</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- ============================== 12 STATES ============================== -->
+    <section class="sec" id="s12" aria-labelledby="h12">
+      <header>
+        <h2 id="h12"><span class="n">12</span>Rendered states</h2>
+        <p>The same boards in the chosen specimen language (left, or French when Arabic is chosen) and in Arabic RTL (right). Selected and unselected rows, a rail with done, in-progress, to-do and locked steps, an empty state, a refusal message, a DemoNotice, status chips, a primary pill and a terracotta ending pill, plus focus, disabled and loading.</p>
+        <div class="meta"><span class="st proposed">PROPOSED</span> · fixture copy only; strings with a dotted underline are composed and need review · source: P03 prototypes, <code>SaveFeedback.tsx</code>, <code>StatusBadge.tsx</code></div>
+      </header>
+
+      <template id="tpl-owner">
+        <div class="board">
+          <h4 class="cap">Segmented</h4>
+          <div class="seg" role="group" aria-label="View"><button type="button" aria-pressed="true" data-t="view.list">Liste</button><button type="button" aria-pressed="false" data-t="view.map">Carte</button></div>
+
+          <h4 class="cap">Rows — selected and unselected</h4>
+          <ol class="rows">
+            <li class="row is-selected">
+              <span class="initials" aria-hidden="true">AB</span>
+              <div>
+                <h4 class="name"><button type="button" aria-pressed="true"><bdi>Amina B.</bdi></button></h4>
+                <p class="place"><svg class="i i16"><use href="#i-zone"/></svg><span data-t="r.place1">Hydra, Alger</span></p>
+                <p class="headline" dir="auto">« Je garde les chiens chez moi, dans une maison avec cour clôturée. »</p>
+                <ul class="rates num"><li><span data-t="svc.board">Garde chez le pet-sitter</span><span class="price"><span data-t="p1200">1 200 DA</span> <span class="unit" data-t="u.night">par nuit</span></span></li><li><span data-t="svc.walk">Promenade</span><span class="price"><span data-t="p600">600 DA</span> <span class="unit" data-t="u.walk">par promenade</span></span></li></ul>
+                <p class="fit fit-ok"><svg class="i"><use href="#i-ok"/></svg><strong data-t="fit.ok">Confirmé</strong><span data-t="fit.dog">accepte les chiens</span></p>
+                <p class="ex"><svg class="i i14"><use href="#i-declared"/></svg><span data-t="tag.ex">Exemple</span></p>
+              </div>
+              <span class="tick" aria-hidden="true"></span>
+            </li>
+            <li class="row">
+              <span class="initials" aria-hidden="true">KB</span>
+              <div>
+                <h4 class="name"><button type="button" aria-pressed="false"><bdi>Karim B.</bdi></button></h4>
+                <p class="place"><svg class="i i16"><use href="#i-zone"/></svg><span data-t="r.place2">El Biar, Alger</span></p>
+                <ul class="rates num"><li><span data-t="svc.board">Garde chez le pet-sitter</span><span class="price"><span data-t="p900">900 DA</span> <span class="unit" data-t="u.night">par nuit</span></span></li></ul>
+                <p class="fit fit-ask"><svg class="i"><use href="#i-ask"/></svg><strong data-t="fit.ask">À confirmer</strong><span data-t="fit.with">avec ce pet-sitter</span></p>
+              </div>
+              <span class="tick" aria-hidden="true"></span>
+            </li>
+          </ol>
+
+          <h4 class="cap">Map markers — selected carries the ink fill and the tick</h4>
+          <div class="stack" style="gap:28px;padding-inline-start:34px"><span class="marker" aria-pressed="true"><span class="num" data-t="p1200">1 200 DA</span><span class="tick" aria-hidden="true"></span></span><span class="marker" aria-pressed="false"><span class="num" data-t="p900">900 DA</span></span></div>
+
+          <h4 class="cap">Status chips and restriction</h4>
+          <div class="stack"><span class="badge badge--pending"><svg class="i i14"><use href="#i-clock"/></svg><span data-t="chip.pend">En attente</span></span><span class="badge badge--ok"><svg class="i i14"><use href="#i-check"/></svg><span data-t="chip.acc">Acceptée</span></span><span class="restr"><svg class="i i16"><use href="#i-x"/></svg><span data-t="restr">Chats uniquement</span></span></div>
+
+          <h4 class="cap">Pills — primary, ending, quiet, focus, disabled, loading</h4>
+          <div class="stack"><button class="pill" type="button"><span data-t="cta.cont">Continuer l'évaluation</span><svg class="i i18 mirror"><use href="#i-arrow"/></svg></button><button class="pill pill--ending" type="button"><svg class="i i18"><use href="#i-undo"/></svg><span data-t="btn.wd">Retirer la demande</span></button><button class="pill pill--quiet" type="button" data-t="cta.in">Se connecter</button></div>
+          <div class="stack"><button class="pill is-focus" type="button" data-t="cta.open">Ouvrir un compte</button><button class="pill" type="button" aria-disabled="true" data-t="btn.off">Continuer</button><button class="pill" type="button" aria-busy="true"><span class="spin" aria-hidden="true"></span><span data-t="btn.saving">Enregistrement…</span></button></div>
+          <p class="why" data-t="why.off">Terminez l'évaluation d'abord.</p>
+
+          <h4 class="cap">Empty state</h4>
+          <div class="empty"><span class="tile"><img src="../../../../src/assets/illustrations/animals/dog-192.webp" alt="" width="192" height="192"></span><p data-t="emp.t">Décrivez votre animal une fois : il sera prêt pour chaque demande.</p><button class="pill" type="button" data-t="emp.cta">Ajouter un animal</button></div>
+
+          <h4 class="cap">Refusal — a save that did not happen</h4>
+          <div class="fb" role="group"><svg class="i i22"><use href="#i-alert"/></svg><div><h4 data-t="err.t">Impossible d'enregistrer ces informations.</h4><p data-t="err.b">Rien n'a été enregistré.</p><button class="pill pill--quiet" type="button" style="min-height:44px"><span data-t="err.retry">Réessayer</span></button></div></div>
+        </div>
+      </template>
+
+      <template id="tpl-sitter">
+        <div class="board">
+          <p class="demo" role="note"><svg class="i i22"><use href="#i-info"/></svg><span data-t="demo">Prototype : aucune vérification réelle n'est effectuée.</span></p>
+          <h4 class="rail-h" data-t="rail.h">Candidature</h4>
+          <ol class="steps">
+            <li class="step"><div class="step-link"><svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/><circle class="fill" cx="8" cy="8" r="5"/></svg><span><span class="step-label" data-t="st.pers">Informations personnelles</span><span class="step-status" data-t="s.done">Terminé</span></span></div></li>
+            <li class="step"><div class="step-link"><svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/><circle class="fill" cx="8" cy="8" r="5"/></svg><span><span class="step-label" data-t="st.exp">Expérience et services</span><span class="step-status" data-t="s.done">Terminé</span></span></div></li>
+            <li class="step"><div class="step-link"><svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/><circle class="fill" cx="8" cy="8" r="5"/></svg><span><span class="step-label" data-t="st.care">Garde et sécurité</span><span class="step-status" data-t="s.done">Terminé</span></span></div></li>
+            <li class="step is-current"><div class="step-link" aria-current="step"><svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/><path class="fill" d="M3 8a5 5 0 0 0 10 0z"/></svg><span><span class="step-label" data-t="st.assess">Évaluation</span><span class="step-status" data-t="s.cur">En cours</span></span></div></li>
+            <li class="step"><div class="step-link"><svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/></svg><span><span class="step-label" data-t="st.id">Identité</span><span class="step-status" data-t="s.todo">À faire</span></span></div></li>
+          </ol>
+          <p class="gapline"><svg class="i i18"><use href="#i-lock"/></svg><span data-t="gap">Après l'approbation</span></p>
+          <h4 class="rail-h" data-t="pub.h">Mon profil public</h4>
+          <ol class="steps">
+            <li class="step is-locked"><div class="step-link" aria-disabled="true"><svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/></svg><span><span class="step-label" data-t="pub.pres">Présentation</span><span class="step-status"><svg class="i i14"><use href="#i-lock"/></svg><span data-t="s.lock">Verrouillé</span></span></span></div></li>
+            <li class="step is-locked"><div class="step-link" aria-disabled="true"><svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/></svg><span><span class="step-label" data-t="pub.rates">Tarifs et durées</span><span class="step-status"><svg class="i i14"><use href="#i-lock"/></svg><span data-t="s.lock">Verrouillé</span></span></span></div></li>
+            <li class="step is-locked"><div class="step-link" aria-disabled="true"><svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/></svg><span><span class="step-label" data-t="pub.avail">Disponibilités</span><span class="step-status"><svg class="i i14"><use href="#i-lock"/></svg><span data-t="s.lock">Verrouillé</span></span></span></div></li>
+          </ol>
+          <p class="num" style="margin-block-end:0" data-t="facts">10 questions, en une seule fois.</p>
+          <button class="pill" type="button" style="width:100%"><span data-t="cta.cont">Continuer l'évaluation</span><svg class="i i18 mirror"><use href="#i-arrow"/></svg></button>
+        </div>
+      </template>
+
+      <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))">
+        <div class="stage spec" data-space="owner" data-loc="primary" data-tpl="tpl-owner"></div>
+        <div class="stage spec" data-space="owner" data-loc="ar" data-tpl="tpl-owner"></div>
+        <div class="stage spec" data-space="sitter" data-loc="primary" data-tpl="tpl-sitter"></div>
+        <div class="stage spec" data-space="sitter" data-loc="ar" data-tpl="tpl-sitter"></div>
+      </div>
+      <p class="note">The dotted rail segment after « Après l'approbation » is neutral, each locked step is labelled « Verrouillé », and it has no link: it must not read as « coming soon ». The tick appears only on the ink-outlined row and the ink-filled marker. Pills never rely on colour alone to show disabled or busy: the reason and the label are text.</p>
+
+      <div class="dd">
+        <figure class="do"><div class="fig spec" data-space="owner" data-loc="primary"><div class="e-select row is-selected show-tick" style="display:block;padding:14px 18px;border-radius:22px;width:100%;max-width:280px;position:relative;margin-inline-end:22px"><b class="name"><bdi>Amina B.</bdi></b><br><span class="place"><span data-t="r.place1">Hydra, Alger</span></span><span class="tick" aria-hidden="true"></span></div></div>
+          <figcaption><span class="tag"><svg class="i i16"><use href="#i-check"/></svg>Do</span>Selection = ink outline, plus the tick as the thread's end.</figcaption></figure>
+        <figure class="dont"><div class="fig spec" data-space="owner" data-loc="primary"><div class="show-tick" style="position:relative;padding:14px 18px;width:100%;max-width:280px;margin-inline-end:22px;border-block-end:1px solid var(--rule)"><b class="name"><bdi>Amina B.</bdi></b><br><span class="place"><span data-t="r.place1">Hydra, Alger</span></span><span class="tick" aria-hidden="true"></span></div></div>
+          <figcaption><span class="tag"><svg class="i i16"><use href="#i-x"/></svg>Don't</span>A terracotta tick alone: colour as the only cue, and a thread end with nothing to belong to.</figcaption></figure>
+        <figure class="do"><div class="fig spec" data-space="owner" data-loc="primary"><div class="fb" style="width:100%;max-width:300px"><svg class="i i22"><use href="#i-alert"/></svg><div><h4 data-t="err.t">Impossible d'enregistrer ces informations.</h4><p style="margin-block-end:0" data-t="err.retry">Réessayer</p></div></div></div>
+          <figcaption><span class="tag"><svg class="i i16"><use href="#i-check"/></svg>Do</span>Say what did not happen in plain words, with an icon and a retry; keep the input.</figcaption></figure>
+        <figure class="dont"><div class="fig" data-space="owner"><div style="width:100%;max-width:300px;padding:12px 14px;border-radius:12px;background:var(--destructive);color:#fff;font-weight:600">Erreur 422</div></div>
+          <figcaption><span class="tag"><svg class="i i16"><use href="#i-x"/></svg>Don't</span>A bare code in a red bar: no words, no recovery, colour alone.</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- ============================== 13 / 14 ============================== -->
+    <section class="sec" id="s13" aria-labelledby="h13">
+      <header>
+        <h2 id="h13"><span class="n">13</span>Brand book</h2>
+        <p>Every rule with its provenance (contract, ruling, prototype or DESIGN.md) and a status of <b>PROPOSED</b>, <b>APPROVED</b> or <b>DEFERRED</b>. Only the anchors and the direction itself are approved.</p>
+      </header>
+      <div class="links"><a class="pill" href="BRAND-BOOK.md"><span>BRAND-BOOK.md</span><svg class="i i18 mirror"><use href="#i-arrow"/></svg></a><a class="pill pill--quiet" href="GUARDIAN-RULING.md"><span>GUARDIAN-RULING.md</span><svg class="i i18 mirror"><use href="#i-arrow"/></svg></a></div>
+    </section>
+    <section class="sec" id="s14" aria-labelledby="h14">
+      <header>
+        <h2 id="h14"><span class="n">14</span>Design system contract</h2>
+        <p>Semantic tokens with per-space overrides, type scale, spacing, radii, shapes, primitives (Thread, Knot/Rail, Tick, Pill, Chip, Card, Segmented, SaveFeedback), layouts, component states, accessibility and motion hooks, and the mapping table to <code>src/index.css</code> and <code>tailwind.config.ts</code>. Anything that would change a token value is marked PROPOSED.</p>
+      </header>
+      <div class="links"><a class="pill" href="DESIGN-SYSTEM-CONTRACT.md"><span>DESIGN-SYSTEM-CONTRACT.md</span><svg class="i i18 mirror"><use href="#i-arrow"/></svg></a><a class="pill pill--quiet" href="README.md"><span>README.md (how to open, limits)</span><svg class="i i18 mirror"><use href="#i-arrow"/></svg></a></div>
+    </section>
+  </main>
+</div>
+<span class="proto-tag">Brand Identity Lab — proposed, not shipped</span>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  root.classList.add("js");
+  var q = location.search.match(/[?&]lang=(fr|en|ar)\b/);
+  var L = q ? q[1] : "fr";
+  var Lp = L === "ar" ? "fr" : L;
+
+  /* [key, fr, en, ar, rr]  rr: "e" / "a" = the en / ar string is composed, to be reviewed (« à relire »). */
+  var D = [
+    ["h.lead", "La garde de votre animal,", "Care for your pet,", "رعاية حيوانك،", ""],
+    ["h.cont", "en toute confiance.", "with complete confidence.", "بكل ثقة.", ""],
+    ["sub", "Trouvez une personne adaptée à votre compagnon, près de chez vous.", "Find someone suited to your companion, near you.", "اعثر على شخص يناسب رفيقك، بالقرب منك.", ""],
+    ["cta.open", "Ouvrir un compte", "Open an account", "فتح حساب", ""],
+    ["cta.in", "Se connecter", "Sign in", "تسجيل الدخول", ""],
+    ["cta.cont", "Continuer l’évaluation", "Continue the assessment", "متابعة التقييم", "e"],
+    ["nav.home", "Accueil", "Home", "الرئيسية", "e"],
+    ["nav.req", "Demandes", "Requests", "الطلبات", "e"],
+    ["nav.msg", "Messages", "Messages", "الرسائل", "e"],
+    ["nav.acc", "Compte", "Account", "الحساب", "e"],
+    ["view.list", "Liste", "List", "القائمة", "ea"],
+    ["view.map", "Carte", "Map", "الخريطة", "ea"],
+    ["r.place1", "Hydra, Alger", "Hydra, Algiers", "حيدرة، الجزائر", "ea"],
+    ["r.place2", "El Biar, Alger", "El Biar, Algiers", "الأبيار، الجزائر", "ea"],
+    ["svc.board", "Garde chez le pet-sitter", "Boarding at the sitter's home", "الإيواء عند الحاضن", ""],
+    ["svc.walk", "Promenade", "Walking", "التمشية", ""],
+    ["u.night", "par nuit", "per night", "في الليلة", ""],
+    ["u.walk", "par promenade", "per walk", "لكل تمشية", ""],
+    ["p1200", "1 200 DA", "DZD 1,200", "1200 د.ج", "ea"],
+    ["p900", "900 DA", "DZD 900", "900 د.ج", "ea"],
+    ["p600", "600 DA", "DZD 600", "600 د.ج", "ea"],
+    ["fit.ok", "Confirmé", "Confirmed", "مؤكَّد", "ea"],
+    ["fit.dog", "· accepte les chiens", "· accepts dogs", "· يقبل هذا النوع من الحيوانات", "e"],
+    ["fit.ask", "À confirmer", "To confirm", "يجب التأكيد", "ea"],
+    ["fit.with", "avec ce pet-sitter", "with this sitter", "مع الحاضن", "ea"],
+    ["tag.ex", "Exemple", "Example", "مثال", "a"],
+    ["restr", "Chats uniquement", "Cats only", "القطط فقط", "ea"],
+    ["rail.h", "Candidature", "Application", "الطلب", "e"],
+    ["st.pers", "Informations personnelles", "Personal information", "المعلومات الشخصية", ""],
+    ["st.exp", "Expérience et services", "Experience and services", "الخبرة والخدمات", ""],
+    ["st.care", "Garde et sécurité", "Care and safety", "الرعاية والسلامة", ""],
+    ["st.assess", "Évaluation", "Assessment", "التقييم", ""],
+    ["st.id", "Identité", "Identity", "الهوية", ""],
+    ["s.done", "Terminé", "Done", "تم", ""],
+    ["s.cur", "En cours", "In progress", "قيد الإنجاز", "ea"],
+    ["s.todo", "À faire", "To do", "للإنجاز", "e"],
+    ["s.lock", "Verrouillé", "Locked", "مقفل", "ea"],
+    ["gap", "Après l’approbation", "After approval", "بعد الموافقة", "ea"],
+    ["pub.h", "Mon profil public", "My public profile", "ملفي العلني", "e"],
+    ["pub.pres", "Présentation", "Presentation", "التقديم", ""],
+    ["pub.rates", "Tarifs et durées", "Rates and durations", "الأسعار والمدد", ""],
+    ["pub.avail", "Disponibilités", "Availability", "التوفر", ""],
+    ["facts", "10 questions, en une seule fois.", "10 questions, in one sitting.", "10 أسئلة، تُجاب مرة واحدة", "ea"],
+    ["demo", "Prototype : aucune vérification réelle n’est effectuée.", "Prototype: no real verification is carried out.", "نموذج أولي: لا يجري أي تحقق فعلي.", "ea"],
+    ["emp.t", "Décrivez votre animal une fois : il sera prêt pour chaque demande.", "Describe your animal once; it is ready for every request.", "صِف حيوانك مرّة واحدة، وسيكون جاهزاً لكل طلب.", ""],
+    ["emp.cta", "Ajouter un animal", "Add an animal", "إضافة حيوان", "ea"],
+    ["err.t", "Impossible d’enregistrer ces informations.", "Couldn’t save this information.", "تعذّر حفظ هذه المعلومات.", ""],
+    ["err.b", "Rien n’a été enregistré : ce navigateur n’a pas pu les conserver (stockage plein ou bloqué, par exemple en navigation privée). Ce que vous avez saisi est toujours là : vous pouvez réessayer.", "Nothing was saved: this browser couldn’t keep it (storage full or blocked, in a private window for example). What you typed is still here, so you can try again.", "لم يُحفظ أي شيء: لم يتمكّن هذا المتصفح من الاحتفاظ بها (التخزين ممتلئ أو محظور، في نافذة خاصة مثلاً). ما أدخلته لا يزال هنا، ويمكنك إعادة المحاولة.", ""],
+    ["err.retry", "Réessayer", "Try again", "إعادة المحاولة", ""],
+    ["chip.pend", "En attente", "Awaiting a reply", "في انتظار الرد", ""],
+    ["chip.acc", "Acceptée", "Accepted", "مقبول", ""],
+    ["btn.wd", "Retirer la demande", "Withdraw the request", "سحب الطلب", ""],
+    ["btn.off", "Continuer", "Continue", "متابعة", "ea"],
+    ["btn.saving", "Enregistrement…", "Saving…", "جارٍ الحفظ…", "ea"],
+    ["why.off", "Terminez l’évaluation d’abord.", "Finish the assessment first.", "أنهِ التقييم أولاً.", "ea"]
+  ];
+  var M = {}; D.forEach(function (r) { M[r[0]] = r; });
+  var IDX = { fr: 1, en: 2, ar: 3 };
+
+  /* 1. Instantiate the state boards. */
+  document.querySelectorAll("[data-tpl]").forEach(function (h) {
+    var t = document.getElementById(h.getAttribute("data-tpl"));
+    if (t) h.appendChild(t.content.cloneNode(true));
+  });
+
+  /* 2. Language of each specimen: dir/lang on the specimen, strings by key. */
+  document.querySelectorAll(".spec").forEach(function (s) {
+    var v = s.getAttribute("data-loc");
+    var loc = v === "ar" ? "ar" : v === "fr" ? "fr" : v === "primary" ? Lp : L;
+    if (!s.hasAttribute("data-fixed-dir")) { s.setAttribute("dir", loc === "ar" ? "rtl" : "ltr"); s.setAttribute("lang", loc); }
+    s.querySelectorAll("[data-t]").forEach(function (el) {
+      var r = M[el.getAttribute("data-t")];
+      if (!r) return;
+      el.textContent = r[IDX[loc]];
+      var flag = loc === "en" ? "e" : loc === "ar" ? "a" : "";
+      if (flag && r[4].indexOf(flag) > -1) { el.classList.add("rr"); el.setAttribute("title", "à relire"); }
+    });
+  });
+  /* hero diagrams: dir drives the mirrored path */
+  document.querySelectorAll(".hero-demo, .mob").forEach(function (h) { h.setAttribute("dir", h.getAttribute("data-loc") === "ar" ? "rtl" : "ltr"); });
+  /* the small public thread mirrors with its specimen */
+  document.querySelectorAll(".spec[dir='rtl'] .rtl-flip").forEach(function (p) { p.setAttribute("transform", "translate(200 0) scale(-1 1)"); });
+
+  document.querySelectorAll("[data-loc-link]").forEach(function (a) { if (a.getAttribute("data-loc-link") === L) a.setAttribute("aria-current", "true"); });
+
+  /* 3. Contents: current section. */
+  var links = [].slice.call(document.querySelectorAll(".toc a"));
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        links.forEach(function (a) { if (a.getAttribute("href") === "#" + e.target.id) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current"); });
+      });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    document.querySelectorAll(".sec").forEach(function (s) { io.observe(s); });
+  }
+
+  /* 4. Replay of the thread draw: once, at rest under reduced motion. */
+  var path = document.getElementById("demo-path"), btn = document.getElementById("replay"), msg = document.getElementById("replay-state");
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  function syncReduce() {
+    if (reduce.matches) { btn.setAttribute("aria-disabled", "true"); msg.textContent = "Reduced motion: the thread is drawn at rest."; }
+    else { btn.removeAttribute("aria-disabled"); msg.textContent = "Drawn at rest."; }
+  }
+  syncReduce();
+  if (reduce.addEventListener) reduce.addEventListener("change", syncReduce);
+  btn.addEventListener("click", function () {
+    if (reduce.matches) return;
+    path.classList.remove("go"); void path.getBoundingClientRect(); path.classList.add("go");
+    msg.textContent = "Drawing once (1.2 s)…";
+    setTimeout(function () { msg.textContent = "Drawn at rest."; }, 1500);
+  });
+})();
+</script>
+</body>
+</html>

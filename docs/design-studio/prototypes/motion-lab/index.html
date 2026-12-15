@@ -1,0 +1,1530 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ETHALA 1.5 — Motion Lab « Le Fil » (P06, prototype non livré)</title>
+<link rel="stylesheet" href="../p03-directions/shared/base.css">
+<script>
+  /* Before first paint: ?reduced=1 simulates the in-app preference (html.reduce-motion,
+     the same class the app uses), ?lang=ar opens the signature and the rail in Arabic.
+     The signature's hidden first state is applied only when motion will actually run. */
+  (function () {
+    var q = location.search, root = document.documentElement;
+    root.classList.add("js");
+    if (/[?&]reduced=1(&|$)/.test(q)) root.classList.add("reduce-motion");
+    if (/[?&]lang=ar(&|$)/.test(q)) root.setAttribute("data-lab-lang", "ar");
+    var sys = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!sys && !root.classList.contains("reduce-motion")) {
+      root.classList.add("sig-pre");
+      /* Safety: never leave the art hidden if the main script fails. */
+      setTimeout(function () { root.classList.remove("sig-pre"); }, 3000);
+    }
+  })();
+</script>
+<style>
+  /* ------------------------------------------------------------------
+     Motion tokens (PROPOSED). Each maps onto an existing tailwind.config.ts
+     easing / keyframe; see MOTION-SPEC.md « Mapping ».
+     ------------------------------------------------------------------ */
+  :root {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);      /* = tailwind ease-out */
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);   /* = tailwind ease-drawer */
+    --ease-draw: cubic-bezier(0.65, 0, 0.35, 1);     /* new, signature only */
+    --t-press: 120ms;
+    --t-out: 120ms;           /* any exit / deselect */
+    --t-select-in: 160ms;     /* outline, marker fill, zone */
+    --t-tick: 180ms;
+    --t-tick-stagger: 60ms;   /* the far end of the thread */
+    --t-sheet-in: 240ms;
+    --t-sheet-out: 180ms;
+    --t-pop: 180ms;           /* = tailwind pop */
+    --t-fade: 220ms;          /* = tailwind fade-in */
+    --t-knot: 200ms;
+    --t-status: 160ms;
+    --t-capsule: 200ms;
+    --t-panel: 160ms;
+    --t-page: 220ms;          /* = tailwind page-in */
+    --t-canvas: 200ms;
+
+    --brand-soft: #F8E9E2;
+    --locked: #5F6E69;        /* guardian ruling #2: locked stroke, neutral */
+    --success: #166534;
+    --destructive: #B91C1C;
+    --owner-soft: #D6E9E2;    /* --primary-soft on the owner ground */
+    --sitter-soft: #D2E8E0;
+    --rule-owner: #E4D3BF; --rule-owner-strong: #CDB79C;
+    --rule-sitter: #D0DDD6; --rule-sitter-strong: #A9BDB3;
+    --rule-paper: #DFDAD1;
+    --m: clamp(16px, 4vw, 48px);
+  }
+  [dir="rtl"] { --nav-dir: -1; --dir: -1; }
+
+  /* The app's keyframes, copied verbatim from tailwind.config.ts / index.css. */
+  @keyframes page-in { 0% { opacity: 0.01; transform: translateY(6px); } 100% { opacity: 1; transform: translateY(0); } }
+  @keyframes pop { 0% { opacity: 0; transform: scale(0.85); } 100% { opacity: 1; transform: scale(1); } }
+  @keyframes fade-in { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: translateY(0); } }
+  /* New in this lab (PROPOSED): opacity only, for text that replaces text. */
+  @keyframes status-in { from { opacity: 0.01; } to { opacity: 1; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Reduced motion: the app's exact rule, for the system query and the in-app class.
+     (base.css covers durations for the query; delays are added here as in the app.) */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-delay: 0s !important; transition-delay: 0s !important; }
+  }
+  html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
+    animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important;
+  }
+  .no-anim, .no-anim *, .no-anim *::before, .no-anim *::after { transition: none !important; animation: none !important; }
+
+  /* ------------------------------------------------------------------ Lab chrome */
+  html, body { background: var(--paper); }
+  body { caret-color: var(--primary); }
+  a { color: inherit; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .num { font-variant-numeric: tabular-nums; }
+  .skip { position: absolute; inset-inline-start: 12px; inset-block-start: -80px; z-index: 50; background: var(--primary); color: #fff; padding: 12px 20px; border-radius: 999px; text-decoration: none; }
+  .skip:focus { inset-block-start: 12px; }
+
+  .lab-bar { display: grid; gap: 12px; padding: 20px var(--m) 16px; border-block-end: 1px solid var(--rule-paper); }
+  .lab-bar-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+  .lab-brand { display: inline-flex; align-items: center; gap: 12px; }
+  .lab-brand img { width: 36px; height: 36px; }
+  .lab-bar h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
+  .lab-bar h1 span { font-weight: 300; }
+  .lab-sub { margin: 0; font-size: 14px; color: var(--ink-soft); }
+  .lab-toc { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+  .lab-toc a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 10px; border-radius: 999px; text-underline-offset: 4px; }
+
+  /* Lab controls are dashed so they never read as product actions. */
+  .lab-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding-inline: 16px; border-radius: 999px;
+    border: 1.5px dashed var(--ink-soft); background: transparent; color: var(--ink); font-size: 14px; font-weight: 500; cursor: pointer; }
+  .lab-btn:hover { border-color: var(--ink); }
+  .lab-btn[aria-pressed="true"] { background: var(--ink); color: #fff; border-style: solid; border-color: var(--ink); }
+  .lab-seg { display: inline-flex; gap: 4px; }
+  .lab-status { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px var(--rule-paper);
+    font-size: 13px; font-weight: 500; color: var(--ink-soft); }
+  .lab-radio { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin: 0; padding: 0; border: 0; font-size: 14px; }
+  .lab-radio legend { float: left; margin-inline-end: 8px; font-weight: 500; }
+  .lab-radio label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; }
+  .lab-radio input { width: 18px; height: 18px; accent-color: var(--ink); }
+
+  .lab-sec { padding-block: 48px 56px; border-block-start: 1px solid var(--rule-paper); scroll-margin-top: 8px; }
+  .lab-sec.ground-owner { background: var(--owner-ground); }
+  .lab-sec.ground-sitter { background: var(--sitter-ground); }
+  .lab-head, .lab-body { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: var(--m); }
+  .lab-head { display: grid; gap: 10px; margin-block-end: 24px; }
+  .lab-head h2 { margin: 0; font-size: clamp(22px, 2vw, 28px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; }
+  .lab-purpose { margin: 0; max-width: 72ch; font-size: 16px; }
+  .lab-meta { margin: 0; max-width: 90ch; font-size: 14px; color: var(--ink-soft); }
+  .lab-meta code { font-size: 13px; }
+  .lab-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .demo-note { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; padding: 12px 16px; border-radius: 16px; background: #fff;
+    box-shadow: inset 0 0 0 1.5px var(--ink); font-size: 15px; font-weight: 600; line-height: 1.45; }
+
+  /* Product controls used inside the sections (teal = the only action colour). */
+  .pill { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding-inline: 26px; border: 0; border-radius: 999px;
+    background: var(--primary); color: var(--on-primary); font-size: 16px; font-weight: 500; text-decoration: none; cursor: pointer;
+    transition: background-color 180ms var(--ease-out), transform var(--t-press) var(--ease-out); }
+  .pill:hover { background: var(--primary-hover); }
+  .pill:active { transform: scale(0.97); }
+  .pill-quiet { background: transparent; color: var(--primary); box-shadow: inset 0 0 0 1.5px var(--primary); }
+  .pill-quiet:hover { background: rgba(11, 75, 70, 0.06); }
+  .pill .icon { width: 18px; height: 18px; }
+
+  /* ------------------------------------------------------------------
+     SIGNATURE — « Passer le fil » (/welcome). Layout and path from P03 le-fil/entry.html.
+     ------------------------------------------------------------------ */
+  .sig-sec { padding-block-end: 0; }
+  .sig { --margin: clamp(24px, 5.5vw, 80px); --content: 1280px; --gutter: 24px;
+    position: relative; isolation: isolate; background: var(--paper); border-block-start: 1px solid var(--rule-paper); }
+  .sig-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: visible; }
+  .sig-thread { fill: none; stroke: var(--brand); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .sig.is-drawing .sig-thread, .sig-pre .sig-thread { stroke-dasharray: 1 2; }
+  .sig-pre .sig-thread { stroke-dashoffset: 1; }
+  .sig-pre .sig-art { opacity: 0.01; }
+  .sig-wrap { width: 100%; max-width: calc(var(--content) + 2 * var(--margin)); margin-inline: auto; padding-inline: var(--margin); }
+  .sig-bar { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; padding-block: 16px; }
+  .sig-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; font-size: 17px; letter-spacing: 0.06em; }
+  .sig-brand img { width: 34px; height: 34px; }
+  .sig-lang { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 14px; border: 0; border-radius: 999px; background: transparent; color: var(--ink);
+    font-size: 15px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; cursor: pointer; }
+  .sig-hero { position: relative; min-height: calc(max(100svh, 680px) - 76px); overflow: clip; display: flex; flex-direction: column; }
+  .sig-hero-inner { position: relative; z-index: 3; padding-block-start: clamp(24px, 6.5vh, 72px); }
+  .sig-copy { width: calc(7 / 12 * (100% - 11 * var(--gutter)) + 6 * var(--gutter)); background: var(--paper); padding-block-end: 18px; }
+  .sig-h { margin: 0; font-size: clamp(40px, 4.45vw, 72px); line-height: 1.04; letter-spacing: -0.025em; text-wrap: balance; }
+  .sig-h .lead { font-weight: 600; } .sig-h .cont { font-weight: 300; }
+  .sig-sub { margin: 24px 0 0; max-width: 36ch; font-size: clamp(17px, 1.39vw, 21px); line-height: 1.5; color: var(--ink-soft); }
+  .sig-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 32px; }
+  .sig-pill { min-height: 56px; padding-inline: 28px; font-size: 17px; position: relative; z-index: 1; }
+  .sig-pill.pill-quiet { background: var(--paper); }
+  .sig-art { position: absolute; z-index: 2; max-width: none; pointer-events: none; user-select: none; }
+  .sig-art-owner { --w: min(42vw, 68svh); width: var(--w); inset-inline-start: calc(var(--w) * -0.066); inset-block-end: calc(var(--w) * -0.12); }
+  .sig-art-sitter { --w: min(49vw, 80svh); width: var(--w); inset-inline-end: calc(var(--w) * -0.057); inset-block-end: calc(var(--w) * -0.1); }
+  .sig-art-below { display: none; }
+  .sig-roles { position: relative; z-index: 3; padding-block: clamp(56px, 9vh, 112px); }
+  .sig-roles h4 { margin: 0 0 24px; font-size: clamp(24px, 2.2vw, 32px); font-weight: 600; letter-spacing: -0.015em; }
+  .sig-role-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); }
+  .sig-role-list li:first-child { grid-column: 1 / span 5; }
+  .sig-role-list li:last-child { grid-column: 8 / span 5; }
+  .sig-role { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 16px; padding-block: 24px; border-block-start: 1px solid var(--rule-paper); text-decoration: none; border-radius: 4px; }
+  .sig-role-title { display: block; font-size: clamp(22px, 1.9vw, 28px); font-weight: 600; line-height: 1.2; }
+  .sig-role-body { display: block; margin-block-start: 4px; font-size: clamp(17px, 1.4vw, 20px); font-weight: 300; color: var(--ink-soft); }
+  .sig-role .icon { width: 28px; height: 28px; color: var(--primary); }
+  [dir="rtl"] .sig-role .icon { transform: scaleX(-1); }
+  .sig[lang="ar"] .sig-h { letter-spacing: 0; line-height: 1.22; }
+  .sig[lang="ar"] .sig-sub, .sig[lang="ar"] .sig-role-body { line-height: 1.7; }
+  @media (max-width: 1023.98px) {
+    .sig-hero { min-height: calc(max(100svh, 720px) - 76px); }
+    .sig-copy { width: 100%; padding-block-end: 14px; }
+    .sig-h { font-size: clamp(34px, 10.2vw, 52px); line-height: 1.06; }
+    .sig-sub { margin-block-start: 16px; }
+    .sig-actions { flex-direction: column; max-width: 440px; margin-block-start: 24px; }
+    .sig-pill { width: 100%; min-height: 52px; }
+    .sig-art-owner { --w: min(112vw, 720px); inset-inline-start: calc(var(--w) * -0.054); inset-block-end: calc(var(--w) * -0.08); }
+    .sig-art-sitter { display: none; }
+    .sig-art-below { display: block; position: relative; z-index: 2; width: min(100% + 2 * var(--margin), 640px); max-width: none; height: auto;
+      margin-inline: calc(-1 * var(--margin)); margin-block-end: 8px; }
+    .sig-roles { padding-block: 0 72px; }
+    .sig-role-list { display: block; }
+  }
+
+  /* ------------------------------------------------------------------
+     (a) SELECTION — list ↔ map. One state; outline + ink fill carry it,
+     the terracotta tick is the thread's end and never alone.
+     ------------------------------------------------------------------ */
+  .sel { --surface: var(--owner-surface); --tick-origin: left center; }
+  [dir="rtl"] .sel { --tick-origin: right center; }
+  .sel-display { display: none; }
+  .sel-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: start; }
+  .sel-list { max-height: 520px; overflow-y: auto; overscroll-behavior: contain; padding-inline-end: 22px; }
+  .rows { list-style: none; margin: 0; padding: 4px 0; }
+  .row { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 16px; padding: 16px 16px 18px; cursor: pointer; }
+  .row > * { position: relative; }
+  .row::before { content: ""; position: absolute; inset: 0; border-radius: 20px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--ink);
+    opacity: 0; transition: opacity var(--t-out) var(--ease-out); }
+  .row::after { content: ""; position: absolute; inset-inline: 16px; inset-block-end: 0; height: 1px; background: var(--rule-owner); transition: opacity var(--t-out) var(--ease-out); }
+  .row.is-selected::before { opacity: 1; transition-duration: var(--t-select-in); }
+  .row.is-selected::after { opacity: 0; }
+  .initials { width: 48px; height: 48px; border-radius: 999px; display: grid; place-items: center; background: var(--brand-soft); color: var(--ink); font-weight: 600; font-size: 16px; }
+  .row-name { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; }
+  .row-name button { all: unset; cursor: pointer; border-radius: 6px; }
+  .row-name button:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+  .row-place, .row-rate, .row-fit { margin: 2px 0 0; font-size: 15px; }
+  .row-place { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-soft); }
+  .row-place .icon { width: 16px; height: 16px; }
+  .row-rate { margin-top: 8px; display: flex; justify-content: space-between; gap: 12px; }
+  .row-rate b { font-weight: 600; } .row-rate i { font-style: normal; color: var(--ink-soft); }
+  .row-fit { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .row-fit .icon { width: 20px; height: 20px; }
+  .fit-ok .icon { color: var(--success); }
+  .fit-ask .icon { color: var(--ink); }
+  .tick { position: absolute; width: 22px; height: 3px; border-radius: 3px; background: var(--brand); pointer-events: none;
+    opacity: 0; transform: scaleX(0.3); transform-origin: var(--tick-origin);
+    transition: opacity var(--t-out) var(--ease-out), transform var(--t-out) var(--ease-out); }
+  .row > .tick { position: absolute; inset-block-start: 38px; inset-inline-end: -16px; }
+  .row.is-selected > .tick, .marker[aria-pressed="true"] > .tick { opacity: 1; transform: none; transition-duration: var(--t-tick); }
+  /* The far end of the thread follows the near end by one beat. */
+  .sel[data-origin="list"] .marker[aria-pressed="true"] > .tick,
+  .sel[data-origin="map"] .row.is-selected > .tick { transition-delay: var(--t-tick-stagger); }
+
+  .map { position: relative; aspect-ratio: 800 / 620; border-radius: 28px; overflow: hidden; background: #F3EEE6; box-shadow: inset 0 0 0 1px var(--rule-owner); }
+  .map > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .zone { fill: rgba(24, 33, 31, 0.045); stroke: #6B7773; stroke-width: 1.5; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; }
+  .zone-sel { fill: rgba(24, 33, 31, 0.07); stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity var(--t-out) var(--ease-out); }
+  .zone-sel.is-on { opacity: 1; transition-duration: var(--t-select-in); }
+  .zone-name { font: 500 15px var(--font); fill: var(--ink-soft); }
+  /* Geography is never mirrored: markers use physical left/top. */
+  .marker { position: absolute; left: calc(var(--x) / 800 * 100%); top: calc(var(--y) / 620 * 100%); transform: translate(-50%, -50%);
+    display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding-inline: 14px; border: 0; border-radius: 999px;
+    background: transparent; font: 600 15px var(--font); cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: transform var(--t-press) var(--ease-out); }
+  .marker::before { content: ""; position: absolute; inset: 0; border-radius: 999px; background: var(--surface); box-shadow: 0 0 0 1px var(--rule-owner-strong), 0 2px 6px rgba(24, 33, 31, 0.12); }
+  .marker::after { content: ""; position: absolute; inset: 0; border-radius: 999px; background: var(--ink); opacity: 0; transform: scale(0.92);
+    transition: opacity var(--t-out) var(--ease-out), transform var(--t-out) var(--ease-out); }
+  .marker[aria-pressed="true"]::after { opacity: 1; transform: none; transition-duration: var(--t-select-in); }
+  .marker .m-label { position: relative; z-index: 1; color: var(--ink); transition: color var(--t-out) var(--ease-out); }
+  .marker[aria-pressed="true"] .m-label { color: #fff; transition-duration: var(--t-select-in); }
+  .marker:active { transform: translate(-50%, -50%) scale(0.96); }
+  .marker:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+  .marker > .tick { inset-block-start: calc(50% - 1.5px); inset-inline-end: calc(100% + 6px); --tick-origin: right center; }
+  [dir="rtl"] .marker > .tick { --tick-origin: left center; }
+  .map-live { position: absolute; inset-block-end: 10px; inset-inline-start: 12px; margin: 0; max-width: calc(100% - 230px); padding: 8px 12px; border-radius: 12px;
+    background: rgba(255, 249, 242, 0.94); font-size: 14px; font-weight: 500; }
+  .map-attr { position: absolute; inset-block-end: 10px; inset-inline-end: 12px; margin: 0; padding: 2px 8px; border-radius: 6px; background: rgba(255, 249, 242, 0.9); font-size: 12px; color: var(--ink-soft); }
+  @media (max-width: 1023.98px) {
+    .sel-display { display: inline-flex; padding: 4px; margin-block-end: 16px; border-radius: 999px; background: #F6EADC; }
+    .sel-display button { min-height: 44px; min-width: 96px; border: 0; border-radius: 999px; background: transparent; font: 500 15px var(--font); color: var(--ink-soft); cursor: pointer; }
+    .sel-display button[aria-pressed="true"] { background: var(--owner-surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(24, 33, 31, 0.08); }
+    .sel-split { display: block; }
+    .sel-list { max-height: none; overflow: visible; padding-inline-end: 12px; }
+    .row > .tick { inset-inline-end: -10px; width: 16px; }
+    .sel[data-view="list"] .map { display: none; }
+    .sel[data-view="map"] .sel-list { display: none; }
+    .map-live { max-width: calc(100% - 24px); inset-block: 10px auto; }
+    .zone-name { font-size: 24px; }
+  }
+
+  /* ------------------------------------------------------------------
+     (b) SHEET — Filtres. Transitions (not keyframes) so a close during the
+     open reverses from where it is.
+     ------------------------------------------------------------------ */
+  .frame { position: relative; container-type: inline-size; contain: paint; overflow: hidden; height: 560px; border-radius: 28px;
+    background: var(--owner-ground); box-shadow: inset 0 0 0 1px var(--rule-owner-strong); }
+  .frame-content { padding: 20px; display: grid; gap: 14px; align-content: start; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 14px; border-radius: 999px; border: 1px solid var(--rule-owner-strong);
+    background: var(--owner-surface); color: var(--ink); font-size: 15px; font-weight: 500; cursor: pointer; transition: transform var(--t-press) var(--ease-out); }
+  .chip:active { transform: scale(0.97); }
+  .chip img { width: 28px; height: 28px; border-radius: 999px; background: var(--owner-ground); margin-inline-start: -6px; }
+  .chip .icon { width: 18px; height: 18px; color: var(--ink-soft); }
+  .ghost-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .ghost-rows li { padding: 14px 16px; border-radius: 16px; background: var(--owner-surface); font-weight: 600; }
+  .ghost-rows span { display: block; font-weight: 400; font-size: 14px; color: var(--ink-soft); }
+  .backdrop { position: absolute; inset: 0; z-index: 5; background: rgba(24, 33, 31, 0.4); opacity: 0; transition: opacity var(--t-sheet-out) var(--ease-out); }
+  .frame.is-open .backdrop { opacity: 1; transition-duration: var(--t-sheet-in); }
+  .sheet { position: absolute; z-index: 6; inset-inline: 0; inset-block-end: 0; max-height: 88%; overflow: auto; padding: 10px 20px 20px;
+    border-radius: 28px 28px 0 0; background: var(--owner-surface); box-shadow: 0 -8px 28px rgba(60, 40, 20, 0.16);
+    transform: translateY(100%); transition: transform var(--t-sheet-out) var(--ease-drawer); }
+  .frame.is-open .sheet { transform: none; transition-duration: var(--t-sheet-in); }
+  .sheet-handle { width: 40px; height: 4px; margin: 0 auto 10px; border-radius: 4px; background: var(--rule-owner-strong); }
+  .sheet-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .sheet h3 { margin: 0; font-size: 22px; font-weight: 600; }
+  .sheet h3:focus { outline: none; }
+  .sheet h3:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 6px; }
+  .sheet-desc { margin: 4px 0 16px; color: var(--ink-soft); font-size: 15px; }
+  .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer; transition: transform var(--t-press) var(--ease-out); }
+  .icon-btn:hover { background: #F6EADC; }
+  .icon-btn:active { transform: scale(0.95); }
+  .sheet fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: 4px; }
+  .sheet legend { font-weight: 600; margin-block-end: 6px; }
+  .check { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 16px; cursor: pointer; }
+  .check input { width: 22px; height: 22px; accent-color: var(--primary); }
+  .sheet-foot { display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px; flex-wrap: wrap; }
+  @container (min-width: 720px) {
+    .sheet { inset-block: 0; inset-inline-start: auto; inset-inline-end: 0; width: 400px; max-height: none; border-radius: 28px 0 0 28px; padding-top: 20px;
+      box-shadow: -8px 0 28px rgba(60, 40, 20, 0.16); transform: translateX(calc(100% * var(--dir, 1))); }
+    [dir="rtl"] .sheet { border-radius: 0 28px 28px 0; }
+    .sheet-handle { display: none; }
+  }
+
+  /* ------------------------------------------------------------------ (c) SAVE FEEDBACK */
+  .save-form { max-width: 600px; padding: 24px; border-radius: 24px; background: var(--owner-surface); box-shadow: inset 0 0 0 1px var(--rule-owner); }
+  .save-form label { display: block; font-weight: 600; margin-block-end: 8px; }
+  .save-form textarea { display: block; width: 100%; min-height: 96px; padding: 12px 14px; border: 1.5px solid var(--rule-owner-strong); border-radius: 16px; background: #fff;
+    font: inherit; color: var(--ink); resize: vertical; }
+  .save-form textarea:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+  .save-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 16px; }
+  .labels { display: grid; } .labels > span { grid-area: 1 / 1; }
+  .lbl-busy { visibility: hidden; }
+  .is-busy .lbl-busy { visibility: visible; } .is-busy .lbl-idle { visibility: hidden; }
+  .pill[aria-disabled="true"] { cursor: progress; }
+  .save-status { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; margin: 0; font-size: 15px; font-weight: 500; color: var(--success); }
+  .save-status .icon { opacity: 0; }
+  .save-status.is-saved .icon { opacity: 1; animation: pop var(--t-pop) var(--ease-out) both; }
+  .failure { margin-top: 16px; padding-block: 16px; border-block: 1px solid var(--rule-owner); animation: fade-in var(--t-fade) var(--ease-out) both; }
+  .failure:focus { outline: none; }
+  .failure:not([data-attempt="1"]) { animation: none; }
+  .failure-title { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 15px; font-weight: 600; color: var(--destructive); }
+  .failure-title .icon { margin-top: 2px; width: 18px; height: 18px; }
+  .failure-body { margin: 4px 0 0; max-width: 70ch; font-size: 14px; color: var(--ink-soft); }
+  .failure .pill { margin-top: 14px; min-height: 44px; font-size: 15px; }
+
+  /* ------------------------------------------------------------------
+     (d) ADMISSION RAIL — layout from P03 workspace.html; locked = neutral.
+     ------------------------------------------------------------------ */
+  .rail-wrap { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 48px; align-items: start; }
+  .rail-intro h3 { margin: 0; font-size: clamp(26px, 2.6vw, 36px); line-height: 1.12; letter-spacing: -0.02em; }
+  .rail-intro h3 .lead { font-weight: 600; } .rail-intro h3 .cont { font-weight: 300; }
+  [lang="ar"] .rail-intro h3 { letter-spacing: 0; line-height: 1.3; }
+  .rail-state { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 12px 0 24px; font-size: 16px; }
+  .rail-state strong { font-weight: 600; } .rail-state span { color: var(--ink-soft); }
+  .rail { position: relative; }
+  .rail-layer { position: absolute; z-index: 1; inset-block: 0; inset-inline-start: 0; width: 32px; height: 100%; overflow: visible; pointer-events: none; }
+  .rail-line { fill: none; stroke: var(--brand); stroke-width: 3; stroke-linecap: round; }
+  .rail-line-locked { stroke: var(--locked); stroke-dasharray: 2 8; }
+  .rail h4 { margin: 0 0 8px; padding-inline-start: 48px; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .step-row { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 16px; align-items: center; min-height: 56px; padding-block: 8px; padding-inline: 0 12px; }
+  .step-row > * { position: relative; }
+  .step-row::before { content: ""; position: absolute; inset: 0; border-radius: 16px; background: var(--sitter-surface); box-shadow: inset 0 0 0 1px var(--rule-sitter-strong);
+    opacity: 0; transition: opacity var(--t-out) var(--ease-out); }
+  .step.is-current .step-row::before { opacity: 1; transition: opacity var(--t-status) var(--ease-out) 80ms; }
+  .knot { z-index: 2; width: 16px; height: 16px; justify-self: center; overflow: visible; }
+  .knot .ring { fill: var(--sitter-ground); stroke: var(--brand); stroke-width: 2; }
+  .step.is-current .knot .ring { fill: var(--sitter-surface); }
+  .knot .lo, .knot .up { fill: var(--brand); }
+  .knot .lo { opacity: 0; }
+  .knot .up { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform var(--t-knot) var(--ease-out); }
+  .step[data-state="progress"] .knot .lo, .step[data-state="done"] .knot .lo { opacity: 1; }
+  .step[data-state="done"] .knot .up { transform: scaleY(1); }
+  .step[data-state="locked"] .knot .ring { stroke: var(--locked); }
+  .step-label { display: block; font-size: 16px; font-weight: 600; line-height: 1.35; }
+  .step-status { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-soft); }
+  .step-status .icon { width: 15px; height: 15px; }
+  .step-status.is-fresh { animation: status-in var(--t-status) var(--ease-out) both; }
+  .step[data-state="locked"] .step-label { font-weight: 500; color: var(--ink-soft); }
+  .rail-gap { display: flex; align-items: center; gap: 8px; margin: 24px 0 16px; padding-inline-start: 48px; font-size: 15px; font-weight: 500; }
+  .rail-gap .icon { width: 18px; height: 18px; color: var(--ink-soft); }
+  .detail { padding: 28px 32px 24px; border-radius: 24px; background: var(--sitter-surface); box-shadow: inset 0 0 0 1px var(--rule-sitter); }
+  .detail-body.is-fresh { animation: status-in var(--t-status) var(--ease-out) 80ms both; }
+  .detail-state { margin: 0; font-size: 14px; color: var(--ink-soft); }
+  .detail h5 { margin: 6px 0 0; font-size: 26px; font-weight: 600; letter-spacing: -0.015em; }
+  .detail .facts { margin: 10px 0 0; font-size: 18px; }
+  .detail .next { margin: 20px 0 0; padding-block-start: 14px; border-block-start: 1px solid var(--rule-sitter); font-size: 15px; color: var(--ink-soft); }
+  .detail .next strong { color: var(--ink); font-weight: 600; }
+  .detail .pill { margin-top: 20px; }
+  [dir="rtl"] .detail .pill .icon { transform: scaleX(-1); }
+  .detail .failure { border-color: var(--rule-sitter); }
+
+  /* ------------------------------------------------------------------ (e) TABS / SEGMENTED */
+  .tabs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 32px; align-items: start; }
+  .demo-card { padding: 20px; border-radius: 24px; background: var(--owner-surface); box-shadow: inset 0 0 0 1px var(--rule-owner); }
+  .demo-card h3 { margin: 0 0 14px; font-size: 16px; font-weight: 600; }
+  .bbar { position: relative; padding: 6px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px var(--rule-owner); }
+  .bbar ul, .seg { position: relative; isolation: isolate; display: grid; list-style: none; margin: 0; padding: 0; }
+  .bbar ul { grid-template-columns: repeat(4, 1fr); }
+  .capsule { position: absolute; inset-block: 0; inset-inline-start: 0; z-index: -1; border-radius: 999px; background: var(--owner-soft);
+    transform: translateX(calc(var(--i, 0) * 100% * var(--nav-dir, 1))); transition: transform var(--t-capsule) var(--ease-out); }
+  .bbar .capsule { width: 25%; }
+  .bbar a { display: grid; justify-items: center; gap: 2px; min-height: 56px; padding-block: 8px; border-radius: 999px; font-size: 12px; color: var(--ink-soft); text-decoration: none;
+    transition: color 150ms var(--ease-out); }
+  .bbar a[aria-current="page"] { color: var(--primary); font-weight: 600; }
+  .bbar a:focus-visible, .seg button:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+  .seg-shell { padding: 4px; border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgba(24, 33, 31, 0.06), inset 0 0 0 1px var(--rule-owner); }
+  .seg { grid-template-columns: repeat(2, 1fr); }
+  .seg .capsule { width: 50%; }
+  .seg button { min-height: 44px; padding-inline: 12px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-soft); font: 500 15px var(--font); cursor: pointer; transition: color 150ms var(--ease-out); }
+  .seg button[aria-selected="true"] { color: var(--primary); font-weight: 600; }
+  .panel { margin-top: 16px; padding: 16px; border-radius: 16px; background: var(--owner-ground); }
+  .panel.panel-in { animation: status-in var(--t-panel) var(--ease-out) both; }
+  .panel p { margin: 0; } .panel p + p { margin-top: 4px; font-size: 14px; color: var(--ink-soft); }
+  .screen-caption { margin: 14px 0 0; font-size: 15px; }
+  .screen-caption.page-in { animation: page-in var(--t-page) var(--ease-out) backwards; }
+
+  /* ------------------------------------------------------------------ (f) PAGE ARRIVAL */
+  .page-grid { display: grid; grid-template-columns: minmax(0, 390px) minmax(0, 1fr); gap: 32px; align-items: start; }
+  .phone { position: relative; width: 100%; height: 620px; border-radius: 32px; overflow: hidden; contain: paint; background: var(--owner-ground);
+    box-shadow: 0 0 0 1px var(--rule-owner-strong), 0 12px 32px rgba(60, 40, 20, 0.12); }
+  .phone-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+  .page { padding: 20px 20px 112px; }
+  .page-in { animation: page-in var(--t-page) var(--ease-out) backwards; }
+  .page-in-both { animation: page-in var(--t-page) var(--ease-out) both; }
+  .page h3 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.015em; }
+  .page h3:focus { outline: none; }
+  .page .lede { margin: 6px 0 0; color: var(--ink-soft); }
+  .page blockquote { margin: 16px 0 0; font-size: 17px; }
+  .page img { margin-top: 16px; border-radius: 20px; background: var(--owner-surface); }
+  .page .rates { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 6px; }
+  .page .rates li { display: flex; justify-content: space-between; gap: 12px; }
+  .page .rates b { font-weight: 600; }
+  .page .prov { margin: 16px 0 0; font-size: 13px; color: var(--ink-soft); }
+  .page .card { margin-top: 16px; padding: 16px; border-radius: 16px; background: var(--owner-surface); }
+  .page .card small { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--owner-ground); font-size: 13px; font-weight: 500; }
+  .page .card p { margin: 8px 0 0; }
+  .action-bar { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 2; padding: 12px 16px 16px; background: var(--owner-surface); box-shadow: 0 -1px 0 var(--rule-owner); }
+  .action-bar .pill { width: 100%; }
+  .check-list { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 15px; }
+  .check-list li { padding: 10px 14px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px var(--rule-owner); }
+  .check-list b { font-weight: 600; }
+
+  /* ------------------------------------------------------------------ (g) LOADING */
+  .load-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: start; }
+  .load-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .load-list li { padding: 14px 16px; border-radius: 16px; background: var(--owner-surface); font-weight: 600; }
+  .load-list span { display: block; font-weight: 400; font-size: 14px; color: var(--ink-soft); }
+  .load-map { position: relative; aspect-ratio: 800 / 620; border-radius: 28px; overflow: hidden; background: #F3EEE6; box-shadow: inset 0 0 0 1px var(--rule-owner); }
+  .load-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity var(--t-canvas) var(--ease-out); }
+  .load-canvas.is-ready { opacity: 1; }
+  .load-status { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; margin: 0; font-size: 15px; color: var(--ink-soft); }
+  .spinner { width: 24px; height: 24px; color: var(--primary); animation: spin 800ms linear infinite; }
+  .is-offscreen .spinner { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+  html.reduce-motion .spinner { animation: none !important; }
+  .load-error { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; }
+  .load-error p { margin: 0; max-width: 40ch; }
+  .load-error.is-fresh { animation: status-in var(--t-status) var(--ease-out) both; }
+  .load-error .pill { min-height: 44px; font-size: 15px; }
+
+  @media (max-width: 1023.98px) {
+    .rail-wrap, .page-grid, .load-grid { grid-template-columns: minmax(0, 1fr); }
+    .detail { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#signature">Aller au laboratoire</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20H4z"/><path d="M10 20v-5h4v5"/></symbol>
+    <symbol id="i-requests" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2.5"/><path d="M9 9h6M9 13h6M9 17h3"/></symbol>
+    <symbol id="i-messages" viewBox="0 0 24 24"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V16h0a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-account" viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.5"/><path d="M5.5 19.5c1.2-3 3.7-4.5 6.5-4.5s5.3 1.5 6.5 4.5"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 20.5s6-5.6 6-10.5a6 6 0 1 0-12 0c0 4.9 6 10.5 6 10.5z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+    <symbol id="i-zone" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="1.6"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.2 2.5 2.5 5-5.2"/></symbol>
+    <symbol id="i-ask" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" stroke-dasharray="3.2 2.6"/><path d="M9.8 9.6a2.3 2.3 0 1 1 3.4 2c-.8.5-1.2 1-1.2 1.9"/><path d="M12 16.6v.1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.8v5M12 16.2v.1"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2M12 7.8v.1"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-spin" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 1-8.5 8.5"/></symbol>
+    <!-- Placeholder base in the spirit of OpenFreeMap Positron: no tiles, no network. -->
+    <symbol id="map-base" viewBox="0 0 800 620">
+      <rect width="800" height="620" fill="#F3EEE6"/>
+      <path d="M0 0h800v128c-58 6-100 26-146 58-34 24-66 28-100 20-40-10-58-42-104-52-50-12-92 4-140 4-66-2-110-20-152-38C110 104 52 100 0 108z" fill="#D7E3E5"/>
+      <path d="M0 108c52-8 110-4 158 12 42 18 86 36 152 38 48 0 90-16 140-4 46 10 64 42 104 52 34 8 66 4 100-20 46-32 88-52 146-58" fill="none" stroke="#C5D3D5" stroke-width="2"/>
+      <g fill="none" stroke="#E2D8CA" stroke-width="5" stroke-linecap="round">
+        <path d="M20 270c120 4 230 26 330 18s200-36 300-12 150 34 150 34"/><path d="M372 196c-8 90 6 170 44 250s58 120 58 174"/><path d="M90 560c100-36 200-52 310-58s230 8 400-22"/>
+      </g>
+      <g fill="none" stroke="#EAE2D6" stroke-width="2.5" stroke-linecap="round">
+        <path d="M210 200c22 80 12 170-22 260"/><path d="M580 250c30 70 42 160 18 300"/><path d="M470 200c64 24 124 70 156 136"/><path d="M40 470c90-22 170-12 250 10"/><path d="M660 500c40-8 90-8 140 2"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="lab-bar">
+  <div class="lab-bar-top">
+    <div class="lab-brand">
+      <img src="../../../../src/assets/brand/ethala-logo.svg" alt="" width="36" height="36">
+      <div>
+        <h1>Motion Lab <span>— « Le Fil »</span></h1>
+        <p class="lab-sub">ETHALA 1.5 · P06 · prototype isolé, non livré. Aucune mesure n'est revendiquée ici.</p>
+      </div>
+    </div>
+    <div class="lab-controls">
+      <button class="lab-btn" type="button" id="toggle-reduced" aria-pressed="false" data-motion-control="reduced">Mouvement réduit (simulé)</button>
+      <output class="lab-status" id="sys-pref" data-motion-status="system-preference">Préférence du système : —</output>
+    </div>
+  </div>
+  <nav aria-label="Sections du laboratoire">
+    <ul class="lab-toc">
+      <li><a href="#signature">Signature</a></li>
+      <li><a href="#selection">(a) Sélection</a></li>
+      <li><a href="#sheet">(b) Filtres</a></li>
+      <li><a href="#save">(c) Enregistrement</a></li>
+      <li><a href="#rail">(d) Rail</a></li>
+      <li><a href="#tabs">(e) Onglets</a></li>
+      <li><a href="#page">(f) Arrivée</a></li>
+      <li><a href="#loading">(g) Chargement</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+<!-- =================================================================== SIGNATURE -->
+<section class="lab-sec sig-sec" id="signature" aria-labelledby="h-signature">
+  <div class="lab-head">
+    <h2 id="h-signature">Signature — « Passer le fil » (/welcome)</h2>
+    <p class="lab-purpose">Le fil part de « Ouvrir un compte », fait une boucle au-dessus de l'animal et rejoint la main du pet-sitter. Il est dessiné une seule fois. Les actions répondent dès la première image.</p>
+    <p class="lab-meta">Le fil dure 1 200 ms et part à +150 ms, en <code>cubic-bezier(0.65, 0, 0.35, 1)</code>. L'art propriétaire dure 700 ms et part à +250 ms. L'art pet-sitter dure 800 ms et part à +800 ms. La séquence finit à 1 600 ms. L'art se déplace en <code>rise-in</code> (opacité 0,01→1, translateY 14→0) avec <code>cubic-bezier(0.23, 1, 0.32, 1)</code>. Avec le mouvement réduit, le fil est dessiné au repos.</p>
+    <div class="lab-controls">
+      <button class="lab-btn" type="button" data-replay="signature" data-motion-control="signature-replay">Rejouer</button>
+      <div class="lab-seg" role="group" aria-label="Langue de la signature">
+        <button class="lab-btn" type="button" aria-pressed="true" data-lang-target="signature" data-lang="fr">FR</button>
+        <button class="lab-btn" type="button" aria-pressed="false" data-lang-target="signature" data-lang="ar" lang="ar">العربية (RTL)</button>
+      </div>
+      <output class="lab-status" data-motion-status="signature">—</output>
+    </div>
+  </div>
+
+  <div class="sig" data-motion="signature" dir="ltr" lang="fr">
+    <svg class="sig-layer" aria-hidden="true" focusable="false"><path class="sig-thread" data-motion="signature-thread" pathLength="1" d=""/></svg>
+    <div class="sig-wrap sig-bar">
+      <span class="sig-brand"><img src="../../../../src/assets/brand/ethala-logo.svg" alt="" width="34" height="34"><span>ETHALA</span></span>
+      <button class="sig-lang" type="button" data-sig-lang lang="ar">العربية</button>
+    </div>
+    <div class="sig-hero">
+      <div class="sig-wrap sig-hero-inner">
+        <div class="sig-copy">
+          <h3 class="sig-h"><span class="lead" data-ar="رعاية حيوانك،">La garde de votre animal,</span> <span class="cont" data-ar="بكل ثقة.">en toute confiance.</span></h3>
+          <p class="sig-sub" data-ar="اعثر على شخص يناسب رفيقك، بالقرب منك.">Trouvez une personne adaptée à votre compagnon, près de chez vous.</p>
+          <div class="sig-actions">
+            <a class="pill sig-pill" href="#signature" data-sig-action data-ar="فتح حساب">Ouvrir un compte</a>
+            <a class="pill pill-quiet sig-pill" href="#signature" data-sig-action data-ar="تسجيل الدخول">Se connecter</a>
+          </div>
+        </div>
+      </div>
+      <img class="sig-art sig-art-owner" data-motion="signature-art-owner" src="../../../../src/assets/illustrations/journeys/owner-1200.webp"
+        srcset="../../../../src/assets/illustrations/journeys/owner-600.webp 600w, ../../../../src/assets/illustrations/journeys/owner-1200.webp 1200w"
+        sizes="(min-width: 1024px) 42vw, 112vw" width="1200" height="831" alt="" decoding="async">
+      <img class="sig-art sig-art-sitter" data-motion="signature-art-sitter" src="../../../../src/assets/illustrations/journeys/sitter-1200.webp"
+        srcset="../../../../src/assets/illustrations/journeys/sitter-600.webp 600w, ../../../../src/assets/illustrations/journeys/sitter-1200.webp 1200w"
+        sizes="49vw" width="1200" height="992" alt="" decoding="async">
+    </div>
+    <div class="sig-wrap sig-roles">
+      <img class="sig-art sig-art-below" data-motion="signature-art-sitter-mobile" src="../../../../src/assets/illustrations/journeys/sitter-1200.webp"
+        srcset="../../../../src/assets/illustrations/journeys/sitter-600.webp 600w, ../../../../src/assets/illustrations/journeys/sitter-1200.webp 1200w"
+        sizes="100vw" width="1200" height="992" alt="" decoding="async">
+      <h4 data-ar="من أين تريد أن تبدأ؟">Par quoi commencer ?</h4>
+      <ul class="sig-role-list">
+        <li><a class="sig-role" href="#signature" data-sig-action>
+          <span><span class="sig-role-title" data-ar="أريد رعاية لحيواني">Faire garder mon animal</span><span class="sig-role-body" data-ar="سافر وأنت مطمئن.">Partez l'esprit tranquille.</span></span>
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+        <li><a class="sig-role" href="#signature" data-sig-action>
+          <span><span class="sig-role-title" data-ar="كن حاضناً">Devenir pet-sitter</span><span class="sig-role-body" data-ar="اعتنِ بالحيوانات واكسب المال.">Prenez soin des animaux. Gagnez de l'argent.</span></span>
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================================== (a) SELECTION -->
+<section class="lab-sec ground-owner" id="selection" aria-labelledby="h-selection">
+  <div class="lab-head">
+    <h2 id="h-selection">(a) Sélection liste ↔ carte</h2>
+    <p class="lab-purpose">Une seule sélection, montrée aux deux bouts. La ligne reçoit un contour encre, le repère un fond encre, et le trait terracotta apparaît d'abord du côté touché puis de l'autre côté.</p>
+    <p class="lab-meta">Contour et fond entrent en 160 ms et sortent en 120 ms. Le trait entre en 180 ms, et l'autre bout suit avec 60 ms de décalage, soit 240 ms au plus. L'appui sur un repère dure 120 ms, avec une échelle de 0,96. Seules l'opacité et la transformation sont animées, sauf la couleur du libellé d'un repère (peinture seule, sans mise en page). Les transitions repartent de l'état courant si l'on change de sélection en cours de route.</p>
+    <div class="lab-controls">
+      <button class="lab-btn" type="button" data-replay="selection" data-motion-control="selection-replay-list">Rejouer depuis la liste</button>
+      <button class="lab-btn" type="button" data-replay="selection-map" data-motion-control="selection-replay-map">Rejouer depuis la carte</button>
+      <output class="lab-status" data-motion-status="selection">—</output>
+    </div>
+  </div>
+  <div class="lab-body">
+    <div class="sel" data-motion="selection" data-view="list" data-origin="list">
+      <div class="sel-display" role="group" aria-label="Affichage">
+        <button type="button" aria-pressed="true" data-view="list">Liste</button>
+        <button type="button" aria-pressed="false" data-view="map">Carte</button>
+      </div>
+      <div class="sel-split">
+        <div class="sel-list" data-motion="selection-list">
+          <ol class="rows" aria-label="4 pet-sitters">
+            <li class="row" data-id="amina" data-motion="select-row">
+              <span class="initials" aria-hidden="true">AB</span>
+              <div>
+                <h3 class="row-name"><button type="button" aria-pressed="false">Amina B.</button></h3>
+                <p class="row-place"><svg class="icon" aria-hidden="true"><use href="#i-zone"/></svg>Hydra, Alger</p>
+                <p class="row-rate num"><span>Garde chez le pet-sitter</span><b>1&#8239;200&nbsp;DA <i>par nuit</i></b></p>
+                <p class="row-fit fit-ok"><svg class="icon" aria-hidden="true"><use href="#i-ok"/></svg><strong>Confirmé</strong><span>· accepte les chiens</span></p>
+              </div>
+              <span class="tick" aria-hidden="true" data-motion="select-tick"></span>
+            </li>
+            <li class="row" data-id="karim" data-motion="select-row">
+              <span class="initials" aria-hidden="true">KB</span>
+              <div>
+                <h3 class="row-name"><button type="button" aria-pressed="false">Karim B.</button></h3>
+                <p class="row-place"><svg class="icon" aria-hidden="true"><use href="#i-zone"/></svg>El Biar, Alger</p>
+                <p class="row-rate num"><span>Garde chez le pet-sitter</span><b>900&nbsp;DA <i>par nuit</i></b></p>
+                <p class="row-fit fit-ok"><svg class="icon" aria-hidden="true"><use href="#i-ok"/></svg><strong>Confirmé</strong></p>
+              </div>
+              <span class="tick" aria-hidden="true" data-motion="select-tick"></span>
+            </li>
+            <li class="row" data-id="youcef" data-motion="select-row">
+              <span class="initials" aria-hidden="true">YH</span>
+              <div>
+                <h3 class="row-name"><button type="button" aria-pressed="false">Youcef H.</button></h3>
+                <p class="row-place"><svg class="icon" aria-hidden="true"><use href="#i-zone"/></svg>Bab Ezzouar, Alger</p>
+                <p class="row-rate num"><span>Garde chez le pet-sitter</span><b>800&nbsp;DA <i>par nuit</i></b></p>
+                <p class="row-fit fit-ask"><svg class="icon" aria-hidden="true"><use href="#i-ask"/></svg><strong>À confirmer</strong><span>avec ce pet-sitter</span></p>
+              </div>
+              <span class="tick" aria-hidden="true" data-motion="select-tick"></span>
+            </li>
+            <li class="row" data-id="nadia" data-motion="select-row">
+              <span class="initials" aria-hidden="true">NL</span>
+              <div>
+                <h3 class="row-name"><button type="button" aria-pressed="false">Nadia L.</button></h3>
+                <p class="row-place"><svg class="icon" aria-hidden="true"><use href="#i-zone"/></svg>Chéraga, Alger</p>
+                <p class="row-rate num"><span>Garde chez le pet-sitter</span><b>1&#8239;500&nbsp;DA <i>par nuit</i></b></p>
+                <p class="row-fit fit-ok"><svg class="icon" aria-hidden="true"><use href="#i-ok"/></svg><strong>Confirmé</strong></p>
+              </div>
+              <span class="tick" aria-hidden="true" data-motion="select-tick"></span>
+            </li>
+          </ol>
+        </div>
+        <div class="map" role="group" aria-label="Carte des pet-sitters (zones approximatives)" data-motion="selection-map">
+          <svg viewBox="0 0 800 620" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+            <use href="#map-base"/>
+            <circle class="zone" cx="175" cy="362" r="62"/><circle class="zone-sel" data-id="nadia" cx="175" cy="362" r="62"/>
+            <circle class="zone" cx="395" cy="292" r="52"/><circle class="zone-sel" data-id="karim" cx="395" cy="292" r="52"/>
+            <circle class="zone" cx="478" cy="408" r="52"/><circle class="zone-sel" data-id="amina" cx="478" cy="408" r="52"/>
+            <circle class="zone" cx="665" cy="440" r="62"/><circle class="zone-sel" data-id="youcef" cx="665" cy="440" r="62"/>
+            <text class="zone-name" x="175" y="448" text-anchor="middle">Chéraga</text>
+            <text class="zone-name" x="395" y="228" text-anchor="middle">El Biar</text>
+            <text class="zone-name" x="478" y="484" text-anchor="middle">Hydra</text>
+            <text class="zone-name" x="665" y="526" text-anchor="middle">Bab Ezzouar</text>
+          </svg>
+          <button class="marker" type="button" style="--x:478;--y:408" data-id="amina" aria-pressed="false" aria-label="Amina B., zone Hydra, 1 200 DA par nuit" data-motion="select-marker"><span class="m-label num">1&#8239;200&nbsp;DA</span><span class="tick" aria-hidden="true" data-motion="select-tick"></span></button>
+          <button class="marker" type="button" style="--x:395;--y:292" data-id="karim" aria-pressed="false" aria-label="Karim B., zone El Biar, 900 DA par nuit" data-motion="select-marker"><span class="m-label num">900&nbsp;DA</span><span class="tick" aria-hidden="true" data-motion="select-tick"></span></button>
+          <button class="marker" type="button" style="--x:665;--y:440" data-id="youcef" aria-pressed="false" aria-label="Youcef H., zone Bab Ezzouar, 800 DA par nuit" data-motion="select-marker"><span class="m-label num">800&nbsp;DA</span><span class="tick" aria-hidden="true" data-motion="select-tick"></span></button>
+          <button class="marker" type="button" style="--x:175;--y:362" data-id="nadia" aria-pressed="false" aria-label="Nadia L., zone Chéraga, 1 500 DA par nuit" data-motion="select-marker"><span class="m-label num">1&#8239;500&nbsp;DA</span><span class="tick" aria-hidden="true" data-motion="select-tick"></span></button>
+          <p class="map-live" role="status" data-motion="selection-live">Aucune sélection</p>
+          <p class="map-attr">© OpenFreeMap © OpenStreetMap</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================================== (b) SHEET -->
+<section class="lab-sec" id="sheet" aria-labelledby="h-sheet">
+  <div class="lab-head">
+    <h2 id="h-sheet">(b) Feuille « Filtres » : ouverture et fermeture</h2>
+    <p class="lab-purpose">Le panneau vient du bord : du bas sur un cadre étroit, de la fin de ligne sur un cadre large. Le focus entre dans la feuille et revient sur « Filtres » dès la fermeture, sans attendre la fin du mouvement.</p>
+    <p class="lab-meta">L'ouverture dure 240 ms et la fermeture 180 ms, en <code>cubic-bezier(0.32, 0.72, 0, 1)</code>. Le fond passe d'une opacité 0 à 1 sur la même durée. Seules la transformation et l'opacité sont animées. Une fermeture pendant l'ouverture repart de la position courante. Les touches Échap, « Fermer » et « Appliquer » ferment la feuille, et Tab reste dans la feuille.</p>
+    <div class="lab-controls">
+      <button class="lab-btn" type="button" data-replay="sheet" data-motion-control="sheet-replay">Rejouer (ouvrir)</button>
+      <button class="lab-btn" type="button" data-motion-control="sheet-interrupt">Test d'interruption (fermer à +100 ms)</button>
+      <output class="lab-status" data-motion-status="sheet">Fermée</output>
+    </div>
+  </div>
+  <div class="lab-body">
+    <div class="frame" data-motion="sheet-frame">
+      <div class="frame-content" data-sheet-behind>
+        <div class="chips">
+          <button class="chip" type="button"><img src="../../../../src/assets/illustrations/animals/dog-192.webp" alt="" width="28" height="28"><span class="sr-only">Animal : </span>Rex<svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></button>
+          <button class="chip" type="button"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Alger<svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></button>
+          <button class="chip" type="button" id="filters-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="filters-sheet" data-motion="sheet-trigger"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>Filtres</button>
+        </div>
+        <p style="margin:0"><strong>4 pet-sitters</strong> <span style="color:var(--ink-soft)">Les plus proches de votre zone d'abord</span></p>
+        <ul class="ghost-rows">
+          <li>Amina B.<span>Hydra, Alger</span></li><li>Karim B.<span>El Biar, Alger</span></li><li>Youcef H.<span>Bab Ezzouar, Alger</span></li><li>Nadia L.<span>Chéraga, Alger</span></li>
+        </ul>
+      </div>
+      <div class="backdrop" hidden data-motion="sheet-backdrop"></div>
+      <div class="sheet" id="filters-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" aria-describedby="sheet-desc" hidden data-motion="sheet">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-top">
+          <h3 id="sheet-title" tabindex="-1">Filtres</h3>
+          <button class="icon-btn" type="button" aria-label="Fermer" data-sheet-close><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </div>
+        <p class="sheet-desc" id="sheet-desc">L'animal, le type de garde, le prix et les dates.</p>
+        <fieldset>
+          <legend>Type de garde</legend>
+          <label class="check"><input type="checkbox" checked> Garde chez le pet-sitter</label>
+          <label class="check"><input type="checkbox"> Visite à domicile</label>
+          <label class="check"><input type="checkbox"> Promenade</label>
+        </fieldset>
+        <div class="sheet-foot">
+          <button class="pill pill-quiet" type="button" data-sheet-reset>Réinitialiser</button>
+          <button class="pill" type="button" data-sheet-close>Appliquer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================================== (c) SAVE -->
+<section class="lab-sec ground-owner" id="save" aria-labelledby="h-save">
+  <div class="lab-head">
+    <h2 id="h-save">(c) Retour d'enregistrement : en cours → enregistré → refusé et réessayer</h2>
+    <p class="lab-purpose">« Enregistré » n'apparaît qu'après la relecture de ce qui a été écrit. « Enregistrement… » ne s'affiche que si l'écriture dure plus de 150 ms, et aucune durée minimale n'est imposée. Si l'écriture est refusée, la saisie reste intacte, le message prend le focus et « Réessayer » relance l'envoi.</p>
+    <p class="lab-meta">L'indicateur d'attente apparaît après un seuil de 150 ms, sans animation. La coche d'« Enregistré » s'affiche en <code>pop</code> (180 ms). Le message d'échec s'affiche en <code>fade-in</code> (220 ms) à la première tentative, sans animation ensuite : il est réannoncé par le focus. Rien ne secoue, rien ne clignote, et le bouton garde sa largeur.</p>
+    <div class="lab-controls">
+      <fieldset class="lab-radio" data-motion-control="save-mode">
+        <legend>Résultat simulé</legend>
+        <label><input type="radio" name="save-mode" value="fast" checked> Rapide (~30 ms)</label>
+        <label><input type="radio" name="save-mode" value="slow"> Lent (~900 ms)</label>
+        <label><input type="radio" name="save-mode" value="fail"> Stockage refusé</label>
+      </fieldset>
+      <button class="lab-btn" type="button" data-replay="save" data-motion-control="save-replay">Rejouer</button>
+      <output class="lab-status" data-motion-status="save">Au repos</output>
+    </div>
+  </div>
+  <div class="lab-body">
+    <p class="demo-note" role="note"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>Simulation : rien n'est enregistré, et le résultat dépend du choix ci-dessus.</p>
+    <form class="save-form" data-motion="save" novalidate>
+      <label for="save-field">Présentation</label>
+      <textarea id="save-field" name="presentation">Je garde les chiens chez moi, dans une maison avec cour clôturée.</textarea>
+      <div class="save-actions">
+        <button class="pill" type="submit" data-motion="save-button"><span class="labels"><span class="lbl-idle">Enregistrer</span><span class="lbl-busy" aria-hidden="true">Enregistrement…</span></span></button>
+        <p class="save-status" role="status" data-motion="save-status"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span data-save-text></span></p>
+      </div>
+      <div data-failure-slot></div>
+    </form>
+  </div>
+</section>
+
+<!-- =================================================================== (d) RAIL -->
+<section class="lab-sec ground-sitter" id="rail" aria-labelledby="h-rail">
+  <div class="lab-head">
+    <h2 id="h-rail">(d) Rail d'admission : un nœud passe de « à moitié » à « plein »</h2>
+    <p class="lab-purpose">Le nœud se remplit seulement après la relecture d'un enregistrement réussi. Le mot d'état change au même instant, car le texte porte toujours l'information. Si l'enregistrement est refusé, rien ne bouge et le message d'échec s'affiche. Les étapes verrouillées restent neutres et ne sont pas cliquables.</p>
+    <p class="lab-meta">La moitié haute du nœud se remplit par <code>scaleY 0→1</code> depuis l'équateur en 200 ms (<code>ease-out</code>), et le nœud se resserre (échelle 1→1,15→1) en 200 ms. Le nouveau mot d'état apparaît en fondu d'opacité (160 ms). La surbrillance de l'étape courante se déplace par fondu : sortie en 120 ms, entrée en 160 ms après 80 ms. Total : 240 ms. Le trait du rail ne bouge jamais et n'est pas une barre de progression.</p>
+    <div class="lab-controls">
+      <fieldset class="lab-radio" data-motion-control="rail-mode">
+        <legend>Résultat simulé</legend>
+        <label><input type="radio" name="rail-mode" value="ok" checked> Enregistré</label>
+        <label><input type="radio" name="rail-mode" value="fail"> Stockage refusé</label>
+      </fieldset>
+      <button class="lab-btn" type="button" data-motion-control="rail-complete">Simuler : évaluation terminée</button>
+      <button class="lab-btn" type="button" data-replay="rail" data-motion-control="rail-replay">Rejouer</button>
+      <div class="lab-seg" role="group" aria-label="Langue du rail">
+        <button class="lab-btn" type="button" aria-pressed="true" data-lang-target="rail" data-lang="fr">FR</button>
+        <button class="lab-btn" type="button" aria-pressed="false" data-lang-target="rail" data-lang="ar" lang="ar">العربية (RTL)</button>
+      </div>
+      <output class="lab-status" data-motion-status="rail">—</output>
+    </div>
+  </div>
+  <div class="lab-body" data-motion="rail-scope" dir="ltr" lang="fr">
+    <p class="demo-note" role="note"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span data-ar="نموذج أولي: لا يجري أي تحقق فعلي.">Prototype : aucune vérification réelle n'est effectuée.</span></p>
+    <div class="rail-intro">
+      <h3><span class="lead" data-ar="طلبي">Ma candidature</span> <span class="cont" data-ar="كحارس حيوانات">pet-sitter</span></h3>
+      <p class="rail-state"><strong data-ar="طلب قيد الإعداد">Candidature en préparation</strong><span class="num" data-rail-line></span></p>
+    </div>
+    <div class="rail-wrap">
+      <div class="rail" data-motion="rail">
+        <svg class="rail-layer" aria-hidden="true" focusable="false"><path class="rail-line" data-line="admission" d=""/><path class="rail-line rail-line-locked" data-line="publication" d=""/></svg>
+        <h4 id="h-admission" data-ar="الطلب">Candidature</h4>
+        <ol class="steps" aria-labelledby="h-admission" data-list="admission">
+          <li class="step" data-step="personal" data-state="done"><div class="step-row">
+            <svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/><path class="lo" d="M3 8a5 5 0 0 0 10 0z"/><path class="up" d="M3 8a5 5 0 0 1 10 0v.6h-10z"/></svg>
+            <span><span class="step-label" data-ar="المعلومات الشخصية">Informations personnelles</span><span class="step-status" data-status></span></span></div></li>
+          <li class="step" data-step="experience" data-state="done"><div class="step-row">
+            <svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/><path class="lo" d="M3 8a5 5 0 0 0 10 0z"/><path class="up" d="M3 8a5 5 0 0 1 10 0v.6h-10z"/></svg>
+            <span><span class="step-label" data-ar="الخبرة والخدمات">Expérience et services</span><span class="step-status" data-status></span></span></div></li>
+          <li class="step" data-step="care" data-state="done"><div class="step-row">
+            <svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/><path class="lo" d="M3 8a5 5 0 0 0 10 0z"/><path class="up" d="M3 8a5 5 0 0 1 10 0v.6h-10z"/></svg>
+            <span><span class="step-label" data-ar="الرعاية والسلامة">Garde et sécurité</span><span class="step-status" data-status></span></span></div></li>
+          <li class="step" data-step="assessment" data-state="progress" data-motion="rail-knot-assessment"><div class="step-row">
+            <svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/><path class="lo" d="M3 8a5 5 0 0 0 10 0z"/><path class="up" d="M3 8a5 5 0 0 1 10 0v.6h-10z"/></svg>
+            <span><span class="step-label" data-ar="التقييم">Évaluation</span><span class="step-status" data-status></span></span></div></li>
+          <li class="step" data-step="identity" data-state="todo"><div class="step-row">
+            <svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/><path class="lo" d="M3 8a5 5 0 0 0 10 0z"/><path class="up" d="M3 8a5 5 0 0 1 10 0v.6h-10z"/></svg>
+            <span><span class="step-label" data-ar="الهوية">Identité</span><span class="step-status" data-status></span></span></div></li>
+        </ol>
+        <p class="rail-gap"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span data-ar="بعد الموافقة">Après l'approbation</span></p>
+        <h4 id="h-publication" data-ar="ملفي العلني">Mon profil public</h4>
+        <ol class="steps" aria-labelledby="h-publication" data-list="publication">
+          <li class="step" data-state="locked"><div class="step-row" aria-disabled="true">
+            <svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/></svg>
+            <span><span class="step-label" data-ar="التقديم">Présentation</span><span class="step-status" data-status></span></span></div></li>
+          <li class="step" data-state="locked"><div class="step-row" aria-disabled="true">
+            <svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/></svg>
+            <span><span class="step-label" data-ar="الأسعار والمدد">Tarifs et durées</span><span class="step-status" data-status></span></span></div></li>
+          <li class="step" data-state="locked"><div class="step-row" aria-disabled="true">
+            <svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/></svg>
+            <span><span class="step-label" data-ar="التوفر">Disponibilités</span><span class="step-status" data-status></span></span></div></li>
+        </ol>
+      </div>
+      <section class="detail" aria-labelledby="detail-title" data-motion="rail-detail">
+        <div class="detail-body" data-detail>
+          <p class="detail-state" data-d="state"></p>
+          <h5 id="detail-title" data-d="title"></h5>
+          <p class="facts num" data-d="facts"></p>
+          <a class="pill" href="#rail" data-d-action><span data-d="action"></span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <p class="next" data-d="next"></p>
+        </div>
+        <div data-failure-slot></div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================================== (e) TABS -->
+<section class="lab-sec ground-owner" id="tabs" aria-labelledby="h-tabs">
+  <div class="lab-head">
+    <h2 id="h-tabs">(e) Barre d'onglets et contrôle segmenté</h2>
+    <p class="lab-purpose">La capsule glisse vers le choix et le panneau change en fondu. Le choix est porté par <code>aria-current</code> ou <code>aria-selected</code>, la couleur et la graisse. Avec des parts égales, seule la transformation est animée.</p>
+    <p class="lab-meta">La capsule glisse en <code>translateX</code> en 200 ms (<code>ease-out</code>), selon le sens <code>--nav-dir</code> comme dans l'app. Le libellé change de couleur en 150 ms. Le panneau apparaît en fondu d'opacité (160 ms), sans glissement. Un changement d'onglet lance en plus <code>page-in</code> (voir (f)), mais un changement de <code>?tab=</code> ne le relance pas. Dans le segmenté, les flèches suivent le sens visuel, et Début / Fin vont aux extrémités.</p>
+    <div class="lab-controls">
+      <button class="lab-btn" type="button" data-replay="tabs" data-motion-control="tabs-replay">Rejouer</button>
+      <button class="lab-btn" type="button" aria-pressed="false" data-motion-control="tabs-rtl">Sens RTL</button>
+      <output class="lab-status" data-motion-status="tabs">—</output>
+    </div>
+  </div>
+  <div class="lab-body" data-motion="tabs-scope" dir="ltr">
+    <div class="tabs-grid">
+      <div class="demo-card">
+        <h3>Barre (propriétaire) : Accueil · Demandes · Messages · Compte</h3>
+        <nav class="bbar" aria-label="Navigation propriétaire" data-motion="tab-bar">
+          <ul>
+            <li><a href="#tabs" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span data-ar="الرئيسية">Accueil</span></a></li>
+            <li><a href="#tabs"><svg class="icon" aria-hidden="true"><use href="#i-requests"/></svg><span data-ar="الطلبات">Demandes</span></a></li>
+            <li><a href="#tabs"><svg class="icon" aria-hidden="true"><use href="#i-messages"/></svg><span data-ar="الرسائل">Messages</span></a></li>
+            <li><a href="#tabs"><svg class="icon" aria-hidden="true"><use href="#i-account"/></svg><span data-ar="الحساب">Compte</span></a></li>
+            <li aria-hidden="true" style="display:contents"><span class="capsule" data-motion="tab-capsule"></span></li>
+          </ul>
+        </nav>
+        <p class="screen-caption" data-screen-caption lang="fr" dir="ltr">Écran : Accueil</p>
+      </div>
+      <div class="demo-card">
+        <h3>Messages : Conversations / Notifications</h3>
+        <div class="seg-shell">
+          <div class="seg" role="tablist" aria-label="Messages" data-motion="segmented">
+            <span class="capsule" aria-hidden="true" data-motion="segmented-capsule"></span>
+            <button type="button" role="tab" id="seg-tab-0" aria-selected="true" aria-controls="seg-panel-0" tabindex="0"><span data-ar="المحادثات">Conversations</span></button>
+            <button type="button" role="tab" id="seg-tab-1" aria-selected="false" aria-controls="seg-panel-1" tabindex="-1"><span data-ar="الإشعارات">Notifications</span></button>
+          </div>
+        </div>
+        <div class="panel" role="tabpanel" id="seg-panel-0" aria-labelledby="seg-tab-0" tabindex="0" lang="fr" dir="ltr">
+          <p><strong>Aucune conversation</strong></p>
+          <p>Les messages restent dans ce navigateur : personne ne les reçoit.</p>
+        </div>
+        <div class="panel" role="tabpanel" id="seg-panel-1" aria-labelledby="seg-tab-1" tabindex="0" hidden lang="fr" dir="ltr">
+          <p><strong>Notifications</strong></p>
+          <p>Panneau de démonstration (contenu statique).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================================================================== (f) PAGE ARRIVAL -->
+<section class="lab-sec" id="page" aria-labelledby="h-page">
+  <div class="lab-head">
+    <h2 id="h-page">(f) Arrivée d'un écran : <code>page-in</code></h2>
+    <p class="lab-purpose">Le contenu monte de 6 px et s'affiche en 220 ms, selon la règle existante. Le remplissage reste <code>backwards</code> : une fois l'écran arrivé, il ne garde aucune transformation, et la barre d'action fixe reste collée au bas du cadre.</p>
+    <p class="lab-meta">Animation <code>page-in</code> : opacité 0,01→1 et translateY 6→0 en 220 ms, avec <code>cubic-bezier(0.23, 1, 0.32, 1)</code> et <code>backwards</code>. Elle part à chaque changement de chemin, pas à chaque changement de <code>?tab=</code> ou <code>?view=</code>. Pas de cascade d'éléments, et pas de glissement latéral pour Retour : le sens reste neutre en RTL. La vérification ci-dessous lit la transformation calculée après l'arrivée.</p>
+    <div class="lab-controls">
+      <button class="lab-btn" type="button" data-go="profile" data-motion-control="page-go-profile">Aller : profil d'Amina B.</button>
+      <button class="lab-btn" type="button" data-go="requests" data-motion-control="page-go-requests">Aller : Demandes</button>
+      <button class="lab-btn" type="button" aria-pressed="false" data-motion-control="page-faulty">Comparer : remplissage <code>both</code> (fautif)</button>
+      <button class="lab-btn" type="button" data-replay="page" data-motion-control="page-replay">Rejouer</button>
+      <output class="lab-status" data-motion-status="page">—</output>
+    </div>
+  </div>
+  <div class="lab-body">
+    <div class="page-grid">
+      <div class="phone" data-motion="page-frame">
+        <div class="phone-scroll" data-phone-scroll></div>
+      </div>
+      <div>
+        <ul class="check-list" aria-live="polite" data-page-checks>
+          <li>Transformation après l'arrivée : <b data-check="transform">—</b></li>
+          <li>Barre d'action ancrée au bas du cadre : <b data-check="bar">—</b></li>
+        </ul>
+        <p class="lab-meta" style="margin-top:12px">Le cadre a <code>contain: paint</code> : il tient lieu de fenêtre pour la barre <code>position: fixed</code>. Si l'écran garde une transformation (mode « both »), c'est lui qui devient le bloc conteneur, et la barre descend avec le contenu. C'est la règle du CLAUDE.md, rendue observable.</p>
+      </div>
+    </div>
+  </div>
+  <template id="tpl-profile">
+    <h3 tabindex="-1">Amina B.</h3>
+    <p class="lede">Hydra, Alger · zone approximative</p>
+    <blockquote>« Je garde les chiens chez moi, dans une maison avec cour clôturée. »</blockquote>
+    <ul class="rates num">
+      <li><span>Garde chez le pet-sitter</span><b>1&#8239;200&nbsp;DA <span style="font-weight:400;color:var(--ink-soft)">par nuit</span></b></li>
+      <li><span>Promenade</span><b>600&nbsp;DA <span style="font-weight:400;color:var(--ink-soft)">par promenade</span></b></li>
+    </ul>
+    <p class="row-fit fit-ok"><svg class="icon" aria-hidden="true"><use href="#i-ok"/></svg><strong>Confirmé</strong><span>· accepte les chiens</span></p>
+    <p class="prov">Informations fournies par le pet-sitter · Exemple</p>
+    <div class="card"><small>Exemple</small><p>Profil de démonstration : aucune vérification réelle n'est effectuée.</p></div>
+    <div class="card"><p>Une acceptation n'est ni une réservation ni un paiement.</p></div>
+    <div class="action-bar" data-motion="page-action-bar"><a class="pill" href="#page">Demander une garde à Amina B.</a></div>
+  </template>
+  <template id="tpl-requests">
+    <h3 tabindex="-1">Demandes</h3>
+    <p class="lede">Reçues · Envoyées · Validées</p>
+    <div class="card"><small>Brouillon</small><p>Garde chez le pet-sitter · Amina B.</p></div>
+    <div class="card"><p>Écran de démonstration (contenu statique).</p></div>
+  </template>
+</section>
+
+<!-- =================================================================== (g) LOADING -->
+<section class="lab-sec ground-owner" id="loading" aria-labelledby="h-loading">
+  <div class="lab-head">
+    <h2 id="h-loading">(g) Chargement : le module de carte chargé à la demande</h2>
+    <p class="lab-purpose">La liste reste utilisable pendant le chargement. L'indicateur ne s'affiche que si le chargement dépasse 300 ms. La carte apparaît en fondu quand elle est prête, et un échec le dit franchement. Pas de squelette scintillant ni de faux contenu.</p>
+    <p class="lab-meta">L'indicateur apparaît après 300 ms, sans animation d'entrée. La rotation dure 800 ms en linéaire : elle est figée avec le mouvement réduit et en pause hors de l'écran. Le fondu d'opacité de la carte dure 200 ms (<code>ease-out</code>). L'échec s'affiche en fondu d'opacité (160 ms). Aucun délai minimal n'est imposé : un chargement rapide n'affiche aucun indicateur.</p>
+    <div class="lab-controls">
+      <button class="lab-btn" type="button" data-load="fast" data-motion-control="load-fast">Charger : rapide (150 ms)</button>
+      <button class="lab-btn" type="button" data-load="slow" data-motion-control="load-slow">Charger : lent (2 s)</button>
+      <button class="lab-btn" type="button" data-load="fail" data-motion-control="load-fail">Charger : échec</button>
+      <button class="lab-btn" type="button" data-replay="loading" data-motion-control="load-replay">Rejouer (lent)</button>
+      <output class="lab-status" data-motion-status="loading">—</output>
+    </div>
+  </div>
+  <div class="lab-body">
+    <div class="load-grid">
+      <ul class="load-list" aria-label="4 pet-sitters">
+        <li>Amina B.<span>Hydra, Alger · 1&#8239;200&nbsp;DA par nuit</span></li>
+        <li>Karim B.<span>El Biar, Alger · 900&nbsp;DA par nuit</span></li>
+        <li>Youcef H.<span>Bab Ezzouar, Alger · 800&nbsp;DA par nuit</span></li>
+        <li>Nadia L.<span>Chéraga, Alger · 1&#8239;500&nbsp;DA par nuit</span></li>
+      </ul>
+      <div class="load-map" role="group" aria-label="Carte des pet-sitters (zones approximatives)" data-motion="map-loader">
+        <svg class="load-canvas" viewBox="0 0 800 620" aria-hidden="true" focusable="false" data-motion="map-canvas"><use href="#map-base"/>
+          <circle class="zone" cx="175" cy="362" r="62"/><circle class="zone" cx="395" cy="292" r="52"/><circle class="zone" cx="478" cy="408" r="52"/><circle class="zone" cx="665" cy="440" r="62"/></svg>
+        <p class="load-status" role="status" hidden data-motion="map-loading"><svg class="icon spinner" aria-hidden="true"><use href="#i-spin"/></svg><span>Chargement de la carte…</span></p>
+        <div class="load-error" hidden data-motion="map-error" role="status">
+          <p>La carte n'a pas pu se charger. Les mêmes résultats sont dans la liste.</p>
+          <button class="pill pill-quiet" type="button" data-load-retry>Réessayer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<span class="proto-tag">Prototype P06 — Motion Lab (non livré)</span>
+
+<template id="tpl-failure">
+  <div class="failure" role="group" tabindex="-1" data-motion="save-failure">
+    <p class="failure-title"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span data-f="title"></span></p>
+    <p class="failure-body" data-f="body"></p>
+    <button class="pill pill-quiet" type="button" data-f="retry"></button>
+  </div>
+</template>
+
+<script>
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return [].slice.call((c || document).querySelectorAll(s)); };
+  var mq = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false, addEventListener: function () {} };
+  function reduced() { return mq.matches || root.classList.contains("reduce-motion"); }
+  function status(id, text) { var o = $('[data-motion-status="' + id + '"]'); if (o) o.textContent = text; }
+  function reflow(el) { return el.offsetWidth; }
+  var EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
+  var replays = {};
+
+  /* Strings: FR from the app/fixtures, AR from ar.json where it exists;
+     strings marked COMPOSED in README.md need a translator. */
+  var FAIL = {
+    fr: { title: "Impossible d'enregistrer ces informations.",
+          body: "Rien n'a été enregistré : ce navigateur n'a pas pu les conserver (stockage plein ou bloqué, par exemple en navigation privée). Ce que vous avez saisi est toujours là : vous pouvez réessayer.",
+          retry: "Réessayer" },
+    ar: { title: "تعذّر حفظ هذه المعلومات.", body: "لم يُحفظ أي شيء: لم يتمكّن هذا المتصفح من الاحتفاظ بها (التخزين ممتلئ أو محظور، في نافذة خاصة مثلاً). ما أدخلته لا يزال هنا، ويمكنك إعادة المحاولة.", retry: "إعادة المحاولة" }
+  };
+
+  /* Shared SaveFeedback: remounted on each failed attempt (as the app keys it on
+     `attempt`), focused on appearance; only the first attempt animates. */
+  function showFailure(slot, attempt, lang, onRetry) {
+    slot.innerHTML = "";
+    var node = $("#tpl-failure").content.firstElementChild.cloneNode(true);
+    var s = FAIL[lang] || FAIL.fr, id = "f-" + Math.random().toString(36).slice(2, 8);
+    node.setAttribute("data-attempt", String(attempt));
+    $('[data-f="title"]', node).textContent = s.title; $('[data-f="title"]', node).id = id + "-t";
+    $('[data-f="body"]', node).textContent = s.body; $('[data-f="body"]', node).id = id + "-b";
+    node.setAttribute("aria-labelledby", id + "-t"); node.setAttribute("aria-describedby", id + "-b");
+    var btn = $('[data-f="retry"]', node); btn.textContent = s.retry; btn.addEventListener("click", onRetry);
+    slot.appendChild(node);
+    node.focus({ preventScroll: true });
+    node.scrollIntoView({ block: "nearest", behavior: "auto" });
+    return node;
+  }
+
+  /* Language swap for a scope: data-ar holds Arabic, data-fr is filled on first swap. */
+  function applyLang(scope, lang) {
+    scope.setAttribute("lang", lang); scope.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+    $$("[data-ar]", scope).forEach(function (el) {
+      if (!el.hasAttribute("data-fr")) el.setAttribute("data-fr", el.textContent);
+      el.textContent = lang === "ar" ? el.getAttribute("data-ar") : el.getAttribute("data-fr");
+    });
+  }
+  function pressLang(target, lang) {
+    $$('[data-lang-target="' + target + '"]').forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.lang === lang ? "true" : "false"); });
+  }
+
+  /* =============================================================== SIGNATURE */
+  var Sig = (function () {
+    var stage = $('[data-motion="signature"]');
+    var svg = $(".sig-layer", stage), path = $(".sig-thread", stage);
+    var W = 0, rtl = false, anims = [], running = false, early = "";
+
+    /* Layout geometry from offsets, NOT getBoundingClientRect: offsets ignore
+       transforms, so the anchors are the art's resting place even while it is
+       still carrying its 14px entrance offset (P03 measured the moving art). */
+    function rel(el) {
+      var x = 0, y = 0, n = el;
+      while (n && n !== stage) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+      if (!n) { var r = el.getBoundingClientRect(), s = stage.getBoundingClientRect(); return { l: r.left - s.left, r: r.right - s.left, t: r.top - s.top, b: r.bottom - s.top, w: r.width, h: r.height }; }
+      return { l: x, r: x + el.offsetWidth, t: y, b: y + el.offsetHeight, w: el.offsetWidth, h: el.offsetHeight };
+    }
+    /* From here: P03 le-fil/entry.html, unchanged except scoping. Geometry in "u"
+       space (distance from the inline-start edge), mirrored on output. */
+    function U(x) { return rtl ? W - x : x; }
+    function box(el) { var r = rel(el); return { s: U(rtl ? r.r : r.l), e: U(rtl ? r.l : r.r), t: r.t, b: r.b, w: r.w, h: r.h }; }
+    function at(img, fx, fy) { var r = rel(img); return { u: U(r.l + fx * r.w), y: r.t + fy * r.h }; }
+    function pt(p) { return (Math.round(U(p.u) * 10) / 10) + " " + (Math.round(p.y * 10) / 10); }
+    function add(a, v, k) { return { u: a.u + v.u * k, y: a.y + v.y * k }; }
+    function norm(u, y) { var l = Math.hypot(u, y) || 1; return { u: u / l, y: y / l }; }
+    function dist(a, b) { return Math.hypot(a.u - b.u, a.y - b.y); }
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+    function leaf(B, L, dir, tilt) {
+      var Wd = 0.62 * L, c = Math.cos(tilt * dir), s = Math.sin(tilt * dir);
+      function R(x, y) { x *= dir; return { u: B.u + x * c - y * s, y: B.y + x * s + y * c }; }
+      function T(x, y) { var p = R(x, y); return norm(p.u - B.u, p.y - B.y); }
+      var a = 0.95 * Wd, b = 0.12 * L, e = 0.3 * Wd, f = 0.84 * L;
+      var tin = T(a, b), tout = T(a, -b);
+      var d = " C " + pt(R(a, b)) + " " + pt(R(e, f)) + " " + pt(R(0, L)) + " C " + pt(R(-e, f)) + " " + pt(R(-a, b)) + " " + pt(B);
+      return { d: d, tin: tin, tout: tout };
+    }
+    function build() {
+      rtl = stage.getAttribute("dir") === "rtl";
+      W = stage.clientWidth; var Hs = stage.clientHeight;
+      svg.setAttribute("viewBox", "0 0 " + W + " " + Hs); svg.setAttribute("width", W); svg.setAttribute("height", Hs);
+      var desk = matchMedia("(min-width: 1024px)").matches;
+      var pills = $$(".sig-actions .sig-pill", stage);
+      var copy = box($(".sig-copy", stage));
+      var owner = $(".sig-art-owner", stage);
+      var d;
+      if (desk) {
+        var p = box(pills[0]);
+        var S = { u: p.s + p.w * 0.5, y: p.t + p.h * 0.5 };
+        var head = at(owner, 0.45, 0.145);
+        var sitter = $(".sig-art-sitter", stage);
+        var H = rtl ? at(sitter, 0.63, 0.615) : at(sitter, 0.235, 0.69);
+        var L = clamp((head.y - copy.b) * 0.56, 38, 84);
+        var B = { u: S.u + L * 1.1, y: Math.max(copy.b + 26, head.y - 26 - L * 0.96) };
+        var lf = leaf(B, L, 1, 0.32);
+        var k = dist(B, H);
+        var c1 = add(B, lf.tout, k * 0.36); c1.y = Math.max(c1.y, copy.b + 26);
+        var tH = norm(0.72, 0.7);
+        d = "M " + pt(S) +
+            " C " + pt({ u: S.u, y: S.y + (B.y - S.y) * 0.62 }) + " " + pt(add(B, lf.tin, -Math.max(24, (B.y - S.y) * 0.45))) + " " + pt(B) +
+            lf.d + " C " + pt(c1) + " " + pt(add(H, tH, -k * 0.3)) + " " + pt(H);
+      } else {
+        var last = box(pills[pills.length - 1]);
+        var rear = at(owner, 0.2, 0.56);
+        var hero = box($(".sig-hero", stage));
+        var below = $(".sig-art-below", stage);
+        var H2 = at(below, 0.235, 0.69);
+        var side = rear.u < W / 2 ? 1 : -1, g = -side;
+        var S2 = { u: rear.u + side * W * 0.14, y: last.t + last.h * 0.5 };
+        var L2 = clamp((rear.y - last.b) * 0.3, 34, 60);
+        var B2 = { u: S2.u + g * 14, y: last.b + 24 };
+        var lf2 = leaf(B2, L2, g, 0.38);
+        var G = { u: rear.u, y: hero.b };
+        d = "M " + pt(S2) +
+            " C " + pt({ u: S2.u, y: S2.y + (B2.y - S2.y) * 0.7 }) + " " + pt(add(B2, lf2.tin, -18)) + " " + pt(B2) +
+            lf2.d + " C " + pt(add(B2, lf2.tout, 26)) + " " + pt({ u: rear.u, y: B2.y + (rear.y - B2.y) * 0.45 }) + " " + pt(rear) +
+            " L " + pt(G) + " C " + pt({ u: G.u, y: G.y + (H2.y - G.y) * 0.55 }) + " " + pt({ u: H2.u - (H2.u - G.u) * 0.6, y: H2.y - (H2.y - G.y) * 0.22 }) + " " + pt(H2);
+      }
+      path.setAttribute("d", d);
+    }
+    var queued = false;
+    function schedule() { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; build(); }); }
+
+    function visibleArts() {
+      var desk = matchMedia("(min-width: 1024px)").matches;
+      return desk
+        ? [{ el: $(".sig-art-owner", stage), delay: 250, dur: 700 }, { el: $(".sig-art-sitter", stage), delay: 800, dur: 800 }]
+        : [{ el: $(".sig-art-owner", stage), delay: 250, dur: 700 }, { el: $(".sig-art-below", stage), delay: 800, dur: 800 }];
+    }
+    function cancel() { anims.forEach(function (a) { a.cancel(); }); anims = []; stage.classList.remove("is-drawing"); running = false; }
+    function rest(text) { cancel(); root.classList.remove("sig-pre"); stage.dataset.motionState = "rest"; status("signature", text); }
+    function play() {
+      cancel();
+      build();
+      if (reduced()) { rest("Mouvement réduit : fil dessiné au repos, art visible"); return; }
+      stage.classList.add("is-drawing");
+      anims.push(path.animate([{ strokeDashoffset: "1" }, { strokeDashoffset: "0" }],
+        { duration: 1200, delay: 150, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "backwards" }));
+      visibleArts().forEach(function (a) {
+        anims.push(a.el.animate([{ opacity: 0.01, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }],
+          { duration: a.dur, delay: a.delay, easing: EASE_OUT, fill: "backwards" }));
+      });
+      root.classList.remove("sig-pre");   /* the animations now own the first state */
+      running = true; early = ""; stage.dataset.motionState = "running";
+      status("signature", "En cours (1 600 ms) — les actions répondent déjà");
+      var mine = anims.slice();
+      Promise.all(mine.map(function (a) { return a.finished; })).then(function () {
+        if (mine[0] !== anims[0]) return;
+        stage.classList.remove("is-drawing"); anims = []; running = false; stage.dataset.motionState = "rest";
+        status("signature", early ? "Terminée d'un coup (" + early + ") : état final, sans saut de mise en page" : "Au repos (séquence terminée)");
+      }, function () {});
+    }
+    function finishNow(why) {
+      if (!running) return;
+      early = why;
+      anims.forEach(function (a) { a.finish(); });
+    }
+    function setLang(lang) {
+      applyLang(stage, lang);
+      var sw = $("[data-sig-lang]", stage);
+      sw.textContent = lang === "ar" ? "Français" : "العربية"; sw.setAttribute("lang", lang === "ar" ? "fr" : "ar");
+      pressLang("signature", lang);
+      schedule();   /* recompute, never restart */
+    }
+    $("[data-sig-lang]", stage).addEventListener("click", function () { setLang(stage.getAttribute("lang") === "ar" ? "fr" : "ar"); });
+    $$("[data-sig-action]", stage).forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        var label = ($(".sig-role-title", a) || a).textContent.trim();
+        status("signature", (running ? "Action reçue pendant le dessin" : "Action reçue au repos") + " : « " + label + " » — rien n'attend la fin");
+      });
+    });
+    if ("ResizeObserver" in window) new ResizeObserver(schedule).observe(stage); else addEventListener("resize", schedule);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+    $$("img", stage).forEach(function (img) { if (!img.complete) img.addEventListener("load", schedule); });
+    /* Offscreen and hidden tab: finish rather than keep painting unseen frames. */
+    /* Offscreen: finish rather than paint unseen frames — but only once a draw that was seen has started.
+       A stage that starts below the fold waits and plays once when it first enters (parent fix, QA D1). */
+    var seen = false, pending = false;
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (en) {
+      if (en[0].isIntersecting) { seen = true; if (pending) { pending = false; play(); } }
+      else if (seen) finishNow("hors de l'écran");
+    }, { threshold: 0.25 }).observe(stage);
+    document.addEventListener("visibilitychange", function () { if (document.hidden) finishNow("onglet masqué"); });
+    return { play: play, defer: function () { pending = true; }, setLang: setLang, finishNow: finishNow, build: build, isRunning: function () { return running; } };
+  })();
+  replays.signature = Sig.play;
+
+  /* =============================================================== (a) SELECTION */
+  var Sel = (function () {
+    var sel = $('[data-motion="selection"]');
+    var rows = $$(".row", sel), markers = $$(".marker", sel), zones = $$(".zone-sel", sel);
+    var list = $(".sel-list", sel), live = $(".map-live", sel);
+    var current = null;
+    function select(id, origin, reveal) {
+      sel.dataset.origin = origin;
+      current = id;
+      var row = null;
+      rows.forEach(function (r) {
+        var on = r.dataset.id === id; if (on) row = r;
+        r.classList.toggle("is-selected", on);
+        $(".row-name button", r).setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      markers.forEach(function (m) { m.setAttribute("aria-pressed", m.dataset.id === id ? "true" : "false"); });
+      zones.forEach(function (z) { z.classList.toggle("is-on", z.dataset.id === id); });
+      live.textContent = row ? $(".row-name button", row).textContent + " · " + $(".row-place", row).textContent.split(",")[0] + " — sélection" : "Aucune sélection";
+      status("selection", row ? "Sélection : " + $(".row-name button", row).textContent + " (depuis " + (origin === "map" ? "la carte" : "la liste") + ")" : "Aucune sélection");
+      /* From the map, bring the row into the list's own scroller only; never the page. */
+      if (row && reveal && list.scrollHeight > list.clientHeight && list.offsetParent) {
+        var top = row.offsetTop - list.offsetTop, bottom = top + row.offsetHeight;
+        if (top < list.scrollTop || bottom > list.scrollTop + list.clientHeight) {
+          list.scrollTo({ top: Math.max(0, top - 8), behavior: reduced() ? "auto" : "smooth" });
+        }
+      }
+    }
+    rows.forEach(function (r) { r.addEventListener("click", function () { select(r.dataset.id, "list", false); }); });
+    markers.forEach(function (m) { m.addEventListener("click", function () { select(m.dataset.id, "map", true); }); });
+    $$(".sel-display button", sel).forEach(function (b) {
+      b.addEventListener("click", function () {
+        sel.dataset.view = b.dataset.view;   /* the selection is kept; nothing replays */
+        $$(".sel-display button", sel).forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      });
+    });
+    function replay(origin) {
+      sel.classList.add("no-anim"); select(null, origin, false); reflow(sel); sel.classList.remove("no-anim");
+      setTimeout(function () { select(origin === "map" ? "karim" : "amina", origin, origin === "map"); }, 250);
+    }
+    select("amina", "list", false);
+    return { replay: replay, select: select };
+  })();
+  replays.selection = function () { Sel.replay("list"); };
+  replays["selection-map"] = function () { Sel.replay("map"); };
+
+  /* =============================================================== (b) SHEET */
+  var Sheet = (function () {
+    var frame = $('[data-motion="sheet-frame"]'), sheet = $('[data-motion="sheet"]'), backdrop = $('[data-motion="sheet-backdrop"]');
+    var trigger = $("#filters-trigger"), behind = $("[data-sheet-behind]", frame), title = $("#sheet-title");
+    var open = false, token = 0, opened = 0;
+    function focusables() { return $$("button, input, [href], [tabindex]:not([tabindex='-1'])", sheet).filter(function (e) { return !e.disabled; }); }
+    function show() {
+      if (open) return;
+      token++; open = true; opened = performance.now();
+      sheet.hidden = false; backdrop.hidden = false; sheet.removeAttribute("inert");
+      reflow(sheet);                       /* commit the closed position, then transition */
+      frame.classList.add("is-open");
+      behind.setAttribute("inert", "");
+      trigger.setAttribute("aria-expanded", "true");
+      title.focus({ preventScroll: true });
+      status("sheet", "Ouverte — focus sur « Filtres »");
+    }
+    function hide(reason) {
+      if (!open) return;
+      open = false; var my = ++token;
+      var midway = performance.now() - opened < 240 && !reduced();
+      frame.classList.remove("is-open");
+      sheet.setAttribute("inert", "");     /* it can no longer hold focus while it leaves */
+      behind.removeAttribute("inert");
+      trigger.setAttribute("aria-expanded", "false");
+      trigger.focus({ preventScroll: true }); /* focus returns now, not after the motion */
+      status("sheet", (midway ? "Fermée pendant l'ouverture : repart de la position courante" : "Fermée") + (reason ? " (" + reason + ")" : "") + " — focus rendu à « Filtres »");
+      var done = function () { if (my !== token) return; sheet.hidden = true; backdrop.hidden = true; };
+      sheet.addEventListener("transitionend", function te(e) { if (e.target === sheet) { sheet.removeEventListener("transitionend", te); done(); } });
+      setTimeout(done, 260);              /* fallback if no transitionend arrives */
+    }
+    trigger.addEventListener("click", show);
+    backdrop.addEventListener("click", function () { hide("fond"); });
+    $$("[data-sheet-close]", sheet).forEach(function (b) { b.addEventListener("click", function () { hide(b.textContent.trim() || "Fermer"); }); });
+    $("[data-sheet-reset]", sheet).addEventListener("click", function () { $$("input", sheet).forEach(function (i, n) { i.checked = n === 0; }); });
+    sheet.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { e.preventDefault(); hide("Échap"); return; }
+      if (e.key !== "Tab") return;
+      var f = focusables(); if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === title)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    $('[data-motion-control="sheet-interrupt"]').addEventListener("click", function () {
+      var was = open; if (was) hide();
+      setTimeout(function () { show(); setTimeout(function () { hide("test, +100 ms"); }, 100); }, was ? 260 : 0);
+    });
+    return { replay: function () { if (open) { hide(); setTimeout(show, 260); } else show(); } };
+  })();
+  replays.sheet = Sheet.replay;
+
+  /* =============================================================== (c) SAVE */
+  var Save = (function () {
+    var form = $('[data-motion="save"]'), btn = $('[data-motion="save-button"]'), field = $("#save-field");
+    var st = $('[data-motion="save-status"]'), text = $("[data-save-text]", st), slot = $("[data-failure-slot]", form);
+    var store = { presentation: field.value }, pending = false, attempt = 0;
+    function mode() { return ($('input[name="save-mode"]:checked') || {}).value || "fast"; }
+    /* Simulated storage: the only "truth" is what readBack() returns. */
+    function write(v, m) {
+      return new Promise(function (res, rej) {
+        setTimeout(function () { if (m === "fail") rej("storage"); else { store.presentation = v; res(); } }, m === "slow" ? 900 : m === "fail" ? 300 : 30);
+      });
+    }
+    function clearSaved() { st.classList.remove("is-saved"); text.textContent = ""; }
+    function submit() {
+      if (pending) { status("save", "Envoi déjà en cours : second appui ignoré"); return; }
+      pending = true; clearSaved();
+      btn.setAttribute("aria-disabled", "true"); form.setAttribute("aria-busy", "true");
+      var busy = setTimeout(function () { btn.classList.add("is-busy"); status("save", "Enregistrement… (affiché car > 150 ms)"); }, 150);
+      var v = field.value, m = mode();
+      status("save", "Écriture envoyée");
+      write(v, m).then(function () {
+        if (store.presentation !== v) throw "readback";
+        var hadFailure = !!slot.firstChild;
+        slot.innerHTML = ""; attempt = 0;
+        text.textContent = "Enregistré";
+        st.classList.remove("is-saved"); reflow(st); st.classList.add("is-saved");
+        if (hadFailure) btn.focus({ preventScroll: true });
+        status("save", "Enregistré — après relecture");
+      }).catch(function () {
+        attempt++;
+        showFailure(slot, attempt, "fr", submit);
+        status("save", "Refusé (tentative " + attempt + ") — saisie intacte, focus sur le message" + (attempt > 1 ? ", sans réanimation" : ""));
+      }).then(function () {
+        clearTimeout(busy); btn.classList.remove("is-busy"); btn.removeAttribute("aria-disabled"); form.removeAttribute("aria-busy"); pending = false;
+      });
+    }
+    form.addEventListener("submit", function (e) { e.preventDefault(); submit(); });
+    field.addEventListener("input", function () { if (st.classList.contains("is-saved")) clearSaved(); });
+    return { replay: function () { slot.innerHTML = ""; attempt = 0; clearSaved(); submit(); } };
+  })();
+  replays.save = Save.replay;
+
+  /* =============================================================== (d) RAIL */
+  var Rail = (function () {
+    var scope = $('[data-motion="rail-scope"]'), rail = $('[data-motion="rail"]'), detail = $('[data-motion="rail-detail"]');
+    var body = $("[data-detail]", detail), slot = $("[data-failure-slot]", detail), line = $("[data-rail-line]", scope);
+    var phase = "before", pending = false, attempt = 0;
+    var T = {
+      fr: { done: "Terminé", progress: "En cours", todo: "À faire", locked: "Verrouillé",
+        before: { line: "Étapes terminées : 3/5 · Ensuite : Évaluation", state: "En cours", title: "Évaluation", facts: "10 questions, en une seule fois.", action: "Continuer l'évaluation", next: "<strong>Ensuite : Identité</strong> — document fictif de démonstration" },
+        after:  { line: "Étapes terminées : 4/5 · Ensuite : Identité", state: "À faire", title: "Identité", facts: "Document fictif de démonstration.", action: "Continuer", next: "" },
+        saving: "Enregistrement…" },
+      ar: { done: "تم", progress: "قيد الإنجاز", todo: "للإنجاز", locked: "مقفل",
+        before: { line: "الخطوات المكتملة: 3/5 · التالية: التقييم", state: "قيد الإنجاز", title: "التقييم", facts: "10 أسئلة، تُجاب مرة واحدة.", action: "متابعة التقييم", next: "<strong>التالية: الهوية</strong> — وثيقة وهمية للعرض التجريبي" },
+        after:  { line: "الخطوات المكتملة: 4/5 · التالية: الهوية", state: "للإنجاز", title: "الهوية", facts: "وثيقة وهمية للعرض التجريبي.", action: "متابعة", next: "" },
+        saving: "جارٍ الحفظ…" }
+    };
+    function lang() { return scope.getAttribute("lang") === "ar" ? "ar" : "fr"; }
+    function step(id) { return $('[data-step="' + id + '"]', rail); }
+    function writeStatus(li, fresh) {
+      var s = $("[data-status]", li), t = T[lang()], st = li.dataset.state;
+      s.innerHTML = st === "locked" ? '<svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span>' + t.locked + "</span>" : t[st];
+      if (fresh) { s.classList.remove("is-fresh"); reflow(s); s.classList.add("is-fresh"); }
+    }
+    function writeAll() {
+      var t = T[lang()], d = t[phase];
+      $$(".step", rail).forEach(function (li) { writeStatus(li, false); });
+      line.textContent = d.line;
+      $('[data-d="state"]', body).textContent = d.state;
+      $('[data-d="title"]', body).textContent = d.title;
+      $('[data-d="facts"]', body).textContent = d.facts;
+      $('[data-d="action"]', body).textContent = d.action;
+      var nx = $('[data-d="next"]', body); nx.innerHTML = d.next; nx.hidden = !d.next;
+    }
+    function markCurrent(id) {
+      $$(".step", rail).forEach(function (li) {
+        var on = li.dataset.step === id; li.classList.toggle("is-current", on);
+        var row = $(".step-row", li); if (on) row.setAttribute("aria-current", "step"); else row.removeAttribute("aria-current");
+      });
+    }
+    function draw() {
+      var r = rail.getBoundingClientRect();
+      $$("[data-list]", rail).forEach(function (list) {
+        var k = $$(":scope > .step > .step-row > .knot", list);
+        var a = k[0].getBoundingClientRect(), b = k[k.length - 1].getBoundingClientRect();
+        $('[data-line="' + list.dataset.list + '"]', rail).setAttribute("d", "M 16 " + (a.top + a.height / 2 - r.top).toFixed(1) + " V " + (b.top + b.height / 2 - r.top).toFixed(1));
+      });
+    }
+    function setBefore() {
+      phase = "before"; rail.classList.add("no-anim"); detail.classList.add("no-anim");
+      step("assessment").dataset.state = "progress"; markCurrent("assessment"); writeAll();
+      slot.innerHTML = ""; attempt = 0;
+      $$(".is-fresh", scope).forEach(function (el) { el.classList.remove("is-fresh"); });
+      reflow(rail); rail.classList.remove("no-anim"); detail.classList.remove("no-anim");
+      status("rail", "Avant : Évaluation à moitié (« En cours »)");
+    }
+    function toAfter() {
+      phase = "after";
+      var li = step("assessment");
+      li.dataset.state = "done";             /* CSS: upper half scaleY 0→1 */
+      markCurrent("identity");
+      writeAll();
+      writeStatus(li, true);                 /* the truth changes now; the fade is cosmetic */
+      body.classList.remove("is-fresh"); reflow(body); body.classList.add("is-fresh");
+      if (!reduced()) $(".knot", li).animate([{ transform: "scale(1)" }, { transform: "scale(1.15)", offset: 0.5 }, { transform: "scale(1)" }], { duration: 200, easing: EASE_OUT });
+      status("rail", "Après relecture : Évaluation pleine (« Terminé »), Identité devient l'étape suivante");
+    }
+    function complete() {
+      if (pending) { status("rail", "Envoi déjà en cours : appui ignoré"); return; }
+      if (phase === "after") { status("rail", "Déjà terminé — « Rejouer » pour revenir à l'état avant"); return; }
+      pending = true;
+      var m = ($('input[name="rail-mode"]:checked') || {}).value || "ok";
+      var busy = setTimeout(function () { status("rail", T[lang()].saving + " (le nœud ne bouge pas tant que rien n'est relu)"); }, 150);
+      setTimeout(function () {
+        clearTimeout(busy); pending = false;
+        if (m === "fail") { attempt++; showFailure(slot, attempt, lang(), complete); status("rail", "Refusé (tentative " + attempt + ") : le nœud reste à moitié"); return; }
+        slot.innerHTML = ""; attempt = 0; toAfter();
+      }, 400);
+    }
+    function setLang(l) { applyLang(scope, l); pressLang("rail", l); writeAll(); requestAnimationFrame(draw); }
+    $('[data-motion-control="rail-complete"]').addEventListener("click", complete);
+    $("[data-d-action]", body).addEventListener("click", function (e) { e.preventDefault(); status("rail", "Action du produit (sans effet dans le laboratoire) — elle ne termine rien elle-même"); });
+    if ("ResizeObserver" in window) new ResizeObserver(function () { requestAnimationFrame(draw); }).observe(rail); else addEventListener("resize", draw);
+    if (document.fonts) document.fonts.ready.then(draw);
+    setBefore(); draw();
+    return { replay: function () { setBefore(); setTimeout(complete, 300); }, setLang: setLang };
+  })();
+  replays.rail = Rail.replay;
+
+  /* =============================================================== (e) TABS */
+  var Tabs = (function () {
+    var scope = $('[data-motion="tabs-scope"]'), bar = $('[data-motion="tab-bar"]'), links = $$("a", bar);
+    var caption = $("[data-screen-caption]"), seg = $('[data-motion="segmented"]'), tabs = $$('[role="tab"]', seg);
+    var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute("aria-controls")); });
+    function setTab(i) {
+      links.forEach(function (a, j) { if (j === i) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+      bar.style.setProperty("--i", i);
+      caption.textContent = "Écran : " + (links[i].querySelector("[data-fr]") ? links[i].querySelector("[data-fr]").getAttribute("data-fr") : links[i].textContent.trim());
+      caption.classList.remove("page-in"); reflow(caption); caption.classList.add("page-in");
+      status("tabs", "Barre : " + caption.textContent.replace("Écran : ", ""));
+    }
+    links.forEach(function (a, i) { a.addEventListener("click", function (e) { e.preventDefault(); setTab(i); }); });
+    function setSeg(i, focus) {
+      tabs.forEach(function (t, j) { var on = j === i; t.setAttribute("aria-selected", on ? "true" : "false"); t.tabIndex = on ? 0 : -1; panels[j].hidden = !on; });
+      seg.style.setProperty("--i", i);
+      panels[i].classList.remove("panel-in"); reflow(panels[i]); panels[i].classList.add("panel-in");
+      if (focus) tabs[i].focus();
+      status("tabs", "Segmenté : " + tabs[i].textContent.trim());
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener("click", function () { setSeg(i, false); });
+      t.addEventListener("keydown", function (e) {
+        var rtl = scope.getAttribute("dir") === "rtl", n = tabs.length, to = null;
+        if (e.key === "ArrowRight") to = (i + (rtl ? -1 : 1) + n) % n;
+        else if (e.key === "ArrowLeft") to = (i + (rtl ? 1 : -1) + n) % n;
+        else if (e.key === "Home") to = 0; else if (e.key === "End") to = n - 1;
+        if (to !== null) { e.preventDefault(); setSeg(to, true); }
+      });
+    });
+    var rtlBtn = $('[data-motion-control="tabs-rtl"]');
+    rtlBtn.addEventListener("click", function () {
+      var on = rtlBtn.getAttribute("aria-pressed") !== "true";
+      rtlBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      scope.classList.add("no-anim");
+      scope.setAttribute("dir", on ? "rtl" : "ltr");
+      $$("[data-ar]", scope).forEach(function (el) {
+        if (!el.hasAttribute("data-fr")) el.setAttribute("data-fr", el.textContent);
+        el.textContent = on ? el.getAttribute("data-ar") : el.getAttribute("data-fr");
+        el.setAttribute("lang", on ? "ar" : "fr");
+      });
+      reflow(scope); scope.classList.remove("no-anim");
+      status("tabs", on ? "Sens RTL : la capsule part de la droite (--nav-dir: -1)" : "Sens LTR");
+    });
+    return { replay: function () {
+      bar.classList.add("no-anim"); seg.classList.add("no-anim"); setTab(0); setSeg(0, false); reflow(bar); bar.classList.remove("no-anim"); seg.classList.remove("no-anim");
+      setTimeout(function () { setTab(2); }, 250); setTimeout(function () { setSeg(1, false); }, 650);
+    } };
+  })();
+  replays.tabs = Tabs.replay;
+
+  /* =============================================================== (f) PAGE */
+  var Page = (function () {
+    var frame = $('[data-motion="page-frame"]'), scroller = $("[data-phone-scroll]", frame);
+    var faulty = $('[data-motion-control="page-faulty"]'), screen = "profile", timer = 0;
+    var checkT = $('[data-check="transform"]'), checkB = $('[data-check="bar"]');
+    function check(page) {
+      var tf = getComputedStyle(page).transform;
+      checkT.textContent = tf === "none" ? "none ✓" : tf + " ✗";
+      var bar = $(".action-bar", page);
+      if (!bar) { checkB.textContent = "sans objet (pas de barre sur cet écran)"; return; }
+      var fb = frame.getBoundingClientRect().bottom, bb = bar.getBoundingClientRect().bottom;
+      checkB.textContent = Math.abs(fb - bb) < 1.5 ? "oui ✓" : "non ✗ (" + Math.round(bb - fb) + " px sous le cadre)";
+    }
+    function go(name) {
+      screen = name; clearTimeout(timer);
+      var page = document.createElement("div");
+      page.className = "page " + (faulty.getAttribute("aria-pressed") === "true" ? "page-in-both" : "page-in");
+      page.setAttribute("data-motion", "page");
+      page.appendChild($("#tpl-" + name).content.cloneNode(true));
+      scroller.innerHTML = ""; scroller.scrollTop = 0; scroller.appendChild(page);   /* a new key, as the router does */
+      checkT.textContent = "…"; checkB.textContent = "…";
+      status("page", "Arrivée : " + (name === "profile" ? "profil d'Amina B." : "Demandes"));
+      var fin = function () { clearTimeout(timer); check(page); };
+      page.addEventListener("animationend", fin, { once: true });
+      timer = setTimeout(fin, 400);
+    }
+    $$("[data-go]").forEach(function (b) { b.addEventListener("click", function () { go(b.dataset.go); }); });
+    faulty.addEventListener("click", function () { faulty.setAttribute("aria-pressed", faulty.getAttribute("aria-pressed") === "true" ? "false" : "true"); go(screen); });
+    go("profile");
+    return { replay: function () { go(screen); } };
+  })();
+  replays.page = Page.replay;
+
+  /* =============================================================== (g) LOADING */
+  var Load = (function () {
+    var box = $('[data-motion="map-loader"]'), canvas = $('[data-motion="map-canvas"]'), loading = $('[data-motion="map-loading"]'), error = $('[data-motion="map-error"]');
+    var t1 = 0, t2 = 0, last = "slow";
+    function reset() { clearTimeout(t1); clearTimeout(t2); box.classList.add("no-anim"); canvas.classList.remove("is-ready"); loading.hidden = true; error.hidden = true; reflow(box); box.classList.remove("no-anim"); }
+    function load(m) {
+      last = m; reset();
+      status("loading", "Chargement demandé — la liste reste utilisable");
+      t1 = setTimeout(function () { loading.hidden = false; status("loading", "Indicateur affiché (chargement > 300 ms)"); }, 300);
+      t2 = setTimeout(function () {
+        clearTimeout(t1); loading.hidden = true;
+        if (m === "fail") { error.hidden = false; error.classList.remove("is-fresh"); reflow(error); error.classList.add("is-fresh"); status("loading", "Échec annoncé, liste intacte, « Réessayer » proposé"); return; }
+        canvas.classList.add("is-ready");
+        status("loading", m === "fast" ? "Prête en < 300 ms : aucun indicateur n'a été montré" : "Prête : fondu d'opacité de la carte");
+      }, m === "fast" ? 150 : m === "slow" ? 2000 : 1200);
+    }
+    $$("[data-load]").forEach(function (b) { b.addEventListener("click", function () { load(b.dataset.load); }); });
+    $("[data-load-retry]").addEventListener("click", function () { load("slow"); });
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (en) { box.classList.toggle("is-offscreen", !en[0].isIntersecting); }).observe(box);
+    load("fast");
+    return { replay: function () { load("slow"); } };
+  })();
+  replays.loading = Load.replay;
+
+  /* =============================================================== GLOBAL */
+  $$("[data-replay]").forEach(function (b) { b.addEventListener("click", function () { var f = replays[b.dataset.replay]; if (f) f(); }); });
+  $$("[data-lang-target]").forEach(function (b) {
+    b.addEventListener("click", function () { (b.dataset.langTarget === "signature" ? Sig : Rail).setLang(b.dataset.lang); });
+  });
+  var tog = $("#toggle-reduced"), sys = $("#sys-pref");
+  function syncReduced() {
+    tog.setAttribute("aria-pressed", root.classList.contains("reduce-motion") ? "true" : "false");
+    sys.textContent = "Préférence du système : " + (mq.matches ? "réduire le mouvement" : "aucune");
+  }
+  tog.addEventListener("click", function () {
+    root.classList.toggle("reduce-motion");
+    if (reduced()) Sig.finishNow("mouvement réduit activé");
+    syncReduced();
+  });
+  (mq.addEventListener ? mq.addEventListener.bind(mq, "change") : mq.addListener.bind(mq))(function () { if (reduced()) Sig.finishNow("préférence système"); syncReduced(); });
+  syncReduced();
+
+  if (root.getAttribute("data-lab-lang") === "ar") { Sig.setLang("ar"); Rail.setLang("ar"); }
+  (function firstPlay() { var r = document.querySelector('[data-motion="signature"]') || document.body; var box = r.getBoundingClientRect(); if (!("IntersectionObserver" in window) || box.top < innerHeight * 0.75) Sig.play(); else Sig.defer(); })();
+  root.setAttribute("data-motion-ready", "true");
+
+  /* For capture scripts: window.motionLab.replay("signature"), .setReduced(true), .setLang("rail", "ar"). */
+  window.motionLab = {
+    replay: function (id) { if (replays[id]) replays[id](); },
+    setReduced: function (on) { root.classList.toggle("reduce-motion", !!on); if (on) Sig.finishNow("mouvement réduit activé"); syncReduced(); },
+    setLang: function (target, lang) { (target === "signature" ? Sig : Rail).setLang(lang); },
+    signatureRunning: function () { return Sig.isRunning(); },
+    sections: ["signature", "selection", "sheet", "save", "rail", "tabs", "page", "loading"]
+  };
+})();
+</script>
+</body>
+</html>

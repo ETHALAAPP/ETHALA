@@ -75,6 +75,7 @@ import {
   restoreApplication,
   canActivate,
   recordAttempt,
+  REASON_MIN,
   type Acknowledgments,
   type AdminDecision,
   type GeneralInfo,
@@ -1041,7 +1042,7 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
 
     case "moderateReview": {
       const current = state.reviewModeration[action.reviewId];
-      if (!current || !getDemoAdmin(action.adminId) || action.reason.trim().length < 3) return state;
+      if (!current || !getDemoAdmin(action.adminId) || action.reason.trim().length < REASON_MIN) return state;
       return {
         ...state,
         reviewModeration: {

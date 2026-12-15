@@ -55,7 +55,7 @@ export default function DeclaredField({
   return (
     <div className={className}>
       <div className="flex items-center gap-1.5">
-        <p id={id} className="text-[0.9375rem] font-medium text-foreground">
+        <p id={id} className="text-ui font-medium text-foreground">
           {label}
         </p>
         {info && <InfoTip topic={label}>{info}</InfoTip>}

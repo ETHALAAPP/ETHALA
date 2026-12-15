@@ -19,8 +19,11 @@ const buttonVariants = cva(
     /* border-transparent: forced-colours mode drops box shadows, and then
        draws this border so every pill keeps an edge. */
     "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full border border-transparent font-semibold",
-    "ring-offset-background transition-[transform,background-color,box-shadow,color] duration-150 ease-out active:scale-[0.97]",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+    "transition-[transform,background-color,box-shadow,color] duration-150 ease-out active:scale-[0.97]",
+    /* Focus (1.5): a 3px ink-teal outline, 3px away. An outline, not a ring:
+       its offset is transparent, so it reads the same on a ground, a card or
+       the terracotta fill, and forced-colours mode keeps it. */
+    "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-ring",
     "disabled:pointer-events-none disabled:opacity-50",
     "[&_svg]:pointer-events-none [&_svg]:size-[1.125rem] [&_svg]:shrink-0",
   ].join(" "),
@@ -30,6 +33,9 @@ const buttonVariants = cva(
         /* The one action colour. */
         default: "bg-primary text-primary-foreground shadow-pill hover:bg-primary-hover",
         destructive: "bg-destructive text-destructive-foreground shadow-pill hover:bg-destructive/90",
+        /* « Le Fil » ending action (1.5): cancel, withdraw, refuse, suspend —
+           only as the commit inside a confirmation, never a page's primary. */
+        ending: "bg-brand text-brand-foreground shadow-pill hover:bg-brand-hover",
         /* A white pill. On the mist ground it lifts on its own shadow; inside
            a white card the input-coloured ring carries the boundary. */
         outline:
@@ -47,7 +53,7 @@ const buttonVariants = cva(
            to my profile" ran 9px out of its pill at 320px. A single-line
            label is unchanged — 44px, centred. */
         default:
-          "min-h-11 max-w-full whitespace-normal px-5 py-2 text-center text-[0.9375rem] leading-tight [text-wrap:balance]",
+          "min-h-11 max-w-full whitespace-normal px-5 py-2 text-center text-ui leading-tight [text-wrap:balance]",
         sm: "h-9 px-4 text-sm",
         /* Large pills may wrap: a translated label in a wide face can be
            longer than a 320px screen, and a second line inside the capsule

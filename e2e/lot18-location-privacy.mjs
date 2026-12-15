@@ -36,8 +36,10 @@ const button = (page, name) => page.getByRole("button", { name, exact: true });
   const precise = publishedSitter({ wilayaCode: "alger", communeCode: "hydra", publicLocation: { mode: "gps", point: [geolocation.latitude, geolocation.longitude], confirmed: true } });
   const { page, context } = await open({ state: seedState({ account: ACCOUNT, sitter: precise, capabilities: { owner: true, sitter: false } }), reducedMotion: "reduce" });
   await page.goto(`${BASE}/search?wilaya=alger&display=map`);
-  await page.locator(".ethala-pin").first().waitFor();
-  const labels = await page.locator(".ethala-pin").evaluateAll((pins) => pins.map((p) => p.getAttribute("aria-label") ?? ""));
+  /* Updated in ETHALA 1.5: the owner's map draws cartouches and groups. */
+  const carts = page.locator("[data-cartouche], [data-cartouche-group]");
+  await carts.first().waitFor();
+  const labels = await carts.evaluateAll((pins) => pins.map((p) => p.getAttribute("aria-label") ?? ""));
   check("no sitter marker is announced as a precise position", !labels.some((l) => /exact|precise/i.test(l)), labels.slice(0, 3).join(" | "));
   await context.close();
 }
@@ -87,15 +89,14 @@ const button = (page, name) => page.getByRole("button", { name, exact: true });
 {
   const { page, context } = await open({ state: ownerState, reducedMotion: "reduce" });
   await page.goto(`${BASE}/search?wilaya=alger&display=map`);
-  const cluster = page.locator('.ethala-pin[data-variant="cluster"]').first();
-  await cluster.waitFor();
-  const originalLabel = await cluster.getAttribute("aria-label");
-  await cluster.click();
-  await page.waitForFunction((label) => {
-    const pins = [...document.querySelectorAll(".ethala-pin")];
-    return pins.length > 0 && !pins.some((pin) => pin.getAttribute("aria-label") === label);
-  }, originalLabel);
-  check("zooming into a cluster replaces it with its expanded markers", true);
+  /* Updated in ETHALA 1.5 (D11): a group of cartouches opens in place as a
+     stack of its members (it no longer zooms). Retired: « zooming into a
+     cluster replaces it with its expanded markers ». */
+  const group = page.locator("[data-cartouche-group]").first();
+  await group.waitFor();
+  await group.click();
+  check("opening a group shows its members, each a sitter cartouche", (await group.getAttribute("aria-expanded")) === "true" && (await page.locator("[data-cartouche-layer] ul [data-cartouche]").count()) >= 2);
+  await page.keyboard.press("Escape");
 
   await page.getByRole("button", { name: /^Area:/ }).click();
   await button(page, "Select on map").click();

@@ -29,6 +29,7 @@ export default function ExploreBar({
   orderText,
   areaActive,
   onClearArea,
+  toggleClassName,
   className,
 }: {
   placeLabel: string;
@@ -43,12 +44,14 @@ export default function ExploreBar({
   orderText?: string | null;
   areaActive: boolean;
   onClearArea: () => void;
+  /** ETHALA 1.5: the toggle is hidden where list and map stand side by side. */
+  toggleClassName?: string;
   className?: string;
 }) {
   const { t } = useTranslation();
   const PlaceIcon = nearMe ? Navigation : MapPin;
   const pill =
-    "inline-flex min-h-11 items-center gap-2 rounded-full bg-card px-4 text-sm font-semibold text-foreground shadow-pill transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+    "inline-flex min-h-11 items-center gap-2 rounded-full bg-card px-4 text-sm font-semibold text-foreground shadow-pill transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring";
 
   /* One grid, two arrangements: on a phone the place and the filters share
      the first row and the count faces the toggle on the second; from md the
@@ -74,19 +77,22 @@ export default function ExploreBar({
           <SlidersHorizontal className="size-4" aria-hidden="true" />
           <span>{t("explore.filters.title")}</span>
           {filterCount > 0 && (
-            <span aria-hidden="true" className="flex size-5 items-center justify-center rounded-full bg-primary text-[0.6875rem] font-bold text-primary-foreground animate-pop">
+            <span aria-hidden="true" className="flex size-5 items-center justify-center rounded-full bg-foreground text-xs font-bold text-background animate-pop">
               {filterCount}
             </span>
           )}
         </button>
       {/* The count and the toggle share a row on a phone; from md the row
           dissolves (`contents`) and each takes its own place in the grid. */}
-      <div className="col-span-2 flex items-center justify-between gap-3 md:contents">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 md:col-span-4 md:row-start-2">
+      {/* The summary keeps the toggle beside it while both fit (a 6rem
+          minimum, so at 320 px too); at a large text size the toggle wraps
+          under it, and there gives its labels « … » rather than overflow. */}
+      <div className="col-span-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 md:contents">
+        <div className="flex min-w-0 grow basis-24 flex-wrap items-center gap-x-2 gap-y-1 md:col-span-4 md:row-start-2">
           <p className="min-w-0 text-sm leading-snug" role="status" aria-live="polite">
             <span className="block font-semibold text-foreground md:inline">{countText}</span>
             {orderText && (
-              <span className="block text-[0.8125rem] text-muted-foreground md:inline">
+              <span className="block text-caption text-muted-foreground md:inline">
                 <span className="hidden md:inline" aria-hidden="true">
                   {" · "}
                 </span>
@@ -98,7 +104,7 @@ export default function ExploreBar({
             <button
               type="button"
               onClick={onClearArea}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-primary-soft px-3 text-[0.8125rem] font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-primary-soft px-3 text-caption font-semibold text-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
             >
               {t("explore.area.chip")}
               <X className="size-3.5" aria-hidden="true" />
@@ -106,7 +112,7 @@ export default function ExploreBar({
             </button>
           )}
         </div>
-        <div role="group" aria-label={t("explore.display.label")} className="inline-flex shrink-0 self-start justify-self-end rounded-full bg-secondary p-0.5 md:col-start-4 md:row-start-1 md:self-center">
+        <div role="group" aria-label={t("explore.display.label")} className={cn("ms-auto inline-flex min-w-0 max-w-full self-start justify-self-end rounded-full bg-secondary p-0.5 md:col-start-4 md:row-start-1 md:ms-0 md:self-center", toggleClassName)}>
           {(["list", "map"] as const).map((key) => {
             const Icon = key === "list" ? List : MapIcon;
             const active = display === key;
@@ -117,12 +123,12 @@ export default function ExploreBar({
                 aria-pressed={active}
                 onClick={() => onDisplay(key)}
                 className={cn(
-                  "inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-[0.8125rem] font-semibold transition-[color,background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "inline-flex min-h-11 min-w-0 items-center gap-1.5 rounded-full px-3.5 text-caption font-semibold transition-[color,background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
                   active ? "bg-card text-primary shadow-pill ring-1 ring-inset ring-primary/60" : "text-muted-foreground",
                 )}
               >
-                <Icon className="size-4" aria-hidden="true" />
-                {t(`explore.display.${key}`)}
+                <Icon className="size-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">{t(`explore.display.${key}`)}</span>
               </button>
             );
           })}

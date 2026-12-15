@@ -41,7 +41,7 @@ export default function InfoTip({
              mark takes ~20px of the line it sits on. */
           "-m-3 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground/80 transition-colors duration-150",
           "hover:bg-secondary hover:text-foreground data-[state=open]:bg-secondary data-[state=open]:text-foreground",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
           className,
         )}
       >

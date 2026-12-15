@@ -35,3 +35,11 @@ export function rowsOf(state: DemoState): Row[] {
   });
 }
 
+/** What the applications filter means by a status: « approved » leaves out a
+    suspended profile, which has its own entry — so a count on the overview
+    and the list it opens always agree (ADM-R02). */
+export function matchesStatus(app: SitterApplication, status: string): boolean {
+  if (!status) return true;
+  if (status === "suspended") return Boolean(app.suspension);
+  return app.status === status && !(status === "approved" && app.suspension);
+}

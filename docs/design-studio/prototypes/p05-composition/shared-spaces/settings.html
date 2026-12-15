@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="fr" dir="ltr" data-space="owner">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ETHALA — Paramètres (P05)</title>
+<link rel="stylesheet" href="../../p03-directions/shared/base.css">
+<link rel="stylesheet" href="../shared/system.css">
+<link rel="stylesheet" href="spaces.css">
+<script src="strings.app.js"></script>
+<script src="composed.js"></script>
+<script src="spaces.js"></script>
+<style>
+  /* Paramètres — a Read surface: no thread. The section list is the app's seven, in its order (settings-sections.ts). */
+  @media (min-width: 1024px) {
+    .settings > .master { grid-column: 1 / span 4; position: sticky; inset-block-start: 24px; }
+    .settings > .pane { grid-column: 5 / span 8; position: static; }
+    .page-head { margin-block: 12px 28px; }
+  }
+  .snav-wrap { border-radius: 24px; background: var(--card); box-shadow: inset 0 0 0 1px var(--border); padding: 6px; }
+  @media (min-width: 1024px) { .snav-wrap { background: transparent; box-shadow: none; padding: 0; } }
+  .snav { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .snav a { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 14px; align-items: center; min-height: 64px; padding: 10px 12px; border-radius: 18px; text-decoration: none;
+    transition: background-color 150ms var(--ease-out), transform 150ms var(--ease-out); -webkit-tap-highlight-color: transparent; }
+  .snav a:active { transform: scale(0.99); }
+  .stile { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: var(--secondary); box-shadow: inset 0 0 0 1px var(--border); color: var(--ink); }
+  .stile .icon { width: 19px; height: 19px; }
+  .st { display: block; font-size: var(--fs-ui); font-weight: 600; line-height: 1.35; }
+  .sl { display: block; margin-block-start: 1px; font-size: var(--fs-meta); line-height: 1.45; color: var(--ink-soft); }
+  .snav .chev { color: var(--ink-soft); }
+  @media (min-width: 1024px) {
+    .snav .chev { display: none; }
+    .snav a[aria-current="page"] { background: var(--card); box-shadow: inset 0 0 0 1.5px var(--select-outline); }
+  }
+  @media (hover: hover) and (pointer: fine) { .snav a:hover:not([aria-current="page"]) { background: rgb(255 255 255 / .45); } }
+  .build { white-space: nowrap; }
+  .version { margin-block-start: 18px; padding-inline: 12px; font-size: var(--fs-caption); line-height: 1.5; color: var(--ink-soft); }
+
+  /* the open section */
+  .pane { padding: 24px 20px 28px; }
+  @media (min-width: 640px) { .pane { padding: 32px 36px 36px; } }
+  .pane .back { margin-block-end: 8px; }
+  @media (min-width: 1024px) { .pane .back { display: none; } }
+  .sec-title { margin: 0; font-size: var(--fs-h2); line-height: 1.25; font-weight: 600; letter-spacing: -0.015em; }
+  .sec-title:focus { outline: none; }
+  [lang="ar"] .sec-title { letter-spacing: 0; }
+  .sec-line { margin-block-start: 4px; font-size: var(--fs-ui); color: var(--ink-soft); }
+  .pane-body.swap { animation: fade-in 160ms var(--ease-out); }
+  .block { margin-block-start: 32px; }
+  .pane .demo + .block { margin-block-start: 24px; }
+  .pane > div > .demo { margin-block-start: 20px; }
+  .block > h3 { margin: 0; font-size: var(--fs-body); font-weight: 600; line-height: 1.4; }
+  .bnote { margin-block-start: 4px; max-width: 64ch; font-size: var(--fs-meta); line-height: 1.55; color: var(--ink-soft); }
+  .box { margin-block-start: 12px; border-radius: 20px; box-shadow: inset 0 0 0 1px var(--border); }
+  .box > * + * { border-block-start: 1px solid var(--border); }
+  .box > .irow { border-radius: 0; }
+  .box > .irow:first-child { border-start-start-radius: 19px; border-start-end-radius: 19px; }
+  .box > .irow:last-child { border-end-start-radius: 19px; border-end-end-radius: 19px; }
+  .box a.irow:focus-visible { outline-offset: -3px; }
+  .irow { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 14px 18px; border-radius: 20px; }
+  .irow > .txt { flex: 1; min-width: 0; }
+  .irow--wrap { flex-wrap: wrap; row-gap: 6px; column-gap: 12px; }
+  .irow--wrap > .txt { flex: 1 0 auto; }
+  .ilabel { display: block; font-size: var(--fs-ui); font-weight: 500; line-height: 1.45; }
+  .iline { display: block; margin-block-start: 2px; max-width: 66ch; font-size: var(--fs-meta); line-height: 1.55; color: var(--ink-soft); }
+  .ivalue { font-size: var(--fs-ui); font-weight: 500; }
+  a.irow { text-decoration: none; transition: background-color 150ms var(--ease-out); }
+  a.irow > .icon { color: var(--ink-soft); }
+  label.irow { cursor: pointer; }
+  @media (hover: hover) and (pointer: fine) { a.irow:hover, label.irow:hover { background: rgb(255 255 255 / .55); } }
+  .irow .lock { width: 16px; height: 16px; color: var(--ink-soft); }
+  .box + .note, .block > .note { margin-block-start: 12px; }
+
+  /* switch: knob position + track; disabled = always on (essential) */
+  input.switch { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 52px; height: 32px; margin: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--input-edge); cursor: pointer;
+    transition: background-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out); }
+  input.switch::before { content: ""; position: absolute; inset-block-start: 4px; inset-inline-start: 4px; width: 24px; height: 24px; border-radius: 999px; background: var(--rail-locked);
+    transition: transform 180ms var(--ease-out), background-color 150ms var(--ease-out); }
+  input.switch:checked { background: var(--primary); box-shadow: none; }
+  input.switch:checked::before { background: #fff; transform: translateX(20px); }
+  [dir="rtl"] input.switch:checked::before { transform: translateX(-20px); }
+  input.switch:disabled { cursor: not-allowed; background: var(--rail-locked); }
+  input.switch:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+  label.irow:has(input.switch:disabled) { cursor: default; }
+
+  /* radio options (language, message kind): ink outline when chosen */
+  .opts { display: grid; gap: 8px; margin-block-start: 14px; }
+  @media (min-width: 640px) { .opts--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .opts--2 { grid-template-columns: repeat(2, minmax(0, max-content)); } }
+  .opt { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 12px 16px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1px var(--input-edge); cursor: pointer; font-size: var(--fs-body); font-weight: 500;
+    transition: box-shadow 150ms var(--ease-out); }
+  .opt input { appearance: none; -webkit-appearance: none; flex: none; width: 20px; height: 20px; margin: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--input-edge); }
+  .opt input:checked { background: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink), inset 0 0 0 5.5px #fff; }
+  .opt:has(input:checked) { box-shadow: inset 0 0 0 1.5px var(--select-outline); font-weight: 600; }
+  .opt:has(input:focus-visible) { outline: 3px solid var(--ring); outline-offset: 2px; }
+  .opt input:focus-visible { outline: none; }
+
+  .counts { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 12px 0 0; padding: 0; }
+  .counts li { padding: 6px 12px; border-radius: 999px; background: var(--secondary); box-shadow: inset 0 0 0 1px var(--border); font-size: var(--fs-meta); font-variant-numeric: tabular-nums; }
+  .row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-block-start: 16px; }
+  .licences { list-style: none; margin: 12px 0 0; padding: 0; columns: 2 240px; column-gap: 32px; }
+  .licences li { break-inside: avoid; padding-block: 7px; border-block-end: 1px solid var(--border); font-size: var(--fs-meta); line-height: 1.45; }
+  .licences .lic { display: block; color: var(--ink-soft); font-size: var(--fs-meta); }
+  .field { display: grid; gap: 8px; margin-block-start: 16px; }
+  .field label { font-size: var(--fs-ui); font-weight: 600; }
+  .field textarea { width: 100%; min-height: 112px; padding: 12px 14px; border: 0; border-radius: 18px; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--input-edge); font: 400 16px/1.55 var(--font); resize: vertical; }
+  .field textarea::placeholder { color: var(--ink-soft); opacity: 1; }
+  .field textarea:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+  .field textarea[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--destructive); }
+  .err { display: flex; gap: 8px; align-items: flex-start; font-size: var(--fs-meta); font-weight: 500; color: var(--destructive); }
+  .err .icon { width: 18px; height: 18px; margin-block-start: 2px; }
+  .bfoot:not(:empty) { margin-block-start: 12px; }
+  .endblock { padding-block-start: 28px; border-block-start: 1px solid var(--border); }
+  .endblock p { max-width: 64ch; font-size: var(--fs-ui); line-height: 1.6; color: var(--ink-soft); }
+  .endblock .pill { margin-block-start: 16px; }
+  /* test tooling, visibly separate from the product (Audit 1.3 LOT 07) */
+  .tools { margin-block-start: 36px; padding: 20px 20px 22px; border-radius: 22px; border: 1.5px dashed var(--input-edge); }
+  .tools h3 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: var(--fs-body); font-weight: 600; }
+  .tools p { margin-block-start: 6px; max-width: 64ch; font-size: var(--fs-meta); line-height: 1.6; color: var(--ink-soft); }
+  .tools .row-actions .pill { background: var(--card); }
+  @media (max-width: 639.98px) { .endblock .pill, .tools .row-actions .pill, .help-actions .pill { width: 100%; } }
+</style>
+</head>
+<body>
+<header id="topbar" class="topbar"></header>
+
+<main id="main" class="shell" data-view="list">
+  <div class="page-head hide-in-detail"><h1 class="page-title" data-t="settings.title"></h1></div>
+  <div class="split settings" id="split">
+    <div class="master" id="master"></div>
+    <section class="pane panel" id="pane" aria-labelledby="d-title"><div class="pane-body" id="pane-body"></div></section>
+  </div>
+  <div id="states" class="states"></div>
+</main>
+
+<nav id="bottombar" class="bottombar"></nav>
+
+<script>
+(function () {
+  "use strict";
+  var SECTIONS = [
+    { id: "security", icon: "shield" }, { id: "notifications", icon: "bell" }, { id: "preferences", icon: "sliders" }, { id: "location", icon: "pin" },
+    { id: "help", icon: "buoy" }, { id: "legal", icon: "file" }, { id: "account", icon: "usercog" },
+  ];
+  var IDS = SECTIONS.map(function (s) { return s.id; });
+  /* src/data/app-info.ts LICENSES, then the map pieces the app loads but does not list (OWN-017, PROPOSED additions). */
+  var LICENSES = [["Readex Pro", "SIL Open Font License 1.1"], ["dzcode-io/leblad", "MIT"], ["React", "MIT"], ["React Router", "MIT"], ["Radix UI", "MIT"], ["shadcn/ui", "MIT"],
+    ["Tailwind CSS", "MIT"], ["Lucide", "ISC"], ["i18next", "MIT"], ["Vite", "MIT"]];
+  var BUILD = "ETHALA-1.5 · 2026-12-11"; /* example value: a real build injects branch and commit at build time */
+  var ENTRY = "../../p03-directions/le-fil/entry.html";
+  var AREA = { fr: "Alger", ar: "الجزائر", en: "Algiers" };
+  var ESSENTIAL = ["requests", "proposals", "updates"], OPTIONAL = ["messages", "reminders", "opportunities", "promotions"];
+  var LINES = { opportunities: "settings.notifications.opportunitiesLine", promotions: "settings.notifications.promotionsLine" };
+
+  var P = ES.params;
+  var state = { section: IDS.indexOf(P.get("section")) >= 0 ? P.get("section") : null, busy: false, helpKind: "problem", helpText: "", helpError: false };
+  ES.sitterNote = true;
+
+  function prefs() {
+    var d = { messages: true, reminders: true, opportunities: true, promotions: false };
+    try { var s = JSON.parse(sessionStorage.getItem("p05.prefs") || "{}"); OPTIONAL.forEach(function (k) { if (typeof s[k] === "boolean") d[k] = s[k]; }); } catch (e) {}
+    return d;
+  }
+  function setPref(k, v) { var d = prefs(); d[k] = v; try { sessionStorage.setItem("p05.prefs", JSON.stringify(d)); } catch (e) {} }
+  function current() { return state.section || (ES.isDesktop() ? "security" : null); }
+
+  /* ------------------------------------------------ pieces */
+  function block(id, titleKey, noteKey, inner, cls) {
+    return '<section class="block' + (cls ? " " + cls : "") + '" id="' + id + '" aria-labelledby="h-' + id + '"><h3 id="h-' + id + '"' + ES.attrs(titleKey) + ">" + ES.t(titleKey) + "</h3>" +
+      (noteKey ? '<p class="bnote" id="n-' + id + '"' + ES.attrs(noteKey) + ">" + ES.t(noteKey) + "</p>" : "") + inner + "</section>";
+  }
+  function box(rows) { return '<div class="box">' + rows.join("") + "</div>"; }
+  function info(labelHTML, lineHTML, endHTML, cls) {
+    return '<div class="irow' + (cls ? " " + cls : "") + '"><span class="txt"><span class="ilabel">' + labelHTML + "</span>" + (lineHTML ? '<span class="iline">' + lineHTML + "</span>" : "") + "</span>" + (endHTML || "") + "</div>";
+  }
+  function linkRow(href, labelKey, lineKey, extra) {
+    return '<a class="irow" href="' + href + '"' + (extra || "") + '><span class="txt">' + ES.s(labelKey).replace("<span", '<span class="ilabel"') +
+      (lineKey ? ES.s(lineKey).replace("<span", '<span class="iline"') : "") + "</span>" + ES.icon("chev") + "</a>";
+  }
+  function sw(topic, checked, disabled, describedBy) {
+    var id = "sw-" + topic, line = LINES[topic];
+    return '<label class="irow" for="' + id + '"><span class="txt">' + ES.s("settings.notifications.topics." + topic).replace("<span", '<span class="ilabel"') +
+      (line ? ES.s(line).replace("<span", '<span class="iline"') : "") + "</span>" + (disabled ? ES.icon("lock", "lock") : "") +
+      '<input type="checkbox" role="switch" class="switch" id="' + id + '" data-topic="' + topic + '"' + (checked ? " checked" : "") + (disabled ? " disabled" : "") + (describedBy ? ' aria-describedby="' + describedBy + '"' : "") + "></label>";
+  }
+  function feedback(id) { return '<div class="bfoot"><div class="live" id="live-' + id + '" role="status" aria-live="polite"></div><div id="fb-' + id + '"></div></div>'; }
+  function demo(titleKey, bodyKey, icon) {
+    return '<div class="demo" role="note">' + ES.icon(icon || "info") + "<p><strong" + ES.attrs(titleKey) + ">" + ES.t(titleKey) + "</strong>" + ES.s(bodyKey) + "</p></div>";
+  }
+
+  /* ------------------------------------------------ sections */
+  var RENDER = {
+    security: function () {
+      return block("sec-account", "settings.security.accountTitle", null, box([
+        info(ES.s("settings.security.phone"), "", '<span class="ivalue"><bdi dir="ltr" class="num">+213 000 00 00 00</bdi></span><span class="badge badge--neutral">' + ES.s("settings.security.unverified") + "</span>", "irow--wrap"),
+        info(ES.s("settings.security.method"), ES.s("settings.security.methodValue.phone")),
+        info(ES.s("settings.security.session"), ES.s("settings.security.sessionLine")),
+        linkRow(ES.href("settings.html", { section: "account" }), "settings.account.signOut", "settings.security.signOutLine", ' data-section="account"'),
+      ]) + '<p class="note">' + ES.icon("info") + ES.s("settings.security.notAvailable") + "</p>") +
+      block("sec-privacy", "settings.security.privacyTitle", null, box([
+        info(ES.s("settings.security.personalInfo"), ES.s("settings.security.personalInfoLine")),
+        info(ES.s("settings.security.location"), ES.s("settings.security.locationLine.prompt")),
+        info(ES.s("x.leaves.label"), ES.s("x.leaves.line")),
+      ])) +
+      block("sec-blocked", "settings.security.blockedTitle", "settings.security.blockedNote", box([info(ES.s("settings.security.blockedNone"))])) +
+      block("sec-data", "settings.security.dataTitle", "settings.security.dataNote",
+        '<ul class="counts" role="list"><li>' + ES.plural("settings.security.dataCount.pets", 1) + "</li><li>" + ES.plural("settings.security.dataCount.requests", 2) + "</li><li>" +
+        ES.plural("settings.security.dataCount.posts", 1) + "</li><li>" + ES.plural("settings.security.dataCount.conversations", 3) + "</li></ul>" +
+        '<div class="row-actions"><button type="button" class="pill pill--quiet pill--sm" id="act-export">' + ES.icon("download") + ES.s("settings.security.export") + "</button>" +
+        '<a class="link" href="#">' + ES.s("settings.security.privacyPolicy") + "</a></div>" + feedback("sec-data"));
+    },
+    notifications: function () {
+      var p = prefs();
+      return demo("settings.notifications.demoTitle", "settings.notifications.demoBody", "bell") +
+        block("n-essential", "settings.notifications.essentialTitle", "settings.notifications.essentialNote", box(ESSENTIAL.map(function (k) { return sw(k, true, true, "n-n-essential"); }))) +
+        block("n-optional", "settings.notifications.optionalTitle", null, box(OPTIONAL.map(function (k) { return sw(k, p[k], false); })) + feedback("n-optional"));
+    },
+    preferences: function () {
+      var opts = ["fr", "en", "ar"].map(function (l) {
+        return '<label class="opt" data-lang="' + l + '"><input type="radio" name="lang" value="' + l + '"' + (l === ES.lang ? " checked" : "") + '><span lang="' + l + '"' + ES.attrs("x.lang." + l) + ">" + ES.t("x.lang." + l) + "</span></label>";
+      }).join("");
+      return block("p-lang", "settings.language.title", ES.langExplicit ? "settings.language.chosen" : "settings.language.following",
+          '<div class="opts opts--3" role="radiogroup" aria-labelledby="h-p-lang" aria-describedby="n-p-lang">' + opts + "</div>" + feedback("p-lang")) +
+        block("p-a11y", "settings.preferences.a11yTitle", null,
+          box(['<label class="irow" for="sw-motion"><span class="txt">' + ES.s("settings.preferences.reduceMotion").replace("<span", '<span class="ilabel"') +
+            ES.s("settings.preferences.reduceMotionLine").replace("<span", '<span class="iline"') + '</span><input type="checkbox" role="switch" class="switch" id="sw-motion"' +
+            (document.documentElement.hasAttribute("data-reduce-motion") ? " checked" : "") + "></label>"]) + feedback("p-a11y") +
+          '<p class="note">' + ES.icon("info") + ES.s("settings.preferences.appearanceNote") + "</p>");
+    },
+    location: function () {
+      return block("l-area", "settings.location.areaTitle", "settings.location.areaNote", box([info('<bdi>' + ES.esc(AREA[ES.lang]) + "</bdi>")])) +
+        block("l-perm", "settings.location.permissionTitle", null, box([info(ES.s("settings.security.location"), ES.s("settings.security.locationLine.prompt"))]) +
+          '<p class="note">' + ES.icon("info") + ES.s("settings.location.radiusNote") + "</p>");
+    },
+    help: function () {
+      var kinds = ["problem", "feedback"].map(function (k) {
+        return '<label class="opt" data-kind="' + k + '"><input type="radio" name="kind" value="' + k + '"' + (k === state.helpKind ? " checked" : "") + ">" + ES.s("settings.help.kind." + k) + "</label>";
+      }).join("");
+      var err = state.helpError ? '<p class="err" id="help-err">' + ES.icon("alert") + ES.s("messages.composer.required") + "</p>" : "";
+      return '<div class="box" style="margin-block-start:24px">' + linkRow("#", "settings.help.center", "settings.help.centerLine") + linkRow("#", "settings.help.faq") + "</div>" +
+        block("h-contact", "settings.help.contactTitle", "settings.help.contactNote",
+          '<div class="opts opts--2" role="radiogroup" aria-labelledby="h-h-contact">' + kinds + "</div>" +
+          '<div class="field"><label for="help-text"' + ES.attrs("settings.help.textLabel") + ">" + ES.t("settings.help.textLabel") + "</label>" +
+          '<textarea id="help-text" placeholder="' + ES.esc(ES.text("settings.help.placeholder")) + '"' + (state.helpError ? ' aria-invalid="true" aria-describedby="help-err"' : "") + ">" + ES.esc(state.helpText) + "</textarea>" + err + "</div>" +
+          '<div class="row-actions help-actions"><button type="button" class="pill" id="act-copy">' + ES.icon("copy") + ES.s("settings.help.copy") + "</button></div>" + feedback("h-contact"));
+    },
+    legal: function () {
+      var lic = LICENSES.map(function (l) { return "<li><bdi>" + l[0] + '</bdi><span class="lic">' + l[1] + "</span></li>"; }).join("") +
+        '<li data-composed data-key="licence-addition"><bdi>MapLibre GL JS</bdi><span class="lic">BSD-3-Clause</span></li>' +
+        "<li>" + ES.s("x.licence.osm") + '<span class="lic">ODbL 1.0</span></li>' +
+        "<li>" + ES.s("x.licence.omt") + '<span class="lic">' + ES.s("x.licence.toCheck") + "</span></li>" +
+        "<li>" + ES.s("x.licence.ofm") + '<span class="lic">' + ES.s("x.licence.ofmTerms") + "</span></li>";
+      return block("g-version", "settings.legal.version", null, box([
+          info(ES.s("settings.legal.version"), "<span" + ES.attrs("x.versionValue") + ">" + ES.t("x.versionValue", { stage: ES.s("settings.legal.stage.prototype") }) + "</span>"),
+          info(ES.s("x.build.label"), ES.s("x.build.line", { build: '<bdi dir="ltr" class="build">' + BUILD + "</bdi>" })),
+        ]) + '<div class="box">' + linkRow("#", "settings.legal.terms") + linkRow("#", "settings.legal.legalInfo") + "</div>") +
+        block("g-lic", "settings.legal.licensesTitle", "settings.legal.licensesNote", '<ul class="licences" role="list">' + lic + "</ul>" +
+          '<p class="note" style="margin-block-start:16px">' + ES.icon("info") + ES.s("settings.legal.illustrations") + "</p>");
+    },
+    account: function () {
+      return '<section class="block endblock" style="border:0;padding-block-start:0" aria-labelledby="h-a-out"><h3 id="h-a-out"' + ES.attrs("settings.account.sessionTitle") + ">" + ES.t("settings.account.sessionTitle") + "</h3>" +
+          ES.s("settings.account.signOutBody", null, "p") +
+          '<button type="button" class="pill pill--quiet" id="act-signout">' + ES.icon("logout") + ES.s("settings.account.signOut") + "</button></section>" +
+        '<section class="block endblock" id="reset" aria-labelledby="h-a-del"><h3 id="h-a-del"' + ES.attrs("settings.account.deleteTitle") + ">" + ES.t("settings.account.deleteTitle") + "</h3>" +
+          ES.s("settings.account.deleteBody", null, "p") +
+          '<button type="button" class="pill pill--ending" id="act-delete"' + (state.busy ? ' aria-busy="true" aria-disabled="true"' : "") + ">" + ES.icon("trash") + ES.s("settings.account.delete") + "</button>" + feedback("a-del") + "</section>" +
+        '<section class="tools" aria-labelledby="h-tools"><h3 id="h-tools">' + ES.icon("flask") + ES.s("settings.tools.title") + "</h3>" + ES.s("settings.tools.body", null, "p") +
+          '<div class="row-actions"><a class="pill pill--quiet pill--sm" href="#">' + ES.s("settings.tools.selfRequest") + '</a><a class="pill pill--quiet pill--sm" href="#">' + ES.s("settings.tools.selfMessage") + "</a></div></section>";
+    },
+  };
+
+  /* ------------------------------------------------ render */
+  function renderMaster(sel) {
+    var m = document.getElementById("master");
+    m.innerHTML = '<nav class="snav-wrap" aria-label="' + ES.esc(ES.text("settings.title")) + '"><ul class="snav" role="list">' + SECTIONS.map(function (s) {
+      return '<li><a href="' + ES.href("settings.html", { section: s.id }) + '" data-section="' + s.id + '" data-focus="nav-' + s.id + '"' + (s.id === sel && ES.isDesktop() ? ' aria-current="page"' : "") + ">" +
+        '<span class="stile">' + ES.icon(s.icon) + "</span><span>" + ES.s("settings.sections." + s.id + ".title").replace("<span", '<span class="st"') +
+        ES.s("settings.sections." + s.id + ".line").replace("<span", '<span class="sl"') + "</span>" + ES.icon("chev", "chev") + "</a></li>";
+    }).join("") + "</ul></nav>" +
+      '<p class="version"' + ES.attrs("x.versionLine") + ">" + ES.t("x.versionLine", { build: '<bdi dir="ltr" class="build">' + BUILD + "</bdi>" }) + "</p>";
+  }
+  function renderPane(sel, animate) {
+    var pane = document.getElementById("pane"), body = document.getElementById("pane-body");
+    if (!sel) { pane.hidden = true; body.innerHTML = ""; return; }
+    pane.hidden = false;
+    body.innerHTML = '<a class="back" href="' + ES.href("settings.html") + '" data-back data-focus="back">' + ES.icon("back") + ES.s("settings.title") + "</a>" +
+      '<h2 class="sec-title" id="d-title" tabindex="-1"' + ES.attrs("settings.sections." + sel + ".title") + ">" + ES.t("settings.sections." + sel + ".title") + "</h2>" +
+      '<p class="sec-line"' + ES.attrs("settings.sections." + sel + ".line") + ">" + ES.t("settings.sections." + sel + ".line") + "</p>" + RENDER[sel]();
+    if (animate) { body.classList.remove("swap"); void body.offsetWidth; body.classList.add("swap"); }
+  }
+  function render(animate) {
+    var sel = current();
+    document.title = ES.text("common.appName") + " — " + ES.text("settings.title") + (sel ? " — " + ES.text("settings.sections." + sel + ".title") : "") + " (P05)";
+    ES.applyStatic();
+    ES.renderNav("account");
+    renderMaster(sel);
+    renderPane(sel, animate);
+    document.getElementById("main").setAttribute("data-view", !ES.isDesktop() && state.section ? "detail" : "list");
+    ES.restoreFail();
+    ES.renderStates([{ id: "fail", key: "p.fail", checked: ES.failSaves }]);
+  }
+
+  function openSection(id) {
+    var mobile = !ES.isDesktop();
+    state.section = id; state.helpError = false; ES.fail = null;
+    ES.go({ section: id }, mobile);
+    render(!mobile);
+    if (mobile) {
+      var pane = document.getElementById("pane");
+      pane.classList.remove("entering"); void pane.offsetWidth; pane.classList.add("entering");
+      window.scrollTo(0, 0);
+      document.getElementById("d-title").focus({ preventScroll: true });
+    } else {
+      var a = document.querySelector('[data-focus="nav-' + id + '"]'); if (a) a.focus({ preventScroll: true });
+    }
+  }
+
+  /* A preference is a one-tap decision: transactional save (useAction); refused → back to the stored value, retry. */
+  function toggle(input, apply, blockId) {
+    var on = input.checked;
+    if (state.busy) { input.checked = !on; return; }
+    var live = document.getElementById("live-" + blockId);
+    state.busy = true; ES.clearFail(); live.innerHTML = ES.savingHTML(); input.setAttribute("aria-busy", "true");
+    ES.save().then(function () {
+      state.busy = false; input.removeAttribute("aria-busy");
+      apply(on);
+      live.innerHTML = ES.savedHTML(ES.s("x.saved"));
+    }, function () {
+      state.busy = false; input.removeAttribute("aria-busy");
+      input.checked = !on; live.innerHTML = "";
+      var inputId = input.id;
+      ES.showFail("fb-" + blockId, "fbx-" + inputId, "save.failedTitle", "save.failedBody", function () {
+        var again = document.getElementById(inputId); again.checked = on; again.focus(); toggle(again, apply, blockId);
+      });
+    });
+  }
+
+  function pickLang(l) {
+    if (l === ES.lang && ES.langExplicit) return;
+    ES.setLang(l);
+    ES.go({ section: state.section || current() });
+    render();
+    var r = document.querySelector('input[name="lang"][value="' + l + '"]'); if (r) r.focus();
+    document.getElementById("live-p-lang").innerHTML = ES.savedHTML(ES.t("common.languageCurrent", { name: '<span lang="' + l + '">' + ES.t("x.lang." + l) + "</span>" }));
+  }
+
+  function exportData() {
+    var data = { app: "ETHALA", prototype: "P05 shared-spaces", exportedAt: ES.TODAY, note: "fictional data",
+      pets: [{ name: "Rex", species: "dog" }],
+      requests: [{ sitter: "Amina B.", status: "pending", care: "boarding", from: "2027-01-02", to: "2027-01-05" }, { sitter: "Nadia L.", status: "expired", care: "boarding", from: "2026-11-07", to: "2026-11-09" }],
+      posts: [{ pet: "Rex", status: "accepted", acceptedProposal: "Karim B. (simulated)", from: "2026-12-19", to: "2026-12-22" }],
+      conversations: [{ with: "Amina B." }, { with: "Karim B." }, { with: "Youcef H." }] };
+    var url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    var a = document.createElement("a"); a.href = url; a.download = "ethala-mes-donnees.json"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    document.getElementById("live-sec-data").innerHTML = ES.savedHTML(ES.s("settings.security.exported"));
+  }
+
+  function deleteAccount(trigger) {
+    ES.confirm({ titleKey: "settings.account.deleteConfirmTitle", bodyKey: "settings.account.deleteConfirmBody", confirmKey: "settings.account.deleteConfirm", dismissKey: "common.cancel", tone: "ending", trigger: trigger })
+      .then(function (yes) { if (yes) run(); });
+    function run() {
+      var live = document.getElementById("live-a-del"), btn = document.getElementById("act-delete");
+      ES.clearFail(); state.busy = true;
+      btn.setAttribute("aria-busy", "true"); btn.setAttribute("aria-disabled", "true");
+      live.innerHTML = ES.savingHTML();
+      ES.save().then(function () {
+        try { sessionStorage.removeItem("p05.prefs"); sessionStorage.removeItem("p05.reduceMotion"); } catch (e) {}
+        location.href = ENTRY + (ES.langExplicit ? "?lang=" + ES.lang : "");
+      }, function () {
+        state.busy = false;
+        btn.removeAttribute("aria-busy"); btn.removeAttribute("aria-disabled");
+        live.innerHTML = "";
+        var fb = ES.showFail("fb-a-del", "fb-reset", "settings.reset.failedTitle", "settings.reset.failedBody", run);
+        fb.scrollIntoView({ block: "center" }); fb.focus();
+      });
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    var s = e.target.closest("a[data-section]"); if (s) { e.preventDefault(); return openSection(s.getAttribute("data-section")); }
+    var b = e.target.closest("[data-back]");
+    if (b) {
+      e.preventDefault();
+      var was = state.section;
+      if (history.state && history.state.section) history.back();
+      else { state.section = null; ES.go({}); render(); var a = document.querySelector('[data-focus="nav-' + was + '"]'); if (a) a.focus(); }
+      return;
+    }
+    if (e.target.closest("#act-export")) return exportData();
+    if (e.target.closest("#act-signout")) {
+      return ES.confirm({ titleKey: "settings.account.signOutTitle", bodyKey: "settings.account.signOutConfirmBody", confirmKey: "settings.account.signOut", dismissKey: "common.cancel", trigger: e.target.closest("button") })
+        .then(function (yes) { if (yes) location.href = ENTRY + (ES.langExplicit ? "?lang=" + ES.lang : ""); });
+    }
+    var d = e.target.closest("#act-delete"); if (d) { if (state.busy) return; return deleteAccount(d); }
+    if (e.target.closest("#act-copy")) {
+      var ta = document.getElementById("help-text"), text = ta.value.trim();
+      if (!text) { state.helpError = true; state.helpText = ta.value; ES.keepFocus(render); document.getElementById("help-text").focus(); return; }
+      var msg = "[" + ES.text("settings.help.kind." + state.helpKind) + "] " + text;
+      var live = document.getElementById("live-h-contact");
+      var ok = function () { live.innerHTML = ES.savedHTML(ES.s("settings.help.copied")); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg).then(ok, function () { ta.select(); });
+      else ta.select();
+    }
+  });
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.name === "lang") return pickLang(t.value);
+    if (t.name === "kind") { state.helpKind = t.value; return; }
+    if (t.id === "sw-motion") return toggle(t, function (on) {
+      if (on) document.documentElement.setAttribute("data-reduce-motion", ""); else document.documentElement.removeAttribute("data-reduce-motion");
+      try { sessionStorage.setItem("p05.reduceMotion", on ? "1" : "0"); } catch (x) {}
+    }, "p-a11y");
+    if (t.getAttribute("data-topic")) return toggle(t, function (on) { setPref(t.getAttribute("data-topic"), on); }, "n-optional");
+  });
+  document.addEventListener("input", function (e) {
+    if (e.target.id !== "help-text") return;
+    state.helpText = e.target.value;
+    if (state.helpError && e.target.value.trim()) {
+      state.helpError = false; e.target.removeAttribute("aria-invalid"); e.target.removeAttribute("aria-describedby");
+      var er = document.getElementById("help-err"); if (er) er.remove();
+    }
+  });
+  window.addEventListener("popstate", function () {
+    var q = new URLSearchParams(location.search), was = state.section;
+    state.section = IDS.indexOf(q.get("section")) >= 0 ? q.get("section") : null;
+    ES.fail = null;
+    render();
+    if (!state.section && was) { var a = document.querySelector('[data-focus="nav-' + was + '"]'); if (a) a.focus(); }
+  });
+  ES.onBreakpoint(function () { ES.keepFocus(render); });
+  render();
+})();
+</script>
+</body>
+</html>

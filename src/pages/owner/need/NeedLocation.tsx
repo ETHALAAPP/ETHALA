@@ -112,6 +112,8 @@ export default function NeedLocation() {
           <Button type="button" variant="surface" size="lg" onClick={() => submit("publish")}><Megaphone aria-hidden="true" />{t("needFlow.care.publish")}</Button>
           <Button type="submit" form={FORM_ID} variant="ghost" size="lg">{t("common.continue")}</Button>
         </>}
+        /* OWN-006: locating, publishing and exploring say what they do. */
+        footNote={t("needFlow.care.publishNote")}
       >
         <form id={FORM_ID} noValidate className="space-y-6" onSubmit={(event) => { event.preventDefault(); submit("continue"); }}>
           <LocationMethods

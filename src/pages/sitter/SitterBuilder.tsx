@@ -399,7 +399,7 @@ export function StepServices() {
       }}
     >
       <fieldset ref={servicesRef} tabIndex={-1} className="focus:outline-none">
-        <legend className="mb-3 text-[0.9375rem] font-medium text-foreground">{t("sitterFlow.services.label")}</legend>
+        <legend className="mb-3 text-ui font-medium text-foreground">{t("sitterFlow.services.label")}</legend>
         <div className="flex flex-wrap gap-2">
           {/* Only the services the accepted animals can have (Nidz 1.7): a
               walk is a dog's, an aquarium is looked after at home. A service
@@ -425,7 +425,7 @@ export function StepServices() {
       {services.length > 0 && (
         <div className="space-y-5">
           <div>
-            <p id="food-offer" className="mb-3 text-[0.9375rem] font-medium text-foreground">{t("ethala14.food.question")}</p>
+            <p id="food-offer" className="mb-3 text-ui font-medium text-foreground">{t("ethala14.food.question")}</p>
             <OptionGroup
               labelledBy="food-offer"
               groupRef={foodRef}
@@ -586,7 +586,7 @@ export function StepAnimals() {
           both sides, so « lapins » means the same thing to the person asking
           and the person accepting. Several can be on. */}
       <div ref={speciesRef} tabIndex={-1} className="focus:outline-none">
-        <p id="sitter-animals-label" className="mb-1 text-[0.9375rem] font-medium text-foreground">
+        <p id="sitter-animals-label" className="mb-1 text-ui font-medium text-foreground">
           {t("sitterFlow.animals.label")}
         </p>
         <p className="mb-3 text-sm text-muted-foreground">{t("sitterFlow.animals.categoriesOnly")}</p>
@@ -603,7 +603,7 @@ export function StepAnimals() {
 
       {recorded.length > 0 && (
         <section aria-labelledby="recorded-title" className="rounded-2xl bg-brand-soft p-4">
-          <h3 id="recorded-title" className="text-[0.9375rem] font-semibold text-foreground">
+          <h3 id="recorded-title" className="text-ui font-semibold text-foreground">
             {t("sitterFlow.animals.legacyTitle")}
           </h3>
           <p className="mt-1 text-sm text-muted-foreground">{t("sitterFlow.animals.legacyBody")}</p>
@@ -615,7 +615,7 @@ export function StepAnimals() {
               ];
               const isLifted = lifted.includes(species);
               return (
-                <li key={species} id={`recorded-${species}`} tabIndex={-1} className="flex items-center gap-3 rounded-xl bg-card p-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <li key={species} id={`recorded-${species}`} tabIndex={-1} className="flex items-center gap-3 rounded-xl bg-card p-3 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
                   <AnimalPortrait species={species} className="size-11 shrink-0 rounded-lg" sizes="44px" />
                   <p className="min-w-0 flex-1 text-sm text-foreground">
                     {isLifted

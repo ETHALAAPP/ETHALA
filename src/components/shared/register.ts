@@ -11,7 +11,7 @@
 export const LIST_GROUP = "surface overflow-hidden divide-y divide-border";
 
 export const REGISTER_ROW =
-  "flex min-h-16 w-full items-center justify-between gap-3.5 px-4 py-3.5 text-start transition-colors hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+  "flex min-h-16 w-full items-center justify-between gap-3.5 px-4 py-3.5 text-start transition-colors hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring";
 
 /** The round icon tile at the start of a row. */
 export const ROW_ICON = "flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary";

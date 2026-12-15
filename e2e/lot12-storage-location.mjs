@@ -317,8 +317,8 @@ const sitterState = (sitter = sitterDraft()) =>
   let st = await storedState(page);
   check("wilaya only: registration continues", st.sitter.profile.wilayaCode === "aflou" && st.sitter.profile.communeCode === "");
   await page.goto(`${BASE}/sitter/profile`);
-  /* The area is one of the screens the personal-details step discloses. */
-  await page.locator("summary", { hasText: "Personal details" }).click();
+  /* The area is one of the screens the personal-details step lists
+     (Updated in ETHALA 1.5: always visible on the rail, no fold to open). */
   const identityDone = await page
     .getByRole("link", { name: /Area — answered/ })
     .first()

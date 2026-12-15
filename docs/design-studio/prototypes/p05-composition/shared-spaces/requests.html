@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="fr" dir="ltr" data-space="owner">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ETHALA — Mes demandes (P05)</title>
+<link rel="stylesheet" href="../../p03-directions/shared/base.css">
+<link rel="stylesheet" href="../shared/system.css">
+<link rel="stylesheet" href="spaces.css">
+<script src="strings.app.js"></script>
+<script src="composed.js"></script>
+<script src="spaces.js"></script>
+<style>
+  /* Demandes — owner side. Operate surface: the tick beside the ink-outlined row, the rail for tracking. */
+  .page-head .demo { align-self: start; }
+  @media (min-width: 1024px) {
+    .page-head { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 20px; margin-block: 12px 32px; }
+    .page-head .page-title { grid-column: 1 / span 6; }
+    .page-head .seg { grid-column: 1 / span 5; grid-row: 2; }
+    .page-head .demo { grid-column: 7 / span 6; grid-row: 1 / span 2; align-self: end; }
+  }
+  .group { margin-block-end: 28px; }
+  .group:last-of-type { margin-block-end: 20px; }
+  .pointer { padding-block: 4px; padding-inline-end: 22px; font-size: var(--fs-ui); line-height: 1.55; }
+  .minor-empty { padding: 16px 18px; margin-inline-end: 22px; border-radius: 22px; background: var(--card); box-shadow: inset 0 0 0 1px var(--border); }
+  .minor-empty strong { display: block; font-weight: 600; }
+  .minor-empty p { margin-block-start: 2px; font-size: var(--fs-meta); color: var(--ink-soft); }
+
+  /* A draft is unsent: basted, not sewn — a dashed edge, no status colour. */
+  .draft { display: flex; align-items: center; gap: 2px; margin-inline-end: 22px; padding: 6px; border-radius: 22px; border: 1.5px dashed var(--input-edge); }
+  .draft-link { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 8px 10px; border-radius: 16px; text-decoration: none; transition: background-color 150ms var(--ease-out); }
+  .draft-tile { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 1px var(--border); }
+  .draft-link > .icon { color: var(--ink-soft); }
+  @media (hover: hover) and (pointer: fine) { .draft-link:hover { background: rgb(255 255 255 / .45); } }
+
+  /* Detail pane */
+  .pane { padding: 24px 20px; }
+  @media (min-width: 640px) { .pane { padding: 28px 32px; } }
+  .d-head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 14px; align-items: center; }
+  .d-head .caption { font-size: var(--fs-meta); color: var(--ink-soft); }
+  .d-head .title { overflow-wrap: anywhere; }
+  .d-head .title:focus { outline: none; }
+  .d-links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+  @media (min-width: 640px) { .d-head { grid-template-columns: auto minmax(0, 1fr) auto; } .d-links { grid-column: auto; } }
+  .pane .demo { margin-block-start: 20px; }
+  .pane .note { margin-block-start: 16px; }
+  .d-grid { display: grid; gap: 28px; margin-block-start: 24px; padding-block-start: 22px; border-block-start: 1px solid var(--border); }
+  @media (min-width: 1200px) { .d-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: 32px; } }
+  .d-h { margin: 0 0 10px; font-size: var(--fs-ui); font-weight: 600; color: var(--ink-soft); }
+  .facts-dl { display: grid; gap: 14px; margin: 0; }
+  .facts-dl dt { font-size: var(--fs-meta); color: var(--ink-soft); }
+  .facts-dl dd { margin: 2px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: var(--fs-body); font-weight: 500; }
+  .facts-dl .portrait { width: 32px; height: 32px; } .facts-dl .portrait img { width: 32px; height: 32px; }
+  .price { font-size: var(--fs-h2); font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .facts .note { margin-block-start: 14px; }
+  .rstep:focus { outline: none; }
+  .rstep:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+  .d-end { display: grid; gap: 12px; justify-items: start; margin-block-start: 24px; padding-block-start: 22px; border-block-start: 1px solid var(--border); }
+  .d-end-line { font-size: var(--fs-meta); color: var(--ink-soft); }
+  .pane-foot:not(:empty) { margin-block-start: 14px; }
+  @media (max-width: 1023.98px) { .pane .back { margin-block-end: 10px; } .d-end .pill { width: 100%; } }
+  @media (min-width: 1024px) { .pane .back { display: none; } }
+</style>
+</head>
+<body>
+<header id="topbar" class="topbar"></header>
+
+<main id="main" class="shell" data-view="list">
+  <div class="page-head hide-in-detail">
+    <h1 class="page-title" data-t="ownerRequests.title"></h1>
+    <div class="demo" role="note"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12 16v-4M12 8h.01" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg><strong data-t="ownerRequests.demoNote"></strong></div>
+    <div class="seg" role="tablist" id="tabs"></div>
+  </div>
+  <div class="split" id="split">
+    <div class="master" id="master" role="tabpanel"></div>
+    <section class="pane panel" id="pane" aria-labelledby="d-title">
+      <div id="pane-body"></div>
+      <div class="pane-foot"><div id="live" class="live" role="status" aria-live="polite"></div><div id="fb-slot"></div></div>
+    </section>
+  </div>
+  <div id="states" class="states"></div>
+</main>
+
+<nav id="bottombar" class="bottombar"></nav>
+
+<script>
+(function () {
+  "use strict";
+  var IMG = "../../../../../src/assets/illustrations/animals/dog-192.webp";
+  var AREA = { fr: "Alger", ar: "الجزائر", en: "Algiers" }; /* src/data/algeria/wilayas.ts, id "alger" */
+  /* Fixture: the app's demo sitters (src/data/demo-sitters.ts) — all examples, so none of them answers. */
+  var items = [
+    { id: "draft-rex", type: "draft", pet: "Rex" },
+    { id: "req-amina", type: "direct", status: "pending", sitter: "Amina B.", initials: "AB", conv: "amina", pet: "Rex", start: "2027-01-02", end: "2027-01-05", rate: 1200, sentAt: "2026-12-09" },
+    { id: "req-nadia", type: "direct", status: "expired", sitter: "Nadia L.", initials: "NL", pet: "Rex", start: "2026-11-07", end: "2026-11-09", rate: 1500, sentAt: "2026-10-27", endedAt: "2026-11-07" },
+    { id: "post-rex", type: "post", status: "accepted", simulated: true, sitter: "Karim B.", initials: "KB", conv: "karim", pet: "Rex", start: "2026-12-19", end: "2026-12-22", rate: 900, sentAt: "2026-12-02", acceptedAt: "2026-12-08" },
+  ];
+  var TABS = ["received", "sent", "validated"];
+  var P = ES.params;
+  var state = { tab: TABS.indexOf(P.get("tab")) >= 0 ? P.get("tab") : "sent", id: P.get("id"), started: false, busy: false };
+  ES.sitterNote = true;
+
+  function find(id) { return items.filter(function (i) { return i.id === id; })[0]; }
+  var LIVE = { pending: 1, open: 1 };
+  function inTab(tab) {
+    if (tab === "received") return { live: [], history: [] };
+    if (tab === "validated") return {
+      live: items.filter(function (i) { return i.status === "accepted"; }),
+      history: items.filter(function (i) { return i.status === "cancelled"; }),
+    };
+    return {
+      drafts: items.filter(function (i) { return i.type === "draft"; }),
+      direct: items.filter(function (i) { return i.type === "direct" && LIVE[i.status]; }),
+      directHistory: items.filter(function (i) { return i.type === "direct" && !LIVE[i.status] && i.status !== "accepted"; }),
+      posts: items.filter(function (i) { return i.type === "post" && LIVE[i.status]; }),
+      postsAccepted: items.filter(function (i) { return i.type === "post" && i.status === "accepted"; }),
+    };
+  }
+  function selectable(tab) {
+    var g = inTab(tab);
+    if (tab === "sent") return g.direct.concat(g.posts, g.directHistory);
+    return g.live.concat(g.history);
+  }
+  function currentItem() {
+    var list = selectable(state.tab), it = state.id && find(state.id);
+    if (it && list.indexOf(it) >= 0) return it;
+    return ES.isDesktop() ? list[0] || null : null;
+  }
+  function today() { return state.started ? "2026-12-20" : ES.TODAY; }
+  function beforeStart(it) { return today() < it.start; }
+
+  /* ------------------------------------------------ pieces */
+  var BADGE = { pending: ["pending", "clock"], accepted: ["ok", "check"], expired: ["neutral", "calx"], cancelled: ["neutral", "ban"], withdrawn: ["neutral", "undo"] };
+  function badge(status) { var b = BADGE[status]; return '<span class="badge badge--' + b[0] + '">' + ES.icon(b[1]) + ES.s("status." + status) + "</span>"; }
+  function kind(it) { return '<span class="tag">' + ES.s("requestKind." + it.type) + "</span>"; }
+  var example = function () { return '<span class="tag tag--example">' + ES.s("search.card.demoTag") + "</span>"; };
+  function who(it) { return it.type === "post" && !(it.status === "accepted" || it.status === "cancelled") ? AREA[ES.lang] : it.sitter; }
+
+  function row(it, sel) {
+    return '<li><a class="row" data-id="' + it.id + '" data-focus="row-' + it.id + '" href="' + ES.href("requests.html", { tab: state.tab, id: it.id }) + '"' + (sel ? ' aria-current="true"' : "") + ">" +
+      '<span class="portrait"><img src="' + IMG + '" alt="" width="48" height="48"></span>' +
+      '<span><span class="row-title">' + ES.bdi(it.pet) + '<span class="who"> · ' + ES.bdi(who(it)) + "</span></span>" +
+      '<span class="row-line">' + ES.icon("bed") + "<span>" + ES.s("care.boarding") + ' · <bdi class="num">' + ES.range(it.start, it.end) + "</bdi></span></span>" +
+      '<span class="meta">' + badge(it.status) + kind(it) + example() + "</span></span>" +
+      '<span class="tick" aria-hidden="true"></span></a></li>';
+  }
+  function rows(list, selId) { return '<ul class="rows" role="list">' + list.map(function (i) { return row(i, i.id === selId); }).join("") + "</ul>"; }
+  function history(list, selId) {
+    if (!list.length) return "";
+    return '<details class="history" open><summary data-focus="hist-' + state.tab + '">' + ES.icon("chev") + ES.plural("requestsHub.history", list.length) + "</summary>" + rows(list, selId) + "</details>";
+  }
+
+  /* ------------------------------------------------ tabs */
+  function renderTabs() {
+    var el = document.getElementById("tabs");
+    el.setAttribute("aria-label", ES.text("ownerRequests.title"));
+    el.innerHTML = TABS.map(function (k) {
+      var on = k === state.tab;
+      return '<button type="button" role="tab" id="tab-' + k + '" data-tab="' + k + '" aria-selected="' + on + '" aria-controls="master" tabindex="' + (on ? 0 : -1) + '">' + ES.s("requestsHub.tabs." + k) + "</button>";
+    }).join("");
+    document.getElementById("master").setAttribute("aria-labelledby", "tab-" + state.tab);
+  }
+
+  /* ------------------------------------------------ list */
+  function renderMaster(sel) {
+    var m = document.getElementById("master"), selId = sel && sel.id, h = "";
+    var split = document.getElementById("split");
+    if (state.tab === "received") {
+      m.className = "wide";
+      m.innerHTML = '<div class="empty"><span class="tile"><img src="' + IMG + '" alt="" width="64" height="64"></span>' +
+        '<h2 class="title"' + ES.attrs("x.receivedEmpty.title") + ">" + ES.t("x.receivedEmpty.title") + "</h2>" + ES.s("x.receivedEmpty.body", null, "p") +
+        '<a class="pill" href="' + ES.HOME + '">' + ES.s("requestsHub.owner.start") + "</a></div>";
+      return;
+    }
+    m.className = "master";
+    if (state.tab === "sent") {
+      var g = inTab("sent");
+      if (g.drafts.length) {
+        h += '<section class="group" aria-labelledby="g-drafts"><h2 class="group-h" id="g-drafts"' + ES.attrs("drafts.title") + ">" + ES.t("drafts.title") + "</h2>";
+        h += g.drafts.map(function (d) {
+          return '<div class="draft"><a class="draft-link" href="#" data-focus="draft-link"><span class="draft-tile">' + ES.icon("pencil") + "</span>" +
+            '<span style="min-width:0;flex:1"><span class="row-title"' + ES.attrs("drafts.journeyFor") + ">" + ES.t("drafts.journeyFor", { name: ES.bdi(d.pet) }) + "</span>" +
+            '<span class="row-line"><span>' + ES.s("drafts.badge") + " · " + ES.s("drafts.step.care") + "</span></span></span>" + ES.icon("arrow") + "</a>" +
+            '<button type="button" class="iconbtn" data-discard="' + d.id + '" data-focus="discard" aria-label="' + ES.esc(ES.text("drafts.discard")) + '">' + ES.icon("x") + "</button></div>";
+        }).join("") + "</section>";
+      }
+      h += '<section class="group" aria-labelledby="g-direct"><h2 class="group-h" id="g-direct"' + ES.attrs("requestsHub.owner.directTitle") + ">" + ES.t("requestsHub.owner.directTitle") + "</h2>" +
+        rows(g.direct, selId) + history(g.directHistory, selId) + "</section>";
+      h += '<section class="group" aria-labelledby="g-posts"><h2 class="group-h" id="g-posts"' + ES.attrs("requestsHub.owner.postsTitle") + ">" + ES.t("requestsHub.owner.postsTitle") + "</h2>" +
+        (g.posts.length ? rows(g.posts, selId) : "") +
+        g.postsAccepted.map(function (p) { return '<p class="pointer"><a class="link" data-tab-link="validated" href="' + ES.href("requests.html", { tab: "validated" }) + '"' + ES.attrs("x.postsInValidated") + ">" + ES.t("x.postsInValidated", { pet: ES.bdi(p.pet) }) + "</a></p>"; }).join("") +
+        "</section>";
+      h += '<a class="pill" href="' + ES.HOME + '">' + ES.s("requestsHub.owner.start") + "</a>";
+    } else {
+      var v = inTab("validated");
+      h += v.live.length ? rows(v.live, selId) :
+        '<div class="minor-empty"><strong' + ES.attrs("requestsHub.validatedEmpty.title") + ">" + ES.t("requestsHub.validatedEmpty.title") + "</strong>" + ES.s("requestsHub.validatedEmpty.body", null, "p") + "</div>";
+      h += history(v.history, selId);
+    }
+    m.innerHTML = h;
+  }
+
+  /* ------------------------------------------------ the rail (request tracking) */
+  function rail(steps, ending) {
+    var out = steps.map(function (s, i) {
+      var next = steps[i + 1] || (ending ? { state: "ending" } : null);
+      var din = s.state === "upcoming" ? "off" : "on";
+      var dout = next && (next.state === "done" || next.state === "current") ? "on" : "off";
+      return '<li class="rstep is-' + s.state + '" data-in="' + din + '" data-out="' + dout + '"' + (s.state === "current" ? ' aria-current="step"' : "") + ">" + ES.knot(s.state) +
+        '<div><p class="rlabel"' + ES.attrs(s.key) + ">" + ES.t(s.key) + "</p>" +
+        '<p class="rstate">' + ES.s("tracking.state." + s.state) + (s.at ? ' · <time datetime="' + s.at + '">' + ES.date(s.at) + "</time>" : "") + "</p>" +
+        (s.hint ? '<p class="rhint"' + ES.attrs(s.hint) + ">" + ES.t(s.hint, s.vars) + "</p>" : "") + "</div></li>";
+    });
+    if (ending) {
+      out.push('<li class="rstep is-ending" id="d-ending" tabindex="-1" data-in="off"><span class="rend">' + ES.icon(ending.icon) + "</span>" +
+        '<div><p class="rlabel"' + ES.attrs(ending.key) + ">" + ES.t(ending.key) + "</p>" +
+        (ending.at ? '<p class="rstate"><time datetime="' + ending.at + '">' + ES.date(ending.at) + "</time></p>" : "") +
+        '<p class="rhint"' + ES.attrs(ending.body) + ">" + ES.t(ending.body) + "</p></div></li>");
+    }
+    return '<section class="track" aria-labelledby="d-track"><h3 class="d-h" id="d-track"' + ES.attrs("tracking.title") + ">" + ES.t("tracking.title") + '</h3><ol class="rail" role="list">' + out.join("") + "</ol></section>";
+  }
+  function stepsFor(it) {
+    var sentKey = it.type === "post" ? "tracking.step.sent.post" : "tracking.step.sent.direct";
+    var name = { name: ES.bdi(it.sitter) };
+    if (it.status === "pending") return { steps: [
+      { key: sentKey, state: "done", at: it.sentAt },
+      { key: "tracking.step.awaiting.direct", state: "current", hint: "tracking.hint.waitingExample" },
+      { key: "tracking.step.organising", state: "upcoming" },
+      { key: "tracking.step.done", state: "upcoming" },
+    ] };
+    if (it.status === "accepted") return { steps: [
+      { key: sentKey, state: "done", at: it.sentAt },
+      { key: "tracking.step.accepted.post", state: "done", at: it.acceptedAt, hint: "tracking.hint.agreement" },
+      { key: "tracking.step.organising", state: "current", hint: "tracking.hint.organising", vars: name },
+      { key: "tracking.step.done", state: "upcoming", hint: "tracking.hint.confirmFrom", vars: { date: '<time datetime="' + it.end + '">' + ES.date(it.end) + "</time>" } },
+    ] };
+    if (it.status === "cancelled") return { steps: [
+      { key: sentKey, state: "done", at: it.sentAt },
+      { key: "tracking.step.accepted.post", state: "done", at: it.acceptedAt },
+    ], ending: { key: "tracking.ending.cancelled", icon: "ban", at: it.endedAt, body: "tracking.endingBody.cancelledByYou" } };
+    if (it.status === "withdrawn") return { steps: [{ key: sentKey, state: "done", at: it.sentAt }],
+      ending: { key: "tracking.ending.withdrawn", icon: "undo", at: it.endedAt, body: "tracking.endingBody.withdrawn" } };
+    return { steps: [{ key: sentKey, state: "done", at: it.sentAt }],
+      ending: { key: "tracking.ending.expired", icon: "calx", at: it.endedAt, body: "tracking.endingBody.expired" } };
+  }
+
+  /* ------------------------------------------------ detail */
+  function renderPane(it) {
+    var pane = document.getElementById("pane"), body = document.getElementById("pane-body");
+    if (!it) { pane.hidden = true; body.innerHTML = ""; return; }
+    pane.hidden = false;
+    var chosen = it.status === "accepted" || it.status === "cancelled";
+    var h = '<a class="back" href="' + ES.href("requests.html", { tab: state.tab }) + '" data-back data-focus="back">' + ES.icon("back") + ES.s("common.backToRequests") + "</a>";
+    h += '<header class="d-head"><span class="initials" aria-hidden="true">' + it.initials + "</span>" +
+      '<div><p class="caption"' + ES.attrs(chosen ? "tracking.sitterChosen" : "tracking.sitterAddressed") + ">" + ES.t(chosen ? "tracking.sitterChosen" : "tracking.sitterAddressed") + "</p>" +
+      '<h2 class="title" id="d-title" tabindex="-1">' + ES.bdi(it.sitter) + "</h2>" +
+      '<p class="meta">' + badge(it.status) + kind(it) + example() + "</p></div>" +
+      '<div class="d-links"><a class="pill pill--quiet pill--sm" href="#">' + ES.s("tracking.profile") + "</a>" +
+      '<a class="pill pill--quiet pill--sm" href="' + ES.href("messages.html", { c: it.conv || null }) + '">' + ES.s("tracking.message") + "</a></div></header>";
+    if (it.simulated) h += '<div class="demo" role="note">' + ES.icon("info") + "<p><strong" + ES.attrs("tracking.demoTitle") + ">" + ES.t("tracking.demoTitle") + "</strong>" + ES.s("proposals.simulated") + "</p></div>";
+    if (it.status === "pending") h += '<p class="note">' + ES.icon("info") + ES.s("ownerRequests.explain.pending") + "</p>";
+    var tr = stepsFor(it);
+    h += '<div class="d-grid">' + rail(tr.steps, tr.ending) +
+      '<section class="facts" aria-labelledby="d-facts"><h3 class="d-h" id="d-facts"' + ES.attrs("tracking.factsTitle") + ">" + ES.t("tracking.factsTitle") + "</h3>" +
+      '<dl class="facts-dl">' +
+      "<div><dt" + ES.attrs("request.summary.pet") + ">" + ES.t("request.summary.pet") + '</dt><dd><span class="portrait"><img src="' + IMG + '" alt="" width="32" height="32"></span>' + ES.bdi(it.pet) + ' <span class="muted">· ' + ES.s("species.dog") + "</span></dd></div>" +
+      "<div><dt" + ES.attrs("request.summary.care") + ">" + ES.t("request.summary.care") + "</dt><dd>" + ES.s("care.boarding") + "</dd></div>" +
+      "<div><dt" + ES.attrs("request.summary.dates") + ">" + ES.t("request.summary.dates") + '</dt><dd><bdi class="num">' + ES.range(it.start, it.end) + "</bdi></dd></div>" +
+      "<div><dt" + ES.attrs("request.summary.rate") + ">" + ES.t("request.summary.rate") + '</dt><dd><span class="price">' + ES.dzd(it.rate) + '</span> <span class="muted">' + ES.s("care.unit.night") + "</span></dd></div>" +
+      '</dl><p class="note">' + ES.icon("info") + ES.s("tracking.rateNote") + "</p></section></div>";
+    /* The one ending action, terracotta, behind a confirmation — only while it is still possible. */
+    if (it.status === "accepted") {
+      h += '<div class="d-end">';
+      if (beforeStart(it)) {
+        var last = new Date(ES.fromISO(it.start).getTime() - 86400000), lastISO = last.getFullYear() + "-" + String(last.getMonth() + 1).padStart(2, "0") + "-" + String(last.getDate()).padStart(2, "0");
+        h += '<p class="d-end-line"' + ES.attrs("x.cancelUntil") + ">" + ES.t("x.cancelUntil", { date: ES.date(lastISO) }) + "</p>" +
+          '<button type="button" class="pill pill--ending" id="act-cancel" data-act="cancel"' + (state.busy ? ' aria-busy="true" aria-disabled="true"' : "") + ">" + ES.icon("ban") + ES.s("arrangement.cancel") + "</button>";
+      } else {
+        h += '<p class="d-end-line"' + ES.attrs("x.cancelClosed") + ">" + ES.t("x.cancelClosed", { date: ES.date(it.start) }) + "</p>";
+      }
+      h += "</div>";
+    }
+    if (it.status === "pending") {
+      h += '<div class="d-end"><button type="button" class="pill pill--ending" id="act-withdraw" data-act="withdraw"' + (state.busy ? ' aria-busy="true" aria-disabled="true"' : "") + ">" + ES.icon("undo") + ES.s("ownerRequests.withdraw") + "</button></div>";
+    }
+    body.innerHTML = h;
+  }
+
+  /* ------------------------------------------------ render */
+  function render() {
+    document.title = ES.text("common.appName") + " — " + ES.text("ownerRequests.title") + " (P05)";
+    ES.applyStatic();
+    ES.renderNav("requests");
+    renderTabs();
+    var it = currentItem();
+    renderMaster(it);
+    renderPane(state.tab === "received" ? null : it);
+    document.getElementById("main").setAttribute("data-view", !ES.isDesktop() && it && state.id ? "detail" : "list");
+    ES.restoreFail();
+    ES.renderStates([{ id: "fail", key: "p.fail", checked: ES.failSaves }, { id: "started", key: "p.started", checked: state.started }], function (id, on) {
+      if (id === "started") { state.started = on; ES.keepFocus(render); }
+    });
+  }
+
+  function pickTab(tab) {
+    state.tab = tab; state.id = null;
+    ES.go({ tab: tab });
+    clearFeedback();
+    render();
+    document.getElementById("tab-" + tab).focus();
+  }
+  function openItem(id) {
+    var mobile = !ES.isDesktop();
+    state.id = id;
+    ES.go({ tab: state.tab, id: id }, mobile);
+    clearFeedback();
+    render();
+    if (mobile) {
+      var pane = document.getElementById("pane");
+      pane.classList.remove("entering"); void pane.offsetWidth; pane.classList.add("entering");
+      window.scrollTo(0, 0);
+      document.getElementById("d-title").focus({ preventScroll: true });
+    } else {
+      var r = document.querySelector('[data-focus="row-' + id + '"]'); if (r) r.focus({ preventScroll: true });
+    }
+  }
+  function clearFeedback() { document.getElementById("live").innerHTML = ""; ES.clearFail(); }
+
+  /* A one-tap decision: confirm, then a transactional save (useAction → SaveFeedback). */
+  function decide(kindOfAction, it, trigger) {
+    var cfg = kindOfAction === "cancel"
+      ? { titleKey: "arrangement.cancelTitle", bodyKey: "arrangement.cancelBody", confirmKey: "arrangement.cancelConfirm", dismissKey: "x.dismissKeep", next: "cancelled", ended: "tracking.ending.cancelled", endedBody: "tracking.endingBody.cancelledByYou" }
+      : { titleKey: "ownerRequests.withdrawTitle", bodyKey: "ownerRequests.withdrawBody", confirmKey: "ownerRequests.withdrawConfirm", dismissKey: "common.cancel", next: "withdrawn", ended: "tracking.ending.withdrawn", endedBody: "tracking.endingBody.withdrawn" };
+    ES.confirm({ titleKey: cfg.titleKey, bodyKey: cfg.bodyKey, confirmKey: cfg.confirmKey, dismissKey: cfg.dismissKey, tone: "ending", trigger: trigger }).then(function (yes) {
+      if (yes) run();
+    });
+    function run() {
+      var live = document.getElementById("live");
+      ES.clearFail();
+      state.busy = true;
+      ES.keepFocus(render);
+      live.innerHTML = ES.savingHTML();
+      ES.save().then(function () {
+        state.busy = false;
+        it.status = cfg.next; it.endedAt = today();
+        render();
+        live.innerHTML = ES.savedHTML(ES.s(cfg.ended) + ". " + ES.s(cfg.endedBody));
+        var end = document.getElementById("d-ending"); if (end) end.focus();
+      }, function () {
+        state.busy = false;
+        ES.keepFocus(render);
+        live.innerHTML = "";
+        var fb = ES.showFail("fb-slot", "fb-" + kindOfAction, "save.failedTitle", "save.failedBody", run);
+        fb.scrollIntoView({ block: "center" }); fb.focus();
+      });
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-tab]"); if (t && t.getAttribute("role") === "tab") return pickTab(t.getAttribute("data-tab"));
+    var tl = e.target.closest("[data-tab-link]"); if (tl) { e.preventDefault(); return pickTab(tl.getAttribute("data-tab-link")); }
+    var r = e.target.closest("a.row[data-id]"); if (r) { e.preventDefault(); return openItem(r.getAttribute("data-id")); }
+    var b = e.target.closest("[data-back]");
+    if (b) {
+      e.preventDefault();
+      var was = state.id;
+      if (history.state && history.state.id) history.back();
+      else { state.id = null; ES.go({ tab: state.tab }); render(); var row = document.querySelector('[data-focus="row-' + was + '"]'); if (row) row.focus(); }
+      return;
+    }
+    var a = e.target.closest("[data-act]");
+    if (a && a.closest("#pane-body")) {
+      if (state.busy || a.getAttribute("aria-disabled") === "true") return;
+      return decide(a.getAttribute("data-act"), currentItem(), a);
+    }
+    var d = e.target.closest("[data-discard]");
+    if (d) {
+      ES.confirm({ titleKey: "drafts.discardTitle", bodyKey: "drafts.discardBody", confirmKey: "drafts.discardConfirm", dismissKey: "common.cancel", tone: "ending", trigger: d }).then(function (yes) {
+        if (!yes) return;
+        ES.save().then(function () {
+          items = items.filter(function (i) { return i.id !== d.getAttribute("data-discard"); });
+          render();
+          var live = document.getElementById("live"); live.innerHTML = ES.savedHTML(ES.s("x.saved"));
+          document.getElementById("tab-" + state.tab).focus();
+        }, function () {
+          ES.showFail("fb-slot", "fb-draft", "save.failedTitle", "save.failedBody", function () { var again = document.querySelector('[data-discard="' + d.getAttribute("data-discard") + '"]'); if (again) again.click(); });
+        });
+      });
+    }
+  });
+  ES.tabKeys(document.getElementById("tabs"), pickTab);
+  window.addEventListener("popstate", function () {
+    var q = new URLSearchParams(location.search), was = state.id;
+    state.tab = TABS.indexOf(q.get("tab")) >= 0 ? q.get("tab") : "sent"; state.id = q.get("id");
+    clearFeedback(); render();
+    if (!state.id && was) { var row = document.querySelector('[data-focus="row-' + was + '"]'); if (row) row.focus(); }
+  });
+  ES.onBreakpoint(function () { ES.keepFocus(render); });
+  render();
+})();
+</script>
+</body>
+</html>

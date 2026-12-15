@@ -71,6 +71,7 @@ export default function Specimen({
   const watermark = t("admission.identity.watermark");
   const isSelfie = specimen.slot === "selfie";
   const isPassport = specimen.documentType === "passport";
+  const rtl = i18n.dir(i18n.language) === "rtl";
   const name =
     label ??
     (isSelfie
@@ -109,9 +110,6 @@ export default function Specimen({
             <rect x="16" y="11" width="120" height="8" rx="4" fill="#F7FBF9" opacity="0.85" />
             <Face face={specimen.face} x={16} y={44} size={96} />
             <Bars x={128} y={50} widths={[150, 120, 96, 136, 80]} />
-            <text x="128" y="134" fontSize="11" fill="#18211F" fontFamily="inherit" opacity="0.75">
-              {specimen.expiresOn ? t("admission.identity.expires", { date: specimen.expiresOn }) : ""}
-            </text>
             <rect x="16" y="168" width={width - 32} height="44" rx="6" fill="#F7F1E8" />
             <text x="24" y="186" fontSize="10" fontFamily="ui-monospace, monospace" fill="#18211F" opacity="0.6">
               {"P<SPECIMEN<<FICTIF<<<<<<<<<<<<<<<<<<<"}
@@ -128,9 +126,6 @@ export default function Specimen({
             <rect x="16" y="13" width="140" height="8" rx="4" fill="#FFF9F2" opacity="0.85" />
             <Face face={specimen.face} x={16} y={48} size={104} />
             <Bars x={136} y={56} widths={[150, 112, 132, 90]} />
-            <text x="136" y="132" fontSize="11" fill="#18211F" fontFamily="inherit" opacity="0.75">
-              {specimen.expiresOn ? t("admission.identity.expires", { date: specimen.expiresOn }) : ""}
-            </text>
             <rect x="136" y="150" width="96" height="22" rx="4" fill="none" stroke="#18211F" strokeOpacity="0.3" />
           </>
         ) : (
@@ -144,6 +139,22 @@ export default function Specimen({
           </>
         )}
       </g>
+      {/* ETHALA 1.5 (ADM-R06): the expiry sits in the header band, outside the
+          blur and clear of the stamp — it used to run under it. */}
+      {specimen.expiresOn && !isSelfie && (isPassport || specimen.slot === "front") && (
+        <text
+          x={width - 16}
+          y={isPassport ? 20 : 22}
+          fontSize="11"
+          fontWeight="600"
+          fill="#FFF9F2"
+          fontFamily="inherit"
+          direction={rtl ? "rtl" : "ltr"}
+          textAnchor={rtl ? "start" : "end"}
+        >
+          {t("admission.identity.expires", { date: specimen.expiresOn })}
+        </text>
+      )}
       {/* The watermark sits outside the blur, so a degraded specimen still
           says what it is. */}
       <g transform={`translate(${width / 2} ${height / 2}) rotate(-18)`} pointerEvents="none">

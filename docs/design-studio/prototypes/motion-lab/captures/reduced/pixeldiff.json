@@ -1,0 +1,420 @@
+[
+ {
+  "mode": "media",
+  "id": "sig-fr-1440",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "media",
+  "id": "sig-ar-1440",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "media",
+  "id": "sig-fr-390",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "media",
+  "id": "1440-selection",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "media",
+  "id": "1440-sheet-open",
+  "sizeEq": true,
+  "diffPixels": 1418,
+  "bbox": [
+   1204,
+   862,
+   1432,
+   884
+  ],
+  "runningAnims": []
+ },
+ {
+  "mode": "media",
+  "id": "1440-sheet-close",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "media",
+  "id": "1440-save",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "media",
+  "id": "1440-rail",
+  "sizeEq": true,
+  "diffPixels": 16,
+  "bbox": [
+   139,
+   745,
+   785,
+   1030
+  ],
+  "runningAnims": []
+ },
+ {
+  "mode": "media",
+  "id": "1440-tabs-bar",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "media",
+  "id": "1440-tabs-seg",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "media",
+  "id": "1440-page",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "media",
+  "id": "1440-loading-fast",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "media",
+  "id": "1440-loading-slow",
+  "sizeEq": true,
+  "diffPixels": 128008,
+  "bbox": [
+   635,
+   275,
+   1312,
+   861
+  ],
+  "runningAnims": []
+ },
+ {
+  "mode": "media",
+  "id": "390-selection",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "media",
+  "id": "390-sheet-open",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "media",
+  "id": "390-sheet-close",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "media",
+  "id": "390-save",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "media",
+  "id": "390-rail",
+  "sizeEq": true,
+  "diffPixels": 5,
+  "bbox": [
+   27,
+   1281,
+   30,
+   1435
+  ],
+  "runningAnims": []
+ },
+ {
+  "mode": "media",
+  "id": "390-tabs-bar",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "media",
+  "id": "390-tabs-seg",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "media",
+  "id": "390-page",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "media",
+  "id": "390-loading-fast",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "media",
+  "id": "390-loading-slow",
+  "sizeEq": true,
+  "diffPixels": 36124,
+  "bbox": [
+   16,
+   580,
+   374,
+   1253
+  ],
+  "runningAnims": []
+ },
+ {
+  "mode": "class",
+  "id": "sig-fr-1440",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "class",
+  "id": "sig-ar-1440",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "class",
+  "id": "sig-fr-390",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "class",
+  "id": "1440-selection",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "class",
+  "id": "1440-sheet-open",
+  "sizeEq": true,
+  "diffPixels": 4598,
+  "bbox": [
+   1204,
+   894,
+   1432,
+   915
+  ],
+  "runningAnims": []
+ },
+ {
+  "mode": "class",
+  "id": "1440-sheet-close",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "class",
+  "id": "1440-save",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "class",
+  "id": "1440-rail",
+  "sizeEq": true,
+  "diffPixels": 16,
+  "bbox": [
+   139,
+   745,
+   785,
+   1030
+  ],
+  "runningAnims": []
+ },
+ {
+  "mode": "class",
+  "id": "1440-tabs-bar",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "class",
+  "id": "1440-tabs-seg",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "class",
+  "id": "1440-page",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "class",
+  "id": "1440-loading-fast",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "class",
+  "id": "1440-loading-slow",
+  "sizeEq": true,
+  "diffPixels": 128008,
+  "bbox": [
+   635,
+   275,
+   1312,
+   861
+  ],
+  "runningAnims": []
+ },
+ {
+  "mode": "class",
+  "id": "390-selection",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "class",
+  "id": "390-sheet-open",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "class",
+  "id": "390-sheet-close",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "class",
+  "id": "390-save",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "class",
+  "id": "390-rail",
+  "sizeEq": true,
+  "diffPixels": 5,
+  "bbox": [
+   27,
+   1281,
+   30,
+   1435
+  ],
+  "runningAnims": []
+ },
+ {
+  "mode": "class",
+  "id": "390-tabs-bar",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "class",
+  "id": "390-tabs-seg",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "class",
+  "id": "390-page",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "class",
+  "id": "390-loading-fast",
+  "sizeEq": true,
+  "diffPixels": 0,
+  "bbox": null,
+  "runningAnims": []
+ },
+ {
+  "mode": "class",
+  "id": "390-loading-slow",
+  "sizeEq": true,
+  "diffPixels": 36124,
+  "bbox": [
+   16,
+   580,
+   374,
+   1253
+  ],
+  "runningAnims": []
+ }
+]

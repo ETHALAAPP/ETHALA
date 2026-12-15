@@ -109,11 +109,12 @@ await tab(page, "Compte").click();
 await page.waitForURL(/\/account/);
 await page.getByRole("link", { name: /Espace pet-sitter/ }).or(page.getByRole("button", { name: /Espace pet-sitter/ })).first().click();
 await page.waitForURL(/\/sitter\/start/);
-await page.getByRole("link", { name: "Créer mon profil" }).or(page.getByRole("button", { name: "Créer mon profil" })).first().click();
+/* Updated in ETHALA 1.5: the entrance says what it opens — the application. */
+await page.getByRole("link", { name: "Commencer ma candidature" }).or(page.getByRole("button", { name: "Commencer ma candidature" })).first().click();
 /* Updated in ETHALA 1.2: the application opens on the LEGAL identity, which
    is private and never taken from the account's display name. */
 await page.waitForURL(/\/sitter\/apply\/quiz/);
-check("SITTER: « Créer mon profil » opens the assessment", page.url().endsWith("/sitter/apply/quiz"));
+check("SITTER: « Commencer ma candidature » opens the assessment", page.url().endsWith("/sitter/apply/quiz"));
 /* Updated in ETHALA 1.2: the whole admission path (general information,
    profile, quiz, specimens, submission, the admin's review) is covered by
    lot19. Here the account's own profile arrives APPROVED by a fictional

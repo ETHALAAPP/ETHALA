@@ -1,0 +1,206 @@
+/* ---------------------------------------------------------------------------
+   ENTRY (ETHALA 1.5 « Le Fil », Gate B) — /welcome and the /start fallback.
+
+   Persuade surface. The signature hero (the woman with her dog and cat), then
+   the two journeys as two chapters, each on its own space's ground, joined by
+   one terracotta thread (/welcome only). Layers, bottom to top: grounds, the
+   thread, the pictures, the opaque copy and the controls. Proven in
+   docs/design-studio/prototypes/p05-composition/entry/welcome.html.
+   ------------------------------------------------------------------------ */
+
+.entry-stage {
+  --entry-margin: clamp(20px, 5.5vw, 80px);
+  --entry-content: 1280px;
+  --entry-gutter: 24px;
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+
+.entry-wrap {
+  width: 100%;
+  max-width: calc(var(--entry-content) + 2 * var(--entry-margin));
+  margin-inline: auto;
+  padding-inline: var(--entry-margin);
+}
+
+/* The thread: decorative, under the pictures and the copy. */
+.entry-thread-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: visible;
+}
+.entry-thread {
+  fill: none;
+  stroke: hsl(var(--thread));
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.entry-bar {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: max(12px, env(safe-area-inset-top)) 12px;
+}
+
+/* ---------- Hero: the words at the start, the signature picture at the end */
+.entry-hero {
+  position: relative;
+  min-height: max(640px, calc(100svh - 76px));
+  display: grid;
+  align-content: center;
+}
+.entry-hero-copy {
+  position: relative;
+  z-index: 3;
+  width: calc(6 / 12 * (100% - 11 * var(--entry-gutter)) + 5 * var(--entry-gutter));
+  padding-block: 24px clamp(48px, 9vh, 96px);
+}
+.entry-title-lead { display: block; font-weight: 600; }
+.entry-title-rest { display: block; font-weight: 300; }
+.entry-sub { max-width: 34ch; }
+/* The picture sits whole above the fold, leaving a strip where the thread starts to fall. */
+.entry-hero-art {
+  position: absolute;
+  z-index: 2;
+  inset-inline-end: calc(var(--entry-margin) * 0.5);
+  inset-block-end: 56px;
+  width: min(55vw, 820px, calc((100svh - 252px) * 1.309));
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ---------- Journeys: two chapters, staggered, each on its space's ground.
+   No z-index on the section or the chapters: their grounds stay under the
+   thread, their art and copy above it. */
+.entry-journeys {
+  position: relative;
+  padding-block: clamp(72px, 12vh, 140px) clamp(72px, 10vh, 120px);
+}
+/* Copy, like every block of words here, is drawn above the thread. */
+.entry-j-head { position: relative; z-index: 3; width: calc(6 / 12 * (100% - 11 * var(--entry-gutter)) + 5 * var(--entry-gutter)); }
+.entry-chapters {
+  list-style: none;
+  margin: clamp(48px, 7vh, 88px) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--entry-gutter);
+  row-gap: clamp(96px, 12vh, 150px);
+}
+.entry-chapter {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  min-height: clamp(300px, 34vh, 380px);
+  padding: clamp(28px, 3vw, 44px);
+  border-radius: calc(var(--radius) + 22px);
+}
+.entry-chapter--owner { grid-column: 1 / span 9; background: hsl(var(--owner-ground)); }
+.entry-chapter--sitter { grid-column: 4 / span 9; background: hsl(var(--sitter-ground)); }
+/* The copy is an opaque block of its chapter's ground: the thread passes behind it, never over a word. */
+.entry-ch-copy {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  justify-items: start;
+  /* Only as wide as its words, so its ground never cuts the picture beside
+     it (ETHALA 1.5 finish review: the dog's haunch, the cat's tail in AR). */
+  justify-self: start;
+  width: fit-content;
+  max-width: 100%;
+  gap: 12px;
+  background: inherit;
+  border-radius: 18px;
+  padding-block: 4px;
+  padding-inline: 0 8px;
+}
+.entry-chapter--owner .entry-ch-copy { grid-column: 1; }
+.entry-chapter--sitter .entry-ch-copy { grid-column: 2; }
+.entry-ch-copy p { max-width: 30ch; }
+
+/* The one control of a chapter: a 56px arrow named by the chapter's title. */
+.entry-go {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-block-start: 8px;
+  border-radius: 9999px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  box-shadow: 0 1px 2px hsl(var(--primary) / 0.12), 0 6px 16px -6px hsl(var(--primary) / 0.4);
+  transition: background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.entry-go:active { transform: scale(0.97); }
+.entry-go:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 3px; }
+.entry-go svg { width: 24px; height: 24px; transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+[dir="rtl"] .entry-go svg { transform: scaleX(-1); }
+@media (hover: hover) and (pointer: fine) {
+  .entry-go:hover { background: hsl(var(--primary-hover)); }
+  .entry-go:hover svg { transform: translateX(3px); }
+  [dir="rtl"] .entry-go:hover svg { transform: scaleX(-1) translateX(3px); }
+}
+
+/* The art stands on its chapter and rises out of it; never mirrored. */
+.entry-ch-art { position: absolute; z-index: 2; pointer-events: none; user-select: none; max-width: none; height: auto; }
+.entry-chapter--owner .entry-ch-art { inset-inline-end: -2%; inset-block-end: 2%; width: 52%; }
+.entry-chapter--sitter .entry-ch-art { inset-inline-start: 1%; inset-block-end: 0; width: 47%; }
+
+/* A short rise as each picture's section arrives (12px, 560ms). The pictures
+   start visible; nothing waits for them. */
+.entry-rise { transform: translateY(var(--entry-rise, 0px)); transition: transform 560ms cubic-bezier(0.23, 1, 0.32, 1), opacity 420ms cubic-bezier(0.23, 1, 0.32, 1); }
+.entry-rise[data-waiting] { --entry-rise: 12px; }
+.entry-ch-art.entry-rise[data-waiting] { opacity: 0.55; }
+@media (prefers-reduced-motion: reduce) {
+  .entry-rise, .entry-rise[data-waiting] { --entry-rise: 0px; opacity: 1; transition: none; }
+}
+
+/* Arabic: the display faces open their line height and drop the tracking. */
+.entry-stage :is(h1, h2, h3):lang(ar) { letter-spacing: 0; line-height: 1.28; }
+.entry-stage p:lang(ar) { line-height: 1.75; }
+
+/* Forced colours: the controls keep an edge; the thread stays a quiet line. */
+@media (forced-colors: active) {
+  .entry-go { border: 2px solid LinkText; box-shadow: none; }
+  .entry-chapter { border: 1px solid CanvasText; }
+  .entry-thread { stroke: GrayText; }
+}
+
+/* ---------- Tablet and phone: one column */
+@media (max-width: 1023.98px) {
+  .entry-hero { min-height: 0; }
+  .entry-hero-copy { width: 100%; padding-block: clamp(16px, 4vh, 40px) 0; }
+  .entry-hero-art {
+    position: relative;
+    inset: auto;
+    width: min(100% + var(--entry-margin), 620px);
+    margin-block: 20px -12px;
+    margin-inline-start: auto;
+    margin-inline-end: calc(var(--entry-margin) * -0.5);
+  }
+  .entry-journeys { padding-block: 72px; }
+  .entry-j-head { width: auto; padding-inline-end: 22px; }
+  .entry-chapters { grid-template-columns: minmax(0, 1fr); row-gap: 104px; margin-block-start: 96px; margin-inline-end: 22px; }
+  .entry-chapter { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 0 22px 26px; border-radius: calc(var(--radius) + 14px); }
+  .entry-chapter--owner, .entry-chapter--sitter { grid-column: 1 / -1; }
+  .entry-chapter .entry-ch-art {
+    position: relative;
+    inset: auto;
+    order: -1;
+    width: min(92%, 420px);
+    margin-block: -64px 8px;
+    margin-inline: auto;
+  }
+  .entry-chapter .entry-ch-copy { grid-column: 1; padding: 0; }
+}

@@ -1,6 +1,6 @@
 # Claude environment preflight
 
-Status: NOT RUN. Run in a real Claude Code session on ETHALA-1.5 before redesign. No application edits, dependency installation, paid calls, permission bypass, or access to credential values.
+Status: RUN 2026-12-10 on ETHALA-1.5 @ 78d807b — results in MASTER-EXECUTION-STATUS.md. Run in a real Claude Code session on ETHALA-1.5 before redesign. No application edits, dependency installation, paid calls, permission bypass, or access to credential values.
 
 1. Confirm repository, branch and git status. Check all 12 agents and 18 skills are present and actually discoverable/invokable in the active session (use the available Claude UI/CLI agent listing or a harmless invocation, not file presence alone). Report actual resolved model/effort when exposed.
 2. Check Node/npm, Python 3, project dependency availability, existing package scripts, Playwright runner and usable browser engines. Read installed skill docs for exact commands. If dependencies/browser missing, report the minimal prerequisite; don't install during preflight.

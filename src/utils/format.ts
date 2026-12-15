@@ -27,3 +27,12 @@ export function formatList(items: string[], locale: 'en' | 'fr' | 'ar' = 'en'): 
   if (typeof Intl.ListFormat !== 'function') return items.join(locale === 'ar' ? '، ' : ', ');
   return new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(items);
 }
+
+/** Two letters for a person without a photograph: first and last word
+    (« Amina B. » → « AB »). One monogram rule for every surface (ETHALA 1.5). */
+export function initialsOf(name: string): string {
+  const words = name.replace(/\./g, " ").trim().split(/\s+/).filter(Boolean);
+  const first = Array.from(words[0] ?? "?")[0] ?? "?";
+  const last = words.length > 1 ? Array.from(words[words.length - 1])[0] : "";
+  return (first + last).toLocaleUpperCase();
+}

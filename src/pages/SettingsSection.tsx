@@ -1,10 +1,8 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { Helmet } from "react-helmet-async";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, Copy, Download, LogOut, Trash2 } from "lucide-react";
 
-import BackButton from "@/components/shared/BackButton";
 import ConfirmAction from "@/components/shared/ConfirmAction";
 import OptionGroup from "@/components/shared/OptionGroup";
 import { LIST_GROUP, REGISTER_ROW } from "@/components/shared/register";
@@ -15,8 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { checkLocation } from "@/data/algeria";
-import { APP_STAGE, APP_VERSION, LICENSES } from "@/data/app-info";
-import { WELCOME_PATH, hasSession, sitterVisibility } from "@/data/navigation";
+import { APP_BUILD, APP_STAGE, APP_VERSION, LICENSES } from "@/data/app-info";
+import { WELCOME_PATH, sitterVisibility } from "@/data/navigation";
 import { ESSENTIAL_TOPICS, OPTIONAL_TOPICS, topicEnabled, type NotificationTopic } from "@/data/preferences";
 import { isPubliclyListed, sitterNameFor } from "@/data/repository";
 import { PHONE_PREFIX } from "@/data/types";
@@ -29,64 +27,71 @@ import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
 import { readStoredRaw } from "@/state/demo/reducer";
 
-import { SETTINGS_SECTIONS } from "./settings-sections";
+import type { SettingsSectionId } from "./settings-sections";
 
 const LOCALE_LABEL_KEY: Record<AppLocale, string> = { en: "common.english", fr: "common.french", ar: "common.arabic" };
 const LANGUAGE_OPTIONS: AppLocale[] = [...SUPPORTED_LOCALES];
 const EDIT_ACCOUNT = (back: string) => `/owner/account?next=${encodeURIComponent(back)}`;
 
+/** How deep the blocks' headings sit: under the section's own `h1` on a
+    phone, under « Paramètres » and the section's `h2` beside the rail. */
+const HeadingDepth = createContext<2 | 3>(2);
+
 /**
- * One category of Paramètres (ETHALA 1.7 §23). Every row is either a control
- * that genuinely changes something here, a link to where that thing lives,
- * or ONE line stating what the prototype cannot do — never a switch that
- * does nothing.
+ * The content of one category of Paramètres (ETHALA 1.7 §23); the page around
+ * it — index, rail, title, Back — is `Settings`. Every row is either a control
+ * that genuinely changes something here, a link to where that thing lives, or
+ * ONE line stating what the prototype cannot do — never a switch that does
+ * nothing.
  */
-export default function SettingsSection() {
-  const { t } = useTranslation();
-  const { section } = useParams();
-  const { state } = useDemo();
-  const known = SETTINGS_SECTIONS.some((s) => s.id === section);
-
-  if (!known) return <Navigate to="/settings" replace />;
-  /* Help and legal information are readable without an account; the rest is
-     about an account. */
-  if (!hasSession(state) && section !== "help" && section !== "legal") return <Navigate to={WELCOME_PATH} replace />;
-
-  const title = t(`settings.sections.${section}.title`);
-
+export function SectionBody({ id, nested }: { id: SettingsSectionId; nested: boolean }) {
   return (
-    <div className="container pb-10 pt-4 md:pb-16 md:pt-8">
-      <Helmet>
-        <title>
-          {t("common.appName")} — {title}
-        </title>
-        <meta name="robots" content="noindex" />
-      </Helmet>
-      <div className="mx-auto max-w-[720px]">
-        <BackButton fallback="/settings" />
-        <h1 className="text-h1 font-semibold text-foreground md:text-h1-lg">{title}</h1>
-        <div className="mt-6 space-y-8">
-          {section === "security" && <Security />}
-          {section === "notifications" && <Notifications />}
-          {section === "preferences" && <Preferences />}
-          {section === "location" && <LocationPrefs />}
-          {section === "help" && <HelpSection />}
-          {section === "legal" && <Legal />}
-          {section === "account" && <AccountManagement />}
-        </div>
+    <HeadingDepth.Provider value={nested ? 3 : 2}>
+      <div className="space-y-8">
+        {id === "security" && <Security />}
+        {id === "notifications" && <Notifications />}
+        {id === "preferences" && <Preferences />}
+        {id === "location" && <LocationPrefs />}
+        {id === "help" && <HelpSection />}
+        {id === "legal" && <Legal />}
+        {id === "account" && <AccountManagement />}
       </div>
-    </div>
+    </HeadingDepth.Provider>
+  );
+}
+
+/** The milestone and, on its own line, the build identifier (OWN-018). */
+export function VersionLines({ className }: { className?: string }) {
+  const { t } = useTranslation();
+  return (
+    <p className={cn("text-caption text-muted-foreground", className)}>
+      <span className="block">{t("settings.versionLine", { version: APP_VERSION })}</span>
+      <span className="block">
+        {t("settings.legal.build")}{" "}
+        <bdi dir="ltr" className="whitespace-nowrap">
+          {APP_BUILD === "dev" ? t("settings.legal.buildDev") : APP_BUILD}
+        </bdi>
+      </span>
+    </p>
   );
 }
 
 /* ---------------------------------------------------------------- pieces */
 
+function BlockHeading({ id, children }: { id: string; children: ReactNode }) {
+  const depth = useContext(HeadingDepth);
+  const Heading = depth === 3 ? "h3" : "h2";
+  return (
+    <Heading id={id} className={cn("font-semibold text-foreground", depth === 3 ? "text-name" : "text-title")}>
+      {children}
+    </Heading>
+  );
+}
+
 function Block({ id, title, children, note }: { id: string; title: string; children: ReactNode; note?: string }) {
   return (
     <section aria-labelledby={id}>
-      <h2 id={id} className="text-title font-semibold text-foreground">
-        {title}
-      </h2>
+      <BlockHeading id={id}>{title}</BlockHeading>
       {note && <p className="mt-1.5 max-w-[64ch] text-sm text-muted-foreground">{note}</p>}
       <div className="mt-3">{children}</div>
     </section>
@@ -105,7 +110,7 @@ function LinkRow({ to, label, line }: { to: string; label: string; line?: string
   );
 }
 
-function InfoRow({ label, line }: { label: string; line: string }) {
+function InfoRow({ label, line }: { label: string; line: ReactNode }) {
   return (
     <div className={cn(REGISTER_ROW, "items-start hover:bg-transparent")}>
       <span className="min-w-0 flex-1">
@@ -132,13 +137,15 @@ function SwitchRow({
   onChange: (next: boolean) => void;
 }) {
   return (
-    <div className={cn(REGISTER_ROW, "hover:bg-transparent")}>
-      <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer">
+    /* The whole row is the label, so the target is the row (≥ 64 px), not the
+       24 px track; a click on the track itself is not repeated by the label. */
+    <label htmlFor={id} className={cn(REGISTER_ROW, "hover:bg-transparent", disabled ? "cursor-not-allowed" : "cursor-pointer")}>
+      <span className="min-w-0 flex-1">
         <span className="block font-medium text-foreground">{label}</span>
         {line && <span className="mt-0.5 block text-sm text-muted-foreground">{line}</span>}
-      </label>
+      </span>
       <Switch id={id} checked={checked} disabled={disabled} onCheckedChange={onChange} />
-    </div>
+    </label>
   );
 }
 
@@ -210,6 +217,9 @@ function Security() {
       <Block id="sec-privacy" title={t("settings.security.privacyTitle")}>
         <div className={LIST_GROUP}>
           <InfoRow label={t("settings.security.personalInfo")} line={t("settings.security.personalInfoLine")} />
+          {/* OWN-017: written after a browser network trace — the map's tile
+              service is the only outside host the app contacts. */}
+          <InfoRow label={t("settings.security.leaves")} line={t("settings.security.leavesLine")} />
           {state.sitter && (
             <SwitchRow
               id="sitter-hidden"
@@ -441,7 +451,7 @@ function HelpSection() {
   const [kind, setKind] = useState<"problem" | "feedback">("problem");
   const [text, setText] = useState("");
   const [copied, setCopied] = useState(false);
-  const report = `${t(`settings.help.kind.${kind}`)} — ETHALA ${APP_VERSION}\n${navigator.userAgent}\n\n${text.trim()}`;
+  const report = `${t(`settings.help.kind.${kind}`)} — ETHALA ${APP_VERSION} (${APP_BUILD})\n${navigator.userAgent}\n\n${text.trim()}`;
 
   const copy = async () => {
     try {
@@ -506,6 +516,17 @@ function Legal() {
     <>
       <div className={LIST_GROUP}>
         <InfoRow label={t("settings.legal.version")} line={t("settings.legal.versionLine", { version: APP_VERSION, stage: t(`settings.legal.stage.${APP_STAGE}`) })} />
+        <InfoRow
+          label={t("settings.legal.build")}
+          line={
+            <>
+              <bdi dir="ltr" className="block whitespace-nowrap font-medium text-foreground">
+                {APP_BUILD === "dev" ? t("settings.legal.buildDev") : APP_BUILD}
+              </bdi>
+              <span className="block">{t("settings.legal.buildNote")}</span>
+            </>
+          }
+        />
         <LinkRow to="/policies#terms" label={t("settings.legal.terms")} />
         <LinkRow to="/policies#privacy" label={t("settings.security.privacyPolicy")} />
         <LinkRow to="/policies" label={t("settings.legal.legalInfo")} />
@@ -519,7 +540,8 @@ function Legal() {
             </li>
           ))}
         </ul>
-        <p className="mt-3 px-1 text-sm text-muted-foreground">{t("settings.legal.illustrations")}</p>
+        <p className="mt-3 px-1 text-sm text-muted-foreground">{t("settings.legal.mapData")}</p>
+        <p className="mt-2 px-1 text-sm text-muted-foreground">{t("settings.legal.illustrations")}</p>
       </Block>
     </>
   );
@@ -604,9 +626,7 @@ function AccountManagement() {
           or a message is to address one to your own profile. */}
       {state.sitter && isPubliclyListed(state, state.sitter.profile) && (
         <section aria-labelledby="settings-tools" className="rounded-xl border border-dashed border-input p-4">
-          <h2 id="settings-tools" className="text-title font-semibold text-foreground">
-            {t("settings.tools.title")}
-          </h2>
+          <BlockHeading id="settings-tools">{t("settings.tools.title")}</BlockHeading>
           <p className="mt-2 max-w-[64ch] text-sm leading-relaxed text-muted-foreground">{t("settings.tools.body")}</p>
           <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
             <Button asChild variant="surface">

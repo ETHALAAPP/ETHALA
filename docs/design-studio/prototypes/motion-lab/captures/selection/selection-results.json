@@ -1,0 +1,546 @@
+{
+ "390": {
+  "afterKarim": {
+   "rowsSelected": [
+    "karim"
+   ],
+   "rowPressed": [
+    "false",
+    "true",
+    "false",
+    "false"
+   ],
+   "markersPressed": [
+    "karim"
+   ],
+   "zonesOn": [
+    "karim"
+   ],
+   "liveText": "Karim B. · El Biar — sélection",
+   "runningTransitions": 0
+  },
+  "style": {
+   "rowBefore": {
+    "content": "\"\"",
+    "opacity": "1",
+    "outline": "rgb(24, 33, 31) none 3px",
+    "boxShadow": "rgb(24, 33, 31) 0px 0px 0px 1.5px inset",
+    "border": "0px none rgb(24, 33, 31)",
+    "bg": "rgb(255, 249, 242)",
+    "color": "rgb(24, 33, 31)"
+   },
+   "rowTick": {
+    "content": "normal",
+    "opacity": "1",
+    "outline": "rgb(24, 33, 31) none 3px",
+    "boxShadow": "none",
+    "border": "0px none rgb(24, 33, 31)",
+    "bg": "rgb(168, 79, 50)",
+    "color": "rgb(24, 33, 31)"
+   },
+   "marker": {
+    "content": "normal",
+    "opacity": "1",
+    "outline": "rgb(0, 0, 0) none 3px",
+    "boxShadow": "none",
+    "border": "0px none rgb(0, 0, 0)",
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(0, 0, 0)"
+   },
+   "markerBefore": {
+    "content": "\"\"",
+    "opacity": "1",
+    "outline": "rgb(0, 0, 0) none 3px",
+    "boxShadow": "rgb(205, 183, 156) 0px 0px 0px 1px, rgba(24, 33, 31, 0.12) 0px 2px 6px 0px",
+    "border": "0px none rgb(0, 0, 0)",
+    "bg": "rgb(255, 249, 242)",
+    "color": "rgb(0, 0, 0)"
+   },
+   "markerTick": {
+    "content": "normal",
+    "opacity": "1",
+    "outline": "rgb(0, 0, 0) none 3px",
+    "boxShadow": "none",
+    "border": "0px none rgb(0, 0, 0)",
+    "bg": "rgb(168, 79, 50)",
+    "color": "rgb(0, 0, 0)"
+   },
+   "unselectedTickOpacity": [
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  "fiveClickElapsedMs": 63,
+  "rapidDuring": {
+   "rowsSelected": [
+    "amina"
+   ],
+   "rowPressed": [
+    "true",
+    "false",
+    "false",
+    "false"
+   ],
+   "markersPressed": [
+    "amina"
+   ],
+   "zonesOn": [
+    "amina"
+   ],
+   "liveText": "Amina B. · Hydra — sélection",
+   "runningTransitions": 12
+  },
+  "rapidAfter": {
+   "rowsSelected": [
+    "amina"
+   ],
+   "rowPressed": [
+    "true",
+    "false",
+    "false",
+    "false"
+   ],
+   "markersPressed": [
+    "amina"
+   ],
+   "zonesOn": [
+    "amina"
+   ],
+   "liveText": "Amina B. · Hydra — sélection",
+   "runningTransitions": 0
+  },
+  "inPageRapidTimes": [
+   2,
+   103,
+   208,
+   309,
+   410
+  ],
+  "inPageRapidAfter": {
+   "rowsSelected": [
+    "youcef"
+   ],
+   "rowPressed": [
+    "false",
+    "false",
+    "true",
+    "false"
+   ],
+   "markersPressed": [
+    "youcef"
+   ],
+   "zonesOn": [
+    "youcef"
+   ],
+   "liveText": "Youcef H. · Bab Ezzouar — sélection",
+   "runningTransitions": 0
+  },
+  "pageScrollY": 2407,
+  "tabSeq": [
+   {
+    "inSel": true,
+    "tag": "BUTTON",
+    "cls": "",
+    "label": "Liste",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   },
+   {
+    "inSel": true,
+    "tag": "BUTTON",
+    "cls": "",
+    "label": "Carte",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   },
+   {
+    "inSel": true,
+    "tag": "BUTTON",
+    "cls": "marker",
+    "label": "Amina B., zone Hydra, 1 200 DA par nuit",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   },
+   {
+    "inSel": true,
+    "tag": "BUTTON",
+    "cls": "marker",
+    "label": "Karim B., zone El Biar, 900 DA par nuit",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   },
+   {
+    "inSel": true,
+    "tag": "BUTTON",
+    "cls": "marker",
+    "label": "Youcef H., zone Bab Ezzouar, 800 DA par ",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   },
+   {
+    "inSel": true,
+    "tag": "BUTTON",
+    "cls": "marker",
+    "label": "Nadia L., zone Chéraga, 1 500 DA par nui",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   },
+   {
+    "inSel": false,
+    "tag": "BUTTON",
+    "cls": "lab-btn",
+    "label": "Rejouer (ouvrir)",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   },
+   {
+    "inSel": false,
+    "tag": "BUTTON",
+    "cls": "lab-btn",
+    "label": "Test d'interruption (fermer à +100 ms)",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   },
+   {
+    "inSel": false,
+    "tag": "BUTTON",
+    "cls": "chip",
+    "label": "Animal : Rex",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   },
+   {
+    "inSel": false,
+    "tag": "BUTTON",
+    "cls": "chip",
+    "label": "Alger",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   },
+   {
+    "inSel": false,
+    "tag": "BUTTON",
+    "cls": "chip",
+    "label": "Filtres",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   },
+   {
+    "inSel": false,
+    "tag": "INPUT",
+    "cls": "",
+    "label": "",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   },
+   {
+    "inSel": false,
+    "tag": "BUTTON",
+    "cls": "lab-btn",
+    "label": "Rejouer",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   },
+   {
+    "inSel": false,
+    "tag": "TEXTAREA",
+    "cls": "",
+    "label": "Je garde les chiens chez moi, dans une m",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   }
+  ],
+  "enterMarker": [
+   "nadia"
+  ],
+  "afterArrows": {
+   "focus": "nadia",
+   "pressed": [
+    "nadia"
+   ]
+  },
+  "spaceMarker": [
+   "amina"
+  ],
+  "enterRow": [
+   "youcef"
+  ],
+  "focusOutlineOnMarker": "rgb(11, 75, 70) solid 3px"
+ },
+ "1440": {
+  "afterKarim": {
+   "rowsSelected": [
+    "karim"
+   ],
+   "rowPressed": [
+    "false",
+    "true",
+    "false",
+    "false"
+   ],
+   "markersPressed": [
+    "karim"
+   ],
+   "zonesOn": [
+    "karim"
+   ],
+   "liveText": "Karim B. · El Biar — sélection",
+   "runningTransitions": 0
+  },
+  "style": {
+   "rowBefore": {
+    "content": "\"\"",
+    "opacity": "1",
+    "outline": "rgb(24, 33, 31) none 3px",
+    "boxShadow": "rgb(24, 33, 31) 0px 0px 0px 1.5px inset",
+    "border": "0px none rgb(24, 33, 31)",
+    "bg": "rgb(255, 249, 242)",
+    "color": "rgb(24, 33, 31)"
+   },
+   "rowTick": {
+    "content": "normal",
+    "opacity": "1",
+    "outline": "rgb(24, 33, 31) none 3px",
+    "boxShadow": "none",
+    "border": "0px none rgb(24, 33, 31)",
+    "bg": "rgb(168, 79, 50)",
+    "color": "rgb(24, 33, 31)"
+   },
+   "marker": {
+    "content": "normal",
+    "opacity": "1",
+    "outline": "rgb(0, 0, 0) none 3px",
+    "boxShadow": "none",
+    "border": "0px none rgb(0, 0, 0)",
+    "bg": "rgba(0, 0, 0, 0)",
+    "color": "rgb(0, 0, 0)"
+   },
+   "markerBefore": {
+    "content": "\"\"",
+    "opacity": "1",
+    "outline": "rgb(0, 0, 0) none 3px",
+    "boxShadow": "rgb(205, 183, 156) 0px 0px 0px 1px, rgba(24, 33, 31, 0.12) 0px 2px 6px 0px",
+    "border": "0px none rgb(0, 0, 0)",
+    "bg": "rgb(255, 249, 242)",
+    "color": "rgb(0, 0, 0)"
+   },
+   "markerTick": {
+    "content": "normal",
+    "opacity": "1",
+    "outline": "rgb(0, 0, 0) none 3px",
+    "boxShadow": "none",
+    "border": "0px none rgb(0, 0, 0)",
+    "bg": "rgb(168, 79, 50)",
+    "color": "rgb(0, 0, 0)"
+   },
+   "unselectedTickOpacity": [
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  "fiveClickElapsedMs": 259,
+  "rapidDuring": {
+   "rowsSelected": [
+    "amina"
+   ],
+   "rowPressed": [
+    "true",
+    "false",
+    "false",
+    "false"
+   ],
+   "markersPressed": [
+    "amina"
+   ],
+   "zonesOn": [
+    "amina"
+   ],
+   "liveText": "Amina B. · Hydra — sélection",
+   "runningTransitions": 28
+  },
+  "rapidAfter": {
+   "rowsSelected": [
+    "amina"
+   ],
+   "rowPressed": [
+    "true",
+    "false",
+    "false",
+    "false"
+   ],
+   "markersPressed": [
+    "amina"
+   ],
+   "zonesOn": [
+    "amina"
+   ],
+   "liveText": "Amina B. · Hydra — sélection",
+   "runningTransitions": 0
+  },
+  "inPageRapidTimes": [
+   2,
+   104,
+   206,
+   308,
+   410
+  ],
+  "inPageRapidAfter": {
+   "rowsSelected": [
+    "youcef"
+   ],
+   "rowPressed": [
+    "false",
+    "false",
+    "true",
+    "false"
+   ],
+   "markersPressed": [
+    "youcef"
+   ],
+   "zonesOn": [
+    "youcef"
+   ],
+   "liveText": "Youcef H. · Bab Ezzouar — sélection",
+   "runningTransitions": 0
+  },
+  "pageScrollY": 1695,
+  "tabSeq": [
+   {
+    "inSel": true,
+    "tag": "BUTTON",
+    "cls": "",
+    "label": "Amina B.",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   },
+   {
+    "inSel": true,
+    "tag": "BUTTON",
+    "cls": "",
+    "label": "Karim B.",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   },
+   {
+    "inSel": true,
+    "tag": "BUTTON",
+    "cls": "",
+    "label": "Youcef H.",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   },
+   {
+    "inSel": true,
+    "tag": "BUTTON",
+    "cls": "",
+    "label": "Nadia L.",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   },
+   {
+    "inSel": true,
+    "tag": "BUTTON",
+    "cls": "marker",
+    "label": "Amina B., zone Hydra, 1 200 DA par nuit",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   },
+   {
+    "inSel": true,
+    "tag": "BUTTON",
+    "cls": "marker",
+    "label": "Karim B., zone El Biar, 900 DA par nuit",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   },
+   {
+    "inSel": true,
+    "tag": "BUTTON",
+    "cls": "marker",
+    "label": "Youcef H., zone Bab Ezzouar, 800 DA par ",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   },
+   {
+    "inSel": true,
+    "tag": "BUTTON",
+    "cls": "marker",
+    "label": "Nadia L., zone Chéraga, 1 500 DA par nui",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   },
+   {
+    "inSel": false,
+    "tag": "BUTTON",
+    "cls": "lab-btn",
+    "label": "Rejouer (ouvrir)",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   },
+   {
+    "inSel": false,
+    "tag": "BUTTON",
+    "cls": "lab-btn",
+    "label": "Test d'interruption (fermer à +100 ms)",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   },
+   {
+    "inSel": false,
+    "tag": "BUTTON",
+    "cls": "chip",
+    "label": "Animal : Rex",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   },
+   {
+    "inSel": false,
+    "tag": "BUTTON",
+    "cls": "chip",
+    "label": "Alger",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   },
+   {
+    "inSel": false,
+    "tag": "BUTTON",
+    "cls": "chip",
+    "label": "Filtres",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   },
+   {
+    "inSel": false,
+    "tag": "INPUT",
+    "cls": "",
+    "label": "",
+    "outline": "solid 3px rgb(11, 75, 70)",
+    "vis": true
+   }
+  ],
+  "enterMarker": [
+   "nadia"
+  ],
+  "afterArrows": {
+   "focus": "nadia",
+   "pressed": [
+    "nadia"
+   ]
+  },
+  "spaceMarker": [
+   "amina"
+  ],
+  "enterRow": [
+   "youcef"
+  ],
+  "focusOutlineOnMarker": "rgb(11, 75, 70) solid 3px"
+ }
+}

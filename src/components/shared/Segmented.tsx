@@ -93,6 +93,10 @@ export default function Segmented<K extends string>({
            than its own label, so « Reçues 1 » is never cut to « Reç… » at
            320px — the other tabs give up the difference. */
         stretch ? cn("grid grid-flow-col", equal ? "auto-cols-[minmax(min-content,1fr)]" : "auto-cols-auto") : "inline-flex",
+        /* Should the labels still not fit (a large text size), the row
+           scrolls inside its capsule rather than widening the page; the
+           capsule scrolls with it and a focused tab is scrolled into view. */
+        "overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         className,
       )}
     >
@@ -135,8 +139,8 @@ export default function Segmented<K extends string>({
               event.preventDefault();
             }}
             className={cn(
-              "relative inline-flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-full px-2.5 text-[0.8125rem] transition-colors duration-150 min-[360px]:px-3 min-[360px]:text-sm sm:px-4",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "relative inline-flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-full px-2.5 text-caption transition-colors duration-150 min-[360px]:px-3 min-[360px]:text-sm sm:px-4",
+              "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
               /* Before the first measurement the capsule is not drawn yet:
                  the selected tab carries its own ground so nothing flashes. */
               selected && !indicator && "bg-primary-soft",
@@ -148,7 +152,7 @@ export default function Segmented<K extends string>({
               <>
                 <span
                   aria-hidden="true"
-                  className="flex min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[0.6875rem] font-bold text-primary-foreground"
+                  className="flex min-w-5 shrink-0 items-center justify-center rounded-full bg-foreground px-1.5 text-xs font-bold text-background"
                 >
                   {item.count}
                 </span>

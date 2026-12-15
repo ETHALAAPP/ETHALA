@@ -1,0 +1,1082 @@
+<!doctype html>
+<html lang="fr" dir="ltr" data-space="neutral">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administration — ETHALA · P05 Le Fil</title>
+<script src="sa.js"></script>
+<script src="quiz-dossier.js"></script>
+<link rel="stylesheet" href="../../p03-directions/shared/base.css">
+<link rel="stylesheet" href="../shared/system.css">
+<link rel="stylesheet" href="sa.css">
+<style>
+  /* Admin demo: neutral paper, no thread, no knots. Hierarchy from type, rules and spacing only. */
+  body { min-height: 100dvh; }
+  .shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100dvh; }
+  .side { position: sticky; inset-block-start: 0; height: 100dvh; display: flex; flex-direction: column; gap: 20px; padding: 22px 14px 18px; background: var(--surface); box-shadow: 1px 0 0 var(--rule); }
+  [dir="rtl"] .side { box-shadow: -1px 0 0 var(--rule); }
+  .side-brand { display: flex; align-items: center; gap: 10px; padding-inline: 10px; }
+  .side-brand img { width: 30px; height: 30px; }
+  .side-brand b { display: block; font-size: var(--fs-ui); letter-spacing: 0.06em; }
+  .side-brand span { display: block; font-size: var(--fs-caption); color: var(--ink-soft); }
+  .side nav ul { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; } /* keeps the sr-only count inside the scroll row */
+  .side nav a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding-inline: 10px; border-radius: 12px; color: var(--ink-soft); text-decoration: none; font-size: var(--fs-ui);
+    transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out); }
+  .side nav a:hover { background: var(--tint); color: var(--ink); }
+  .side nav a[aria-current="page"] { color: var(--ink); font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--select-outline); background: var(--surface); }
+  .side nav .n { margin-inline-start: auto; min-width: 24px; padding-inline: 7px; border-radius: 999px; background: var(--tint); box-shadow: inset 0 0 0 1px var(--input-edge); font-size: 12.5px; font-weight: 600; text-align: center; color: var(--ink); line-height: 22px; }
+  .who { margin-block-start: auto; display: grid; gap: 2px; padding: 14px 10px 0; border-block-start: 1px solid var(--rule); font-size: var(--fs-meta); color: var(--ink-soft); }
+  .who strong { font-size: var(--fs-ui); color: var(--ink); }
+  .who .linkbtn { justify-self: start; align-items: flex-start; text-align: start; margin-block-start: 6px; padding-inline: 0; padding-block: 10px; font-size: var(--fs-meta); }
+  .who .linkbtn .i { margin-block-start: 1px; }
+
+  .main { min-width: 0; padding: 20px 40px 64px; }
+  .main-in { max-width: 1120px; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .view { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .banner { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--ink); font-size: var(--fs-meta); font-weight: 600; line-height: 1.45; }
+  .view:focus { outline: none; }
+  .view > * { min-width: 0; }
+  .vh { display: grid; gap: 8px; }
+  .vh h1 { font-size: var(--fs-h1); line-height: 1.15; letter-spacing: -0.025em; }
+  [lang="ar"] .vh h1 { letter-spacing: 0; line-height: 1.35; }
+  .vh h1:focus { outline: none; }
+  .vh p { color: var(--ink-soft); font-size: var(--fs-ui); max-width: 70ch; }
+  h2.sec { font-size: var(--fs-h2); letter-spacing: -0.01em; }
+  .card { background: var(--surface); border-radius: 18px; box-shadow: inset 0 0 0 1px var(--rule); }
+
+  /* Overview */
+  .work { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .work .card { padding: 18px 20px 8px; display: grid; gap: 6px; align-content: start; }
+  .work h2 { display: flex; align-items: baseline; gap: 10px; font-size: var(--fs-h3); }
+  .work h2 .big { font-size: var(--fs-h1); font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .work ul { list-style: none; margin: 0; padding: 0; }
+  .work li a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; min-height: 52px; padding-block: 8px; border-block-start: 1px solid var(--rule);
+    color: var(--ink); text-decoration: none; }
+  .work li a:hover .nm { text-decoration: underline; text-underline-offset: 4px; }
+  .work li .nm { font-weight: 600; }
+  .work li .mt { grid-column: 1; font-size: var(--fs-meta); color: var(--ink-soft); }
+  .work li .i { grid-row: 1 / span 2; grid-column: 2; color: var(--ink-soft); }
+  .work .empty { padding-block: 10px 14px; font-size: var(--fs-meta); color: var(--ink-soft); border-block-start: 1px solid var(--rule); }
+  .ledger { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; border-block: 1px solid var(--rule); }
+  .ledger div { position: relative; padding: 14px 16px; display: grid; gap: 2px; }
+  .ledger div + div { box-shadow: -1px 0 0 var(--rule); }
+  [dir="rtl"] .ledger div + div { box-shadow: 1px 0 0 var(--rule); }
+  .ledger dt { font-size: var(--fs-meta); color: var(--ink-soft); }
+  .ledger dd { margin: 0; font-size: var(--fs-h2); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ledger a { color: var(--ink-soft); text-decoration: underline; text-decoration-color: var(--input-edge); text-underline-offset: 4px; }
+  .ledger a::after { content: ""; position: absolute; inset: 0; border-radius: 8px; }
+  .ledger a:hover { color: var(--ink); text-decoration-color: currentColor; }
+  .ledger a:focus-visible { outline: none; }
+  .ledger div:has(a:focus-visible) { outline: 3px solid var(--ring); outline-offset: -3px; border-radius: 8px; }
+  .events { list-style: none; margin: 0; padding: 0; }
+  .events li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 4px 12px; padding-block: 12px; border-block-start: 1px solid var(--rule); font-size: var(--fs-ui); align-items: start; }
+  .events li:last-child { border-block-end: 1px solid var(--rule); }
+  .events .i { color: var(--ink-soft); margin-block-start: 2px; }
+  .events time { font-size: var(--fs-meta); color: var(--ink-soft); white-space: nowrap; }
+  .events .by { display: block; font-size: var(--fs-meta); color: var(--ink-soft); }
+  .events .quote { display: block; font-size: var(--fs-meta); color: var(--ink-soft); margin-block-start: 2px; }
+
+  /* Applications */
+  .filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .filters > * { min-width: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 14px; border: 0; border-radius: 999px; background: var(--surface); color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--input-edge); font: 500 14.5px var(--font); cursor: pointer; transition: box-shadow 160ms var(--ease-out), transform 120ms var(--ease-out); }
+  .chip:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+  .chip:active { transform: scale(0.97); }
+  .chip[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--select-outline); background: var(--tint); font-weight: 600; }
+  .chip .ct { font-variant-numeric: tabular-nums; color: var(--ink-soft); font-weight: 600; }
+  .fl-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+  .shown { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--fs-meta); color: var(--ink-soft); }
+  .shown strong { color: var(--ink); }
+  table.apps { width: 100%; border-collapse: collapse; font-size: var(--fs-ui); }
+  .apps th { text-align: start; font-size: var(--fs-caption); font-weight: 600; color: var(--ink-soft); padding: 10px 14px; border-block-end: 1px solid var(--input-edge); white-space: nowrap; }
+  .apps td { padding: 14px; border-block-end: 1px solid var(--rule); vertical-align: middle; }
+  .apps tbody tr { position: relative; transition: background-color 160ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .apps tbody tr:hover { background: var(--tint); } }
+  .apps .nm a { color: var(--ink); font-weight: 600; text-decoration: none; }
+  .apps .nm a::after { content: ""; position: absolute; inset: 0; }
+  .apps .nm a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .apps .nm a:focus-visible { outline: none; }
+  .apps tbody tr:has(a:focus-visible) { outline: 3px solid var(--ring); outline-offset: -3px; }
+  .apps .sub { display: block; font-size: var(--fs-caption); color: var(--ink-soft); font-weight: 400; }
+  .apps .go { width: 28px; color: var(--ink-soft); }
+  .qual { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-meta); }
+  .qual .i { width: 18px; height: 18px; }
+  .qual.is-ok .i { color: var(--success); }
+  .qual.is-crit { color: var(--ink); font-weight: 600; }
+  .qual.is-crit .i { color: var(--warning); }
+  .empty-state { display: grid; justify-items: start; gap: 8px; padding: 28px 4px; color: var(--ink-soft); }
+
+  /* Dossier */
+  .d-top { display: grid; gap: 10px; }
+  .d-top .linkbtn { justify-self: start; padding-inline: 0; }
+  .d-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .d-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--fs-meta); color: var(--ink-soft); }
+  .index { position: sticky; inset-block-start: 0; z-index: 5; margin-inline: -8px; padding: 10px 8px; background: var(--ground); }
+  .index ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .index ul::-webkit-scrollbar { display: none; }
+  .index a { display: inline-flex; align-items: center; min-height: 40px; padding-inline: 14px; border-radius: 999px; color: var(--ink-soft); text-decoration: none; font-size: var(--fs-meta); white-space: nowrap;
+    transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out); }
+  .index a:hover { color: var(--ink); background: var(--tint); }
+  .index a[aria-current="true"] { color: var(--ink); font-weight: 600; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--select-outline); }
+  .d-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-areas: "secs rail" "hist rail"; gap: 0 32px; align-items: start; }
+  .secs { grid-area: secs; display: grid; gap: 0; min-width: 0; }
+  .hist { grid-area: hist; min-width: 0; }
+  .rail { grid-area: rail; align-self: stretch; min-width: 0; }
+  .rail-in { position: sticky; inset-block-start: 72px; max-height: calc(100dvh - 88px); overflow: auto; overscroll-behavior: contain; padding: 20px; display: grid; gap: 16px; }
+  .dsec { padding-block: 28px; border-block-start: 1px solid var(--rule); display: grid; gap: 16px; scroll-margin-block-start: 72px; }
+  .dsec:first-child { border-block-start: 0; padding-block-start: 8px; }
+  .dsec h3 { font-size: var(--fs-body); scroll-margin-block-start: 80px; }
+  dl.kv { margin: 0; display: grid; grid-template-columns: minmax(160px, 0.9fr) minmax(0, 1.6fr); }
+  dl.kv dt, dl.kv dd { padding-block: 10px; border-block-start: 1px solid var(--rule); font-size: var(--fs-ui); line-height: 1.5; }
+  dl.kv dt { color: var(--ink-soft); padding-inline-end: 16px; }
+  dl.kv dd { margin: 0; }
+  dl.kv dd .help { display: block; margin-block-start: 2px; font-size: var(--fs-meta); }
+  .yn { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+  .yn .i { width: 16px; height: 16px; color: var(--ink-soft); }
+  .specs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  .specs figure { margin: 0; display: grid; gap: 8px; align-content: start; }
+  .specs svg { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 0 0 1px var(--rule); }
+  .specs figcaption { display: grid; gap: 2px; font-size: var(--fs-meta); line-height: 1.45; }
+  .specs figcaption strong { font-size: var(--fs-ui); }
+  .specs .fict { display: inline-flex; align-items: flex-start; gap: 6px; color: var(--ink-soft); font-size: var(--fs-caption); }
+  .specs .fict .i { width: 14px; height: 14px; margin-block-start: 2px; }
+  .quote-block { font-size: var(--fs-ui); line-height: 1.55; padding-inline-start: 14px; box-shadow: inset 2px 0 0 var(--input-edge); }
+  [dir="rtl"] .quote-block { box-shadow: inset -2px 0 0 var(--input-edge); }
+
+  .verdict { display: grid; gap: 10px; padding: 18px 20px; }
+  .verdict-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; font-size: var(--fs-h3); font-weight: 600; }
+  .verdict-line .i { width: 20px; height: 20px; align-self: center; color: var(--warning); }
+  .verdict-line .is-ok .i, .verdict-line.is-ok .i { color: var(--success); }
+  .verdict-line .score { font-size: var(--fs-ui); font-weight: 500; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .verdict p { font-size: var(--fs-meta); color: var(--ink-soft); }
+  .answers { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .ans { display: grid; gap: 10px; padding: 16px 18px; }
+  .ans-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: var(--fs-meta); color: var(--ink-soft); }
+  .ans p.q { font-size: var(--fs-ui); font-weight: 600; line-height: 1.5; }
+  .ans .row { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; font-size: var(--fs-ui); line-height: 1.5; }
+  .ans .row .i { width: 18px; height: 18px; margin-block-start: 2px; }
+  .ans .row.is-wrong .i { color: var(--destructive); }
+  .ans .row.is-right .i { color: var(--success); }
+  .ans .lbl { color: var(--ink-soft); }
+  details.more { border-radius: 18px; box-shadow: inset 0 0 0 1px var(--rule); background: var(--surface); }
+  details.more > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding-inline: 18px; cursor: pointer; font-weight: 600; font-size: var(--fs-ui); list-style: none; border-radius: 18px; }
+  details.more > summary::-webkit-details-marker { display: none; }
+  details.more > summary .i { transition: transform 200ms var(--ease-out); }
+  details.more[open] > summary .i { transform: rotate(90deg); }
+  /* .mirror already flips it in RTL */
+  [dir="rtl"] details.more[open] > summary .i { transform: rotate(90deg); }
+  details.more .answers { padding: 0 12px 12px; }
+  details.more .ans { box-shadow: none; padding: 12px 8px; border-block-start: 1px solid var(--rule); border-radius: 0; background: none; }
+
+  .checks { display: grid; gap: 8px; }
+  .checks .opt { grid-template-columns: 22px minmax(0, 1fr); font-size: var(--fs-ui); line-height: 1.45; }
+  .count-line { display: flex; align-items: center; gap: 8px; font-size: var(--fs-meta); color: var(--ink-soft); }
+  .count-line strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  .rail h2 { font-size: var(--fs-h2); }
+  .prereq { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; font-size: var(--fs-meta); line-height: 1.45; }
+  .prereq .i { color: var(--ink-soft); margin-block-start: 1px; }
+  .prereq.is-ok .i { color: var(--success); }
+  .prereq a { font-weight: 500; }
+  fieldset.choice { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+  fieldset.choice legend { padding: 0; margin-block-end: 8px; font-size: var(--fs-ui); font-weight: 600; }
+  .choice .opt { padding: 12px 14px; font-size: var(--fs-ui); font-weight: 500; }
+  .panel { display: grid; gap: 14px; }
+  .sections { display: grid; gap: 6px; }
+  .sections label { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: var(--fs-meta); cursor: pointer; }
+  .rail .note { font-size: var(--fs-meta); }
+  .rail .pill { width: 100%; }
+  .waiting { display: grid; gap: 10px; font-size: var(--fs-ui); line-height: 1.5; }
+  .waiting .quote-block { color: var(--ink-soft); }
+
+  /* Sitters */
+  .sit-list { list-style: none; margin: 0; padding: 0; }
+  .sit { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.8fr) minmax(0, 1.2fr) auto; gap: 8px 16px; align-items: center; padding: 14px 4px; border-block-start: 1px solid var(--rule); }
+  .sit:last-child { border-block-end: 1px solid var(--rule); }
+  .sit .nm { font-weight: 600; }
+  .sit .why { grid-column: 1 / -1; font-size: var(--fs-meta); color: var(--ink-soft); }
+  .sit .vis { font-size: var(--fs-meta); color: var(--ink-soft); }
+
+  /* Session */
+  .session dl.kv { max-width: 760px; }
+  .login { max-width: 620px; display: grid; gap: 18px; }
+  .login .opt { font-size: var(--fs-ui); }
+  .login .opt small { display: block; font-size: var(--fs-meta); color: var(--ink-soft); }
+
+  .dlg .reason-preview { font-size: var(--fs-ui); }
+  .dlg ul.secs-list { margin: 0; padding-inline-start: 20px; font-size: var(--fs-ui); display: grid; gap: 2px; }
+
+  @media (max-width: 1199.98px) { .d-grid { grid-template-columns: minmax(0, 1fr) 320px; gap: 0 24px; } .main { padding-inline: 28px; } }
+  @media (max-width: 1023.98px) {
+    .shell { display: block; }
+    .side { position: static; height: auto; padding: 12px 16px 0; gap: 8px; box-shadow: 0 1px 0 var(--rule); }
+    .side nav ul { display: flex; gap: 4px; overflow-x: auto; padding-block-end: 10px; scrollbar-width: none; }
+    .side nav ul::-webkit-scrollbar { display: none; }
+    .side nav a { white-space: nowrap; }
+    .side nav ul:not(.at-end) { mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+    [dir="rtl"] .side nav ul:not(.at-end) { mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent); -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent); }
+    .who { display: none; }
+    .main { padding: 16px 16px 56px; }
+    .d-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "secs" "rail" "hist"; }
+    .rail-in { position: static; max-height: none; overflow: visible; padding: 18px 16px; }
+    .rail { margin-block: 8px 20px; }
+    .work { grid-template-columns: minmax(0, 1fr); }
+    .ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ledger div + div { box-shadow: none; }
+    .ledger div { border-block-start: 1px solid var(--rule); }
+    .ledger div:nth-child(-n+2) { border-block-start: 0; }
+    .fl-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .fl-row .linkbtn { grid-column: 1 / -1; justify-self: start; }
+  }
+  @media (max-width: 759.98px) {
+    .vh h1 { font-size: var(--fs-h1); }
+    .fl-row { grid-template-columns: minmax(0, 1fr); }
+    .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; padding-block: 2px; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { white-space: nowrap; }
+    table.apps, .apps tbody, .apps tr, .apps td { display: block; }
+    .apps thead { display: none; } /* each cell carries its label on a phone */
+    .apps tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 14px 4px; border-block-end: 1px solid var(--rule); }
+    .apps td { padding: 0; border: 0; }
+    .apps td.nm { grid-column: 1; }
+    .apps td.go { grid-column: 2; grid-row: 1; align-self: center; width: auto; }
+    .apps td[data-label] { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: var(--fs-meta); }
+    .apps td[data-label]::before { content: attr(data-label) " :"; color: var(--ink-soft); font-size: var(--fs-meta); min-width: 96px; }
+    [lang="ar"] .apps td[data-label]::before { content: attr(data-label) ":"; }
+    dl.kv { grid-template-columns: minmax(0, 1fr); }
+    dl.kv dd { border-block-start: 0; padding-block-start: 0; }
+    .sit { grid-template-columns: minmax(0, 1fr) auto; }
+    .sit .wil, .sit .vis { grid-column: 1; }
+    .sit .act { grid-column: 2; grid-row: 1 / span 2; }
+    .specs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  }
+  @media (max-width: 379.98px) { .specs { grid-template-columns: minmax(0, 1fr); } .ledger { grid-template-columns: minmax(0, 1fr); } .ledger div:nth-child(2) { border-block-start: 1px solid var(--rule); } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="side-brand"><img src="../../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="30" height="30"><div><b>ETHALA</b><span data-t="admin.login.title"></span></div></div>
+    <nav data-t-aria="admin.navLabel"><ul id="nav"></ul></nav>
+    <div class="who" id="who"></div>
+  </aside>
+  <main class="main">
+    <div class="main-in">
+      <p class="banner" role="note"><svg class="i i22" aria-hidden="true"><use href="#i-shield"/></svg><span data-t="admin.banner"></span></p>
+      <div class="view" id="view"></div>
+    </div>
+  </main>
+</div>
+
+<dialog class="dlg" id="dec-dlg" aria-labelledby="dec-h" aria-describedby="dec-d">
+  <div class="dlg-body">
+    <span class="dlg-icon" id="dec-icon"></span>
+    <h2 id="dec-h"></h2>
+    <div id="dec-d" class="panel"></div>
+    <div class="field" id="dec-field" hidden>
+      <label for="dec-reason" id="dec-label"></label>
+      <textarea id="dec-reason" rows="3" dir="auto" aria-describedby="dec-req"></textarea>
+      <p class="req" id="dec-req"><span id="dec-min"></span><span class="count" id="dec-count" aria-hidden="true"></span></p>
+      <div id="dec-err"></div>
+    </div>
+    <div class="dlg-actions">
+      <button class="pill pill--quiet" type="button" data-close data-t="common.cancel"></button>
+      <button class="pill" type="button" id="dec-confirm"></button>
+    </div>
+  </div>
+</dialog>
+<span class="proto-tag">Prototype P05 — Le Fil</span>
+
+<script>
+(function () {
+  "use strict";
+  var STR = {
+    fr: {
+      "admin.navLabel": "Administration", "admin.login.title": "Espace d’administration",
+      "admin.banner": "Espace d’administration de démonstration : identités fictives, aucune authentification ni sécurité réelle. Les décisions ne s’appliquent qu’à cet appareil.",
+      "admin.nav.overview": "Vue d’ensemble", "admin.nav.applications": "Candidatures", "admin.nav.sitters": "Pet-sitters acceptés", "admin.nav.reviews": "Avis signalés", "admin.nav.settings": "Session",
+      "admin.signedInAs": "Connecté·e en tant que", "admin.signOut": "Quitter la session admin", "admin.login.fictional": "Administratrice ou administrateur fictif",
+      "admin.login.intro": "Examen des candidatures pet-sitter, gestion des profils acceptés et modération des avis.",
+      "admin.login.demoTitle": "Démonstration sans sécurité",
+      "admin.login.demoBody": "Il n’y a ni mot de passe ni authentification : choisissez une identité d’administrateur fictive. Cette session est séparée de votre compte et n’y donne aucun droit.",
+      "admin.login.choose": "Identité fictive", "admin.login.enter": "Ouvrir la session admin",
+      "admin.overview.intro": "Les nombres ci-dessous sont comptés à partir des candidatures présentes sur cet appareil, rien de plus.",
+      "admin.overview.tile.submitted": "À examiner", "admin.overview.tile.inReview": "En cours d’examen", "admin.overview.tile.correction": "Corrections demandées",
+      "admin.overview.tile.approved": "Pet-sitters acceptés", "admin.overview.tile.suspended": "Profils suspendus", "admin.overview.recent": "Dernières décisions",
+      "admin.overview.noDecisions": "Aucune décision pour le moment.",
+      "admin.applications.intro": "Les candidatures fictives d’exemple, et celle créée sur cet appareil une fois envoyée.",
+      "admin.applications.search": "Rechercher un nom ou une wilaya", "admin.applications.status": "Statut", "admin.applications.allStatuses": "Tous les statuts",
+      "admin.applications.wilaya": "Wilaya", "admin.applications.allWilayas": "Toutes les wilayas",
+      "admin.applications.shown": "Candidatures affichées : {{n}} sur {{total}}", "admin.applications.empty": "Aucune candidature ne correspond à ces filtres.",
+      "admin.applications.clear": "Effacer les filtres", "admin.applications.fictional": "Exemple fictif",
+      "admin.dossier.back": "Toutes les candidatures", "admin.dossier.private": "Informations privées", "admin.dossier.age": "{{n}} ans",
+      "admin.dossier.phoneNote": "Le numéro n’a pas été vérifié : ETHALA n’envoie aucun code dans ce prototype.",
+      "admin.dossier.identity": "Pièce d’identité et selfie", "admin.dossier.expired": "pièce expirée",
+      "admin.dossier.manualCompare": "Comparez la photo de la pièce et le selfie à l’œil : il n’y a aucune comparaison automatique.",
+      "admin.dossier.attempt": "Tentative {{n}}", "admin.dossier.decision": "Décision", "admin.dossier.checklist": "Vérifications",
+      "admin.dossier.bySitter": "le pet-sitter", "admin.dossier.approvedNote": "Candidature acceptée. La suspension se gère depuis",
+      "admin.dossier.waiting.correction": "En attente des corrections du pet-sitter.", "admin.dossier.waiting.rejected": "Refusée. Le pet-sitter peut renvoyer une candidature modifiée.",
+      "admin.dossier.waiting.withdrawn": "Retirée par le pet-sitter.", "admin.dossier.assessment": "Évaluation",
+      "admin.dossier.assessmentNote": "Il n’y a pas de note de passage : lisez les réponses et pesez-les avec le reste du dossier. Le candidat n’en voit rien.",
+      "admin.dossier.noCritical": "Aucune erreur critique", "admin.dossier.criticalCount_one": "{{count}} erreur critique", "admin.dossier.criticalCount_other": "{{count}} erreurs critiques",
+      "admin.dossier.reassessment": "{{date}} : nouvelle tentative accordée par {{name}}.",
+      "admin.check.documentReadable": "Pièce lisible et en cours de validité", "admin.check.identityConsistent": "Identité et âge cohérents avec la pièce",
+      "admin.check.faceComparison": "Visage du selfie conforme à la pièce (comparaison manuelle)", "admin.check.assessmentReviewed": "Évaluation lue, y compris toute erreur critique",
+      "admin.check.requiredFields": "Informations requises complètes", "admin.check.careConditions": "Conditions de garde adaptées aux animaux acceptés",
+      "admin.check.emergencyPlan": "Accès vétérinaire et plan d’urgence crédibles",
+      "admin.decision.startReview": "Commencer l’examen", "admin.decision.approve": "Accepter", "admin.decision.requestCorrection": "Demander des corrections", "admin.decision.reject": "Refuser",
+      "admin.decision.confirm.approve": "Confirmer l’acceptation", "admin.decision.confirm.requestCorrection": "Envoyer la demande de corrections", "admin.decision.confirm.reject": "Confirmer le refus",
+      "admin.decision.sections": "Parties à corriger", "admin.decision.reason": "Motif", "admin.decision.reasonForSitter": "Motif, tel que le pet-sitter le lira",
+      "admin.decision.reasonRequired": "Indiquez un motif.", "admin.decision.sectionsRequired": "Choisissez au moins une partie à corriger.",
+      "admin.decision.allChecks": "Toutes les vérifications doivent être cochées pour accepter.",
+      "admin.decision.justification": "Pourquoi accepter malgré une erreur critique", "admin.decision.justificationHelp": "Obligatoire. Conservé dans l’historique pour l’équipe ; le candidat ne le voit pas.",
+      "admin.decision.justificationRequired": "Rédigez une justification d’au moins {{min}} caractères.",
+      "admin.decision.staysPrivate": "L’acceptation ne publie rien : le profil reste privé jusqu’à ce que le pet-sitter le complète et l’active.",
+      "admin.decision.reassessNote": "Demander de corriger l’évaluation accorde exactement une nouvelle tentative. Les tentatives précédentes sont conservées.",
+      "admin.sitters.intro": "Les candidatures acceptées. Suspendre retire le profil des recherches et bloque les nouvelles demandes ; les gardes en cours sont conservées.",
+      "admin.sitters.suspend": "Suspendre", "admin.sitters.reinstate": "Rétablir", "admin.sitters.confirmSuspend": "Confirmer la suspension", "admin.sitters.confirmReinstate": "Confirmer le rétablissement",
+      "admin.sitters.suspendedBecause": "Motif de la suspension :",
+      "admin.sitters.visibility.visible": "visible", "admin.sitters.visibility.private": "pas encore activé", "admin.sitters.visibility.suspended": "suspendu",
+      "admin.reviews.intro": "Les avis signalés par des lecteurs. Masquer un commentaire ne change jamais la note de son auteur.", "admin.reviews.empty": "Aucun avis signalé.",
+      "admin.settings.identity": "Identité fictive", "admin.settings.since": "Session ouverte le", "admin.settings.storage": "Où cette session est enregistrée",
+      "admin.settings.storageValue": "Dans ce navigateur uniquement, séparément de votre compte.",
+      "admin.settings.security": "Une vraie administration demandera un compte individuel avec authentification à plusieurs facteurs et des autorisations vérifiées par le serveur. Rien de cela n’existe dans ce prototype.",
+      "admission.status.submitted": "Candidature envoyée", "admission.status.inReview": "En cours d’examen", "admission.status.correction": "Corrections demandées",
+      "admission.status.approved": "Candidature acceptée", "admission.status.rejected": "Candidature refusée", "admission.status.withdrawn": "Candidature retirée", "admission.status.suspended": "Profil suspendu",
+      "admission.event.submit": "Candidature envoyée", "admission.event.withdraw": "Candidature retirée", "admission.event.startReview": "Examen commencé", "admission.event.approve": "Candidature acceptée",
+      "admission.event.requestCorrection": "Corrections demandées", "admission.event.reject": "Candidature refusée", "admission.event.suspend": "Profil suspendu", "admission.event.reinstate": "Profil rétabli",
+      "admission.section.general": "Identité et contact", "admission.section.presentation": "Présentation", "admission.section.services": "Services et tarifs", "admission.section.animals": "Animaux et limites",
+      "admission.section.experience": "Expérience", "admission.section.housing": "Logement", "admission.section.care": "Conditions de garde", "admission.section.identity": "Pièce d’identité",
+      "admission.section.assessment": "Évaluation (une nouvelle tentative)",
+      "admission.identity.slot.front": "Recto", "admission.identity.slot.back": "Verso", "admission.identity.slot.selfie": "Selfie",
+      "admission.identity.type.nationalId": "Carte d’identité nationale", "admission.identity.type.drivingLicence": "Permis de conduire", "admission.identity.type.passport": "Passeport",
+      "admission.identity.documentAlt": "Spécimen fictif — {{document}}, {{side}}", "admission.identity.selfieAlt": "Selfie fictif, visage {{face}}",
+      "admission.identity.expires": "Expire le {{date}}", "admission.identity.watermark": "SPÉCIMEN FICTIF",
+      "admission.quiz.score": "{{score}} / {{total}}", "admission.quiz.correct": "Bonne réponse", "admission.quiz.incorrect": "Réponse incorrecte", "admission.quiz.critical": "Critique",
+      "admission.quiz.rightAnswer": "La bonne réponse :",
+      "admission.capability.notEncountered": "Jamais rencontré", "ethala14.food.yes": "Oui", "ethala14.food.no": "Non",
+      "profile.experienceYears_other": "{{count}} ans d'expérience déclarée.",
+      "sitterExperience.paidBefore.label": "Avez-vous déjà été payé pour garder des animaux ?", "sitterExperience.reactiveAnimals.label": "Avez-vous géré un animal réactif ou anxieux ?",
+      "sitterExperience.multipleAnimals.label": "Avez-vous gardé plusieurs animaux à la fois ?", "sitterExperience.specialNeeds.label": "Avez-vous gardé un animal à besoins particuliers ?",
+      "sitterExperience.puppiesKittens.label": "Avez-vous gardé des chiots ou des chatons ?", "sitterExperience.oralMedication.label": "Savez-vous donner un traitement par voie orale ?",
+      "pets.dog.walksPerDay": "Promenades par jour", "sitterCare.dog.offLeashLabel": "Détachez-vous le chien ?", "sitterCare.transportLabel": "Comment déplaceriez-vous un animal ?",
+      "sitterCare.transport.onFoot": "À pied", "sitterCare.canReachVetLabel": "Pourriez-vous emmener un animal chez le vétérinaire ?", "sitterCare.emergencyPlanLabel": "Que feriez-vous en cas de problème ?",
+      "care.walk": "Promenade", "care.boarding": "Garde chez le pet-sitter", "care.atOwner": "Garde à mon domicile", "species.dog": "Chien", "species.cat": "Chat", "species.bird": "Oiseau",
+      "common.cancel": "Annuler",
+      "c.dossierIndex": "Parties du dossier", "admission.quiz.progress": "Question {{current}} sur {{total}}",
+      "c.legalName": "Nom et prénom", "c.birth": "Date de naissance", "c.phone": "Téléphone", "c.colName": "Nom", "c.colSubmitted": "Envoyée le", "c.submittedOn": "Envoyée le {{date}}",
+      "c.history": "Historique", "c.workload": "À traiter", "c.elsewhere": "Les autres candidatures",
+      "c.rejectedPl": "Refusées", "c.withdrawnPl": "Retirées", "c.nothingWaiting": "Rien en attente.",
+      "c.specimen": "Spécimen fictif — aucun document réel",
+      "c.minChars": "{{n}} caractères minimum",
+      "c.applicantAnswer": "Réponse du candidat :",
+      "c.wrongAnswers": "Réponses incorrectes ({{n}})", "c.rightAnswers": "Réponses correctes ({{n}})",
+      "c.checksDone": "{{n}} sur {{total}} cochées",
+      "c.checksPrereq": "Vérifications cochées : {{n}} sur {{total}}.", "c.toChecks": "Aller aux vérifications",
+      "c.chooseDecision": "Choisissez une décision",
+      "c.confirmApprove": "Accepter la candidature de {{name}} ?", "c.confirmCorrection": "Demander des corrections à {{name}} ?", "c.confirmReject": "Refuser la candidature de {{name}} ?",
+      "c.confirmSuspend": "Suspendre le profil de {{name}} ?", "c.confirmReinstate": "Rétablir le profil de {{name}} ?",
+      "c.decided": "Décision enregistrée sur cet appareil.", "c.saving": "Enregistrement…",
+      "c.by": "par {{name}}", "c.services": "Services proposés", "c.species": "Animaux acceptés", "c.limits": "Limites déclarées",
+      "c.walks": "{{n}} (30 min chacune)", "c.profileVis": "Profil : {{v}}",
+      "c.notDetailed": "Ce prototype ne détaille cette partie que pour le dossier de Walid Kaci.",
+      "c.notesOnly": "Le détail des réponses n’est repris que pour le dossier de Walid Kaci dans ce prototype.",
+      "c.version": "questions version {{v}}",
+      "c.signedOut": "Session admin fermée sur cet appareil.",
+      "c.demoReason.reject": "L’évaluation montre une réponse dangereuse face à un chien agressif.",
+      "c.demoJustify": "Erreur lue",
+      "c.demoJustifyFull": "Erreur critique lue : le reste du dossier montre une prudence constante avec les chiens."
+    },
+    ar: {
+      "admin.navLabel": "الإدارة", "admin.login.title": "فضاء الإدارة",
+      "admin.banner": "فضاء إدارة تجريبي: هويات وهمية، بلا مصادقة ولا أمان حقيقي. القرارات تسري على هذا الجهاز فقط.",
+      "admin.nav.overview": "نظرة عامة", "admin.nav.applications": "الطلبات", "admin.nav.sitters": "الحراس المقبولون", "admin.nav.reviews": "التقييمات المبلغ عنها", "admin.nav.settings": "الجلسة",
+      "admin.signedInAs": "متصل باسم", "admin.signOut": "مغادرة جلسة الإدارة", "admin.login.fictional": "مدير وهمي",
+      "admin.login.intro": "مراجعة طلبات حراس الحيوانات، وإدارة الملفات المقبولة، والإشراف على التقييمات.",
+      "admin.login.demoTitle": "عرض تجريبي بلا أمان",
+      "admin.login.demoBody": "لا كلمة مرور ولا مصادقة: اختر هوية مدير وهمية. هذه الجلسة منفصلة عن حسابك ولا تمنحه أي صلاحية.",
+      "admin.login.choose": "هوية وهمية", "admin.login.enter": "فتح جلسة الإدارة",
+      "admin.overview.intro": "الأعداد أدناه محسوبة من الطلبات الموجودة على هذا الجهاز، لا أكثر.",
+      "admin.overview.tile.submitted": "للمراجعة", "admin.overview.tile.inReview": "قيد المراجعة", "admin.overview.tile.correction": "مطلوب تصحيحات",
+      "admin.overview.tile.approved": "حراس مقبولون", "admin.overview.tile.suspended": "ملفات موقوفة", "admin.overview.recent": "آخر القرارات",
+      "admin.overview.noDecisions": "لا توجد قرارات بعد.",
+      "admin.applications.intro": "الطلبات الوهمية للأمثلة، والطلب المنشأ على هذا الجهاز بعد إرساله.",
+      "admin.applications.search": "ابحث عن اسم أو ولاية", "admin.applications.status": "الحالة", "admin.applications.allStatuses": "كل الحالات",
+      "admin.applications.wilaya": "الولاية", "admin.applications.allWilayas": "كل الولايات",
+      "admin.applications.shown": "الطلبات المعروضة: {{n}} من {{total}}", "admin.applications.empty": "لا يوجد طلب يطابق هذه المرشحات.",
+      "admin.applications.clear": "مسح المرشحات", "admin.applications.fictional": "مثال وهمي",
+      "admin.dossier.back": "كل الطلبات", "admin.dossier.private": "معلومات خاصة", "admin.dossier.age": "{{n}} سنة",
+      "admin.dossier.phoneNote": "لم يُتحقق من الرقم: لا ترسل ETHALA أي رمز في هذا النموذج الأولي.",
+      "admin.dossier.identity": "وثيقة الهوية والصورة الذاتية", "admin.dossier.expired": "وثيقة منتهية الصلاحية",
+      "admin.dossier.manualCompare": "قارن صورة الوثيقة بالصورة الذاتية بالعين: لا توجد مقارنة آلية.",
+      "admin.dossier.attempt": "المحاولة {{n}}", "admin.dossier.decision": "القرار", "admin.dossier.checklist": "التحققات",
+      "admin.dossier.bySitter": "الحارس", "admin.dossier.approvedNote": "تم قبول الطلب. يُدار الإيقاف من",
+      "admin.dossier.waiting.correction": "في انتظار تصحيحات الحارس.", "admin.dossier.waiting.rejected": "مرفوض. يمكن للحارس إرسال طلب معدّل.",
+      "admin.dossier.waiting.withdrawn": "سحبه الحارس.", "admin.dossier.assessment": "التقييم",
+      "admin.dossier.assessmentNote": "لا توجد علامة نجاح: اقرأ الإجابات وقدّرها مع بقية الملف. لا يرى المتقدم شيئًا من هذا.",
+      "admin.dossier.noCritical": "لا يوجد خطأ حرج", "admin.dossier.criticalCount_one": "خطأ حرج واحد", "admin.dossier.criticalCount_other": "{{count}} خطأ حرج",
+      "admin.dossier.reassessment": "{{date}}: منح {{name}} محاولة جديدة.",
+      "admin.check.documentReadable": "الوثيقة مقروءة وسارية الصلاحية", "admin.check.identityConsistent": "الهوية والسن متطابقان مع الوثيقة",
+      "admin.check.faceComparison": "وجه الصورة الذاتية مطابق للوثيقة (مقارنة يدوية)", "admin.check.assessmentReviewed": "تمت قراءة التقييم، بما في ذلك أي خطأ حرج",
+      "admin.check.requiredFields": "المعلومات المطلوبة كاملة", "admin.check.careConditions": "شروط الرعاية مناسبة للحيوانات المقبولة",
+      "admin.check.emergencyPlan": "وصول إلى بيطري وخطة طوارئ معقولة",
+      "admin.decision.startReview": "بدء المراجعة", "admin.decision.approve": "قبول", "admin.decision.requestCorrection": "طلب تصحيحات", "admin.decision.reject": "رفض",
+      "admin.decision.confirm.approve": "تأكيد القبول", "admin.decision.confirm.requestCorrection": "إرسال طلب التصحيحات", "admin.decision.confirm.reject": "تأكيد الرفض",
+      "admin.decision.sections": "الأجزاء المطلوب تصحيحها", "admin.decision.reason": "السبب", "admin.decision.reasonForSitter": "السبب، كما سيقرؤه الحارس",
+      "admin.decision.reasonRequired": "اكتب سببًا.", "admin.decision.sectionsRequired": "اختر جزءًا واحدًا على الأقل للتصحيح.",
+      "admin.decision.allChecks": "يجب تأشير كل التحققات للقبول.",
+      "admin.decision.justification": "لماذا القبول رغم وجود خطأ حرج", "admin.decision.justificationHelp": "إلزامي. يُحفظ في السجل للفريق؛ لا يراه المتقدم.",
+      "admin.decision.justificationRequired": "اكتب تبريرًا من {{min}} حرفًا على الأقل.",
+      "admin.decision.staysPrivate": "القبول لا ينشر شيئًا: يبقى الملف خاصًا إلى أن يكمله جليس الحيوانات ويفعّله.",
+      "admin.decision.reassessNote": "طلب تصحيح التقييم يمنح محاولة جديدة واحدة بالضبط. تُحفظ المحاولات السابقة.",
+      "admin.sitters.intro": "الطلبات المقبولة. الإيقاف يزيل الملف من البحث ويمنع الطلبات الجديدة؛ وتبقى الرعايات الجارية.",
+      "admin.sitters.suspend": "إيقاف", "admin.sitters.reinstate": "إعادة التفعيل", "admin.sitters.confirmSuspend": "تأكيد الإيقاف", "admin.sitters.confirmReinstate": "تأكيد إعادة التفعيل",
+      "admin.sitters.suspendedBecause": "سبب الإيقاف:",
+      "admin.sitters.visibility.visible": "ظاهر", "admin.sitters.visibility.private": "لم يُفعَّل بعد", "admin.sitters.visibility.suspended": "موقوف",
+      "admin.reviews.intro": "تقييمات أبلغ عنها القراء. إخفاء تعليق لا يغيّر أبدًا تقييم كاتبه.", "admin.reviews.empty": "لا يوجد تقييم مبلغ عنه.",
+      "admin.settings.identity": "هوية وهمية", "admin.settings.since": "فُتحت الجلسة في", "admin.settings.storage": "أين تُحفظ هذه الجلسة",
+      "admin.settings.storageValue": "في هذا المتصفح فقط، بشكل منفصل عن حسابك.",
+      "admin.settings.security": "الإدارة الحقيقية ستحتاج إلى حساب فردي بمصادقة متعددة العوامل وصلاحيات يتحقق منها الخادم. لا شيء من ذلك موجود في هذا النموذج الأولي.",
+      "admission.status.submitted": "تم إرسال الطلب", "admission.status.inReview": "قيد المراجعة", "admission.status.correction": "مطلوب تصحيحات",
+      "admission.status.approved": "تم قبول الطلب", "admission.status.rejected": "تم رفض الطلب", "admission.status.withdrawn": "تم سحب الطلب", "admission.status.suspended": "الملف موقوف",
+      "admission.event.submit": "تم إرسال الطلب", "admission.event.withdraw": "تم سحب الطلب", "admission.event.startReview": "بدأت المراجعة", "admission.event.approve": "تم قبول الطلب",
+      "admission.event.requestCorrection": "طُلبت تصحيحات", "admission.event.reject": "تم رفض الطلب", "admission.event.suspend": "تم إيقاف الملف", "admission.event.reinstate": "تمت إعادة تفعيل الملف",
+      "admission.section.general": "الهوية ووسائل الاتصال", "admission.section.presentation": "التقديم", "admission.section.services": "الخدمات والأسعار", "admission.section.animals": "الحيوانات والحدود",
+      "admission.section.experience": "الخبرة", "admission.section.housing": "المسكن", "admission.section.care": "شروط الرعاية", "admission.section.identity": "وثيقة الهوية",
+      "admission.section.assessment": "التقييم (محاولة جديدة واحدة)",
+      "admission.identity.slot.front": "الوجه", "admission.identity.slot.back": "الظهر", "admission.identity.slot.selfie": "صورة ذاتية",
+      "admission.identity.type.nationalId": "بطاقة التعريف الوطنية", "admission.identity.type.drivingLicence": "رخصة السياقة", "admission.identity.type.passport": "جواز السفر",
+      "admission.identity.documentAlt": "نموذج وهمي — {{document}}، {{side}}", "admission.identity.selfieAlt": "صورة ذاتية وهمية، الوجه {{face}}",
+      "admission.identity.expires": "تنتهي في {{date}}", "admission.identity.watermark": "نموذج وهمي",
+      "admission.quiz.score": "{{score}} / {{total}}", "admission.quiz.correct": "إجابة صحيحة", "admission.quiz.incorrect": "إجابة خاطئة", "admission.quiz.critical": "حرج",
+      "admission.quiz.rightAnswer": "الإجابة الصحيحة:",
+      "admission.capability.notEncountered": "لم يصادفني ذلك", "ethala14.food.yes": "نعم", "ethala14.food.no": "لا",
+      "profile.experienceYears_other": "{{count}} سنة من الخبرة المصرّح بها.",
+      "sitterExperience.paidBefore.label": "هل سبق أن تقاضيت أجراً مقابل رعاية حيوانات؟", "sitterExperience.reactiveAnimals.label": "هل تعاملت مع حيوان متوتر أو سريع الانفعال؟",
+      "sitterExperience.multipleAnimals.label": "هل اعتنيت بعدة حيوانات في وقت واحد؟", "sitterExperience.specialNeeds.label": "هل اعتنيت بحيوان ذي احتياجات خاصة؟",
+      "sitterExperience.puppiesKittens.label": "هل اعتنيت بجراء أو قطط صغيرة؟", "sitterExperience.oralMedication.label": "هل تستطيع إعطاء دواء عن طريق الفم؟",
+      "pets.dog.walksPerDay": "نزهات في اليوم", "sitterCare.dog.offLeashLabel": "هل تترك الكلب دون رباط؟", "sitterCare.transportLabel": "كيف يمكنك نقل حيوان؟",
+      "sitterCare.transport.onFoot": "سيراً", "sitterCare.canReachVetLabel": "هل تستطيع إيصال حيوان إلى طبيب بيطري؟", "sitterCare.emergencyPlanLabel": "ماذا ستفعل إن حدث مكروه؟",
+      "care.walk": "التمشية", "care.boarding": "الإيواء عند الحاضن", "care.atOwner": "الرعاية في منزلي", "species.dog": "كلب", "species.cat": "قط", "species.bird": "طائر",
+      "common.cancel": "إلغاء",
+      "c.dossierIndex": "أقسام الملف", "admission.quiz.progress": "السؤال {{current}} من {{total}}",
+      "c.legalName": "الاسم واللقب", "c.birth": "تاريخ الميلاد", "c.phone": "الهاتف", "c.colName": "الاسم", "c.colSubmitted": "تاريخ الإرسال", "c.submittedOn": "أُرسل في {{date}}",
+      "c.history": "السجل", "c.workload": "للمعالجة", "c.elsewhere": "بقية الطلبات",
+      "c.rejectedPl": "مرفوضة", "c.withdrawnPl": "مسحوبة", "c.nothingWaiting": "لا شيء في الانتظار.",
+      "c.specimen": "نموذج وهمي — ليست وثيقة حقيقية",
+      "c.minChars": "{{n}} أحرف على الأقل", "c.minChars_many": "{{n}} حرفًا على الأقل",
+      "c.applicantAnswer": "إجابة المترشح:",
+      "c.wrongAnswers": "إجابات خاطئة ({{n}})", "c.rightAnswers": "إجابات صحيحة ({{n}})",
+      "c.checksDone": "{{n}} من {{total}} مؤشَّرة",
+      "c.checksPrereq": "التحققات المؤشَّرة: {{n}} من {{total}}.", "c.toChecks": "الذهاب إلى التحققات",
+      "c.chooseDecision": "اختر قرارًا",
+      "c.confirmApprove": "قبول طلب {{name}}؟", "c.confirmCorrection": "طلب تصحيحات من {{name}}؟", "c.confirmReject": "رفض طلب {{name}}؟",
+      "c.confirmSuspend": "إيقاف ملف {{name}}؟", "c.confirmReinstate": "إعادة تفعيل ملف {{name}}؟",
+      "c.decided": "سُجّل القرار على هذا الجهاز.", "c.saving": "جارٍ الحفظ…",
+      "c.by": "بواسطة {{name}}", "c.services": "الخدمات المقترحة", "c.species": "الحيوانات المقبولة", "c.limits": "الحدود المصرّح بها",
+      "c.walks": "{{n}} (30 دقيقة لكل نزهة)", "c.profileVis": "الملف: {{v}}",
+      "c.notDetailed": "لا يفصّل هذا النموذج هذا الجزء إلا في ملف Walid Kaci.",
+      "c.notesOnly": "لا تُعرض تفاصيل الإجابات إلا في ملف Walid Kaci في هذا النموذج.",
+      "c.version": "نسخة الأسئلة {{v}}",
+      "c.signedOut": "أُغلقت جلسة الإدارة على هذا الجهاز.",
+      "c.demoReason.reject": "يُظهر التقييم إجابة خطيرة أمام كلب عدواني.",
+      "c.demoJustify": "خطأ نوقش",
+      "c.demoJustifyFull": "قرأت الخطأ الحرج: بقية الملف تُظهر حذرًا ثابتًا مع الكلاب."
+    }
+  };
+  SA.init(STR);
+  var t = SA.t, h = SA.h, esc = SA.esc, icon = SA.icon, L = SA.lang;
+  var bdi = function (s) { return "<bdi>" + esc(s) + "</bdi>"; };
+  var iso2 = function (s) { return "⁨" + s + "⁩"; };
+  var minText = function (n) { return h(L === "ar" && n > 10 ? "c.minChars_many" : "c.minChars", { n: n }); };
+  var critText = function (n) { return t(n === 1 ? "admin.dossier.criticalCount_one" : "admin.dossier.criticalCount_other", { count: n }); };
+
+  /* ---------------- data: the app's fixtures (src/data/demo-applications.ts, demo-sitters.ts, admins.ts) ---------------- */
+  var ME = "Nadia K.";
+  var W = { oran: ["Oran", "وهران"], constantine: ["Constantine", "قسنطينة"], setif: ["Sétif", "سطيف"], blida: ["Blida", "البليدة"], "tizi-ouzou": ["Tizi Ouzou", "تيزي وزو"],
+    bejaia: ["Béjaïa", "بجاية"], alger: ["Alger", "الجزائر"] };
+  var wil = function (code) { return W[code][L === "ar" ? 1 : 0]; };
+  var at = function (daysAgo) { return SA.day(-daysAgo); };
+  var SPEC = {
+    "nid-front-a": { slot: "front", doc: "nationalId", face: "a", blur: false, exp: "2034-05-31" },
+    "nid-front-blurred": { slot: "front", doc: "nationalId", face: "a", blur: true, exp: "2034-05-31" },
+    "nid-back-a": { slot: "back", doc: "nationalId", face: "a", blur: false, exp: null },
+    "dl-front-a": { slot: "front", doc: "drivingLicence", face: "a", blur: false, exp: "2031-09-30" },
+    "dl-back-a": { slot: "back", doc: "drivingLicence", face: "a", blur: false, exp: null },
+    "pp-page-expired": { slot: "front", doc: "passport", face: "a", blur: false, exp: "2024-06-30" },
+    "selfie-a": { slot: "selfie", doc: null, face: "a", blur: false, exp: null },
+    "selfie-b": { slot: "selfie", doc: null, face: "b", blur: false, exp: null }
+  };
+  function ev(action, daysAgo, by, extra) { var e = { action: action, at: at(daysAgo), by: by }; if (extra) for (var k in extra) e[k] = extra[k]; return e; }
+  var APPS = [
+    { id: "rania-d", first: "Rania", last: "Djebbar", birth: "1996-03-14", wilaya: "oran", status: "submitted", days: 2, services: ["boarding", "walk"], species: ["dog", "cat"],
+      ids: ["nid-front-a", "nid-back-a", "selfie-a"], score: 9, critical: 0, history: [ev("submit", 2, null)] },
+    { id: "walid-k", first: "Walid", last: "Kaci", birth: "1999-11-02", wilaya: "constantine", status: "inReview", days: 4, services: ["walk"], species: ["dog"],
+      ids: ["dl-front-a", "dl-back-a", "selfie-b"], score: 8, critical: 1, detailed: true, history: [ev("submit", 4, null), ev("startReview", 3, ME)] },
+    { id: "hocine-b", first: "Hocine", last: "Brahimi", birth: "1988-07-21", wilaya: "setif", status: "submitted", days: 1, services: ["atOwner"], species: ["cat", "bird"],
+      ids: ["pp-page-expired", "selfie-a"], score: 6, critical: 0, history: [ev("submit", 1, null)] },
+    { id: "imane-s", first: "Imane", last: "Sahraoui", birth: "1993-01-30", wilaya: "blida", status: "correction", days: 9, services: ["boarding"], species: ["cat"],
+      ids: ["nid-front-blurred", "nid-back-a", "selfie-a"], score: 8, critical: 0,
+      reason: "Le recto du document est illisible et la photo publique ne montre pas clairement votre visage.", sections: ["identity", "presentation"],
+      history: [ev("submit", 9, null), ev("startReview", 8, "Samir O."), ev("requestCorrection", 8, "Samir O.", { reason: "Le recto du document est illisible et la photo publique ne montre pas clairement votre visage." })] },
+    { id: "sofiane-a", first: "Sofiane", last: "Amrani", birth: "1990-05-08", wilaya: "tizi-ouzou", status: "rejected", days: 21, services: ["boarding", "walk"], species: ["dog"],
+      ids: ["nid-front-a", "nid-back-a", "selfie-a"], score: 6, critical: 1,
+      reason: "Le plan d’urgence ne prévoit aucun accès vétérinaire et les animaux seraient seuls toute la journée.",
+      history: [ev("submit", 21, null), ev("startReview", 20, ME), ev("reject", 20, ME, { reason: "Le plan d’urgence ne prévoit aucun accès vétérinaire et les animaux seraient seuls toute la journée." })] },
+    { id: "lina-m", first: "Lina", last: "Meziane", birth: "2001-09-17", wilaya: "bejaia", status: "withdrawn", days: 30, services: ["walk"], species: ["dog"],
+      ids: ["nid-front-a", "nid-back-a", "selfie-a"], score: 10, critical: 0, history: [ev("submit", 30, null), ev("withdraw", 28, null)] }
+  ];
+  [["amina-b", "Amina", "Benali", "alger"], ["karim-b", "Karim", "Bouzid", "alger"], ["sarah-m", "Sarah", "Mansouri", "alger"], ["youcef-h", "Youcef", "Haddad", "alger"],
+   ["nadia-l", "Nadia", "Laib", "alger"], ["yasmine-t", "Yasmine", "Taleb", "oran"], ["lyna-r", "Lyna", "Rahmani", "blida"], ["mehdi-s", "Mehdi", "Saadi", "constantine"]].forEach(function (s, i) {
+    var admin = i % 2 === 0 ? "Nadia K." : "Samir O.";
+    APPS.push({ id: s[0], first: s[1], last: s[2], birth: (1982 + i) + "-0" + ((i % 9) + 1) + "-1" + (i % 9), wilaya: s[3], status: "approved", days: 120 + i * 9, services: [], species: [],
+      ids: ["nid-front-a", "nid-back-a", "selfie-a"], score: 9, critical: 0, vis: "visible", approvedDemo: true,
+      history: [ev("submit", 120 + i * 9, null), ev("startReview", 118 + i * 9, admin), ev("approve", 117 + i * 9, admin)] });
+  });
+  var byId = function (id) { return APPS.filter(function (a) { return a.id === id; })[0]; };
+  var fullName = function (a) { return a.first + " " + a.last; };
+  var CHECKS = ["documentReadable", "identityConsistent", "faceComparison", "assessmentReviewed", "requiredFields", "careConditions", "emergencyPlan"];
+  var SECTIONS = ["general", "presentation", "services", "animals", "experience", "housing", "care", "identity", "assessment"];
+  APPS.forEach(function (a) { a.checks = {}; CHECKS.forEach(function (c) { a.checks[c] = a.status === "approved"; }); a.mode = null; a.sel = []; a.text = ""; });
+  var STATUS = {
+    submitted: ["clock", "badge--pending"], inReview: ["search", "badge--info"], correction: ["pencil", "badge--warn"], approved: ["ok", "badge--ok"],
+    rejected: ["x", "badge--danger"], withdrawn: ["undo", "badge--neutral"], suspended: ["eyeoff", "badge--neutral"]
+  };
+  var EV_ICON = { submit: "send", withdraw: "undo", startReview: "search", approve: "ok", requestCorrection: "pencil", reject: "x", suspend: "eyeoff", reinstate: "refresh" };
+  function badge(status) { var s = STATUS[status]; return '<span class="badge ' + s[1] + '">' + icon(s[0]) + esc(t("admission.status." + status)) + "</span>"; }
+  function qual(a) {
+    return a.critical ? '<span class="qual is-crit">' + icon("alert") + esc(critText(a.critical)) + "</span>"
+                      : '<span class="qual is-ok">' + icon("ok") + esc(t("admin.dossier.noCritical")) + "</span>";
+  }
+  var dShort = function (d) { return SA.fmtDate(d, { day: "numeric", month: "short", year: "numeric" }); };
+  var dLong = function (d) { return SA.fmtDate(d); };
+  function counts() {
+    var c = { submitted: 0, inReview: 0, correction: 0, approved: 0, rejected: 0, withdrawn: 0, suspended: 0 };
+    APPS.forEach(function (a) { c[a.status]++; });
+    return c;
+  }
+
+  /* ---------------- specimen drawing (port of src/components/admission/Specimen.tsx, with the expiry moved off the stamp) ---------------- */
+  var SKIN = { a: "#C98F6B", b: "#8D5A3B" }, HAIR = { a: "#2B2522", b: "#6B4A2E" }, uid = 0;
+  function face(f, x, y, size) {
+    var s = size / 100;
+    return '<g transform="translate(' + x + " " + y + ") scale(" + s + ')"><rect width="100" height="100" rx="8" fill="#E9E1D6"/>' +
+      '<path d="M12 100c4-22 20-32 38-32s34 10 38 32Z" fill="' + (f === "a" ? "#0B4B46" : "#A84F32") + '"/>' +
+      '<rect x="42" y="56" width="16" height="16" rx="5" fill="' + SKIN[f] + '"/><ellipse cx="50" cy="42" rx="18" ry="22" fill="' + SKIN[f] + '"/>' +
+      (f === "a" ? '<path d="M31 40c0-16 9-24 19-24s19 8 19 24c-3-8-9-12-19-12s-16 4-19 12Z" fill="' + HAIR.a + '"/>'
+                 : '<path d="M30 46c-2-20 8-31 20-31s22 11 20 31c-4-12-9-17-20-17s-16 5-20 17Z" fill="' + HAIR.b + '"/><rect x="35" y="40" width="30" height="7" rx="3.5" fill="none" stroke="#18211F" stroke-width="2"/>') +
+      '<circle cx="43" cy="43" r="1.8" fill="#18211F"/><circle cx="57" cy="43" r="1.8" fill="#18211F"/><path d="M45 53c3 2 7 2 10 0" stroke="#18211F" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>';
+  }
+  function bars(x, y, ws) { return ws.map(function (w, i) { return '<rect x="' + x + '" y="' + (y + i * 14) + '" width="' + w + '" height="7" rx="3.5" fill="#18211F" opacity="' + (i === 0 ? 0.55 : 0.28) + '"/>'; }).join(""); }
+  var expDate = function (isoStr) { var p = isoStr.split("-"); return SA.fmtDate(new Date(+p[0], +p[1] - 1, +p[2], 12), { day: "numeric", month: "short", year: "numeric" }); };
+  function specimen(id) {
+    var s = SPEC[id], W0 = 320, H = s.slot === "selfie" ? 320 : s.doc === "passport" ? 228 : 202, blur = "blur" + (++uid), body = "";
+    var name = s.slot === "selfie" ? t("admission.identity.selfieAlt", { face: s.face.toUpperCase() })
+      : t("admission.identity.documentAlt", { document: t("admission.identity.type." + s.doc), side: t("admission.identity.slot." + s.slot) });
+    if (s.exp) name += ". " + t("admission.identity.expires", { date: expDate(s.exp) });
+    /* The expiry now sits in the header strip, clear of the stamp band (it used to sit at x136 y132, under it). */
+    var expText = s.exp ? '<text x="304" y="' + (s.doc === "passport" ? 20 : 22) + '" font-size="11" font-weight="600" fill="#FFF9F2" ' +
+      (L === "ar" ? 'direction="rtl" text-anchor="start"' : 'text-anchor="end"') + ">" + esc(t("admission.identity.expires", { date: expDate(s.exp) })) + "</text>" : "";
+    var tone = s.doc === "drivingLicence" ? ["#E3EEE9", "#0B4B46"] : ["#F5E7D6", "#A84F32"];
+    if (s.slot === "selfie") body = '<rect width="320" height="320" rx="18" fill="#F7F1E8"/>' + face(s.face, 40, 40, 240);
+    else if (s.doc === "passport") body = '<rect width="320" height="228" rx="12" fill="#EFE7DA"/><rect width="320" height="30" rx="12" fill="#0B4B46"/><rect y="18" width="320" height="12" fill="#0B4B46"/>' +
+      '<rect x="16" y="11" width="120" height="8" rx="4" fill="#F7FBF9" opacity="0.85"/>' + face(s.face, 16, 44, 96) + bars(128, 50, [150, 120, 96, 136, 80]) +
+      '<rect x="16" y="168" width="288" height="44" rx="6" fill="#F7F1E8"/><text x="24" y="186" font-size="10" font-family="ui-monospace, monospace" fill="#18211F" opacity="0.6" direction="ltr">P&lt;SPECIMEN&lt;&lt;FICTIF&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</text>' +
+      '<text x="24" y="202" font-size="10" font-family="ui-monospace, monospace" fill="#18211F" opacity="0.6" direction="ltr">0000000000&lt;0XXX0000000&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;0</text>';
+    else if (s.slot === "front") body = '<rect width="320" height="202" rx="14" fill="' + tone[0] + '"/><rect width="320" height="34" rx="14" fill="' + tone[1] + '"/><rect y="20" width="320" height="14" fill="' + tone[1] + '"/>' +
+      '<rect x="16" y="13" width="140" height="8" rx="4" fill="#FFF9F2" opacity="0.85"/>' + face(s.face, 16, 48, 104) + bars(136, 56, [150, 112, 132, 90]) +
+      '<rect x="136" y="150" width="96" height="22" rx="4" fill="none" stroke="#18211F" stroke-opacity="0.3"/>';
+    else { body = '<rect width="320" height="202" rx="14" fill="' + tone[0] + '"/>' + bars(20, 26, [220, 180, 200, 140, 190, 120]) + '<rect x="20" y="124" width="280" height="50" rx="6" fill="#FFF9F2"/>';
+      for (var i = 0; i < 34; i++) body += '<rect x="' + (28 + i * 7.6) + '" y="132" width="' + (i % 3 === 0 ? 3 : 1.6) + '" height="34" fill="#18211F" opacity="0.45"/>'; }
+    var wm = '<g transform="translate(160 ' + H / 2 + ') rotate(-18)"><rect x="-128" y="-17" width="256" height="34" rx="17" fill="#FFF9F2"/>' +
+      '<text x="0" y="6" text-anchor="middle" font-size="16" font-weight="700" letter-spacing="' + (L === "ar" ? 0 : 1.5) + '" fill="#A84F32">' + esc(t("admission.identity.watermark")) + "</text></g>";
+    return '<svg viewBox="0 0 ' + W0 + " " + H + '" role="img" aria-label="' + esc(name) + '"><defs><filter id="' + blur + '"><feGaussianBlur stdDeviation="3.2"/></filter></defs>' +
+      "<g" + (s.blur ? ' filter="url(#' + blur + ')"' : "") + ">" + body + "</g>" + expText + wm + "</svg>";
+  }
+  function specimenFigure(id) {
+    var s = SPEC[id], expired = s.exp && s.exp < SA.iso(new Date());
+    return "<figure>" + specimen(id) + "<figcaption><strong>" + esc(t("admission.identity.slot." + s.slot)) + "</strong>" +
+      (s.exp ? "<span>" + esc(t("admission.identity.expires", { date: expDate(s.exp) })) + (expired ? " · " : "") + "</span>" : "") +
+      (expired ? '<span class="badge badge--warn">' + icon("alert") + esc(t("admin.dossier.expired")) + "</span>" : "") +
+      '<span class="fict">' + icon("info") + h("c.specimen") + "</span></figcaption></figure>";
+  }
+
+  /* ---------------- shell ---------------- */
+  var view = document.getElementById("view"), nav = document.getElementById("nav"), who = document.getElementById("who");
+  var signedIn = true, sessionAdmin = ME, filters = { status: "all", q: "", wilaya: "all" };
+  var NAV = [["overview", "grid"], ["applications", "doc"], ["sitters", "users"], ["reviews", "flag"], ["settings", "key"]];
+  function routeOf() { var hsh = location.hash.replace(/^#/, ""); return hsh || "overview"; }
+  function renderNav(route) {
+    var c = counts(), todo = c.submitted + c.inReview;
+    var top = route.indexOf("dossier/") === 0 ? "applications" : route;
+    nav.innerHTML = signedIn ? NAV.map(function (n) {
+      return '<li><a href="#' + n[0] + '"' + (top === n[0] ? ' aria-current="page"' : "") + ">" + icon(n[1]) + "<span>" + esc(t("admin.nav." + n[0])) + "</span>" +
+        (n[0] === "applications" && todo ? '<span class="n"><span class="sr-only">' + esc(t("c.workload")) + " : </span>" + todo + "</span>" : "") + "</a></li>";
+    }).join("") : "";
+    var cur = nav.querySelector("[aria-current]");
+    if (cur && window.matchMedia("(max-width: 1023.98px)").matches) { var ul = nav, r = cur.getBoundingClientRect(), u = ul.getBoundingClientRect();
+      if (r.right > u.right || r.left < u.left) ul.scrollLeft += (r.left + r.width / 2) - (u.left + u.width / 2); }
+    navEdge();
+    who.innerHTML = signedIn ? "<span>" + esc(t("admin.signedInAs")) + "</span><strong>" + bdi(sessionAdmin) + "</strong><span>" + esc(t("admin.login.fictional")) + "</span>" +
+      '<button class="linkbtn" type="button" data-act="signout">' + icon("exit", "mirror") + "<span>" + esc(t("admin.signOut")) + "</span></button>" : "";
+  }
+  /* The scroll row fades at its end only while there is more to see. */
+  function navEdge() { var max = nav.scrollWidth - nav.clientWidth; nav.classList.toggle("at-end", max <= 1 || Math.abs(nav.scrollLeft) >= max - 1); }
+  nav.addEventListener("scroll", navEdge, { passive: true });
+  function heading(title, intro) { return '<div class="vh"><h1 tabindex="-1">' + esc(title) + "</h1>" + (intro ? "<p>" + esc(intro) + "</p>" : "") + "</div>"; }
+
+  function eventText(e, a) {
+    return esc(t("admission.event." + e.action)) + (a ? " — " + bdi(fullName(a)) : "");
+  }
+  function viewOverview() {
+    var c = counts();
+    var group = function (status, key) {
+      var list = APPS.filter(function (a) { return a.status === status; });
+      return '<section class="card" aria-labelledby="g-' + status + '"><h2 id="g-' + status + '"><span class="big">' + list.length + "</span><span>" + esc(t(key)) + "</span></h2>" +
+        (list.length ? "<ul>" + list.map(function (a) {
+          return '<li><a href="#dossier/' + a.id + '"><span class="nm">' + bdi(fullName(a)) + '</span><span class="mt">' + esc(wil(a.wilaya)) + " · " + h("c.submittedOn", { date: dShort(at(a.days)) }) + "</span>" + icon("next", "mirror") + "</a></li>";
+        }).join("") + "</ul>" : '<p class="empty">' + h("c.nothingWaiting") + "</p>") + "</section>";
+    };
+    var led = [["correction", t("admin.overview.tile.correction"), "#applications?correction"], ["approved", t("admin.overview.tile.approved"), "#sitters"],
+      ["suspended", t("admin.overview.tile.suspended"), "#sitters"], ["rejected", t("c.rejectedPl"), "#applications?rejected"], ["withdrawn", t("c.withdrawnPl"), "#applications?withdrawn"]];
+    var events = [];
+    APPS.forEach(function (a) { a.history.forEach(function (e) { if (/approve|requestCorrection|reject|suspend|reinstate/.test(e.action)) events.push({ e: e, a: a }); }); });
+    events.sort(function (x, y) { return y.e.at - x.e.at; });
+    return heading(t("admin.nav.overview"), t("admin.overview.intro")) +
+      '<section aria-labelledby="wl-h" style="display:grid;gap:12px"><h2 class="sec" id="wl-h">' + h("c.workload") + '</h2><div class="work">' +
+      group("submitted", "admin.overview.tile.submitted") + group("inReview", "admin.overview.tile.inReview") + "</div></section>" +
+      '<section aria-labelledby="el-h" style="display:grid;gap:12px"><h2 class="sec" id="el-h">' + h("c.elsewhere") + '</h2><dl class="ledger">' + led.map(function (l) {
+        return '<div><dt><a href="' + l[2] + '">' + (l[0] === "rejected" || l[0] === "withdrawn" ? h(l[0] === "rejected" ? "c.rejectedPl" : "c.withdrawnPl") : esc(l[1])) + "</a></dt><dd>" + c[l[0]] + "</dd></div>";
+      }).join("") + "</dl></section>" +
+      '<section aria-labelledby="rd-h" style="display:grid;gap:12px"><h2 class="sec" id="rd-h">' + esc(t("admin.overview.recent")) + "</h2>" +
+      (events.length ? '<ul class="events">' + events.slice(0, 5).map(function (x) {
+        return "<li>" + icon(EV_ICON[x.e.action]) + "<div>" + eventText(x.e, x.a) + '<span class="by">' + h("c.by", { name: iso2(x.e.by) }) + "</span>" +
+          (x.e.reason ? '<span class="quote" dir="auto">« ' + esc(x.e.reason) + " »</span>" : "") + "</div><time>" + esc(dShort(x.e.at)) + "</time></li>";
+      }).join("") + "</ul>" : "<p>" + esc(t("admin.overview.noDecisions")) + "</p>") + "</section>";
+  }
+
+  function filtered() {
+    var q = filters.q.trim().toLowerCase();
+    return APPS.filter(function (a) {
+      if (filters.status !== "all" && a.status !== filters.status) return false;
+      if (filters.wilaya !== "all" && a.wilaya !== filters.wilaya) return false;
+      if (q && (fullName(a) + " " + W[a.wilaya].join(" ")).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    }).sort(function (x, y) { return x.days - y.days; });
+  }
+  function rowsHTML() {
+    var list = filtered();
+    if (!list.length) return '<div class="empty-state"><p>' + esc(t("admin.applications.empty")) + '</p><button class="pill pill--quiet pill--small" type="button" data-act="clear">' + esc(t("admin.applications.clear")) + "</button></div>";
+    return '<table class="apps"><thead><tr><th scope="col">' + h("c.colName") + '</th><th scope="col">' + esc(t("admin.applications.wilaya")) + '</th><th scope="col">' + esc(t("admin.applications.status")) +
+      '</th><th scope="col">' + h("c.colSubmitted") + '</th><th scope="col">' + esc(t("admin.dossier.assessment")) + '</th><th scope="col"><span class="sr-only">' + esc(t("admin.dossier.back")) + "</span></th></tr></thead><tbody>" +
+      list.map(function (a) {
+        return '<tr><td class="nm"><a href="#dossier/' + a.id + '">' + bdi(fullName(a)) + '</a><span class="sub">' + esc(t("admin.applications.fictional")) + "</span></td>" +
+          '<td data-label="' + esc(t("admin.applications.wilaya")) + '">' + esc(wil(a.wilaya)) + '</td><td data-label="' + esc(t("admin.applications.status")) + '">' + badge(a.status) + "</td>" +
+          '<td data-label="' + esc(t("c.colSubmitted")) + '"><time class="num">' + esc(dShort(at(a.days))) + '</time></td><td data-label="' + esc(t("admin.dossier.assessment")) + '">' + qual(a) + "</td>" +
+          '<td class="go" aria-hidden="true">' + icon("next", "mirror") + "</td></tr>";
+      }).join("") + "</tbody></table>";
+  }
+  function viewApplications() {
+    var c = counts(), order = ["submitted", "inReview", "correction", "approved", "suspended", "rejected", "withdrawn"];
+    var chips = '<li><button class="chip" type="button" data-status="all" aria-pressed="' + (filters.status === "all") + '">' + esc(t("admin.applications.allStatuses")) + ' <span class="ct">' + APPS.length + "</span></button></li>" +
+      order.filter(function (s) { return c[s]; }).map(function (s) {
+        return '<li><button class="chip" type="button" data-status="' + s + '" aria-pressed="' + (filters.status === s) + '">' + icon(STATUS[s][0], "i16") + esc(t("admission.status." + s)) + ' <span class="ct">' + c[s] + "</span></button></li>";
+      }).join("");
+    var wilayas = Object.keys(W).filter(function (k) { return APPS.some(function (a) { return a.wilaya === k; }); }).sort(function (x, y) { return wil(x).localeCompare(wil(y), SA.locale); });
+    return heading(t("admin.nav.applications"), t("admin.applications.intro")) +
+      '<div class="filters"><div role="group" aria-label="' + esc(t("admin.applications.status")) + '"><ul class="chips">' + chips + "</ul></div>" +
+      '<div class="fl-row"><div class="field"><label for="q">' + esc(t("admin.applications.search")) + '</label><input type="search" id="q" value="' + esc(filters.q) + '" autocomplete="off"></div>' +
+      '<div class="field"><label for="wf">' + esc(t("admin.applications.wilaya")) + '</label><select id="wf"><option value="all">' + esc(t("admin.applications.allWilayas")) + "</option>" +
+      wilayas.map(function (k) { return '<option value="' + k + '"' + (filters.wilaya === k ? " selected" : "") + ">" + esc(wil(k)) + "</option>"; }).join("") + "</select></div>" +
+      '<button class="linkbtn" type="button" data-act="clear">' + esc(t("admin.applications.clear")) + "</button></div>" +
+      '<p class="shown" id="shown" aria-live="polite"></p></div><div id="rows"></div>';
+  }
+  function refreshRows() {
+    var list = filtered();
+    document.getElementById("shown").innerHTML = "<span>" + esc(t("admin.applications.shown", { n: list.length, total: APPS.length })) + "</span>";
+    document.getElementById("rows").innerHTML = rowsHTML();
+    view.querySelectorAll(".chip").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.status === filters.status)); });
+  }
+
+  /* ---------------- dossier ---------------- */
+  function kv(rows) { return '<dl class="kv">' + rows.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>"; }).join("") + "</dl>"; }
+  var yn = function (v) { return '<span class="yn">' + (v === "yes" ? icon("check") + esc(t("ethala14.food.yes")) : v === "no" ? icon("x") + esc(t("ethala14.food.no")) : icon("ask") + esc(t("admission.capability.notEncountered"))) + "</span>"; };
+  function ageOf(b) { var p = b.split("-"), now = new Date(), y = now.getFullYear() - +p[0]; if (now.getMonth() + 1 < +p[1] || (now.getMonth() + 1 === +p[1] && now.getDate() < +p[2])) y--; return y; }
+  function phoneOf(a) { var d = a.birth.replace(/-/g, "").slice(0, 8); return "+213 6 " + d.slice(0, 2) + " " + d.slice(2, 4) + " " + d.slice(4, 6) + " " + d.slice(6, 8); }
+
+  function assessmentSection(a) {
+    var verdict = '<div class="card verdict"><p class="verdict-line' + (a.critical ? "" : " is-ok") + '">' + icon(a.critical ? "alert" : "ok") + "<span>" + esc(a.critical ? critText(a.critical) : t("admin.dossier.noCritical")) + '</span><span class="score">' +
+      esc(t("admission.quiz.score", { score: a.score, total: 10 })) + "</span></p><p>" + esc(t("admin.dossier.assessmentNote")) + "</p></div>";
+    var meta = '<p class="help">' + esc(t("admin.dossier.attempt", { n: 1 })) + " · " + esc(dLong(at(a.days + 1))) + (a.detailed ? " · " + h("c.version", { v: window.DOSSIER_ATTEMPT.version }) : "") + "</p>";
+    if (!a.detailed) return verdict + meta + '<p class="help">' + h("c.notesOnly") + "</p>";
+    var qs = window.DOSSIER_ATTEMPT.questions, wrong = qs.filter(function (q) { return !q.right; }), right = qs.filter(function (q) { return q.right; });
+    wrong.sort(function (x, y) { return (y.critical ? 1 : 0) - (x.critical ? 1 : 0); });
+    var item = function (q, n) {
+      return '<li class="card ans"><p class="ans-h"><span>' + esc(n) + "</span>" + (q.critical ? '<span class="badge badge--warn">' + icon("alert") + esc(t("admission.quiz.critical")) + "</span>" : "") + "</p>" +
+        '<p class="q">' + esc(q.scenario[L]) + "</p>" +
+        (q.right ? '<p class="row is-right">' + icon("ok") + '<span><span class="sr-only">' + esc(t("admission.quiz.correct")) + " — </span>" + esc(q.answer[L]) + "</span></p>"
+          : '<p class="row is-wrong">' + icon("x") + '<span><span class="lbl">' + h("c.applicantAnswer") + '</span> <span class="sr-only">(' + esc(t("admission.quiz.incorrect")) + ")</span> " + esc(q.answer[L]) + "</span></p>" +
+            '<p class="row is-right">' + icon("ok") + '<span><span class="lbl">' + esc(t("admission.quiz.rightAnswer")) + "</span> " + esc(q.correct[L]) + "</span></p>") + "</li>";
+    };
+    var idx = function (q) { return t("admission.quiz.progress", { current: qs.indexOf(q) + 1, total: qs.length }); };
+    return verdict + meta + "<h3>" + h("c.wrongAnswers", { n: wrong.length }) + '</h3><ul class="answers">' + wrong.map(function (q) { return item(q, idx(q)); }).join("") + "</ul>" +
+      '<details class="more"><summary>' + icon("next", "mirror") + h("c.rightAnswers", { n: right.length }) + '</summary><ul class="answers">' + right.map(function (q) { return item(q, idx(q)); }).join("") + "</ul></details>";
+  }
+
+  function railHTML(a) {
+    var done = CHECKS.filter(function (c) { return a.checks[c]; }).length;
+    if (a.flash) var flash = '<div class="fb fb--ok" role="status" tabindex="-1" id="dec-flash">' + icon("ok", "i22") + "<div><h3>" + h("c.decided") + "</h3></div></div>"; else flash = "";
+    var head = '<h2 id="s-decision" tabindex="-1">' + esc(t("admin.dossier.decision")) + "</h2>";
+    if (a.status === "submitted")
+      return head + '<p class="help">' + esc(t("admission.status.submitted")) + " — " + h("c.submittedOn", { date: dLong(at(a.days)) }) + '</p><button class="pill" type="button" data-act="start">' + icon("search") + "<span>" + esc(t("admin.decision.startReview")) + "</span></button>";
+    if (a.status !== "inReview") {
+      var last = a.history[a.history.length - 1], body = "";
+      if (a.status === "approved") body = "<p>" + esc(t("admin.dossier.approvedNote")) + ' <a href="#sitters">' + esc(t("admin.nav.sitters")) + "</a>.</p>" + (a.vis === "private" ? '<p class="help">' + esc(t("admin.decision.staysPrivate")) + "</p>" : "");
+      else if (a.status === "suspended") body = "<p>" + esc(t("admission.status.suspended")) + ' — <a href="#sitters">' + esc(t("admin.nav.sitters")) + "</a>.</p>";
+      else body = "<p>" + esc(t("admin.dossier.waiting." + a.status)) + "</p>";
+      if (a.reason && (a.status === "correction" || a.status === "rejected")) body += '<p class="help">' + esc(t("admin.decision.reasonForSitter")) + '</p><p class="quote-block" dir="auto">' + esc(a.reason) + "</p>";
+      if (a.status === "correction" && a.sections) body += '<p class="help">' + esc(t("admin.decision.sections")) + " : " + a.sections.map(function (s) { return esc(t("admission.section." + s)); }).join(", ") + "</p>";
+      return head + flash + '<div class="waiting">' + body + "</div>";
+    }
+    var all = done === CHECKS.length;
+    var mode = a.mode, err = a.err || {};
+    var opt = function (m, k) { return '<label class="opt"><input type="radio" name="mode" value="' + m + '"' + (mode === m ? " checked" : "") + "><span>" + esc(t(k)) + "</span></label>"; };
+    var panel = "";
+    var errP = function (k) { return err[k] ? '<p class="err" id="err-' + k + '">' + icon("alert") + "<span>" + err[k] + "</span></p>" : ""; };
+    var textField = function (id, labelKey, helpKey, min) {
+      var n = a.text.trim().length;
+      return '<div class="field"><label for="' + id + '">' + esc(t(labelKey)) + "</label>" + (helpKey ? '<p class="help" id="' + id + '-help">' + esc(t(helpKey)) + "</p>" : "") +
+        '<textarea id="' + id + '" rows="3" dir="auto" aria-describedby="' + (helpKey ? id + "-help " : "") + id + "-min" + (err.text ? " err-text" : "") + '"' + (err.text ? ' aria-invalid="true"' : "") + ">" + esc(a.text) + "</textarea>" +
+        '<p class="req"><span id="' + id + '-min">' + minText(min) + '</span><span class="count' + (n >= min ? " is-ok" : "") + '" data-min="' + min + '" aria-hidden="true">' + n + " / " + min + "</span></p>" + errP("text") + "</div>";
+    };
+    if (mode === "approve") {
+      panel = (all ? "" : '<p class="note">' + icon("info") + "<span>" + esc(t("admin.decision.allChecks")) + "</span></p>") + errP("checks") +
+        (a.critical ? textField("dec-text", "admin.decision.justification", "admin.decision.justificationHelp", 15) : "") +
+        '<p class="help">' + esc(t("admin.decision.staysPrivate")) + "</p>" +
+        '<button class="pill" type="button" data-act="decide">' + icon("ok") + "<span>" + esc(t("admin.decision.approve")) + "</span></button>";
+    } else if (mode === "requestCorrection") {
+      panel = '<fieldset class="choice"><legend>' + esc(t("admin.decision.sections")) + '</legend><div class="sections">' + SECTIONS.map(function (s) {
+          return '<label><input type="checkbox" value="' + s + '"' + (a.sel.indexOf(s) >= 0 ? " checked" : "") + (err.sections ? ' aria-describedby="err-sections"' : "") + "><span>" + esc(t("admission.section." + s)) + "</span></label>";
+        }).join("") + "</div></fieldset>" + errP("sections") +
+        (a.sel.indexOf("assessment") >= 0 ? '<p class="note">' + icon("info") + "<span>" + esc(t("admin.decision.reassessNote")) + "</span></p>" : "") +
+        textField("dec-text", "admin.decision.reasonForSitter", null, 3) +
+        '<button class="pill" type="button" data-act="decide">' + icon("pencil") + "<span>" + esc(t("admin.decision.requestCorrection")) + "</span></button>";
+    } else if (mode === "reject") {
+      panel = textField("dec-text", "admin.decision.reasonForSitter", null, 3) +
+        '<p class="help">' + esc(t("admin.dossier.waiting.rejected")) + "</p>" +
+        '<button class="pill pill--ending" type="button" data-act="decide">' + icon("x") + "<span>" + esc(t("admin.decision.reject")) + "</span></button>";
+    }
+    return head + '<p class="prereq' + (all ? " is-ok" : "") + '">' + icon(all ? "ok" : "info") + "<span>" + h("c.checksPrereq", { n: done, total: CHECKS.length }) + ' <a href="#s-checks" data-act="tochecks">' + h("c.toChecks") + "</a></span></p>" +
+      '<fieldset class="choice"><legend>' + h("c.chooseDecision") + "</legend>" + opt("approve", "admin.decision.approve") + opt("requestCorrection", "admin.decision.requestCorrection") + opt("reject", "admin.decision.reject") + "</fieldset>" +
+      '<div class="panel" id="panel">' + panel + "</div>";
+  }
+
+  function viewDossier(id) {
+    var a = byId(id);
+    if (!a) { location.hash = "#applications"; return ""; }
+    var detail = a.detailed;
+    var idxItems = [["s-private", t("admin.dossier.private")], ["s-experience", t("admission.section.experience")], ["s-care", t("admission.section.care")],
+      ["s-assessment", t("admin.dossier.assessment")], ["s-checks", t("admin.dossier.checklist")], ["s-decision", t("admin.dossier.decision")], ["s-history", t("c.history"), true]];
+    var docType = SPEC[a.ids[0]].doc;
+    var secs =
+      '<section class="dsec" id="s-private" aria-labelledby="h-private"><h2 class="sec" id="h-private">' + esc(t("admin.dossier.private")) + "</h2>" +
+        kv([[h("c.legalName"), bdi(fullName(a))], [h("c.birth"), esc(dLong(new Date(a.birth + "T12:00:00"))) + " · " + esc(t("admin.dossier.age", { n: ageOf(a.birth) }))],
+            [h("c.phone"), '<span dir="ltr" class="num">' + esc(phoneOf(a)) + '</span><span class="help">' + esc(t("admin.dossier.phoneNote")) + "</span>"],
+            [esc(t("admin.applications.wilaya")), esc(wil(a.wilaya))]]) +
+        "<h3>" + esc(t("admin.dossier.identity")) + ' — <span style="font-weight:400">' + esc(t("admission.identity.type." + docType)) + "</span></h3>" +
+        '<div class="specs">' + a.ids.map(specimenFigure).join("") + "</div>" +
+        '<p class="note">' + icon("eyeoff") + "<span>" + esc(t("admin.dossier.manualCompare")) + "</span></p></section>" +
+      '<section class="dsec" id="s-experience" aria-labelledby="h-exp"><h2 class="sec" id="h-exp">' + esc(t("admission.section.experience")) + "</h2>" +
+        (detail ? "<p>" + esc(t("profile.experienceYears_other", { count: 3 })) + "</p>" +
+          kv([[esc(t("sitterExperience.paidBefore.label")), yn("yes")], [esc(t("sitterExperience.reactiveAnimals.label")), yn("no")], [esc(t("sitterExperience.multipleAnimals.label")), yn("no")],
+              [esc(t("sitterExperience.specialNeeds.label")), yn("no")], [esc(t("sitterExperience.puppiesKittens.label")), yn("unknown")], [esc(t("sitterExperience.oralMedication.label")), yn("unknown")]]) +
+          "<h3>" + h("c.limits") + '</h3><p class="quote-block" dir="auto">' + (L === "ar" ? "لا يمكنني استقبال كلب كبير: شقتي صغيرة جدًا." : "Je ne peux pas accueillir de grand chien : mon appartement est trop petit.") + "</p>"
+          : '<p class="help">' + h("c.notDetailed") + "</p>") + "</section>" +
+      '<section class="dsec" id="s-care" aria-labelledby="h-care"><h2 class="sec" id="h-care">' + esc(t("admission.section.care")) + "</h2>" +
+        kv([[h("c.services"), a.services.length ? a.services.map(function (s) { return esc(t(s === "walk" ? "care.walk" : s === "boarding" ? "care.boarding" : "care.atOwner")); }).join(", ") : "—"],
+            [h("c.species"), a.species.length ? a.species.map(function (s) { return esc(t("species." + s)); }).join(", ") : "—"]].concat(detail ? [
+            [esc(t("pets.dog.walksPerDay")), h("c.walks", { n: 3 })], [esc(t("sitterCare.dog.offLeashLabel")), yn("no")], [esc(t("sitterCare.transportLabel")), esc(t("sitterCare.transport.onFoot"))],
+            [esc(t("sitterCare.canReachVetLabel")), yn("yes")],
+            [esc(t("sitterCare.emergencyPlanLabel")), '<span dir="auto">' + (L === "ar" ? "سأتصل بالمالك أولاً، ثم بأقرب طبيب بيطري أعرفه مسبقاً." : "J'appellerais d'abord le propriétaire, puis le vétérinaire le plus proche, que je connais déjà.") + "</span>"]] : [])) +
+        (detail ? "" : '<p class="help">' + h("c.notDetailed") + "</p>") + "</section>" +
+      '<section class="dsec" id="s-assessment" aria-labelledby="h-assess"><h2 class="sec" id="h-assess">' + esc(t("admin.dossier.assessment")) + "</h2>" + assessmentSection(a) + "</section>" +
+      '<section class="dsec" id="s-checks" aria-labelledby="h-checks"><h2 class="sec" id="h-checks">' + esc(t("admin.dossier.checklist")) + '</h2><p class="count-line" id="checks-count"></p>' +
+        '<div class="checks">' + CHECKS.map(function (c) {
+          return '<label class="opt"><input type="checkbox" data-check="' + c + '"' + (a.checks[c] ? " checked" : "") + (a.status !== "inReview" ? " disabled" : "") + "><span>" + esc(t("admin.check." + c)) + "</span></label>";
+        }).join("") + "</div></section>";
+    var hist = '<section class="dsec" id="s-history" aria-labelledby="h-hist"><h2 class="sec" id="h-hist">' + h("c.history") + '</h2><ul class="events">' + a.history.slice().reverse().map(function (e) {
+      return "<li>" + icon(EV_ICON[e.action]) + "<div>" + esc(t("admission.event." + e.action)) + '<span class="by">' + (e.by ? h("c.by", { name: iso2(e.by) }) : esc(t("admin.dossier.bySitter"))) + "</span>" +
+        (e.reason ? '<span class="quote" dir="auto">« ' + esc(e.reason) + " »</span>" : "") + (e.grant ? '<span class="quote">' + esc(t("admin.dossier.reassessment", { date: dShort(e.at), name: iso2(e.by) })) + "</span>" : "") +
+        "</div><time>" + esc(dShort(e.at)) + "</time></li>";
+    }).join("") + "</ul></section>";
+    return '<div class="d-top"><a class="linkbtn" href="#applications">' + icon("back", "mirror") + "<span>" + esc(t("admin.dossier.back")) + "</span></a>" +
+      '<div class="d-title"><h1 tabindex="-1" style="font-size:var(--fs-h1);letter-spacing:-0.025em">' + bdi(fullName(a)) + '</h1><span id="d-badge">' + badge(a.status) + "</span></div>" +
+      '<p class="d-meta"><span>' + h("c.submittedOn", { date: dLong(at(a.days)) }) + "</span><span>" + esc(wil(a.wilaya)) + "</span><span>" + esc(t("admin.applications.fictional")) + "</span></p></div>" +
+      '<nav class="index" aria-label="' + esc(t("c.dossierIndex")) + '" data-composed="c.dossierIndex"><ul>' + idxItems.map(function (x) { return '<li><a href="#' + x[0] + '" data-target="' + x[0] + '">' + (x[2] ? h("c.history") : esc(x[1])) + "</a></li>"; }).join("") + "</ul></nav>" +
+      '<div class="d-grid"><div class="secs">' + secs + '</div><aside class="rail" aria-labelledby="s-decision"><div class="rail-in card" id="rail">' + railHTML(a) + '</div></aside><div class="hist">' + hist + "</div></div>";
+  }
+
+  function updateChecksCount(a) {
+    var n = CHECKS.filter(function (c) { return a.checks[c]; }).length, el = document.getElementById("checks-count");
+    if (el) el.innerHTML = icon(n === CHECKS.length ? "ok" : "info") + "<span>" + h("c.checksDone", { n: "<strong>" + n + "</strong>", total: CHECKS.length }).replace("&lt;strong&gt;", "<strong>").replace("&lt;/strong&gt;", "</strong>") + "</span>";
+  }
+  var observer = null;
+  function watchSections() {
+    if (observer) observer.disconnect();
+    var links = view.querySelectorAll(".index a");
+    var set = function (id) { links.forEach(function (l) { if (l.dataset.target === id) l.setAttribute("aria-current", "true"); else l.removeAttribute("aria-current"); }); };
+    var targets = ["s-private", "s-experience", "s-care", "s-assessment", "s-checks", "s-history"].map(function (i) { return document.getElementById(i); });
+    if (window.matchMedia("(max-width: 1023.98px)").matches) { var r = view.querySelector(".rail"); r.dataset.index = "s-decision"; targets.splice(5, 0, r); }
+    var visible = {};
+    observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { visible[e.target.id || e.target.dataset.index] = e.isIntersecting; });
+      var first = targets.filter(function (el) { return visible[el.id || el.dataset.index]; })[0];
+      if (first) set(first.id || first.dataset.index);
+    }, { rootMargin: "-80px 0px -55% 0px" });
+    targets.forEach(function (el) { observer.observe(el); });
+    set("s-private");
+    view._setIndex = set;
+  }
+
+  function railRender(a, focusSel) {
+    var rail = document.getElementById("rail");
+    rail.innerHTML = railHTML(a);
+    document.getElementById("d-badge").innerHTML = badge(a.status);
+    renderNav(routeOf());
+    if (focusSel) { var f = rail.querySelector(focusSel); if (f) f.focus(); }
+  }
+
+  function validate(a) {
+    var err = {}, n = a.text.trim().length, all = CHECKS.every(function (c) { return a.checks[c]; });
+    if (a.mode === "approve") {
+      if (!all) err.checks = esc(t("admin.decision.allChecks"));
+      if (a.critical && n < 15) err.text = esc(t("admin.decision.justificationRequired", { min: 15 }));
+    } else if (a.mode === "requestCorrection") {
+      if (!a.sel.length) err.sections = esc(t("admin.decision.sectionsRequired"));
+      if (n < 3) err.text = esc(t("admin.decision.reasonRequired")) + " " + minText(3);
+    } else if (a.mode === "reject") {
+      if (n < 3) err.text = esc(t("admin.decision.reasonRequired")) + " " + minText(3);
+    }
+    return err;
+  }
+
+  /* ---------------- confirmation dialog (decisions, suspend, reinstate) ---------------- */
+  var dlg = document.getElementById("dec-dlg"), dlgCtx = null;
+  SA.wireDialog(dlg);
+  function openConfirm(ctx) {
+    dlgCtx = ctx;
+    document.getElementById("dec-icon").innerHTML = icon(ctx.icon, "i22");
+    document.getElementById("dec-h").textContent = ctx.title;
+    document.getElementById("dec-h").setAttribute("data-composed", "c.confirm*"); /* every dialog title is composed */
+    document.getElementById("dec-d").innerHTML = ctx.body;
+    var field = document.getElementById("dec-field"), ta = document.getElementById("dec-reason");
+    field.hidden = !ctx.reason;
+    document.getElementById("dec-err").innerHTML = "";
+    ta.removeAttribute("aria-invalid");
+    if (ctx.reason) { document.getElementById("dec-label").textContent = t("admin.decision.reason"); document.getElementById("dec-min").innerHTML = minText(3); ta.value = ctx.prefill || ""; dlgCount(); }
+    var btn = document.getElementById("dec-confirm");
+    btn.className = "pill" + (ctx.ending ? " pill--ending" : "");
+    btn.innerHTML = "<span>" + esc(ctx.confirm) + "</span>";
+    SA.openDialog(dlg, dlg.querySelector("[data-close]"));
+  }
+  function dlgCount() {
+    var n = document.getElementById("dec-reason").value.trim().length, c = document.getElementById("dec-count");
+    c.textContent = n + " / 3"; c.classList.toggle("is-ok", n >= 3);
+  }
+  document.getElementById("dec-reason").addEventListener("input", dlgCount);
+  document.getElementById("dec-confirm").addEventListener("click", function () {
+    var btn = this, ctx = dlgCtx;
+    if (!ctx) return;
+    if (ctx.reason) {
+      var ta = document.getElementById("dec-reason");
+      if (ta.value.trim().length < 3) {
+        ta.setAttribute("aria-invalid", "true"); ta.setAttribute("aria-describedby", "dec-req dec-err");
+        document.getElementById("dec-err").innerHTML = '<p class="err">' + icon("alert") + "<span>" + esc(t("admin.decision.reasonRequired")) + " " + minText(3) + "</span></p>";
+        ta.focus(); return;
+      }
+      ctx.reasonText = ta.value.trim();
+    }
+    dlg.setAttribute("data-busy", "");
+    SA.busy(btn, t("c.saving"), 650, function () {
+      dlg.removeAttribute("data-busy");
+      SA.closeDialog(dlg, function () { ctx.apply(ctx); dlgCtx = null; });
+    });
+  });
+
+  function decide(a) {
+    var name = fullName(a);
+    var ctx = { title: "", body: "", confirm: t("admin.decision.confirm." + a.mode), icon: "ok", ending: a.mode === "reject", apply: function () { applyDecision(a); } };
+    if (a.mode === "approve") { ctx.title = t("c.confirmApprove", { name: iso2(name) }); ctx.body = "<p>" + esc(t("admin.decision.staysPrivate")) + "</p>" +
+      (a.critical ? "<p><strong>" + esc(t("admin.decision.justification")) + '</strong></p><p class="quote-block reason-preview" dir="auto">' + esc(a.text.trim()) + "</p>" : ""); }
+    if (a.mode === "requestCorrection") {
+      ctx.icon = "pencil"; ctx.title = t("c.confirmCorrection", { name: iso2(name) });
+      ctx.body = "<p><strong>" + esc(t("admin.decision.sections")) + '</strong></p><ul class="secs-list">' + a.sel.map(function (s) { return "<li>" + esc(t("admission.section." + s)) + "</li>"; }).join("") + "</ul>" +
+        (a.sel.indexOf("assessment") >= 0 ? "<p>" + esc(t("admin.decision.reassessNote")) + "</p>" : "") +
+        '<p><strong>' + esc(t("admin.decision.reasonForSitter")) + '</strong></p><p class="quote-block reason-preview" dir="auto">' + esc(a.text.trim()) + "</p>";
+    }
+    if (a.mode === "reject") {
+      ctx.icon = "alert"; ctx.title = t("c.confirmReject", { name: iso2(name) });
+      ctx.body = "<p>" + esc(t("admin.dossier.waiting.rejected")) + '</p><p><strong>' + esc(t("admin.decision.reasonForSitter")) + '</strong></p><p class="quote-block reason-preview" dir="auto">' + esc(a.text.trim()) + "</p>";
+    }
+    openConfirm(ctx);
+  }
+  function applyDecision(a) {
+    var map = { approve: "approved", requestCorrection: "correction", reject: "rejected" };
+    var e = ev(a.mode, 0, sessionAdmin);
+    if (a.mode !== "approve") { e.reason = a.text.trim(); a.reason = e.reason; } else if (a.critical) e.reason = a.text.trim();
+    if (a.mode === "requestCorrection") { a.sections = a.sel.slice(); if (a.sel.indexOf("assessment") >= 0) e.grant = true; }
+    a.history.push(e);
+    a.status = map[a.mode];
+    if (a.status === "approved") a.vis = "private";
+    a.flash = true; a.mode = null; a.err = null;
+    railRender(a, "#dec-flash");
+    view.querySelectorAll("[data-check]").forEach(function (c) { c.disabled = true; });
+    var hs = document.querySelector("#s-history .events");
+    if (hs) hs.insertAdjacentHTML("afterbegin", "<li>" + icon(EV_ICON[e.action]) + "<div>" + esc(t("admission.event." + e.action)) + '<span class="by">' + h("c.by", { name: iso2(e.by) }) + "</span>" +
+      (e.reason ? '<span class="quote" dir="auto">« ' + esc(e.reason) + " »</span>" : "") + (e.grant ? '<span class="quote">' + esc(t("admin.dossier.reassessment", { date: dShort(e.at), name: iso2(e.by) })) + "</span>" : "") + "</div><time>" + esc(dShort(e.at)) + "</time></li>");
+  }
+
+  /* ---------------- sitters, reviews, session ---------------- */
+  function viewSitters() {
+    var list = APPS.filter(function (a) { return a.status === "approved" || a.status === "suspended"; });
+    return heading(t("admin.nav.sitters"), t("admin.sitters.intro")) + '<ul class="sit-list">' + list.map(function (a) {
+      var vis = a.status === "suspended" ? "suspended" : (a.vis || "visible");
+      return '<li class="sit"><span class="nm"><a href="#dossier/' + a.id + '">' + bdi(fullName(a)) + '</a></span><span class="wil">' + esc(wil(a.wilaya)) + "</span>" +
+        '<span class="vis">' + badge(a.status) + " " + h("c.profileVis", { v: t("admin.sitters.visibility." + vis) }) + "</span>" +
+        '<span class="act">' + (a.status === "suspended"
+          ? '<button class="pill pill--quiet pill--small" type="button" data-act="reinstate" data-id="' + a.id + '">' + icon("refresh") + "<span>" + esc(t("admin.sitters.reinstate")) + "</span></button>"
+          : '<button class="pill pill--ending pill--small" type="button" data-act="suspend" data-id="' + a.id + '">' + icon("eyeoff") + "<span>" + esc(t("admin.sitters.suspend")) + "</span></button>") + "</span>" +
+        (a.status === "suspended" && a.suspendReason ? '<span class="why">' + esc(t("admin.sitters.suspendedBecause")) + ' <span dir="auto">' + esc(a.suspendReason) + "</span></span>" : "") + "</li>";
+    }).join("") + "</ul>";
+  }
+  function viewReviews() {
+    return heading(t("admin.nav.reviews"), t("admin.reviews.intro")) + '<div class="card empty-state" style="padding:28px 24px">' + icon("flag", "i24") + "<p>" + esc(t("admin.reviews.empty")) + "</p></div>";
+  }
+  function viewSession() {
+    return heading(t("admin.nav.settings")) + '<div class="session">' +
+      kv([[esc(t("admin.settings.identity")), bdi(sessionAdmin) + '<span class="help">' + esc(t("admin.login.fictional")) + "</span>"], [esc(t("admin.settings.since")), esc(dLong(new Date()))],
+          [esc(t("admin.settings.storage")), esc(t("admin.settings.storageValue"))]]) + "</div>" +
+      '<p class="note">' + icon("shield") + "<span>" + esc(t("admin.settings.security")) + "</span></p>" +
+      '<div><button class="pill pill--quiet" type="button" data-act="signout">' + icon("exit", "mirror") + "<span>" + esc(t("admin.signOut")) + "</span></button></div>";
+  }
+  function viewLogin() {
+    return heading(t("admin.login.title"), t("admin.login.intro")) + '<form class="login" id="login">' +
+      (signedOutFlash ? '<div class="fb fb--ok" role="status">' + icon("ok", "i22") + "<div><h3>" + h("c.signedOut") + "</h3></div></div>" : "") +
+      '<div class="demo">' + icon("info", "i22") + "<div><p>" + esc(t("admin.login.demoTitle")) + "</p><p>" + esc(t("admin.login.demoBody")) + "</p></div></div>" +
+      '<fieldset class="choice"><legend>' + esc(t("admin.login.choose")) + "</legend>" + ["Nadia K.", "Samir O."].map(function (n, i) {
+        return '<label class="opt"><input type="radio" name="who" value="' + n + '"' + (i === 0 ? " checked" : "") + "><span>" + bdi(n) + "<small>" + esc(t("admin.login.fictional")) + "</small></span></label>";
+      }).join("") + '</fieldset><div><button class="pill" type="submit">' + icon("key") + "<span>" + esc(t("admin.login.enter")) + "</span></button></div></form>";
+  }
+  var signedOutFlash = false;
+
+  /* ---------------- router ---------------- */
+  var current = null;
+  function render(opts) {
+    var route = routeOf();
+    if (!signedIn) { renderNav(route); view.innerHTML = viewLogin(); current = "login"; afterRender(opts); return; }
+    if (route.indexOf("applications?") === 0) { filters.status = route.split("?")[1]; history.replaceState(null, "", "#applications"); route = "applications"; }
+    renderNav(route);
+    if (route === "overview") view.innerHTML = viewOverview();
+    else if (route === "applications") { view.innerHTML = viewApplications(); refreshRows(); }
+    else if (route.indexOf("dossier/") === 0) { view.innerHTML = viewDossier(route.slice(8)); var a = byId(route.slice(8)); if (a) { updateChecksCount(a); watchSections(); } }
+    else if (route === "sitters") view.innerHTML = viewSitters();
+    else if (route === "reviews") view.innerHTML = viewReviews();
+    else if (route === "settings") view.innerHTML = viewSession();
+    else { location.hash = "#overview"; return; }
+    current = route;
+    afterRender(opts);
+  }
+  function afterRender(opts) {
+    if (opts && opts.initial) return;
+    window.scrollTo(0, 0);
+    var h1 = view.querySelector("h1"); if (h1) h1.focus({ preventScroll: true });
+  }
+  window.addEventListener("hashchange", function () {
+    var r = routeOf();
+    if (/^s-/.test(r)) return; // in-page section anchor
+    render();
+  });
+
+  /* ---------------- events ---------------- */
+  var curApp = function () { return current && current.indexOf("dossier/") === 0 ? byId(current.slice(8)) : null; };
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-act], .chip, .index a");
+    if (!b) return;
+    if (b.matches(".index a")) {
+      e.preventDefault();
+      var tgt = document.getElementById(b.dataset.target);
+      tgt.scrollIntoView({ behavior: SA.reduce.matches ? "auto" : "smooth", block: "start" });
+      var focusEl = tgt.matches("section") ? tgt.querySelector("h2") : tgt;
+      if (focusEl) { focusEl.setAttribute("tabindex", "-1"); focusEl.focus({ preventScroll: true }); }
+      if (view._setIndex) view._setIndex(b.dataset.target === "s-decision" ? "s-decision" : b.dataset.target);
+      return;
+    }
+    if (b.matches(".chip")) { filters.status = b.dataset.status; refreshRows(); return; }
+    var act = b.dataset.act, a = curApp();
+    if (act === "clear") { filters = { status: "all", q: "", wilaya: "all" }; view.innerHTML = viewApplications(); refreshRows(); document.getElementById("q").focus(); }
+    if (act === "tochecks") { e.preventDefault(); var s = document.getElementById("s-checks"); s.scrollIntoView({ behavior: SA.reduce.matches ? "auto" : "smooth" }); s.querySelector("input").focus({ preventScroll: true }); }
+    if (act === "start" && a) {
+      SA.busy(b, t("c.saving"), 500, function () { a.history.push(ev("startReview", 0, sessionAdmin)); a.status = "inReview"; railRender(a, "#s-decision");
+        view.querySelectorAll("[data-check]").forEach(function (c) { c.disabled = false; });
+        document.querySelector("#s-history .events").insertAdjacentHTML("afterbegin", "<li>" + icon("search") + "<div>" + esc(t("admission.event.startReview")) + '<span class="by">' + h("c.by", { name: iso2(sessionAdmin) }) + "</span></div><time>" + esc(dShort(new Date())) + "</time></li>"); });
+    }
+    if (act === "decide" && a) {
+      a.err = validate(a);
+      if (Object.keys(a.err).length) {
+        railRender(a);
+        var first = document.querySelector("#panel [aria-invalid='true'], #err-sections, #err-checks");
+        if (a.err.text) document.getElementById("dec-text").focus();
+        else if (a.err.sections) document.querySelector("#panel .sections input").focus();
+        else if (a.err.checks) { var p = document.getElementById("err-checks"); p.setAttribute("tabindex", "-1"); p.focus(); }
+        return;
+      }
+      decide(a);
+    }
+    if (act === "suspend" || act === "reinstate") {
+      var s2 = byId(b.dataset.id), sus = act === "suspend";
+      openConfirm({ icon: sus ? "eyeoff" : "refresh", title: t(sus ? "c.confirmSuspend" : "c.confirmReinstate", { name: iso2(fullName(s2)) }), body: sus ? "<p>" + esc(t("admin.sitters.intro")) + "</p>" : "",
+        reason: true, confirm: t(sus ? "admin.sitters.confirmSuspend" : "admin.sitters.confirmReinstate"), ending: sus,
+        apply: function (ctx) { var e2 = ev(act, 0, sessionAdmin, { reason: ctx.reasonText }); s2.history.push(e2); s2.status = sus ? "suspended" : "approved"; s2.suspendReason = sus ? ctx.reasonText : null;
+          view.innerHTML = viewSitters(); renderNav("sitters"); var nb = view.querySelector('[data-id="' + s2.id + '"]'); if (nb) nb.focus(); } });
+    }
+    if (act === "signout") { signedIn = false; signedOutFlash = true; history.replaceState(null, "", "#overview"); render(); }
+  });
+  document.addEventListener("change", function (e) {
+    var a = curApp(), el = e.target;
+    if (el.id === "wf") { filters.wilaya = el.value; refreshRows(); return; }
+    if (!a) return;
+    if (el.dataset.check) { a.checks[el.dataset.check] = el.checked; updateChecksCount(a); var keep = document.activeElement; if (a.status === "inReview") { a.err = a.err && a.err.checks ? null : a.err; railRender(a); } if (keep) keep.focus({ preventScroll: true }); }
+    if (el.name === "mode") { a.mode = el.value; a.err = null; railRender(a, 'input[name="mode"]:checked'); }
+    if (el.closest && el.closest(".sections")) { var v = el.value; a.sel = el.checked ? a.sel.concat(v) : a.sel.filter(function (x) { return x !== v; }); a.err = a.err && a.err.sections ? null : a.err; railRender(a, '.sections input[value="' + v + '"]'); }
+  });
+  document.addEventListener("input", function (e) {
+    if (e.target.id === "q") { filters.q = e.target.value; refreshRows(); return; }
+    var a = curApp();
+    if (a && e.target.id === "dec-text") {
+      a.text = e.target.value;
+      var c = document.querySelector("#panel .count"), n = a.text.trim().length, min = +c.dataset.min;
+      c.textContent = n + " / " + min; c.classList.toggle("is-ok", n >= min);
+    }
+  });
+  document.addEventListener("submit", function (e) {
+    if (e.target.id !== "login") return;
+    e.preventDefault();
+    sessionAdmin = e.target.querySelector("input[name=who]:checked").value; signedIn = true; signedOutFlash = false; render();
+  });
+
+  /* ---------------- URL states for review captures ---------------- */
+  var state = SA.params.get("state") || "";
+  var walid = byId("walid-k");
+  if (state === "justify" || state === "decided") { CHECKS.forEach(function (c) { walid.checks[c] = true; }); walid.mode = "approve"; walid.text = state === "justify" ? t("c.demoJustify") : t("c.demoJustifyFull"); }
+  if (state === "reject") { walid.mode = "reject"; walid.text = t("c.demoReason.reject"); }
+  render({ initial: true });
+  if (state === "justify") { walid.err = validate(walid); railRender(walid); document.getElementById("dec-text").focus(); }
+  if (state === "reject") decide(walid);
+  if (state === "decided") applyDecision(walid);
+  if (state === "identity") document.getElementById("s-private").scrollIntoView({ block: "start" });
+})();
+</script>
+</body>
+</html>

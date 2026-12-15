@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ETHALA — La garde de votre animal, en toute confiance.</title>
+<meta name="description" content="Trouvez une personne adaptée à votre compagnon, près de chez vous.">
+<script>
+  /* ?lang=ar: set lang and dir before the first paint; strings are swapped at the end of <body>. */
+  if (new URLSearchParams(location.search).get("lang") === "ar") {
+    document.documentElement.lang = "ar";
+    document.documentElement.dir = "rtl";
+  }
+</script>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="coupe.css">
+<style>
+  /* ---------- Entry (/welcome): two homes in section under one roofline ---------- */
+  body { min-height: 100svh; display: flex; flex-direction: column; background: var(--paper); }
+
+  .stage {
+    flex: 1; width: 100%; max-width: 1760px; margin-inline: auto;
+    display: grid; grid-template-columns: minmax(0, 1fr); align-content: center;
+    padding: 8px var(--pad) 28px; row-gap: 0;
+  }
+  .pitch { display: contents; }
+  .pitch h1 {
+    order: 1; margin: 0; max-width: 15ch;
+    font-size: clamp(1.95rem, 0.9rem + 3vw, 4rem); font-weight: 500; line-height: 1.04;
+    letter-spacing: -0.03em; text-wrap: balance;
+  }
+  .pitch .lede {
+    order: 2; margin: 14px 0 0; max-width: 34ch;
+    font-size: clamp(1rem, 0.92rem + 0.35vw, 1.25rem); line-height: 1.5; color: var(--ink-soft);
+  }
+  .scene { order: 3; margin-block-start: 22px; }
+  .actions { order: 4; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 10px; margin-block-start: 20px; }
+  .actions .pill { padding-inline: 18px; }
+  .stage { padding-block-end: 44px; }
+  @media (max-width: 359.98px) { .actions { grid-template-columns: 1fr; } }
+
+  :lang(ar) .pitch h1 { letter-spacing: 0; line-height: 1.22; }
+
+  /* The drawing: one frame, two SVG layouts (tall < 1024 px, wide from 1024 px).
+     Rooms, labels and figures are HTML laid over the SVG in % of the frame. */
+  .frame { position: relative; width: min(100%, 560px, calc((100svh - 440px) * 350 / 410)); min-width: 260px;
+    margin-inline: auto; aspect-ratio: 350 / 410; }
+  .frame > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .draw--wide { display: none; }
+
+  .tag { position: absolute; inset-inline-start: var(--x); inset-block-start: var(--y); max-width: var(--mw);
+    padding-block-start: 7px; border-block-start: 1px solid var(--ink); }
+  .tag__title { margin: 0; font-size: 15px; font-weight: 500; line-height: 1.25; }
+  .tag__note { display: none; margin: 4px 0 0; font-size: 14px; line-height: 1.35; color: var(--ink-soft); }
+  .tag--home { --x: 10.3%; --y: 13.4%; --mw: 62%; }
+  .tag--sitter { --x: 10.3%; --y: 54.4%; --mw: 62%; }
+
+  .fig--home { --x: 17.1%; --w: 51.4%; --b: 51.7%; }
+  .fig--sitter { --x: 21.7%; --w: 52.1%; --b: 0%; }
+
+  /* The floor everyone stands on: the poché of the ground, full bleed, carrying the date rule. */
+  .ground { width: min(100%, 560px, calc((100svh - 440px) * 350 / 410)); min-width: 260px; margin-inline: auto;
+    padding-block: 12px 4px; }
+  .rule { margin-inline: 6.3% 4%; }
+
+  @media (min-width: 600px) and (max-width: 1023.98px) {
+    .tag__title { font-size: 16px; }
+    .actions { grid-template-columns: auto auto; justify-content: start; }
+    .actions .pill { padding-inline: 28px; }
+  }
+
+  @media (min-width: 1024px) {
+    .stage { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; padding-block: 12px 56px; }
+    .pitch { display: block; grid-column: 1 / span 5; grid-row: 1; align-self: end;
+      margin-block-end: calc(72px + clamp(28px, 4.2vh, 48px)); }
+    .pitch .lede { margin-block-start: 22px; }
+    .actions { grid-template-columns: auto auto; justify-content: start; gap: 12px; margin-block-start: 36px; }
+    .actions .pill { padding-inline: 30px; }
+    .scene { grid-column: 5 / -1; grid-row: 1; margin: 0; }
+    .frame { aspect-ratio: 880 / 468; width: min(100%, calc((100svh - 250px) * 880 / 468)); max-width: none;
+      margin-inline: auto 0; }
+    .ground { width: min(100%, calc((100svh - 250px) * 880 / 468)); max-width: none; margin-inline: auto 0;
+      padding-block: 18px 10px; }
+    .draw--tall { display: none; }
+    .draw--wide { display: block; }
+    .tag__note { display: block; }
+    .tag--home { --x: 14.55%; --y: 24.8%; --mw: 22.7%; }
+    .tag--sitter { --x: 66.36%; --y: 24.8%; --mw: 22.7%; }
+    .tag__title { font-size: 17px; }
+    .fig--home { --x: 15.45%; --w: 27.27%; --b: 0%; }
+    .fig--sitter { --x: 67.05%; --w: 27.9%; --b: 0%; }
+    .rule { margin-inline: 12.727% 3.636%; }
+  }
+  /* Small laptops: the building is narrower, so the labels get the room's full width and
+     the pills tighten so they never touch the start wall. */
+  @media (min-width: 1024px) and (max-width: 1279.98px) {
+    .actions .pill { padding-inline: 22px; font-size: 16px; min-height: 52px; }
+    .tag--home, .tag--sitter { --mw: 26%; }
+    .tag__title { font-size: 15px; }
+    .tag__note { font-size: 13px; }
+    .niche { display: none; }
+    .fig--sitter { --x: 69%; --w: 25%; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="entry.html" aria-label="ETHALA">
+    <img src="../../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="34" height="34">
+    <span>ETHALA</span>
+  </a>
+  <a class="lang-link" href="?lang=ar" lang="ar" hreflang="ar" data-ar="Français" data-ar-lang="fr" data-ar-href="entry.html">العربية</a>
+</header>
+
+<main class="stage">
+  <div class="pitch">
+    <h1 data-ar="رعاية حيوانك، بكل ثقة.">La garde de votre animal, en toute confiance.</h1>
+    <p class="lede" data-ar="اعثر على شخص يناسب رفيقك، بالقرب منك.">Trouvez une personne adaptée à votre compagnon, près de chez vous.</p>
+    <div class="actions">
+      <a class="pill pill--primary" href="#ouvrir-un-compte" data-ar="فتح حساب">Ouvrir un compte</a>
+      <a class="pill pill--outline" href="#se-connecter" data-ar="تسجيل الدخول">Se connecter</a>
+    </div>
+  </div>
+
+  <div class="scene">
+    <div class="frame" role="img"
+      aria-label="Deux maisons en coupe sous un même toit. Chez vous : le pet-sitter passe chez vous s'occuper de votre animal. Chez le pet-sitter : votre animal séjourne chez le pet-sitter."
+      data-ar-label="بيتان في مقطع تحت سقف واحد. في بيتك: يمرّ الحاضن إلى بيتك ليعتني بحيوانك. عند الحاضن: يقيم حيوانك عند الحاضن.">
+      <!-- Wide section (≥ 1024 px). The floor line is the bottom edge (y 516); the ground below is HTML. -->
+      <svg class="draw draw--wide" viewBox="0 48 880 468" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path class="interior" d="M112 144H392V330H416V516H112Z M544 330H568V144H848V516H544Z M124 70H192V118H124Z"/>
+        <g class="beam">
+          <rect class="beam__shaft" x="416" y="104" width="128" height="412"/>
+          <path class="beam__wing beam__wing--a" d="M418 362 L112 490 V516 H418Z"/>
+          <path class="beam__wing beam__wing--b" d="M542 362 L848 490 V516 H542Z"/>
+        </g>
+        <g class="beyond">
+          <path d="M112 452H392 M112 458H392 M568 452H848 M568 458H848"/>
+          <path class="niche" d="M344 246V202A16 16 0 0 1 376 202V246Z M808 246V202A16 16 0 0 1 840 202V246Z"/>
+          <path d="M434 516V392 M440 516V392 M520 516V392 M526 516V392 M430 392H444 M516 392H530"/>
+          <path d="M440 392A44 44 0 1 1 520 392 M434 392A50 50 0 1 1 526 392"/>
+        </g>
+        <path class="poche" d="M108 56H212V70H108Z M112 70H124V118H112Z M192 70H204V86H192Z M88 96H112V516H88Z M112 118H392V144H112Z M392 104H416V330H392Z M544 104H568V330H544Z M568 118H848V144H568Z M848 96H872V516H848Z M456 516V497H463V509H497V497H504V516Z"/>
+      </svg>
+      <!-- Tall section (< 1024 px): the owner's home above, the sitter's below, a lightwell on the end side. -->
+      <svg class="draw draw--tall" viewBox="0 0 350 410" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path class="interior" d="M22 46H262V120H276V198H22Z M22 214H262V300H276V410H22Z"/>
+        <g class="beam">
+          <rect class="beam__shaft" x="276" y="18" width="46" height="392"/>
+          <path class="beam__wing beam__wing--a" d="M277 140 L22 184 V198 H277Z"/>
+          <path class="beam__wing beam__wing--a" d="M277 318 L22 388 V410 H277Z"/>
+        </g>
+        <g class="beyond">
+          <path d="M22 182H262 M22 186H262 M22 394H262 M22 398H262"/>
+          <path d="M226 112V76A12 12 0 0 1 250 76V112Z"/>
+        </g>
+        <path class="poche" d="M8 14H22V410H8Z M22 30H262V46H22Z M262 18H276V120H262Z M22 198H276V214H22Z M262 214H276V300H262Z M322 18H336V410H322Z"/>
+      </svg>
+
+      <div class="tag tag--home" aria-hidden="true">
+        <p class="tag__title" data-ar="في بيتك">Chez vous</p>
+        <p class="tag__note" data-ar="يمرّ الحاضن إلى بيتك ليعتني بحيوانك.">Le pet-sitter passe chez vous s'occuper de votre animal.</p>
+      </div>
+      <div class="tag tag--sitter" aria-hidden="true">
+        <p class="tag__title" data-ar="عند الحاضن">Chez le pet-sitter</p>
+        <p class="tag__note" data-ar="يقيم حيوانك عند الحاضن.">Votre animal séjourne chez le pet-sitter.</p>
+      </div>
+
+      <div class="fig fig--home" aria-hidden="true">
+        <img src="../../../../../src/assets/illustrations/journeys/owner-1200.webp"
+          srcset="../../../../../src/assets/illustrations/journeys/owner-600.webp 600w, ../../../../../src/assets/illustrations/journeys/owner-1200.webp 1200w"
+          sizes="(min-width: 1024px) 26vw, 60vw" alt="" width="1200" height="831" decoding="async" fetchpriority="high">
+      </div>
+      <div class="fig fig--sitter" aria-hidden="true">
+        <img src="../../../../../src/assets/illustrations/journeys/sitter-1200.webp"
+          srcset="../../../../../src/assets/illustrations/journeys/sitter-600.webp 600w, ../../../../../src/assets/illustrations/journeys/sitter-1200.webp 1200w"
+          sizes="(min-width: 1024px) 26vw, 60vw" alt="" width="1200" height="992" decoding="async" fetchpriority="high">
+      </div>
+    </div>
+
+    <div class="ground bleed" aria-hidden="true">
+      <div class="rule">
+        <span class="rule__tick rule__tick--start"><span data-ar="المغادرة">Départ</span></span>
+        <span class="rule__tick rule__tick--mid"><span data-ar="أثناء الرعاية">Pendant la garde</span></span>
+        <span class="rule__tick rule__tick--end"><span data-ar="العودة">Retour</span></span>
+      </div>
+    </div>
+  </div>
+</main>
+
+<p class="proto-tag" data-ar="نموذج P03 — البيت في مقطع">Prototype P03 — La maison en coupe</p>
+
+<script>
+  if (document.documentElement.lang === "ar") {
+    document.title = "ETHALA — رعاية حيوانك، بكل ثقة.";
+    document.querySelectorAll("[data-ar]").forEach(function (el) { el.textContent = el.getAttribute("data-ar"); });
+    document.querySelectorAll("[data-ar-label]").forEach(function (el) { el.setAttribute("aria-label", el.getAttribute("data-ar-label")); });
+    document.querySelectorAll("[data-ar-href]").forEach(function (el) {
+      el.setAttribute("href", el.getAttribute("data-ar-href"));
+      el.setAttribute("lang", el.getAttribute("data-ar-lang")); el.setAttribute("hreflang", el.getAttribute("data-ar-lang"));
+    });
+  }
+</script>
+</body>
+</html>

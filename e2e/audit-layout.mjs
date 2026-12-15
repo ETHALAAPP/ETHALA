@@ -207,7 +207,10 @@ const SCREENS = [
   ["apply-identity", "/sitter/apply/identity", sitter],
   ["apply-contact", "/sitter/apply/contact", sitter],
   ["apply-area", "/sitter/apply/area", sitter],
-  ["map-location-picker", "/sitter/apply/area", sitter],
+  /* Updated in ETHALA 1.5: the sitter's area has been administrative only
+     since ETHALA 1.2 (no map choice there, so this step timed out); the map
+     picker lives on the owner's need location. */
+  ["map-location-picker", "/owner/need/location", owner],
   ["apply-quiz", "/sitter/apply/quiz", sitter],
   ["apply-documents", "/sitter/apply/documents", sitter],
   ["apply-submit", "/sitter/apply/submit", sitter],
@@ -333,6 +336,11 @@ function measure() {
     if (!visible(svg)) continue;
     const r = svg.getBoundingClientRect();
     if (r.width < 4) continue;
+    /* ETHALA 1.5: a decorative backdrop — hidden from assistive technology,
+       never hit by the pointer, at least a screen wide and tall (the entry's
+       thread) — is drawn beneath opaque copy, not beside it; it is not an
+       icon. That it never shows above a word is lot02's check. */
+    if (svg.getAttribute("aria-hidden") === "true" && getComputedStyle(svg).pointerEvents === "none" && r.width >= vw * 0.9 && r.height >= window.innerHeight) continue;
     const c = clip(r, svg.parentElement);
     if (c.right - c.left < 2 || c.bottom - c.top < 2) continue;
     runs.push({ el: svg, rect: c, raw: r, kind: "icon", layer: layerOf(svg), label: "[icon]" });

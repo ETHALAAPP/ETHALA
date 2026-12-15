@@ -131,7 +131,7 @@ export default function ReviewSection({
                 {review.isLocal && (
                   /* ETHALA 1.2: a review written on this device after a care
                      its owner confirmed — real in the demo, local to it. */
-                  <p className="mt-1.5 text-xs font-medium text-muted-foreground">{t("reviews.localTag")}</p>
+                  <p className="mt-1.5 text-caption font-medium text-muted-foreground">{t("reviews.localTag")}</p>
                 )}
                 {review.commentHidden ? (
                   <p className="mt-2 text-sm italic text-muted-foreground">{t("reviews.commentHidden")}</p>

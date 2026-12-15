@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ETHALA 1.5 — preflight render check</title>
+<style>
+  :root{--primary:#0B4B46;--brand:#A84F32;--ground:#F5E7D6;--ink:#18211F}
+  body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--ground);color:var(--ink);display:grid;place-items:center;min-height:100vh}
+  main{display:grid;gap:16px;justify-items:center;padding:24px;text-align:center}
+  img{width:min(560px,90vw);height:auto;animation:rise 900ms cubic-bezier(.23,1,.32,1) both}
+  p[lang=ar]{direction:rtl}
+  .pill{background:var(--primary);color:#fff;border-radius:999px;padding:12px 24px;font-weight:600}
+  @keyframes rise{from{opacity:0;transform:translateY(16px)}}
+  @media (prefers-reduced-motion:reduce){img{animation:fade 200ms ease both}@keyframes fade{from{opacity:0}}}
+</style></head>
+<body><main>
+  <img src="../shared/legacy-welcome/welcome-landscape-1280.webp" alt="Illustration d'accueil ETHALA (existante)">
+  <p>Préflight Phase 01 — rendu navigateur réel, pas une maquette.</p>
+  <p lang="ar">فحص العرض — نص عربي من اليمين إلى اليسار</p>
+  <span class="pill">Action principale</span>
+</main></body></html>

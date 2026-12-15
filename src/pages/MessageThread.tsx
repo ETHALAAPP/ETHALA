@@ -29,14 +29,18 @@ import { conversationWith, findConversation, findSitter, sitterCanAnswer } from 
 import { requestPath } from "@/data/request-draft";
 import { useDraftField } from "@/hooks/use-form-draft";
 import { useAppLocale } from "@/hooks/use-locale";
+import { useIsWide } from "@/hooks/use-mobile";
 import { useSave } from "@/hooks/use-save";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
 import { formatDateRange, formatRelativeTime } from "@/utils/dates";
+import { initialsOf } from "@/utils/format";
 
 /**
  * ONE CONVERSATION (Nidz 1.4, step 5) — a full-screen thread, like every
- * messaging app, with the care being discussed pinned on top.
+ * messaging app, with the care being discussed pinned on top. From 1024 px it
+ * is a pane beside the list instead (`ConversationPane`, ETHALA 1.5 D05),
+ * at the same address.
  *
  * Two addresses:
  *   /messages/:id             an existing conversation;
@@ -52,12 +56,18 @@ import { formatDateRange, formatRelativeTime } from "@/utils/dates";
  * indicator anywhere: nothing here could know (design system §0.1).
  */
 export default function MessageThread() {
+  return <ConversationScreen />;
+}
+
+/** Everything one conversation needs, for both of its shapes: the screen of
+    its own (below 1024 px) and the pane beside the list (ETHALA 1.5, D05). */
+function useConversation() {
   const { t } = useTranslation();
-  const lng = useAppLocale();
   const { id, sitterId: toSitterId } = useParams();
   const [searchParams] = useSearchParams();
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
+  const wide = useIsWide();
   const { state, dispatch } = useDemo();
 
   const existing = id ? findConversation(state, id) : toSitterId ? conversationWith(state, toSitterId) : null;
@@ -78,7 +88,6 @@ export default function MessageThread() {
   const [error, setError] = useState<string>();
   const save = useSave({ scope });
   const fieldRef = useRef<HTMLTextAreaElement>(null);
-  const endRef = useRef<HTMLDivElement>(null);
 
   const messageCount = existing?.messages.length ?? 0;
 
@@ -90,10 +99,6 @@ export default function MessageThread() {
     dispatch({ type: "markConversationSeen", id: existing.id, side, at: new Date().toISOString() });
   }, [existing?.id, side, messageCount, dispatch]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ block: "end" });
-  }, [messageCount]);
-
   /* The composer shrinks back once its text is gone. */
   useEffect(() => {
     if (!text && fieldRef.current) fieldRef.current.style.height = "";
@@ -101,34 +106,14 @@ export default function MessageThread() {
 
   /* One conversation per owner and sitter: the profile's door opens the
      existing thread rather than a second one. */
-  if (toSitterId && existing) return <Navigate to={`/messages/${existing.id}`} replace />;
-
-  if (!sitter || (id && !existing)) {
-    return (
-      <div className="flex min-h-dvh flex-col bg-background">
-        <div className={TOP_BAR}>
-          <div className={TOP_BAR_ROW}>
-            <BackButton fallback="/messages" label={t("messages.thread.back")} />
-          </div>
-        </div>
-        <main className="container flex-1 pb-10 pt-2 md:pt-6">
-          <div className="mx-auto max-w-[640px]">
-            <EmptyState headingLevel="h1" title={t("messages.notFound.title")} body={t("messages.notFound.body")} />
-          </div>
-        </main>
-      </div>
-    );
-  }
-
+  const redirect = toSitterId && existing ? `/messages/${existing.id}` : null;
+  const missing = !sitter || Boolean(id && !existing);
   /* Writing needs an account (auth.intro says so); the detour returns here. */
-  if (!existing && side === "owner" && !state.account) {
-    return <Navigate to={`/auth?next=${encodeURIComponent(`${pathname}${search}`)}`} replace />;
-  }
+  const signIn = !missing && !existing && side === "owner" && !state.account ? `/auth?next=${encodeURIComponent(`${pathname}${search}`)}` : null;
 
   /* The care being discussed: the conversation's own copy, or — before the
      first message — the brief the owner arrived with. */
   const context: ConversationContext = existing?.context ?? contextFromBrief(state, searchParams);
-  const canWrite = side === "sitter" || side === "owner";
   const notice =
     side === "sitter"
       ? t("messages.thread.noticeSitter")
@@ -169,188 +154,328 @@ export default function MessageThread() {
     )
       return;
     save.discard();
-    navigate(`/messages/${conversation.id}`, { replace: true });
+    /* The same conversation, now with an address of its own: nothing moves —
+       no jump to the top, focus stays in the composer. */
+    navigate(`/messages/${conversation.id}`, { replace: true, state: { inPlace: true } });
+    setError(undefined);
+    fieldRef.current?.focus();
   };
 
-  const requestHref = requestPath(sitter.id, briefSearch(context));
-  const CareIcon = context.careType ? CARE_ICON[context.careType] : null;
-  const zone = context.communeCode ? communeWithWilaya(context.communeCode, lng) : null;
+  return {
+    redirect,
+    missing,
+    signIn,
+    wide,
+    existing,
+    sitter,
+    side,
+    otherName,
+    context,
+    notice,
+    messageCount,
+    text,
+    setText,
+    error,
+    setError,
+    save,
+    fieldRef,
+    add,
+  };
+}
+
+type ConversationModel = ReturnType<typeof useConversation>;
+
+/** Below 1024 px: the conversation is a screen of its own, with its own top
+    bar and composer, and no site navigation (Nidz 1.4). */
+function ConversationScreen() {
+  const { t } = useTranslation();
+  const model = useConversation();
+  const endRef = useRef<HTMLDivElement>(null);
+
+  /* Opens at the latest message — after the shell has set the new screen at
+     its top, hence the frame. */
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => endRef.current?.scrollIntoView({ block: "end" }));
+    return () => window.cancelAnimationFrame(frame);
+  }, [model.messageCount]);
+
+  if (model.redirect) return <Navigate to={model.redirect} replace />;
+  if (model.signIn) return <Navigate to={model.signIn} replace />;
+  if (model.missing || !model.sitter) {
+    return (
+      <div className="flex min-h-dvh flex-col bg-background">
+        <div className={TOP_BAR}>
+          <div className={TOP_BAR_ROW}>
+            <BackButton fallback="/messages" label={t("messages.thread.back")} />
+          </div>
+        </div>
+        <main className="container flex-1 pb-10 pt-2 md:pt-6">
+          <div className="mx-auto max-w-[640px]">
+            <EmptyState headingLevel="h1" title={t("messages.notFound.title")} body={t("messages.notFound.body")} />
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-dvh flex-col bg-background">
-      <Helmet>
-        <title>
-          {t("common.appName")} — {otherName}
-        </title>
-        <meta name="robots" content="noindex" />
-      </Helmet>
-
-      {/* -------------------------------------------------------- top bar */}
+      <ConversationTitle model={model} />
       <header className={TOP_BAR}>
         <div className={TOP_BAR_ROW}>
           <BackButton fallback="/messages" label={t("messages.thread.back")} />
-          <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft font-semibold text-brand">
-            {otherName.charAt(0)}
-          </span>
-          <div className="min-w-0 flex-1">
-            <h1 className="truncate text-[1.0625rem] font-semibold leading-tight text-foreground">
-              <bdi>{otherName}</bdi>
-            </h1>
-            <p className="truncate text-xs text-muted-foreground">
-              {side === "owner" ? t("messages.roleSitter") : t("messages.roleOwner")}
-            </p>
-          </div>
-          {side === "owner" && (
-            /* Round and icon-only below sm, like every other bar control: as a
-               labelled pill it left the name "Lina…" at 320px. The accessible
-               name is the same at every width. */
-            <Button asChild variant="surface" size="sm" className="size-11 shrink-0 px-0 sm:w-auto sm:px-4">
-              <Link to={`/sitters/${sitter.id}`} aria-label={t("messages.thread.viewProfile", { name: otherName })}>
-                <UserRound className="sm:hidden" aria-hidden="true" />
-                <span className="hidden sm:inline">{t("search.card.viewProfile")}</span>
-              </Link>
-            </Button>
-          )}
+          <ConversationHead model={model} level={1} />
         </div>
       </header>
 
       <main className="container flex-1 pb-6">
         <div className="mx-auto max-w-[640px] space-y-3 pt-1">
-          {/* The care being discussed, as a small pass. */}
-          <section aria-label={t("messages.thread.contextTitle")} className="surface p-3.5">
-            <div className="flex items-center gap-3.5">
-              {context.pet ? (
-                <AnimalPortrait species={context.pet.species} className="size-12 shrink-0 rounded-full" />
-              ) : (
-                <span aria-hidden="true" className="size-12 shrink-0 rounded-full bg-secondary" />
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="break-words text-[0.9375rem] font-semibold text-foreground">
-                  {context.pet
-                    ? [context.pet.name, t(`species.${context.pet.species}`), kindLabel(context.pet, lng)]
-                        .filter(Boolean)
-                        .map((part, i) => (
-                          <span key={i}>
-                            {i > 0 && <span aria-hidden="true"> · </span>}
-                            <bdi>{part}</bdi>
-                          </span>
-                        ))
-                    : t("messages.thread.contextNone")}
-                </p>
-                <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted-foreground">
-                  {CareIcon && context.careType && (
-                    <span className="inline-flex items-center gap-1">
-                      <CareIcon className="size-3.5" aria-hidden="true" />
-                      {t(`care.${context.careType}`)}
-                    </span>
-                  )}
-                  {context.dates && (
-                    <span className="inline-flex items-center gap-1">
-                      <CalendarDays className="size-3.5" aria-hidden="true" />
-                      <bdi>{formatDateRange(context.dates, lng)}</bdi>
-                    </span>
-                  )}
-                  {zone && (
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="size-3.5" aria-hidden="true" />
-                      <bdi>{zone}</bdi>
-                    </span>
-                  )}
-                </p>
-                {existing && <p className="mt-0.5 text-xs text-muted-foreground">{t("messages.thread.contextNote")}</p>}
-              </div>
-            </div>
-            {/* The way from a question to a request, with the same context. */}
-            {side === "owner" && (
-              <Button asChild className="mt-3 w-full sm:w-auto">
-                <Link to={requestHref}>{t("messages.thread.request")}</Link>
-              </Button>
-            )}
-          </section>
-
-          {/* Who, if anyone, could ever read this — at full weight. */}
-          <p className="flex items-start gap-2.5 rounded-xl bg-card p-3.5 text-sm leading-relaxed text-foreground shadow-card">
-            <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            <span>{notice}</span>
-          </p>
-
-          <ol aria-live="polite" className="space-y-3 pt-2">
-            {existing?.messages.map((m) => (
-              <li key={m.id}>
-                <MessageBubble
-                  mine={m.author === side}
-                  author={m.author === side ? t("messages.you") : otherName}
-                  meta={formatRelativeTime(m.createdAt, lng)}
-                >
-                  {m.text}
-                </MessageBubble>
-              </li>
-            ))}
-          </ol>
+          <ConversationBody model={model} />
           <div ref={endRef} />
         </div>
       </main>
 
-      {/* -------------------------------------------------------- composer */}
-      {canWrite && (
-        <div
-          className="sticky bottom-0 z-30 bg-background shadow-chrome-t"
-          style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+      <div
+        className="sticky bottom-0 z-30 bg-background shadow-chrome-t"
+        style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+      >
+        <div className="container pt-3">
+          <div className="mx-auto max-w-[640px]">
+            <Composer model={model} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** From 1024 px: the conversation beside the list, inside the shell (D05).
+    The pane scrolls on its own and keeps the composer in view; the address is
+    still the conversation's. */
+export function ConversationPane() {
+  const { t } = useTranslation();
+  const model = useConversation();
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [model.messageCount, model.existing?.id]);
+
+  if (model.redirect) return <Navigate to={model.redirect} replace state={{ inPlace: true }} />;
+  if (model.signIn) return <Navigate to={model.signIn} replace />;
+  if (model.missing || !model.sitter) {
+    return (
+      <div className="surface flex h-full items-center justify-center p-6">
+        <EmptyState headingLevel="h2" title={t("messages.notFound.title")} body={t("messages.notFound.body")} />
+      </div>
+    );
+  }
+
+  return (
+    <section aria-labelledby="conversation-title" className="surface flex h-full min-h-0 flex-col overflow-hidden">
+      <ConversationTitle model={model} />
+      <div className="flex shrink-0 items-center gap-3 border-b border-border px-5 py-3">
+        <ConversationHead model={model} level={2} />
+      </div>
+      <div ref={scrollRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-5 py-4">
+        <ConversationBody model={model} />
+      </div>
+      <div className="shrink-0 border-t border-border px-5 pb-4 pt-3">
+        <Composer model={model} />
+      </div>
+    </section>
+  );
+}
+
+function ConversationTitle({ model }: { model: ConversationModel }) {
+  const { t } = useTranslation();
+  return (
+    <Helmet>
+      <title>
+        {t("common.appName")} — {model.otherName}
+      </title>
+      <meta name="robots" content="noindex" />
+    </Helmet>
+  );
+}
+
+function ConversationHead({ model, level }: { model: ConversationModel; level: 1 | 2 }) {
+  const { t } = useTranslation();
+  const { side, otherName, sitter } = model;
+  const Heading = level === 1 ? "h1" : "h2";
+  return (
+    <>
+      <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft font-semibold text-brand">
+        {initialsOf(otherName)}
+      </span>
+      <div className="min-w-0 flex-1">
+        {/* The full screen's h1 sits in its top bar, outside <main>: marked so
+            the shell still focuses it on arrival (Layout). */}
+        <Heading
+          id={level === 2 ? "conversation-title" : undefined}
+          data-screen-heading={level === 1 ? "" : undefined}
+          className="truncate text-name font-semibold text-foreground"
         >
-          <form
-            noValidate
-            className="container pt-3"
-            onSubmit={(e) => {
+          <bdi>{otherName}</bdi>
+        </Heading>
+        <p className="truncate text-caption text-muted-foreground">
+          {side === "owner" ? t("messages.roleSitter") : t("messages.roleOwner")}
+        </p>
+      </div>
+      {side === "owner" && sitter && (
+        /* Round and icon-only below sm, like every other bar control: as a
+           labelled pill it left the name "Lina…" at 320px. The accessible
+           name is the same at every width. */
+        <Button asChild variant="surface" size="sm" className="size-11 shrink-0 px-0 sm:w-auto sm:px-4">
+          <Link to={`/sitters/${sitter.id}`} aria-label={t("messages.thread.viewProfile", { name: otherName })}>
+            <UserRound className="sm:hidden" aria-hidden="true" />
+            <span className="hidden sm:inline">{t("search.card.viewProfile")}</span>
+          </Link>
+        </Button>
+      )}
+    </>
+  );
+}
+
+function ConversationBody({ model }: { model: ConversationModel }) {
+  const { t } = useTranslation();
+  const lng = useAppLocale();
+  const { context, existing, side, sitter, notice, otherName } = model;
+  if (!sitter) return null;
+  const requestHref = requestPath(sitter.id, briefSearch(context));
+  const CareIcon = context.careType ? CARE_ICON[context.careType] : null;
+  const zone = context.communeCode ? communeWithWilaya(context.communeCode, lng) : null;
+
+  return (
+    <>
+      {/* The care being discussed, as a small pass. */}
+      <section aria-label={t("messages.thread.contextTitle")} className="surface p-3.5">
+        <div className="flex items-center gap-3.5">
+          {context.pet ? (
+            <AnimalPortrait species={context.pet.species} className="size-12 shrink-0 rounded-full" />
+          ) : (
+            <span aria-hidden="true" className="size-12 shrink-0 rounded-full bg-secondary" />
+          )}
+          <div className="min-w-0 flex-1">
+            <p className="break-words text-ui font-semibold text-foreground">
+              {context.pet
+                ? [context.pet.name, t(`species.${context.pet.species}`), kindLabel(context.pet, lng)]
+                    .filter(Boolean)
+                    .map((part, i) => (
+                      <span key={i}>
+                        {i > 0 && <span aria-hidden="true"> · </span>}
+                        <bdi>{part}</bdi>
+                      </span>
+                    ))
+                : t("messages.thread.contextNone")}
+            </p>
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted-foreground">
+              {CareIcon && context.careType && (
+                <span className="inline-flex items-center gap-1">
+                  <CareIcon className="size-3.5" aria-hidden="true" />
+                  {t(`care.${context.careType}`)}
+                </span>
+              )}
+              {context.dates && (
+                <span className="inline-flex items-center gap-1">
+                  <CalendarDays className="size-3.5" aria-hidden="true" />
+                  <bdi>{formatDateRange(context.dates, lng)}</bdi>
+                </span>
+              )}
+              {zone && (
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="size-3.5" aria-hidden="true" />
+                  <bdi>{zone}</bdi>
+                </span>
+              )}
+            </p>
+            {existing && <p className="mt-0.5 text-caption text-muted-foreground">{t("messages.thread.contextNote")}</p>}
+          </div>
+        </div>
+        {/* The way from a question to a request, with the same context. */}
+        {side === "owner" && (
+          <Button asChild className="mt-3 w-full sm:w-auto">
+            <Link to={requestHref}>{t("messages.thread.request")}</Link>
+          </Button>
+        )}
+      </section>
+
+      {/* Who, if anyone, could ever read this — at full weight. */}
+      <p className="flex items-start gap-2.5 rounded-xl bg-card p-3.5 text-sm leading-relaxed text-foreground shadow-card">
+        <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <span>{notice}</span>
+      </p>
+
+      <ol aria-live="polite" className="space-y-3 pt-2">
+        {existing?.messages.map((m) => (
+          <li key={m.id}>
+            <MessageBubble
+              mine={m.author === side}
+              author={m.author === side ? t("messages.you") : otherName}
+              meta={formatRelativeTime(m.createdAt, lng)}
+            >
+              {m.text}
+            </MessageBubble>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}
+
+function Composer({ model }: { model: ConversationModel }) {
+  const { t } = useTranslation();
+  const { text, setText, error, setError, save, fieldRef, add, otherName } = model;
+  return (
+    <form
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        add();
+      }}
+    >
+      <DraftNotice className="mb-2 mt-0" save={save} />
+      <SaveFeedback className="mb-3" save={save} onRetry={add} />
+      <label htmlFor="message-field" className="mb-1.5 block px-1 text-caption font-medium text-muted-foreground">
+        {t("messages.composer.label")}
+      </label>
+      <div className="flex items-end gap-2">
+        <Textarea
+          id="message-field"
+          ref={fieldRef}
+          dir="auto"
+          rows={1}
+          maxLength={MESSAGE_MAX_LENGTH}
+          value={text}
+          placeholder={t("messages.composer.placeholder", { name: otherName })}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "message-error" : undefined}
+          className="max-h-40 min-h-12 resize-none rounded-3xl py-3"
+          onChange={(e) => {
+            setText(e.target.value);
+            setError(undefined);
+            /* Grows with the text, up to the max height. */
+            e.target.style.height = "auto";
+            e.target.style.height = `${Math.min(e.target.scrollHeight, 160)}px`;
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault();
               add();
-            }}
-          >
-            <div className="mx-auto max-w-[640px]">
-              <DraftNotice className="mb-2 mt-0" save={save} />
-              <SaveFeedback className="mb-3" save={save} onRetry={add} />
-              <label htmlFor="message-field" className="mb-1.5 block px-1 text-xs font-medium text-muted-foreground">
-                {t("messages.composer.label")}
-              </label>
-              <div className="flex items-end gap-2">
-                <Textarea
-                  id="message-field"
-                  ref={fieldRef}
-                  dir="auto"
-                  rows={1}
-                  maxLength={MESSAGE_MAX_LENGTH}
-                  value={text}
-                  placeholder={t("messages.composer.placeholder", { name: otherName })}
-                  aria-invalid={error ? true : undefined}
-                  aria-describedby={error ? "message-error" : undefined}
-                  className="max-h-40 min-h-12 resize-none rounded-3xl py-3"
-                  onChange={(e) => {
-                    setText(e.target.value);
-                    setError(undefined);
-                    /* Grows with the text, up to the max height. */
-                    e.target.style.height = "auto";
-                    e.target.style.height = `${Math.min(e.target.scrollHeight, 160)}px`;
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                      e.preventDefault();
-                      add();
-                    }
-                  }}
-                />
-                <Button type="submit" size="icon" className={cn("size-12 shrink-0")} aria-label={t("messages.composer.add")}>
-                  <ArrowUp className="!size-5" aria-hidden="true" strokeWidth={2.5} />
-                </Button>
-              </div>
-              {error && (
-                <p id="message-error" role="alert" className="mt-2 px-1 text-sm font-medium text-destructive">
-                  {error}
-                </p>
-              )}
-            </div>
-          </form>
-        </div>
+            }
+          }}
+        />
+        <Button type="submit" size="icon" className={cn("size-12 shrink-0")} aria-label={t("messages.composer.add")}>
+          <ArrowUp className="!size-5" aria-hidden="true" strokeWidth={2.5} />
+        </Button>
+      </div>
+      {error && (
+        <p id="message-error" role="alert" className="mt-2 px-1 text-sm font-medium text-destructive">
+          {error}
+        </p>
       )}
-    </div>
+    </form>
   );
 }
 

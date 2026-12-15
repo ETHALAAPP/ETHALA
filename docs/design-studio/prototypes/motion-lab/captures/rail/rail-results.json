@@ -1,0 +1,4090 @@
+{
+ "1440-fr-ok": {
+  "beforeGeom": {
+   "steps": [
+    {
+     "id": "personal",
+     "state": "done",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Informations perso",
+       "l": 176,
+       "r": 386,
+       "top": 612,
+       "bot": 632
+      },
+      {
+       "t": "Terminé",
+       "l": 176,
+       "r": 230,
+       "top": 638,
+       "bot": 656
+      }
+     ]
+    },
+    {
+     "id": "experience",
+     "state": "done",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Expérience et serv",
+       "l": 176,
+       "r": 356,
+       "top": 674,
+       "bot": 694
+      },
+      {
+       "t": "Terminé",
+       "l": 176,
+       "r": 230,
+       "top": 699,
+       "bot": 717
+      }
+     ]
+    },
+    {
+     "id": "care",
+     "state": "done",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Garde et sécurité",
+       "l": 176,
+       "r": 313,
+       "top": 735,
+       "bot": 755
+      },
+      {
+       "t": "Terminé",
+       "l": 176,
+       "r": 230,
+       "top": 761,
+       "bot": 779
+      }
+     ]
+    },
+    {
+     "id": "assessment",
+     "state": "progress",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Évaluation",
+       "l": 176,
+       "r": 259,
+       "top": 797,
+       "bot": 817
+      },
+      {
+       "t": "En cours",
+       "l": 176,
+       "r": 234,
+       "top": 822,
+       "bot": 840
+      }
+     ]
+    },
+    {
+     "id": "identity",
+     "state": "todo",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Identité",
+       "l": 176,
+       "r": 241,
+       "top": 858,
+       "bot": 878
+      },
+      {
+       "t": "À faire",
+       "l": 176,
+       "r": 220,
+       "top": 884,
+       "bot": 902
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Présentation",
+       "l": 176,
+       "r": 274,
+       "top": 1011,
+       "bot": 1031
+      },
+      {
+       "t": "Verrouillé",
+       "l": 197,
+       "r": 261,
+       "top": 1034,
+       "bot": 1052
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Tarifs et durées",
+       "l": 176,
+       "r": 296,
+       "top": 1073,
+       "bot": 1093
+      },
+      {
+       "t": "Verrouillé",
+       "l": 197,
+       "r": 261,
+       "top": 1096,
+       "bot": 1114
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Disponibilités",
+       "l": 176,
+       "r": 282,
+       "top": 1135,
+       "bot": 1155
+      },
+      {
+       "t": "Verrouillé",
+       "l": 197,
+       "r": 261,
+       "top": 1157,
+       "bot": 1175
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "id": "admission",
+     "cx": 144,
+     "top": 635,
+     "bot": 881,
+     "d": "M 16 59.8 V 306.2"
+    },
+    {
+     "id": "publication",
+     "cx": 144,
+     "top": 1034,
+     "bot": 1157,
+     "d": "M 16 459.3 V 582.5"
+    }
+   ],
+   "overlaps": [],
+   "docW": 1440,
+   "dir": "ltr",
+   "knotInfo": [
+    "personal:none",
+    "experience:none",
+    "care:none",
+    "assessment:none",
+    "identity:none",
+    "undefined:none",
+    "undefined:none",
+    "undefined:none"
+   ]
+  },
+  "before": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "Étapes terminées : 3/5 · Ensuite : Évaluation",
+   "failure": false,
+   "focus": "BODY",
+   "lab": "Avant : Évaluation à moitié (« En cours »)"
+  },
+  "during150": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "Étapes terminées : 3/5 · Ensuite : Évaluation",
+   "failure": false,
+   "focus": "BUTTON",
+   "lab": "Enregistrement… (le nœud ne bouge pas tant que rien n'est relu)"
+  },
+  "at400": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=done",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "identity",
+   "aria": 1,
+   "line": "Étapes terminées : 4/5 · Ensuite : Identité",
+   "failure": false,
+   "focus": "BUTTON",
+   "lab": "Après relecture : Évaluation pleine (« Terminé »), Identité devient l'étape suivante"
+  },
+  "after": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=done",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "identity",
+   "aria": 1,
+   "line": "Étapes terminées : 4/5 · Ensuite : Identité",
+   "failure": false,
+   "focus": "BUTTON",
+   "lab": "Après relecture : Évaluation pleine (« Terminé »), Identité devient l'étape suivante"
+  },
+  "afterGeom": {
+   "steps": [
+    {
+     "id": "personal",
+     "state": "done",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Informations perso",
+       "l": 176,
+       "r": 386,
+       "top": 612,
+       "bot": 632
+      },
+      {
+       "t": "Terminé",
+       "l": 176,
+       "r": 230,
+       "top": 638,
+       "bot": 656
+      }
+     ]
+    },
+    {
+     "id": "experience",
+     "state": "done",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Expérience et serv",
+       "l": 176,
+       "r": 356,
+       "top": 674,
+       "bot": 694
+      },
+      {
+       "t": "Terminé",
+       "l": 176,
+       "r": 230,
+       "top": 699,
+       "bot": 717
+      }
+     ]
+    },
+    {
+     "id": "care",
+     "state": "done",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Garde et sécurité",
+       "l": 176,
+       "r": 313,
+       "top": 735,
+       "bot": 755
+      },
+      {
+       "t": "Terminé",
+       "l": 176,
+       "r": 230,
+       "top": 761,
+       "bot": 779
+      }
+     ]
+    },
+    {
+     "id": "assessment",
+     "state": "done",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Évaluation",
+       "l": 176,
+       "r": 259,
+       "top": 797,
+       "bot": 817
+      },
+      {
+       "t": "Terminé",
+       "l": 176,
+       "r": 230,
+       "top": 822,
+       "bot": 840
+      }
+     ]
+    },
+    {
+     "id": "identity",
+     "state": "todo",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Identité",
+       "l": 176,
+       "r": 241,
+       "top": 858,
+       "bot": 878
+      },
+      {
+       "t": "À faire",
+       "l": 176,
+       "r": 220,
+       "top": 884,
+       "bot": 902
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Présentation",
+       "l": 176,
+       "r": 274,
+       "top": 1011,
+       "bot": 1031
+      },
+      {
+       "t": "Verrouillé",
+       "l": 197,
+       "r": 261,
+       "top": 1034,
+       "bot": 1052
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Tarifs et durées",
+       "l": 176,
+       "r": 296,
+       "top": 1073,
+       "bot": 1093
+      },
+      {
+       "t": "Verrouillé",
+       "l": 197,
+       "r": 261,
+       "top": 1096,
+       "bot": 1114
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Disponibilités",
+       "l": 176,
+       "r": 282,
+       "top": 1135,
+       "bot": 1155
+      },
+      {
+       "t": "Verrouillé",
+       "l": 197,
+       "r": 261,
+       "top": 1157,
+       "bot": 1175
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "id": "admission",
+     "cx": 144,
+     "top": 635,
+     "bot": 881,
+     "d": "M 16 59.8 V 306.2"
+    },
+    {
+     "id": "publication",
+     "cx": 144,
+     "top": 1034,
+     "bot": 1157,
+     "d": "M 16 459.3 V 582.5"
+    }
+   ],
+   "overlaps": [],
+   "docW": 1440,
+   "dir": "ltr",
+   "knotInfo": [
+    "personal:none",
+    "experience:none",
+    "care:none",
+    "assessment:none",
+    "identity:none",
+    "undefined:none",
+    "undefined:none",
+    "undefined:none"
+   ]
+  }
+ },
+ "1440-fr-fail": {
+  "beforeGeom": {
+   "steps": [
+    {
+     "id": "personal",
+     "state": "done",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Informations perso",
+       "l": 176,
+       "r": 386,
+       "top": 612,
+       "bot": 632
+      },
+      {
+       "t": "Terminé",
+       "l": 176,
+       "r": 230,
+       "top": 638,
+       "bot": 656
+      }
+     ]
+    },
+    {
+     "id": "experience",
+     "state": "done",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Expérience et serv",
+       "l": 176,
+       "r": 356,
+       "top": 674,
+       "bot": 694
+      },
+      {
+       "t": "Terminé",
+       "l": 176,
+       "r": 230,
+       "top": 699,
+       "bot": 717
+      }
+     ]
+    },
+    {
+     "id": "care",
+     "state": "done",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Garde et sécurité",
+       "l": 176,
+       "r": 313,
+       "top": 735,
+       "bot": 755
+      },
+      {
+       "t": "Terminé",
+       "l": 176,
+       "r": 230,
+       "top": 761,
+       "bot": 779
+      }
+     ]
+    },
+    {
+     "id": "assessment",
+     "state": "progress",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Évaluation",
+       "l": 176,
+       "r": 259,
+       "top": 797,
+       "bot": 817
+      },
+      {
+       "t": "En cours",
+       "l": 176,
+       "r": 234,
+       "top": 822,
+       "bot": 840
+      }
+     ]
+    },
+    {
+     "id": "identity",
+     "state": "todo",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Identité",
+       "l": 176,
+       "r": 241,
+       "top": 858,
+       "bot": 878
+      },
+      {
+       "t": "À faire",
+       "l": 176,
+       "r": 220,
+       "top": 884,
+       "bot": 902
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Présentation",
+       "l": 176,
+       "r": 274,
+       "top": 1011,
+       "bot": 1031
+      },
+      {
+       "t": "Verrouillé",
+       "l": 197,
+       "r": 261,
+       "top": 1034,
+       "bot": 1052
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Tarifs et durées",
+       "l": 176,
+       "r": 296,
+       "top": 1073,
+       "bot": 1093
+      },
+      {
+       "t": "Verrouillé",
+       "l": 197,
+       "r": 261,
+       "top": 1096,
+       "bot": 1114
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Disponibilités",
+       "l": 176,
+       "r": 282,
+       "top": 1135,
+       "bot": 1155
+      },
+      {
+       "t": "Verrouillé",
+       "l": 197,
+       "r": 261,
+       "top": 1157,
+       "bot": 1175
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "id": "admission",
+     "cx": 144,
+     "top": 635,
+     "bot": 881,
+     "d": "M 16 59.8 V 306.2"
+    },
+    {
+     "id": "publication",
+     "cx": 144,
+     "top": 1034,
+     "bot": 1157,
+     "d": "M 16 459.3 V 582.5"
+    }
+   ],
+   "overlaps": [],
+   "docW": 1440,
+   "dir": "ltr",
+   "knotInfo": [
+    "personal:none",
+    "experience:none",
+    "care:none",
+    "assessment:none",
+    "identity:none",
+    "undefined:none",
+    "undefined:none",
+    "undefined:none"
+   ]
+  },
+  "before": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "Étapes terminées : 3/5 · Ensuite : Évaluation",
+   "failure": false,
+   "focus": "INPUT",
+   "lab": "Avant : Évaluation à moitié (« En cours »)"
+  },
+  "during150": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "Étapes terminées : 3/5 · Ensuite : Évaluation",
+   "failure": false,
+   "focus": "BUTTON",
+   "lab": "Enregistrement… (le nœud ne bouge pas tant que rien n'est relu)"
+  },
+  "at400": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "Étapes terminées : 3/5 · Ensuite : Évaluation",
+   "failure": true,
+   "focus": "save-failure",
+   "lab": "Refusé (tentative 1) : le nœud reste à moitié"
+  },
+  "after": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "Étapes terminées : 3/5 · Ensuite : Évaluation",
+   "failure": true,
+   "focus": "save-failure",
+   "lab": "Refusé (tentative 1) : le nœud reste à moitié"
+  },
+  "afterGeom": {
+   "steps": [
+    {
+     "id": "personal",
+     "state": "done",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Informations perso",
+       "l": 176,
+       "r": 386,
+       "top": 467,
+       "bot": 487
+      },
+      {
+       "t": "Terminé",
+       "l": 176,
+       "r": 230,
+       "top": 493,
+       "bot": 511
+      }
+     ]
+    },
+    {
+     "id": "experience",
+     "state": "done",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Expérience et serv",
+       "l": 176,
+       "r": 356,
+       "top": 529,
+       "bot": 549
+      },
+      {
+       "t": "Terminé",
+       "l": 176,
+       "r": 230,
+       "top": 554,
+       "bot": 572
+      }
+     ]
+    },
+    {
+     "id": "care",
+     "state": "done",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Garde et sécurité",
+       "l": 176,
+       "r": 313,
+       "top": 590,
+       "bot": 610
+      },
+      {
+       "t": "Terminé",
+       "l": 176,
+       "r": 230,
+       "top": 616,
+       "bot": 634
+      }
+     ]
+    },
+    {
+     "id": "assessment",
+     "state": "progress",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Évaluation",
+       "l": 176,
+       "r": 259,
+       "top": 652,
+       "bot": 672
+      },
+      {
+       "t": "En cours",
+       "l": 176,
+       "r": 234,
+       "top": 677,
+       "bot": 695
+      }
+     ]
+    },
+    {
+     "id": "identity",
+     "state": "todo",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Identité",
+       "l": 176,
+       "r": 241,
+       "top": 713,
+       "bot": 733
+      },
+      {
+       "t": "À faire",
+       "l": 176,
+       "r": 220,
+       "top": 739,
+       "bot": 757
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Présentation",
+       "l": 176,
+       "r": 274,
+       "top": 866,
+       "bot": 886
+      },
+      {
+       "t": "Verrouillé",
+       "l": 197,
+       "r": 261,
+       "top": 889,
+       "bot": 907
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Tarifs et durées",
+       "l": 176,
+       "r": 296,
+       "top": 928,
+       "bot": 948
+      },
+      {
+       "t": "Verrouillé",
+       "l": 197,
+       "r": 261,
+       "top": 951,
+       "bot": 969
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 144,
+     "knotL": 136,
+     "knotR": 152,
+     "texts": [
+      {
+       "t": "Disponibilités",
+       "l": 176,
+       "r": 282,
+       "top": 990,
+       "bot": 1010
+      },
+      {
+       "t": "Verrouillé",
+       "l": 197,
+       "r": 261,
+       "top": 1012,
+       "bot": 1030
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "id": "admission",
+     "cx": 144,
+     "top": 490,
+     "bot": 736,
+     "d": "M 16 59.8 V 306.2"
+    },
+    {
+     "id": "publication",
+     "cx": 144,
+     "top": 889,
+     "bot": 1012,
+     "d": "M 16 459.3 V 582.5"
+    }
+   ],
+   "overlaps": [],
+   "docW": 1440,
+   "dir": "ltr",
+   "knotInfo": [
+    "personal:none",
+    "experience:none",
+    "care:none",
+    "assessment:none",
+    "identity:none",
+    "undefined:none",
+    "undefined:none",
+    "undefined:none"
+   ]
+  },
+  "retry": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "Étapes terminées : 3/5 · Ensuite : Évaluation",
+   "failure": true,
+   "focus": "save-failure",
+   "lab": "Refusé (tentative 2) : le nœud reste à moitié"
+  }
+ },
+ "1440-ar-ok": {
+  "beforeGeom": {
+   "steps": [
+    {
+     "id": "personal",
+     "state": "done",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "المعلومات الشخصية",
+       "l": 1114,
+       "r": 1264,
+       "top": 618,
+       "bot": 638
+      },
+      {
+       "t": "تم",
+       "l": 1251,
+       "r": 1264,
+       "top": 644,
+       "bot": 662
+      }
+     ]
+    },
+    {
+     "id": "experience",
+     "state": "done",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "الخبرة والخدمات",
+       "l": 1145,
+       "r": 1264,
+       "top": 680,
+       "bot": 700
+      },
+      {
+       "t": "تم",
+       "l": 1251,
+       "r": 1264,
+       "top": 706,
+       "bot": 724
+      }
+     ]
+    },
+    {
+     "id": "care",
+     "state": "done",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "الرعاية والسلامة",
+       "l": 1149,
+       "r": 1264,
+       "top": 742,
+       "bot": 762
+      },
+      {
+       "t": "تم",
+       "l": 1251,
+       "r": 1264,
+       "top": 767,
+       "bot": 785
+      }
+     ]
+    },
+    {
+     "id": "assessment",
+     "state": "progress",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "التقييم",
+       "l": 1214,
+       "r": 1264,
+       "top": 803,
+       "bot": 823
+      },
+      {
+       "t": "قيد الإنجاز",
+       "l": 1202,
+       "r": 1264,
+       "top": 829,
+       "bot": 847
+      }
+     ]
+    },
+    {
+     "id": "identity",
+     "state": "todo",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "الهوية",
+       "l": 1222,
+       "r": 1264,
+       "top": 865,
+       "bot": 885
+      },
+      {
+       "t": "للإنجاز",
+       "l": 1225,
+       "r": 1264,
+       "top": 890,
+       "bot": 908
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "التقديم",
+       "l": 1214,
+       "r": 1264,
+       "top": 1018,
+       "bot": 1038
+      },
+      {
+       "t": "مقفل",
+       "l": 1208,
+       "r": 1243,
+       "top": 1040,
+       "bot": 1058
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "الأسعار والمدد",
+       "l": 1164,
+       "r": 1264,
+       "top": 1079,
+       "bot": 1099
+      },
+      {
+       "t": "مقفل",
+       "l": 1208,
+       "r": 1243,
+       "top": 1102,
+       "bot": 1120
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "التوفر",
+       "l": 1223,
+       "r": 1264,
+       "top": 1141,
+       "bot": 1161
+      },
+      {
+       "t": "مقفل",
+       "l": 1208,
+       "r": 1243,
+       "top": 1164,
+       "bot": 1182
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "id": "admission",
+     "cx": 1296,
+     "top": 641,
+     "bot": 888,
+     "d": "M 16 59.8 V 306.2"
+    },
+    {
+     "id": "publication",
+     "cx": 1296,
+     "top": 1041,
+     "bot": 1164,
+     "d": "M 16 459.3 V 582.5"
+    }
+   ],
+   "overlaps": [],
+   "docW": 1440,
+   "dir": "rtl",
+   "knotInfo": [
+    "personal:none",
+    "experience:none",
+    "care:none",
+    "assessment:none",
+    "identity:none",
+    "undefined:none",
+    "undefined:none",
+    "undefined:none"
+   ]
+  },
+  "before": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "الخطوات المكتملة: 3/5 · التالية: التقييم",
+   "failure": false,
+   "focus": "BODY",
+   "lab": "Avant : Évaluation à moitié (« En cours »)"
+  },
+  "during150": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "الخطوات المكتملة: 3/5 · التالية: التقييم",
+   "failure": false,
+   "focus": "BUTTON",
+   "lab": "جارٍ الحفظ… (le nœud ne bouge pas tant que rien n'est relu)"
+  },
+  "at400": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=done",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "identity",
+   "aria": 1,
+   "line": "الخطوات المكتملة: 4/5 · التالية: الهوية",
+   "failure": false,
+   "focus": "BUTTON",
+   "lab": "Après relecture : Évaluation pleine (« Terminé »), Identité devient l'étape suivante"
+  },
+  "after": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=done",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "identity",
+   "aria": 1,
+   "line": "الخطوات المكتملة: 4/5 · التالية: الهوية",
+   "failure": false,
+   "focus": "BUTTON",
+   "lab": "Après relecture : Évaluation pleine (« Terminé »), Identité devient l'étape suivante"
+  },
+  "afterGeom": {
+   "steps": [
+    {
+     "id": "personal",
+     "state": "done",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "المعلومات الشخصية",
+       "l": 1114,
+       "r": 1264,
+       "top": 618,
+       "bot": 638
+      },
+      {
+       "t": "تم",
+       "l": 1251,
+       "r": 1264,
+       "top": 644,
+       "bot": 662
+      }
+     ]
+    },
+    {
+     "id": "experience",
+     "state": "done",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "الخبرة والخدمات",
+       "l": 1145,
+       "r": 1264,
+       "top": 680,
+       "bot": 700
+      },
+      {
+       "t": "تم",
+       "l": 1251,
+       "r": 1264,
+       "top": 706,
+       "bot": 724
+      }
+     ]
+    },
+    {
+     "id": "care",
+     "state": "done",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "الرعاية والسلامة",
+       "l": 1149,
+       "r": 1264,
+       "top": 742,
+       "bot": 762
+      },
+      {
+       "t": "تم",
+       "l": 1251,
+       "r": 1264,
+       "top": 767,
+       "bot": 785
+      }
+     ]
+    },
+    {
+     "id": "assessment",
+     "state": "done",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "التقييم",
+       "l": 1214,
+       "r": 1264,
+       "top": 803,
+       "bot": 823
+      },
+      {
+       "t": "تم",
+       "l": 1251,
+       "r": 1264,
+       "top": 829,
+       "bot": 847
+      }
+     ]
+    },
+    {
+     "id": "identity",
+     "state": "todo",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "الهوية",
+       "l": 1222,
+       "r": 1264,
+       "top": 865,
+       "bot": 885
+      },
+      {
+       "t": "للإنجاز",
+       "l": 1225,
+       "r": 1264,
+       "top": 890,
+       "bot": 908
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "التقديم",
+       "l": 1214,
+       "r": 1264,
+       "top": 1018,
+       "bot": 1038
+      },
+      {
+       "t": "مقفل",
+       "l": 1208,
+       "r": 1243,
+       "top": 1040,
+       "bot": 1058
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "الأسعار والمدد",
+       "l": 1164,
+       "r": 1264,
+       "top": 1079,
+       "bot": 1099
+      },
+      {
+       "t": "مقفل",
+       "l": 1208,
+       "r": 1243,
+       "top": 1102,
+       "bot": 1120
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "التوفر",
+       "l": 1223,
+       "r": 1264,
+       "top": 1141,
+       "bot": 1161
+      },
+      {
+       "t": "مقفل",
+       "l": 1208,
+       "r": 1243,
+       "top": 1164,
+       "bot": 1182
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "id": "admission",
+     "cx": 1296,
+     "top": 641,
+     "bot": 888,
+     "d": "M 16 59.8 V 306.2"
+    },
+    {
+     "id": "publication",
+     "cx": 1296,
+     "top": 1041,
+     "bot": 1164,
+     "d": "M 16 459.3 V 582.5"
+    }
+   ],
+   "overlaps": [],
+   "docW": 1440,
+   "dir": "rtl",
+   "knotInfo": [
+    "personal:none",
+    "experience:none",
+    "care:none",
+    "assessment:none",
+    "identity:none",
+    "undefined:none",
+    "undefined:none",
+    "undefined:none"
+   ]
+  }
+ },
+ "1440-ar-fail": {
+  "beforeGeom": {
+   "steps": [
+    {
+     "id": "personal",
+     "state": "done",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "المعلومات الشخصية",
+       "l": 1114,
+       "r": 1264,
+       "top": 618,
+       "bot": 638
+      },
+      {
+       "t": "تم",
+       "l": 1251,
+       "r": 1264,
+       "top": 644,
+       "bot": 662
+      }
+     ]
+    },
+    {
+     "id": "experience",
+     "state": "done",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "الخبرة والخدمات",
+       "l": 1145,
+       "r": 1264,
+       "top": 680,
+       "bot": 700
+      },
+      {
+       "t": "تم",
+       "l": 1251,
+       "r": 1264,
+       "top": 706,
+       "bot": 724
+      }
+     ]
+    },
+    {
+     "id": "care",
+     "state": "done",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "الرعاية والسلامة",
+       "l": 1149,
+       "r": 1264,
+       "top": 742,
+       "bot": 762
+      },
+      {
+       "t": "تم",
+       "l": 1251,
+       "r": 1264,
+       "top": 767,
+       "bot": 785
+      }
+     ]
+    },
+    {
+     "id": "assessment",
+     "state": "progress",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "التقييم",
+       "l": 1214,
+       "r": 1264,
+       "top": 803,
+       "bot": 823
+      },
+      {
+       "t": "قيد الإنجاز",
+       "l": 1202,
+       "r": 1264,
+       "top": 829,
+       "bot": 847
+      }
+     ]
+    },
+    {
+     "id": "identity",
+     "state": "todo",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "الهوية",
+       "l": 1222,
+       "r": 1264,
+       "top": 865,
+       "bot": 885
+      },
+      {
+       "t": "للإنجاز",
+       "l": 1225,
+       "r": 1264,
+       "top": 890,
+       "bot": 908
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "التقديم",
+       "l": 1214,
+       "r": 1264,
+       "top": 1018,
+       "bot": 1038
+      },
+      {
+       "t": "مقفل",
+       "l": 1208,
+       "r": 1243,
+       "top": 1040,
+       "bot": 1058
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "الأسعار والمدد",
+       "l": 1164,
+       "r": 1264,
+       "top": 1079,
+       "bot": 1099
+      },
+      {
+       "t": "مقفل",
+       "l": 1208,
+       "r": 1243,
+       "top": 1102,
+       "bot": 1120
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "التوفر",
+       "l": 1223,
+       "r": 1264,
+       "top": 1141,
+       "bot": 1161
+      },
+      {
+       "t": "مقفل",
+       "l": 1208,
+       "r": 1243,
+       "top": 1164,
+       "bot": 1182
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "id": "admission",
+     "cx": 1296,
+     "top": 641,
+     "bot": 888,
+     "d": "M 16 59.8 V 306.2"
+    },
+    {
+     "id": "publication",
+     "cx": 1296,
+     "top": 1041,
+     "bot": 1164,
+     "d": "M 16 459.3 V 582.5"
+    }
+   ],
+   "overlaps": [],
+   "docW": 1440,
+   "dir": "rtl",
+   "knotInfo": [
+    "personal:none",
+    "experience:none",
+    "care:none",
+    "assessment:none",
+    "identity:none",
+    "undefined:none",
+    "undefined:none",
+    "undefined:none"
+   ]
+  },
+  "before": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "الخطوات المكتملة: 3/5 · التالية: التقييم",
+   "failure": false,
+   "focus": "INPUT",
+   "lab": "Avant : Évaluation à moitié (« En cours »)"
+  },
+  "during150": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "الخطوات المكتملة: 3/5 · التالية: التقييم",
+   "failure": false,
+   "focus": "BUTTON",
+   "lab": "جارٍ الحفظ… (le nœud ne bouge pas tant que rien n'est relu)"
+  },
+  "at400": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "الخطوات المكتملة: 3/5 · التالية: التقييم",
+   "failure": true,
+   "focus": "save-failure",
+   "lab": "Refusé (tentative 1) : le nœud reste à moitié"
+  },
+  "after": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "الخطوات المكتملة: 3/5 · التالية: التقييم",
+   "failure": true,
+   "focus": "save-failure",
+   "lab": "Refusé (tentative 1) : le nœud reste à moitié"
+  },
+  "afterGeom": {
+   "steps": [
+    {
+     "id": "personal",
+     "state": "done",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "المعلومات الشخصية",
+       "l": 1114,
+       "r": 1264,
+       "top": 488,
+       "bot": 508
+      },
+      {
+       "t": "تم",
+       "l": 1251,
+       "r": 1264,
+       "top": 514,
+       "bot": 532
+      }
+     ]
+    },
+    {
+     "id": "experience",
+     "state": "done",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "الخبرة والخدمات",
+       "l": 1145,
+       "r": 1264,
+       "top": 550,
+       "bot": 570
+      },
+      {
+       "t": "تم",
+       "l": 1251,
+       "r": 1264,
+       "top": 576,
+       "bot": 594
+      }
+     ]
+    },
+    {
+     "id": "care",
+     "state": "done",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "الرعاية والسلامة",
+       "l": 1149,
+       "r": 1264,
+       "top": 612,
+       "bot": 632
+      },
+      {
+       "t": "تم",
+       "l": 1251,
+       "r": 1264,
+       "top": 637,
+       "bot": 655
+      }
+     ]
+    },
+    {
+     "id": "assessment",
+     "state": "progress",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "التقييم",
+       "l": 1214,
+       "r": 1264,
+       "top": 673,
+       "bot": 693
+      },
+      {
+       "t": "قيد الإنجاز",
+       "l": 1202,
+       "r": 1264,
+       "top": 699,
+       "bot": 717
+      }
+     ]
+    },
+    {
+     "id": "identity",
+     "state": "todo",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "الهوية",
+       "l": 1222,
+       "r": 1264,
+       "top": 735,
+       "bot": 755
+      },
+      {
+       "t": "للإنجاز",
+       "l": 1225,
+       "r": 1264,
+       "top": 760,
+       "bot": 778
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "التقديم",
+       "l": 1214,
+       "r": 1264,
+       "top": 888,
+       "bot": 908
+      },
+      {
+       "t": "مقفل",
+       "l": 1208,
+       "r": 1243,
+       "top": 910,
+       "bot": 928
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "الأسعار والمدد",
+       "l": 1164,
+       "r": 1264,
+       "top": 949,
+       "bot": 969
+      },
+      {
+       "t": "مقفل",
+       "l": 1208,
+       "r": 1243,
+       "top": 972,
+       "bot": 990
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 1296,
+     "knotL": 1288,
+     "knotR": 1304,
+     "texts": [
+      {
+       "t": "التوفر",
+       "l": 1223,
+       "r": 1264,
+       "top": 1011,
+       "bot": 1031
+      },
+      {
+       "t": "مقفل",
+       "l": 1208,
+       "r": 1243,
+       "top": 1034,
+       "bot": 1052
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "id": "admission",
+     "cx": 1296,
+     "top": 511,
+     "bot": 758,
+     "d": "M 16 59.8 V 306.2"
+    },
+    {
+     "id": "publication",
+     "cx": 1296,
+     "top": 911,
+     "bot": 1034,
+     "d": "M 16 459.3 V 582.5"
+    }
+   ],
+   "overlaps": [],
+   "docW": 1440,
+   "dir": "rtl",
+   "knotInfo": [
+    "personal:none",
+    "experience:none",
+    "care:none",
+    "assessment:none",
+    "identity:none",
+    "undefined:none",
+    "undefined:none",
+    "undefined:none"
+   ]
+  },
+  "retry": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "الخطوات المكتملة: 3/5 · التالية: التقييم",
+   "failure": true,
+   "focus": "save-failure",
+   "lab": "Refusé (tentative 2) : le nœud reste à moitié"
+  }
+ },
+ "390-fr-ok": {
+  "beforeGeom": {
+   "steps": [
+    {
+     "id": "personal",
+     "state": "done",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Informations perso",
+       "l": 64,
+       "r": 274,
+       "top": 1001,
+       "bot": 1021
+      },
+      {
+       "t": "Terminé",
+       "l": 64,
+       "r": 118,
+       "top": 1027,
+       "bot": 1045
+      }
+     ]
+    },
+    {
+     "id": "experience",
+     "state": "done",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Expérience et serv",
+       "l": 64,
+       "r": 244,
+       "top": 1063,
+       "bot": 1083
+      },
+      {
+       "t": "Terminé",
+       "l": 64,
+       "r": 118,
+       "top": 1089,
+       "bot": 1107
+      }
+     ]
+    },
+    {
+     "id": "care",
+     "state": "done",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Garde et sécurité",
+       "l": 64,
+       "r": 201,
+       "top": 1125,
+       "bot": 1145
+      },
+      {
+       "t": "Terminé",
+       "l": 64,
+       "r": 118,
+       "top": 1150,
+       "bot": 1168
+      }
+     ]
+    },
+    {
+     "id": "assessment",
+     "state": "progress",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Évaluation",
+       "l": 64,
+       "r": 147,
+       "top": 1186,
+       "bot": 1206
+      },
+      {
+       "t": "En cours",
+       "l": 64,
+       "r": 122,
+       "top": 1212,
+       "bot": 1230
+      }
+     ]
+    },
+    {
+     "id": "identity",
+     "state": "todo",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Identité",
+       "l": 64,
+       "r": 129,
+       "top": 1248,
+       "bot": 1268
+      },
+      {
+       "t": "À faire",
+       "l": 64,
+       "r": 108,
+       "top": 1273,
+       "bot": 1291
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Présentation",
+       "l": 64,
+       "r": 162,
+       "top": 1401,
+       "bot": 1421
+      },
+      {
+       "t": "Verrouillé",
+       "l": 85,
+       "r": 149,
+       "top": 1423,
+       "bot": 1441
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Tarifs et durées",
+       "l": 64,
+       "r": 184,
+       "top": 1462,
+       "bot": 1482
+      },
+      {
+       "t": "Verrouillé",
+       "l": 85,
+       "r": 149,
+       "top": 1485,
+       "bot": 1503
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Disponibilités",
+       "l": 64,
+       "r": 170,
+       "top": 1524,
+       "bot": 1544
+      },
+      {
+       "t": "Verrouillé",
+       "l": 85,
+       "r": 149,
+       "top": 1547,
+       "bot": 1565
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "id": "admission",
+     "cx": 32,
+     "top": 1024,
+     "bot": 1271,
+     "d": "M 16 59.8 V 306.2"
+    },
+    {
+     "id": "publication",
+     "cx": 32,
+     "top": 1424,
+     "bot": 1547,
+     "d": "M 16 459.3 V 582.5"
+    }
+   ],
+   "overlaps": [],
+   "docW": 390,
+   "dir": "ltr",
+   "knotInfo": [
+    "personal:none",
+    "experience:none",
+    "care:none",
+    "assessment:none",
+    "identity:none",
+    "undefined:none",
+    "undefined:none",
+    "undefined:none"
+   ]
+  },
+  "before": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "Étapes terminées : 3/5 · Ensuite : Évaluation",
+   "failure": false,
+   "focus": "BODY",
+   "lab": "Avant : Évaluation à moitié (« En cours »)"
+  },
+  "during150": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "Étapes terminées : 3/5 · Ensuite : Évaluation",
+   "failure": false,
+   "focus": "BUTTON",
+   "lab": "Enregistrement… (le nœud ne bouge pas tant que rien n'est relu)"
+  },
+  "at400": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=done",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "identity",
+   "aria": 1,
+   "line": "Étapes terminées : 4/5 · Ensuite : Identité",
+   "failure": false,
+   "focus": "BUTTON",
+   "lab": "Après relecture : Évaluation pleine (« Terminé »), Identité devient l'étape suivante"
+  },
+  "after": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=done",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "identity",
+   "aria": 1,
+   "line": "Étapes terminées : 4/5 · Ensuite : Identité",
+   "failure": false,
+   "focus": "BUTTON",
+   "lab": "Après relecture : Évaluation pleine (« Terminé »), Identité devient l'étape suivante"
+  },
+  "afterGeom": {
+   "steps": [
+    {
+     "id": "personal",
+     "state": "done",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Informations perso",
+       "l": 64,
+       "r": 274,
+       "top": 1016,
+       "bot": 1036
+      },
+      {
+       "t": "Terminé",
+       "l": 64,
+       "r": 118,
+       "top": 1042,
+       "bot": 1060
+      }
+     ]
+    },
+    {
+     "id": "experience",
+     "state": "done",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Expérience et serv",
+       "l": 64,
+       "r": 244,
+       "top": 1078,
+       "bot": 1098
+      },
+      {
+       "t": "Terminé",
+       "l": 64,
+       "r": 118,
+       "top": 1104,
+       "bot": 1122
+      }
+     ]
+    },
+    {
+     "id": "care",
+     "state": "done",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Garde et sécurité",
+       "l": 64,
+       "r": 201,
+       "top": 1140,
+       "bot": 1160
+      },
+      {
+       "t": "Terminé",
+       "l": 64,
+       "r": 118,
+       "top": 1165,
+       "bot": 1183
+      }
+     ]
+    },
+    {
+     "id": "assessment",
+     "state": "done",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Évaluation",
+       "l": 64,
+       "r": 147,
+       "top": 1201,
+       "bot": 1221
+      },
+      {
+       "t": "Terminé",
+       "l": 64,
+       "r": 118,
+       "top": 1227,
+       "bot": 1245
+      }
+     ]
+    },
+    {
+     "id": "identity",
+     "state": "todo",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Identité",
+       "l": 64,
+       "r": 129,
+       "top": 1263,
+       "bot": 1283
+      },
+      {
+       "t": "À faire",
+       "l": 64,
+       "r": 108,
+       "top": 1288,
+       "bot": 1306
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Présentation",
+       "l": 64,
+       "r": 162,
+       "top": 1416,
+       "bot": 1436
+      },
+      {
+       "t": "Verrouillé",
+       "l": 85,
+       "r": 149,
+       "top": 1438,
+       "bot": 1456
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Tarifs et durées",
+       "l": 64,
+       "r": 184,
+       "top": 1477,
+       "bot": 1497
+      },
+      {
+       "t": "Verrouillé",
+       "l": 85,
+       "r": 149,
+       "top": 1500,
+       "bot": 1518
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Disponibilités",
+       "l": 64,
+       "r": 170,
+       "top": 1539,
+       "bot": 1559
+      },
+      {
+       "t": "Verrouillé",
+       "l": 85,
+       "r": 149,
+       "top": 1562,
+       "bot": 1580
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "id": "admission",
+     "cx": 32,
+     "top": 1039,
+     "bot": 1286,
+     "d": "M 16 59.8 V 306.2"
+    },
+    {
+     "id": "publication",
+     "cx": 32,
+     "top": 1439,
+     "bot": 1562,
+     "d": "M 16 459.3 V 582.5"
+    }
+   ],
+   "overlaps": [],
+   "docW": 390,
+   "dir": "ltr",
+   "knotInfo": [
+    "personal:none",
+    "experience:none",
+    "care:none",
+    "assessment:none",
+    "identity:none",
+    "undefined:none",
+    "undefined:none",
+    "undefined:none"
+   ]
+  }
+ },
+ "390-fr-fail": {
+  "beforeGeom": {
+   "steps": [
+    {
+     "id": "personal",
+     "state": "done",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Informations perso",
+       "l": 64,
+       "r": 274,
+       "top": 1001,
+       "bot": 1021
+      },
+      {
+       "t": "Terminé",
+       "l": 64,
+       "r": 118,
+       "top": 1027,
+       "bot": 1045
+      }
+     ]
+    },
+    {
+     "id": "experience",
+     "state": "done",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Expérience et serv",
+       "l": 64,
+       "r": 244,
+       "top": 1063,
+       "bot": 1083
+      },
+      {
+       "t": "Terminé",
+       "l": 64,
+       "r": 118,
+       "top": 1089,
+       "bot": 1107
+      }
+     ]
+    },
+    {
+     "id": "care",
+     "state": "done",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Garde et sécurité",
+       "l": 64,
+       "r": 201,
+       "top": 1125,
+       "bot": 1145
+      },
+      {
+       "t": "Terminé",
+       "l": 64,
+       "r": 118,
+       "top": 1150,
+       "bot": 1168
+      }
+     ]
+    },
+    {
+     "id": "assessment",
+     "state": "progress",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Évaluation",
+       "l": 64,
+       "r": 147,
+       "top": 1186,
+       "bot": 1206
+      },
+      {
+       "t": "En cours",
+       "l": 64,
+       "r": 122,
+       "top": 1212,
+       "bot": 1230
+      }
+     ]
+    },
+    {
+     "id": "identity",
+     "state": "todo",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Identité",
+       "l": 64,
+       "r": 129,
+       "top": 1248,
+       "bot": 1268
+      },
+      {
+       "t": "À faire",
+       "l": 64,
+       "r": 108,
+       "top": 1273,
+       "bot": 1291
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Présentation",
+       "l": 64,
+       "r": 162,
+       "top": 1401,
+       "bot": 1421
+      },
+      {
+       "t": "Verrouillé",
+       "l": 85,
+       "r": 149,
+       "top": 1423,
+       "bot": 1441
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Tarifs et durées",
+       "l": 64,
+       "r": 184,
+       "top": 1462,
+       "bot": 1482
+      },
+      {
+       "t": "Verrouillé",
+       "l": 85,
+       "r": 149,
+       "top": 1485,
+       "bot": 1503
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Disponibilités",
+       "l": 64,
+       "r": 170,
+       "top": 1524,
+       "bot": 1544
+      },
+      {
+       "t": "Verrouillé",
+       "l": 85,
+       "r": 149,
+       "top": 1547,
+       "bot": 1565
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "id": "admission",
+     "cx": 32,
+     "top": 1024,
+     "bot": 1271,
+     "d": "M 16 59.8 V 306.2"
+    },
+    {
+     "id": "publication",
+     "cx": 32,
+     "top": 1424,
+     "bot": 1547,
+     "d": "M 16 459.3 V 582.5"
+    }
+   ],
+   "overlaps": [],
+   "docW": 390,
+   "dir": "ltr",
+   "knotInfo": [
+    "personal:none",
+    "experience:none",
+    "care:none",
+    "assessment:none",
+    "identity:none",
+    "undefined:none",
+    "undefined:none",
+    "undefined:none"
+   ]
+  },
+  "before": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "Étapes terminées : 3/5 · Ensuite : Évaluation",
+   "failure": false,
+   "focus": "INPUT",
+   "lab": "Avant : Évaluation à moitié (« En cours »)"
+  },
+  "during150": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "Étapes terminées : 3/5 · Ensuite : Évaluation",
+   "failure": false,
+   "focus": "BUTTON",
+   "lab": "Enregistrement… (le nœud ne bouge pas tant que rien n'est relu)"
+  },
+  "at400": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "Étapes terminées : 3/5 · Ensuite : Évaluation",
+   "failure": true,
+   "focus": "save-failure",
+   "lab": "Refusé (tentative 1) : le nœud reste à moitié"
+  },
+  "after": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "Étapes terminées : 3/5 · Ensuite : Évaluation",
+   "failure": true,
+   "focus": "save-failure",
+   "lab": "Refusé (tentative 1) : le nœud reste à moitié"
+  },
+  "afterGeom": {
+   "steps": [
+    {
+     "id": "personal",
+     "state": "done",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Informations perso",
+       "l": 64,
+       "r": 274,
+       "top": -330,
+       "bot": -310
+      },
+      {
+       "t": "Terminé",
+       "l": 64,
+       "r": 118,
+       "top": -304,
+       "bot": -286
+      }
+     ]
+    },
+    {
+     "id": "experience",
+     "state": "done",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Expérience et serv",
+       "l": 64,
+       "r": 244,
+       "top": -268,
+       "bot": -248
+      },
+      {
+       "t": "Terminé",
+       "l": 64,
+       "r": 118,
+       "top": -242,
+       "bot": -224
+      }
+     ]
+    },
+    {
+     "id": "care",
+     "state": "done",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Garde et sécurité",
+       "l": 64,
+       "r": 201,
+       "top": -206,
+       "bot": -186
+      },
+      {
+       "t": "Terminé",
+       "l": 64,
+       "r": 118,
+       "top": -181,
+       "bot": -163
+      }
+     ]
+    },
+    {
+     "id": "assessment",
+     "state": "progress",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Évaluation",
+       "l": 64,
+       "r": 147,
+       "top": -145,
+       "bot": -125
+      },
+      {
+       "t": "En cours",
+       "l": 64,
+       "r": 122,
+       "top": -119,
+       "bot": -101
+      }
+     ]
+    },
+    {
+     "id": "identity",
+     "state": "todo",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Identité",
+       "l": 64,
+       "r": 129,
+       "top": -83,
+       "bot": -63
+      },
+      {
+       "t": "À faire",
+       "l": 64,
+       "r": 108,
+       "top": -58,
+       "bot": -40
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Présentation",
+       "l": 64,
+       "r": 162,
+       "top": 70,
+       "bot": 90
+      },
+      {
+       "t": "Verrouillé",
+       "l": 85,
+       "r": 149,
+       "top": 92,
+       "bot": 110
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Tarifs et durées",
+       "l": 64,
+       "r": 184,
+       "top": 131,
+       "bot": 151
+      },
+      {
+       "t": "Verrouillé",
+       "l": 85,
+       "r": 149,
+       "top": 154,
+       "bot": 172
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 32,
+     "knotL": 24,
+     "knotR": 40,
+     "texts": [
+      {
+       "t": "Disponibilités",
+       "l": 64,
+       "r": 170,
+       "top": 193,
+       "bot": 213
+      },
+      {
+       "t": "Verrouillé",
+       "l": 85,
+       "r": 149,
+       "top": 216,
+       "bot": 234
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "id": "admission",
+     "cx": 32,
+     "top": -307,
+     "bot": -60,
+     "d": "M 16 59.8 V 306.2"
+    },
+    {
+     "id": "publication",
+     "cx": 32,
+     "top": 93,
+     "bot": 216,
+     "d": "M 16 459.3 V 582.5"
+    }
+   ],
+   "overlaps": [],
+   "docW": 390,
+   "dir": "ltr",
+   "knotInfo": [
+    "personal:none",
+    "experience:none",
+    "care:none",
+    "assessment:none",
+    "identity:none",
+    "undefined:none",
+    "undefined:none",
+    "undefined:none"
+   ]
+  },
+  "retry": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "Étapes terminées : 3/5 · Ensuite : Évaluation",
+   "failure": true,
+   "focus": "save-failure",
+   "lab": "Refusé (tentative 2) : le nœud reste à moitié"
+  }
+ },
+ "390-ar-ok": {
+  "beforeGeom": {
+   "steps": [
+    {
+     "id": "personal",
+     "state": "done",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "المعلومات الشخصية",
+       "l": 176,
+       "r": 326,
+       "top": 985,
+       "bot": 1005
+      },
+      {
+       "t": "تم",
+       "l": 313,
+       "r": 326,
+       "top": 1010,
+       "bot": 1028
+      }
+     ]
+    },
+    {
+     "id": "experience",
+     "state": "done",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "الخبرة والخدمات",
+       "l": 207,
+       "r": 326,
+       "top": 1046,
+       "bot": 1066
+      },
+      {
+       "t": "تم",
+       "l": 313,
+       "r": 326,
+       "top": 1072,
+       "bot": 1090
+      }
+     ]
+    },
+    {
+     "id": "care",
+     "state": "done",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "الرعاية والسلامة",
+       "l": 211,
+       "r": 326,
+       "top": 1108,
+       "bot": 1128
+      },
+      {
+       "t": "تم",
+       "l": 313,
+       "r": 326,
+       "top": 1133,
+       "bot": 1151
+      }
+     ]
+    },
+    {
+     "id": "assessment",
+     "state": "progress",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "التقييم",
+       "l": 276,
+       "r": 326,
+       "top": 1169,
+       "bot": 1189
+      },
+      {
+       "t": "قيد الإنجاز",
+       "l": 264,
+       "r": 326,
+       "top": 1195,
+       "bot": 1213
+      }
+     ]
+    },
+    {
+     "id": "identity",
+     "state": "todo",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "الهوية",
+       "l": 284,
+       "r": 326,
+       "top": 1231,
+       "bot": 1251
+      },
+      {
+       "t": "للإنجاز",
+       "l": 287,
+       "r": 326,
+       "top": 1257,
+       "bot": 1275
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "التقديم",
+       "l": 276,
+       "r": 326,
+       "top": 1384,
+       "bot": 1404
+      },
+      {
+       "t": "مقفل",
+       "l": 270,
+       "r": 305,
+       "top": 1407,
+       "bot": 1425
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "الأسعار والمدد",
+       "l": 226,
+       "r": 326,
+       "top": 1446,
+       "bot": 1466
+      },
+      {
+       "t": "مقفل",
+       "l": 270,
+       "r": 305,
+       "top": 1468,
+       "bot": 1486
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "التوفر",
+       "l": 285,
+       "r": 326,
+       "top": 1507,
+       "bot": 1527
+      },
+      {
+       "t": "مقفل",
+       "l": 270,
+       "r": 305,
+       "top": 1530,
+       "bot": 1548
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "id": "admission",
+     "cx": 358,
+     "top": 1007,
+     "bot": 1254,
+     "d": "M 16 59.8 V 306.2"
+    },
+    {
+     "id": "publication",
+     "cx": 358,
+     "top": 1407,
+     "bot": 1530,
+     "d": "M 16 459.3 V 582.5"
+    }
+   ],
+   "overlaps": [],
+   "docW": 390,
+   "dir": "rtl",
+   "knotInfo": [
+    "personal:none",
+    "experience:none",
+    "care:none",
+    "assessment:none",
+    "identity:none",
+    "undefined:none",
+    "undefined:none",
+    "undefined:none"
+   ]
+  },
+  "before": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "الخطوات المكتملة: 3/5 · التالية: التقييم",
+   "failure": false,
+   "focus": "BODY",
+   "lab": "Avant : Évaluation à moitié (« En cours »)"
+  },
+  "during150": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "الخطوات المكتملة: 3/5 · التالية: التقييم",
+   "failure": false,
+   "focus": "BUTTON",
+   "lab": "جارٍ الحفظ… (le nœud ne bouge pas tant que rien n'est relu)"
+  },
+  "at400": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=done",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "identity",
+   "aria": 1,
+   "line": "الخطوات المكتملة: 4/5 · التالية: الهوية",
+   "failure": false,
+   "focus": "BUTTON",
+   "lab": "Après relecture : Évaluation pleine (« Terminé »), Identité devient l'étape suivante"
+  },
+  "after": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=done",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "identity",
+   "aria": 1,
+   "line": "الخطوات المكتملة: 4/5 · التالية: الهوية",
+   "failure": false,
+   "focus": "BUTTON",
+   "lab": "Après relecture : Évaluation pleine (« Terminé »), Identité devient l'étape suivante"
+  },
+  "afterGeom": {
+   "steps": [
+    {
+     "id": "personal",
+     "state": "done",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "المعلومات الشخصية",
+       "l": 176,
+       "r": 326,
+       "top": 1000,
+       "bot": 1020
+      },
+      {
+       "t": "تم",
+       "l": 313,
+       "r": 326,
+       "top": 1025,
+       "bot": 1043
+      }
+     ]
+    },
+    {
+     "id": "experience",
+     "state": "done",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "الخبرة والخدمات",
+       "l": 207,
+       "r": 326,
+       "top": 1061,
+       "bot": 1081
+      },
+      {
+       "t": "تم",
+       "l": 313,
+       "r": 326,
+       "top": 1087,
+       "bot": 1105
+      }
+     ]
+    },
+    {
+     "id": "care",
+     "state": "done",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "الرعاية والسلامة",
+       "l": 211,
+       "r": 326,
+       "top": 1123,
+       "bot": 1143
+      },
+      {
+       "t": "تم",
+       "l": 313,
+       "r": 326,
+       "top": 1148,
+       "bot": 1166
+      }
+     ]
+    },
+    {
+     "id": "assessment",
+     "state": "done",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "التقييم",
+       "l": 276,
+       "r": 326,
+       "top": 1184,
+       "bot": 1204
+      },
+      {
+       "t": "تم",
+       "l": 313,
+       "r": 326,
+       "top": 1210,
+       "bot": 1228
+      }
+     ]
+    },
+    {
+     "id": "identity",
+     "state": "todo",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "الهوية",
+       "l": 284,
+       "r": 326,
+       "top": 1246,
+       "bot": 1266
+      },
+      {
+       "t": "للإنجاز",
+       "l": 287,
+       "r": 326,
+       "top": 1272,
+       "bot": 1290
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "التقديم",
+       "l": 276,
+       "r": 326,
+       "top": 1399,
+       "bot": 1419
+      },
+      {
+       "t": "مقفل",
+       "l": 270,
+       "r": 305,
+       "top": 1422,
+       "bot": 1440
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "الأسعار والمدد",
+       "l": 226,
+       "r": 326,
+       "top": 1461,
+       "bot": 1481
+      },
+      {
+       "t": "مقفل",
+       "l": 270,
+       "r": 305,
+       "top": 1483,
+       "bot": 1501
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "التوفر",
+       "l": 285,
+       "r": 326,
+       "top": 1522,
+       "bot": 1542
+      },
+      {
+       "t": "مقفل",
+       "l": 270,
+       "r": 305,
+       "top": 1545,
+       "bot": 1563
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "id": "admission",
+     "cx": 358,
+     "top": 1022,
+     "bot": 1269,
+     "d": "M 16 59.8 V 306.2"
+    },
+    {
+     "id": "publication",
+     "cx": 358,
+     "top": 1422,
+     "bot": 1545,
+     "d": "M 16 459.3 V 582.5"
+    }
+   ],
+   "overlaps": [],
+   "docW": 390,
+   "dir": "rtl",
+   "knotInfo": [
+    "personal:none",
+    "experience:none",
+    "care:none",
+    "assessment:none",
+    "identity:none",
+    "undefined:none",
+    "undefined:none",
+    "undefined:none"
+   ]
+  }
+ },
+ "390-ar-fail": {
+  "beforeGeom": {
+   "steps": [
+    {
+     "id": "personal",
+     "state": "done",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "المعلومات الشخصية",
+       "l": 176,
+       "r": 326,
+       "top": 985,
+       "bot": 1005
+      },
+      {
+       "t": "تم",
+       "l": 313,
+       "r": 326,
+       "top": 1010,
+       "bot": 1028
+      }
+     ]
+    },
+    {
+     "id": "experience",
+     "state": "done",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "الخبرة والخدمات",
+       "l": 207,
+       "r": 326,
+       "top": 1046,
+       "bot": 1066
+      },
+      {
+       "t": "تم",
+       "l": 313,
+       "r": 326,
+       "top": 1072,
+       "bot": 1090
+      }
+     ]
+    },
+    {
+     "id": "care",
+     "state": "done",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "الرعاية والسلامة",
+       "l": 211,
+       "r": 326,
+       "top": 1108,
+       "bot": 1128
+      },
+      {
+       "t": "تم",
+       "l": 313,
+       "r": 326,
+       "top": 1133,
+       "bot": 1151
+      }
+     ]
+    },
+    {
+     "id": "assessment",
+     "state": "progress",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "التقييم",
+       "l": 276,
+       "r": 326,
+       "top": 1169,
+       "bot": 1189
+      },
+      {
+       "t": "قيد الإنجاز",
+       "l": 264,
+       "r": 326,
+       "top": 1195,
+       "bot": 1213
+      }
+     ]
+    },
+    {
+     "id": "identity",
+     "state": "todo",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "الهوية",
+       "l": 284,
+       "r": 326,
+       "top": 1231,
+       "bot": 1251
+      },
+      {
+       "t": "للإنجاز",
+       "l": 287,
+       "r": 326,
+       "top": 1257,
+       "bot": 1275
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "التقديم",
+       "l": 276,
+       "r": 326,
+       "top": 1384,
+       "bot": 1404
+      },
+      {
+       "t": "مقفل",
+       "l": 270,
+       "r": 305,
+       "top": 1407,
+       "bot": 1425
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "الأسعار والمدد",
+       "l": 226,
+       "r": 326,
+       "top": 1446,
+       "bot": 1466
+      },
+      {
+       "t": "مقفل",
+       "l": 270,
+       "r": 305,
+       "top": 1468,
+       "bot": 1486
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "التوفر",
+       "l": 285,
+       "r": 326,
+       "top": 1507,
+       "bot": 1527
+      },
+      {
+       "t": "مقفل",
+       "l": 270,
+       "r": 305,
+       "top": 1530,
+       "bot": 1548
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "id": "admission",
+     "cx": 358,
+     "top": 1007,
+     "bot": 1254,
+     "d": "M 16 59.8 V 306.2"
+    },
+    {
+     "id": "publication",
+     "cx": 358,
+     "top": 1407,
+     "bot": 1530,
+     "d": "M 16 459.3 V 582.5"
+    }
+   ],
+   "overlaps": [],
+   "docW": 390,
+   "dir": "rtl",
+   "knotInfo": [
+    "personal:none",
+    "experience:none",
+    "care:none",
+    "assessment:none",
+    "identity:none",
+    "undefined:none",
+    "undefined:none",
+    "undefined:none"
+   ]
+  },
+  "before": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "الخطوات المكتملة: 3/5 · التالية: التقييم",
+   "failure": false,
+   "focus": "INPUT",
+   "lab": "Avant : Évaluation à moitié (« En cours »)"
+  },
+  "during150": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "الخطوات المكتملة: 3/5 · التالية: التقييم",
+   "failure": false,
+   "focus": "BUTTON",
+   "lab": "جارٍ الحفظ… (le nœud ne bouge pas tant que rien n'est relu)"
+  },
+  "at400": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "الخطوات المكتملة: 3/5 · التالية: التقييم",
+   "failure": true,
+   "focus": "save-failure",
+   "lab": "Refusé (tentative 1) : le nœud reste à moitié"
+  },
+  "after": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "الخطوات المكتملة: 3/5 · التالية: التقييم",
+   "failure": true,
+   "focus": "save-failure",
+   "lab": "Refusé (tentative 1) : le nœud reste à moitié"
+  },
+  "afterGeom": {
+   "steps": [
+    {
+     "id": "personal",
+     "state": "done",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "المعلومات الشخصية",
+       "l": 176,
+       "r": 326,
+       "top": -263,
+       "bot": -243
+      },
+      {
+       "t": "تم",
+       "l": 313,
+       "r": 326,
+       "top": -238,
+       "bot": -220
+      }
+     ]
+    },
+    {
+     "id": "experience",
+     "state": "done",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "الخبرة والخدمات",
+       "l": 207,
+       "r": 326,
+       "top": -202,
+       "bot": -182
+      },
+      {
+       "t": "تم",
+       "l": 313,
+       "r": 326,
+       "top": -176,
+       "bot": -158
+      }
+     ]
+    },
+    {
+     "id": "care",
+     "state": "done",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "الرعاية والسلامة",
+       "l": 211,
+       "r": 326,
+       "top": -140,
+       "bot": -120
+      },
+      {
+       "t": "تم",
+       "l": 313,
+       "r": 326,
+       "top": -115,
+       "bot": -97
+      }
+     ]
+    },
+    {
+     "id": "assessment",
+     "state": "progress",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "التقييم",
+       "l": 276,
+       "r": 326,
+       "top": -79,
+       "bot": -59
+      },
+      {
+       "t": "قيد الإنجاز",
+       "l": 264,
+       "r": 326,
+       "top": -53,
+       "bot": -35
+      }
+     ]
+    },
+    {
+     "id": "identity",
+     "state": "todo",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "الهوية",
+       "l": 284,
+       "r": 326,
+       "top": -17,
+       "bot": 3
+      },
+      {
+       "t": "للإنجاز",
+       "l": 287,
+       "r": 326,
+       "top": 9,
+       "bot": 27
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "التقديم",
+       "l": 276,
+       "r": 326,
+       "top": 136,
+       "bot": 156
+      },
+      {
+       "t": "مقفل",
+       "l": 270,
+       "r": 305,
+       "top": 159,
+       "bot": 177
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "الأسعار والمدد",
+       "l": 226,
+       "r": 326,
+       "top": 198,
+       "bot": 218
+      },
+      {
+       "t": "مقفل",
+       "l": 270,
+       "r": 305,
+       "top": 220,
+       "bot": 238
+      }
+     ]
+    },
+    {
+     "state": "locked",
+     "knotCx": 358,
+     "knotL": 350,
+     "knotR": 366,
+     "texts": [
+      {
+       "t": "التوفر",
+       "l": 285,
+       "r": 326,
+       "top": 259,
+       "bot": 279
+      },
+      {
+       "t": "مقفل",
+       "l": 270,
+       "r": 305,
+       "top": 282,
+       "bot": 300
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "id": "admission",
+     "cx": 358,
+     "top": -241,
+     "bot": 6,
+     "d": "M 16 59.8 V 306.2"
+    },
+    {
+     "id": "publication",
+     "cx": 358,
+     "top": 159,
+     "bot": 282,
+     "d": "M 16 459.3 V 582.5"
+    }
+   ],
+   "overlaps": [],
+   "docW": 390,
+   "dir": "rtl",
+   "knotInfo": [
+    "personal:none",
+    "experience:none",
+    "care:none",
+    "assessment:none",
+    "identity:none",
+    "undefined:none",
+    "undefined:none",
+    "undefined:none"
+   ]
+  },
+  "retry": {
+   "states": [
+    "personal=done",
+    "experience=done",
+    "care=done",
+    "assessment=progress",
+    "identity=todo",
+    "undefined=locked",
+    "undefined=locked",
+    "undefined=locked"
+   ],
+   "current": "assessment",
+   "aria": 1,
+   "line": "الخطوات المكتملة: 3/5 · التالية: التقييم",
+   "failure": true,
+   "focus": "save-failure",
+   "lab": "Refusé (tentative 2) : le nœud reste à moitié"
+  }
+ }
+}

@@ -63,7 +63,7 @@ export function ProvenanceLabel({
 
   const Icon = ICONS[kind];
   return (
-    <p className={cn("flex items-center gap-1.5 text-xs text-muted-foreground", className)}>
+    <p className={cn("flex items-center gap-1.5 text-caption text-muted-foreground", className)}>
       <Icon className="size-3.5 shrink-0" aria-hidden="true" />
       <span>
         {t(`trust.${kind}`)}
@@ -84,6 +84,7 @@ export function DemoNotice({
   body,
   className,
   compact = false,
+  nested = false,
 }: {
   title: string;
   body: string;
@@ -91,12 +92,25 @@ export function DemoNotice({
   /** ETHALA 1.0: one short block above a list or a form — still the title
       and the explanation, still visible, without a card's weight. */
   compact?: boolean;
+  /** ETHALA 1.5: inside a card it is drawn flat — a tint and an edge, no
+      shadow of its own — so it never reads as a card within the card
+      (finish review). Same words, same weight. */
+  nested?: boolean;
 }) {
   if (compact) {
     return (
-      <div role="note" className={cn("flex items-start gap-2.5 rounded-2xl bg-card/70 px-3.5 py-2.5 shadow-pill", className)}>
+      <div
+        role="note"
+        className={cn(
+          "flex items-start gap-2.5 px-3.5 py-2.5",
+          /* Inside a card: a tint, no edge — a card in a card otherwise.
+             Forced colours drop the tint, so the outline returns there. */
+          nested ? "rounded-xl bg-secondary/60 forced-colors:outline forced-colors:outline-1" : "rounded-2xl bg-card/70 shadow-pill",
+          className,
+        )}
+      >
         <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <p className="min-w-0 text-[0.8125rem] leading-snug text-muted-foreground">
+        <p className="min-w-0 text-caption leading-snug text-muted-foreground">
           <span className="font-semibold text-foreground">{title}</span> {body}
         </p>
       </div>
@@ -113,7 +127,7 @@ export function DemoNotice({
         <Info className="size-5" />
       </span>
       <div className="min-w-0">
-        <p className="text-[0.9375rem] font-semibold text-foreground">{title}</p>
+        <p className="text-ui font-semibold text-foreground">{title}</p>
         <p className="mt-0.5 max-w-[70ch] text-sm leading-relaxed text-muted-foreground">{body}</p>
       </div>
     </div>
@@ -122,7 +136,7 @@ export function DemoNotice({
 
 export function DemoLine({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <p className={cn("flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground", className)}>
+    <p className={cn("flex items-start gap-1.5 text-caption leading-relaxed text-muted-foreground", className)}>
       <Info className="mt-px size-3.5 shrink-0" aria-hidden="true" />
       <span>{children}</span>
     </p>

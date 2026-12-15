@@ -6,6 +6,8 @@ const owner = () => seedState({ account: ACCOUNT, capabilities: { owner: true, s
 const names = async (page) => (await page.locator("main ul[role=list] > li h2").allInnerTexts()).map((s) => clean(s).trim());
 const params = (page) => new URL(page.url()).searchParams;
 const pins = (page) => page.locator(".ethala-pin");
+/* ETHALA 1.5: the owner's map draws cartouches (one sitter) and groups. */
+const carts = (page) => page.locator("[data-cartouche], [data-cartouche-group]");
 
 /* 1. Accueil's explorer: the compact header and the shared bar. */
 {
@@ -68,40 +70,51 @@ const pins = (page) => page.locator(".ethala-pin");
   await context.close();
 }
 
-/* 3. The map: markers, selection, preview → profile, list/map keep criteria. */
+/* 3. The map: cartouches, selection, profile and back, list/map keep criteria.
+   Updated in ETHALA 1.5 (Gate B Q1): the owner's map carries compact
+   cartouches instead of zone markers. Retired in ETHALA 1.5: « the preview
+   names a sitter » and « Close dismisses the preview » — there is no preview
+   card any more; the selection is named UNDER the map, and the list holds the
+   details. The same intents are checked on the cartouche and the strip. */
 {
   const { page, context } = await open({ state: owner() });
   await page.goto(`${BASE}/search?species=dog`);
   const listNames = await names(page);
   await page.getByRole("button", { name: "Map" }).click();
   await page.waitForFunction(() => location.search.includes("display=map"));
-  await pins(page).first().waitFor({ timeout: 15000 });
+  await carts(page).first().waitFor({ timeout: 15000 });
   check("map: the toggle writes display=map and keeps the criteria", params(page).get("species") === "dog");
-  check("map: markers are buttons with a name", await pins(page).evaluateAll((els) => els.length > 0 && els.every((e) => e.tagName === "BUTTON" && e.getAttribute("role") !== "img" && (e.getAttribute("aria-label") ?? "").length > 3)));
-  const labels = await pins(page).evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
-  check("map: a single result's marker names its area, not an address", labels.some((l) => / area$/.test(l)), labels.join(" | "));
-  check("map: the caption says the zones are approximate", /approximate areas/i.test(clean(await page.locator('p[role="status"]').first().innerText())));
-  /* Expand any cluster first, then pick a zone with one sitter. */
-  for (let i = 0; i < 4 && (await page.locator('.ethala-pin[data-variant="cluster"]').count()) > 0; i += 1) {
-    await page.locator('.ethala-pin[data-variant="cluster"]').first().click();
-    await page.waitForTimeout(700);
+  check("map: cartouches are buttons with a name", await carts(page).evaluateAll((els) => els.length > 0 && els.every((e) => e.tagName === "BUTTON" && (e.getAttribute("aria-label") ?? "").length > 3)));
+  const labels = await page.locator("[data-cartouche]").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
+  check("map: a cartouche says the sitter's place and the food, never an address", labels.length > 0 && labels.every((l) => /, Food (provided|not provided|provision not specified)$/.test(l) && !/\d+ (rue|street)/i.test(l)), labels.join(" | "));
+  check("map: the note under the map says the positions are approximate", /never an address: positions are approximate/.test(clean(await page.locator("main").innerText())));
+  check("map: nothing is written over the map but the cartouches", (await page.locator("[data-cartouche-layer] p, .maplibregl-map [role=status]").count()) === 0);
+
+  /* A group opens as a stack and closes with Escape, back on the group. */
+  const group = page.locator("[data-cartouche-group]").first();
+  if (await group.count()) {
+    await group.click();
+    check("map: a group opens as a stack of the same cartouches", (await group.getAttribute("aria-expanded")) === "true" && (await page.locator("[data-cartouche-layer] ul [data-cartouche]").count()) >= 2);
+    await page.keyboard.press("Escape");
+    check("map: Escape closes the stack and returns to the group", (await group.getAttribute("aria-expanded")) === "false" && (await page.evaluate(() => document.activeElement?.hasAttribute("data-cartouche-group"))));
   }
-  const zone = page.locator('.ethala-pin:not([data-variant="cluster"])').first();
-  await zone.click();
-  check("map: the chosen marker is pressed", (await zone.getAttribute("aria-pressed")) === "true");
-  const preview = page.locator('a[href^="/sitters/"]').first();
-  await preview.waitFor();
-  const previewName = clean((await preview.locator("bdi").first().innerText()).trim());
-  check("map: the preview names a sitter of the list", listNames.includes(previewName), previewName);
-  await page.getByRole("button", { name: "Close" }).click();
-  check("map: Close dismisses the preview", (await page.locator('a[href^="/sitters/"]').count()) === 0);
-  await zone.click();
-  await page.locator('a[href^="/sitters/"]').first().click();
+
+  const cart = page.locator("[data-cartouche-layer] > div > [data-cartouche]").first();
+  const id = await cart.getAttribute("data-sitter-id");
+  await cart.click();
+  check("map: the chosen cartouche is pressed", (await cart.getAttribute("aria-pressed")) === "true");
+  const picked = clean((await page.getByText("Selected", { exact: true }).locator("xpath=following-sibling::bdi").innerText()).trim());
+  check("map: the line under the map names a sitter of the list", listNames.includes(picked), picked);
+  await page.getByRole("link", { name: "View profile" }).click();
   await page.waitForURL(/\/sitters\//);
-  check("map: the preview opens the profile with the search kept", page.url().includes("species=dog"));
+  check("map: « View profile » opens that profile with the search kept", page.url().includes(`/sitters/${id}`) && page.url().includes("species=dog"));
   await page.goBack();
-  await page.getByRole("button", { name: "List" }).click();
+  await carts(page).first().waitFor({ timeout: 15000 });
+  check("map: back from the profile, the same sitter is still selected (D10)", (await page.locator(`[data-cartouche][data-sitter-id="${id}"]`).getAttribute("aria-pressed")) === "true");
+  check("map: …and focus is on the link that was followed", await page.evaluate(() => document.activeElement?.tagName === "A" && document.activeElement.getAttribute("href")?.startsWith("/sitters/")));
+  await page.getByRole("button", { name: "Show in the list" }).click();
   await page.waitForFunction(() => !location.search.includes("display=map"));
+  check("map: « Show in the list » selects that row and focuses its name", (await page.locator(`[data-row-id="${id}"] h2 button`).getAttribute("aria-pressed")) === "true" && (await page.evaluate((id) => document.activeElement === document.querySelector(`[data-row-id="${id}"] h2 button`), id)));
   check("map → list: the same results", (await names(page)).join("|") === listNames.join("|"));
   check("map: no page errors", page.errors.length === 0, page.errors.join(" | "));
   await context.close();
@@ -111,12 +124,16 @@ const pins = (page) => page.locator(".ethala-pin");
 {
   const { page, context } = await open({ state: owner() });
   await page.goto(`${BASE}/?view=explore&display=map`);
-  await pins(page).first().waitFor({ timeout: 15000 });
+  /* Updated in ETHALA 1.5: cartouches, not markers. */
+  await carts(page).first().waitFor({ timeout: 15000 });
   check("area: no « Search this area » before the map is moved", (await page.getByRole("button", { name: "Search this area" }).count()) === 0);
   const box = await page.locator(".maplibregl-canvas").boundingBox();
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  /* A drag that starts on a cartouche moves the map too (the layer sits in
+     the map's own container). */
+  const start = await carts(page).first().boundingBox();
+  await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
   await page.mouse.down();
-  await page.mouse.move(box.x + box.width / 2 + 140, box.y + box.height / 2 + 60, { steps: 8 });
+  await page.mouse.move(start.x + start.width / 2 + 140, start.y + start.height / 2 + 60, { steps: 8 });
   await page.mouse.up();
   await page.getByRole("button", { name: "Search this area" }).waitFor({ timeout: 5000 });
   await page.getByRole("button", { name: "Search this area" }).click();
@@ -215,7 +232,7 @@ for (const width of [320, 390]) {
   check(`ar ${width}: no horizontal scroll on the list`, await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   check(`ar ${width}: no raw i18n key`, !/\b(explore|map|search)\.[a-zA-Z]+/.test(await page.locator("main").innerText()));
   await page.goto(`${BASE}/?view=explore&display=map`);
-  await pins(page).first().waitFor({ timeout: 15000 });
+  await carts(page).first().waitFor({ timeout: 15000 }); // Updated in ETHALA 1.5: cartouches.
   const zoom = await page.locator(".maplibregl-ctrl-zoom-in").boundingBox();
   check(`ar ${width}: the zoom control sits on the left`, zoom && zoom.x < width / 2);
   check(`ar ${width}: no horizontal scroll on the map`, await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
@@ -232,7 +249,9 @@ for (const width of [320, 390]) {
   check("profile: ONE « Request care » action", (await page.getByRole("link", { name: "Request care" }).count()) === 1);
   check("profile: the message action names the sitter", (await page.getByRole("link", { name: /^Ask Amina B\. a question$/ }).count()) === 1);
   check("profile: the action bar stays pinned at the bottom", await page.evaluate(() => {
-    const link = [...document.querySelectorAll("a")].find((a) => a.textContent?.trim() === "Request care");
+    /* Updated in ETHALA 1.5: the wide-screen request panel carries a hidden
+       copy of the action, so the visible link is the one in the bar. */
+    const link = [...document.querySelectorAll("a")].find((a) => a.textContent?.trim() === "Request care" && a.getClientRects().length > 0);
     const bar = link?.closest(".fixed");
     if (!bar) return false;
     window.scrollTo(0, document.body.scrollHeight);
@@ -295,13 +314,16 @@ for (const width of [320, 390]) {
 
   await page.goto(`${BASE}/owner/requests/r-pending`);
   let s = await steps();
-  check("pending: four steps, the answer in progress", s.length === 4 && /^Request sent/.test(s[0]) && /^The sitter's answer — current step/.test(s[1]) && /Care completed — step to come/.test(s[3]), s.join(" / "));
+  /* Updated in ETHALA 1.5: on the « Le Fil » rail the state is a visible line
+     under each step's label (it was a hidden « — state » suffix). Same intent:
+     each step says, in words, whether it is done, current or to come. */
+  check("pending: four steps, the answer in progress", s.length === 4 && /^Request sent/.test(s[0]) && /^The sitter's answer Current step/i.test(s[1]) && /Care completed Step to come/i.test(s[3]), s.join(" / "));
   check("pending: the status is said once, in the header", (await page.getByText("Waiting", { exact: true }).count()) === 1);
   check("pending: withdrawing is the terracotta ending action", await page.getByRole("button", { name: "Withdraw the request" }).evaluate((b) => getComputedStyle(b).color !== getComputedStyle(document.body).color));
 
   await page.goto(`${BASE}/owner/requests/r-soon`);
   s = await steps();
-  check("accepted, before the last day: « Care completed » not reached, and not offered yet", /Care completed — step to come/.test(s[3]) && /You can confirm it from/.test(s[3]) && (await page.getByRole("button", { name: "Confirm the care took place" }).count()) === 0);
+  check("accepted, before the last day: « Care completed » not reached, and not offered yet", /Care completed Step to come/i.test(s[3]) && /You can confirm it from/.test(s[3]) && (await page.getByRole("button", { name: "Confirm the care took place" }).count()) === 0);
   check("accepted: said to be neither a booking nor a payment", /not a booking, and not a payment/.test(s[1]));
   await page.getByRole("button", { name: "Cancel the arrangement" }).click();
   const dialog = page.getByRole("alertdialog");
@@ -317,7 +339,7 @@ for (const width of [320, 390]) {
   await page.getByRole("alertdialog").getByRole("button", { name: "Yes, it took place" }).click();
   await page.getByRole("button", { name: "Save my review" }).waitFor({ timeout: 5000 });
   s = await steps();
-  check("confirmed: every step reached, « Care completed » dated", s.length === 4 && /^Care completed — step completed/.test(s[3]) && /Confirmed by you — a statement/.test(s[3]), s[3]);
+  check("confirmed: every step reached, « Care completed » dated", s.length === 4 && /^Care completed Step completed/i.test(s[3]) && /Confirmed by you — a statement/.test(s[3]), s[3]);
   check("confirmed: the header reads « Care completed »", (await page.locator("header").getByText("Care completed", { exact: true }).count()) === 1);
   check("confirmed: cancelling is no longer offered", (await page.getByRole("button", { name: "Cancel the arrangement" }).count()) === 0);
   check("confirmed: still « accepted » in storage, with the owner's statement", await stored().then((st) => {

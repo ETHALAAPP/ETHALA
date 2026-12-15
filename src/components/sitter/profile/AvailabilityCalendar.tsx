@@ -111,7 +111,7 @@ export default function AvailabilityCalendar({
   };
 
   const navButton =
-    "flex size-11 items-center justify-center rounded-full text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-secondary active:scale-[0.95] disabled:pointer-events-none disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+    "flex size-11 items-center justify-center rounded-full text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-secondary active:scale-[0.95] disabled:pointer-events-none disabled:opacity-35 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring";
 
   return (
     <div className={cn("max-w-[26rem]", className)}>
@@ -119,7 +119,7 @@ export default function AvailabilityCalendar({
         <button type="button" className={navButton} onClick={() => setOffset((o) => Math.max(0, o - 1))} disabled={offset === 0} aria-label={t("profile.calendar.prev")}>
           <ChevronLeft className="size-5 rtl:rotate-180" aria-hidden="true" />
         </button>
-        <p className="text-[0.9375rem] font-semibold capitalize text-foreground" aria-live="polite">
+        <p className="text-ui font-semibold capitalize text-foreground" aria-live="polite">
           {monthLabel}
         </p>
         <button type="button" className={navButton} onClick={() => setOffset((o) => Math.min(MONTHS_AHEAD, o + 1))} disabled={offset === MONTHS_AHEAD} aria-label={t("profile.calendar.next")}>
@@ -160,7 +160,7 @@ export default function AvailabilityCalendar({
               <span
                 className={cn(
                   "relative flex size-10 items-center justify-center rounded-full text-sm tabular-nums transition-[background-color,box-shadow,transform] duration-150 ease-out group-active:scale-[0.94]",
-                  "group-focus-visible:ring-2 group-focus-visible:ring-ring group-focus-visible:ring-offset-1",
+                  "group-focus-visible:ring-[3px] group-focus-visible:ring-ring group-focus-visible:ring-offset-1",
                   cell.state === "past" && "text-muted-foreground/45",
                   cell.state === "confirm" && "text-foreground group-hover:bg-secondary",
                   /* Hatched, struck through and named: never colour alone. */
@@ -177,7 +177,7 @@ export default function AvailabilityCalendar({
         )}
       </div>
 
-      <ul role="list" className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[0.8125rem] text-muted-foreground">
+      <ul role="list" className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-caption text-muted-foreground">
         <li className="flex items-center gap-2">
           <span aria-hidden="true" className="calendar-unavailable size-4 rounded-full" />
           {t("profile.calendar.legendUnavailable")}

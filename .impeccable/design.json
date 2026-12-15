@@ -1,13 +1,13 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T00:00:00+00:00",
+  "generatedAt": "2026-12-15T18:13:08+00:00",
   "title": "Design System: ETHALA",
   "extensions": {
     "colorMeta": {
       "paper": {
         "role": "neutral",
         "displayName": "Paper",
-        "canonical": "hsl(40 23% 95%)",
+        "canonical": "hsl(40 20% 95%)",
         "cssVar": "--background (neutral)",
         "tonalRamp": [
           "#2C2821",
@@ -24,7 +24,7 @@
         "role": "neutral",
         "displayName": "Ink",
         "canonical": "hsl(167 16% 11%)",
-        "cssVar": "--foreground",
+        "cssVar": "--foreground / --select-outline",
         "tonalRamp": [
           "#232A28",
           "#3B4A47",
@@ -151,7 +151,7 @@
       "primary-hover": {
         "role": "primary",
         "displayName": "Pressed Teal",
-        "canonical": "hsl(174 78% 12%)",
+        "canonical": "hsl(175 76% 12%)",
         "cssVar": "--primary-hover",
         "tonalRamp": [
           "#143935",
@@ -183,7 +183,7 @@
       "primary-on-deep": {
         "role": "primary",
         "displayName": "On-Teal Text",
-        "canonical": "hsl(159 26% 85%)",
+        "canonical": "hsl(160 28% 86%)",
         "cssVar": "--primary-on-deep",
         "tonalRamp": [
           "#202C28",
@@ -196,10 +196,122 @@
           "#F1F4F3"
         ]
       },
+      "brand": {
+        "role": "secondary",
+        "displayName": "Terracotta (thread)",
+        "canonical": "hsl(14.75 54.1% 42.7%)",
+        "cssVar": "--brand / --thread",
+        "tonalRamp": [
+          "#33201A",
+          "#5D3528",
+          "#8A4833",
+          "#BB593A",
+          "#CA8068",
+          "#D5A99A",
+          "#E4CFC8",
+          "#F6F0EF"
+        ]
+      },
+      "brand-foreground": {
+        "role": "secondary",
+        "displayName": "On Terracotta",
+        "canonical": "hsl(0 0% 100%)",
+        "cssVar": "--brand-foreground",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5E5E5E",
+          "#7A7A7A",
+          "#999999",
+          "#B8B8B8",
+          "#D6D6D6",
+          "#F2F2F2"
+        ]
+      },
+      "brand-hover": {
+        "role": "secondary",
+        "displayName": "Pressed Terracotta",
+        "canonical": "hsl(14.75 54.1% 35%)",
+        "cssVar": "--brand-hover",
+        "tonalRamp": [
+          "#33201A",
+          "#5D3528",
+          "#8A4833",
+          "#BB593A",
+          "#CA8068",
+          "#D5A99A",
+          "#E4CFC8",
+          "#F6F0EF"
+        ]
+      },
+      "brand-soft": {
+        "role": "secondary",
+        "displayName": "Terracotta Tint",
+        "canonical": "hsl(19 60% 93%)",
+        "cssVar": "--brand-soft",
+        "tonalRamp": [
+          "#352118",
+          "#603724",
+          "#904C2D",
+          "#C46031",
+          "#D08562",
+          "#D9AC97",
+          "#E6D1C7",
+          "#F6F1EE"
+        ]
+      },
+      "rail-locked": {
+        "role": "neutral",
+        "displayName": "Rail Locked",
+        "canonical": "hsl(160 7% 40%)",
+        "cssVar": "--rail-locked",
+        "tonalRamp": [
+          "#242827",
+          "#3C4341",
+          "#56625E",
+          "#70807B",
+          "#8D9B96",
+          "#AEB7B4",
+          "#CFD3D2",
+          "#F2F3F2"
+        ]
+      },
+      "sand": {
+        "role": "secondary",
+        "displayName": "Sand",
+        "canonical": "hsl(33 61% 90%)",
+        "cssVar": "--sand",
+        "tonalRamp": [
+          "#352818",
+          "#604525",
+          "#8F632D",
+          "#C38132",
+          "#D09E62",
+          "#D8BB97",
+          "#E6D8C7",
+          "#F6F3EE"
+        ]
+      },
+      "sky": {
+        "role": "secondary",
+        "displayName": "Sky",
+        "canonical": "hsl(205 60% 93%)",
+        "cssVar": "--sky",
+        "tonalRamp": [
+          "#182935",
+          "#244860",
+          "#2D6790",
+          "#3188C4",
+          "#62A3D0",
+          "#97BED9",
+          "#C7D9E6",
+          "#EEF3F6"
+        ]
+      },
       "secondary": {
         "role": "neutral",
         "displayName": "Quiet Fill",
-        "canonical": "hsl(43 14% 90%)",
+        "canonical": "hsl(40 14% 90%)",
         "cssVar": "--secondary",
         "tonalRamp": [
           "#292823",
@@ -231,7 +343,7 @@
       "muted": {
         "role": "neutral",
         "displayName": "Muted",
-        "canonical": "hsl(40 17% 93%)",
+        "canonical": "hsl(40 16% 93%)",
         "cssVar": "--muted",
         "tonalRamp": [
           "#2A2822",
@@ -247,7 +359,7 @@
       "muted-foreground": {
         "role": "neutral",
         "displayName": "Secondary Text",
-        "canonical": "hsl(164 9% 34%)",
+        "canonical": "hsl(165 9% 34%)",
         "cssVar": "--muted-foreground",
         "tonalRamp": [
           "#242827",
@@ -276,84 +388,68 @@
           "#F2F3F2"
         ]
       },
-      "brand": {
-        "role": "secondary",
-        "displayName": "Terracotta",
-        "canonical": "hsl(14.75 54.1% 42.7%)",
-        "cssVar": "--brand",
+      "border": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "hsl(40 14% 87%)",
+        "cssVar": "--border",
         "tonalRamp": [
-          "#33201A",
-          "#5D3528",
-          "#8A4833",
-          "#BB593A",
-          "#CA8068",
-          "#D5A99A",
-          "#E4CFC8",
-          "#F6F0EF"
+          "#292723",
+          "#49443C",
+          "#696253",
+          "#8A806A",
+          "#A59D8D",
+          "#BFBAB0",
+          "#DAD7D3",
+          "#F3F3F1"
         ]
       },
-      "brand-hover": {
-        "role": "secondary",
-        "displayName": "Pressed Terracotta",
-        "canonical": "hsl(14.75 54.1% 35%)",
-        "cssVar": "--brand-hover",
+      "input-edge": {
+        "role": "neutral",
+        "displayName": "Control Edge (paper)",
+        "canonical": "hsl(40 7% 51%)",
+        "cssVar": "--input-edge (neutral), read by --input",
         "tonalRamp": [
-          "#33201A",
-          "#5D3528",
-          "#8A4833",
-          "#BB593A",
-          "#CA8068",
-          "#D5A99A",
-          "#E4CFC8",
-          "#F6F0EF"
+          "#282724",
+          "#43413C",
+          "#625E56",
+          "#807B70",
+          "#9B968D",
+          "#B7B4AE",
+          "#D3D2CF",
+          "#F3F2F2"
         ]
       },
-      "brand-soft": {
-        "role": "secondary",
-        "displayName": "Terracotta Tint",
-        "canonical": "hsl(19 61% 93%)",
-        "cssVar": "--brand-soft",
+      "input-edge-owner": {
+        "role": "neutral",
+        "displayName": "Control Edge (owner)",
+        "canonical": "hsl(34 17% 47%)",
+        "cssVar": "--input-edge (owner)",
         "tonalRamp": [
-          "#352118",
-          "#603724",
-          "#904C2D",
-          "#C46031",
-          "#D08562",
-          "#D9AC97",
-          "#E6D1C7",
-          "#F6F1EE"
+          "#2B2722",
+          "#494137",
+          "#6A5E4E",
+          "#8C7B64",
+          "#A59683",
+          "#BEB4A7",
+          "#D7D2CB",
+          "#F3F2F1"
         ]
       },
-      "sand": {
-        "role": "secondary",
-        "displayName": "Sand",
-        "canonical": "hsl(33 61% 90%)",
-        "cssVar": "--sand",
+      "input-edge-sitter": {
+        "role": "neutral",
+        "displayName": "Control Edge (sitter)",
+        "canonical": "hsl(153 9% 48%)",
+        "cssVar": "--input-edge (sitter)",
         "tonalRamp": [
-          "#352818",
-          "#604525",
-          "#8F632D",
-          "#C38132",
-          "#D09E62",
-          "#D8BB97",
-          "#E6D8C7",
-          "#F6F3EE"
-        ]
-      },
-      "sky": {
-        "role": "secondary",
-        "displayName": "Sky",
-        "canonical": "hsl(205 61% 93%)",
-        "cssVar": "--sky",
-        "tonalRamp": [
-          "#182935",
-          "#244860",
-          "#2D6790",
-          "#3188C4",
-          "#62A3D0",
-          "#97BED9",
-          "#C7D9E6",
-          "#EEF3F6"
+          "#242926",
+          "#3B4440",
+          "#54635D",
+          "#6D8279",
+          "#8B9D95",
+          "#ADB8B3",
+          "#CED4D1",
+          "#F2F3F2"
         ]
       },
       "success": {
@@ -420,42 +516,10 @@
           "#EDF0F7"
         ]
       },
-      "border": {
-        "role": "neutral",
-        "displayName": "Hairline",
-        "canonical": "hsl(40 13% 87%)",
-        "cssVar": "--border",
-        "tonalRamp": [
-          "#292723",
-          "#49443C",
-          "#696253",
-          "#8A806A",
-          "#A59D8D",
-          "#BFBAB0",
-          "#DAD7D3",
-          "#F3F3F1"
-        ]
-      },
-      "input": {
-        "role": "neutral",
-        "displayName": "Control Edge",
-        "canonical": "hsl(148 6% 50%)",
-        "cssVar": "--input",
-        "tonalRamp": [
-          "#252826",
-          "#3F4542",
-          "#5A635E",
-          "#73817A",
-          "#949E99",
-          "#B4BBB7",
-          "#D5D8D6",
-          "#F2F3F2"
-        ]
-      },
       "shadow-ink": {
         "role": "neutral",
         "displayName": "Shadow Ink",
-        "canonical": "hsl(171 31% 12%)",
+        "canonical": "hsl(170 30% 12%)",
         "cssVar": "--shadow (neutral)",
         "tonalRamp": [
           "#1F2E2B",
@@ -470,21 +534,29 @@
       }
     },
     "typographyMeta": {
-      "display": {
-        "displayName": "Display",
-        "purpose": "Home hero title (clamps 28-34px on phones)."
+      "display-entry": {
+        "displayName": "Display Entry",
+        "purpose": "The welcome promise below lg: semibold lead line, light continuation."
       },
-      "display-lg": {
-        "displayName": "Display Large",
-        "purpose": "Home hero title from md."
+      "display-entry-lg": {
+        "displayName": "Display Entry Large",
+        "purpose": "The welcome promise from lg."
       },
-      "headline": {
-        "displayName": "Headline",
-        "purpose": "The one h1 of a screen and every flow step."
+      "persuade-2": {
+        "displayName": "Persuade 2",
+        "purpose": "Entry section heading (« Par quoi commencer ? »)."
       },
-      "headline-lg": {
-        "displayName": "Headline Large",
-        "purpose": "Screen h1 from md."
+      "persuade-3": {
+        "displayName": "Persuade 3",
+        "purpose": "Entry chapter titles."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Entry paragraphs."
+      },
+      "h1": {
+        "displayName": "H1",
+        "purpose": "The one h1 of every Operate screen and flow step (h1-lg is an alias)."
       },
       "title": {
         "displayName": "Title",
@@ -492,7 +564,7 @@
       },
       "price": {
         "displayName": "Price",
-        "purpose": "Rates on cards and the pinned profile bar, tabular figures, unit beneath."
+        "purpose": "Rates with tabular figures, unit beneath."
       },
       "name": {
         "displayName": "Name",
@@ -500,15 +572,23 @@
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Prose, 56-70ch."
+        "purpose": "Prose (Tailwind base), 56-70ch."
       },
-      "label": {
-        "displayName": "Label",
-        "purpose": "15px workhorse: chips, option rows, capsule title, messages, request facts."
+      "ui": {
+        "displayName": "UI",
+        "purpose": "15px workhorse: controls, chips, option rows, messages, rail hints."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Tailwind sm: secondary lines, rail state words, cartouche names."
       },
       "caption": {
         "displayName": "Caption",
-        "purpose": "Provenance bylines, units, fact labels."
+        "purpose": "Bylines, units, legends, compact notices, cartouche communes."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Tailwind xs, 12px: graphic labels only (tab labels, counts, initials). The floor."
       }
     },
     "fontSource": {
@@ -520,7 +600,8 @@
         "Latin",
         "Arabic"
       ],
-      "selfHosted": true
+      "selfHosted": true,
+      "note": "Imported in src/main.tsx"
     },
     "shadows": [
       {
@@ -531,12 +612,12 @@
       {
         "name": "pill",
         "value": "0 1px 2px hsl(var(--shadow) / 0.06), 0 4px 12px -3px hsl(var(--shadow) / 0.10)",
-        "purpose": "Card-coloured and teal pills on the ground, explore-bar pills, segmented control, compact DemoNotice, map markers."
+        "purpose": "Card and teal pills on the ground, the segmented control, the desktop tab row, the compact DemoNotice."
       },
       {
         "name": "raised",
         "value": "0 2px 6px hsl(var(--shadow) / 0.06), 0 18px 40px -10px hsl(var(--shadow) / 0.22)",
-        "purpose": "What genuinely floats: brief capsule, tab bar, pinned profile bar, popovers, menus, sheets; card hover with a fine pointer."
+        "purpose": "What genuinely floats: mobile tab bar, popovers, menus, sheets, the brief capsule; card hover with a fine pointer."
       },
       {
         "name": "chrome-t",
@@ -547,18 +628,28 @@
         "name": "chrome-b",
         "value": "0 1px 0 0 hsl(var(--border))",
         "purpose": "Hairline under chrome."
+      },
+      {
+        "name": "cartouche",
+        "value": "inset 0 0 0 1px hsl(var(--input-edge)), 0 2px 8px hsl(var(--foreground) / 0.12)",
+        "purpose": "A map cartouche at rest (on the map, not a ground)."
+      },
+      {
+        "name": "select-outline",
+        "value": "inset 0 0 0 2px hsl(var(--select-outline))",
+        "purpose": "A selected object (list row, cartouche, animal card); 1.5px for hover and nav items."
       }
     ],
     "motion": [
       {
         "name": "ease-out",
         "value": "cubic-bezier(0.23, 1, 0.32, 1)",
-        "purpose": "Default for presses, state changes, arrivals."
+        "purpose": "Default UI easing: presses, state changes, arrivals. Also FALL_EASING, the thread's first fall."
       },
       {
         "name": "ease-in-out",
         "value": "cubic-bezier(0.77, 0, 0.175, 1)",
-        "purpose": "Something moving on screen: the tab capsule (250ms)."
+        "purpose": "Something moving on screen."
       },
       {
         "name": "ease-drawer",
@@ -566,14 +657,49 @@
         "purpose": "Sheets: 300ms in, 200-250ms out."
       },
       {
+        "name": "ease-draw",
+        "value": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "DRAW_EASING: the entry thread only, never a UI transition."
+      },
+      {
+        "name": "thread-fall",
+        "value": "WAAPI stroke-dashoffset, FALL_EASING, delay 160ms",
+        "purpose": "On load the thread falls to just above the fold, 160ms into the hero picture's rise."
+      },
+      {
+        "name": "thread-section",
+        "value": "420-1100ms per section (drawMs), DRAW_EASING",
+        "purpose": "Drawn to the loop, the bowl, the scoop as each section arrives; retargeted, never restarted; once per session."
+      },
+      {
+        "name": "picture-rise",
+        "value": "12px, 560ms transform; chapter art opacity 0.55 to 1 over 420ms",
+        "purpose": "Entry pictures as their section arrives; never hidden."
+      },
+      {
         "name": "press",
-        "value": "150ms; scale(0.97) buttons and chips, scale(0.98) cards",
+        "value": "150ms; scale(0.97) buttons, chips, cartouches, journey arrow; 0.98 cards; 0.99 option rows",
         "purpose": "Felt, not seen."
       },
       {
         "name": "page-in",
-        "value": "220ms, 6px rise from opacity 0.01",
-        "purpose": "Screen arrival, keyed on the route."
+        "value": "220ms, 6px rise from opacity 0.01, fill backwards",
+        "purpose": "Screen arrival, keyed on the route; no lingering transform."
+      },
+      {
+        "name": "segmented-capsule",
+        "value": "transform + width, 200ms ease-out",
+        "purpose": "The selected view's capsule; instant on re-measure and under reduced motion."
+      },
+      {
+        "name": "tab-capsule",
+        "value": "transform, 200ms ease-out, x --nav-dir",
+        "purpose": "Mobile tab bar current capsule; reversed in Arabic."
+      },
+      {
+        "name": "tick",
+        "value": "opacity + scaleX 0.3 to 1, 200ms ease-out",
+        "purpose": "The terracotta tick beside a selection."
       },
       {
         "name": "scale-in",
@@ -587,11 +713,15 @@
       },
       {
         "name": "reduced-motion",
-        "value": "all animations and transitions 0.01ms",
-        "purpose": "Global rule in src/index.css; Radix still gets animationend."
+        "value": "all animations and transitions 0.01ms (media query and html.reduce-motion)",
+        "purpose": "The thread hook reads both settings itself and draws at rest; pictures do not rise; map easeTo duration 0."
       }
     ],
     "breakpoints": [
+      {
+        "name": "min-360",
+        "value": "360px"
+      },
       {
         "name": "sm",
         "value": "640px"
@@ -611,6 +741,10 @@
       {
         "name": "container-max",
         "value": "1400px"
+      },
+      {
+        "name": "landscape-wide",
+        "value": "@media (min-aspect-ratio: 5/4) (plugin variant)"
       }
     ],
     "measures": [
@@ -619,7 +753,7 @@
         "value": "560px"
       },
       {
-        "name": "flow-wide / forms / capsule / profile column",
+        "name": "flow-wide / forms / profile column",
         "value": "720px"
       },
       {
@@ -631,12 +765,12 @@
         "value": "1120px"
       },
       {
-        "name": "messages header column",
-        "value": "720px"
+        "name": "entry content",
+        "value": "1280px, 12 cols, 24px gutter, margin clamp(20px, 5.5vw, 80px)"
       },
       {
-        "name": "explore sheet column",
-        "value": "640px"
+        "name": "owner explore (lg+)",
+        "value": "12 cols, 32px gap, list 5 / map 7, map sticky, height calc(100dvh - 6.5rem), min 28rem"
       }
     ],
     "spaces": [
@@ -645,7 +779,8 @@
         "ground": "#F5F3EF",
         "surface": "#FFFFFF",
         "border": "#E2DFD9",
-        "routes": "/welcome, /register, /login, /start, /auth"
+        "routes": "/welcome, /start, /register, /login, /auth, /admin/*",
+        "inputEdge": "#8A8478"
       },
       {
         "name": "owner",
@@ -653,7 +788,8 @@
         "surface": "#FFF9F2",
         "border": "#E4D3BF",
         "shadow": "hsl(24 35% 18%)",
-        "primarySoft": "#D6E9E2"
+        "primarySoft": "#D6E9E2",
+        "inputEdge": "#8C7A63"
       },
       {
         "name": "sitter",
@@ -661,10 +797,23 @@
         "surface": "#F7FBF9",
         "border": "#D0DDD6",
         "shadow": "hsl(170 40% 10%)",
-        "primarySoft": "#D2E8E0"
+        "primarySoft": "#D2E8E0",
+        "inputEdge": "#6F857B"
       }
     ],
-    "spacesSource": "html[data-space] set by src/components/layout/SpaceTheme.tsx (themeSpaceFor, src/data/workspace.ts)"
+    "spacesSource": "html[data-space] set by src/components/layout/SpaceTheme.tsx (themeSpaceFor, NEUTRAL_PATHS in src/data/workspace.ts)",
+    "typeKeysRegisteredInCn": "src/lib/utils.ts extendTailwindMerge: font-size [display, display-lg, h1, h1-lg, title, price, name, ui, caption, display-entry, display-entry-lg, persuade-2, persuade-3, lead]; shadow [card, pill, raised, chrome-b, chrome-t]",
+    "approvals": {
+      "gateA": "« Le Fil » direction, approved by the user 2026-12-11",
+      "gateB": "System approved with conditions by the user 2026-12-11; conditions proven in prototypes (GATE-B.md §10)",
+      "other": "All other recorded choices are build decisions within that authority."
+    },
+    "shippedVsProposed": [
+      
+      "Gate B proposed a hairline ring instead of the card shadow on resting cards; the build keeps the card shadow.",
+      "Gate B proposed ink outline for selection; chips, option rows, segmented and tab capsules still mark selection with teal tint/ring plus check.",
+      "Rail knot state 'locked' is defined but no screen produces it."
+    ]
   },
   "components": [
     {
@@ -673,7 +822,7 @@
       "refersTo": "button-primary",
       "description": "The one action colour: teal capsule, semibold label, optional leading icon.",
       "html": "<button class=\"ds-btn-primary\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg>Trouver une garde</button>",
-      "css": ".ds-btn-primary{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border:1px solid transparent;border-radius:9999px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));font-size:15px;font-weight:600;box-shadow:0 1px 2px hsl(var(--shadow) / 0.06), 0 4px 12px -3px hsl(var(--shadow) / 0.10);cursor:pointer;transition:transform 150ms cubic-bezier(0.23, 1, 0.32, 1),background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);}.ds-btn-primary:hover{background:hsl(var(--primary-hover));}.ds-btn-primary:active{transform:scale(0.97);}.ds-btn-primary:focus-visible{outline:none;box-shadow:0 0 0 2px hsl(var(--background)),0 0 0 4px hsl(var(--ring));}"
+      "css": ".ds-btn-primary{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border:1px solid transparent;border-radius:9999px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));font-size:15px;font-weight:600;box-shadow:0 1px 2px hsl(var(--shadow) / 0.06), 0 4px 12px -3px hsl(var(--shadow) / 0.10);cursor:pointer;transition:transform 150ms cubic-bezier(0.23, 1, 0.32, 1),background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);}.ds-btn-primary:hover{background:hsl(var(--primary-hover));}.ds-btn-primary:active{transform:scale(0.97);}.ds-btn-primary:focus-visible{outline:3px solid hsl(var(--ring));outline-offset:3px;}"
     },
     {
       "name": "Surface Pill",
@@ -681,7 +830,7 @@
       "refersTo": "button-surface",
       "description": "Card-coloured pill with the pill shadow: the resting secondary action on the ground.",
       "html": "<button class=\"ds-btn-surface\">Devenir pet-sitter</button>",
-      "css": ".ds-btn-surface{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border:1px solid transparent;border-radius:9999px;background:hsl(var(--card));color:hsl(var(--foreground));font-size:15px;font-weight:600;box-shadow:0 1px 2px hsl(var(--shadow) / 0.06), 0 4px 12px -3px hsl(var(--shadow) / 0.10);cursor:pointer;transition:transform 150ms cubic-bezier(0.23, 1, 0.32, 1),background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);}.ds-btn-surface:hover{background:hsl(var(--secondary));}.ds-btn-surface:active{transform:scale(0.97);}.ds-btn-surface:focus-visible{outline:none;box-shadow:0 0 0 2px hsl(var(--background)),0 0 0 4px hsl(var(--ring));}"
+      "css": ".ds-btn-surface{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border:1px solid transparent;border-radius:9999px;background:hsl(var(--card));color:hsl(var(--foreground));font-size:15px;font-weight:600;box-shadow:0 1px 2px hsl(var(--shadow) / 0.06), 0 4px 12px -3px hsl(var(--shadow) / 0.10);cursor:pointer;transition:transform 150ms cubic-bezier(0.23, 1, 0.32, 1),background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);}.ds-btn-surface:hover{background:hsl(var(--secondary));}.ds-btn-surface:active{transform:scale(0.97);}.ds-btn-surface:focus-visible{outline:3px solid hsl(var(--ring));outline-offset:3px;}"
     },
     {
       "name": "Chip",
@@ -689,7 +838,7 @@
       "refersTo": "chip",
       "description": "Filter chip: white with a control-edge ring at rest; teal tint, teal ring and a check when chosen.",
       "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" role=\"checkbox\" aria-checked=\"false\">Promenade</button><button class=\"ds-chip ds-chip-on\" role=\"checkbox\" aria-checked=\"true\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>Garde chez le pet-sitter</button></div>",
-      "css": ".ds-chips{display:flex;flex-wrap:wrap;gap:8px;}.ds-chip{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border:1px solid transparent;border-radius:9999px;background:hsl(var(--card));color:hsl(var(--foreground));font-size:15px;box-shadow:inset 0 0 0 1px hsl(var(--input)),0 1px 2px hsl(var(--shadow) / 0.05);cursor:pointer;transition:transform 150ms cubic-bezier(0.23, 1, 0.32, 1),background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);}.ds-chip:hover{background:hsl(var(--secondary));}.ds-chip:active{transform:scale(0.97);}.ds-chip:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:2px;}.ds-chip-on,.ds-chip-on:hover{background:hsl(var(--primary-soft));color:hsl(var(--primary));font-weight:600;box-shadow:inset 0 0 0 1.5px hsl(var(--primary));}"
+      "css": ".ds-chips{display:flex;flex-wrap:wrap;gap:8px;}.ds-chip{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border:1px solid transparent;border-radius:9999px;background:hsl(var(--card));color:hsl(var(--foreground));font-size:15px;box-shadow:inset 0 0 0 1px hsl(var(--input-edge)),0 1px 2px hsl(var(--shadow) / 0.05);cursor:pointer;transition:transform 150ms cubic-bezier(0.23, 1, 0.32, 1),background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);}.ds-chip:hover{background:hsl(var(--secondary));}.ds-chip:active{transform:scale(0.97);}.ds-chip:focus-visible{outline:none;box-shadow:0 0 0 3px hsl(var(--ring));}.ds-chip-on,.ds-chip-on:hover{background:hsl(var(--primary-soft));color:hsl(var(--primary));font-weight:600;box-shadow:inset 0 0 0 1.5px hsl(var(--primary));}"
     },
     {
       "name": "Text Field",
@@ -697,46 +846,63 @@
       "refersTo": "input",
       "description": "48px white field, 14px radius, control-edge border; teal border plus soft teal halo on focus.",
       "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Commune</span><input class=\"ds-input\" placeholder=\"ex. Bab Ezzouar\"></label>",
-      "css": ".ds-field{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;display:grid;gap:6px;max-width:360px;}.ds-field-label{font-size:15px;font-weight:500;color:hsl(var(--foreground));}.ds-input{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;height:48px;padding:8px 16px;border:1px solid hsl(var(--input));border-radius:14px;background:hsl(var(--card));color:hsl(var(--foreground));font-size:16px;transition:box-shadow 150ms,border-color 150ms;}.ds-input::placeholder{font-weight:300;color:hsl(var(--muted-foreground));}.ds-input:focus-visible{outline:none;border-color:hsl(var(--primary));box-shadow:inset 0 0 0 1px hsl(var(--primary)),0 0 0 4px hsl(var(--primary) / 0.15);}"
+      "css": ".ds-field{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;display:grid;gap:6px;max-width:360px;}.ds-field-label{font-size:15px;font-weight:500;color:hsl(var(--foreground));}.ds-input{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;height:48px;padding:8px 16px;border:1px solid hsl(var(--input-edge));border-radius:14px;background:hsl(var(--card));color:hsl(var(--foreground));font-size:16px;transition:box-shadow 150ms,border-color 150ms;}.ds-input::placeholder{font-weight:300;color:hsl(var(--muted-foreground));}.ds-input:focus-visible{outline:none;border-color:hsl(var(--primary));box-shadow:inset 0 0 0 1px hsl(var(--primary)),0 0 0 4px hsl(var(--primary) / 0.15);}"
     },
     {
-      "name": "Sitter Card",
-      "kind": "card",
-      "refersTo": "card",
-      "description": "One card per sitter on the mist ground: monogram, name, place, headline, provenance byline, then price and the one action.",
-      "html": "<article class=\"ds-card\"><div class=\"ds-card-head\"><span class=\"ds-mono\">Y</span><div><h3 class=\"ds-name\">Youcef H.</h3><p class=\"ds-place\">Bab Ezzouar</p></div></div><p class=\"ds-headline\">Je garde les chiens de toute taille dans un appartement calme avec balcon.</p><p class=\"ds-byline\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/></svg>Déclaré par le pet-sitter · Exemple</p><div class=\"ds-card-foot\"><div><p class=\"ds-price\">2 500 DA</p><p class=\"ds-unit\">par nuit</p></div><button class=\"ds-btn-primary\">Voir le profil</button></div></article>",
-      "css": ".ds-card{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;display:flex;flex-direction:column;gap:12px;max-width:380px;padding:16px;border-radius:22px;background:hsl(var(--card));color:hsl(var(--card-foreground));box-shadow:0 1px 2px hsl(var(--shadow) / 0.05), 0 8px 24px -6px hsl(var(--shadow) / 0.08);transition:transform 150ms cubic-bezier(0.23, 1, 0.32, 1),box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1);}.ds-card:hover{box-shadow:0 2px 6px hsl(var(--shadow) / 0.06), 0 18px 40px -10px hsl(var(--shadow) / 0.22);}.ds-card:active{transform:scale(0.98);}.ds-card-head{display:flex;gap:14px;align-items:flex-start;}.ds-mono{display:flex;width:48px;height:48px;flex-shrink:0;align-items:center;justify-content:center;border-radius:9999px;background:hsl(var(--brand-soft));color:hsl(var(--brand));font-size:18px;font-weight:600;}.ds-name{margin:0;font-size:18px;line-height:1.3;letter-spacing:-0.01em;font-weight:600;}.ds-place{margin:2px 0 0;font-size:14px;color:hsl(var(--muted-foreground));}.ds-headline{margin:0;font-size:15px;line-height:1.625;}.ds-byline{display:flex;align-items:center;gap:6px;margin:0;font-size:12px;color:hsl(var(--muted-foreground));}.ds-card-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:14px;border-top:1px solid hsl(var(--border));}.ds-price{margin:0;font-size:22px;line-height:1.2;letter-spacing:-0.02em;font-weight:600;font-variant-numeric:tabular-nums;}.ds-unit{margin:0;font-size:12px;color:hsl(var(--muted-foreground));}.ds-card .ds-btn-primary{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;height:44px;padding:0 20px;border:1px solid transparent;border-radius:9999px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));font-size:15px;font-weight:600;box-shadow:0 1px 2px hsl(var(--shadow) / 0.06), 0 4px 12px -3px hsl(var(--shadow) / 0.10);cursor:pointer;}.ds-card .ds-btn-primary:hover{background:hsl(var(--primary-hover));}"
+      "name": "Ending Pill",
+      "kind": "button",
+      "refersTo": "button-ending",
+      "description": "The commit inside an ending confirmation (cancel, withdraw, refuse, suspend): terracotta fill, white label. Never a page's primary; the trigger is the terracotta ghost text action.",
+      "html": "<div class=\"ds-row\"><button class=\"ds-btn-ghost-end\">Annuler la garde</button><button class=\"ds-btn-ending\">Oui, annuler la garde</button></div>",
+      "css": ".ds-row{display:flex;gap:12px;flex-wrap:wrap;}.ds-btn-ending,.ds-btn-ghost-end{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;min-height:44px;padding:8px 20px;border:1px solid transparent;border-radius:9999px;font-size:15px;font-weight:600;cursor:pointer;transition:transform 150ms cubic-bezier(0.23,1,0.32,1),background-color 150ms cubic-bezier(0.23,1,0.32,1);}.ds-btn-ending{background:hsl(var(--brand));color:hsl(var(--brand-foreground));box-shadow:0 1px 2px hsl(var(--shadow) / 0.06),0 4px 12px -3px hsl(var(--shadow) / 0.10);}.ds-btn-ending:hover{background:hsl(var(--brand-hover));}.ds-btn-ghost-end{background:transparent;color:hsl(var(--brand));}.ds-btn-ghost-end:hover{background:hsl(var(--brand-soft));}.ds-btn-ending:active,.ds-btn-ghost-end:active{transform:scale(0.97);}.ds-btn-ending:focus-visible,.ds-btn-ghost-end:focus-visible{outline:3px solid hsl(var(--ring));outline-offset:3px;}"
     },
     {
-      "name": "Brief Capsule",
-      "kind": "custom",
-      "refersTo": "brief-capsule",
-      "description": "Signature: the owner's brief as one floating pill above results, profile and request, with an inner teal Modifier pill.",
-      "html": "<button class=\"ds-capsule\" aria-label=\"Modifier la recherche, 2 critères\"><span class=\"ds-capsule-pet\" aria-hidden=\"true\"></span><span class=\"ds-capsule-text\"><span class=\"ds-capsule-title\">Grands chiens</span><span class=\"ds-capsule-parts\">Garde chez le pet-sitter · 12–15 mars · Alger</span></span><span class=\"ds-capsule-act\" aria-hidden=\"true\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4\"/></svg>Modifier<span class=\"ds-capsule-count\">2</span></span></button>",
-      "css": ".ds-capsule{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;display:flex;width:100%;max-width:520px;align-items:center;gap:12px;padding:6px;border:1px solid transparent;border-radius:9999px;background:hsl(var(--card));box-shadow:0 2px 6px hsl(var(--shadow) / 0.06), 0 18px 40px -10px hsl(var(--shadow) / 0.22);cursor:pointer;text-align:start;transition:transform 150ms cubic-bezier(0.23, 1, 0.32, 1);}.ds-capsule:active{transform:scale(0.99);}.ds-capsule:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:2px;}.ds-capsule-pet{width:44px;height:44px;flex-shrink:0;border-radius:9999px;background:hsl(var(--sand));}.ds-capsule-text{display:block;min-width:0;flex:1;}.ds-capsule-title{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:15px;font-weight:600;line-height:1.25;color:hsl(var(--foreground));}.ds-capsule-parts{display:block;margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;line-height:1.25;color:hsl(var(--muted-foreground));}.ds-capsule-act{display:inline-flex;height:40px;flex-shrink:0;align-items:center;gap:6px;padding:0 14px;border-radius:9999px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));font-size:14px;font-weight:600;transition:background-color 150ms;}.ds-capsule:hover .ds-capsule-act{background:hsl(var(--primary-hover));}.ds-capsule-count{display:flex;width:20px;height:20px;align-items:center;justify-content:center;border-radius:9999px;background:hsl(var(--primary-foreground));color:hsl(var(--primary));font-size:11px;font-weight:700;}"
+      "name": "Journey Arrow",
+      "kind": "button",
+      "refersTo": "journey-go",
+      "description": "Entry chapter's only control: a 56px teal round arrow named by the chapter title; hover nudges the arrow 3px.",
+      "html": "<a class=\"ds-go\" href=\"#\" aria-label=\"Faire garder mon animal\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></a>",
+      "css": ".ds-go{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:9999px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));box-shadow:0 1px 2px hsl(var(--primary) / 0.12),0 6px 16px -6px hsl(var(--primary) / 0.4);transition:background-color 180ms cubic-bezier(0.23,1,0.32,1),transform 150ms cubic-bezier(0.23,1,0.32,1);}.ds-go svg{width:24px;height:24px;transition:transform 200ms cubic-bezier(0.23,1,0.32,1);}.ds-go:hover{background:hsl(var(--primary-hover));}.ds-go:hover svg{transform:translateX(3px);}.ds-go:active{transform:scale(0.97);}.ds-go:focus-visible{outline:3px solid hsl(var(--ring));outline-offset:3px;}"
+    },
+    {
+      "name": "Segmented Views",
+      "kind": "nav",
+      "refersTo": "segmented",
+      "description": "Two or three views of one place: card pill, a primary-soft capsule under the selected label, ink count pills.",
+      "html": "<div class=\"ds-seg-list\" role=\"tablist\" aria-label=\"Demandes\"><button role=\"tab\" aria-selected=\"true\" class=\"ds-tab ds-on\">Reçues <span class=\"ds-count\">2</span></button><button role=\"tab\" aria-selected=\"false\" class=\"ds-tab\">Envoyées</button><button role=\"tab\" aria-selected=\"false\" class=\"ds-tab\">Validées</button></div>",
+      "css": ".ds-seg-list{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;display:inline-flex;padding:4px;border-radius:9999px;background:hsl(var(--card));box-shadow:0 1px 2px hsl(var(--shadow) / 0.06),0 4px 12px -3px hsl(var(--shadow) / 0.10);}.ds-tab{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 16px;border:0;border-radius:9999px;background:transparent;font-size:14px;color:hsl(var(--muted-foreground));cursor:pointer;transition:color 150ms;}.ds-tab:hover{color:hsl(var(--foreground));}.ds-tab:focus-visible{outline:none;box-shadow:0 0 0 3px hsl(var(--ring));}.ds-on{background:hsl(var(--primary-soft));color:hsl(var(--primary));font-weight:600;}.ds-count{display:flex;min-width:20px;height:20px;align-items:center;justify-content:center;padding:0 6px;border-radius:9999px;background:hsl(var(--foreground));color:hsl(var(--background));font-size:12px;font-weight:700;}"
     },
     {
       "name": "Floating Tab Bar",
       "kind": "nav",
       "refersTo": "tab-bar",
-      "description": "Mobile navigation: a raised white pill; the current tab sits on a soft teal capsule that slides between tabs.",
-      "html": "<nav class=\"ds-tabs\" aria-label=\"Espace propriétaire\"><span class=\"ds-tabs-ind\" aria-hidden=\"true\"></span><a class=\"ds-tab\" href=\"#\">Accueil</a><a class=\"ds-tab ds-tab-on\" href=\"#\" aria-current=\"page\">Recherche</a><a class=\"ds-tab\" href=\"#\">Demandes</a><a class=\"ds-tab\" href=\"#\">Animaux</a><a class=\"ds-tab\" href=\"#\">Compte</a></nav>",
-      "css": ".ds-tabs{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;position:relative;display:flex;max-width:448px;padding:6px;border-radius:9999px;background:hsl(var(--card));box-shadow:0 2px 6px hsl(var(--shadow) / 0.06), 0 18px 40px -10px hsl(var(--shadow) / 0.22);}.ds-tabs-ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px) / 5);border-radius:9999px;background:hsl(var(--primary-soft));transform:translateX(100%);transition:transform 250ms cubic-bezier(0.77, 0, 0.175, 1);}.ds-tab{position:relative;display:flex;flex:1;min-height:56px;align-items:center;justify-content:center;border-radius:9999px;font-size:11px;color:hsl(var(--muted-foreground));text-decoration:none;transition:color 150ms;}.ds-tab:hover{color:hsl(var(--foreground));}.ds-tab:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:-2px;}.ds-tab-on{font-weight:600;color:hsl(var(--primary));}"
+      "description": "Mobile navigation: a raised card pill; the current tab sits on a primary-soft capsule that slides (200ms ease-out); counts are ink.",
+      "html": "<nav class=\"ds-tabs\" aria-label=\"Espace propriétaire\"><span class=\"ds-tabs-ind\" aria-hidden=\"true\"></span><a class=\"ds-tab2 ds-tab-on\" href=\"#\" aria-current=\"page\">Accueil</a><a class=\"ds-tab2\" href=\"#\">Demandes<span class=\"ds-badge\">3</span></a><a class=\"ds-tab2\" href=\"#\">Messages</a><a class=\"ds-tab2\" href=\"#\">Compte</a></nav>",
+      "css": ".ds-tabs{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;position:relative;display:flex;max-width:448px;padding:6px;border-radius:9999px;background:hsl(var(--card));box-shadow:0 2px 6px hsl(var(--shadow) / 0.06), 0 18px 40px -10px hsl(var(--shadow) / 0.22);}.ds-tabs-ind{position:absolute;top:6px;bottom:6px;inset-inline-start:6px;width:calc((100% - 12px) / 4);border-radius:9999px;background:hsl(var(--primary-soft));transition:transform 200ms cubic-bezier(0.23,1,0.32,1);}.ds-tab2{position:relative;display:flex;flex:1;gap:4px;min-height:56px;align-items:center;justify-content:center;border-radius:9999px;font-size:12px;color:hsl(var(--muted-foreground));text-decoration:none;transition:color 150ms;}.ds-tab2:hover{color:hsl(var(--foreground));}.ds-tab2:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:-2px;}.ds-tab-on{font-weight:600;color:hsl(var(--primary));}.ds-badge{display:flex;min-width:18px;height:18px;align-items:center;justify-content:center;padding:0 4px;border-radius:9999px;background:hsl(var(--foreground));color:hsl(var(--background));font-size:12px;font-weight:700;box-shadow:0 0 0 2px hsl(var(--card));}"
     },
     {
-      "name": "Pending Status",
-      "kind": "chip",
-      "refersTo": "status-pending",
-      "description": "Request status pill: always an icon plus a word. Pending is sand with a clock; never red for declined.",
-      "html": "<span class=\"ds-status\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/></svg>En attente</span>",
-      "css": ".ds-status{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;display:inline-flex;height:28px;align-items:center;gap:6px;padding:0 12px;border-radius:9999px;background:hsl(var(--sand));color:hsl(var(--foreground));font-size:12px;font-weight:600;}"
-    },
-    {
-      "name": "InfoTip",
+      "name": "Rail",
       "kind": "custom",
-      "description": "A grey '!' in a 44px round button opening a popover with the why behind a question. Never hides an error, constraint, privacy fact or demo marker.",
-      "html": "<span class=\"ds-info-row\">Taille du chien <button class=\"ds-infotip\" aria-label=\"Plus d'informations : taille\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7.5v5.5M12 16.5h.01\"/></svg></button></span>",
-      "css": ".ds-info-row{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:hsl(var(--foreground));}.ds-infotip{display:inline-flex;width:44px;height:44px;margin:-12px;align-items:center;justify-content:center;border:0;border-radius:9999px;background:transparent;color:hsl(var(--muted-foreground) / 0.8);cursor:pointer;transition:background-color 150ms,color 150ms;}.ds-infotip:hover{background:hsl(var(--secondary));color:hsl(var(--foreground));}.ds-infotip:focus-visible{outline:2px solid hsl(var(--ring));}"
+      "refersTo": "rail-current",
+      "description": "Signature (Operate): steps joined by the terracotta thread. Knots: done filled, current half-filled on a secondary tint with aria-current, upcoming an empty rail-locked ring. Every state also in words.",
+      "html": "<ol class=\"ds-rail\"><li class=\"ds-step\"><span class=\"ds-seg ds-seg-out ds-on\"></span><svg class=\"ds-knot\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"5\" class=\"ds-k-fill\"/></svg><div><p class=\"ds-l\">Demande envoyée</p><p class=\"ds-s\">Fait</p></div></li><li class=\"ds-step ds-cur\" aria-current=\"step\"><span class=\"ds-seg ds-seg-in ds-on\"></span><span class=\"ds-seg ds-seg-out\"></span><svg class=\"ds-knot\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"5\" class=\"ds-k-ring\"/><path d=\"M3 8a5 5 0 0 0 10 0z\" class=\"ds-k-half\"/></svg><div><p class=\"ds-l\">Proposition acceptée</p><p class=\"ds-s\">En cours</p></div></li><li class=\"ds-step ds-up\"><span class=\"ds-seg ds-seg-in\"></span><svg class=\"ds-knot\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"5\" class=\"ds-k-off\"/></svg><div><p class=\"ds-l\">Garde effectuée</p><p class=\"ds-s\">À venir</p></div></li></ol>",
+      "css": ".ds-rail{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;list-style:none;margin:0;padding:0;max-width:360px;}.ds-step{position:relative;display:grid;grid-template-columns:2rem 1fr;column-gap:12px;padding:10px 14px 14px 0;border-radius:28px;}.ds-cur{background:hsl(var(--secondary));}.ds-knot{position:relative;z-index:1;margin-top:6px;width:16px;height:16px;justify-self:center;overflow:visible;}.ds-k-fill{fill:hsl(var(--thread));stroke:hsl(var(--thread));stroke-width:2;}.ds-k-ring{fill:hsl(var(--secondary));stroke:hsl(var(--thread));stroke-width:2;}.ds-k-half{fill:hsl(var(--thread));}.ds-k-off{fill:hsl(var(--card));stroke:hsl(var(--rail-locked));stroke-width:2;}.ds-seg{position:absolute;inset-inline-start:15px;width:2px;border-radius:9999px;background:hsl(var(--input-edge));}.ds-seg.ds-on{inset-inline-start:14.5px;width:3px;background:hsl(var(--thread));}.ds-seg-in{top:0;height:22px;}.ds-seg-out{top:22px;bottom:0;}.ds-l{margin:0;font-size:16px;line-height:1.6;font-weight:600;color:hsl(var(--foreground));}.ds-up .ds-l{font-weight:500;color:hsl(var(--muted-foreground));}.ds-s{margin:0;font-size:14px;color:hsl(var(--muted-foreground));}"
+    },
+    {
+      "name": "Map Cartouche",
+      "kind": "custom",
+      "refersTo": "cartouche",
+      "description": "Owner map marker: monogram, name, commune, rate, food icon. Hot = secondary fill + 1.5px ink edge; selected = 2px ink edge, aria-pressed and the terracotta tick at its start.",
+      "html": "<div class=\"ds-carts\"><button class=\"ds-cart\" aria-pressed=\"false\"><span class=\"ds-mono\">AB</span><span class=\"ds-cn\"><b>Amina B.</b><small>Bab Ezzouar</small></span><span class=\"ds-cr\">1 500 DA</span></button><button class=\"ds-cart ds-sel\" aria-pressed=\"true\"><span class=\"ds-tick\"></span><span class=\"ds-mono\">YH</span><span class=\"ds-cn\"><b>Youcef H.</b><small>Kouba</small></span><span class=\"ds-cr\">2 000 DA</span></button></div>",
+      "css": ".ds-carts{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;display:flex;gap:40px;flex-wrap:wrap;padding-inline-start:30px;}.ds-cart{position:relative;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px 6px 7px;border:0;border-radius:9999px;background:hsl(var(--card));color:hsl(var(--foreground));text-align:start;white-space:nowrap;cursor:pointer;box-shadow:inset 0 0 0 1px hsl(var(--input-edge)),0 2px 8px hsl(var(--foreground) / 0.12);transition:transform 150ms cubic-bezier(0.23,1,0.32,1),box-shadow 150ms,background-color 150ms;}.ds-cart:hover{background:hsl(var(--secondary));box-shadow:inset 0 0 0 1.5px hsl(var(--select-outline)),0 3px 10px hsl(var(--foreground) / 0.14);}.ds-cart:active{transform:scale(0.97);}.ds-cart:focus-visible{outline:3px solid hsl(var(--ring));outline-offset:3px;}.ds-sel,.ds-sel:hover{box-shadow:inset 0 0 0 2px hsl(var(--select-outline)),0 4px 14px hsl(var(--foreground) / 0.16);}.ds-mono{display:flex;width:32px;height:32px;align-items:center;justify-content:center;border-radius:9999px;background:hsl(var(--brand-soft));color:hsl(var(--brand));font-size:12px;font-weight:600;}.ds-cn{display:grid;line-height:1.25;}.ds-cn b{font-size:14px;font-weight:600;}.ds-cn small{font-size:13px;color:hsl(var(--muted-foreground));}.ds-cr{align-self:stretch;display:flex;align-items:center;padding-inline-start:10px;border-inline-start:1px solid hsl(var(--border));font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;}.ds-tick{position:absolute;inset-inline-end:calc(100% + 6px);top:calc(50% - 1.5px);width:22px;height:3px;border-radius:9999px;background:hsl(var(--thread));}"
+    },
+    {
+      "name": "Demo Notice",
+      "kind": "card",
+      "refersTo": "demo-notice",
+      "description": "Full-weight honesty card on a simulated action: neutral icon tile, semibold title, explanation. Never a footnote; drawn flat (nested) inside a card.",
+      "html": "<div class=\"ds-demo\"><span class=\"ds-demo-ic\" aria-hidden=\"true\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4M12 8h.01\"/></svg></span><div><p class=\"ds-demo-t\">Envoi simulé</p><p class=\"ds-demo-b\">Cette demande reste sur cet appareil : personne ne la reçoit.</p></div></div>",
+      "css": ".ds-demo{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;display:flex;gap:12px;max-width:420px;padding:16px;border-radius:22px;background:hsl(var(--card));box-shadow:0 1px 2px hsl(var(--shadow) / 0.05), 0 8px 24px -6px hsl(var(--shadow) / 0.08);}.ds-demo-ic{display:flex;width:40px;height:40px;flex-shrink:0;align-items:center;justify-content:center;border-radius:9999px;background:hsl(var(--secondary));color:hsl(var(--foreground));}.ds-demo-t{margin:0;font-size:15px;font-weight:600;color:hsl(var(--foreground));}.ds-demo-b{margin:2px 0 0;font-size:14px;line-height:1.6;color:hsl(var(--muted-foreground));}"
     },
     {
       "name": "Message Bubbles",
@@ -745,35 +911,19 @@
       "description": "Local notes: mine at the inline end on the teal tint, theirs at the start on muted; author and time written in words, never a read receipt.",
       "html": "<div class=\"ds-thread\"><div class=\"ds-msg\"><p class=\"ds-msg-meta\"><b>Youcef H.</b> · 10:42</p><div class=\"ds-bubble\" dir=\"auto\">Bonjour, Rex peut-il dormir sur le balcon ?</div></div><div class=\"ds-msg ds-mine\"><p class=\"ds-msg-meta\"><b>Vous</b> · écrit sur cet appareil</p><div class=\"ds-bubble\" dir=\"auto\">Non, il dort à l’intérieur.</div></div></div>",
       "css": ".ds-thread{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;display:grid;gap:12px;max-width:420px;}.ds-msg{display:flex;flex-direction:column;align-items:flex-start;}.ds-mine{align-items:flex-end;}.ds-msg-meta{margin:0 0 4px;padding:0 4px;font-size:12px;color:hsl(var(--muted-foreground));}.ds-msg-meta b{font-weight:600;color:hsl(var(--foreground));}.ds-bubble{max-width:85%;padding:10px 16px;border-radius:28px;border-end-start-radius:14px;background:hsl(var(--muted));color:hsl(var(--foreground));font-size:15px;line-height:1.625;}.ds-mine .ds-bubble{border-end-start-radius:28px;border-end-end-radius:14px;background:hsl(var(--primary-soft));}"
-    },
-    {
-      "name": "Ending Action",
-      "kind": "button",
-      "refersTo": "button-ending",
-      "description": "Withdraw / cancel: terracotta text on a ghost pill with its icon (ENDING_ACTION), confirmed by a terracotta dialog. Never red.",
-      "html": "<button class=\"ds-btn-ending\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 0 11H11\"/></svg>Retirer la demande</button>",
-      "css": ".ds-btn-ending{font-family:'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border:1px solid transparent;border-radius:9999px;background:transparent;color:hsl(var(--brand));font-size:15px;font-weight:600;cursor:pointer;transition:background-color .15s,transform .15s cubic-bezier(0.23,1,0.32,1);}.ds-btn-ending:hover{background:hsl(var(--brand-soft));}.ds-btn-ending:active{transform:scale(0.97);}.ds-btn-ending:focus-visible{outline:none;box-shadow:0 0 0 2px hsl(var(--background)),0 0 0 4px hsl(var(--ring));}"
-    },
-    {
-      "name": "Map Zone Marker",
-      "kind": "custom",
-      "refersTo": null,
-      "description": ".ethala-pin: a real 44px button on the approximate wilaya zone; card pill, teal when selected or a cluster.",
-      "html": "<div class=\"ds-pins\"><button class=\"ds-pin\">2 500 DA</button><button class=\"ds-pin ds-pin-on\" aria-pressed=\"true\">3</button><button class=\"ds-pin ds-pin-cluster\">12</button></div>",
-      "css": ".ds-pins{display:flex;gap:12px;}.ds-pin{font:600 13px/1 'Readex Pro Variable',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;min-width:44px;height:32px;padding:0 12px;border:0;border-radius:9999px;background:hsl(var(--card));color:hsl(var(--foreground));box-shadow:0 1px 2px hsl(var(--shadow) / 0.12),0 6px 14px -4px hsl(var(--shadow) / 0.28);cursor:pointer;transition:transform 160ms cubic-bezier(0.23,1,0.32,1);}.ds-pin:active{transform:scale(0.95);}.ds-pin:focus-visible{outline:none;box-shadow:0 0 0 3px hsl(var(--ring));}.ds-pin-on,.ds-pin-cluster{background:hsl(var(--primary));color:hsl(var(--primary-foreground));}.ds-pin-on{transform:scale(1.08);}"
     }
   ],
   "narrative": {
-    "northStar": "Two Homes, One Door",
-    "overview": "One design system with two grounds. The space a person is working in decides the ground under every screen: the owner space sits on a warm beige with cream surfaces, the sitter space on a pastel sage with near-white surfaces, and the door into both (welcome, sign-in, the first choice) is neutral paper. Components read the same tokens everywhere; one attribute on `<html>` swaps them, so a person always knows which side they stand on without a label.\n\nColour does three jobs. Deep teal `#0B4B46` is the only thing you can press, and it is always a pill. Terracotta `#A84F32` carries people, restrictions and the secondary action that ends something. The ground tells the space. The type is one family, Readex Pro, drawn for Latin and Arabic together. Structure comes first from spacing, type and open sections separated by hairlines; then one surface per idea; only what floats gets the raised shadow.\n\n**The rule that shapes everything else is honesty.** ETHALA is a prototype with no backend, and the interface may not imply a capability that does not exist. There are no trust badges, public ratings, \"verified\" marks, response-time chips or online dots, because `SitterProfile` carries no such field. Every claim about a sitter wears a provenance byline (`ProvenanceLabel`, `src/components/shared/trust.tsx`); only the \"declared\" category may render, the others throw in development. Simulated actions carry a full-weight `DemoNotice`; information uses its compact form. Map positions are approximate wilaya zones. The owner's review after a care is local and said to be so. Messages show when a note was written on this device and never \"sent\", \"delivered\", \"read\" or \"seen\".\n\nThe 1.4 description (one mist `#EDF2F0` ground, white cards, teal `#0F766E`, a deep-teal home hero, profile folds) is retired; do not restore it.",
+    "northStar": "Le Fil",
+    "overview": "One terracotta thread joins the owner, the animal and the sitter. It is drawn\nin full exactly once, on the entry, where it falls from a woman's hand,\nmakes one loop, reaches the owner's bowl and ends in the sitter's scoop. On\nthe screens where people work it survives only in two small forms: the\n**tick**, a short end of thread beside an ink-outlined selection (a list row,\na map cartouche), and the **rail**, a vertical line of knots that says where\na sequence stands (the admission hub, request tracking, the sitter's start).\nEverywhere else there is no thread.\n\nUnderneath, the 1.0 grammar holds. One design system, three grounds: the\nowner space on warm beige with cream surfaces, the sitter space on pastel\nsage with near-white surfaces, and the door into both (welcome, sign-in,\naccount opening, the admin demo) on neutral paper. Components read the same\ntokens; one attribute on `<html>` swaps them. Colour does a few precise jobs:\ndeep teal `#0B4B46` is the only thing you press and it is always a pill;\nterracotta `#A84F32` is the thread, its knots and ticks, people, restrictions\nand the action that ends something; counts are ink; a selection is an ink\noutline. One family, Readex Pro, carries Latin and Arabic.\n\n**Honesty shapes the surface.** ETHALA is a prototype with no backend, and the\ninterface may not imply a capability that does not exist: no trust badges,\npublic ratings, verified marks, response times, online dots, payment or\nbooking UI. Every claim about a sitter wears a provenance byline; simulated\nactions carry a full-weight `DemoNotice`.",
     "keyCharacteristics": [
-      "Three grounds by space: owner beige `#F5E7D6` / cream `#FFF9F2`, sitter sage `#E3EEE9` / `#F7FBF9`, neutral paper `#F5F3EF` on entry.",
+      "Three grounds by space: owner beige `#F5E7D6` / cream `#FFF9F2`, sitter sage `#E3EEE9` / `#F7FBF9`, neutral paper `#F5F3EF` on entry, sign-in and admin.",
       "Deep teal `#0B4B46` is the only action colour and every action is a pill.",
-      "Terracotta `#A84F32` for people, restrictions, endings and the labelled cancel/withdraw action.",
-      "Readex Pro Variable for Latin and Arabic, self-hosted, semibold display with negative tracking.",
-      "One explore kit (place, Filtres, count and order, List/Map) in both spaces, with an approximate-zone map.",
-      "An edge-to-edge welcome and an organic split for the first choice.",
-      "Provenance bylines instead of badges; demo notices at full weight on simulated actions; no read receipts."
+      "Terracotta `#A84F32` is the thread grammar (thread, knot, tick, rail progress) and the ending action; never a selection or a link on its own.",
+      "Counts and badges are ink; selection is an ink outline plus `aria-current` / `aria-pressed`.",
+      "Readex Pro Variable, self-hosted, one family for both scripts; a bold/light split display on the entry only.",
+      "Persuade (entry) gets the drawn thread and editorial chapters; Operate screens get only the tick and the rail.",
+      "Provenance bylines instead of badges; demo notices at full weight; no read receipts."
     ],
     "rules": [
       {
@@ -782,33 +932,28 @@
         "section": "colors"
       },
       {
-        "name": "The Ending Rule",
-        "body": "An action that ends something (withdraw, cancel) is terracotta text on a ghost pill with its icon, confirmed in a terracotta dialog. An ending is an outcome, not a destruction: never red, never a primary fill.",
+        "name": "The Thread Is Not A Signal Rule",
+        "body": "Terracotta thread, knots and ticks are decorative (`aria-hidden`). A tick or knot is never the only cue: the selection carries its ink outline and ARIA state, the step carries its words. Terracotta never marks a selection alone and is never a link.",
         "section": "colors"
       },
       {
-        "name": "The Living Things Rule",
-        "body": "Terracotta, `brand-soft`, sand and sky carry animals, people, restrictions and endings. They never carry hover of a non-ending control, focus or selection, and never fill a primary action. Exceptions in the build: the resting fill of an illustrated animal card (selection is the teal ring and check) and sand on the pending and open statuses, always beside their icon.",
+        "name": "The Ending Rule",
+        "body": "An action that ends something (cancel, withdraw, refuse, suspend) opens a confirmation; the trigger is terracotta text on a ghost pill, the commit is the filled terracotta `ending` pill. Never red, never a page's primary.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Count Rule",
+        "body": "A count is not an action: tab, segment, filter and animal-card counts are ink pills with light text (`bg-foreground text-background`), spoken in words in the control's accessible name.",
         "section": "colors"
       },
       {
         "name": "The Ground Tells The Space Rule",
-        "body": "Components never branch on the space; `html[data-space]` swaps the ground tokens. Owner is warm, sitter is cool, entry is neutral paper.",
+        "body": "Components never branch on the space; `html[data-space]` swaps the ground tokens.",
         "section": "colors"
       },
       {
         "name": "The Two Accents Rule",
-        "body": "CSS `--accent` is shadcn's neutral highlight surface (aliased to `primary-soft`); terracotta lives on `--brand`.",
-        "section": "colors"
-      },
-      {
-        "name": "The Unsent Is Uncoloured Rule",
-        "body": "A request in preparation never wears a status colour.",
-        "section": "colors"
-      },
-      {
-        "name": "The Art Constants Rule",
-        "body": "Picture colours (the art ground, the welcome scene's `#5E8A5B` backdrop and its green gradient) are artwork constants, not tokens.",
+        "body": "CSS `--accent` is shadcn's neutral highlight (aliased to `primary-soft`); terracotta lives on `--brand` and `--thread`.",
         "section": "colors"
       },
       {
@@ -818,7 +963,12 @@
       },
       {
         "name": "The Script-Safe Rule",
-        "body": "No uppercase and no letter-spacing on running labels: uppercase is a no-op in Arabic and tracking breaks cursive joining. Negative tracking is a display-role property only.",
+        "body": "No uppercase and no letter-spacing on running labels. Negative tracking is a display-role property only, and on the entry Arabic headings drop it entirely (`letter-spacing: 0`, line height 1.28; Arabic paragraphs 1.75).",
+        "section": "typography"
+      },
+      {
+        "name": "The French Typography Rule",
+        "body": "French copy puts a no-break space (U+00A0) before `:` `;` `?` `!` and inside « guillemets », so punctuation never wraps onto a line of its own. The shipped `fr.json` uses U+00A0 throughout; no check script enforces it, so keep it by hand.",
         "section": "typography"
       },
       {
@@ -828,54 +978,55 @@
       },
       {
         "name": "The One Idea Per Card Rule",
-        "body": "One card holds one idea, thumb-sized. Never a card inside a card; inside a card, use a `muted` or tinted tile instead.",
+        "body": "Never a card inside a card. Inside a card, a notice is drawn flat (`DemoNotice nested`: a `secondary` tint, no shadow) and the current rail step is a tint, not a box.",
         "section": "elevation"
       },
       {
         "name": "The Floating Means Raised Rule",
-        "body": "`raised` is reserved for things that float over content. A resting card earns it only as hover feedback.",
+        "body": "`raised` is reserved for things that float over content; a resting card earns it only as hover feedback.",
         "section": "elevation"
       },
       {
         "name": "The Forced-Colours Edge Rule",
-        "body": "Pills and chips carry a transparent 1px border so that forced-colours mode, which drops shadows, still draws an edge.",
+        "body": "Pills and chips carry a transparent 1px border so forced-colours mode, which drops shadows, still draws an edge.",
         "section": "elevation"
       },
       {
         "name": "The Pill Rule",
-        "body": "Every action is a capsule, the shape of an iOS notification. One shape for everything pressable means the eye learns it once.",
+        "body": "Every action is a capsule. One shape for everything pressable means the eye learns it once.",
         "section": "shapes"
       },
       {
         "name": "The Round Tile Rule",
-        "body": "Icons and portraits sit in circles: 40px in list rows, 44px in option rows and the capsule, 48px in sitter cards, 64px in empty states.",
+        "body": "Icons and portraits sit in circles: 32px in cartouches, 40px in list rows, 44px in option rows and explore rows, 64px in empty states.",
         "section": "shapes"
       }
     ],
     "dos": [
-      "Do read `--background` / `--card` / `--border` / `--secondary` / `--shadow` and let `html[data-space]` choose the ground; never branch a component on the space or hard-code a ground hex (the split `/start` is the one screen that addresses `owner` / `sitter` directly).",
+      "Do read `--background` / `--card` / `--border` / `--secondary` / `--shadow` / `--input-edge` and let `html[data-space]` choose the ground; only the entry chapters address `owner` / `sitter` directly.",
       "Do make every action a pill, and make deep teal `#0B4B46` the only filled action colour on a screen.",
-      "Do give an action that ends something (withdraw, cancel) `ENDING_ACTION` — terracotta text on a ghost pill, label plus icon — confirmed by a `ConfirmAction tone=\"brand\"` dialog.",
-      "Do use `surface` (card fill, `pill` shadow) for the second action on the ground and `outline` for a secondary action inside a card.",
-      "Do mark selection with the teal ring plus a check (chips 1.5px, option rows 2px, animal cards 2.5px, map art markers 3px).",
-      "Do find people and requests through the shared explore kit (`ExploreBar`, `LocationSheet`, `ExploreSheet`, `ExploreMap`) in both spaces; every map failure hands back to the list.",
-      "Do give every claim about a sitter a `ProvenanceLabel`, every simulated action a full-weight `DemoNotice`, and use the compact notice only to inform above a list or form.",
-      "Do keep errors, constraints, formats, privacy facts and honesty statements visible; only the *why* goes behind the \"!\".",
-      "Do isolate user text with `<bdi>` or `dir=\"auto\"` and test every screen in Arabic.",
-      "Do reach for Lucide first, and draw a custom icon in its grammar only when Lucide lacks the picture."
+      "Do give an ending (cancel, withdraw, refuse, suspend) a terracotta ghost trigger and a `ConfirmAction tone=\"brand\"` dialog whose commit is the filled `ending` pill.",
+      "Do mark a chosen object with the ink outline (`--select-outline`, 1.5 to 2px) plus `aria-current` or `aria-pressed`, and add the terracotta tick only in the list↔map pair.",
+      "Do draw counts as ink pills and say them in words in the accessible name.",
+      "Do use the Rail for any sequence of steps, with a word for every state.",
+      "Do keep the full thread to Persuade surfaces, one per surface, `aria-hidden`, behind every word, at rest under reduced motion.",
+      "Do register any new type size or shadow key in `src/lib/utils.ts` as well as `tailwind.config.ts`.",
+      "Do write French with a no-break space before `: ; ? !` and inside « ».",
+      "Do give every claim about a sitter a `ProvenanceLabel` and every simulated action a full-weight `DemoNotice` (`nested` inside a card).",
+      "Do isolate user text with `<bdi>` or `dir=\"auto\"` and test every screen in Arabic and in forced colours."
     ],
     "donts": [
-      "Don't fill a primary action, a focus ring, a selection or an interface icon tile with terracotta, `brand-soft`, sand or sky.",
-      "Don't use destructive red for an ending (withdraw, cancel, decline); it is a normal outcome. Red is for destruction and errors.",
-      "Don't nest a card inside a card, or turn a navigation row into a card of its own.",
-      "Don't render a trust badge, a public rating, a \"verified\" mark, response time, completed-stays count or online dot; there is no mechanism behind any of them.",
-      "Don't show the local review anywhere but the owner's own request, or present it as published.",
-      "Don't show a map position more precise than the wilaya zone, or a distance.",
-      "Don't show \"sent\", \"delivered\", \"read\" or \"seen\" in Messages, or present an unsent request with a status colour.",
-      "Don't render \"available\" from a sitter who has not declared themselves busy.",
-      "Don't use uppercase or letter-spacing on running labels, or a second typeface.",
-      "Don't rely on colour alone for any state, or on a hairline as the only edge of a control.",
-      "Don't let an inline link stand on colour alone; underline it."
+      "Don't use terracotta, `brand-soft`, sand or sky for a primary action, a focus ring, a link or a selection on its own.",
+      "Don't draw a teal count badge: counts are ink.",
+      "Don't put the thread on an Operate screen beyond the tick and the rail, or let it cross a word or a control.",
+      "Don't use destructive red for an ending; red is for destruction and errors.",
+      "Don't nest a card inside a card; inside a card use a tint.",
+      "Don't put detail cards or popups on the map; the list holds the details.",
+      "Don't render a trust badge, public rating, verified mark, response time, online dot, payment total or booking calendar; there is no mechanism behind any of them.",
+      "Don't show \"sent\", \"delivered\", \"read\" or \"seen\" in Messages, or \"available\" for a sitter who has not declared themselves busy.",
+      "Don't use uppercase or letter-spacing on running labels, a second typeface, or text below 12px.",
+      "Don't mirror the entry art or the map in Arabic.",
+      "Don't rely on colour alone for any state, or on a hairline as the only edge of a control."
     ]
   }
 }

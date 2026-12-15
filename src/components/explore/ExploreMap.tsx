@@ -39,16 +39,16 @@ const MIN_HEIGHT_PX = 320;
 /** The map takes the height left between where it starts and the bottom of
     the screen (above the tab bar on a phone), measured, because what sits
     above it differs between Accueil, the results page and the sitter's feed. */
-function useFillHeight() {
+function useFillHeight(extra: number, enabled: boolean) {
   const ref = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState<number | null>(null);
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || !enabled) return;
     const measure = () => {
       if (el.offsetParent === null) return; // hidden behind the list
       const top = el.getBoundingClientRect().top + window.scrollY;
-      const reserve = window.matchMedia("(min-width: 768px)").matches ? GAP_PX : BAR_RESERVE_PX;
+      const reserve = (window.matchMedia("(min-width: 768px)").matches ? GAP_PX : BAR_RESERVE_PX) + extra;
       setHeight(Math.max(MIN_HEIGHT_PX, Math.round(window.innerHeight - top - reserve)));
     };
     measure();
@@ -59,33 +59,62 @@ function useFillHeight() {
       observer.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, []);
-  return [ref, height] as const;
+  }, [extra, enabled]);
+  return [ref, enabled ? height : null] as const;
 }
 
 export default function ExploreMap({
   onShowList,
   preview,
+  sizing = "fill",
+  reserve = 0,
+  onFailureChange,
   className,
   ...props
-}: Omit<MapLibreMapProps, "onFailure"> & { onShowList: () => void; preview?: ReactNode; className?: string }) {
+}: Omit<MapLibreMapProps, "onFailure"> & {
+  /** « Voir la liste » on a failed map; left out where the list already
+      stands beside it. */
+  onShowList?: () => void;
+  preview?: ReactNode;
+  /** `fill`: as tall as the screen allows below where it starts; `parent`:
+      the caller's box decides (the wide Explorer's sticky column). */
+  sizing?: "fill" | "parent";
+  /** Pixels kept free under the map in `fill` (what the caller draws there). */
+  reserve?: number;
+  /** Told when the map gives up, so the caller can drop what describes it. */
+  onFailureChange?: (failed: boolean) => void;
+  className?: string;
+}) {
   const { t } = useTranslation();
-  const [failure, setFailure] = useState<MapFailure | null>(() => mapPrecondition());
-  const [ref, height] = useFillHeight();
+  const [failure, setFailureState] = useState<MapFailure | null>(() => mapPrecondition());
+  const setFailure = (reason: MapFailure) => {
+    setFailureState(reason);
+    onFailureChange?.(true);
+  };
+  const reported = useRef(false);
+  useLayoutEffect(() => {
+    if (failure && !reported.current) onFailureChange?.(true);
+    reported.current = true;
+    // Once, for a precondition known before the first paint.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const [ref, height] = useFillHeight(reserve, sizing === "fill" && !props.picker);
 
   return (
-    <div ref={ref} style={height && !props.picker ? { height } : undefined} className={cn("relative h-[26rem] overflow-hidden rounded-3xl bg-muted", className)}>
+    <div ref={ref} style={height ? { height } : undefined} className={cn("relative overflow-hidden rounded-3xl bg-muted", sizing === "fill" && "h-[26rem]", className)}>
       {failure ? (
         <div role="status" className="flex size-full flex-col items-center justify-center gap-3 p-6 text-center">
           <span className="flex size-12 items-center justify-center rounded-full bg-card text-muted-foreground shadow-pill">
             <MapPinOff className="size-6" aria-hidden="true" />
           </span>
-          <p className="max-w-[34ch] text-[0.9375rem] font-semibold text-foreground">{t("map.unavailable")}</p>
+          <p className="max-w-[34ch] text-ui font-semibold text-foreground">{t("map.unavailable")}</p>
           <p className="max-w-[40ch] text-sm text-muted-foreground">{t(props.picker ? "locationPicker.mapUnavailable" : `map.failure.${failure}`)}</p>
-          <Button type="button" variant="surface" onClick={onShowList}>
-            {!props.picker && <List aria-hidden="true" />}
-            {t(props.picker ? "needFlow.location.chooseManually" : "map.showList")}
-          </Button>
+          {onShowList && (
+            <Button type="button" variant="surface" onClick={onShowList}>
+              {!props.picker && <List aria-hidden="true" />}
+              {t(props.picker ? "needFlow.location.chooseManually" : "map.showList")}
+            </Button>
+          )}
         </div>
       ) : (
         <ChunkBoundary onError={() => setFailure("network")}>

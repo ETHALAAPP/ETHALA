@@ -29,9 +29,17 @@ async function sweep(page) {
       const b = el.getBoundingClientRect();
       const s = getComputedStyle(el);
       if (!b.width || !b.height || s.visibility === "hidden" || el.closest("[aria-hidden=true]")) continue;
+      /* Updated in ETHALA 1.5: a visually hidden skip link (1 × 1 px until it
+         is focused) is not a pointer target; lot22 measures it focused. */
+      if (b.width <= 1 && b.height <= 1) continue;
       const inlineText = el.tagName === "A" && s.display === "inline";
-      if (!inlineText && b.height < 44) out.small.push(`${(el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 24)}:${Math.round(b.height)}`);
-      const name = (el.getAttribute("aria-label") || el.getAttribute("aria-labelledby") || el.textContent || "").trim();
+      /* Updated in ETHALA 1.5: a control inside its own <label> (a settings
+         switch row) is reached through that label — the label's box is the
+         target and its text the accessible name, as browsers compute them. */
+      const label = el.labels?.length ? [...el.labels].find((l) => l.contains(el)) : null;
+      const height = Math.max(b.height, label ? label.getBoundingClientRect().height : 0);
+      if (!inlineText && height < 44) out.small.push(`${(el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 24)}:${Math.round(height)}`);
+      const name = (el.getAttribute("aria-label") || el.getAttribute("aria-labelledby") || el.textContent || (el.labels ? [...el.labels].map((l) => l.textContent).join(" ") : "") || "").trim();
       if (!name) out.unnamed += 1;
     }
     return out;

@@ -10,6 +10,7 @@ import { privacyRing } from "@/data/location";
 import { cn } from "@/lib/utils";
 
 import { ALGERIA_MAP_BOUNDS, MAP_STYLE_URL, classifyMapError, type Bbox, type MapFailure } from "./map-support";
+import MapCartouches, { type MapCartouchesConfig } from "./MapCartouches";
 import type { MapZone } from "./zones";
 
 const START: { center: [number, number]; zoom: number } = { center: [2.6, 31.5], zoom: 3.9 };
@@ -39,6 +40,9 @@ export type MapLibreMapProps = {
   picker?: { point: readonly [number, number]; onMove: (point: [number, number]) => void; onReady: (ready: boolean) => void; onMoving: (moving: boolean) => void };
   /** Accessible name of the map region. */
   label: string;
+  /** ETHALA 1.5 (owner Explorer): sitters drawn as cartouches instead of
+      zone markers. `zones` still frame the map and draw privacy areas. */
+  cartouches?: MapCartouchesConfig;
   className?: string;
 };
 
@@ -77,6 +81,7 @@ export default function MapLibreMap({
   onFailure,
   picker,
   label,
+  cartouches,
   className,
 }: MapLibreMapProps) {
   const { t } = useTranslation();
@@ -90,8 +95,8 @@ export default function MapLibreMap({
   const zonesById = useMemo(() => new Map(zones.map((zone) => [zone.id, zone])), [zones]);
 
   /* The latest callbacks, read by handlers registered once at creation. */
-  const latest = useRef({ onSelect, onFailure, picker });
-  latest.current = { onSelect, onFailure, picker };
+  const latest = useRef({ onSelect, onFailure, picker, cartouches: Boolean(cartouches) });
+  latest.current = { onSelect, onFailure, picker, cartouches: Boolean(cartouches) };
 
   /* ------------------------------------------------------------- create */
   useEffect(() => {
@@ -202,6 +207,12 @@ export default function MapLibreMap({
   draw.current = () => {
     const map = mapRef.current;
     if (!map || !map.getSource("zones") || !map.isSourceLoaded("zones")) return;
+    /* Cartouches are drawn by their own layer, not as markers. */
+    if (latest.current.cartouches) {
+      markers.current.forEach(({ marker }) => marker.remove());
+      markers.current.clear();
+      return;
+    }
     const seen = new Set<string>();
     for (const raw of map.querySourceFeatures("zones")) {
       const feature = raw as unknown as { properties: Record<string, unknown> | null; geometry: { coordinates: [number, number] } };
@@ -338,7 +349,17 @@ export default function MapLibreMap({
        end — left in Arabic — so that side keeps a wider margin and no
        marker is framed under them. */
     const rtl = document.dir === "rtl";
-    map.fitBounds(bounds, { padding: { top: 72, bottom: 160, left: rtl ? 80 : 48, right: rtl ? 48 : 80 }, maxZoom: 8, duration: 0 });
+    if (latest.current.cartouches) {
+      /* A cartouche is drawn centred on its place and is wide: the frame
+         keeps half of one clear on each side (less on a narrow map). The
+         zoom stops at the same wilaya scale as the markers': most places
+         are a wilaya's reference point, and a closer frame would read as
+         precision there is not. */
+      const side = Math.round(Math.min(130, map.getContainer().clientWidth * 0.2));
+      map.fitBounds(bounds, { padding: { top: 64, bottom: 56, left: rtl ? side + 24 : side, right: rtl ? side : side + 24 }, maxZoom: 8, duration: 0 });
+    } else {
+      map.fitBounds(bounds, { padding: { top: 72, bottom: 160, left: rtl ? 80 : 48, right: rtl ? 48 : 80 }, maxZoom: 8, duration: 0 });
+    }
     setMoved(false);
     /* Only when the set changes, not on every zone object identity. */
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -431,12 +452,14 @@ export default function MapLibreMap({
           </span>
         </div>
       )}
+      {ready && !picker && cartouches && mapRef.current && <MapCartouches map={mapRef.current} config={cartouches} controlsKey={String(moved)} />}
       {ready && !picker && moved && (
         <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">
           <button
             type="button"
+            data-map-control=""
             onClick={searchArea}
-            className="pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-card px-4 text-sm font-semibold text-foreground shadow-raised transition-transform duration-150 ease-out animate-scale-in active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-card px-4 text-sm font-semibold text-foreground shadow-raised transition-transform duration-150 ease-out animate-scale-in active:scale-[0.97] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
           >
             <Search className="size-4" aria-hidden="true" />
             {t("map.searchArea")}
@@ -446,10 +469,11 @@ export default function MapLibreMap({
       {ready && !picker && (
         <button
           type="button"
+          data-map-control=""
           onClick={recenter}
           aria-label={t("map.myPosition")}
           aria-busy={locating || undefined}
-          className="absolute end-3 top-[6.5rem] flex size-11 items-center justify-center rounded-full bg-card text-primary shadow-pill transition-transform duration-150 ease-out active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="absolute end-3 top-[6.5rem] flex size-11 items-center justify-center rounded-full bg-card text-primary shadow-pill transition-transform duration-150 ease-out active:scale-[0.95] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
         >
           {locating ? (
             <Loader2 className="size-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />

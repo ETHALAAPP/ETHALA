@@ -1,0 +1,89 @@
+import { useTranslation } from "react-i18next";
+
+import { findSitter } from "@/data/repository";
+import { requestPath } from "@/data/request-draft";
+import { clearDraft, hasDraft } from "@/hooks/use-form-draft";
+import { useDemo } from "@/state/demo/context";
+import { isolate } from "@/utils/format";
+import {
+  ANIMAL_DRAFT_SCOPE,
+  categoryAnswered,
+  draftCategory,
+  hasKindStep,
+  useAnimalDraft,
+} from "@/pages/owner/need/animal-draft";
+
+/* The unfinished care requests on this device (Nidz 1.7 §20.3), read once for
+   Demandes: drawn by `DraftCards` under Envoyées, and named by an empty
+   Reçues (ETHALA 1.5, D07). */
+
+const NEED_SCOPES = [ANIMAL_DRAFT_SCOPE, "need-location", "need-care"];
+
+export type Draft = {
+  key: string;
+  to: string;
+  title: string;
+  body: string;
+  discardLabel: string;
+  onDiscard: () => void;
+};
+
+/** The unfinished requests on this device, most explicit first. Empty when
+    there is none — the caller decides where they are shown (ETHALA 1.5, D07:
+    only under Envoyées; an empty Reçues names the first one). */
+export function useDrafts(): Draft[] {
+  const { t } = useTranslation();
+  const { state, dispatch } = useDemo();
+  const [animal] = useAnimalDraft();
+
+  const need = state.need;
+  const pet = need.petId ? state.pets.find((p) => p.id === need.petId) : null;
+  /* The journey after the animal was saved. */
+  const careJourney = Boolean(need.step && pet);
+  /* The animal steps, before anything was saved. */
+  const describing = !careJourney && hasDraft(ANIMAL_DRAFT_SCOPE) && Boolean(draftCategory(animal));
+
+  const resumeCare = () => {
+    const q = pet ? `?pet=${encodeURIComponent(pet.id)}` : "";
+    if (need.step === "care" && need.wilayaCode) return `/owner/need/care${q}`;
+    return `/owner/need/location${q}`;
+  };
+  const resumeAnimal = () => {
+    if (animal.name.trim()) return "/owner/need/needs";
+    if (categoryAnswered(animal)) return hasKindStep(animal) ? "/owner/need/breed" : "/owner/need/about";
+    return "/owner/need/pet";
+  };
+
+  const draft = state.requestDraft;
+  const draftSitter = draft ? findSitter(state, draft.sitterId).sitter : null;
+
+  const drafts: Draft[] = [];
+  if (careJourney || describing) {
+    const animalName = careJourney ? pet!.name : animal.name.trim();
+    const category = careJourney ? pet!.species : draftCategory(animal);
+    drafts.push({
+      key: "journey",
+      to: careJourney ? resumeCare() : resumeAnimal(),
+      title: animalName
+        ? t("drafts.journeyFor", { name: isolate(animalName) })
+        : t("drafts.journeyAnimal", { animal: category && category !== "other" ? t(`species.${category}`) : t("catalogue.other") }),
+      body: t(careJourney ? `drafts.step.${need.step}` : "drafts.step.pet"),
+      discardLabel: t("drafts.discard"),
+      onDiscard: () => {
+        for (const scope of NEED_SCOPES) clearDraft(scope);
+        dispatch({ type: "clearNeed" });
+      },
+    });
+  }
+  if (draft && draftSitter) {
+    drafts.push({
+      key: "request",
+      to: requestPath(draft.sitterId, draft.search),
+      title: t("request.review.titleFor", { sitter: isolate(draftSitter.publicName) }),
+      body: t("drafts.step.review"),
+      discardLabel: t("home.draft.discard", { sitter: isolate(draftSitter.publicName) }),
+      onDiscard: () => dispatch({ type: "discardRequestDraft" }),
+    });
+  }
+  return drafts;
+}

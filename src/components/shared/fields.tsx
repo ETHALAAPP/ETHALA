@@ -80,7 +80,7 @@ export function FieldShell({
   return (
     <div className={className}>
       <div className="mb-2 flex items-center gap-2">
-        <Label id={`${id}-label`} htmlFor={id} className="text-[0.9375rem] font-medium text-foreground">
+        <Label id={`${id}-label`} htmlFor={id} className="text-ui font-medium text-foreground">
           {label}
         </Label>
         {info && <InfoTip topic={label}>{info}</InfoTip>}
@@ -139,7 +139,7 @@ export function ChipField<T extends string>({
   return (
     <div className={className}>
       <div className="mb-2 flex items-center gap-2">
-        <p id={`${id}-label`} className="text-[0.9375rem] font-medium text-foreground">
+        <p id={`${id}-label`} className="text-ui font-medium text-foreground">
           {label}
         </p>
         {info && <InfoTip topic={label}>{info}</InfoTip>}
@@ -367,8 +367,13 @@ export function DateRangeField({
   help,
   error,
   startRef,
+  endError,
+  endRef,
 }: {
   startRef?: React.Ref<HTMLInputElement>;
+  /** An error the form found on the end date. */
+  endError?: string;
+  endRef?: React.Ref<HTMLInputElement>;
   singleDay: boolean;
   requireEndSelection?: boolean;
   value: DateRange | null;
@@ -379,7 +384,13 @@ export function DateRangeField({
   help?: string;
   error?: string;
 }) {
+  const { t } = useTranslation();
   const min = toISODate(today());
+  /* `min` keeps the picker from offering an end before the start, but a date
+     can still be typed. Said at once, on the end field (ETHALA 1.5, OWN-005):
+     the forms used to pass it on and the step came back empty with no word. */
+  const inverted = !singleDay && Boolean(value?.start && value.end && value.end < value.start);
+  const shownEndError = endError ?? (inverted ? t("need.care.endBeforeStart") : undefined);
 
   const setStart = (start: string) => {
     if (!start) return onChange(null);
@@ -408,10 +419,11 @@ export function DateRangeField({
       </FieldShell>
 
       {!singleDay && (
-        <FieldShell label={endLabel} help={help}>
-          {({ id, describedBy }) => (
+        <FieldShell label={endLabel} help={help} error={shownEndError}>
+          {({ id, describedBy, invalid }) => (
             <Input
               id={id}
+              ref={endRef}
               type="date"
               /* Never earlier than the start, so an impossible range cannot be
                  entered in the first place. */
@@ -419,6 +431,7 @@ export function DateRangeField({
               value={value?.end ?? ""}
               disabled={!value?.start}
               aria-describedby={describedBy}
+              aria-invalid={invalid || undefined}
               onChange={(e) =>
                 value?.start && onChange({ start: value.start, end: e.target.value || (requireEndSelection ? "" : value.start) })
               }

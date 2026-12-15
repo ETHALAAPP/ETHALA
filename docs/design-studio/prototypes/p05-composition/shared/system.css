@@ -1,0 +1,30 @@
+/* P05 composition proof — tokens from brand-identity-lab/DESIGN-SYSTEM-CONTRACT.md (PROPOSED, not shipped).
+   Link after ../../p03-directions/shared/base.css. Set data-space="owner|sitter|neutral" on <html>. */
+:root {
+  --primary: #0B4B46; --primary-hover: #073833; --primary-foreground: #fff;
+  --foreground: #18211F; --ink: #18211F; --ink-soft: #4F5E5A;
+  --brand: #A84F32; --brand-hover: #8A4129; --brand-soft: #F8E9E2; --thread: var(--brand);
+  --sand: #F5E7D6; --ring: #0B4B46; --select-outline: var(--foreground); --rail-locked: #5F6E69;
+  --success: #166534; --warning: #9A5700; --destructive: #B91C1C; --info: #1D4ED8;
+  --r-sm: 10px; --r-md: 14px; --r-lg: 18px; --r-xl: 22px; --r-2xl: 28px; --r-3xl: 36px; --r-full: 999px;
+  --gutter: 24px; --page-margin: clamp(16px, 2.2vw, 32px);
+  --background: #F5F3EF; --card: #FFFFFF; --secondary: #E9E7E2; --border: #E2DFD9; --primary-soft: #D9EAE5; --input-edge: #8A8478;
+  --shadow-tint: 24 33 31;
+  /* Type scale (Gate B refinement, PROPOSED): one step per role, weight does the rest. Readex Pro only. */
+  --fs-display: clamp(40px, 4.45vw, 72px); /* entry headline only, ≥ 1024 px */
+  --fs-display-m: clamp(36px, 10.4vw, 56px); /* entry headline, < 1024 px */
+  --fs-persuade-2: clamp(30px, 2.8vw, 44px); /* entry section title */
+  --fs-persuade-3: clamp(26px, 2.3vw, 36px); /* entry chapter titles */
+  --fs-lead: clamp(17px, 1.39vw, 21px); /* entry lead lines */
+  --fs-h1: clamp(24px, 1.2vw + 18px, 30px); /* page title */
+  --fs-h2: 20px;   /* section title, result count */
+  --fs-h3: 17px;   /* row and card titles, names, asked price */
+  --fs-ui: 15px; --fs-body: 16px; /* running text */
+  --fs-meta: 14px; /* secondary facts, ink-soft */
+  --fs-caption: 13px; --fs-label: 12px; /* graphic labels only: tab bar, counters, initials */ /* provenance, legends, units; never below 12px */
+}
+html[data-space="owner"] { --background: #F5E7D6; --card: #FFF9F2; --secondary: #F6EADC; --border: #E4D3BF; --primary-soft: #D6E9E2; --input-edge: #8C7A63; --shadow-tint: 92 64 40; }
+html[data-space="sitter"] { --background: #E3EEE9; --card: #F7FBF9; --secondary: #E6EFEA; --border: #D0DDD6; --primary-soft: #D2E8E0; --input-edge: #6F857B; --shadow-tint: 11 75 70; }
+body { background: var(--background); color: var(--foreground); }
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

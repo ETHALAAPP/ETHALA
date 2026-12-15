@@ -8,7 +8,7 @@ import ExploreBar, { type ExploreDisplay } from "@/components/explore/ExploreBar
 import ExploreMap from "@/components/explore/ExploreMap";
 import ExploreSheet from "@/components/explore/ExploreSheet";
 import LocationSheet from "@/components/explore/LocationSheet";
-import { ZonePreview } from "@/components/explore/OwnerExplore";
+import ZonePreview from "@/components/explore/ZonePreview";
 import { bboxFromParam, bboxToParam, type Bbox } from "@/components/explore/map-support";
 import { groupByZone, inArea, type MapZone } from "@/components/explore/zones";
 import { pointWilaya, type LocationPoint } from "@/data/location";
@@ -179,7 +179,7 @@ export default function SitterFeed() {
               </p>
             )}
             {mine && <p className="mt-1.5 text-sm font-semibold text-primary">{t(`feed.proposal.${mine.status}`)}</p>}
-            {!entry.post.isDemoFixture && <p className="mt-1.5 text-xs font-medium text-muted-foreground">{t("feed.yours")}</p>}
+            {!entry.post.isDemoFixture && <p className="mt-1.5 text-caption font-medium text-muted-foreground">{t("feed.yours")}</p>}
           </>
         }
       />
@@ -366,7 +366,7 @@ export default function SitterFeed() {
         applyLabel={t("feed.filters.apply")}
       >
         <fieldset>
-          <legend id="ff-species" className="mb-3 text-[0.9375rem] font-semibold text-foreground">
+          <legend id="ff-species" className="mb-3 text-ui font-semibold text-foreground">
             {t("explore.animal")}
           </legend>
           <ChipGroup
@@ -381,7 +381,7 @@ export default function SitterFeed() {
         </fieldset>
 
         <fieldset>
-          <legend id="ff-care" className="mb-3 text-[0.9375rem] font-semibold text-foreground">
+          <legend id="ff-care" className="mb-3 text-ui font-semibold text-foreground">
             {t("explore.care")}
           </legend>
           <ChipGroup
@@ -410,7 +410,7 @@ export default function SitterFeed() {
         </div>
 
         <fieldset>
-          <legend id="ff-distance" className="mb-3 text-[0.9375rem] font-semibold text-foreground">
+          <legend id="ff-distance" className="mb-3 text-ui font-semibold text-foreground">
             {t("feed.filters.distance")}
           </legend>
           <ChipGroup
@@ -443,11 +443,11 @@ function PostMini({ entry, undeclared }: { entry: FeedEntry; undeclared: boolean
     <li className="w-[min(20rem,86%)] shrink-0 snap-start">
       <Link
         to={postPath("sitter", post.id)}
-        className="surface-press flex h-full items-center gap-3 rounded-2xl bg-background p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="surface-press flex h-full items-center gap-3 rounded-2xl bg-background p-3 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
       >
         <AnimalPortrait species={post.pet.species} className="size-14 shrink-0 rounded-xl" sizes="56px" />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[0.9375rem] font-semibold text-foreground">
+          <span className="block truncate text-ui font-semibold text-foreground">
             <bdi>{post.pet.name}</bdi>
             <span className="font-normal text-muted-foreground"> · {categoryText(post.pet, t)}</span>
           </span>
@@ -455,7 +455,7 @@ function PostMini({ entry, undeclared }: { entry: FeedEntry; undeclared: boolean
           <span className="mt-0.5 block text-sm leading-snug text-foreground">{t(`care.${post.careType}`)}</span>
           <span className="block text-sm leading-snug text-foreground">{formatDateRange(post.dates, lng)}</span>
           {!undeclared && (
-            <span className={compat.level === "incompatible" ? "mt-0.5 block text-xs text-muted-foreground" : "mt-0.5 block text-xs font-semibold text-foreground"}>
+            <span className={compat.level === "incompatible" ? "mt-0.5 block text-caption text-muted-foreground" : "mt-0.5 block text-caption font-semibold text-foreground"}>
               {t(entry.outside ? `feed.mini.outside.${entry.outside}` : compat.level === "unknown" ? "map.toConfirm" : "feed.mini.fits")}
             </span>
           )}

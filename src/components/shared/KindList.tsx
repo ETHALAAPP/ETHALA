@@ -108,8 +108,8 @@ export default function KindList(props: Props) {
                   tabIndex={props.mode === "single" ? (kind.id === tabTarget ? 0 : -1) : 0}
                   onClick={() => press(kind.id)}
                   className={cn(
-                    "flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-start text-[0.9375rem] transition-colors duration-150",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                    "flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-start text-ui transition-colors duration-150",
+                    "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring",
                     on ? "bg-primary-soft font-semibold text-primary" : "text-foreground hover:bg-secondary",
                   )}
                 >

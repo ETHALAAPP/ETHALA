@@ -3,7 +3,9 @@ import { useTranslation } from "react-i18next";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 
 import { postStatusKey, proposalStatusKey, requestStatusKey } from "@/components/posts/post-status";
+import type { ReactNode } from "react";
 import DraftCards from "@/components/requests/DraftCards";
+import { useDrafts } from "@/components/requests/use-drafts";
 import { DirectRequestRow, PostRow, ProposalRow, RowGroup } from "@/components/requests/rows";
 import Segmented, { SegmentPanel } from "@/components/shared/Segmented";
 import { DemoLine } from "@/components/shared/trust";
@@ -35,6 +37,7 @@ export default function OwnerRequests() {
   const { t } = useTranslation();
   const { state } = useDemo();
   const [params, setParams] = useSearchParams();
+  const drafts = useDrafts();
 
   if (!hasSession(state)) return <Navigate to={WELCOME_PATH} replace />;
 
@@ -85,19 +88,31 @@ export default function OwnerRequests() {
           }))}
         />
 
-        <DraftCards />
-
         <SegmentPanel idPrefix="requests" activeKey={tab}>
           {tab === "received" && (
             <RowGroup
               rows={live(proposals, proposalKey).map(proposalRow)}
               history={ended(proposals, proposalKey).map(proposalRow)}
-              empty={<Empty title={t("requestsHub.owner.receivedEmpty.title")} body={t("requestsHub.owner.receivedEmpty.body")} />}
+              empty={
+                <Empty title={t("requestsHub.owner.receivedEmpty.title")} body={t("requestsHub.owner.receivedEmpty.body")}>
+                  {/* D07: the default tab is kept; an unsent draft is named
+                      here and lives under Envoyées. */}
+                  {drafts[0] && (
+                    <div className="mt-4 border-t border-border pt-3">
+                      <p className="text-sm text-foreground">{t("requestsHub.owner.draftWaiting", { title: drafts[0].title })}</p>
+                      <Button type="button" variant="outline" className="mt-3" onClick={() => setTab("sent")}>
+                        {t("requestsHub.owner.seeDrafts")}
+                      </Button>
+                    </div>
+                  )}
+                </Empty>
+              }
             />
           )}
 
           {tab === "sent" && (
             <>
+              <DraftCards drafts={drafts} className="mt-1" />
               <RowGroup
                 title={t("requestsHub.owner.directTitle")}
                 rows={live(direct, requestStatusKey).map(directRow)}
@@ -139,11 +154,12 @@ export default function OwnerRequests() {
   );
 }
 
-function Empty({ title, body }: { title: string; body: string }) {
+function Empty({ title, body, children }: { title: string; body: string; children?: ReactNode }) {
   return (
     <div className="surface p-5">
       <p className="font-semibold text-foreground">{title}</p>
       <p className="mt-1 text-sm text-muted-foreground">{body}</p>
+      {children}
     </div>
   );
 }

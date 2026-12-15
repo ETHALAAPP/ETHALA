@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="fr" dir="ltr" data-space="sitter">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Évaluation — ETHALA · P05 Le Fil</title>
+<script src="sa.js"></script>
+<link rel="stylesheet" href="../../p03-directions/shared/base.css">
+<link rel="stylesheet" href="../shared/system.css">
+<link rel="stylesheet" href="sa.css">
+<style>
+  /* Flow screen: own back control, no main navigation, no thread. */
+  .flow-top { max-width: 1168px; margin-inline: auto; min-height: 72px; padding: 12px var(--page-margin); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-inline-end: 6px; font-weight: 500; font-size: var(--fs-ui); border-radius: 8px; }
+  .mark { width: 34px; height: 34px; }
+  .flow { max-width: 1168px; margin-inline: auto; padding: 8px var(--page-margin) 72px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: 40px; align-items: start; }
+  .stage { grid-column: 1 / span 7; min-width: 0; transition: opacity 160ms var(--ease-out), transform 200ms var(--ease-out); }
+  .stage.is-swapping { opacity: 0; transform: translateY(6px); }
+  .rules { grid-column: 9 / span 4; position: sticky; inset-block-start: 24px; padding: 22px 22px 20px; border-radius: 22px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); display: grid; gap: 14px; }
+
+  .q-head { display: grid; gap: 10px; margin-block-end: 22px; }
+  .q-title { font-size: var(--fs-h1); line-height: 1.15; letter-spacing: -0.025em; }
+  [lang="ar"] .q-title { letter-spacing: 0; line-height: 1.35; }
+  .q-count { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font-size: var(--fs-h3); font-weight: 600; }
+  .marks { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
+  .marks li { width: 18px; height: 6px; border-radius: 3px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--input-edge); }
+  .marks li.is-done { background: var(--ink-soft); box-shadow: none; }
+  .marks li.is-current { background: var(--ink); box-shadow: none; width: 28px; }
+  .lead { font-size: var(--fs-body); color: var(--ink-soft); max-width: 60ch; }
+  .draft { margin-block-end: 24px; }
+  .draft .note-body p:first-child { font-weight: 600; }
+  .draft .linkbtn { justify-self: start; min-height: 44px; margin-block-end: -10px; padding-inline: 0; }
+
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .q-text { padding: 0; margin-block-end: 20px; font-size: var(--fs-h2); line-height: 1.45; font-weight: 500; letter-spacing: -0.01em; max-width: 34em; }
+  [lang="ar"] .q-text { letter-spacing: 0; line-height: 1.7; }
+  .q-text:focus { outline: none; }
+  .q-text:focus-visible { outline: 3px solid var(--ring); outline-offset: 6px; border-radius: 6px; }
+  .choices { display: grid; gap: 12px; }
+  .opt { padding: 16px 18px; font-size: var(--fs-body); line-height: 1.5; }
+  .reason { display: flex; align-items: flex-start; gap: 8px; margin-block-start: 16px; font-size: var(--fs-ui); color: var(--ink-soft); }
+  .reason .i { width: 18px; height: 18px; margin-block-start: 2px; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block-start: 28px; }
+  .actions .pill:last-child { margin-inline-start: auto; }
+
+  .rules h2 { font-size: var(--fs-h3); line-height: 1.3; }
+  .rules-lead { font-size: var(--fs-ui); line-height: 1.55; }
+  .rules ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .rules li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; font-size: var(--fs-meta); line-height: 1.5; }
+  .rules li .i { color: var(--ink-soft); margin-block-start: 1px; }
+  .rules-foot { padding-block-start: 12px; border-block-start: 1px solid var(--rule); font-size: var(--fs-meta); color: var(--ink-soft); line-height: 1.5; }
+
+  /* Review */
+  .review { list-style: none; margin: 0; padding: 0; border-block-start: 1px solid var(--rule); }
+  .rv { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 6px 14px; align-items: start; padding-block: 16px; border-block-end: 1px solid var(--rule); }
+  .rv-n { width: 30px; height: 30px; border-radius: 999px; display: grid; place-items: center; font-size: var(--fs-meta); font-weight: 600; background: var(--surface); box-shadow: inset 0 0 0 1px var(--input-edge); }
+  .rv-q { font-size: var(--fs-meta); line-height: 1.5; color: var(--ink-soft); }
+  .rv-a { margin-block-start: 6px; font-size: var(--fs-body); line-height: 1.5; font-weight: 500; }
+  .rv-a .k { font-weight: 400; color: var(--ink-soft); }
+  .rv-a.is-missing { display: flex; align-items: center; gap: 6px; color: var(--ink); }
+  .rv-a.is-missing .i { color: var(--warning); width: 18px; height: 18px; }
+  .rv .pill { align-self: center; }
+  .lockline { margin-block-start: 24px; }
+  .lockline .i { color: var(--ink); }
+  .err-line { margin-block-start: 16px; }
+
+  /* Done */
+  .done { display: grid; gap: 14px; justify-items: start; }
+  .done-icon { width: 56px; height: 56px; border-radius: 999px; display: grid; place-items: center; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--ink); }
+  .done h1 { font-size: var(--fs-h1); line-height: 1.15; letter-spacing: -0.025em; }
+  .done h1:focus { outline: none; }
+  .done .body { font-size: var(--fs-body); max-width: 60ch; }
+  .done .small { font-size: var(--fs-meta); color: var(--ink-soft); max-width: 60ch; }
+  .next { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; padding: 18px 20px; border-radius: 22px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); margin-block-start: 8px; }
+  .next p { font-size: var(--fs-body); }
+  .next .k { color: var(--ink-soft); }
+  .next strong { font-weight: 600; }
+  .done .demo { width: 100%; margin-block-start: 6px; }
+  .done .actions { width: 100%; margin-block-start: 0; }
+
+  @media (max-width: 1023.98px) {
+    .stage, .rules { grid-column: 1 / -1; }
+    .rules { position: static; }
+  }
+  @media (max-width: 599.98px) {
+    .flow-top { min-height: 60px; }
+    .q-title, .done h1 { font-size: var(--fs-h1); }
+    .q-text { font-size: var(--fs-h2); }
+    .actions { flex-direction: column; align-items: stretch; }
+    .actions .pill { width: 100%; }
+    .actions .pill:last-child { margin-inline-start: 0; }
+    .rv { grid-template-columns: 30px minmax(0, 1fr); }
+    .rv .pill { grid-column: 2; justify-self: start; }
+    .next .pill { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<header class="flow-top">
+  <a class="back" href="#"><svg class="i mirror" aria-hidden="true"><use href="#i-back"/></svg><span data-t="quiz.backToApplication">Revenir à ma candidature</span></a>
+  <img class="mark" src="../../../../../src/assets/brand/ethala-logo-transparent.svg" alt="ETHALA" width="34" height="34">
+</header>
+
+<main class="flow">
+  <section class="stage" id="stage" aria-labelledby="title"></section>
+  <aside class="rules" aria-labelledby="rules-h">
+    <h2 id="rules-h" data-t="c.rulesTitle"></h2>
+    <p class="rules-lead" id="rules-lead"></p>
+    <ul>
+      <li><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg><span data-t="quiz.rule1"></span></li>
+      <li><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span data-t="quiz.rule2"></span></li>
+      <li><svg class="i" aria-hidden="true"><use href="#i-eyeoff"/></svg><span data-t="quiz.rule3"></span></li>
+      <li><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><span data-t="quiz.rule4"></span></li>
+    </ul>
+    <p class="rules-foot" data-t="quiz.notProof"></p>
+  </aside>
+</main>
+
+<dialog class="dlg" id="lock-dlg" aria-labelledby="lock-h" aria-describedby="lock-d1 lock-d2">
+  <div class="dlg-body">
+    <span class="dlg-icon"><svg class="i i22" aria-hidden="true"><use href="#i-lock"/></svg></span>
+    <h2 id="lock-h" data-t="c.lockTitle"></h2>
+    <p id="lock-d1" data-t="quiz.confirmWarning"></p>
+    <p id="lock-d2" data-t="quiz.rule2"></p>
+    <div class="dlg-actions">
+      <button class="pill pill--quiet" type="button" data-close data-t="quiz.notYet"></button>
+      <button class="pill" type="button" id="lock-confirm"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span data-t="quiz.confirmSend"></span></button>
+    </div>
+  </div>
+</dialog>
+<span class="proto-tag">Prototype P05 — Le Fil</span>
+
+<script src="quiz-applicant.js"></script>
+<script>
+(function () {
+  "use strict";
+  var STR = {
+    fr: {
+      "quiz.title": "Évaluation",
+      "quiz.progress": "Question {{current}} sur {{total}}",
+      "quiz.previous": "Question précédente",
+      "common.continue": "Continuer",
+      "quiz.toReview": "Relire mes réponses",
+      "quiz.reviewTitle": "Relire mes réponses",
+      "quiz.reviewIntro": "Vérifiez chaque réponse. Vous pouvez encore en changer.",
+      "quiz.change": "Modifier",
+      "quiz.noAnswer": "Pas de réponse",
+      "quiz.submit": "Valider mes réponses",
+      "quiz.unanswered": "Répondez à toutes les questions avant d’envoyer.",
+      "quiz.yourAnswer": "Votre réponse :",
+      "quiz.confirmSend": "Oui, valider",
+      "quiz.notYet": "Pas encore",
+      "quiz.confirmWarning": "Après cela, vos réponses ne pourront plus être modifiées.",
+      "quiz.intro": "{{total}} questions sur des situations de garde réelles. Il n’y a pas de note à atteindre : l’équipe ETHALA lit vos réponses avec le reste de votre candidature.",
+      "quiz.rule1": "Une question à la fois ; vous pouvez revenir en arrière et relire chaque réponse avant de valider.",
+      "quiz.rule2": "Une fois validées, vos réponses sont verrouillées : il y a une seule tentative, et seule l’équipe peut en accorder une autre.",
+      "quiz.rule3": "Aucune note ni correction n’est affichée : l’équipe en parle avec vous si besoin.",
+      "quiz.rule4": "Vos réponses sont conservées avec votre candidature et vues seulement par l’équipe ETHALA.",
+      "quiz.notProof": "Cette évaluation aide l’équipe à comprendre comment vous réagiriez ; ce n’est pas une certification, et ETHALA ne la présente jamais comme telle.",
+      "quiz.doneTitle": "Évaluation validée",
+      "quiz.doneBody": "Vos réponses sont enregistrées avec votre candidature. L’équipe ETHALA les lira pendant l’examen.",
+      "quiz.lockedBody": "Vous avez validé vos réponses le {{date}}.",
+      "quiz.lockedNote": "Vos réponses sont verrouillées. Seule l’équipe ETHALA peut vous demander une nouvelle tentative.",
+      "quiz.backToApplication": "Revenir à ma candidature",
+      "quiz.continue": "Continuer",
+      "save.draftRestored": "Nous avons retrouvé ce que vous aviez commencé à saisir. Ce n'est pas encore enregistré.",
+      "save.discardDraft": "Effacer ce brouillon",
+      "step.identity.label": "Identité",
+      "step.identity.hint": "Pièce et selfie simulés",
+      "c.rulesTitle": "Comment se passe l’évaluation",
+      "c.chooseToContinue": "Choisissez une réponse pour continuer.",
+      "c.lockTitle": "Valider et verrouiller vos réponses ?",
+      "c.nextStep": "Étape suivante :",
+      "c.saving": "Enregistrement…",
+      "c.draftAnswers": "Réponses déjà données : {{n}} sur {{total}}.",
+      "c.demo": "Prototype : vos réponses restent dans ce navigateur, et aucune équipe réelle ne les lira."
+    },
+    ar: {
+      "quiz.title": "التقييم",
+      "quiz.progress": "السؤال {{current}} من {{total}}",
+      "quiz.previous": "السؤال السابق",
+      "common.continue": "متابعة",
+      "quiz.toReview": "مراجعة إجاباتي",
+      "quiz.reviewTitle": "مراجعة إجاباتي",
+      "quiz.reviewIntro": "تحقق من كل إجابة. ما زال بإمكانك تغييرها.",
+      "quiz.change": "تعديل",
+      "quiz.noAnswer": "بلا إجابة",
+      "quiz.submit": "تأكيد إجاباتي",
+      "quiz.unanswered": "أجب عن كل الأسئلة قبل الإرسال.",
+      "quiz.yourAnswer": "إجابتك:",
+      "quiz.confirmSend": "نعم، أؤكد",
+      "quiz.notYet": "ليس بعد",
+      "quiz.confirmWarning": "بعد ذلك لا يمكن تغيير إجاباتك.",
+      "quiz.intro": "{{total}} أسئلة حول مواقف رعاية حقيقية. لا توجد علامة يجب بلوغها: يقرأ فريق ETHALA إجاباتك مع بقية طلبك.",
+      "quiz.rule1": "سؤال واحد في كل مرة؛ يمكنك الرجوع ومراجعة كل إجابة قبل التأكيد.",
+      "quiz.rule2": "بعد التأكيد تُقفل إجاباتك: هناك محاولة واحدة، ولا يمنح أخرى إلا الفريق.",
+      "quiz.rule3": "لا تُعرض أي علامة أو تصحيح: يناقشها الفريق معك إن لزم الأمر.",
+      "quiz.rule4": "تُحفظ إجاباتك مع طلبك ولا يراها إلا فريق ETHALA.",
+      "quiz.notProof": "يساعد هذا التقييم الفريق على فهم طريقة تصرفك؛ وهو ليس شهادة، ولا تقدّمه ETHALA أبدًا على أنه كذلك.",
+      "quiz.doneTitle": "تم تأكيد التقييم",
+      "quiz.doneBody": "سُجلت إجاباتك مع طلبك. سيقرؤها فريق ETHALA أثناء المراجعة.",
+      "quiz.lockedBody": "أكدت إجاباتك في {{date}}.",
+      "quiz.lockedNote": "إجاباتك مقفلة. لا يمكن إلا لفريق ETHALA أن يطلب منك محاولة جديدة.",
+      "quiz.backToApplication": "العودة إلى طلبي",
+      "quiz.continue": "متابعة",
+      "save.draftRestored": "وجدنا ما كنت قد بدأت بإدخاله. لم يُحفظ بعد.",
+      "save.discardDraft": "حذف هذه المسودة",
+      "step.identity.label": "الهوية",
+      "step.identity.hint": "وثيقة وصورة ذاتية محاكاة",
+      "c.rulesTitle": "كيف يجري التقييم",
+      "c.chooseToContinue": "اختر إجابة للمتابعة.",
+      "c.lockTitle": "تأكيد إجاباتك وقفلها؟",
+      "c.nextStep": "الخطوة التالية:",
+      "c.saving": "جارٍ الحفظ…",
+      "c.draftAnswers": "الإجابات المقدَّمة: {{n}} من {{total}}.",
+      "c.demo": "نموذج أولي: تبقى إجاباتك في هذا المتصفح، ولن يقرأها أي فريق حقيقي."
+    }
+  };
+  SA.init(STR);
+  var t = SA.t, h = SA.h, esc = SA.esc, icon = SA.icon, L = SA.lang;
+  document.getElementById("rules-lead").textContent = t("quiz.intro", { total: 10 });
+  document.title = t("quiz.title") + " — ETHALA · P05";
+
+  var Q = window.QUIZ.questions, N = Q.length;
+  var stage = document.getElementById("stage");
+  var dlg = document.getElementById("lock-dlg");
+  SA.wireDialog(dlg);
+
+  /* The state of an attempt in preparation. A restored draft: the first two answers. */
+  var st = { view: "question", cur: 2, answers: Array(N).fill(null), draft: true, fromReview: false, lockedAt: null, busy: false };
+  st.answers[0] = 0; st.answers[1] = 2;
+  var mode = SA.params.get("state");
+  if (mode === "selected") st.answers[2] = 1;
+  if (mode === "review" || mode === "dialog" || mode === "done") { st.answers = Q.map(function (_, i) { return [0, 2, 1, 1, 0, 2, 0, 1, 0, 1][i]; }); st.view = "review"; st.draft = false; }
+  if (mode === "unanswered") { st.answers = [0, 2, 1, null, 0, 2, null, 1, 0, 1]; st.view = "review"; st.draft = false; }
+  if (mode === "done") { st.view = "done"; st.lockedAt = new Date(); }
+  var answered = function () { return st.answers.filter(function (a) { return a !== null; }).length; };
+
+  function swap(render, focusSel) {
+    var go = function () {
+      render();
+      stage.classList.remove("is-swapping");
+      var el = focusSel && stage.querySelector(focusSel);
+      if (el) el.focus({ preventScroll: false });
+    };
+    if (SA.reduce.matches) return go();
+    stage.classList.add("is-swapping");
+    setTimeout(go, 140);
+  }
+
+  function marks() {
+    return '<ol class="marks" aria-hidden="true">' + Q.map(function (_, i) {
+      return '<li class="' + (i === st.cur ? "is-current" : st.answers[i] !== null ? "is-done" : "") + '"></li>';
+    }).join("") + "</ol>";
+  }
+
+  function renderQuestion() {
+    var q = Q[st.cur], last = st.cur === N - 1, chosen = st.answers[st.cur];
+    var primary = st.fromReview || last ? t("quiz.toReview") : t("common.continue");
+    stage.innerHTML =
+      '<div class="q-head"><h1 class="q-title" id="title">' + esc(t("quiz.title")) + "</h1>" +
+      '<div class="q-count"><p class="num" aria-live="polite" id="q-count">' + esc(t("quiz.progress", { current: st.cur + 1, total: N })) + "</p>" + marks() + "</div></div>" +
+      (st.draft ? '<div class="note draft" role="status">' + icon("info") + '<div class="note-body"><p>' + esc(t("save.draftRestored")) + "</p><p>" +
+        h("c.draftAnswers", { n: answered(), total: N }) + '</p><button class="linkbtn" type="button" data-act="discard">' + esc(t("save.discardDraft")) + "</button></div></div>" : "") +
+      '<form id="q-form" novalidate><fieldset><legend class="q-text" id="q-text" tabindex="-1" dir="auto">' + esc(q.scenario[L]) + "</legend>" +
+      '<div class="choices">' + q.options.map(function (o, i) {
+        return '<label class="opt"><input type="radio" name="answer" value="' + i + '"' + (chosen === i ? " checked" : "") + '><span dir="auto">' + esc(o[L]) + "</span></label>";
+      }).join("") + "</div></fieldset>" +
+      '<p class="reason" id="q-reason"' + (chosen !== null ? " hidden" : "") + ">" + icon("info") + h("c.chooseToContinue") + "</p>" +
+      '<div class="actions">' +
+      (st.cur > 0 && !st.fromReview ? '<button class="pill pill--quiet" type="button" data-act="prev">' + icon("back", "mirror") + "<span>" + esc(t("quiz.previous")) + "</span></button>" : "") +
+      '<button class="pill" type="submit" id="q-next"' + (chosen === null ? ' aria-disabled="true" aria-describedby="q-reason"' : "") + "><span>" + esc(primary) + "</span>" + icon("arrow", "mirror") + "</button></div></form>";
+  }
+
+  function renderReview() {
+    var missing = N - answered();
+    stage.innerHTML =
+      '<div class="q-head"><h1 class="q-title" id="title" tabindex="-1">' + esc(t("quiz.reviewTitle")) + '</h1><p class="lead">' + esc(t("quiz.reviewIntro")) + "</p></div>" +
+      '<ol class="review" role="list">' + Q.map(function (q, i) {
+        var a = st.answers[i];
+        return '<li class="rv" id="rv-' + i + '"><span class="rv-n num" aria-hidden="true">' + (i + 1) + "</span>" +
+          '<div><p class="rv-q" dir="auto"><span class="sr-only">' + esc(t("quiz.progress", { current: i + 1, total: N })) + ". </span>" + esc(q.scenario[L]) + "</p>" +
+          (a === null
+            ? '<p class="rv-a is-missing">' + icon("alert") + esc(t("quiz.noAnswer")) + "</p>"
+            : '<p class="rv-a"><span class="k">' + esc(t("quiz.yourAnswer")) + '</span> <span dir="auto">' + esc(q.options[a][L]) + "</span></p>") +
+          '</div><button class="pill pill--quiet pill--small" type="button" data-edit="' + i + '">' + esc(t("quiz.change")) +
+          '<span class="sr-only"> — ' + esc(t("quiz.progress", { current: i + 1, total: N })) + "</span></button></li>";
+      }).join("") + "</ol>" +
+      '<div class="note lockline">' + icon("lock") + '<div class="note-body"><p>' + esc(t("quiz.rule2")) + "</p></div></div>" +
+      (missing ? '<p class="err err-line" id="unanswered">' + icon("alert") + esc(t("quiz.unanswered")) + "</p>" : "") +
+      '<div class="actions"><button class="pill" type="button" id="submit"' + (missing ? ' aria-disabled="true" aria-describedby="unanswered"' : "") + ">" +
+      icon("lock") + "<span>" + esc(t("quiz.submit")) + "</span></button></div>";
+  }
+
+  function renderDone() {
+    stage.innerHTML =
+      '<div class="done"><span class="done-icon">' + icon("lock", "i24") + "</span>" +
+      '<h1 id="title" tabindex="-1">' + esc(t("quiz.doneTitle")) + "</h1>" +
+      '<p class="body">' + esc(t("quiz.lockedBody", { date: SA.fmtDate(st.lockedAt) })) + " " + esc(t("quiz.doneBody")) + "</p>" +
+      '<div class="note">' + icon("lock") + '<div class="note-body"><p>' + esc(t("quiz.lockedNote")) + "</p></div></div>" +
+      '<p class="small">' + esc(t("quiz.notProof")) + "</p>" +
+      '<div class="next"><p><span class="k">' + h("c.nextStep") + "</span> <strong>" + esc(t("step.identity.label")) + "</strong> — " + esc(t("step.identity.hint")) + "</p>" +
+      '<a class="pill" href="#"><span>' + esc(t("quiz.continue")) + "</span>" + icon("arrow", "mirror") + "</a></div>" +
+      '<div class="demo" role="note">' + icon("info", "i22") + "<p>" + h("c.demo") + "</p></div></div>";
+  }
+
+  function render() {
+    if (st.view === "question") renderQuestion();
+    else if (st.view === "review") renderReview();
+    else renderDone();
+  }
+
+  /* Selecting an answer updates the attempt in place: no re-render, focus stays on the radio. */
+  stage.addEventListener("change", function (e) {
+    if (e.target.name !== "answer") return;
+    st.answers[st.cur] = Number(e.target.value);
+    var next = document.getElementById("q-next");
+    next.removeAttribute("aria-disabled"); next.removeAttribute("aria-describedby");
+    document.getElementById("q-reason").hidden = true;
+    stage.querySelector(".marks").outerHTML = marks();
+  });
+
+  stage.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (st.answers[st.cur] === null) { var r = stage.querySelector('input[name="answer"]'); if (r) r.focus(); return; }
+    if (st.fromReview || st.cur === N - 1) {
+      var target = st.fromReview ? '[data-edit="' + st.cur + '"]' : "#title";
+      st.fromReview = false; st.view = "review";
+      return swap(render, target);
+    }
+    st.cur += 1;
+    swap(render, "#q-text");
+  });
+
+  stage.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.act === "prev") { st.cur -= 1; return swap(render, "#q-text"); }
+    if (b.dataset.act === "discard") { st.answers = Array(N).fill(null); st.cur = 0; st.draft = false; return swap(render, "#q-text"); }
+    if (b.dataset.edit !== undefined) { st.cur = Number(b.dataset.edit); st.fromReview = true; st.view = "question"; return swap(render, "#q-text"); }
+    if (b.id === "submit") {
+      if (b.getAttribute("aria-disabled") === "true") {
+        var miss = st.answers.indexOf(null);
+        var target = stage.querySelector('[data-edit="' + miss + '"]');
+        if (target) target.focus();
+        return;
+      }
+      SA.openDialog(dlg, dlg.querySelector("[data-close]"));
+    }
+  });
+
+  document.getElementById("lock-confirm").addEventListener("click", function () {
+    var btn = this;
+    if (st.lockedAt) return;
+    dlg.setAttribute("data-busy", "");
+    SA.busy(btn, t("c.saving"), 650, function () {
+      st.lockedAt = new Date(); dlg.removeAttribute("data-busy");
+      SA.closeDialog(dlg, function () { st.view = "done"; swap(render, "#title"); });
+    });
+  });
+
+  render();
+  if (mode === "dialog") SA.openDialog(dlg, dlg.querySelector("[data-close]"));
+})();
+</script>
+</body>
+</html>

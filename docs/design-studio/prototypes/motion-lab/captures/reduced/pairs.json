@@ -1,0 +1,488 @@
+{
+ "pairs": [
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-sig-fr-1440-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-sig-fr-1440-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-sig-ar-1440-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-sig-ar-1440-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-sig-fr-390-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-sig-fr-390-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-1440-selection-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-1440-selection-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-1440-sheet-open-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-1440-sheet-open-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-1440-sheet-close-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-1440-sheet-close-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-1440-save-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-1440-save-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-1440-rail-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-1440-rail-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-1440-tabs-bar-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-1440-tabs-bar-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-1440-tabs-seg-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-1440-tabs-seg-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-1440-page-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-1440-page-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-1440-loading-fast-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-1440-loading-fast-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-1440-loading-slow-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-1440-loading-slow-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-390-selection-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-390-selection-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-390-sheet-open-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-390-sheet-open-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-390-sheet-close-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-390-sheet-close-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-390-save-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-390-save-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-390-rail-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-390-rail-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-390-tabs-bar-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-390-tabs-bar-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-390-tabs-seg-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-390-tabs-seg-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-390-page-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-390-page-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-390-loading-fast-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-390-loading-fast-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-390-loading-slow-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/media-390-loading-slow-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-sig-fr-1440-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-sig-fr-1440-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-sig-ar-1440-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-sig-ar-1440-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-sig-fr-390-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-sig-fr-390-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-1440-selection-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-1440-selection-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-1440-sheet-open-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-1440-sheet-open-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-1440-sheet-close-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-1440-sheet-close-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-1440-save-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-1440-save-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-1440-rail-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-1440-rail-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-1440-tabs-bar-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-1440-tabs-bar-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-1440-tabs-seg-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-1440-tabs-seg-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-1440-page-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-1440-page-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-1440-loading-fast-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-1440-loading-fast-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-1440-loading-slow-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-1440-loading-slow-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-390-selection-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-390-selection-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-390-sheet-open-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-390-sheet-open-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-390-sheet-close-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-390-sheet-close-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-390-save-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-390-save-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-390-rail-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-390-rail-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-390-tabs-bar-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-390-tabs-bar-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-390-tabs-seg-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-390-tabs-seg-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-390-page-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-390-page-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-390-loading-fast-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-390-loading-fast-final.png"
+  ],
+  [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-390-loading-slow-first.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/reduced/class-390-loading-slow-final.png"
+  ]
+ ],
+ "info": [
+  {
+   "mode": "media",
+   "id": "sig-fr-1440",
+   "runningAnimsAtFirstFrame": [],
+   "state": [
+    "rest",
+    "Mouvement réduit : fil dessiné au repos, art visible",
+    "0px",
+    "1"
+   ]
+  },
+  {
+   "mode": "media",
+   "id": "sig-ar-1440",
+   "runningAnimsAtFirstFrame": [],
+   "state": [
+    "rest",
+    "Mouvement réduit : fil dessiné au repos, art visible",
+    "0px",
+    "1"
+   ]
+  },
+  {
+   "mode": "media",
+   "id": "sig-fr-390",
+   "runningAnimsAtFirstFrame": [],
+   "state": [
+    "rest",
+    "Mouvement réduit : fil dessiné au repos, art visible",
+    "0px",
+    "1"
+   ]
+  },
+  {
+   "mode": "media",
+   "id": "1440-selection",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "media",
+   "id": "1440-sheet-open",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "media",
+   "id": "1440-sheet-close",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "media",
+   "id": "1440-save",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "media",
+   "id": "1440-rail",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "media",
+   "id": "1440-tabs-bar",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "media",
+   "id": "1440-tabs-seg",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "media",
+   "id": "1440-page",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "media",
+   "id": "1440-loading-fast",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "media",
+   "id": "1440-loading-slow",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "media",
+   "id": "1440-spinner",
+   "spin": {
+    "anims": [],
+    "cs": "spin 1e-05s running"
+   }
+  },
+  {
+   "mode": "media",
+   "id": "390-selection",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "media",
+   "id": "390-sheet-open",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "media",
+   "id": "390-sheet-close",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "media",
+   "id": "390-save",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "media",
+   "id": "390-rail",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "media",
+   "id": "390-tabs-bar",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "media",
+   "id": "390-tabs-seg",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "media",
+   "id": "390-page",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "media",
+   "id": "390-loading-fast",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "media",
+   "id": "390-loading-slow",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "media",
+   "id": "390-spinner",
+   "spin": {
+    "anims": [],
+    "cs": "spin 1e-05s running"
+   }
+  },
+  {
+   "mode": "class",
+   "id": "sig-fr-1440",
+   "runningAnimsAtFirstFrame": [],
+   "state": [
+    "rest",
+    "Mouvement réduit : fil dessiné au repos, art visible",
+    "0px",
+    "1"
+   ]
+  },
+  {
+   "mode": "class",
+   "id": "sig-ar-1440",
+   "runningAnimsAtFirstFrame": [],
+   "state": [
+    "rest",
+    "Mouvement réduit : fil dessiné au repos, art visible",
+    "0px",
+    "1"
+   ]
+  },
+  {
+   "mode": "class",
+   "id": "sig-fr-390",
+   "runningAnimsAtFirstFrame": [],
+   "state": [
+    "rest",
+    "Mouvement réduit : fil dessiné au repos, art visible",
+    "0px",
+    "1"
+   ]
+  },
+  {
+   "mode": "class",
+   "id": "1440-selection",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "class",
+   "id": "1440-sheet-open",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "class",
+   "id": "1440-sheet-close",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "class",
+   "id": "1440-save",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "class",
+   "id": "1440-rail",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "class",
+   "id": "1440-tabs-bar",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "class",
+   "id": "1440-tabs-seg",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "class",
+   "id": "1440-page",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "class",
+   "id": "1440-loading-fast",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "class",
+   "id": "1440-loading-slow",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "class",
+   "id": "1440-spinner",
+   "spin": {
+    "anims": [],
+    "cs": "spin 1e-05s running"
+   }
+  },
+  {
+   "mode": "class",
+   "id": "390-selection",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "class",
+   "id": "390-sheet-open",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "class",
+   "id": "390-sheet-close",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "class",
+   "id": "390-save",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "class",
+   "id": "390-rail",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "class",
+   "id": "390-tabs-bar",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "class",
+   "id": "390-tabs-seg",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "class",
+   "id": "390-page",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "class",
+   "id": "390-loading-fast",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "class",
+   "id": "390-loading-slow",
+   "runningAnimsAtFirstFrame": []
+  },
+  {
+   "mode": "class",
+   "id": "390-spinner",
+   "spin": {
+    "anims": [],
+    "cs": "spin 1e-05s running"
+   }
+  }
+ ]
+}

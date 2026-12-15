@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="fr" dir="ltr" data-space="owner">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-t-title="c.titleProfile">Amina B. — ETHALA · P05</title>
+<link rel="stylesheet" href="../../p03-directions/shared/base.css">
+<link rel="stylesheet" href="../shared/system.css">
+<link rel="stylesheet" href="owner.css">
+<script src="kit.js"></script>
+<style>
+  :root { --margin: clamp(16px, 2.2vw, 32px); --wrap: 1184px; }
+  body { overflow-x: hidden; }
+
+  /* Focus screen: its own back control, no main navigation. */
+  .fbar { position: sticky; inset-block-start: 0; z-index: 10; background: var(--background); transition: box-shadow 180ms var(--ease-out); }
+  .fbar.is-scrolled { box-shadow: 0 1px 0 var(--border); }
+  .fbar-in { max-width: var(--wrap); height: 64px; margin-inline: auto; padding-inline: calc(var(--margin) - 12px) var(--margin); display: flex; align-items: center; }
+
+  .layout { max-width: var(--wrap); margin-inline: auto; padding: 8px var(--margin) 96px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: start; }
+  .content { grid-column: 1 / span 7; min-width: 0; }
+  .action { grid-column: 9 / span 4; position: sticky; inset-block-start: 88px; }
+
+  /* Identity */
+  .identity { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; align-items: center; padding-block: 12px 0; }
+  .initials.xl { width: 80px; height: 80px; font-size: 26px; }
+  .pname { margin: 0; font-size: 36px; line-height: 1.12; font-weight: 600; letter-spacing: -0.025em; }
+  :lang(ar) .pname { letter-spacing: 0; }
+  .place { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 6px 0 0; font-size: var(--fs-ui); color: var(--ink-soft); }
+  .badges { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; }
+
+  /* Her voice */
+  .quote { margin: 32px 0 0; font-size: 28px; line-height: 1.3; font-weight: 300; letter-spacing: -0.015em; max-width: 32ch; text-wrap: balance; }
+  :lang(ar) .quote { letter-spacing: 0; line-height: 1.5; }
+  .about { margin: 16px 0 0; max-width: 62ch; font-size: var(--fs-body); line-height: 1.65; }
+  .voice-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-block-start: 12px; }
+  .content > .demo { margin-block-start: 28px; }
+
+  /* Sections */
+  .sec { margin-block-start: 40px; padding-block-start: 28px; border-block-start: 1px solid var(--border); }
+  .sec h2 { margin: 0 0 6px; font-size: var(--fs-h2); line-height: 1.25; font-weight: 600; letter-spacing: -0.015em; }
+  :lang(ar) .sec h2 { letter-spacing: 0; }
+  .sec .intro { margin: 0; color: var(--ink-soft); font-size: var(--fs-ui); }
+  .note { margin: 12px 0 0; font-size: var(--fs-meta); line-height: 1.5; color: var(--ink-soft); }
+
+  .rate-list { list-style: none; margin: 12px 0 0; padding: 0; }
+  .rate { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; padding-block: 14px; border-block-end: 1px solid var(--border); }
+  .rate:first-child { border-block-start: 1px solid var(--border); }
+  .r-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-weight: 500; }
+  .r-price { margin-inline-start: auto; white-space: nowrap; }
+  .r-price .v { font-size: var(--fs-h2); line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; }
+  :lang(ar) .r-price .v { letter-spacing: 0; }
+  .r-price .unit { margin-inline-start: 6px; font-size: var(--fs-meta); color: var(--ink-soft); }
+
+  .accepts { display: flex; align-items: center; gap: 14px; margin-block-start: 14px; }
+  .accepts .tile { width: 56px; height: 56px; }
+  .a-title { margin: 0; font-weight: 600; font-size: var(--fs-h3); }
+  .a-sub { margin: 0; color: var(--ink-soft); font-size: var(--fs-ui); }
+  .sec .status { margin-block-start: 16px; flex-wrap: wrap; }
+  .status .rest { color: var(--ink-soft); }
+
+  .restr-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
+  .restr-list .restr { font-size: var(--fs-ui); line-height: 1.5; max-width: 60ch; }
+  .restr-word { font-weight: 600; }
+
+  .home-text { margin: 12px 0 0; max-width: 60ch; font-size: var(--fs-body); line-height: 1.65; }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 24px; margin: 20px 0 0; padding: 18px 20px; border-radius: 22px; background: var(--card); box-shadow: inset 0 0 0 1px var(--border); }
+  .facts dt { font-size: var(--fs-caption); color: var(--ink-soft); line-height: 1.35; }
+  .facts dd { margin: 2px 0 0; font-weight: 500; line-height: 1.35; }
+
+  .unav { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+  .unav li { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: var(--fs-body); }
+  .unav .icon { color: var(--ink-soft); }
+
+  /* Action panel (desktop): sticky, the one teal pill carries the request context */
+  .act-card { padding: 22px 22px 18px; }
+  .act-card h2 { margin: 0; font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; }
+  .ctx { display: grid; gap: 0; margin: 12px 0 4px; }
+  .ctx > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; border-block-end: 1px solid var(--border); }
+  .ctx dt { color: var(--ink-soft); font-size: var(--fs-meta); }
+  .ctx dd { margin: 0; display: inline-flex; align-items: center; gap: 8px; font-weight: 500; text-align: end; }
+  .ctx .tile { width: 28px; height: 28px; }
+  .ctx .rate-dd .unit { font-weight: 400; color: var(--ink-soft); font-size: var(--fs-meta); }
+  .act-card .link { margin-block-end: 8px; font-size: var(--fs-meta); }
+  .act-card .note { margin-block-start: 10px; font-size: var(--fs-caption); }
+
+  /* Mobile fixed bar */
+  .mbar { display: none; }
+
+  /* Stub for profiles not built in this proof */
+  .stub { grid-column: 1 / -1; max-width: 640px; padding-block: 40px; }
+  .stub h1 { margin: 0 0 8px; font-size: var(--fs-h1); font-weight: 600; line-height: 1.3; }
+  .stub p { margin: 0 0 20px; color: var(--ink-soft); }
+
+  @media (max-width: 1023.98px) {
+    .layout { display: block; padding-block-end: calc(150px + env(safe-area-inset-bottom)); }
+    .action { display: none; }
+    .initials.xl { width: 64px; height: 64px; font-size: 21px; }
+    .identity { column-gap: 16px; }
+    .pname { font-size: 28px; line-height: 1.15; }
+    .quote { margin-block-start: 24px; font-size: 21px; line-height: 1.4; font-weight: 400; }
+    .sec { margin-block-start: 32px; padding-block-start: 24px; }
+    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 16px; }
+    .mbar { display: block; position: fixed; z-index: 20; inset-inline: 0; inset-block-end: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      background: var(--card); box-shadow: 0 -1px 0 var(--border), 0 -8px 24px rgb(var(--shadow-tint) / 0.10); }
+    .mbar-ctx { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: var(--fs-meta); line-height: 1.35; }
+    .mbar-ctx .tile { width: 32px; height: 32px; }
+    .mbar-ctx .what { flex: 1; min-width: 0; }
+    .mbar-ctx .mrate { margin-inline-start: auto; font-weight: 600; white-space: nowrap; text-align: end; }
+    .mbar-ctx .mrate .unit { display: block; font-weight: 400; font-size: var(--fs-caption); color: var(--ink-soft); }
+    .states { inset-block-end: calc(140px + env(safe-area-inset-bottom)); }
+  }
+  @media (max-width: 380px) { .facts { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<header class="fbar" id="fbar">
+  <div class="fbar-in">
+    <a class="back" id="back" href="discovery.html"><svg class="icon mirror"><use href="#i-back"/></svg><span data-t="profile.backToResults">Retour aux résultats</span></a>
+  </div>
+</header>
+
+<main class="layout" id="main">
+  <div class="content" id="content">
+    <section class="identity" aria-labelledby="p-name">
+      <span class="initials xl" aria-hidden="true">AB</span>
+      <div>
+        <h1 class="pname" id="p-name"><bdi>Amina B.</bdi></h1>
+        <p class="place"><svg class="icon icon-sm"><use href="#i-zone"/></svg><span id="p-place">Hydra, Alger</span><span aria-hidden="true">·</span><span data-t="map.approxShort">zone approximative</span></p>
+        <ul class="badges">
+          <li class="badge badge--neutral"><svg class="icon"><use href="#i-sprout"/></svg><span data-t="reviews.none.title">Nouveau sur ETHALA</span></li>
+          <li class="badge badge--neutral"><span data-t="search.card.demoTag">Exemple</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <blockquote class="quote" dir="auto" id="p-headline">« Je garde les chiens chez moi, dans une maison avec cour clôturée. »</blockquote>
+    <p class="about" dir="auto" id="p-about"></p>
+    <div class="voice-meta">
+      <p class="prov"><svg class="icon"><use href="#i-declared"/></svg><span data-t="c.declaredF">Informations fournies par la pet-sitter</span></p>
+      <p class="prov" id="p-exp"></p>
+    </div>
+
+    <aside class="demo" role="note" aria-labelledby="demo-title">
+      <svg class="icon"><use href="#i-info"/></svg>
+      <div><p id="demo-title" data-t="profile.demo.title">Un profil d'exemple</p><p class="demo-body" data-t="c.demoBody">Cette personne n'existe pas.</p></div>
+    </aside>
+
+    <section class="sec" aria-labelledby="s-rates">
+      <h2 id="s-rates" data-t="profile.page.services">Services et tarifs</h2>
+      <ul class="rate-list num" id="rates"></ul>
+      <p class="note" data-t="profile.noPayment">ETHALA ne gère aucun paiement.</p>
+    </section>
+
+    <section class="sec" aria-labelledby="s-animals">
+      <h2 id="s-animals" data-t="profile.page.animals">Animaux acceptés</h2>
+      <div class="accepts">
+        <span class="tile"><img src="../../../../../src/assets/illustrations/animals/dog-192.webp" alt="" width="56" height="56"></span>
+        <div><p class="a-title" data-t="speciesPlural.dog">Chiens</p><p class="a-sub" id="p-max">2 animaux à la fois</p></div>
+      </div>
+      <p class="status status--ok"><svg class="icon"><use href="#i-ok"/></svg><strong id="p-fit">Bien adapté à Rex</strong><span class="rest" aria-hidden="true">·</span><span class="rest" data-t="compat.owner.confirmed">Accepte ce type d'animal</span></p>
+    </section>
+
+    <section class="sec" aria-labelledby="s-restr">
+      <h2 id="s-restr" data-t="profile.page.restrictions">Restrictions</h2>
+      <p class="intro" data-t="profile.page.restrictionsIntro">Ce que ce pet-sitter dit ne pas pouvoir accepter.</p>
+      <ul class="restr-list" id="limits"></ul>
+    </section>
+
+    <section class="sec" aria-labelledby="s-home">
+      <h2 id="s-home" data-t="profile.page.hosting">Conditions d'accueil</h2>
+      <p class="home-text" dir="auto" id="p-home"></p>
+      <dl class="facts" id="facts"></dl>
+      <p class="note" data-t="profile.care.declaredNote">Décrit par cette personne à propos de son propre logement. ETHALA ne l'a pas vu et ne vérifie rien.</p>
+    </section>
+
+    <section class="sec" aria-labelledby="s-unav">
+      <h2 id="s-unav" data-t="c.unavTitle">Indisponibilités déclarées par la pet-sitter</h2>
+      <ul class="unav num" id="unav"></ul>
+      <p class="note" data-t="sitterFlow.availability.demoNote">Ce n'est pas un calendrier de réservation : ETHALA n'enregistre aucune réservation.</p>
+    </section>
+  </div>
+
+  <aside class="action" aria-labelledby="act-title">
+    <div class="card act-card">
+      <h2 id="act-title" data-t="request.review.title">Votre demande</h2>
+      <dl class="ctx" id="ctx">
+        <div><dt data-t="request.summary.pet">Animal</dt><dd><span class="tile"><img src="../../../../../src/assets/illustrations/animals/dog-192.webp" alt="" width="28" height="28"></span><bdi>Rex</bdi></dd></div>
+        <div><dt data-t="request.summary.care">Type de garde</dt><dd class="ctx-care">Garde chez le pet-sitter</dd></div>
+        <div><dt data-t="request.summary.ownerZone">Zone du propriétaire</dt><dd data-t="c.wilaya">Alger</dd></div>
+        <div><dt data-t="request.summary.rate">Tarif affiché</dt><dd class="rate-dd num"><span class="ctx-rate">1 200 DA</span> <span class="unit ctx-unit">par nuit</span></dd></div>
+      </dl>
+      <a class="link" id="edit-search" href="discovery.html" data-t="search.context.editLabel">Modifier ma recherche</a>
+      <a class="pill pill--block send" id="send" href="request.html" aria-describedby="ctx-line"><span data-t="c.send">Envoyer une demande</span><svg class="icon mirror"><use href="#i-arrow"/></svg></a>
+      <p class="note" data-t="request.review.demoNote">Envoyer n'effectue aucune réservation et aucun paiement. Rien ne quitte ce navigateur.</p>
+    </div>
+  </aside>
+</main>
+
+<div class="mbar" id="mbar">
+  <p class="mbar-ctx" id="ctx-line"><span class="tile"><img src="../../../../../src/assets/illustrations/animals/dog-192.webp" alt="" width="32" height="32"></span><span class="what" id="ctx-what">Rex · Garde chez le pet-sitter · Alger</span><span class="mrate num"><span class="ctx-rate">1 200 DA</span><span class="unit ctx-unit">par nuit</span></span></p>
+  <a class="pill pill--block send" href="request.html" aria-describedby="ctx-line"><span data-t="c.send">Envoyer une demande</span><svg class="icon mirror"><use href="#i-arrow"/></svg></a>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var K = KIT, L = K.lang;
+  K.define({
+    fr: {
+      "c.titleProfile": "Amina B. — ETHALA · P05", "profile.backToResults": "Retour aux résultats",
+      "map.approxShort": "zone approximative", "reviews.none.title": "Nouveau sur ETHALA", "search.card.demoTag": "Exemple",
+      "c.declaredF": "Informations fournies par la pet-sitter",
+      "profile.experienceLine_one": "{{count}} an d'expérience déclarée, surtout avec : {{species}}.",
+      "profile.experienceLine_many": "{{count}} ans d'expérience déclarée, surtout avec : {{species}}.",
+      "profile.experienceLine_other": "{{count}} ans d'expérience déclarée, surtout avec : {{species}}.",
+      "c.speciesInline.dog": "chiens",
+      "profile.demo.title": "Un profil d'exemple",
+      "c.demoBody": "Cette personne n'existe pas. Tout ce qui figure sur cette page est un contenu d'exemple écrit pour cette démonstration. ETHALA n'a rien vérifié.",
+      "profile.page.services": "Services et tarifs", "c.yourSearch": "Votre recherche", "profile.noPayment": "ETHALA ne gère aucun paiement.",
+      "care.boarding": "Garde chez le pet-sitter", "care.walk": "Promenade", "care.unit.night": "par nuit", "care.unit.walk": "par promenade",
+      "profile.page.animals": "Animaux acceptés", "speciesPlural.dog": "Chiens",
+      "profile.facts.maxValue_one": "{{count}} animal à la fois", "profile.facts.maxValue_many": "{{count}} animaux à la fois", "profile.facts.maxValue_other": "{{count}} animaux à la fois",
+      "profile.section.fitNamed": "Bien adapté à {{name}}", "compat.owner.confirmed": "Accepte ce type d'animal",
+      "profile.page.restrictions": "Restrictions", "profile.page.restrictionsIntro": "Ce que ce pet-sitter dit ne pas pouvoir accepter.",
+      "profile.page.hosting": "Conditions d'accueil",
+      "profile.facts.housing": "Logement", "housing.type.house": "Maison", "profile.facts.outdoor": "Espace extérieur", "housing.outdoor.yard": "Cour",
+      "profile.facts.residentPets": "Animaux au domicile", "profile.residentPets.dog_one": "{{count}} chien",
+      "profile.page.presence": "Présence en journée", "profile.page.presenceValue.mostOfDay": "Presque toute la journée",
+      "profile.page.movement": "Accès au logement", "profile.page.movementValue.wholeHome": "Tout le logement",
+      "profile.page.sleeping": "Couchage", "profile.page.sleepingValue.livingSpace": "Séjour",
+      "profile.care.declaredNote": "Décrit par cette personne à propos de son propre logement. ETHALA ne l’a pas vu et ne vérifie rien.",
+      "c.unavTitle": "Indisponibilités déclarées par la pet-sitter",
+      "sitterFlow.availability.demoNote": "Ce n'est pas un calendrier de réservation : ETHALA n'enregistre aucune réservation.",
+      "request.review.title": "Votre demande", "request.summary.pet": "Animal", "request.summary.care": "Type de garde",
+      "request.summary.ownerZone": "Zone du propriétaire", "request.summary.rate": "Tarif affiché", "c.wilaya": "Alger",
+      "search.context.editLabel": "Modifier ma recherche", "c.send": "Envoyer une demande",
+      "request.review.demoNote": "Envoyer n'effectue aucune réservation et aucun paiement. Rien ne quitte ce navigateur.",
+      "c.stubTitle": "Prototype : seul le profil d'Amina B. est construit.",
+      "c.stubBody": "Les autres profils ne sont pas dessinés dans cette preuve de composition (P05). Revenez aux résultats : votre sélection et votre position y sont conservées."
+    },
+    ar: {
+      "c.titleProfile": "Amina B. — ETHALA · P05", "profile.backToResults": "العودة إلى النتائج",
+      "map.approxShort": "منطقة تقريبية", "reviews.none.title": "جديد على ETHALA", "search.card.demoTag": "مثال",
+      "c.declaredF": "معلومات قدّمتها الحاضنة",
+      "profile.experienceLine_zero": "خبرة مصرّح بها، خصوصاً مع: {{species}}.",
+      "profile.experienceLine_one": "سنة واحدة من الخبرة المصرّح بها، خصوصاً مع: {{species}}.",
+      "profile.experienceLine_two": "سنتان من الخبرة المصرّح بها، خصوصاً مع: {{species}}.",
+      "profile.experienceLine_few": "{{count}} سنوات من الخبرة المصرّح بها، خصوصاً مع: {{species}}.",
+      "profile.experienceLine_many": "{{count}} سنة من الخبرة المصرّح بها، خصوصاً مع: {{species}}.",
+      "profile.experienceLine_other": "{{count}} سنة من الخبرة المصرّح بها، خصوصاً مع: {{species}}.",
+      "c.speciesInline.dog": "كلاب",
+      "profile.demo.title": "ملف على سبيل المثال",
+      "c.demoBody": "هذا الشخص غير موجود. كل ما في هذه الصفحة محتوى توضيحي كُتب لهذه النسخة التجريبية. لم تتحقق ETHALA من أي شيء.",
+      "profile.page.services": "الخدمات والأسعار", "c.yourSearch": "بحثك", "profile.noPayment": "ETHALA لا تتولى أي عملية دفع.",
+      "care.boarding": "الإيواء عند الحاضن", "care.walk": "التمشية", "care.unit.night": "في الليلة", "care.unit.walk": "لكل تمشية",
+      "profile.page.animals": "الحيوانات المقبولة", "speciesPlural.dog": "كلاب",
+      "profile.facts.maxValue_zero": "لا حيوان", "profile.facts.maxValue_one": "حيوان واحد في كل مرة", "profile.facts.maxValue_two": "حيوانان في كل مرة",
+      "profile.facts.maxValue_few": "{{count}} حيوانات في كل مرة", "profile.facts.maxValue_many": "{{count}} حيواناً في كل مرة", "profile.facts.maxValue_other": "{{count}} حيوان في كل مرة",
+      "profile.section.fitNamed": "مناسب لـ {{name}}", "compat.owner.confirmed": "يقبل هذا النوع من الحيوانات",
+      "profile.page.restrictions": "القيود", "profile.page.restrictionsIntro": "ما يقول هذا الحاضن إنه لا يستطيع قبوله.",
+      "profile.page.hosting": "ظروف الاستقبال",
+      "profile.facts.housing": "المسكن", "housing.type.house": "منزل", "profile.facts.outdoor": "الفضاء الخارجي", "housing.outdoor.yard": "فناء",
+      "profile.facts.residentPets": "حيوانات في البيت", "profile.residentPets.dog_one": "كلب واحد",
+      "profile.page.presence": "الحضور خلال النهار", "profile.page.presenceValue.mostOfDay": "معظم النهار",
+      "profile.page.movement": "التنقل في المنزل", "profile.page.movementValue.wholeHome": "المنزل كله",
+      "profile.page.sleeping": "مكان النوم", "profile.page.sleepingValue.livingSpace": "غرفة المعيشة",
+      "profile.care.declaredNote": "وصفٌ من هذا الشخص عن بيته هو. لم يره ETHALA ولا يتحقق من أي شيء فيه.",
+      "c.unavTitle": "فترات عدم التوفر التي صرّحت بها الحاضنة",
+      "sitterFlow.availability.demoNote": "هذا ليس رزنامة حجوزات: ETHALA لا تسجّل أي حجز.",
+      "request.review.title": "طلبك", "request.summary.pet": "الحيوان", "request.summary.care": "نوع الرعاية",
+      "request.summary.ownerZone": "منطقة المالك", "request.summary.rate": "السعر المعروض", "c.wilaya": "الجزائر",
+      "search.context.editLabel": "تعديل بحثي", "c.send": "إرسال طلب",
+      "request.review.demoNote": "الإرسال لا يُنشئ أي حجز ولا أي دفع. لا شيء يغادر هذا المتصفح.",
+      "c.stubTitle": "نموذج: لم يُبنَ إلا ملف Amina B.",
+      "c.stubBody": "الملفات الأخرى غير مرسومة في هذا النموذج (P05). عُد إلى النتائج: يبقى اختيارك وموضعك محفوظين."
+    }
+  });
+  K.apply();
+
+  /* Fixture: src/data/demo-sitters.ts, « amina-b » (read only). */
+  var AMINA = {
+    id: "amina-b", name: "Amina B.", years: 6, maxAnimals: 2, residentDogs: 1,
+    commune: { fr: "Hydra", ar: "حيدرة" },
+    rates: { boarding: 1200, walk: 600 },
+    headline: { fr: "Je garde les chiens chez moi, dans une maison avec cour clôturée.", ar: "أستقبل الكلاب في بيتي، وهو منزل بفناء مسيَّج." },
+    about: {
+      fr: "J'ai grandi avec des chiens et j'en garde régulièrement pour mes voisins depuis plusieurs années. Chez moi, un chien vit comme un membre de la famille : il dort à l'intérieur, sort dans la cour plusieurs fois par jour et fait une longue promenade le matin.",
+      ar: "نشأت وسط الكلاب وأحرسها بانتظام لجيراني منذ سنوات. في بيتي يعيش الكلب كفرد من العائلة: ينام في الداخل، ويخرج إلى الفناء عدة مرات يوميًا، ويحظى بنزهة طويلة كل صباح."
+    },
+    conditions: {
+      fr: "La cour est clôturée sur tout son périmètre. Je vis au rez-de-chaussée, sans escalier à monter.",
+      ar: "الفناء مسيَّج بالكامل. أسكن في الطابق الأرضي دون درج."
+    },
+    limits: [
+      { fr: "Je ne peux pas accueillir de chat : mon chien ne les supporte pas.", ar: "لا يمكنني استقبال قطة: كلبي لا يتحمّلها." },
+      { fr: "Je ne garde pas de chien non sociable avec les autres chiens.", ar: "لا أستقبل كلبًا غير اجتماعي مع الكلاب الأخرى." }
+    ],
+    /* authored as day offsets from today, like the fixture, so it never drifts into the past */
+    unavailable: [{ fromDay: 18, toDay: 25 }]
+  };
+  var UNIT = { boarding: "care.unit.night", walk: "care.unit.walk" };
+
+  var id = K.params.get("id") || "amina-b";
+  var care = K.params.get("care");
+  if (!AMINA.rates[care]) care = "boarding";
+  var backHref = K.href("discovery.html");
+  document.getElementById("back").href = backHref;
+  document.getElementById("edit-search").href = backHref;
+
+  if (id !== "amina-b") {
+    /* Honest stub: the proof builds one profile only. */
+    document.getElementById("main").innerHTML = '<section class="stub"><h1></h1><p></p><a class="pill pill--quiet"></a></section>';
+    var st = document.querySelector(".stub");
+    st.querySelector("h1").textContent = K.t("c.stubTitle"); st.querySelector("h1").setAttribute("data-composed", "");
+    st.querySelector("p").textContent = K.t("c.stubBody"); st.querySelector("p").setAttribute("data-composed", "");
+    var a = st.querySelector("a"); a.href = backHref; a.textContent = K.t("profile.backToResults");
+    document.getElementById("mbar").remove();
+    return;
+  }
+
+  var place = AMINA.commune[L] + (L === "ar" ? "، " : ", ") + K.t("c.wilaya");
+  document.getElementById("p-place").textContent = place;
+  document.getElementById("p-headline").textContent = "« " + AMINA.headline[L] + " »";
+  document.getElementById("p-about").textContent = AMINA.about[L];
+  var exp = document.getElementById("p-exp");
+  exp.textContent = K.tp("profile.experienceLine", AMINA.years, { species: K.t("c.speciesInline.dog") });
+  document.getElementById("p-max").textContent = K.tp("profile.facts.maxValue", AMINA.maxAnimals);
+  document.getElementById("p-fit").textContent = K.t("profile.section.fitNamed", { name: "Rex" });
+
+  /* Rates: the searched service first, with its unit; the service carries to the request. */
+  var rates = document.getElementById("rates");
+  [care].concat(["boarding", "walk"].filter(function (c) { return c !== care; })).forEach(function (c) {
+    var li = document.createElement("li"); li.className = "rate";
+    var n = document.createElement("span"); n.className = "r-name"; n.textContent = K.t("care." + c);
+    if (c === care) { var b = K.el("span", "badge badge--neutral", K.t("c.yourSearch"), "c.yourSearch"); n.appendChild(b); }
+    var p = document.createElement("span"); p.className = "r-price";
+    p.appendChild(K.el("span", "v", K.money(AMINA.rates[c]))); p.appendChild(K.el("span", "unit", K.t(UNIT[c])));
+    li.appendChild(n); li.appendChild(p); rates.appendChild(li);
+  });
+
+  /* Restrictions: terracotta, icon + word. */
+  var limits = document.getElementById("limits");
+  AMINA.limits.forEach(function (l) {
+    var li = document.createElement("li"); li.className = "restr";
+    li.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-ban"/></svg><span dir="auto"></span>';
+    li.querySelector("span").textContent = l[L];
+    limits.appendChild(li);
+  });
+
+  document.getElementById("p-home").textContent = AMINA.conditions[L];
+  var facts = [
+    ["profile.facts.housing", K.t("housing.type.house")],
+    ["profile.facts.outdoor", K.t("housing.outdoor.yard")],
+    ["profile.facts.residentPets", K.tp("profile.residentPets.dog", AMINA.residentDogs)],
+    ["profile.page.presence", K.t("profile.page.presenceValue.mostOfDay")],
+    ["profile.page.movement", K.t("profile.page.movementValue.wholeHome")],
+    ["profile.page.sleeping", K.t("profile.page.sleepingValue.livingSpace")]
+  ];
+  var dl = document.getElementById("facts");
+  facts.forEach(function (f) {
+    var d = document.createElement("div");
+    d.appendChild(K.el("dt", null, K.t(f[0]))); d.appendChild(K.el("dd", null, f[1]));
+    dl.appendChild(d);
+  });
+
+  /* Declared unavailability: a statement by the sitter, listed as periods, never a calendar. */
+  var unav = document.getElementById("unav"), t0 = K.today();
+  AMINA.unavailable.forEach(function (u) {
+    var li = document.createElement("li");
+    li.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-cal-off"/></svg><span></span>';
+    li.querySelector("span").textContent = K.range(K.toISO(K.addDays(t0, u.fromDay)), K.toISO(K.addDays(t0, u.toDay)));
+    unav.appendChild(li);
+  });
+
+  /* Request context: Rex · service · Alger, carried in the URL (the request's source of truth). */
+  var careLabel = K.t("care." + care);
+  document.querySelectorAll(".ctx-care").forEach(function (n) { n.textContent = careLabel; });
+  document.querySelectorAll(".ctx-rate").forEach(function (n) { n.textContent = K.money(AMINA.rates[care]); });
+  document.querySelectorAll(".ctx-unit").forEach(function (n) { n.textContent = K.t(UNIT[care]); });
+  document.getElementById("ctx-what").textContent = "Rex · " + careLabel + " · " + K.t("c.wilaya");
+  var req = K.href("request.html?sitter=amina-b&care=" + care + "&zone=alger&pet=rex");
+  document.querySelectorAll(".send").forEach(function (a) { a.href = req; });
+  /* Desktop: the panel's pill is described by the panel's own list. */
+  document.querySelector(".action .send").setAttribute("aria-describedby", "ctx");
+
+  var fbar = document.getElementById("fbar");
+  function onScroll() { fbar.classList.toggle("is-scrolled", window.scrollY > 4); }
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+})();
+</script>
+</body>
+</html>

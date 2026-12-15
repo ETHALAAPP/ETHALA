@@ -50,7 +50,8 @@ const mainText = async (page) => clean(await page.locator("main").innerText());
   /* The sitters' own headlines are their words and may mention cats; the
      FACTS Nidz states on the row must not. */
   let facts = await mainText(page);
-  for (const h of await page.locator("main article p.line-clamp-3").allInnerTexts()) facts = facts.replace(clean(h), "");
+  /* Updated in ETHALA 1.5: the cards became list rows (`data-row-id`), the headline clamps at two lines. */
+  for (const h of await page.locator("main [data-row-id] p.line-clamp-2").allInnerTexts()) facts = facts.replace(clean(h), "");
   check("dog search: no stated fact about cats on any card", !/\bcats?\b/i.test(facts));
   /* Retired in Nidz 1.7: « the screen says the size is missing ». */
   check("dog search: no size is claimed or asked", !/(small|medium|large) dogs|size is not given/i.test(facts));
@@ -73,7 +74,8 @@ const mainText = async (page) => clean(await page.locator("main").innerText());
   const { page, context } = await open({ state: seedState() });
   await page.goto(`${BASE}/search?species=dog`);
   await page.waitForSelector("h1");
-  const priceBlocks = await page.locator("main ul[role=list] > li article > div:last-child").allInnerTexts();
+  /* Updated in ETHALA 1.5: the asked rate of a list row (`data-row-rate`). */
+  const priceBlocks = await page.locator("main [data-row-id] [data-row-rate]").allInnerTexts();
   check("every price carries its unit", priceBlocks.length > 0 && priceBlocks.every((b) => /per (night|visit|walk)/.test(b)), `${priceBlocks.length} rows`);
   const text = await mainText(page);
   /* No area and no account: nothing to be near, so alphabetical. */
@@ -112,7 +114,8 @@ const mainText = async (page) => clean(await page.locator("main").innerText());
   /* Price within each distance group: the nearest group stays first. */
   const groups = await page.locator("main ul[role=list]").evaluateAll((lists) =>
     lists
-      .map((ul) => [...ul.querySelectorAll(":scope > li article .text-price")].map((p) => Number(p.textContent.replace(/[^\d]/g, ""))))
+      /* Updated in ETHALA 1.5: rows carry their asked rate in `data-row-rate`. */
+      .map((ul) => [...ul.querySelectorAll(":scope > li [data-row-rate]")].map((p) => Number(p.getAttribute("data-row-rate"))))
       .filter((g) => g.length > 0),
   );
   check("price order only when chosen, ascending within each distance group", groups.length > 0 && groups.every((g) => g.every((p, i) => i === 0 || g[i - 1] <= p)), JSON.stringify(groups));
@@ -120,7 +123,14 @@ const mainText = async (page) => clean(await page.locator("main").innerText());
      price »), and only because the owner chose it in Filters. */
   check("price order is labelled as what it is", /by area, then from the lowest price/i.test(await mainText(page)));
   check("changing the order adds no history entry", (await page.evaluate(() => history.length)) === before);
-  check("each result has exactly one action", (await page.locator("main ul[role=list] > li").first().locator("a, button").count()) === 1);
+  /* Updated in ETHALA 1.5: a row has ONE link (its profile) and its name is
+     the button that selects it with the map (`aria-pressed`) — two controls,
+     one way to leave. */
+  const firstRow = page.locator("main [data-row-id]").first();
+  check(
+    "each result has exactly one link, and its name selects it",
+    (await firstRow.locator("a").count()) === 1 && (await firstRow.locator("button").count()) === 1 && (await firstRow.locator("h2 button[aria-pressed]").count()) === 1,
+  );
   await context.close();
 }
 

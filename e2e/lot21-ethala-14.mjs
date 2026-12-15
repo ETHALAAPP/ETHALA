@@ -17,9 +17,12 @@ const button = (page, name) => page.getByRole("button", { name, exact: true });
   check("direct browsing uses the pet and location without carrying stale care or dates", params.get("species") === "cat" && params.get("wilaya") === "alger" && ["care", "from", "to"].every((key) => !params.has(key)));
   check("the results list shows sitter food declarations", await page.getByText(/^(Food provided|Food not provided)$/).first().isVisible());
   await page.goto(`${page.url()}&display=map`);
-  await page.locator(".ethala-pin").first().waitFor();
-  await page.locator(".ethala-pin").first().click();
-  check("the map result card shows a food declaration", await page.getByText(/^(Food provided|Food not provided)$/).first().isVisible());
+  /* Updated in ETHALA 1.5: there is no map result card; the cartouche itself
+     draws the food icon and says it in its name (the key under the map lists
+     every icon, so its words prove nothing). */
+  const cart = page.locator("[data-cartouche]").first();
+  await cart.waitFor();
+  check("the map cartouche shows and names a food declaration", /Food (provided|not provided)$/.test((await cart.getAttribute("aria-label")) ?? "") && (await cart.locator('svg[data-food="provided"], svg[data-food="notProvided"]').count()) === 1);
   await page.goto(`${BASE}/sitters/amina-b`);
   check("the public profile shows the food declaration", await page.getByText("Food not provided", { exact: true }).isVisible());
   await context.close();
@@ -87,7 +90,7 @@ const button = (page, name) => page.getByRole("button", { name, exact: true });
   check("all three profile steps precede the Pending application status", ["Personal details", "Experience and services", "Care and safety"].every((label) => screen.indexOf(label) >= 0 && screen.indexOf(label) < screen.indexOf("Pending")));
   check("a pending sitter cannot activate", await button(page, "Activate my profile").count() === 0);
 
-  await page.locator("summary", { hasText: "Experience and services" }).click();
+  /* Updated in ETHALA 1.5: the screens are listed on the hub's rail, no fold to open. */
   await page.getByRole("link", { name: /^Services and rates/ }).click();
   await page.waitForURL(/\/profile\/services/);
   await page.getByRole("checkbox", { name: /Boarding at the sitter/ }).click();

@@ -1,15 +1,13 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useSearchParams } from "react-router-dom";
-import { MapPin, SearchX, X } from "lucide-react";
+import { Link, useLocation, useNavigationType, useSearchParams } from "react-router-dom";
+import { SearchX } from "lucide-react";
 
 import { ChipGroup } from "@/components/shared/Chip";
 import EmptyState from "@/components/shared/EmptyState";
 import NativeSelect from "@/components/shared/NativeSelect";
 import { DateRangeField } from "@/components/shared/fields";
 import { DemoNotice } from "@/components/shared/trust";
-import SitterCard from "@/components/sitter/SitterCard";
-import FoodOffering from "@/components/sitter/FoodOffering";
 import { SPECIES_ICON } from "@/components/shared/species";
 import { useReasonLabel } from "@/components/sitter/use-reason-label";
 import { Button } from "@/components/ui/button";
@@ -31,31 +29,51 @@ import {
   type SearchCriteria,
   type SearchResult,
 } from "@/data/criteria";
+import { FOOD_LABEL_KEY, foodOffer } from "@/data/food";
 import { publicSitters } from "@/data/repository";
 import { CARE_TYPES, CARE_UNIT_KEY, SPECIES, type CareType, type PetCategory } from "@/data/types";
 import { positionError, useDevicePoint, useDevicePosition } from "@/hooks/use-device-position";
 import { useAppLocale } from "@/hooks/use-locale";
+import { useIsWide } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
 import { formatDZD } from "@/utils/format";
 
 import ExploreBar, { type ExploreDisplay } from "./ExploreBar";
 import ExploreMap from "./ExploreMap";
+import ExploreRow from "./ExploreRow";
 import ExploreSheet from "./ExploreSheet";
 import LocationSheet from "./LocationSheet";
+import MapLegend from "./MapLegend";
+import type { CartoucheSitter, MapCartouchesConfig } from "./MapCartouches";
+import { initialsOf, useSitterPlace } from "./explore-format";
+import { readExploreView, writeExploreView } from "./explore-view";
 import { bboxFromParam, bboxToParam, type Bbox } from "./map-support";
 import { groupByZone, inArea, type MapZone } from "./zones";
 
 const ANY = "any";
+/** Below 1024 the floating tab bar covers the screen's last 7rem. */
+const TAB_BAR_PX = 112;
+/** Room kept under the phone map for the line naming the selection. */
+const STRIP_PX = 56;
+const LEGEND_ID = "explore-after-map";
 
 /**
- * THE OWNER'S EXPLORER (ETHALA 1.0 §5.1) — one engine for « Explorer les
- * pet-sitters » on Accueil and for the results of a need (`/search`).
+ * THE OWNER'S EXPLORER (ETHALA 1.0 §5.1; ETHALA 1.5 Gate B Q1) — one engine
+ * for « Explorer les pet-sitters » on Accueil and for the results of a need
+ * (`/search`).
  *
- * The address holds everything: the criteria (`criteria.ts`, the same
- * contract as before), `display=map` and a searched map `area`. So list and
- * map are two views of ONE result set, and Back, reload and a shared link
- * all land on the same thing.
+ * The address holds the criteria (`criteria.ts`), `display=map` and a
+ * searched map `area`, so list and map are two views of ONE result set and
+ * Back, reload and a shared link land on the same thing.
+ *
+ * From 1024px the list and the map stand side by side (the toggle and
+ * `display` are then ignored); below, Liste / Carte switch between them. The
+ * map carries only cartouches (`MapCartouches`); the details are in the list.
+ * One selection — a sitter id — is read by the row, the cartouche, its group
+ * and the phone's strip; it is view state, kept per criteria address in
+ * sessionStorage with the scroll position (D10) and restored on Back and
+ * reload, never put in the address.
  */
 export default function OwnerExplore({
   baseParams = {},
@@ -77,12 +95,16 @@ export default function OwnerExplore({
   const { state, dispatch } = useDemo();
   const [params, setParams] = useSearchParams();
   const paramKey = params.toString();
+  const wide = useIsWide();
 
   const criteria = useMemo(() => parseCriteria(new URLSearchParams(paramKey)), [paramKey]);
   const display: ExploreDisplay = params.get("display") === "map" ? "map" : "list";
   const area = useMemo(() => bboxFromParam(params.get("area")), [params]);
   const [searchPoint, setSearchPoint] = useState<LocationPoint | null>(null);
   const manualPoint = criteria.near || criteria.wilaya || criteria.commune ? null : searchPoint;
+  /* Side by side from 1024px: both views, whatever `display` says. */
+  const showList = wide || display === "list";
+  const showMap = wide || display === "map";
 
   const write = (next: SearchCriteria, view: { display?: ExploreDisplay; area?: Bbox | null; preservePublicationPlace?: boolean } = {}) => {
     const normalized = normalizeCriteria(next);
@@ -154,6 +176,200 @@ export default function OwnerExplore({
     ? t("needFlow.location.nearby")
     : (placeName({ wilayaCode: criteria.wilaya, communeCode: criteria.commune }, lng) ?? t("explore.anyWilaya"));
 
+  /* ------------------------------------------------------------ selection */
+  /* View state, per criteria address (D10): restored on Back and reload,
+     never on a fresh arrival. */
+  const navigationType = useNavigationType();
+  const { pathname } = useLocation();
+  const viewKey = `${pathname}?${new URLSearchParams({ ...criteriaToParams(criteria), ...(area ? { area: bboxToParam(area) } : {}) }).toString()}`;
+  const [restored] = useState(() => (navigationType === "POP" ? readExploreView(viewKey) : null));
+
+  const resultIds = useMemo(() => new Set(results.map((r) => r.sitter.id)), [results]);
+  const [picked, setPicked] = useState<string | null>(() => restored?.selected ?? null);
+  /* Kept while it is still a result; cleared when the criteria drop it. */
+  const selected = picked && resultIds.has(picked) ? picked : null;
+  if (picked && !selected) setPicked(null);
+  const selectedResult = selected ? results.find((r) => r.sitter.id === selected) ?? null : null;
+  const [hoverId, setHoverId] = useState<string | null>(null);
+  const [revealToken, setRevealToken] = useState(0);
+  const rows = useRef(new Map<string, HTMLLIElement>());
+  const bar = useRef<HTMLDivElement>(null);
+  const stripLink = useRef<HTMLAnchorElement>(null);
+  const reduceMotion = state.preferences.reduceMotion;
+
+  /** Scrolls the page so the row stands clear of the sticky bar (and of the
+      phone's tab bar), only when it does not already. */
+  const bringRowIntoView = useCallback((id: string) => {
+    const row = rows.current.get(id);
+    if (!row) return;
+    const rect = row.getBoundingClientRect();
+    const top = (bar.current?.getBoundingClientRect().bottom ?? 0) + 12;
+    const bottom = window.innerHeight - (wide ? 16 : TAB_BAR_PX);
+    if (rect.top >= top && rect.bottom <= bottom) return;
+    const still = reduceMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: Math.max(0, window.scrollY + rect.top - top), behavior: still ? "auto" : "smooth" });
+  }, [wide, reduceMotion]);
+
+  /* Pressing the selected one again releases it (`aria-pressed`). */
+  const selectFromList = (id: string) => {
+    const next = selected === id ? null : id;
+    setPicked(next);
+    if (next) setRevealToken((n) => n + 1);
+  };
+  const selectFromMap = (id: string) => {
+    const next = selected === id ? null : id;
+    setPicked(next);
+    if (next && wide) requestAnimationFrame(() => bringRowIntoView(next));
+  };
+
+  /* « Voir dans la liste » on a phone: the list comes back with the row in
+     view and its name focused. */
+  const pendingRow = useRef<string | null>(null);
+  const showInList = () => {
+    pendingRow.current = selected;
+    write(criteria, { display: "list" });
+  };
+  useEffect(() => {
+    const id = pendingRow.current;
+    if (!id || display !== "list") return;
+    pendingRow.current = null;
+    bringRowIntoView(id);
+    rows.current.get(id)?.querySelector<HTMLButtonElement>("h2 button")?.focus({ preventScroll: true });
+  }, [display, bringRowIntoView]);
+
+  /* The scroll position, followed while here: read when leaving, because by
+     then the next screen may already have changed it. */
+  const lastScroll = useRef(restored?.scroll ?? 0);
+  useEffect(() => {
+    let frame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        lastScroll.current = window.scrollY;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  const view = useRef({ key: viewKey, selected });
+  view.current = { key: viewKey, selected };
+  useEffect(() => {
+    writeExploreView({ key: viewKey, selected, scroll: lastScroll.current });
+  }, [viewKey, selected]);
+  /* A layout cleanup runs inside the commit that removes the screen, before
+     any scroll the next one causes. */
+  useLayoutEffect(() => () => writeExploreView({ ...view.current, scroll: lastScroll.current }), []);
+  /* Following « Voir le profil »: that sitter is the selection to come back to. */
+  const leave = (id: string) => {
+    lastScroll.current = window.scrollY;
+    view.current = { key: viewKey, selected: id };
+    writeExploreView({ key: viewKey, selected: id, scroll: lastScroll.current });
+  };
+
+  /* Back or reload: the same scroll, and focus on the link that was left. */
+  useLayoutEffect(() => {
+    if (!restored) return;
+    if (restored.scroll > 0) window.scrollTo({ top: restored.scroll, behavior: "auto" });
+    const id = restored.selected && resultIds.has(restored.selected) ? restored.selected : null;
+    if (!id) return;
+    const target = !wide && display === "map" ? stripLink.current : rows.current.get(id)?.querySelector<HTMLAnchorElement>("a[href]");
+    target?.focus({ preventScroll: true });
+    // Once, on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+
+  /* ------------------------------------------------------------------ map */
+  const [mapOpened, setMapOpened] = useState(showMap);
+  if (showMap && !mapOpened) setMapOpened(true);
+  const [mapFailed, setMapFailed] = useState(false);
+  const placed = useMemo(() => groupByZone(results, (r) => r.sitter), [results]);
+  /* The zones still frame the map and draw any privacy area; the sitters
+     themselves are cartouches. */
+  const zones: MapZone[] = useMemo(
+    () =>
+      [...placed.zones].map(([id, { items, location }]) => ({
+        id,
+        position: location.point,
+        radiusM: location.radiusM,
+        approximate: location.precision !== "precise",
+        count: items.length,
+        label: null,
+        art: null,
+        name: t("map.zoneMany", { count: items.length, zone: wilayaName(wilayaOfPlace(items[0].sitter), lng) }),
+      })),
+    [placed, lng, t],
+  );
+  const frameKey = new URLSearchParams(criteriaToParams({ ...criteria, sort: "default" })).toString();
+
+  const placeOf = useSitterPlace();
+  /* A rate only where rates compare: one service chosen. */
+  const cartoucheSitters: CartoucheSitter[] = useMemo(
+    () =>
+      results.flatMap((r) => {
+        const location = publicPoint(r.sitter);
+        if (!location) return [];
+        const name = r.sitter.publicName;
+        const place = placeOf(r.sitter);
+        const food = foodOffer(r.sitter);
+        const rate = criteria.care ? r.rate.amount : null;
+        const facts = { name, place, food: t(FOOD_LABEL_KEY[food]) };
+        return [{
+          id: r.sitter.id,
+          name,
+          initials: initialsOf(name),
+          place,
+          rate,
+          food,
+          label: rate === null
+            ? t("map.cartoucheNoRate", facts)
+            : t("map.cartouche", { ...facts, rate: `${formatDZD(rate, lng)} ${t(CARE_UNIT_KEY[r.rate.careType])}` }),
+          position: location.point,
+        }];
+      }),
+    [results, criteria.care, placeOf, lng, t],
+  );
+  const formatRate = useCallback((amount: number) => formatDZD(amount, lng), [lng]);
+  const cartouches: MapCartouchesConfig = {
+    sitters: cartoucheSitters,
+    selectedId: selected,
+    hoverId,
+    onSelect: selectFromMap,
+    onHover: setHoverId,
+    revealToken,
+    wide,
+    formatRate,
+    priceRange: (min, max) => t("map.priceRange", { min, max }),
+    groupLabel: (count, places, span) => {
+      const group = t("map.group", { who: t("explore.count", { count }), places });
+      return span ? t("map.groupWithPrice", { group, price: criteria.care ? `${span} ${t(CARE_UNIT_KEY[criteria.care])}` : span }) : group;
+    },
+  };
+
+  const row = (r: SearchResult) => (
+    <ExploreRow
+      key={r.sitter.id}
+      ref={(node) => (node ? rows.current.set(r.sitter.id, node) : rows.current.delete(r.sitter.id))}
+      result={r}
+      reasons={perResult.get(r.sitter.id) ?? []}
+      search={search}
+      selected={r.sitter.id === selected}
+      hot={r.sitter.id === hoverId}
+      showTick={wide}
+      onSelect={selectFromList}
+      onHover={setHoverId}
+      onLeave={leave}
+    />
+  );
+
+  /* Some results are « à confirmer » because the breed or species was not
+     given and the sitter takes only some (Nidz 1.7): said once, with the way
+     to say it. */
+  const someUnknown = criteria.species !== null && !criteria.kind && results.some((r) => r.compat.level === "unknown" && r.compat.reason === "kindNotGiven");
+
   /* --------------------------------------------------------------- sheets */
   const [placeOpen, setPlaceOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(startWithFilters);
@@ -165,56 +381,15 @@ export default function OwnerExplore({
   const budgetLabel = (price: number, care: CareType | null) =>
     `${formatDZD(price, lng)} ${care ? t(CARE_UNIT_KEY[care]) : t("search.filters.perService")}`;
 
-  /* Some results are « à confirmer » because the breed or species was not
-     given and the sitter takes only some (Nidz 1.7): said once, with the way
-     to say it. */
-  const someUnknown = criteria.species !== null && !criteria.kind && results.some((r) => r.compat.level === "unknown" && r.compat.reason === "kindNotGiven");
-
-  /* ------------------------------------------------------------------ map */
-  const [mapOpened, setMapOpened] = useState(display === "map");
-  if (display === "map" && !mapOpened) setMapOpened(true);
-  const [selected, setSelected] = useState<string | null>(null);
-  const placed = useMemo(() => groupByZone(results, (r) => r.sitter), [results]);
-  const zones: MapZone[] = useMemo(
-    () =>
-      [...placed.zones].map(([id, { items, location }]) => ({
-        id,
-        position: location.point,
-        approximate: location.precision !== "precise",
-        count: items.length,
-        /* A price only where prices compare: one service chosen. */
-        label: items.length === 1 && criteria.care ? formatDZD(items[0].rate.amount, lng) : null,
-        art: null,
-        name:
-          items.length === 1
-            ? t(location.precision === "precise" ? "map.preciseMarker" : "map.zoneOne", { name: items[0].sitter.publicName, zone: placeName(items[0].sitter, lng) })
-            : t("map.zoneMany", { count: items.length, zone: wilayaName(wilayaOfPlace(items[0].sitter), lng) }),
-      })),
-    [placed, criteria.care, lng, t],
-  );
-  const selection = selected ? placed.zones.get(selected) : null;
-  const selectedItems = selection?.items ?? [];
-  const frameKey = new URLSearchParams(criteriaToParams({ ...criteria, sort: "default" })).toString();
-
-  const card = (r: SearchResult) => (
-    <SitterCard
-      key={r.sitter.id}
-      sitter={r.sitter}
-      rate={r.rate}
-      reasons={perResult.get(r.sitter.id) ?? []}
-      askedSpecies={criteria.species}
-      compat={r.compat}
-      askedCare={criteria.care}
-      search={search}
-      layout="stack"
-      showSpeciesEyebrow={!criteria.species}
-    />
-  );
-
   return (
     <div>
       {heading}
-      <div className="sticky top-14 z-20 -mx-4 bg-background/95 px-4 pb-3 pt-2 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:top-[4.5rem] md:mx-0 md:px-0">
+      {/* From 1024 px the bar heads the list column and the map stands beside
+          it from the controls' row down — no empty band above the map
+          (ETHALA 1.5 finish review). */}
+      <div className="lg:grid lg:grid-cols-12 lg:gap-x-8">
+      <div className="lg:col-span-5">
+      <div ref={bar} className="sticky top-14 z-20 -mx-4 bg-background/95 px-4 pb-3 pt-2 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:top-[4.5rem] md:mx-0 md:px-0">
         <ExploreBar
           placeLabel={placeLabel}
           nearMe={criteria.near}
@@ -223,123 +398,169 @@ export default function OwnerExplore({
           onFilters={openFilters}
           display={display}
           onDisplay={(next) => {
-            setSelected(null);
             write(criteria, { display: next });
             /* The map is a whole view: it starts at the top, under the bar. */
             if (next === "map") window.scrollTo({ top: 0 });
           }}
+          toggleClassName="lg:hidden"
           countText={countText}
-          /* On the map the order means nothing; what the markers are does. */
-          orderText={display === "map" ? (placed.unplaced.length > 0 ? `${t("map.approxLine")} · ${t("map.unplacedShort", { count: placed.unplaced.length })}` : t("map.approxLine")) : orderText}
+          /* On the phone's map the order means nothing. */
+          orderText={showList ? orderText : null}
           areaActive={Boolean(area)}
           onClearArea={() => write(criteria, { area: null })}
         />
       </div>
 
-      {display === "list" && (
-        <div className="mt-2">
-          {/* What every result has in common, said once — repeated on each
-              card it would discriminate nothing (§5.2). */}
-          {universal.length > 0 && results.length > 0 && (
-            <p className="mb-3 flex max-w-[70ch] flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
-              <span>{t("search.results.allOfThem")}</span>
-              {universal.map((reason, i) => (
-                <bdi key={i} className="rounded-full bg-card px-2.5 py-1 text-[0.8125rem] font-medium text-foreground shadow-pill">
-                  {reasonLabel(reason)}
-                </bdi>
-              ))}
-            </p>
-          )}
-          {someUnknown && criteria.species && (
-            <p className="mb-3 max-w-[70ch] text-sm text-foreground">
-              {t("search.results.kindHint")}{" "}
-              <button
-                type="button"
-                onClick={openFilters}
-                className="-my-3 inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                {t(`search.results.kindHintAction.${classificationOf(criteria.species) ?? "breed"}`)}
-              </button>
-            </p>
-          )}
-          {/* Scoped to the fixtures: once the visitor's own profile is listed,
-              a blanket « fictional » would call it invented. */}
-          {results.some((r) => r.sitter.isDemoFixture) && <DemoNotice compact className="mb-4" title={t("search.demo.title")} body={t("search.demo.body")} />}
-          {results.length === 0 ? (
-            <EmptyState
-              icon={SearchX}
-              title={t("search.results.emptyTitle")}
-              body={t(area ? "explore.emptyArea" : "explore.emptyBody")}
-              action={
-                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-                  {area ? (
-                    <Button type="button" onClick={() => write(criteria, { area: null })}>
-                      {t("explore.area.clear")}
-                    </Button>
-                  ) : (
-                    <Button type="button" onClick={openFilters}>
-                      {t("explore.filters.edit")}
-                    </Button>
-                  )}
-                  {(filterCount(criteria) > 0 || criteria.wilaya || criteria.near) && (
-                    <Button type="button" variant="ghost" className="text-muted-foreground" onClick={() => write({ ...EMPTY_CRITERIA, sort: criteria.sort }, { area: null })}>
-                      {t("search.filters.clear")}
-                    </Button>
-                  )}
-                </div>
-              }
-            />
-          ) : (
-            <>
-              <ul role="list" className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-                {groups.near.map(card)}
-              </ul>
-              {groups.near.length === 0 && <p className="text-sm text-muted-foreground">{t("search.results.noneNear")}</p>}
-              {groups.farther.length > 0 && (
-                <section aria-labelledby="explore-farther" className="mt-8">
-                  <h2 id="explore-farther" className="text-title font-semibold text-foreground">
-                    {t("explore.fartherTitle")}
-                  </h2>
-                  <p className="mt-1 text-sm text-muted-foreground">{t("explore.fartherNote")}</p>
-                  <ul role="list" className="mt-3 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-                    {groups.farther.map(card)}
-                  </ul>
-                </section>
-              )}
-            </>
-          )}
-        </div>
-      )}
+        {showList && (
+          <div className="mt-2">
+            {/* What every result has in common, said once — repeated on each
+                row it would discriminate nothing (§5.2). */}
+            {universal.length > 0 && results.length > 0 && (
+              <p className="mb-3 flex max-w-[70ch] flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+                <span>{t("search.results.allOfThem")}</span>
+                {universal.map((reason, i) => (
+                  <bdi key={i} className="rounded-full bg-card px-2.5 py-1 text-caption font-medium text-foreground shadow-pill">
+                    {reasonLabel(reason)}
+                  </bdi>
+                ))}
+              </p>
+            )}
+            {someUnknown && criteria.species && (
+              <p className="mb-3 max-w-[70ch] text-sm text-foreground">
+                {t("search.results.kindHint")}{" "}
+                <button
+                  type="button"
+                  onClick={openFilters}
+                  className="-my-3 inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+                >
+                  {t(`search.results.kindHintAction.${classificationOf(criteria.species) ?? "breed"}`)}
+                </button>
+              </p>
+            )}
+            {/* Scoped to the fixtures: once the visitor's own profile is listed,
+                a blanket « fictional » would call it invented. */}
+            {results.some((r) => r.sitter.isDemoFixture) && <DemoNotice compact className="mb-3" title={t("search.demo.title")} body={t("search.demo.body")} />}
+            {results.length === 0 ? (
+              <EmptyState
+                icon={SearchX}
+                title={t("search.results.emptyTitle")}
+                body={t(area ? "explore.emptyArea" : "explore.emptyBody")}
+                action={
+                  <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+                    {area ? (
+                      <Button type="button" onClick={() => write(criteria, { area: null })}>
+                        {t("explore.area.clear")}
+                      </Button>
+                    ) : (
+                      <Button type="button" onClick={openFilters}>
+                        {t("explore.filters.edit")}
+                      </Button>
+                    )}
+                    {(filterCount(criteria) > 0 || criteria.wilaya || criteria.near) && (
+                      <Button type="button" variant="ghost" className="text-muted-foreground" onClick={() => write({ ...EMPTY_CRITERIA, sort: criteria.sort }, { area: null })}>
+                        {t("search.filters.clear")}
+                      </Button>
+                    )}
+                  </div>
+                }
+              />
+            ) : (
+              <>
+                <ul role="list" className="-mx-3 sm:mx-0">
+                  {groups.near.map(row)}
+                </ul>
+                {groups.near.length === 0 && <p className="text-sm text-muted-foreground">{t("search.results.noneNear")}</p>}
+                {groups.farther.length > 0 && (
+                  <section aria-labelledby="explore-farther" className="mt-8">
+                    <h2 id="explore-farther" className="text-title font-semibold text-foreground">
+                      {t("explore.fartherTitle")}
+                    </h2>
+                    <p className="mt-1 text-sm text-muted-foreground">{t("explore.fartherNote")}</p>
+                    <ul role="list" className="-mx-3 mt-2 sm:mx-0">
+                      {groups.farther.map(row)}
+                    </ul>
+                  </section>
+                )}
+              </>
+            )}
+          </div>
+        )}
+      </div>
 
-      {mapOpened && (
-        <div hidden={display !== "map"} className="mt-1">
-          <ExploreMap
-            zones={zones}
-            selectedId={selected}
-            onSelect={setSelected}
-            frameKey={frameKey}
-            userPoint={point}
-            onLocate={position.locate}
-            locating={position.state.status === "locating"}
-            locateError={positionError(position.state)}
-            onAreaSearch={(bbox) => {
-              setSelected(null);
-              write(criteria, { area: bbox });
-            }}
-            label={t("map.label.owner")}
-            onShowList={() => write(criteria, { display: "list" })}
-            preview={
-              selectedItems.length > 0 ? (
-                <ZonePreview name={selectedItems.length === 1 ? placeName(selectedItems[0].sitter, lng) : wilayaName(wilayaOfPlace(selectedItems[0].sitter), lng)} precision={selection?.location.precision ?? "wilaya"} onClose={() => setSelected(null)}>
-                  {selectedItems.map((r) => (
-                    <SitterMini key={r.sitter.id} result={r} search={search} care={criteria.care} />
-                  ))}
-                </ZonePreview>
-              ) : null
-            }
-          />
-        </div>
-      )}
+        {mapOpened && (
+          /* Kept mounted behind the phone's list (a class, not `hidden`: the
+             attribute loses to `flex`). */
+          <div
+            className={cn(
+              "mt-1 flex-col gap-2.5 lg:sticky lg:top-[5rem] lg:col-span-7 lg:mt-2 lg:h-[calc(100dvh-6.5rem)] lg:min-h-[28rem]",
+              showMap ? "flex" : "hidden",
+            )}
+          >
+            {/* The map is many buttons long: a keyboard can step over it. */}
+            <a
+              href={`#${LEGEND_ID}`}
+              onClick={(e) => {
+                e.preventDefault();
+                document.getElementById(LEGEND_ID)?.focus();
+              }}
+              className="sr-only focus:not-sr-only focus:inline-flex focus:min-h-11 focus:items-center focus:self-start focus:rounded-full focus:bg-card focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-foreground focus:shadow-pill focus:outline focus:outline-[3px] focus:outline-ring"
+            >
+              {t("map.skip")}
+            </a>
+            <ExploreMap
+              zones={zones}
+              selectedId={null}
+              onSelect={(id) => {
+                /* Only a tap on the map itself reaches here: it clears. */
+                if (id === null) setPicked(null);
+              }}
+              frameKey={frameKey}
+              userPoint={point}
+              onLocate={position.locate}
+              locating={position.state.status === "locating"}
+              locateError={positionError(position.state)}
+              onAreaSearch={(bbox) => {
+                setPicked(null);
+                write(criteria, { area: bbox });
+              }}
+              label={t("map.label.owner")}
+              onShowList={wide ? undefined : () => write(criteria, { display: "list" })}
+              cartouches={cartouches}
+              sizing={wide ? "parent" : "fill"}
+              reserve={STRIP_PX}
+              onFailureChange={setMapFailed}
+              className={wide ? "min-h-0 flex-1" : undefined}
+            />
+            {/* The phone's map names the selection under it — never over it. */}
+            {!wide && selectedResult && !mapFailed && (
+              <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1">
+                <p className="min-w-0 leading-tight">
+                  <span className="block text-caption text-muted-foreground">{t("map.selectionLabel")}</span>
+                  <bdi className="block truncate text-ui font-semibold text-foreground">{selectedResult.sitter.publicName}</bdi>
+                </p>
+                <div className="flex flex-wrap items-center gap-x-4">
+                  <Link
+                    ref={stripLink}
+                    to={{ pathname: `/sitters/${selectedResult.sitter.id}`, search }}
+                    onClick={() => leave(selectedResult.sitter.id)}
+                    className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-ring"
+                  >
+                    {t("map.openProfile")}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={showInList}
+                    className="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-ring"
+                  >
+                    {t("map.showInList")}
+                  </button>
+                </div>
+              </div>
+            )}
+            {!mapFailed && <MapLegend id={LEGEND_ID} unplaced={placed.unplaced.length} className={wide ? undefined : "pb-2"} />}
+          </div>
+        )}
+      </div>
 
       <LocationSheet
         open={placeOpen}
@@ -365,7 +586,7 @@ export default function OwnerExplore({
         applyLabel={t("explore.filters.apply")}
       >
         <fieldset>
-          <legend id="f-species" className="mb-3 text-[0.9375rem] font-semibold text-foreground">
+          <legend id="f-species" className="mb-3 text-ui font-semibold text-foreground">
             {t("explore.animal")}
           </legend>
           <ChipGroup
@@ -382,7 +603,7 @@ export default function OwnerExplore({
 
         {draft.species && draft.species !== "other" && classificationOf(draft.species) && (
           <div>
-            <label htmlFor="f-kind" className="mb-3 block text-[0.9375rem] font-semibold text-foreground">
+            <label htmlFor="f-kind" className="mb-3 block text-ui font-semibold text-foreground">
               {t(`catalogue.label.${classificationOf(draft.species)}`)}
             </label>
             <NativeSelect id="f-kind" value={draft.kind ?? ""} onChange={(e) => setDraft({ ...draft, kind: e.target.value || null })}>
@@ -397,7 +618,7 @@ export default function OwnerExplore({
         )}
 
         <fieldset>
-          <legend id="f-care" className="mb-3 text-[0.9375rem] font-semibold text-foreground">
+          <legend id="f-care" className="mb-3 text-ui font-semibold text-foreground">
             {t("explore.care")}
           </legend>
           <ChipGroup
@@ -412,7 +633,7 @@ export default function OwnerExplore({
         </fieldset>
 
         <fieldset>
-          <legend className="mb-3 text-[0.9375rem] font-semibold text-foreground">{t("explore.price.title")}</legend>
+          <legend className="mb-3 text-ui font-semibold text-foreground">{t("explore.price.title")}</legend>
           <div className="grid grid-cols-2 gap-3">
             {(["minPrice", "maxPrice"] as const).map((key) => (
               <div key={key}>
@@ -459,7 +680,7 @@ export default function OwnerExplore({
 
         {draft.care && (
           <fieldset>
-            <legend id="f-sort" className="mb-3 text-[0.9375rem] font-semibold text-foreground">
+            <legend id="f-sort" className="mb-3 text-ui font-semibold text-foreground">
               {t("search.sort.label")}
             </legend>
             <ChipGroup
@@ -475,76 +696,5 @@ export default function OwnerExplore({
         )}
       </ExploreSheet>
     </div>
-  );
-}
-
-/** The card laid over the map's foot for the selected zone: one result, or a
-    row to swipe through when the zone holds several. */
-export function ZonePreview({ name, precision, onClose, children }: { name: string | null; precision: "precise" | "area" | "commune" | "wilaya"; onClose: () => void; children: ReactNode }) {
-  const { t } = useTranslation();
-  return (
-    /* One panel holding the zone, its close button and its results — at a
-       readable width on a wide map, so « Fermer » never drifts away from
-       what it closes. */
-    <div className="absolute inset-x-0 bottom-14 z-10 px-3 animate-fade-in">
-      <div className="mx-auto w-full max-w-2xl rounded-3xl bg-card p-2 shadow-raised">
-        <div className="flex items-center justify-between gap-2 ps-2">
-          <div className="flex min-w-0 items-center gap-1.5 text-[0.8125rem] font-semibold text-foreground">
-            <MapPin className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
-            <p className="min-w-0">
-              <bdi className="block truncate">{name}</bdi>
-              <span className="block font-normal text-muted-foreground">{t(`locationPicker.precision.${precision}`)}</span>
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t("map.closePreview")}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-secondary active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <X className="size-5" aria-hidden="true" />
-          </button>
-        </div>
-        <ul role="list" className="flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain [scrollbar-width:none]">
-          {children}
-        </ul>
-      </div>
-    </div>
-  );
-}
-
-function SitterMini({ result, search, care }: { result: SearchResult; search: string; care: CareType | null }) {
-  const { t } = useTranslation();
-  const lng = useAppLocale();
-  const { sitter, rate, compat } = result;
-  return (
-    <li className="w-[min(20rem,86%)] shrink-0 snap-start">
-      <Link
-        to={{ pathname: `/sitters/${sitter.id}`, search }}
-        className="surface-press flex h-full items-center gap-3 rounded-2xl bg-background p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        {sitter.photoUrl ? (
-          <img src={sitter.photoUrl} alt="" className="size-14 shrink-0 rounded-full object-cover" />
-        ) : (
-          <span aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xl font-semibold text-brand">
-            {sitter.publicName.charAt(0)}
-          </span>
-        )}
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[0.9375rem] font-semibold text-foreground">
-            <bdi>{sitter.publicName}</bdi>
-          </span>
-          <FoodOffering sitter={sitter} className="my-1 px-2 text-xs" />
-          <span className="mt-0.5 block text-sm text-foreground">
-            {rate.isFrom && <span className="text-muted-foreground">{t("search.card.from")} </span>}
-            <span className="font-semibold tabular-nums">{formatDZD(rate.amount, lng)}</span>{" "}
-            <span className="text-muted-foreground">{t(CARE_UNIT_KEY[care ?? rate.careType])}</span>
-          </span>
-          <span className={cn("mt-0.5 block truncate text-xs", compat.level === "unknown" ? "font-semibold text-foreground" : "text-muted-foreground")}>
-            {compat.level === "unknown" ? t("map.toConfirm") : sitter.isDemoFixture ? t("search.card.demoTag") : t("map.openProfile")}
-          </span>
-        </span>
-      </Link>
-    </li>
   );
 }

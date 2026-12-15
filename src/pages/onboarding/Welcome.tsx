@@ -1,48 +1,65 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate } from "react-router-dom";
 
-import welcomePortrait640 from "@/assets/illustrations/welcome-portrait-640.webp";
-import welcomePortrait1024 from "@/assets/illustrations/welcome-portrait-1024.webp";
-import welcomeLandscape1280 from "@/assets/illustrations/welcome-landscape-1280.webp";
-import welcomeLandscape2000 from "@/assets/illustrations/welcome-landscape-2000.webp";
+import hero480 from "@/assets/illustrations/welcome/welcome-woman-480.webp";
+import hero720 from "@/assets/illustrations/welcome/welcome-woman-720.webp";
+import hero960 from "@/assets/illustrations/welcome/welcome-woman-960.webp";
+import hero1327 from "@/assets/illustrations/welcome/welcome-woman-1327.webp";
+import JourneyChapters from "@/components/entry/JourneyChapters";
+import { useEntryThread } from "@/components/entry/use-entry-thread";
 import BrandMark from "@/components/shared/BrandMark";
 import LanguageSwitcher from "@/components/shared/LanguageSwitcher";
 import { Button } from "@/components/ui/button";
-import { LOGIN_PATH, REGISTER_PATH, afterSignInPath, hasSession } from "@/data/navigation";
+import { LOGIN_PATH, REGISTER_PATH, afterSignInPath, entryChoicePath, hasSession } from "@/data/navigation";
 import { useDemo } from "@/state/demo/context";
 
 /**
- * The first screen without a session (ETHALA 1.0 §3.1): edge to edge.
+ * The first screen without a session (ETHALA 1.5 « Le Fil », Gate B).
  *
- * The supplied transparent welcome scene is served in two derived canvases
- * (`welcome-portrait-*`, `welcome-landscape-*`). The page supplies the sky
- * and grass tones independently in CSS; the title, promise and actions
- * remain real accessible elements laid over the picture.
+ *   hero       the promise and the two account actions at the start; the
+ *              signature picture (the woman with her dog and cat) whole at
+ *              the end, above the fold;
+ *   journeys   « Par quoi commencer ? »: the owner's and the sitter's
+ *              chapters, each on its space's ground, each with one arrow.
  *
- *   phone / portrait   brand top-start, language top-end, the text and the
- *                      two actions at the bottom over the grass, on a soft
- *                      dark scrim that guarantees contrast;
- *   wide / landscape   the scene on the end side, the text over the sky.
- *
- * Safe areas are respected on every edge. Someone already signed in never
- * sees this screen: `/welcome` sends them to their space.
+ * One terracotta thread joins them (`useEntryThread`): decorative, never over
+ * a word, drawn a section at a time once per session, at rest under reduced
+ * motion. The role is chosen here, before any account: each arrow carries its
+ * journey in `next` (`entryChoicePath`), and choosing creates nothing. Someone
+ * already signed in never sees this screen.
  */
 export default function Welcome() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { state } = useDemo();
   const heading = useRef<HTMLHeadingElement>(null);
+  const signedIn = hasSession(state);
+
+  const stage = useRef<HTMLDivElement>(null);
+  const svg = useRef<SVGSVGElement>(null);
+  const path = useRef<SVGPathElement>(null);
+  const heroArt = useRef<HTMLImageElement>(null);
+  const head = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const owner = useRef<HTMLLIElement>(null);
+  const sitter = useRef<HTMLLIElement>(null);
+  const ownerArt = useRef<HTMLImageElement>(null);
+  const sitterArt = useRef<HTMLImageElement>(null);
+  const chapterRefs = useMemo(() => ({ head, list, owner, sitter, ownerArt, sitterArt }), []);
+  const threadRefs = useMemo(() => ({ stage, svg, path, heroArt, ...chapterRefs }), [chapterRefs]);
+  useEntryThread(threadRefs, i18n.dir(i18n.language) === "rtl", state.preferences.reduceMotion);
 
   useEffect(() => {
+    if (signedIn) return;
     window.scrollTo({ top: 0, behavior: "auto" });
     heading.current?.focus({ preventScroll: true });
-  }, []);
+  }, [signedIn]);
 
-  if (hasSession(state)) return <Navigate to={afterSignInPath(state)} replace />;
+  if (signedIn) return <Navigate to={afterSignInPath(state)} replace />;
 
   return (
-    <div className="welcome relative isolate flex min-h-dvh flex-col overflow-hidden bg-[#5E8A5B] bg-[linear-gradient(to_bottom,#F9F6E2_0%,#F7F4DB_28%,#A7B874_58%,#5E8A5B_100%)] text-white landscape-wide:bg-[linear-gradient(to_bottom,#FAF7E8_0%,#F7F4DB_48%,#B0C182_76%,#6D965F_100%)] landscape-wide:text-foreground">
+    <div ref={stage} className="entry-stage min-h-dvh bg-background text-foreground">
       <Helmet>
         <title>
           {t("common.appName")} — {t("entry.title")}
@@ -50,75 +67,83 @@ export default function Welcome() {
         <meta name="description" content={t("entry.subtitle")} />
       </Helmet>
 
-      {/* The scene. Decorative: the promise beside it says what it shows. */}
-      {/* On a wide screen the scene stands on the inline END, away from the
-          words: in Arabic the column is on the right, so the scene is
-          mirrored to the left (the picture holds no writing). The mirror is
-          on the <picture>, so the settle animation on the image is untouched. */}
-      <picture className="absolute inset-0 -z-20 block rtl:landscape-wide:-scale-x-100">
-        <source
-          media="(min-aspect-ratio: 5/4)"
-          srcSet={`${welcomeLandscape1280} 1280w, ${welcomeLandscape2000} 2000w`}
-          sizes="100vw"
-        />
-        <img
-          src={welcomePortrait640}
-          srcSet={`${welcomePortrait640} 640w, ${welcomePortrait1024} 1024w`}
-          sizes="100vw"
-          alt=""
-          aria-hidden="true"
-          draggable={false}
-          decoding="async"
-          {...{ fetchpriority: "high" }}
-          className="welcome-art absolute inset-0 size-full select-none object-cover object-[50%_0%] md:object-[50%_38%] landscape-wide:object-[100%_50%]"
-        />
-      </picture>
-      {/* Legibility: a dark green scrim under the text on a phone; on a wide
-          screen a pale veil over the sky behind the column only — it fades
-          out before the scene. */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,transparent_50%,rgb(22_52_36/0.5)_64%,rgb(14_40_28/0.86)_100%)] [@media(max-height:700px)]:bg-[linear-gradient(to_bottom,transparent_14%,rgb(22_52_36/0.62)_38%,rgb(14_40_28/0.9)_100%)] md:bg-[linear-gradient(to_bottom,transparent_45%,rgb(22_52_36/0.55)_62%,rgb(14_40_28/0.88)_100%)] landscape-wide:bg-[linear-gradient(to_right,rgb(252_250_238/0.82)_0%,rgb(252_250_238/0.55)_34%,transparent_52%)] rtl:landscape-wide:bg-[linear-gradient(to_left,rgb(252_250_238/0.82)_0%,rgb(252_250_238/0.55)_34%,transparent_52%)]"
-      />
+      <a
+        href="#journeys"
+        className="sr-only z-50 rounded-full bg-primary px-5 py-3 text-primary-foreground focus:not-sr-only focus:fixed focus:start-3 focus:top-3"
+      >
+        {t("entry.skipToJourneys")}
+      </a>
 
-      <header className="relative px-[max(1rem,env(safe-area-inset-left))] pt-[max(0.75rem,env(safe-area-inset-top))] md:px-10">
-        <div className="flex h-14 items-center justify-between gap-4">
-          <BrandMark />
-          <LanguageSwitcher withCode />
-        </div>
+      <svg ref={svg} className="entry-thread-layer" aria-hidden="true" focusable="false">
+        <path ref={path} className="entry-thread" pathLength={1} d="" />
+      </svg>
+
+      {/* A size container: at a large text size on a narrow phone the name
+          gives way (14.5em, measured) so the language control — the one a
+          visitor who cannot read this page needs — stays on screen. */}
+      <header className="entry-wrap entry-bar [container-type:inline-size]">
+        <BrandMark nameClassName="[@container_(max-width:14.5em)]:hidden" />
+        {/* Quiet on the entry paper: ink, no white chip or shadow — the only
+            raised objects here are the actions (ETHALA 1.5 finish review). */}
+        <LanguageSwitcher withCode className="bg-transparent shadow-none hover:bg-foreground/[0.06] data-[state=open]:bg-foreground/[0.06]" />
       </header>
 
-      <main className="relative flex flex-1 flex-col justify-end px-[max(1.25rem,env(safe-area-inset-left))] pb-[max(1.5rem,env(safe-area-inset-bottom))] landscape-wide:justify-center md:px-10">
-        <div className="w-full max-w-[30rem] landscape-wide:max-w-[34rem] landscape-wide:pb-[12vh]">
-          <h1
-            ref={heading}
-            tabIndex={-1}
-            className="welcome-rise max-w-[16ch] text-[clamp(2rem,9vw,3.5rem)] [@media(max-height:700px)]:text-[1.75rem] font-semibold leading-[1.04] tracking-[-0.035em] [text-shadow:0_1px_18px_rgb(10_30_20/0.35)] focus:outline-none landscape-wide:[text-shadow:none]"
-          >
-            {t("entry.title")}
-          </h1>
-          <p className="welcome-rise mt-4 max-w-[34ch] text-[1.0625rem] leading-relaxed text-white/90 [animation-delay:60ms] landscape-wide:text-muted-foreground">
-            {t("entry.subtitle")}
-          </p>
-
-          <div className="welcome-rise mt-8 grid gap-3 [animation-delay:120ms] [@media(max-height:700px)]:mt-5 sm:max-w-sm">
-            <Button
-              asChild
-              size="lg"
-              className="w-full bg-white text-primary hover:bg-white/90 landscape-wide:bg-primary landscape-wide:text-primary-foreground landscape-wide:hover:bg-primary-hover"
+      <main>
+        <section className="entry-wrap entry-hero" aria-labelledby="entry-title">
+          <div className="entry-hero-copy">
+            <h1
+              ref={heading}
+              id="entry-title"
+              tabIndex={-1}
+              className="text-balance text-display-entry text-foreground focus:outline-none lg:text-display-entry-lg"
             >
-              <Link to={REGISTER_PATH}>{t("welcome.createAccount")}</Link>
-            </Button>
-            <Button
-              asChild
-              size="lg"
-              variant="ghost"
-              className="w-full border-white/70 bg-white/10 text-white shadow-[inset_0_0_0_1.5px_rgb(255_255_255/0.75)] hover:bg-white/20 hover:text-white landscape-wide:bg-card landscape-wide:text-foreground landscape-wide:shadow-pill landscape-wide:hover:bg-secondary landscape-wide:hover:text-foreground"
-            >
-              <Link to={LOGIN_PATH}>{t("welcome.signIn")}</Link>
-            </Button>
+              <span className="entry-title-lead">{t("entry.titleLead")}</span> <span className="entry-title-rest">{t("entry.titleRest")}</span>
+            </h1>
+            <p className="entry-sub mt-4 text-lead text-muted-foreground lg:mt-6">{t("entry.subtitle")}</p>
+            <div className="mt-6 flex max-w-[27.5rem] flex-col gap-3 lg:mt-9 lg:max-w-none lg:flex-row lg:flex-wrap">
+              <Button asChild size="lg" className="w-full lg:min-h-14 lg:w-auto lg:px-7">
+                <Link to={REGISTER_PATH}>{t("welcome.createAccount")}</Link>
+              </Button>
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="w-full bg-background text-primary shadow-[inset_0_0_0_1.5px_hsl(var(--primary))] hover:bg-secondary lg:min-h-14 lg:w-auto lg:px-7"
+              >
+                <Link to={LOGIN_PATH}>{t("welcome.signIn")}</Link>
+              </Button>
+            </div>
           </div>
-        </div>
+          {/* The signature picture. Decorative: the promise says what it shows. Never mirrored. */}
+          <img
+            ref={heroArt}
+            src={hero960}
+            srcSet={`${hero480} 480w, ${hero720} 720w, ${hero960} 960w, ${hero1327} 1327w`}
+            sizes="(min-width: 1024px) min(55vw, 820px), 100vw"
+            width={1327}
+            height={1014}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            decoding="async"
+            {...{ fetchpriority: "high" }}
+            className="entry-hero-art entry-rise"
+          />
+        </section>
+
+        <JourneyChapters
+          refs={chapterRefs}
+          owner={{ to: entryChoicePath(state, "owner") }}
+          sitter={{ to: entryChoicePath(state, "sitter") }}
+          heading={
+            <>
+              <h2 id="journeys-title" className="text-balance text-persuade-2 font-semibold text-foreground">
+                {t("start.choose")}
+              </h2>
+              <p className="mt-3.5 max-w-[40ch] text-lead text-muted-foreground">{t("register.intro")}</p>
+            </>
+          }
+        />
       </main>
     </div>
   );

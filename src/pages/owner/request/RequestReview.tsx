@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Pencil, Plus } from "lucide-react";
 
+import RequestSteps from "@/components/request/RequestSteps";
 import RequestSummary from "@/components/request/RequestSummary";
 import FlowScreen from "@/components/shared/FlowScreen";
 import OptionGroup from "@/components/shared/OptionGroup";
@@ -288,7 +289,8 @@ export default function RequestReview() {
            history, still sendable one Back away. */
         headerExtra={
           <BriefCapsule
-            className="mt-5"
+            /* From 1024 px the steps beside the stage carry the same context. */
+            className="mt-5 lg:hidden"
             species={selected?.pet.species ?? null}
             /* The dates lead the second line: this screen exists to confirm
                them, so they must never sit behind the ellipsis. */
@@ -317,6 +319,16 @@ export default function RequestReview() {
           )
         }
         footNote={<DemoLine>{t("request.review.demoNote")}</DemoLine>}
+        aside={
+          <RequestSteps
+            sitter={sitter}
+            stage="review"
+            careType={careType}
+            dates={dates}
+            petName={selected && canSend ? selected.pet.name : null}
+            whenTo={requestWhenPath(sitter.id, search)}
+          />
+        }
       >
         <section aria-labelledby="request-pet" className="mb-6">
           <h2 id="request-pet" className="text-title font-semibold text-foreground">

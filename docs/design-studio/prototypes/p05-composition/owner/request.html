@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="fr" dir="ltr" data-space="owner">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-t-title="c.titleRequest">Demande à Amina B. — ETHALA · P05</title>
+<link rel="stylesheet" href="../../p03-directions/shared/base.css">
+<link rel="stylesheet" href="../shared/system.css">
+<link rel="stylesheet" href="owner.css">
+<script src="kit.js"></script>
+<style>
+  /* FlowScreen shell (PROPOSED, shared by every journey step): own back, own action bar, no site chrome. */
+  :root { --margin: clamp(16px, 2.2vw, 32px); --wrap: 1120px; --kb: 0px; }
+  html { scroll-padding-block-end: calc(var(--kb) + 112px); }
+  body { overflow-x: hidden; }
+
+  .fbar { position: sticky; inset-block-start: 0; z-index: 10; background: var(--background); transition: box-shadow 180ms var(--ease-out); }
+  .fbar.is-scrolled { box-shadow: 0 1px 0 var(--border); }
+  .fbar-in { max-width: var(--wrap); height: 64px; margin-inline: auto; padding-inline: calc(var(--margin) - 12px); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .back-label { max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .flow { max-width: var(--wrap); margin-inline: auto; padding: 8px var(--margin) 48px; display: grid; grid-template-columns: 300px minmax(0, 640px); column-gap: 72px; justify-content: center; align-items: start; }
+
+  /* Steps + context, one list (desktop). Not the rail: no thread on this screen. */
+  .aside { position: sticky; inset-block-start: 88px; }
+  .who { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; }
+  .who .initials { width: 44px; height: 44px; font-size: 15px; }
+  .who h2 { margin: 0; font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; }
+  .who p { margin: 2px 0 0; font-size: var(--fs-meta); color: var(--ink-soft); }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .si { width: 100%; display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 12px; align-items: start; padding: 10px 12px; border: 0; border-radius: 16px;
+    background: transparent; color: var(--foreground); text-align: start; font: inherit; }
+  button.si { cursor: pointer; transition: background-color 160ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { button.si:hover { background: var(--secondary); } }
+  .si .n { width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--ink-soft); box-shadow: inset 0 0 0 1.5px var(--input-edge); }
+  .si .n .icon { width: 16px; height: 16px; stroke-width: 2.2; }
+  .si .nm { display: block; font-weight: 600; line-height: 1.35; }
+  .si .st { display: block; font-size: var(--fs-caption); color: var(--ink-soft); line-height: 1.4; }
+  .si .val { display: block; font-size: var(--fs-meta); line-height: 1.4; overflow-wrap: anywhere; }
+  .si.is-done .n { background: var(--foreground); color: #fff; box-shadow: none; }
+  .si[aria-current="step"] { background: var(--card); box-shadow: inset 0 0 0 1px var(--border); }
+  .si[aria-current="step"] .n { color: var(--foreground); box-shadow: inset 0 0 0 2px var(--foreground); }
+  .si.is-upcoming .nm { color: var(--ink-soft); font-weight: 500; }
+
+  .stage { min-width: 0; display: flex; flex-direction: column; padding-block-end: var(--kb); }
+  .progress { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; font-size: var(--fs-meta); color: var(--ink-soft); }
+  .progress strong { color: var(--foreground); font-weight: 600; }
+  .segs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-block-start: 10px; }
+  .segs span { height: 4px; border-radius: 4px; background: var(--border-strong); transition: background-color 200ms var(--ease-out); }
+  .segs span.on { background: var(--foreground); }
+  .mctx { display: none; }
+
+  .draft { display: flex; align-items: flex-start; gap: 12px; margin-block-start: 20px; padding: 14px 16px; border-radius: 18px; background: var(--card); box-shadow: inset 0 0 0 1px var(--input-edge); }
+  .draft > .icon { margin-block-start: 1px; color: var(--ink-soft); }
+  .draft h2 { margin: 0; font-size: var(--fs-ui); font-weight: 600; line-height: 1.4; }
+  .draft p { margin: 2px 0 0; font-size: var(--fs-meta); color: var(--ink-soft); }
+  .draft .link { min-height: 40px; font-size: var(--fs-meta); }
+
+  form.steps-form { flex: 1; display: flex; flex-direction: column; margin-block-start: 24px; }
+  .step { animation: step-in 200ms var(--ease-out); }
+  @keyframes step-in { from { opacity: 0; transform: translateY(6px); } }
+  .step-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .step-title { margin: 0; font-size: var(--fs-h1); line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; }
+  :lang(ar) .step-title { letter-spacing: 0; line-height: 1.35; }
+  .step-title:focus { outline: none; }
+  .step-title:focus-visible { outline: 3px solid var(--ring); outline-offset: 4px; border-radius: 6px; }
+  .step .help { margin-block-start: 8px; max-width: 58ch; }
+  .group { margin-block-start: 20px; display: grid; gap: 10px; }
+  .choice .tile { width: 56px; height: 56px; }
+  .choice .tile.art { width: 64px; height: 64px; border-radius: 18px; }
+  .choice .tile.art img { width: 100%; height: 100%; object-fit: contain; }
+  .choice-sub.fit { display: flex; align-items: center; gap: 6px; color: var(--foreground); }
+  .choice-sub.fit .icon { width: 16px; height: 16px; color: var(--success); }
+  .dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-block-start: 20px; }
+  .dates .field { align-content: start; }
+  .group-error { margin-block-start: 14px; }
+  .foot-note { margin: 20px 0 0; display: flex; gap: 8px; align-items: flex-start; font-size: var(--fs-meta); color: var(--ink-soft); max-width: 60ch; }
+  .foot-note .icon { width: 18px; height: 18px; margin-block-start: 1px; }
+
+  .summary { margin: 28px 0 0; }
+  .summary h2 { margin: 0 0 8px; font-size: var(--fs-h3); font-weight: 600; }
+  .summary dl { margin: 0; }
+  .summary .row { display: grid; grid-template-columns: minmax(120px, 34%) minmax(0, 1fr) auto; align-items: center; column-gap: 16px; min-height: 52px; padding-block: 6px; border-block-end: 1px solid var(--border); }
+  .summary .row:first-child { border-block-start: 1px solid var(--border); }
+  .summary dt { color: var(--ink-soft); font-size: var(--fs-meta); }
+  .summary dd { margin: 0; font-weight: 500; }
+  .summary dd .unit { font-weight: 400; color: var(--ink-soft); font-size: var(--fs-meta); }
+  .summary .link { font-size: var(--fs-meta); }
+  .step .demo { margin-block-start: 24px; }
+
+  .fl-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-block-start: 32px; }
+  .fl-actions .pill:last-child { margin-inline-start: auto; min-width: 200px; }
+
+  .sent { animation: step-in 200ms var(--ease-out); }
+  .sent .badge-ok { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 1px var(--border); color: var(--success); margin-block-end: 16px; }
+  .sent .badge-ok .icon { width: 28px; height: 28px; stroke-width: 2; }
+  .sent .lead { margin: 10px 0 0; font-size: var(--fs-h3); line-height: 1.55; max-width: 56ch; }
+  .sent .demo { margin-block-start: 24px; }
+  .sent .qa { margin-block-start: 28px; padding-block-start: 24px; border-block-start: 1px solid var(--border); }
+  .sent .qa h2 { margin: 0 0 6px; font-size: var(--fs-h3); font-weight: 600; }
+  .sent .qa p { margin: 0; max-width: 60ch; line-height: 1.6; }
+  .sent-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block-start: 32px; }
+  .unbuilt-note { flex-basis: 100%; margin: 0; font-size: var(--fs-meta); color: var(--ink-soft); }
+
+  /* Simulated keyboard (prototype state): the bar rides above it and fields stay reachable. */
+  .kb-sim { display: none; position: fixed; z-index: 40; inset-inline: 0; inset-block-end: 0; height: 260px; background: #D4D7D6; color: #3C4643;
+    align-items: center; justify-content: center; font-size: var(--fs-caption); letter-spacing: 0.01em; box-shadow: 0 -1px 0 rgb(24 33 31 / 0.15);
+    background-image: repeating-linear-gradient(90deg, transparent 0 34px, rgb(255 255 255 / 0.55) 34px 36px), repeating-linear-gradient(0deg, transparent 0 50px, rgb(255 255 255 / 0.55) 50px 52px); }
+  html.kb { --kb: 260px; }
+  html.kb .kb-sim { display: flex; }
+
+  @media (max-width: 899.98px) {
+    .flow { display: block; padding-block-end: 0; }
+    .aside { display: none; }
+    .stage { min-height: calc(100dvh - 72px); }
+    .mctx { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; font-size: var(--fs-meta); color: var(--ink-soft); }
+    .mctx .initials { width: 32px; height: 32px; font-size: 12px; }
+    .step-title { font-size: var(--fs-h1); }
+    .fl-actions { position: sticky; z-index: 15; inset-block-end: var(--kb); margin: auto calc(-1 * var(--margin)) 0; padding: 12px var(--margin) calc(12px + env(safe-area-inset-bottom));
+      background: var(--card); box-shadow: 0 -1px 0 var(--border), 0 -8px 24px rgb(var(--shadow-tint) / 0.08); }
+    .fl-actions .prev { display: none; }
+    .fl-actions .pill:last-child { flex: 1; min-width: 0; }
+    .sent-actions { margin-block-end: 32px; }
+    .quit .q-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .quit { padding-inline: 0; width: 44px; justify-content: center; }
+    .summary .row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; padding-block: 10px; }
+    .summary dt { grid-column: 1; }
+    .summary dd { grid-column: 1; }
+    .summary .row > .link { grid-column: 2; grid-row: 1 / span 2; }
+    .states { inset-block-end: calc(var(--kb) + 92px); }
+  }
+  @media (max-width: 359.98px) {
+    .dates { grid-template-columns: minmax(0, 1fr); }
+    .choice { gap: 10px; padding-inline: 12px; }
+    .choice .tile, .choice .tile.art { width: 44px; height: 44px; border-radius: 14px; }
+    .choice-end { font-size: var(--fs-ui); }
+  }
+</style>
+</head>
+<body>
+<header class="fbar" id="fbar">
+  <div class="fbar-in">
+    <button class="back" type="button" id="back"><svg class="icon mirror"><use href="#i-back"/></svg><span class="back-label" id="back-label">Profil d'Amina B.</span></button>
+    <button class="back quit" type="button" id="quit" data-t-aria="c.quitAria" aria-label="Quitter la demande"><svg class="icon"><use href="#i-close"/></svg><span class="q-label" data-t="c.quit">Quitter</span></button>
+  </div>
+</header>
+
+<main class="flow" id="main">
+  <aside class="aside" aria-labelledby="aside-title">
+    <div class="who"><span class="initials" aria-hidden="true">AB</span><div><h2 id="aside-title"><bdi>Amina B.</bdi></h2><p data-t="c.place">Hydra, Alger</p></div></div>
+    <ol class="steps" id="steps" data-t-aria="c.stepsLabel" aria-label="Étapes de la demande"></ol>
+  </aside>
+
+  <section class="stage" aria-labelledby="progress-text">
+    <p class="progress" id="progress-text"><strong id="progress-n">Étape 1 sur 4</strong><span id="progress-name">· Animal</span></p>
+    <div class="segs" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <p class="mctx" id="mctx"><span class="initials" aria-hidden="true">AB</span><span id="mctx-text">Amina B. · Rex</span></p>
+
+    <div class="draft" id="draft" role="status" hidden>
+      <svg class="icon"><use href="#i-draft"/></svg>
+      <div><h2 data-t="c.draftTitle">Brouillon restauré — pas encore envoyé</h2><p data-t="save.draftRestored">Nous avons retrouvé ce que vous aviez commencé à saisir. Ce n'est pas encore enregistré.</p>
+        <button class="link link-btn" type="button" id="discard" data-t="save.discardDraft">Effacer ce brouillon</button></div>
+    </div>
+
+    <form class="steps-form" id="form" novalidate>
+      <!-- Step 1: animal -->
+      <div class="step" data-step="1" hidden>
+        <div class="step-head"><h1 class="step-title" id="t1" tabindex="-1" data-t="request.review.petTitle">Pour quel animal ?</h1><span class="mark" id="m1" data-t="c.required">obligatoire</span></div>
+        <p class="help" id="h1" data-t="need.pet.editElsewhere">Vos animaux enregistrés se modifient dans Mes animaux, pas ici.</p>
+        <fieldset class="group" id="f-pet" aria-labelledby="t1 m1" aria-describedby="h1">
+          <label class="choice"><input type="radio" name="pet" value="rex">
+            <span class="tile"><img src="../../../../../src/assets/illustrations/animals/dog-192.webp" alt="" width="56" height="56"></span>
+            <span class="choice-main"><span class="choice-title"><bdi>Rex</bdi></span><span class="choice-sub" data-t="species.dog">Chien</span>
+              <span class="choice-sub fit"><svg class="icon"><use href="#i-ok"/></svg><span data-t="compat.owner.confirmed">Accepte ce type d'animal</span></span></span>
+            <span class="radio" aria-hidden="true"></span></label>
+          <p class="error" id="e-pet" hidden></p>
+        </fieldset>
+      </div>
+
+      <!-- Step 2: service -->
+      <div class="step" data-step="2" hidden>
+        <div class="step-head"><h1 class="step-title" id="t2" tabindex="-1" data-t="need.care.careLabel">Type de garde</h1><span class="mark" id="m2" data-t="c.required">obligatoire</span></div>
+        <p class="help" id="h2">Seuls les services du profil de Amina B. sont proposés, avec leur tarif.</p>
+        <fieldset class="group" id="f-care" aria-labelledby="t2 m2" aria-describedby="h2">
+          <label class="choice"><input type="radio" name="care" value="boarding">
+            <span class="tile art"><img src="../../../../../src/assets/illustrations/services/boarding-600.webp" alt="" width="64" height="64"></span>
+            <span class="choice-main"><span class="choice-title" data-t="care.boarding">Garde chez le pet-sitter</span></span>
+            <span class="choice-end num"><span class="v" data-rate="boarding"></span><span class="unit" data-t="care.unit.night">par nuit</span></span>
+            <span class="radio" aria-hidden="true"></span></label>
+          <label class="choice"><input type="radio" name="care" value="walk">
+            <span class="tile art"><img src="../../../../../src/assets/illustrations/services/walking-600.webp" alt="" width="64" height="64"></span>
+            <span class="choice-main"><span class="choice-title" data-t="care.walk">Promenade</span></span>
+            <span class="choice-end num"><span class="v" data-rate="walk"></span><span class="unit" data-t="care.unit.walk">par promenade</span></span>
+            <span class="radio" aria-hidden="true"></span></label>
+          <p class="error" id="e-care" hidden></p>
+        </fieldset>
+      </div>
+
+      <!-- Step 3: dates -->
+      <div class="step" data-step="3" hidden>
+        <div class="step-head"><h1 class="step-title" id="t3" tabindex="-1" data-t="request.summary.dates">Dates</h1><span class="mark" id="m3" data-t="c.required">obligatoire</span></div>
+        <p class="help" id="h3"></p>
+        <div class="group" role="group" id="f-dates" aria-labelledby="t3 m3" aria-describedby="h3">
+          <div class="dates" id="range-fields">
+            <div class="field"><label class="label" for="from" data-t="need.care.startLabel">Date de début</label>
+              <input class="input num" type="date" id="from" name="from" aria-describedby="e-from">
+              <p class="error" id="e-from" hidden></p></div>
+            <div class="field"><label class="label" for="to" data-t="need.care.endLabel">Date de fin</label>
+              <input class="input num" type="date" id="to" name="to" aria-describedby="e-to">
+              <p class="error" id="e-to" hidden></p></div>
+          </div>
+          <div class="dates" id="single-field" hidden>
+            <div class="field"><label class="label" for="day" data-t="need.care.dateLabel">Date de la promenade</label>
+              <input class="input num" type="date" id="day" name="day" aria-describedby="e-day">
+              <p class="error" id="e-day" hidden></p></div>
+          </div>
+          <p class="error group-error" id="e-dates" hidden></p>
+        </div>
+        <p class="foot-note"><svg class="icon"><use href="#i-info"/></svg><span data-t="need.care.availabilityNote">ETHALA ne réserve rien. Les pet-sitters indiquent eux-mêmes les périodes où ils ne sont pas disponibles.</span></p>
+      </div>
+
+      <!-- Step 4: message + review -->
+      <div class="step" data-step="4" hidden>
+        <div class="step-head"><h1 class="step-title" id="t4" tabindex="-1">Votre demande à Amina B.</h1></div>
+        <div class="field" style="margin-block-start:20px">
+          <label class="label" for="msg"><span data-t="clarify.labelOwner">Votre message au pet-sitter</span> <span class="mark" data-t="common.optional">facultatif</span></label>
+          <p class="help" id="h-msg" data-t="c.messageHelp">Présentez Rex en quelques mots. Le message accompagne la demande et reste dans ce navigateur.</p>
+          <textarea class="input" id="msg" name="msg" rows="4" maxlength="600" aria-describedby="h-msg" dir="auto"></textarea>
+        </div>
+        <section class="summary" aria-labelledby="sum-title">
+          <h2 id="sum-title" data-t="c.recap">Récapitulatif</h2>
+          <dl id="summary"></dl>
+        </section>
+        <aside class="demo" role="note">
+          <svg class="icon"><use href="#i-info"/></svg>
+          <div><p data-t="c.demoSend">Prototype : la demande n'est envoyée à personne.</p><p class="demo-body" data-t="request.review.demoNote">Envoyer n'effectue aucune réservation et aucun paiement. Rien ne quitte ce navigateur.</p></div>
+        </aside>
+      </div>
+
+      <div class="fl-actions" id="actions">
+        <button class="pill pill--quiet prev" type="button" id="prev"><svg class="icon mirror"><use href="#i-back"/></svg><span data-t="common.back">Retour</span></button>
+        <button class="pill" type="submit" id="next"><span id="next-label" data-t="common.continue">Continuer</span><svg class="icon mirror" id="next-icon"><use href="#i-arrow"/></svg></button>
+      </div>
+    </form>
+
+    <!-- Confirmation -->
+    <section class="sent" id="sent" hidden aria-labelledby="sent-title">
+      <span class="badge-ok" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+      <h1 class="step-title" id="sent-title" tabindex="-1" data-t="request.sent.title">Demande de démonstration envoyée</h1>
+      <p class="lead" id="sent-intro"></p>
+      <aside class="demo" role="note">
+        <svg class="icon"><use href="#i-info"/></svg>
+        <div><p data-t="request.sent.demoTitle">Rien n'a été envoyé</p><p class="demo-body" data-t="request.sent.demoBody">Cette demande existe uniquement dans ce navigateur.</p></div>
+      </aside>
+      <section class="qa" aria-labelledby="qa-title">
+        <h2 id="qa-title" data-t="help.q.booking.q">Une demande acceptée est-elle une réservation ?</h2>
+        <p data-t="help.q.booking.a">Non.</p>
+      </section>
+      <div class="sent-actions">
+        <a class="pill" id="home" href="discovery.html"><span data-t="request.sent.home">Retour à l'accueil</span></a>
+        <a class="pill pill--quiet" id="view-request" role="link" aria-disabled="true" aria-describedby="unbuilt" data-t="request.sent.viewRequest">Voir ma demande</a>
+        <p class="unbuilt-note" id="unbuilt" data-t="c.unbuilt">Écran hors du périmètre de ce prototype.</p>
+      </div>
+    </section>
+  </section>
+</main>
+
+<dialog class="confirm" id="leave" aria-labelledby="leave-title" aria-describedby="leave-body">
+  <h2 id="leave-title" data-t="c.leaveTitle">Quitter la demande ?</h2>
+  <p id="leave-body" data-t="c.leaveBody">Votre brouillon reste sur cet appareil, pas encore envoyé. Vous pourrez reprendre là où vous en étiez.</p>
+  <div class="actions">
+    <button class="pill pill--quiet pill--sm" type="button" id="leave-go" data-t="c.quit">Quitter</button>
+    <button class="pill pill--sm" type="button" id="leave-stay" autofocus data-t="c.leaveStay">Continuer la demande</button>
+  </div>
+</dialog>
+
+<div class="kb-sim" aria-hidden="true"><span data-t="c.kbLabel">Clavier simulé</span></div>
+
+<div class="states" id="states">
+  <div class="states-panel" id="states-panel" role="group" aria-labelledby="states-title" hidden>
+    <p><strong id="states-title" data-t="c.states">États du prototype</strong><br><span data-t="c.statesNote">Commandes de démonstration, pas une fonction de l'app.</span></p>
+    <label><input type="checkbox" id="st-kb"><span data-t="c.stateKb">Clavier ouvert (simulation)</span></label>
+    <button class="st" type="button" id="st-draft" data-t="c.stateDraft">Charger un brouillon d'exemple</button>
+  </div>
+  <button class="states-toggle" type="button" id="states-toggle" aria-expanded="false" aria-controls="states-panel"><svg class="icon"><use href="#i-flask"/></svg><span data-t="c.statesShort">États</span></button>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var K = KIT, L = K.lang;
+  K.define({
+    fr: {
+      "c.titleRequest": "Demande à Amina B. — ETHALA · P05", "c.wilaya": "Alger", "c.place": "Hydra, Alger", "c.recap": "Récapitulatif",
+      "c.quit": "Quitter", "c.quitAria": "Quitter la demande", "c.backTo": "Retour : {{dest}}", "c.profileOf": "Profil d'Amina B.",
+      "c.stepsLabel": "Étapes de la demande", "register.progress": "Étape {{current}} sur {{total}}",
+      "request.summary.pet": "Animal", "request.summary.care": "Type de garde", "request.summary.dates": "Dates", "c.stepMessage": "Message et envoi",
+      "request.summary.sitter": "Pet-sitter", "request.summary.rate": "Tarif affiché", "request.summary.ownerZone": "Zone du propriétaire",
+      "tracking.state.done": "étape franchie", "tracking.state.current": "étape en cours", "tracking.state.upcoming": "étape à venir",
+      "request.review.titleFor": "Votre demande à {{sitter}}", "request.review.title": "Votre demande",
+      "request.review.petTitle": "Pour quel animal ?", "c.required": "obligatoire", "common.optional": "facultatif",
+      "need.pet.editElsewhere": "Vos animaux enregistrés se modifient dans Mes animaux, pas ici.",
+      "species.dog": "Chien", "compat.owner.confirmed": "Accepte ce type d'animal",
+      "request.review.petRequired": "Choisissez l'animal concerné par cette demande.",
+      "need.care.careLabel": "Type de garde", "request.when.intro": "Seuls les services du profil de {{sitter}} sont proposés, avec leur tarif.",
+      "need.care.careRequired": "Choisissez un type de garde.",
+      "care.boarding": "Garde chez le pet-sitter", "care.walk": "Promenade", "care.unit.night": "par nuit", "care.unit.walk": "par promenade",
+      "need.care.startLabel": "Date de début", "need.care.endLabel": "Date de fin", "need.care.dateLabel": "Date de la promenade",
+      "request.when.unavailableHelp": "{{sitter}} a déclaré ces périodes indisponibles : {{periods}}.",
+      "need.care.datesRequired": "Indiquez la période qui vous intéresse.", "need.care.datesPast": "Choisissez une date à venir.",
+      "c.endBeforeStart": "La date de fin doit être après la date de début.",
+      "request.when.unavailable": "Cette période recoupe une période que {{sitter}} a déclarée indisponible. Choisissez d'autres dates.",
+      "need.care.availabilityNote": "ETHALA ne réserve rien. Les pet-sitters indiquent eux-mêmes les périodes où ils ne sont pas disponibles.",
+      "clarify.labelOwner": "Votre message au pet-sitter",
+      "c.messageHelp": "Présentez Rex en quelques mots. Le message accompagne la demande et reste dans ce navigateur.",
+      "search.context.edit": "Modifier", "c.editAria": "Modifier : {{what}}",
+      "c.demoSend": "Prototype : la demande n'est envoyée à personne.",
+      "request.review.demoNote": "Envoyer n'effectue aucune réservation et aucun paiement. Rien ne quitte ce navigateur.",
+      "request.review.send": "Envoyer ma demande", "common.continue": "Continuer", "common.back": "Retour",
+      "c.draftTitle": "Brouillon restauré — pas encore envoyé",
+      "save.draftRestored": "Nous avons retrouvé ce que vous aviez commencé à saisir. Ce n'est pas encore enregistré.",
+      "save.discardDraft": "Effacer ce brouillon",
+      "request.sent.title": "Demande de démonstration envoyée",
+      "request.sent.intro": "Dans un vrai ETHALA, {{sitter}} pourrait maintenant consulter votre demande pour {{pet}}.",
+      "request.sent.demoTitle": "Rien n'a été envoyé",
+      "request.sent.demoBody": "Cette demande existe uniquement dans ce navigateur. Aucun pet-sitter n'a été prévenu, aucune réservation n'a été créée et aucun paiement n'a eu lieu. Vous pouvez la retrouver dans « Mes demandes ».",
+      "request.sent.viewRequest": "Voir ma demande", "request.sent.home": "Retour à l'accueil",
+      "help.q.booking.q": "Une demande acceptée est-elle une réservation ?",
+      "help.q.booking.a": "Non. ETHALA ne gère ni réservation, ni paiement, ni assurance, et n'a pas décidé comment il le fera. Accepter une demande signifie qu'une personne est d'accord — le reste se convient directement entre les deux personnes.",
+      "c.unbuilt": "Écran hors du périmètre de ce prototype.",
+      "c.leaveTitle": "Quitter la demande ?",
+      "c.leaveBody": "Votre brouillon reste sur cet appareil, pas encore envoyé. Vous pourrez reprendre là où vous en étiez.",
+      "c.leaveStay": "Continuer la demande", "c.kbLabel": "Clavier simulé",
+      "c.states": "États du prototype", "c.statesShort": "États", "c.statesNote": "Commandes de démonstration, pas une fonction de l'app.",
+      "c.stateKb": "Clavier ouvert (simulation)", "c.stateDraft": "Charger un brouillon d'exemple",
+      "c.seedMessage": "Rex est sociable avec les autres chiens et a l'habitude d'une longue promenade le matin."
+    },
+    ar: {
+      "c.titleRequest": "طلب إلى Amina B. — ETHALA · P05", "c.wilaya": "الجزائر", "c.place": "حيدرة، الجزائر", "c.recap": "ملخّص الطلب",
+      "c.quit": "مغادرة", "c.quitAria": "مغادرة الطلب", "c.backTo": "رجوع: {{dest}}", "c.profileOf": "ملف {{sitter}}",
+      "c.stepsLabel": "مراحل الطلب", "register.progress": "الخطوة {{current}} من {{total}}",
+      "request.summary.pet": "الحيوان", "request.summary.care": "نوع الرعاية", "request.summary.dates": "التواريخ", "c.stepMessage": "الرسالة والإرسال",
+      "request.summary.sitter": "الحاضن", "request.summary.rate": "السعر المعروض", "request.summary.ownerZone": "منطقة المالك",
+      "tracking.state.done": "مرحلة منجزة", "tracking.state.current": "المرحلة الحالية", "tracking.state.upcoming": "مرحلة قادمة",
+      "request.review.titleFor": "طلبك إلى {{sitter}}", "request.review.title": "طلبك",
+      "request.review.petTitle": "لأيّ حيوان؟", "c.required": "إلزامي", "common.optional": "اختياري",
+      "need.pet.editElsewhere": "تُعدَّل حيواناتك المحفوظة في «حيواناتي»، لا هنا.",
+      "species.dog": "كلب", "compat.owner.confirmed": "يقبل هذا النوع من الحيوانات",
+      "request.review.petRequired": "اختر الحيوان المعني بهذا الطلب.",
+      "need.care.careLabel": "نوع الرعاية", "request.when.intro": "تظهر هنا فقط الخدمات المعروضة في ملف {{sitter}}، مع أسعارها.",
+      "need.care.careRequired": "اختر نوع الرعاية.",
+      "care.boarding": "الإيواء عند الحاضن", "care.walk": "التمشية", "care.unit.night": "في الليلة", "care.unit.walk": "لكل تمشية",
+      "need.care.startLabel": "تاريخ البداية", "need.care.endLabel": "تاريخ النهاية", "need.care.dateLabel": "تاريخ التمشية",
+      "request.when.unavailableHelp": "فترات أُعلنت غير متاحة في ملف {{sitter}}: {{periods}}.",
+      "need.care.datesRequired": "حدّد الفترة التي تهمّك.", "need.care.datesPast": "اختر تاريخاً قادماً.",
+      "c.endBeforeStart": "يجب أن يكون تاريخ النهاية بعد تاريخ البداية.",
+      "request.when.unavailable": "تتداخل هذه الفترة مع فترة أُعلنت غير متاحة في ملف {{sitter}}. اختر تواريخ أخرى.",
+      "need.care.availabilityNote": "ETHALA لا تحجز شيئاً. الحاضنون هم من يصرّحون بالفترات التي لا يكونون فيها متاحين.",
+      "clarify.labelOwner": "رسالتك إلى الحاضن",
+      "c.messageHelp": "قدّم Rex في بضع كلمات. ترافق الرسالة الطلب وتبقى في هذا المتصفح.",
+      "search.context.edit": "تعديل", "c.editAria": "تعديل: {{what}}",
+      "c.demoSend": "نموذج: لا يُرسَل الطلب إلى أي أحد.",
+      "request.review.demoNote": "الإرسال لا يُنشئ أي حجز ولا أي دفع. لا شيء يغادر هذا المتصفح.",
+      "request.review.send": "إرسال طلبي", "common.continue": "متابعة", "common.back": "رجوع",
+      "c.draftTitle": "مسودة مستعادة — لم تُرسَل بعد",
+      "save.draftRestored": "وجدنا ما كنت قد بدأت بإدخاله. لم يُحفظ بعد.",
+      "save.discardDraft": "حذف هذه المسودة",
+      "request.sent.title": "تم إرسال طلب توضيحي",
+      "request.sent.intro": "في ETHALA حقيقية، يمكن لـ {{sitter}} الآن الاطلاع على طلبك بخصوص {{pet}}.",
+      "request.sent.demoTitle": "لم يُرسل أي شيء",
+      "request.sent.demoBody": "هذا الطلب موجود فقط في هذا المتصفح. لم يُخطَر أي حاضن، ولم يُنشأ أي حجز، ولم يحدث أي دفع. يمكنك إيجاده لاحقاً في «طلباتي».",
+      "request.sent.viewRequest": "عرض طلبي", "request.sent.home": "العودة إلى الرئيسية",
+      "help.q.booking.q": "هل الطلب المقبول يعني حجزاً؟",
+      "help.q.booking.a": "لا. ETHALA لا تتولى الحجز ولا الدفع ولا التأمين، ولم تقرر بعد كيف ستفعل. قبول الطلب يعني أن شخصاً وافق — وما تبقّى يُتفق عليه مباشرة بين الطرفين.",
+      "c.unbuilt": "شاشة خارج نطاق هذا النموذج.",
+      "c.leaveTitle": "مغادرة الطلب؟",
+      "c.leaveBody": "تبقى مسودتك على هذا الجهاز ولم تُرسَل. يمكنك المتابعة لاحقًا من حيث توقفت.",
+      "c.leaveStay": "متابعة الطلب", "c.kbLabel": "لوحة مفاتيح محاكاة",
+      "c.states": "حالات النموذج", "c.statesShort": "الحالات", "c.statesNote": "أدوات عرض، وليست وظيفة في التطبيق.",
+      "c.stateKb": "لوحة المفاتيح مفتوحة (محاكاة)", "c.stateDraft": "تحميل مسودة توضيحية",
+      "c.seedMessage": "Rex اجتماعي مع الكلاب الأخرى ومعتاد على نزهة طويلة في الصباح."
+    }
+  });
+  K.apply();
+
+  /* ---------- Fixture (src/data/demo-sitters.ts, « amina-b ») ---------- */
+  var SITTER = { id: "amina-b", name: "Amina B.", rates: { boarding: 1200, walk: 600 }, unav: [18, 25] };
+  var UNIT = { boarding: "care.unit.night", walk: "care.unit.walk" };
+  var STEP_KEYS = ["request.summary.pet", "request.summary.care", "request.summary.dates", "c.stepMessage"];
+  var DRAFT_KEY = "ethala.p05.draft.request.amina-b";
+  var t0 = K.today(), TODAY = K.toISO(t0);
+  var UNAV = [K.toISO(K.addDays(t0, SITTER.unav[0])), K.toISO(K.addDays(t0, SITTER.unav[1]))];
+  var NAME = K.iso(SITTER.name);
+  var isoRe = /^\d{4}-\d{2}-\d{2}$/;
+  function okDate(s) { return typeof s === "string" && isoRe.test(s) ? s : ""; }
+
+  /* ---------- State: the URL is the source of truth, the draft restores what was typed ---------- */
+  var P = K.params;
+  if (P.get("demo") === "draft") seedDraft();
+  function urlState() {
+    var p = new URLSearchParams(location.search), step = p.get("step");
+    return {
+      pet: p.get("pet") === "rex" ? "rex" : null,
+      care: SITTER.rates[p.get("care")] ? p.get("care") : null,
+      from: okDate(p.get("from")), to: okDate(p.get("to")), day: okDate(p.get("day")),
+      message: "", step: step === "sent" ? "sent" : Math.min(4, Math.max(1, parseInt(step, 10) || 1))
+    };
+  }
+  function readDraft() {
+    var d;
+    try { d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch (e) { d = null; }
+    if (!d || typeof d !== "object") return null;
+    /* untrusted: validate every field */
+    return {
+      pet: d.pet === "rex" ? "rex" : null, care: SITTER.rates[d.care] ? d.care : null,
+      from: okDate(d.from), to: okDate(d.to), day: okDate(d.day),
+      message: typeof d.message === "string" ? d.message.slice(0, 600) : "",
+      step: Math.min(4, Math.max(1, parseInt(d.step, 10) || 1))
+    };
+  }
+  function writeDraft() {
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ pet: S.pet, care: S.care, from: S.from, to: S.to, day: S.day, message: S.message, step: S.step === "sent" ? 4 : S.step })); }
+    catch (e) { /* a refused draft write keeps the input on screen */ }
+  }
+  function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* ignore */ } }
+  function seedDraft() {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ pet: "rex", care: "boarding", from: K.toISO(K.addDays(t0, 40)), to: K.toISO(K.addDays(t0, 37)), day: "", message: K.t("c.seedMessage"), step: 3 }));
+    } catch (e) { /* ignore */ }
+    var p = new URLSearchParams(location.search); p.delete("demo"); p.set("step", "3");
+    history.replaceState(null, "", "?" + p.toString());
+  }
+
+  var S = urlState(), restored = false;
+  var draft = S.step === "sent" ? null : readDraft();
+  /* The URL is the source of truth; the draft only fills what the URL does not carry (the message, dates typed earlier). */
+  if (draft) {
+    ["pet", "care", "from", "to", "day", "message"].forEach(function (k) { if (!S[k] && draft[k]) { S[k] = draft[k]; restored = true; } });
+    if (!new URLSearchParams(location.search).get("step")) S.step = draft.step;
+  }
+  function syncURL(push) {
+    var p = new URLSearchParams();
+    p.set("sitter", "amina-b");
+    if (S.care) p.set("care", S.care);
+    if (S.from) p.set("from", S.from);
+    if (S.to) p.set("to", S.to);
+    if (S.day) p.set("day", S.day);
+    p.set("zone", "alger");
+    if (S.pet) p.set("pet", S.pet);
+    p.set("step", String(S.step));
+    if (L === "ar") p.set("lang", "ar");
+    var url = "?" + p.toString();
+    if (push) history.pushState({ step: S.step }, "", url); else history.replaceState({ step: S.step }, "", url);
+  }
+
+  /* ---------- Elements ---------- */
+  var form = document.getElementById("form"), steps = [].slice.call(document.querySelectorAll(".step"));
+  var draftBox = document.getElementById("draft"), sent = document.getElementById("sent");
+  var fromIn = document.getElementById("from"), toIn = document.getElementById("to"), dayIn = document.getElementById("day"), msg = document.getElementById("msg");
+  [fromIn, toIn, dayIn].forEach(function (i) { i.min = TODAY; });
+  document.querySelectorAll("[data-rate]").forEach(function (n) { n.textContent = K.money(SITTER.rates[n.dataset.rate]); });
+  document.getElementById("t4").textContent = K.t("request.review.titleFor", { sitter: NAME });
+  document.getElementById("h2").textContent = K.t("request.when.intro", { sitter: NAME });
+  document.getElementById("h3").textContent = K.t("request.when.unavailableHelp", { sitter: NAME, periods: K.range(UNAV[0], UNAV[1]) });
+  document.getElementById("sent-intro").textContent = K.t("request.sent.intro", { sitter: NAME, pet: "Rex" });
+  document.getElementById("home").href = K.href("discovery.html");
+
+  function careLabel() { return S.care ? K.t("care." + S.care) : ""; }
+  function datesLabel() {
+    if (S.care === "walk") return S.day ? K.date(S.day) : "";
+    return S.from && S.to ? K.range(S.from, S.to) : "";
+  }
+  function values() { return [S.pet ? "Rex" : "", careLabel(), datesLabel(), S.message ? "« " + S.message.slice(0, 48) + (S.message.length > 48 ? "… »" : " »") : ""]; }
+  function complete(n) {
+    if (n === 1) return !!S.pet;
+    if (n === 2) return !!S.care;
+    if (n === 3) return S.care === "walk" ? !!S.day : !!(S.from && S.to);
+    return false;
+  }
+
+  /* ---------- Steps aside + progress + contextual back ---------- */
+  function renderChrome() {
+    var cur = S.step === "sent" ? 5 : S.step;
+    var list = document.getElementById("steps"); list.innerHTML = "";
+    var vals = values();
+    STEP_KEYS.forEach(function (k, i) {
+      var n = i + 1, done = n < cur, now = n === cur;
+      var li = document.createElement("li");
+      var el = document.createElement(done && S.step !== "sent" ? "button" : "div");
+      if (el.tagName === "BUTTON") { el.type = "button"; el.addEventListener("click", function () { go(n, true); }); el.setAttribute("aria-label", K.t("c.editAria", { what: K.t(k) })); }
+      el.className = "si" + (done ? " is-done" : now ? "" : " is-upcoming");
+      if (now) el.setAttribute("aria-current", "step");
+      el.innerHTML = '<span class="n" aria-hidden="true"></span><span><span class="nm"></span><span class="val"></span><span class="st"></span></span>';
+      var nn = el.querySelector(".n");
+      if (done) nn.innerHTML = '<svg class="icon"><use href="#i-check"/></svg>'; else nn.textContent = n;
+      el.querySelector(".nm").textContent = K.t(k);
+      var v = el.querySelector(".val");
+      if (vals[i] && (done || now)) { var bi = document.createElement("bdi"); bi.textContent = vals[i]; v.appendChild(bi); } else v.remove();
+      var st = K.t(done ? "tracking.state.done" : now ? "tracking.state.current" : "tracking.state.upcoming");
+      el.querySelector(".st").textContent = st;
+      li.appendChild(el); list.appendChild(li);
+    });
+    var pn = document.getElementById("progress-n"), pname = document.getElementById("progress-name");
+    if (S.step === "sent") { document.getElementById("progress-text").hidden = true; document.querySelector(".segs").hidden = true; }
+    else {
+      pn.textContent = K.t("register.progress", { current: S.step, total: 4 });
+      pname.textContent = "· " + K.t(STEP_KEYS[S.step - 1]);
+      document.querySelectorAll(".segs span").forEach(function (s, i) { s.classList.toggle("on", i < S.step); });
+    }
+    document.getElementById("mctx-text").textContent = [NAME, S.pet ? "Rex" : "", careLabel()].filter(Boolean).join(" · ");
+    var dest = S.step === 1 || S.step === "sent" ? K.t("c.profileOf", { sitter: NAME }) : K.t(STEP_KEYS[S.step - 2]);
+    document.getElementById("back-label").textContent = dest;
+    var back = document.getElementById("back");
+    back.setAttribute("aria-label", K.t("c.backTo", { dest: dest })); back.setAttribute("data-composed", "aria");
+    document.getElementById("prev").hidden = S.step === 1; /* step 1: the top back already leads out */
+    var last = S.step === 4;
+    document.getElementById("next-label").textContent = K.t(last ? "request.review.send" : "common.continue");
+    document.getElementById("next-icon").style.display = last ? "none" : "";
+  }
+
+  /* ---------- Show a step (focus its title, keep the URL and the draft in step) ---------- */
+  function go(step, push, initial) {
+    clearErrors();
+    S.step = step;
+    if (step === "sent") {
+      form.hidden = true; sent.hidden = false; draftBox.hidden = true;
+      document.getElementById("quit").hidden = true;
+    } else {
+      form.hidden = false; sent.hidden = true;
+      steps.forEach(function (s) { s.hidden = Number(s.dataset.step) !== step; });
+      if (step === 3) {
+        var walk = S.care === "walk";
+        document.getElementById("range-fields").hidden = walk;
+        document.getElementById("single-field").hidden = !walk;
+      }
+      if (step === 4) renderSummary();
+    }
+    fillInputs();
+    renderChrome();
+    syncURL(push);
+    if (step !== "sent") writeDraft();
+    if (!initial) {
+      var h = step === "sent" ? document.getElementById("sent-title") : document.getElementById("t" + step);
+      h.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: K.reduced() ? "auto" : "smooth" });
+    }
+  }
+  function fillInputs() {
+    form.querySelectorAll('input[name="pet"]').forEach(function (i) { i.checked = S.pet === i.value; });
+    form.querySelectorAll('input[name="care"]').forEach(function (i) { i.checked = S.care === i.value; });
+    fromIn.value = S.from; toIn.value = S.to; dayIn.value = S.day; msg.value = S.message;
+  }
+  function renderSummary() {
+    var dl = document.getElementById("summary"); dl.innerHTML = "";
+    var rate = S.care ? K.money(SITTER.rates[S.care]) : "";
+    var rows = [
+      ["request.summary.sitter", SITTER.name, null],
+      ["request.summary.pet", "Rex", 1],
+      ["request.summary.care", careLabel(), 2],
+      ["request.summary.dates", datesLabel(), 3],
+      ["request.summary.rate", rate, null, S.care ? K.t(UNIT[S.care]) : ""],
+      ["request.summary.ownerZone", K.t("c.wilaya"), null]
+    ];
+    rows.forEach(function (r) {
+      var d = document.createElement("div"); d.className = "row";
+      var dt = K.el("dt", null, K.t(r[0])), dd = document.createElement("dd");
+      var b = document.createElement("bdi"); b.textContent = r[1]; dd.appendChild(b);
+      if (r[3]) { dd.appendChild(document.createTextNode(" ")); dd.appendChild(K.el("span", "unit", r[3])); }
+      d.appendChild(dt); d.appendChild(dd);
+      if (r[2]) {
+        var e = document.createElement("button"); e.type = "button"; e.className = "link link-btn"; e.textContent = K.t("search.context.edit");
+        e.setAttribute("aria-label", K.t("c.editAria", { what: K.t(r[0]) })); e.setAttribute("data-composed", "aria");
+        e.addEventListener("click", function () { go(r[2], true); });
+        d.appendChild(e);
+      }
+      dl.appendChild(d);
+    });
+  }
+
+  /* ---------- Inline errors on Continue ---------- */
+  function setError(id, text, inputs) {
+    var p = document.getElementById(id);
+    p.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span></span>';
+    p.querySelector("span").textContent = text;
+    if (K.isComposed && text === K.t("c.endBeforeStart")) p.setAttribute("data-composed", "");
+    p.hidden = false;
+    (inputs || []).forEach(function (i) {
+      i.setAttribute("aria-invalid", "true");
+      var d = (i.getAttribute("aria-describedby") || "").split(" ").filter(Boolean);
+      if (d.indexOf(id) < 0) d.push(id);
+      i.setAttribute("aria-describedby", d.join(" "));
+    });
+  }
+  function clearErrors() {
+    form.querySelectorAll(".error").forEach(function (p) { p.hidden = true; p.removeAttribute("data-composed"); });
+    form.querySelectorAll("[aria-invalid]").forEach(function (i) { i.removeAttribute("aria-invalid"); });
+  }
+  function validate(step) {
+    clearErrors();
+    var first = null;
+    function fail(id, text, inputs, focusEl) { setError(id, text, inputs); if (!first) first = focusEl || inputs[0]; }
+    if (step === 1 && !S.pet) {
+      var f1 = document.getElementById("f-pet");
+      fail("e-pet", K.t("request.review.petRequired"), [f1], f1.querySelector("input"));
+    }
+    if (step === 2 && !S.care) {
+      var f2 = document.getElementById("f-care");
+      fail("e-care", K.t("need.care.careRequired"), [f2], f2.querySelector("input"));
+    }
+    if (step === 3) {
+      if (S.care === "walk") {
+        if (!S.day) fail("e-day", K.t("need.care.datesRequired"), [dayIn]);
+        else if (S.day < TODAY) fail("e-day", K.t("need.care.datesPast"), [dayIn]);
+        else if (S.day >= UNAV[0] && S.day <= UNAV[1]) fail("e-dates", K.t("request.when.unavailable", { sitter: NAME }), [dayIn]);
+      } else {
+        if (!S.from) fail("e-from", K.t("need.care.datesRequired"), [fromIn]);
+        else if (S.from < TODAY) fail("e-from", K.t("need.care.datesPast"), [fromIn]);
+        if (!S.to) fail("e-to", K.t("need.care.datesRequired"), [toIn]);
+        else if (S.from && S.to <= S.from) fail("e-to", K.t("c.endBeforeStart"), [toIn]);
+        if (!first && S.from <= UNAV[1] && S.to >= UNAV[0]) fail("e-dates", K.t("request.when.unavailable", { sitter: NAME }), [fromIn, toIn]);
+      }
+    }
+    if (first) { first.focus(); first.scrollIntoView({ block: "nearest", behavior: K.reduced() ? "auto" : "smooth" }); return false; }
+    return true;
+  }
+
+  /* ---------- Inputs write through to the URL and the draft ---------- */
+  form.addEventListener("change", function (e) {
+    var n = e.target.name;
+    if (n === "pet") S.pet = e.target.value;
+    if (n === "care") { S.care = e.target.value; }
+    if (n === "from") S.from = okDate(e.target.value);
+    if (n === "to") S.to = okDate(e.target.value);
+    if (n === "day") S.day = okDate(e.target.value);
+    var err = e.target.closest(".field, fieldset");
+    if (err) { err.querySelectorAll(".error").forEach(function (p) { p.hidden = true; }); err.querySelectorAll("[aria-invalid]").forEach(function (i) { i.removeAttribute("aria-invalid"); }); }
+    if (e.target.getAttribute("aria-invalid")) e.target.removeAttribute("aria-invalid");
+    renderChrome(); syncURL(false); writeDraft();
+  });
+  msg.addEventListener("input", function () { S.message = msg.value; writeDraft(); renderChrome(); });
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!validate(S.step)) return;
+    if (S.step < 4) go(S.step + 1, true);
+    else { clearDraft(); go("sent", true); }
+  });
+  document.getElementById("prev").addEventListener("click", function () { if (S.step > 1) go(S.step - 1, true); else leave.open(this); });
+  addEventListener("popstate", function () {
+    var u = urlState();
+    if (u.step === "sent" && S.step !== "sent") u.step = 4;
+    go(u.step, false);
+  });
+
+  /* ---------- Restored draft ---------- */
+  draftBox.hidden = !restored;
+  document.getElementById("discard").addEventListener("click", function () {
+    clearDraft();
+    var u = new URLSearchParams(location.search);
+    S = { pet: "rex", care: SITTER.rates[u.get("care")] ? u.get("care") : "boarding", from: "", to: "", day: "", message: "", step: 1 };
+    draftBox.hidden = true;
+    go(1, false);
+  });
+
+  /* ---------- Leave dialog: focus trap, Escape, focus restore ---------- */
+  var leave = K.modal(document.getElementById("leave"));
+  document.getElementById("quit").addEventListener("click", function () { leave.open(this); });
+  document.getElementById("back").addEventListener("click", function () {
+    if (S.step === "sent") { location.href = K.href("profile.html?id=amina-b"); return; }
+    if (S.step > 1) go(S.step - 1, true); else leave.open(this);
+  });
+  document.getElementById("leave-stay").addEventListener("click", function () { leave.close("stay"); });
+  document.getElementById("leave-go").addEventListener("click", function () {
+    writeDraft();
+    location.href = K.href("profile.html?id=amina-b" + (S.care ? "&care=" + S.care : ""));
+  });
+  document.getElementById("view-request").addEventListener("click", function (e) { e.preventDefault(); });
+
+  /* ---------- Keyboard: real devices via visualViewport, plus the simulation ---------- */
+  var root = document.documentElement;
+  if (window.visualViewport) {
+    visualViewport.addEventListener("resize", function () {
+      if (root.classList.contains("kb")) return;
+      var kb = Math.max(0, Math.round(innerHeight - visualViewport.height - visualViewport.offsetTop));
+      root.style.setProperty("--kb", kb + "px");
+    });
+  }
+  form.addEventListener("focusin", function (e) {
+    if (e.target.matches("input, textarea") && root.classList.contains("kb")) e.target.scrollIntoView({ block: "nearest" });
+  });
+
+  /* ---------- « États » panel (prototype chrome) ---------- */
+  var stToggle = document.getElementById("states-toggle"), stPanel = document.getElementById("states-panel");
+  function setStates(open) { stPanel.hidden = !open; stToggle.setAttribute("aria-expanded", open ? "true" : "false"); }
+  stToggle.addEventListener("click", function () { setStates(stPanel.hidden); });
+  document.getElementById("states").addEventListener("keydown", function (e) { if (e.key === "Escape" && !stPanel.hidden) { setStates(false); stToggle.focus(); } });
+  document.getElementById("st-kb").addEventListener("change", function (e) {
+    root.classList.toggle("kb", e.target.checked);
+    root.style.removeProperty("--kb");
+  });
+  document.getElementById("st-draft").addEventListener("click", function () {
+    location.href = K.href("request.html?sitter=amina-b&care=boarding&zone=alger&pet=rex&demo=draft");
+  });
+
+  var fbar = document.getElementById("fbar");
+  addEventListener("scroll", function () { fbar.classList.toggle("is-scrolled", window.scrollY > 4); }, { passive: true });
+
+  go(S.step, false, true);
+})();
+</script>
+</body>
+</html>

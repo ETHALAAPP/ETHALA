@@ -1,7 +1,8 @@
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Outlet, useLocation, useNavigationType } from "react-router-dom";
 
-import { hasSession, isFocusScreen } from "@/data/navigation";
+import { hasSession, isConversationPath, isFocusScreen, splitPageKey } from "@/data/navigation";
+import { useIsWide } from "@/hooks/use-mobile";
 import { resolveWorkspace, type Workspace } from "@/data/workspace";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
@@ -30,20 +31,49 @@ import { isNavigable, workspaceDestinations, type NavContext } from "./workspace
  * (`BackSlotContext`), so the control has the same place as on a flow step and
  * stays in view while the page scrolls (Nidz 1.4 corrections).
  */
+/** Rendered beside the routed screen, inside its Suspense boundary: it mounts
+    only once the screen's code has loaded, and says so before paint. */
+function RouteReady({ onReady }: { onReady: (ready: true) => void }) {
+  useLayoutEffect(() => onReady(true), [onReady]);
+  return null;
+}
+
 export default function Layout() {
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
   const navigationType = useNavigationType();
+  /* A master–detail screen swapping its pane beside a list that stays put
+     (Paramètres' rail, Messages from 1024 px) marks the navigation `inPlace`:
+     neither the scroll nor the focus moves — the person is still where they
+     chose. The page decides whether its pane needs to come into view. */
+  const inPlace = Boolean((location.state as { inPlace?: unknown } | null)?.inPlace);
+  const wide = useIsWide();
+  /* ETHALA 1.5 (D05): below 1024 px a conversation is a screen of its own. */
+  const bare = !wide && isConversationPath(pathname);
+  /* One key per screen as the person sees it: a wide master–detail page is
+     one screen whichever row is open; so is a phone's conversation when its
+     address settles from the profile's door (`/messages/to/…`) to its own. */
+  const pageKey = bare ? "/messages/:conversation" : (wide && splitPageKey(pathname)) || pathname;
   const { state } = useDemo();
   /* The header's back slot, as state so screens re-render into it once the
      header has mounted. */
   const [backSlot, setBackSlot] = useState<HTMLElement | null>(null);
+  const [routeReady, setRouteReady] = useState(false);
 
   /* A new screen starts at its top. React Router resets nothing, so a tab
      tapped from far down a long list opened its destination part-way down
      (Audit 1.3 LOT 04 review). Back and Forward (POP) keep the browser's own
-     scroll restoration. */
+     scroll restoration.
+     ETHALA 1.5: only a NEW screen. A screen that rewrites its own address
+     (filters, List/Map — a replace on the same path) right after a Back or a
+     reload changed `navigationType` alone, and that jumped the page to its
+     top and pulled focus to the heading mid-task. */
+  /* Null until the first run: arriving in the shell from a flow screen is a new screen too. */
+  const shownPath = useRef<string | null>(null);
   useEffect(() => {
-    if (navigationType === "POP") return;
+    if (shownPath.current === pathname) return;
+    shownPath.current = pathname;
+    if (navigationType === "POP" || inPlace) return;
     window.scrollTo({ top: 0, behavior: "auto" });
     /* …and focus moves to its heading, as FlowScreen does for every step: a
        screen-reader user hears where they arrived instead of nothing, and a
@@ -56,7 +86,7 @@ export default function Layout() {
       /* VISIBLE heading only: while the new screen's code loads, React keeps
          the previous screen mounted but hidden, and focusing its heading
          silently fails. */
-      const heading = [...document.querySelectorAll<HTMLElement>("main h1")].find(
+      const heading = [...document.querySelectorAll<HTMLElement>("main h1, h1[data-screen-heading]")].find(
         (h) => h.getClientRects().length > 0,
       );
       if (heading) {
@@ -69,7 +99,7 @@ export default function Layout() {
     };
     handle = window.requestAnimationFrame(focusHeading);
     return () => window.cancelAnimationFrame(handle);
-  }, [pathname, navigationType]);
+  }, [pathname, navigationType, inPlace]);
 
   /* Which workspace's chrome to draw. The PATH decides when it belongs to one
      side — so a public sitter profile, an owner-side screen living under
@@ -90,6 +120,16 @@ export default function Layout() {
     focus: isFocusScreen(pathname),
   };
   const hasBar = isNavigable(workspaceDestinations(workspace, navContext));
+
+  if (bare) {
+    return (
+      <div key={pageKey} className="page-in">
+        <Suspense fallback={<RouteLoading />}>
+          <Outlet />
+        </Suspense>
+      </div>
+    );
+  }
 
   return (
     /* `has-bottom-nav` reserves scroll padding under the mobile bar, so a
@@ -114,10 +154,11 @@ export default function Layout() {
             screen's code loads — only the page area waits. Keyed on the path
             so each arrival plays the one entrance (`page-in`: 6px rise, 220ms
             ease-out, from an almost-visible first frame). */}
-        <div key={pathname} className="page-in">
+        <div key={pageKey} className="page-in">
           <BackSlotContext.Provider value={backSlot}>
             <Suspense fallback={<RouteLoading />}>
               <Outlet />
+              <RouteReady onReady={setRouteReady} />
             </Suspense>
           </BackSlotContext.Provider>
         </div>
@@ -125,7 +166,10 @@ export default function Layout() {
       {/* Below md, when the bottom bar is there, the footer would be a second
           navigation under the first (Audit 1.3 LOT 09). Help and Policies
           stay one tap away in Compte, which is in the bar. */}
-      <Footer hideOnMobile={hasBar || navContext.focus} />
+      {/* Not before the first screen's code has arrived: drawn under the
+          loading state, the footer sat in view and was then pushed out by the
+          page (CLS 0.105 on desktop Explorer, ETHALA 1.5 Phase 12). */}
+      {routeReady && <Footer hideOnMobile={hasBar || navContext.focus} />}
       <WorkspaceNav workspace={workspace} context={navContext} />
     </div>
   );

@@ -84,7 +84,7 @@ export default function PortfolioSection({
                   </span>
                 </p>
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{localized(item.caption, locale)}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{formatDate(item.createdAt, locale)}</p>
+                <p className="mt-1 text-caption text-muted-foreground">{formatDate(item.createdAt, locale)}</p>
               </div>
             </li>
           );

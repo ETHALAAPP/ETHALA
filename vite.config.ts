@@ -1,10 +1,31 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
+import { execSync } from "node:child_process";
 import { VitePWA } from "vite-plugin-pwa";
 
+/** ETHALA 1.5 (D17): the build identifier shown in Paramètres, injected at
+    build time — the UTC date and the short commit (« -dirty » when the tree
+    had local changes), or `dev` on the dev server. Never hand-edited: a
+    hand-edited constant is how « 1.0 » ended up on a 1.5 build (OWN-018). */
+function buildId(command: "build" | "serve"): string {
+  if (command !== "build") return "dev";
+  const date = new Date().toISOString().slice(0, 10);
+  try {
+    const commit = execSync("git describe --always --dirty --abbrev=7", { stdio: ["ignore", "pipe", "ignore"] })
+      .toString()
+      .trim();
+    return commit ? `${date} · ${commit}` : date;
+  } catch {
+    return date;
+  }
+}
+
 // https://vitejs.dev/config/
-export default defineConfig(() => ({
+export default defineConfig(({ command }) => ({
+  define: {
+    __ETHALA_BUILD__: JSON.stringify(buildId(command)),
+  },
   server: {
     host: "::",
     port: 8080,

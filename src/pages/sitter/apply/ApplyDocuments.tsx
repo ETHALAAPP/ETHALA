@@ -78,10 +78,13 @@ function SlotPicker({
   return (
     <section aria-labelledby={headingId} className="space-y-3">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id={headingId} className="text-name font-semibold text-foreground">
+        <h2 id={headingId} tabIndex={-1} className="text-name font-semibold text-foreground focus:outline-none">
           {slot === "selfie" ? t("admission.identity.selfieTitle") : t(`admission.identity.slot.${slot}`)}
         </h2>
-        {!current && <span className="text-sm font-medium text-muted-foreground">{t("admission.identity.missing")}</span>}
+        {/* The slot's state in words (ETHALA 1.5, SIT-006). */}
+        <span className={cn("text-sm font-medium", current ? "text-foreground" : "text-muted-foreground")}>
+          {current ? t("catalogue.chosen") : t("admission.identity.missing")}
+        </span>
       </div>
 
       {current && !choosing && (
@@ -141,14 +144,16 @@ function SlotPicker({
                     }}
                     className={cn(
                       "relative block cursor-pointer rounded-2xl bg-card p-2 shadow-card outline-none ring-offset-2 ring-offset-background transition-transform duration-150 ease-out active:scale-[0.97]",
-                      "peer-focus-visible:ring-2 peer-focus-visible:ring-ring",
-                      selected && "ring-2 ring-primary",
+                      "peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring",
+                      /* Le Fil: the selection is the ink outline and the
+                         check badge, never the action colour. */
+                      selected && "ring-2 ring-[hsl(var(--select-outline))]",
                     )}
                   >
                     <Specimen specimen={s} className="rounded-xl" />
                     {/* Selection is not only a ring: focus draws one too. */}
                     {selected && (
-                      <span className="absolute end-1 top-1 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-card">
+                      <span className="absolute end-1 top-1 flex size-6 items-center justify-center rounded-full bg-foreground text-background shadow-card">
                         <Check className="size-4" aria-hidden="true" />
                       </span>
                     )}
@@ -184,6 +189,7 @@ export default function ApplyDocuments() {
     return { ...restored, documentType: "nationalId" as const, front: null, back: null };
   };
   const save = useSave({ scope: SCOPE, watch: (s) => s.sitter?.application.identity ?? null });
+  const [tried, setTried] = useState(false);
   const [materials, setMaterials] = useDraftField<IdentityMaterials>(
     SCOPE,
     "materials",
@@ -200,6 +206,14 @@ export default function ApplyDocuments() {
   const expired = documentExpired(materials, todayISO);
 
   const submit = (force = false) => {
+    if (missing.length > 0) {
+      /* SIT-006: the action stays reachable and says what is missing; a
+         press takes the sitter to the first missing piece. */
+      setTried(true);
+      document.getElementById(`slot-${missing[0]}`)?.focus();
+      document.getElementById(`slot-${missing[0]}`)?.scrollIntoView({ block: "center" });
+      return;
+    }
     const saved = save.save({ type: "setApplicationIdentity", identity: materials }, { force });
     if (saved) back(saved, { guided: missing.length === 0 });
   };
@@ -219,16 +233,30 @@ export default function ApplyDocuments() {
         progress={progress}
         headerExtra={<DraftNotice save={save} />}
         action={
-          <Button size="lg" onClick={() => submit()} disabled={missing.length > 0}>
+          <Button
+            size="lg"
+            onClick={() => submit()}
+            aria-disabled={missing.length > 0 || undefined}
+            aria-describedby={missing.length > 0 ? "identity-missing" : undefined}
+          >
             {progress ? t("admission.saveContinue") : t("sitterSections.save")}
           </Button>
+        }
+        footNote={
+          missing.length > 0 ? (
+            <p id="identity-missing" aria-live="polite" className={cn("text-sm", tried ? "font-medium text-destructive" : "text-muted-foreground")}>
+              {t("admission.identity.stillMissing", {
+                list: missing.map((slot) => t(`admission.identity.slot.${slot}`)).join(", "),
+              })}
+            </p>
+          ) : undefined
         }
       >
         <div className="space-y-10">
           <DemoNotice compact title={t("admission.identity.demoTitle")} body={t("admission.identity.demoBody")} />
 
           <div>
-            <p id="doc-type" className="mb-3 text-[0.9375rem] font-medium text-foreground">
+            <p id="doc-type" className="mb-3 text-ui font-medium text-foreground">
               {t("admission.identity.typeLabel")}
             </p>
             <OptionGroup
@@ -260,15 +288,7 @@ export default function ApplyDocuments() {
             ))}
 
           <div aria-live="polite" className="space-y-2">
-            {missing.length > 0 ? (
-              <p className="text-base text-muted-foreground">
-                {t("admission.identity.stillMissing", {
-                  list: missing.map((slot) => t(`admission.identity.slot.${slot}`)).join(", "),
-                })}
-              </p>
-            ) : (
-              <p className="text-base font-medium text-foreground">{t("admission.identity.complete")}</p>
-            )}
+            {missing.length === 0 && <p className="text-base font-medium text-foreground">{t("admission.identity.complete")}</p>}
             {expired && <p className="text-base text-brand">{t("admission.identity.expiredWarning")}</p>}
           </div>
 

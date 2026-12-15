@@ -1,12 +1,13 @@
 import { useEffect, useId, useState, type ReactNode, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { Ban, CalendarDays, CalendarX, Check, FlaskConical, MapPin, MessageCircle, Star, Undo2, UserRound, X } from "lucide-react";
+import { Ban, CalendarDays, CalendarX, FlaskConical, MapPin, MessageCircle, Star, Undo2, UserRound, X } from "lucide-react";
 
 import { CARE_ICON } from "@/components/icons/domain-icons";
 import { AnimalPortrait } from "@/components/illustrations/animals";
 import { KindTag } from "@/components/posts/post-ui";
 import { categoryText, petFacts } from "@/components/request/pet-facts";
+import { Rail, type RailStep } from "@/components/shared/Rail";
 import StatusBadge, { type StatusKey } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -28,7 +29,7 @@ import { useAppLocale } from "@/hooks/use-locale";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
 import { formatDate, formatDateRange, toISODate } from "@/utils/dates";
-import { formatDZD, isolate } from "@/utils/format";
+import { formatDZD, initialsOf, isolate } from "@/utils/format";
 import { DraftNotice } from "@/components/shared/SaveFeedback";
 import { clearDraft, discardDraft, hasDraftFromEarlierVisit, useDraftField } from "@/hooks/use-form-draft";
 
@@ -54,7 +55,7 @@ export function TrackingHeader({ pet, status, kind }: { pet: SharedPet; status: 
         <h1 className="break-words text-h1 font-semibold text-foreground">
           <bdi>{pet.name}</bdi>
         </h1>
-        <p className="mt-0.5 break-words text-[0.9375rem] text-muted-foreground">
+        <p className="mt-0.5 break-words text-ui text-muted-foreground">
           {parts.map((part, i) => (
             <span key={i}>
               {i > 0 && <span aria-hidden="true"> · </span>}
@@ -104,7 +105,7 @@ export function ChosenSitter({
           <img src={sitter.photoUrl} alt="" className="size-14 shrink-0 rounded-full object-cover" />
         ) : (
           <span aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xl font-semibold text-brand">
-            {name.charAt(0)}
+            {initialsOf(name)}
           </span>
         )}
         <div className="min-w-0 flex-1">
@@ -121,10 +122,10 @@ export function ChosenSitter({
         </div>
         {rate && (
           <p className="shrink-0 text-end">
-            <span className="block whitespace-nowrap text-[0.9375rem] font-semibold tabular-nums text-foreground">
+            <span className="block whitespace-nowrap text-ui font-semibold tabular-nums text-foreground">
               {formatDZD(rate.amount, lng)}
             </span>
-            <span className="block text-xs text-muted-foreground">{t(CARE_UNIT_KEY[rate.careType])}</span>
+            <span className="block text-caption text-muted-foreground">{t(CARE_UNIT_KEY[rate.careType])}</span>
           </p>
         )}
       </div>
@@ -145,7 +146,7 @@ export function ChosenSitter({
           </Button>
         </div>
       )}
-      {rate && <p className="mt-3 text-xs text-muted-foreground">{t("tracking.rateNote")}</p>}
+      {rate && <p className="mt-3 text-caption text-muted-foreground">{t("tracking.rateNote")}</p>}
     </section>
   );
 }
@@ -189,8 +190,8 @@ export function CareFacts({
               <Icon className="size-5" />
             </span>
             <div className="min-w-0">
-              <dt className="text-xs text-muted-foreground">{label}</dt>
-              <dd className="mt-0.5 break-words text-[0.9375rem] font-semibold text-foreground">
+              <dt className="text-caption text-muted-foreground">{label}</dt>
+              <dd className="mt-0.5 break-words text-ui font-semibold text-foreground">
                 <bdi>{value}</bdi>
               </dd>
             </div>
@@ -198,19 +199,19 @@ export function CareFacts({
         ))}
       </dl>
       <div className="mt-5">
-        <h3 className="text-[0.9375rem] font-semibold text-foreground">{t("request.summary.needs")}</h3>
+        <h3 className="text-ui font-semibold text-foreground">{t("request.summary.needs")}</h3>
         <p dir="auto" className="mt-1 max-w-[64ch] whitespace-pre-line text-base leading-relaxed text-foreground">
           {needs}
         </p>
       </div>
       {facts.length > 0 && (
         <div className="mt-5">
-          <h3 className="text-[0.9375rem] font-semibold text-foreground">{t("request.summary.aboutPet", { name: isolate(pet.name) })}</h3>
+          <h3 className="text-ui font-semibold text-foreground">{t("request.summary.aboutPet", { name: isolate(pet.name) })}</h3>
           <dl className="mt-2 grid gap-x-4 gap-y-2 sm:grid-cols-2">
             {facts.map((fact) => (
               <div key={fact.key} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-border/70 pb-2 sm:block sm:border-0 sm:pb-0">
                 <dt className="text-sm text-muted-foreground">{fact.label}</dt>
-                <dd className="text-[0.9375rem] text-foreground">
+                <dd className="text-ui text-foreground">
                   <bdi>{fact.value}</bdi>
                 </dd>
               </div>
@@ -261,79 +262,46 @@ export function CareTimeline({
         ? t(`tracking.step.${step.key}.${kind}`)
         : t(`tracking.step.${step.key}`);
   const EndIcon = ending ? ENDING_ICON[ending.key] : null;
+  /* « Le Fil » (1.5): the steps sit on the rail; each says its state in
+     words under its label, the knot only repeats it. */
+  const railSteps: RailStep[] = steps.map((step) => ({
+    key: step.key,
+    state: step.state,
+    label: label(step),
+    stateText: (
+      <>
+        {t(`tracking.state.${step.state}`)}
+        {step.at && (
+          <>
+            <span aria-hidden="true"> · </span>
+            <time dateTime={step.at}>{dayOf(step.at, lng)}</time>
+          </>
+        )}
+      </>
+    ),
+    hint: hints[step.key],
+  }));
   return (
     <section aria-labelledby="tracking-timeline">
       <h2 id="tracking-timeline" className="text-title font-semibold text-foreground">
         {t("tracking.title")}
       </h2>
-      <ol role="list" className="mt-4">
-        {steps.map((step, i) => {
-          const linked = i < steps.length - 1 || ending !== null;
-          return (
-            <li key={step.key} className="relative flex gap-3.5 pb-6 last:pb-0" aria-current={step.state === "current" ? "step" : undefined}>
-              {linked && (
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "absolute bottom-1 start-[calc(1rem-1px)] top-[2.375rem] w-0.5 rounded-full",
-                    step.state === "done" ? "bg-primary" : "bg-border",
-                  )}
-                />
-              )}
-              <StepMarker state={step.state} />
-              <div className="min-w-0 flex-1 pt-1">
-                <p className={cn("font-semibold leading-snug", step.state === "upcoming" ? "text-muted-foreground" : "text-foreground")}>
-                  {label(step)}
-                  <span className="sr-only"> — {t(`tracking.state.${step.state}`)}</span>
-                </p>
-                {step.at && (
-                  <p className="mt-0.5 text-sm text-muted-foreground">
-                    <time dateTime={step.at}>{dayOf(step.at, lng)}</time>
-                  </p>
-                )}
-                {hints[step.key] && <div className="mt-1.5 max-w-[60ch] text-sm leading-relaxed text-foreground">{hints[step.key]}</div>}
-              </div>
-            </li>
-          );
-        })}
-        {ending && EndIcon && (
-          <li className="flex gap-3.5">
-            {/* An ending is a fact, not a warning nor an action: neutral, its
-                icon and words carry it (terracotta stays for people, limits
-                and the one action that ends something). */}
-            <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground">
-              <EndIcon className="size-4" />
-            </span>
-            <div className="min-w-0 flex-1 pt-1">
-              <p className="font-semibold leading-snug text-foreground">{t(`tracking.ending.${ending.key}`)}</p>
-              {ending.at && (
-                <p className="mt-0.5 text-sm text-muted-foreground">
-                  <time dateTime={ending.at}>{dayOf(ending.at, lng)}</time>
-                </p>
-              )}
-              {endingBody && <div className="mt-1.5 max-w-[60ch] text-sm leading-relaxed text-foreground">{endingBody}</div>}
-            </div>
-          </li>
-        )}
-      </ol>
+      <Rail
+        className="mt-3"
+        steps={railSteps}
+        ending={
+          ending && EndIcon
+            ? {
+                icon: <EndIcon />,
+                label: t(`tracking.ending.${ending.key}`),
+                stateText: ending.at ? <time dateTime={ending.at}>{dayOf(ending.at, lng)}</time> : undefined,
+                body: endingBody,
+              }
+            : null
+        }
+      />
     </section>
   );
-}
-
-function StepMarker({ state }: { state: TrackStep["state"] }) {
-  if (state === "done")
-    return (
-      <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-        <Check className="size-4" strokeWidth={2.75} />
-      </span>
-    );
-  if (state === "current")
-    return (
-      <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-card shadow-[inset_0_0_0_2px_hsl(var(--primary))]">
-        <span className="size-2.5 rounded-full bg-primary" />
-      </span>
-    );
-  return <span aria-hidden="true" className="size-8 shrink-0 rounded-full border-2 border-dashed border-input bg-card" />;
 }
 
 /* ------------------------------------------------------------- review */
@@ -436,10 +404,10 @@ export function CareReview({
             }}
           />
           <fieldset aria-describedby={missing ? `${id}-missing` : undefined}>
-            <legend className="text-[0.9375rem] font-medium text-foreground">{t("tracking.review.lead", { name: isolate(sitterName) })}</legend>
+            <legend className="text-ui font-medium text-foreground">{t("tracking.review.lead", { name: isolate(sitterName) })}</legend>
             <div className="mt-2 flex gap-1">
               {RATINGS.map((n) => (
-                <label key={n} className="group relative flex size-11 cursor-pointer items-center justify-center rounded-full has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
+                <label key={n} className="group relative flex size-11 cursor-pointer items-center justify-center rounded-full has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring">
                   <input
                     type="radio"
                     name={`${id}-rating`}
@@ -469,7 +437,7 @@ export function CareReview({
               </p>
             )}
           </fieldset>
-          <label htmlFor={`${id}-body`} className="mt-4 block text-[0.9375rem] font-medium text-foreground">
+          <label htmlFor={`${id}-body`} className="mt-4 block text-ui font-medium text-foreground">
             {t("tracking.review.bodyLabel")}
           </label>
           <Textarea

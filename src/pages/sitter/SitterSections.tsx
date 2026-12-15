@@ -144,38 +144,55 @@ function Section({
  *
  * "No" (I cannot) and "never encountered" (I have not had the case) are
  * different facts, and the admission review needs every capability answered
- * one way or the other. `unknown` still selects nothing; its chip clears the
- * row, as in `DeclaredField`.
+ * one way or the other. A stored `unknown` selects nothing; there is no chip
+ * for it, because the save refuses it (SIT-013).
  */
 function CapabilityField({
   label,
   value,
   onChange,
+  missing = false,
+  groupRef,
 }: {
   label: string;
   value: Capability;
   onChange: (next: Capability) => void;
+  /** Shown once a save was refused with this question unanswered. */
+  missing?: boolean;
+  groupRef?: (el: HTMLDivElement | null) => void;
 }) {
   const { t } = useTranslation();
   const id = useId();
+  const errorId = `${id}-missing`;
   return (
-    <div>
-      <p id={id} className="text-[0.9375rem] font-medium text-foreground">
+    <div ref={groupRef}>
+      <p id={id} className="text-ui font-medium text-foreground">
         {label}
       </p>
       <ChipGroup
         className="mt-2"
         labelledBy={id}
+        describedBy={missing ? errorId : undefined}
         value={value === "unknown" ? null : value}
         onChange={onChange}
-        options={CAPABILITY_OPTIONS.map((option) => ({
+        /* ETHALA 1.5 (SIT-013): a required question offers the three answers
+           the admission accepts. The old « Ne pas répondre » chip selected
+           `unknown`, which the save then refused. */
+        options={REQUIRED_ANSWERS.map((option) => ({
           value: option,
           label: option === "notEncountered" ? t("admission.capability.notEncountered") : t(`pets.declared.${option}`),
         }))}
       />
+      {missing && (
+        <p id={errorId} className="mt-1.5 text-sm font-medium text-destructive">
+          {t("admission.capability.missing")}
+        </p>
+      )}
     </div>
   );
 }
+
+const REQUIRED_ANSWERS = CAPABILITY_OPTIONS.filter((option) => option !== "unknown");
 
 /**
  * What the sitter has actually done (§54).
@@ -228,7 +245,9 @@ export function SectionExperience() {
     validate: listOf(SPECIES),
   });
   const [error, setError] = useState<string>();
+  const [showMissing, setShowMissing] = useState(false);
   const speciesRef = useRef<HTMLFieldSetElement>(null);
+  const questionRefs = useRef(new Map<string, HTMLDivElement>());
 
   const save = ({ force }: { force: boolean }) => {
     if (!profile) return false;
@@ -240,6 +259,8 @@ export function SectionExperience() {
     const missing = REQUIRED_CAPABILITIES.find((key) => answers[key] === "unknown");
     if (missing) {
       setError(t("admission.capability.required"));
+      setShowMissing(true);
+      questionRefs.current.get(missing)?.querySelector<HTMLElement>('[role="radio"]')?.focus();
       return false;
     }
     const parsedYears = Number(years);
@@ -271,7 +292,7 @@ export function SectionExperience() {
       footNote={<DemoLine>{t("sitterExperience.demoNote")}</DemoLine>}
     >
       <fieldset ref={speciesRef} tabIndex={-1} className="focus:outline-none">
-        <legend className="mb-3 text-[0.9375rem] font-medium text-foreground">{t("sitterFlow.about.speciesLabel")}</legend>
+        <legend className="mb-3 text-ui font-medium text-foreground">{t("sitterFlow.about.speciesLabel")}</legend>
         <div className="flex flex-wrap gap-2">
           {SPECIES.map((s) => (
             <Chip
@@ -309,6 +330,11 @@ export function SectionExperience() {
           key={key}
           label={t(`sitterExperience.${key}.label`)}
           value={answers[key]}
+          missing={showMissing && answers[key] === "unknown"}
+          groupRef={(el) => {
+            if (el) questionRefs.current.set(key, el);
+            else questionRefs.current.delete(key);
+          }}
           onChange={(next) => {
             setAnswers((prev) => ({ ...prev, [key]: next }));
             setError(undefined);

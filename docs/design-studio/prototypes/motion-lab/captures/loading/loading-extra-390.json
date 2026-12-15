@@ -1,0 +1,41 @@
+{
+ "mapInView": {
+  "off": false,
+  "spin": "running",
+  "shown": true,
+  "mapTop": 511
+ },
+ "scrolledAway": {
+  "off": true,
+  "spin": "paused",
+  "shown": true,
+  "mapTop": 11505
+ },
+ "scrolledBack": {
+  "off": false,
+  "spin": "running",
+  "shown": true,
+  "mapTop": 511
+ },
+ "bd": [
+  {
+   "x": 16,
+   "y": 142.265625,
+   "width": 358,
+   "height": 560
+  },
+  {
+   "x": 16,
+   "y": 295.265625,
+   "width": 358,
+   "height": 407
+  }
+ ],
+ "backdrop": {
+  "hidden": true,
+  "focus": "filters-trigger",
+  "expanded": "false"
+ },
+ "scrollBefore": 2407,
+ "scrollAfter": 2407
+}

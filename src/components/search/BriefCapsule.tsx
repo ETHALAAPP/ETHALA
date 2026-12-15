@@ -69,8 +69,8 @@ export default function BriefCapsule({
             pet-sitter · Al…" hid the very part that decides the results. The
             capsule grows to a stadium; the portrait and the action stay
             centred at its ends. */}
-        <bdi className="block break-words text-[0.9375rem] font-semibold leading-tight text-foreground">{title}</bdi>
-        <span className="mt-0.5 block break-words text-[0.8125rem] leading-snug text-muted-foreground">
+        <bdi className="block break-words text-ui font-semibold leading-tight text-foreground">{title}</bdi>
+        <span className="mt-0.5 block break-words text-caption leading-snug text-muted-foreground">
           {parts.length === 0
             ? emptyText
             : parts.map((part, i) => (
@@ -88,7 +88,7 @@ export default function BriefCapsule({
         <SlidersHorizontal className="size-4" />
         <span className="hidden min-[360px]:inline">{actionText}</span>
         {count > 0 && (
-          <span className="flex size-5 items-center justify-center rounded-full bg-primary-foreground text-[0.6875rem] font-bold text-primary">
+          <span className="flex size-5 items-center justify-center rounded-full bg-primary-foreground text-xs font-bold text-primary">
             {count}
           </span>
         )}
@@ -99,7 +99,7 @@ export default function BriefCapsule({
   const cls = cn(
     "group flex w-full items-center gap-3 rounded-full bg-card p-1.5 shadow-raised",
     "transition-transform duration-150 ease-out active:scale-[0.99]",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+    "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-[3px]",
     className,
   );
 

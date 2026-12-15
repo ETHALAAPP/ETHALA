@@ -37,7 +37,7 @@ import { useAppLocale } from "@/hooks/use-locale";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
 import { formatDate, formatRelativeTime, toISODate, today } from "@/utils/dates";
-import { formatDZD, isolate } from "@/utils/format";
+import { formatDZD, initialsOf, isolate } from "@/utils/format";
 
 /**
  * One of the owner's PUBLISHED requests, as a tracking space (ETHALA 1.0
@@ -287,7 +287,7 @@ export default function OwnerPostDetail() {
                   aria-expanded={showOthers}
                   aria-controls="post-other-proposals"
                   onClick={() => setShowOthers((v) => !v)}
-                  className="-ms-3 inline-flex min-h-11 items-center gap-2 rounded-full px-3 font-semibold text-foreground transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="-ms-3 inline-flex min-h-11 items-center gap-2 rounded-full px-3 font-semibold text-foreground transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
                 >
                   {t("ownerPost.otherProposals", { count: others.length })}
                   <ChevronDown className={cn("size-4 transition-transform duration-200 ease-out", showOthers && "rotate-180")} aria-hidden="true" />
@@ -413,7 +413,7 @@ function ProposalCard({
           <img src={sitter.photoUrl} alt="" className="size-12 shrink-0 rounded-full object-cover" />
         ) : (
           <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-soft text-lg font-semibold text-brand">
-            {name.charAt(0)}
+            {initialsOf(name)}
           </span>
         )}
         <div className="min-w-0 flex-1">
@@ -434,7 +434,7 @@ function ProposalCard({
             <span className="block whitespace-nowrap font-semibold tabular-nums text-foreground">
               {formatDZD(proposal.displayedRate.amount, locale)}
             </span>
-            <span className="block text-xs text-muted-foreground">{t(CARE_UNIT_KEY[proposal.displayedRate.careType])}</span>
+            <span className="block text-caption text-muted-foreground">{t(CARE_UNIT_KEY[proposal.displayedRate.careType])}</span>
           </p>
         )}
       </div>
@@ -446,7 +446,7 @@ function ProposalCard({
       )}
       {compat && <CompatLine compat={compat} perspective="owner" className="mt-3" />}
       {proposal.message && (
-        <p dir="auto" className="mt-3 whitespace-pre-line rounded-2xl bg-secondary/70 p-3 text-[0.9375rem] leading-relaxed text-foreground">
+        <p dir="auto" className="mt-3 whitespace-pre-line rounded-2xl bg-secondary/70 p-3 text-ui leading-relaxed text-foreground">
           {proposal.message}
         </p>
       )}

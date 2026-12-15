@@ -64,6 +64,8 @@ const MESSAGES: NavDestination = {
   labelKey: "nav.messages",
   badgeLabelKey: "nav.messagesUnread",
   icon: MessageCircle,
+  /* From 1024 px a conversation opens beside the list, under this tab (D05). */
+  owns: [`${MESSAGES_PATH}/*`],
 };
 
 const ACCOUNT: NavDestination = {

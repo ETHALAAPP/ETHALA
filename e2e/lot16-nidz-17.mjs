@@ -79,12 +79,20 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   const create = page.getByRole("link", { name: "Open an account" });
   const signIn = page.getByRole("link", { name: "Sign in" });
   check(`welcome @${viewport.width}: both actions in the first screen`, (await inViewport(page, create)) && (await inViewport(page, signIn)));
+  /* Updated in ETHALA 1.5 (Gate B Q3): the role is chosen on this screen, so
+     the hero carries exactly the two account actions and the only other
+     controls in main are the two chapters' arrows. Retired in ETHALA 1.5:
+     « exactly two controls in main ». */
+  const heroActions = await page.locator("section.entry-hero a, section.entry-hero button").count();
+  const arrows = await page.locator("#journeys li a").count();
   const actions = await page.locator("main a, main button").count();
-  check(`welcome @${viewport.width}: nothing else to press under the actions`, actions === 2, `${actions} controls in main`);
-  /* ETHALA 1.0: the scene is edge to edge, behind the text — not an image
-     inside main. (Retired: « exactly one image in main ».) */
-  const art = await page.locator("picture img").first().boundingBox();
-  check(`welcome @${viewport.width}: the illustration fills the screen edge to edge`, Boolean(art) && art.x <= 0 && art.width >= viewport.width && art.height >= viewport.height - 1, JSON.stringify(art));
+  check(`welcome @${viewport.width}: the hero carries the two account actions, the chapters one arrow each, nothing else`, heroActions === 2 && arrows === 2 && actions === 4, `${heroActions} in the hero, ${arrows} arrows, ${actions} in main`);
+  /* Updated in ETHALA 1.5 (Gate B Q2): the signature picture (the woman with
+     her dog and cat) is the hero's own image, whole, starting in the first
+     screen, the full width of a phone. Retired in ETHALA 1.5: « the
+     illustration fills the screen edge to edge, behind the text » (1.0). */
+  const art = await page.locator("img.entry-hero-art").boundingBox();
+  check(`welcome @${viewport.width}: the signature picture starts in the first screen, full width`, Boolean(art) && art.y < viewport.height && art.width >= viewport.width * 0.9, JSON.stringify(art));
   await context.close();
 }
 
@@ -109,6 +117,10 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   await btn(page, "Continue").click();
   await page.waitForURL(/\/register\/code/);
   check("code: says no SMS was sent", await page.getByText("No SMS was sent").isVisible());
+  /* Updated in ETHALA 1.5 (OWN-003): the other half — nothing on the step may
+     say a code was sent (the field's label used to read « Code sent to … »). */
+  const codeText = await page.locator("body").innerText();
+  check("code: nothing says a code was sent", !/(?<!no )code (was )?sent|sent (you )?a code/i.test(codeText), codeText.slice(0, 400));
   await btn(page, "Continue").click();
   check("code: fewer than 6 digits is refused", /\/register\/code/.test(page.url()) && (await page.getByText("Type the 6 digits.").isVisible()));
   await page.locator('input[autocomplete="one-time-code"]').fill("123456");
@@ -175,7 +187,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   await context.close();
 }
 
-/* ------------------------------------ 5. the animal grid and its blur */
+/* ------------------------------------ 5. the animal grid and its selection */
 {
   const { context, page } = await open({ state: state() });
   await page.goto(`${BASE}/owner/need/pet`);
@@ -188,22 +200,22 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   check("Continue is disabled with nothing chosen", await btn(page, "Continue").isDisabled());
   check("no settings gear on the step", (await page.getByRole("link", { name: "Settings" }).count()) === 0);
   await btn(page, "Rabbit").click();
-  /* Only the PICTURE of the others recedes; their label stays legible. */
+  /* Updated in ETHALA 1.5 (UX architecture « Picker »): the chosen card has
+     an ink outline and the word « Selected »; the others are left as they
+     were. Retired: « the others' pictures recede (blur) » — the blur made
+     every alternative look unavailable. */
   await page.waitForTimeout(300);
-  const receded = await page.evaluate(() =>
+  const untouched = await page.evaluate(() =>
     [...document.querySelectorAll('button[aria-pressed="false"]')].every((e) => {
       const art = getComputedStyle(e.firstElementChild);
-      return art.filter.includes("blur") && Number(art.opacity) < 1 && !getComputedStyle(e).filter.includes("blur");
+      return art.filter === "none" && Number(art.opacity) === 1;
     }),
   );
-  check("choosing one: it is pressed, the others' pictures recede (blur), not their labels", (await btn(page, "Rabbit").getAttribute("aria-pressed")) === "true" && receded);
-  check("the receded cards keep their accessible names", (await btn(page, "Cat").count()) === 1);
-  await btn(page, "Rabbit").click();
-  /* The blur eases out over 200ms: read it once the transition is over. */
-  const restored = await page
-    .waitForFunction(() => [...document.querySelectorAll("button[aria-pressed]")].every((e) => !getComputedStyle(e.firstElementChild).filter.includes("blur")), null, { timeout: 2000 })
-    .then(() => true, () => false);
-  check("tapping it again deselects and restores the grid", (await page.locator('button[aria-pressed="true"]').count()) === 0 && restored);
+  const rabbit = btn(page, "Rabbit");
+  check("choosing one: it is pressed, outlined in ink and says « Selected »", (await rabbit.getAttribute("aria-pressed")) === "true" && (await rabbit.locator("[data-chosen]").innerText()).includes("Selected") && (await rabbit.evaluate((e) => getComputedStyle(e, "::after").boxShadow.includes("inset"))));
+  check("the other cards are neither dimmed nor blurred, and keep their names", untouched && (await btn(page, "Cat").count()) === 1);
+  await rabbit.click();
+  check("tapping it again deselects it", (await page.locator('button[aria-pressed="true"]').count()) === 0 && (await page.locator("[data-chosen]").count()) === 0);
   await btn(page, "Other").click();
   await btn(page, "Continue").click();
   check("« Other » needs a name before continuing", /need\/pet/.test(page.url()) && (await page.getByRole("alert").count()) > 0);
@@ -349,14 +361,22 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   const pet = { id: "pet-1", name: "Mimi", species: "cat", kindId: null, kindOther: "", age: "", ageInfo: null, otherCategory: "", needsStatus: "nothing", sex: "unknown", notes: "", care: {}, details: {} };
   const need = { species: "cat", kindId: null, petId: "pet-1", wilayaCode: null, communeCode: null, dates: null, careType: null, maxPrice: null, step: "location", updatedAt: new Date().toISOString() };
   const { context, page } = await open({ state: state({ pets: [pet], need }) });
+  /* Updated in ETHALA 1.5 (D07, OWN-013): the default tab is kept (Received,
+     nothing sent yet); its empty state names the draft and leads to Sent,
+     the only tab that shows the Draft card. */
   await page.goto(`${BASE}/owner/requests`);
   const draft = page.getByRole("link", { name: /Care for\W*Mimi/ });
-  check("an unfinished request is a Draft card under the controls", await draft.isVisible());
+  check("Received stays the default and names the unsent draft", /requests$|tab=received/.test(page.url()) && (await page.getByText(/Not sent yet:\W*Care for\W*Mimi/).isVisible()) && (await draft.count()) === 0);
+  await page.getByRole("button", { name: "See my drafts" }).click();
+  check("an unfinished request is a Draft card under Sent", /tab=sent/.test(page.url()) && (await draft.isVisible()));
   await page.reload();
   check("…that survives a reload", await page.getByRole("link", { name: /Care for\W*Mimi/ }).isVisible());
+  await page.goto(`${BASE}/owner/requests?tab=validated`);
+  check("…and is not shown under Confirmed", (await page.getByRole("link", { name: /Care for\W*Mimi/ }).count()) === 0);
+  await page.goto(`${BASE}/owner/requests?tab=sent`);
   await draft.click();
   check("…and resumes at the step it reached", /need\/location/.test(page.url()));
-  await page.goto(`${BASE}/owner/requests`);
+  await page.goto(`${BASE}/owner/requests?tab=sent`);
   await btn(page, "Discard this draft").click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Discard" }).click();
   check("discarding asks first, then the card is gone and the animal kept", (await page.getByRole("link", { name: /Care for\W*Mimi/ }).count()) === 0 && (await stored(page)).pets.length === 1);

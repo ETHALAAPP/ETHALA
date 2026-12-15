@@ -67,9 +67,10 @@ export default function NeedCare() {
       return dateRangeOrNull(raw);
     },
   });
-  const [errors, setErrors] = useState<{ care?: string; dates?: string }>({});
+  const [errors, setErrors] = useState<{ care?: string; dates?: string; end?: string }>({});
   const careRef = useRef<HTMLDivElement>(null);
   const datesRef = useRef<HTMLInputElement>(null);
+  const endRef = useRef<HTMLInputElement>(null);
 
   if (editing && (!post || !canEditPost(post, toISODate(today())))) {
     return <Navigate to={post ? postPath("owner", post.id) : "/owner/requests?tab=sent"} replace />;
@@ -88,6 +89,7 @@ export default function NeedCare() {
     const next: typeof errors = {};
     if (!chosen) next.care = t("need.care.careRequired");
     if (!dates?.start || !dates.end) next.dates = t("need.care.datesRequired");
+    else if (dates.end < dates.start) next.end = t("need.care.endBeforeStart");
     /* `min` on the input prevents a past date in the picker, but it can still
        be typed, and a stay that started last month is not a request anyone
        can answer. */
@@ -96,7 +98,8 @@ export default function NeedCare() {
     setErrors(next);
     if (next.care) careRef.current?.focus();
     else if (next.dates) datesRef.current?.focus();
-    return !next.care && !next.dates;
+    else if (next.end) endRef.current?.focus();
+    return !next.care && !next.dates && !next.end;
   };
 
   const go = (method: "search" | "publish") => {
@@ -156,6 +159,8 @@ export default function NeedCare() {
           )
         }
         secondaryAction={post ? undefined : publishFirst ? seeButton : publishButton}
+        /* OWN-006: the two ways out say what they do. */
+        footNote={post ? undefined : t("needFlow.care.publishNote")}
       >
         <form
           id={FORM_ID}
@@ -210,13 +215,15 @@ export default function NeedCare() {
             value={dates}
             onChange={(next) => {
               setDates(next);
-              setErrors((e) => ({ ...e, dates: undefined }));
+              setErrors((e) => ({ ...e, dates: undefined, end: undefined }));
             }}
             singleLabel={t("need.care.dateLabel")}
             startLabel={t("need.care.startLabel")}
             endLabel={t("need.care.endLabel")}
             error={errors.dates}
             startRef={datesRef}
+            endError={errors.end}
+            endRef={endRef}
           />
           <SaveFeedback save={save} onRetry={() => (post ? saveEdit() : go(publishFirst ? "publish" : "search"))} />
         </form>

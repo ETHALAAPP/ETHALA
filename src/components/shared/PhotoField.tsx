@@ -66,7 +66,7 @@ export default function PhotoField({
 
   return (
     <div role="group" aria-labelledby={`${id}-label`}>
-      <p id={`${id}-label`} className="text-[0.9375rem] font-medium text-foreground">
+      <p id={`${id}-label`} className="text-ui font-medium text-foreground">
         {label}
         {!required && <span className="font-normal text-muted-foreground"> · {t("common.optional")}</span>}
       </p>

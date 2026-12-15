@@ -54,7 +54,8 @@ export default function Index() {
         </title>
         <meta name="description" content={t("entry.subtitle")} />
       </Helmet>
-      <div className="mx-auto max-w-[1080px]">
+      {/* Explorer: from 1024px the list and the map share the container's width. */}
+      <div className={cn("mx-auto max-w-[1080px]", view === "explore" && "lg:max-w-none")}>
         {/* ETHALA 1.0 §5.1: no greeting — the two views are the header. */}
         <h1 className="sr-only">{t("nav.home")}</h1>
         <Segmented
@@ -119,7 +120,7 @@ function MyAnimals({ pets }: { pets: Pet[] }) {
             <li key={pet.id} className="surface flex flex-col p-3">
               <Link
                 to={`/owner/pets/${encodeURIComponent(pet.id)}`}
-                className="flex items-center gap-3.5 rounded-lg p-1.5 transition-colors hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex items-center gap-3.5 rounded-lg p-1.5 transition-colors hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
               >
                 {pet.photoUrl ? (
                   <img src={pet.photoUrl} alt="" className="size-[4.5rem] shrink-0 rounded-xl object-cover" />

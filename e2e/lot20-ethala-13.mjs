@@ -154,7 +154,9 @@ await page.keyboard.press("Enter");
 await page.waitForURL((u) => u.pathname === "/admin");
 await page.goto(`${BASE}/admin/applications`);
 t = await body(page);
-check("the list shows the assessment score and critical mistakes", /Assessment 0\/10 · \d+ critical mistakes?/.test(t), t.match(/Assessment[^\n]*/)?.[0]);
+/* Updated in ETHALA 1.5 (ADM-R04, C14): the list says whether a critical
+   mistake was made and never shows the score; the score is read in the dossier. */
+check("the list shows the critical mistakes and no score", /\d+ critical mistakes?/.test(t) && !/\d+ ?\/ ?10/.test(t), t.match(/[^\n]*critical[^\n]*/)?.[0]);
 await page.getByRole("link", { name: /Sami/ }).first().click();
 await page.waitForURL(/\/admin\/applications\/.+/);
 t = await body(page);
@@ -177,6 +179,10 @@ await page.waitForTimeout(200);
 check("…and is refused without one", (await body(page)).includes("Write a justification of at least 15 characters.") && (await storedState(page)).sitter.application.status === "inReview");
 await page.getByLabel(/Why approve despite a critical mistake/).fill("Discussed by phone: knows the emergency steps well.");
 await page.getByRole("button", { name: "Confirm approval" }).click();
+await page.waitForTimeout(200);
+/* Updated in ETHALA 1.5 (ADM-R07): the dialog repeats the justification before it is written. */
+check("the confirmation repeats the justification", (await page.getByRole("alertdialog").innerText()).includes("Discussed by phone"));
+await page.getByRole("alertdialog").getByRole("button", { name: "Confirm approval" }).click();
 await page.waitForTimeout(300);
 st = await storedState(page);
 check("approved with the justification on record, nothing published", st.sitter.application.status === "approved" && st.sitter.published === false && st.sitter.application.history.at(-1).reason?.startsWith("Discussed by phone"));

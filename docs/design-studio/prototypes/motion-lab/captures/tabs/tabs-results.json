@@ -1,0 +1,610 @@
+{
+ "1440-ltr": {
+  "dir": "ltr",
+  "segInit": {
+   "selected": 0,
+   "focus": -1,
+   "tabindex": [
+    0,
+    -1
+   ],
+   "panelsHidden": [
+    false,
+    true
+   ],
+   "capsuleLeft": 760,
+   "selLeft": 760,
+   "aligned": true,
+   "capsuleTransform": "matrix(1, 0, 0, 1, 0, 0)",
+   "navDir": ""
+  },
+  "barInit": {
+   "current": 0,
+   "capLeft": 154,
+   "curLeft": 154,
+   "capW": 131,
+   "curW": 131,
+   "aligned": true,
+   "labels": [
+    "Accueil",
+    "Demandes",
+    "Messages",
+    "Compte"
+   ],
+   "caption": "Écran : Accueil"
+  },
+  "segKeys": [
+   {
+    "key": "ArrowRight",
+    "selected": 1,
+    "focus": 1,
+    "aligned": true,
+    "tabindex": "-1,0",
+    "panels": "true,false"
+   },
+   {
+    "key": "ArrowRight",
+    "selected": 0,
+    "focus": 0,
+    "aligned": true,
+    "tabindex": "0,-1",
+    "panels": "false,true"
+   },
+   {
+    "key": "ArrowLeft",
+    "selected": 1,
+    "focus": 1,
+    "aligned": true,
+    "tabindex": "-1,0",
+    "panels": "true,false"
+   },
+   {
+    "key": "End",
+    "selected": 1,
+    "focus": 1,
+    "aligned": true,
+    "tabindex": "-1,0",
+    "panels": "true,false"
+   },
+   {
+    "key": "Home",
+    "selected": 0,
+    "focus": 0,
+    "aligned": true,
+    "tabindex": "0,-1",
+    "panels": "false,true"
+   },
+   {
+    "key": "ArrowLeft",
+    "selected": 1,
+    "focus": 1,
+    "aligned": true,
+    "tabindex": "-1,0",
+    "panels": "true,false"
+   },
+   {
+    "key": "ArrowDown",
+    "selected": 1,
+    "focus": 1,
+    "aligned": true,
+    "tabindex": "-1,0",
+    "panels": "true,false"
+   }
+  ],
+  "segCapsuleTransforms": [
+   "matrix(1, 0, 0, 1, 264, 0)",
+   "matrix(1, 0, 0, 1, 0, 0)"
+  ],
+  "capsuleSamples": [
+   [
+    11,
+    "matrix(1, 0, 0, 1, 264, 0)"
+   ],
+   [
+    60,
+    "matrix(1, 0, 0, 1, 59.207, 0)"
+   ],
+   [
+    111,
+    "matrix(1, 0, 0, 1, 8.96433, 0)"
+   ],
+   [
+    161,
+    "matrix(1, 0, 0, 1, 0.699027, 0)"
+   ],
+   [
+    210,
+    "matrix(1, 0, 0, 1, 0, 0)"
+   ],
+   [
+    260,
+    "matrix(1, 0, 0, 1, 0, 0)"
+   ],
+   [
+    310,
+    "matrix(1, 0, 0, 1, 0, 0)"
+   ],
+   [
+    360,
+    "matrix(1, 0, 0, 1, 0, 0)"
+   ],
+   [
+    410,
+    "matrix(1, 0, 0, 1, 0, 0)"
+   ]
+  ],
+  "barFocus": "Compte",
+  "barAfterEnter": {
+   "current": 3,
+   "capLeft": 547,
+   "curLeft": 547,
+   "capW": 131,
+   "curW": 131,
+   "aligned": true,
+   "labels": [
+    "Accueil",
+    "Demandes",
+    "Messages",
+    "Compte"
+   ],
+   "caption": "Écran : Compte"
+  },
+  "barFocusOutline": "rgb(11, 75, 70) solid 3px",
+  "docW": 1440
+ },
+ "1440-rtl": {
+  "dir": "rtl",
+  "segInit": {
+   "selected": 0,
+   "focus": -1,
+   "tabindex": [
+    0,
+    -1
+   ],
+   "panelsHidden": [
+    false,
+    true
+   ],
+   "capsuleLeft": 416,
+   "selLeft": 416,
+   "aligned": true,
+   "capsuleTransform": "matrix(1, 0, 0, 1, 0, 0)",
+   "navDir": "-1"
+  },
+  "barInit": {
+   "current": 0,
+   "capLeft": 1155,
+   "curLeft": 1155,
+   "capW": 131,
+   "curW": 131,
+   "aligned": true,
+   "labels": [
+    "الرئيسية",
+    "الطلبات",
+    "الرسائل",
+    "الحساب"
+   ],
+   "caption": "Écran : Accueil"
+  },
+  "segKeys": [
+   {
+    "key": "ArrowRight",
+    "selected": 1,
+    "focus": 1,
+    "aligned": true,
+    "tabindex": "-1,0",
+    "panels": "true,false"
+   },
+   {
+    "key": "ArrowRight",
+    "selected": 0,
+    "focus": 0,
+    "aligned": true,
+    "tabindex": "0,-1",
+    "panels": "false,true"
+   },
+   {
+    "key": "ArrowLeft",
+    "selected": 1,
+    "focus": 1,
+    "aligned": true,
+    "tabindex": "-1,0",
+    "panels": "true,false"
+   },
+   {
+    "key": "End",
+    "selected": 1,
+    "focus": 1,
+    "aligned": true,
+    "tabindex": "-1,0",
+    "panels": "true,false"
+   },
+   {
+    "key": "Home",
+    "selected": 0,
+    "focus": 0,
+    "aligned": true,
+    "tabindex": "0,-1",
+    "panels": "false,true"
+   },
+   {
+    "key": "ArrowLeft",
+    "selected": 1,
+    "focus": 1,
+    "aligned": true,
+    "tabindex": "-1,0",
+    "panels": "true,false"
+   },
+   {
+    "key": "ArrowDown",
+    "selected": 1,
+    "focus": 1,
+    "aligned": true,
+    "tabindex": "-1,0",
+    "panels": "true,false"
+   }
+  ],
+  "segCapsuleTransforms": [
+   "matrix(1, 0, 0, 1, -264, 0)",
+   "matrix(1, 0, 0, 1, 0, 0)"
+  ],
+  "capsuleSamples": [
+   [
+    9,
+    "matrix(1, 0, 0, 1, -264, 0)"
+   ],
+   [
+    58,
+    "matrix(1, 0, 0, 1, -59.2719, 0)"
+   ],
+   [
+    108,
+    "matrix(1, 0, 0, 1, -8.97579, 0)"
+   ],
+   [
+    158,
+    "matrix(1, 0, 0, 1, -0.695748, 0)"
+   ],
+   [
+    211,
+    "matrix(1, 0, 0, 1, 0, 0)"
+   ],
+   [
+    258,
+    "matrix(1, 0, 0, 1, 0, 0)"
+   ],
+   [
+    308,
+    "matrix(1, 0, 0, 1, 0, 0)"
+   ],
+   [
+    358,
+    "matrix(1, 0, 0, 1, 0, 0)"
+   ],
+   [
+    408,
+    "matrix(1, 0, 0, 1, 0, 0)"
+   ]
+  ],
+  "barFocus": "الحساب",
+  "barAfterEnter": {
+   "current": 3,
+   "capLeft": 762,
+   "curLeft": 762,
+   "capW": 131,
+   "curW": 131,
+   "aligned": true,
+   "labels": [
+    "الرئيسية",
+    "الطلبات",
+    "الرسائل",
+    "الحساب"
+   ],
+   "caption": "Écran : Compte"
+  },
+  "barFocusOutline": "rgb(11, 75, 70) solid 3px",
+  "docW": 1440
+ },
+ "390-ltr": {
+  "dir": "ltr",
+  "segInit": {
+   "selected": 0,
+   "focus": -1,
+   "tabindex": [
+    0,
+    -1
+   ],
+   "panelsHidden": [
+    false,
+    true
+   ],
+   "capsuleLeft": 40,
+   "selLeft": 40,
+   "aligned": true,
+   "capsuleTransform": "matrix(1, 0, 0, 1, 0, 0)",
+   "navDir": ""
+  },
+  "barInit": {
+   "current": 0,
+   "capLeft": 42,
+   "curLeft": 42,
+   "capW": 77,
+   "curW": 77,
+   "aligned": true,
+   "labels": [
+    "Accueil",
+    "Demandes",
+    "Messages",
+    "Compte"
+   ],
+   "caption": "Écran : Accueil"
+  },
+  "segKeys": [
+   {
+    "key": "ArrowRight",
+    "selected": 1,
+    "focus": 1,
+    "aligned": true,
+    "tabindex": "-1,0",
+    "panels": "true,false"
+   },
+   {
+    "key": "ArrowRight",
+    "selected": 0,
+    "focus": 0,
+    "aligned": true,
+    "tabindex": "0,-1",
+    "panels": "false,true"
+   },
+   {
+    "key": "ArrowLeft",
+    "selected": 1,
+    "focus": 1,
+    "aligned": true,
+    "tabindex": "-1,0",
+    "panels": "true,false"
+   },
+   {
+    "key": "End",
+    "selected": 1,
+    "focus": 1,
+    "aligned": true,
+    "tabindex": "-1,0",
+    "panels": "true,false"
+   },
+   {
+    "key": "Home",
+    "selected": 0,
+    "focus": 0,
+    "aligned": true,
+    "tabindex": "0,-1",
+    "panels": "false,true"
+   },
+   {
+    "key": "ArrowLeft",
+    "selected": 1,
+    "focus": 1,
+    "aligned": true,
+    "tabindex": "-1,0",
+    "panels": "true,false"
+   },
+   {
+    "key": "ArrowDown",
+    "selected": 1,
+    "focus": 1,
+    "aligned": true,
+    "tabindex": "-1,0",
+    "panels": "true,false"
+   }
+  ],
+  "segCapsuleTransforms": [
+   "matrix(1, 0, 0, 1, 155, 0)",
+   "matrix(1, 0, 0, 1, 0, 0)"
+  ],
+  "capsuleSamples": [
+   [
+    18,
+    "matrix(1, 0, 0, 1, 155, 0)"
+   ],
+   [
+    68,
+    "matrix(1, 0, 0, 1, 34.912, 0)"
+   ],
+   [
+    118,
+    "matrix(1, 0, 0, 1, 5.26792, 0)"
+   ],
+   [
+    168,
+    "matrix(1, 0, 0, 1, 0.411029, 0)"
+   ],
+   [
+    218,
+    "matrix(1, 0, 0, 1, 1.08352e-09, 0)"
+   ],
+   [
+    268,
+    "matrix(1, 0, 0, 1, 0, 0)"
+   ],
+   [
+    318,
+    "matrix(1, 0, 0, 1, 0, 0)"
+   ],
+   [
+    368,
+    "matrix(1, 0, 0, 1, 0, 0)"
+   ]
+  ],
+  "barFocus": "Compte",
+  "barAfterEnter": {
+   "current": 3,
+   "capLeft": 272,
+   "curLeft": 272,
+   "capW": 77,
+   "curW": 77,
+   "aligned": true,
+   "labels": [
+    "Accueil",
+    "Demandes",
+    "Messages",
+    "Compte"
+   ],
+   "caption": "Écran : Compte"
+  },
+  "barFocusOutline": "rgb(11, 75, 70) solid 3px",
+  "docW": 390
+ },
+ "390-rtl": {
+  "dir": "rtl",
+  "segInit": {
+   "selected": 0,
+   "focus": -1,
+   "tabindex": [
+    0,
+    -1
+   ],
+   "panelsHidden": [
+    false,
+    true
+   ],
+   "capsuleLeft": 195,
+   "selLeft": 195,
+   "aligned": true,
+   "capsuleTransform": "matrix(1, 0, 0, 1, 0, 0)",
+   "navDir": "-1"
+  },
+  "barInit": {
+   "current": 0,
+   "capLeft": 272,
+   "curLeft": 272,
+   "capW": 77,
+   "curW": 77,
+   "aligned": true,
+   "labels": [
+    "الرئيسية",
+    "الطلبات",
+    "الرسائل",
+    "الحساب"
+   ],
+   "caption": "Écran : Accueil"
+  },
+  "segKeys": [
+   {
+    "key": "ArrowRight",
+    "selected": 1,
+    "focus": 1,
+    "aligned": true,
+    "tabindex": "-1,0",
+    "panels": "true,false"
+   },
+   {
+    "key": "ArrowRight",
+    "selected": 0,
+    "focus": 0,
+    "aligned": true,
+    "tabindex": "0,-1",
+    "panels": "false,true"
+   },
+   {
+    "key": "ArrowLeft",
+    "selected": 1,
+    "focus": 1,
+    "aligned": true,
+    "tabindex": "-1,0",
+    "panels": "true,false"
+   },
+   {
+    "key": "End",
+    "selected": 1,
+    "focus": 1,
+    "aligned": true,
+    "tabindex": "-1,0",
+    "panels": "true,false"
+   },
+   {
+    "key": "Home",
+    "selected": 0,
+    "focus": 0,
+    "aligned": true,
+    "tabindex": "0,-1",
+    "panels": "false,true"
+   },
+   {
+    "key": "ArrowLeft",
+    "selected": 1,
+    "focus": 1,
+    "aligned": true,
+    "tabindex": "-1,0",
+    "panels": "true,false"
+   },
+   {
+    "key": "ArrowDown",
+    "selected": 1,
+    "focus": 1,
+    "aligned": true,
+    "tabindex": "-1,0",
+    "panels": "true,false"
+   }
+  ],
+  "segCapsuleTransforms": [
+   "matrix(1, 0, 0, 1, -155, 0)",
+   "matrix(1, 0, 0, 1, 0, 0)"
+  ],
+  "capsuleSamples": [
+   [
+    16,
+    "matrix(1, 0, 0, 1, -155, 0)"
+   ],
+   [
+    65,
+    "matrix(1, 0, 0, 1, -34.8084, 0)"
+   ],
+   [
+    115,
+    "matrix(1, 0, 0, 1, -5.2714, 0)"
+   ],
+   [
+    165,
+    "matrix(1, 0, 0, 1, -0.408683, 0)"
+   ],
+   [
+    215,
+    "matrix(1, 0, 0, 1, 0, 0)"
+   ],
+   [
+    265,
+    "matrix(1, 0, 0, 1, 0, 0)"
+   ],
+   [
+    315,
+    "matrix(1, 0, 0, 1, 0, 0)"
+   ],
+   [
+    365,
+    "matrix(1, 0, 0, 1, 0, 0)"
+   ],
+   [
+    415,
+    "matrix(1, 0, 0, 1, 0, 0)"
+   ]
+  ],
+  "barFocus": "الحساب",
+  "barAfterEnter": {
+   "current": 3,
+   "capLeft": 42,
+   "curLeft": 42,
+   "capW": 77,
+   "curW": 77,
+   "aligned": true,
+   "labels": [
+    "الرئيسية",
+    "الطلبات",
+    "الرسائل",
+    "الحساب"
+   ],
+   "caption": "Écran : Compte"
+  },
+  "barFocusOutline": "rgb(11, 75, 70) solid 3px",
+  "docW": 390
+ }
+}

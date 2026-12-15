@@ -511,7 +511,7 @@ export function RegisterStepScreen() {
             <>
               <DemoNotice title={t("register.code.demoTitle")} body={t("register.code.demoBody")} />
               <div>
-                <p id="register-code-label" className="text-[0.9375rem] font-medium text-foreground">
+                <p id="register-code-label" className="text-ui font-medium text-foreground">
                   {t("register.code.label", { phone: `${PHONE_PREFIX} ${draft.phone.replace(/\s+/g, "")}` })}
                 </p>
                 <div dir="ltr" className="mt-3 flex justify-start rtl:justify-end">

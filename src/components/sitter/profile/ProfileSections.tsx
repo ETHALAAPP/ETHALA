@@ -72,7 +72,7 @@ export function AcceptedAnimals({ sitter, heading }: { sitter: SitterProfile; he
         {sitter.acceptedSpecies.map((sp) => (
           <li key={sp} className="w-[5.5rem] shrink-0 snap-start text-center">
             <AnimalPortrait species={sp} sizes="88px" className="size-[5.5rem] rounded-2xl" />
-            <span className="mt-2 block text-[0.8125rem] font-medium leading-tight text-foreground">{t(`species.${sp}`)}</span>
+            <span className="mt-2 block text-caption font-medium leading-tight text-foreground">{t(`species.${sp}`)}</span>
           </li>
         ))}
       </ul>
@@ -96,13 +96,13 @@ export function ServicesRates({ sitter, heading, note }: { sitter: SitterProfile
               <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
                 <Icon className="size-5" />
               </span>
-              <span className="min-w-0 flex-1 text-[0.9375rem] font-medium text-foreground">{t(`care.${service}`)}</span>
+              <span className="min-w-0 flex-1 text-ui font-medium text-foreground">{t(`care.${service}`)}</span>
               <span className="sr-only"> · </span>
               <span className="shrink-0 text-end">
-                <span className="block whitespace-nowrap text-[0.9375rem] font-semibold tabular-nums text-foreground">
+                <span className="block whitespace-nowrap text-ui font-semibold tabular-nums text-foreground">
                   {formatDZD(sitter.rates[service] as number, lng)}
                 </span>
-                <span className="block text-xs text-muted-foreground">{t(CARE_UNIT_KEY[service])}</span>
+                <span className="block text-caption text-muted-foreground">{t(CARE_UNIT_KEY[service])}</span>
               </span>
             </li>
           );
@@ -153,7 +153,7 @@ export function HostingConditions({ sitter, heading }: { sitter: SitterProfile; 
 
   return (
     <ProfileSection id="profile-hosting" heading={heading} title={t("profile.page.hosting")}>
-      <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+      <dl data-facts="" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {tiles.map(({ key, icon: Icon, label, value }) => (
           <div
             key={key}
@@ -163,7 +163,7 @@ export function HostingConditions({ sitter, heading }: { sitter: SitterProfile; 
             )}
           >
             <Icon className={cn("size-5", value === null ? "text-muted-foreground" : "text-primary")} aria-hidden="true" />
-            <dt className="text-xs text-muted-foreground">{label}</dt>
+            <dt className="text-caption text-muted-foreground">{label}</dt>
             <dd className={cn("text-sm leading-snug", value === null ? "italic text-muted-foreground" : "font-semibold text-foreground")}>
               {value ?? t("profile.page.notDeclared")}
             </dd>
@@ -179,14 +179,14 @@ export function HostingConditions({ sitter, heading }: { sitter: SitterProfile; 
             aria-expanded={details}
             aria-controls="profile-hosting-details"
             onClick={() => setDetails((d) => !d)}
-            className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
           >
             {details ? t("profile.page.hideDetails") : t("profile.page.showDetails")}
           </button>
           <div id="profile-hosting-details" hidden={!details} className="mt-3 max-w-[64ch] space-y-5">
             {blocks.map((block) => (
               <div key={block.id}>
-                <p className="text-[0.9375rem] font-semibold text-foreground">{block.title}</p>
+                <p className="text-ui font-semibold text-foreground">{block.title}</p>
                 <ul role="list" className="mt-1.5 space-y-1.5">
                   {block.lines.map((line, i) => (
                     <li key={i} className="text-base leading-relaxed text-foreground">

@@ -16,13 +16,18 @@ export default function SpaceBadge({ workspace, className }: { workspace: Worksp
   return (
     <span
       className={cn(
-        "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-border bg-card/70 pe-2.5 ps-2 text-xs font-medium text-muted-foreground",
+        /* Gives way first when the header is short of room (a back control,
+           a large text size): the word truncates, the pictogram stays and the
+           full name is still read out. */
+        "inline-flex h-7 min-w-0 items-center gap-1.5 rounded-full border border-border bg-card/70 pe-2.5 ps-2 text-xs font-medium text-muted-foreground",
         className,
       )}
     >
-      <Icon className="size-3.5" aria-hidden="true" strokeWidth={2} />
+      <Icon className="size-3.5 shrink-0" aria-hidden="true" strokeWidth={2} />
       <span className="sr-only">{t("space.current", { space: label })}</span>
-      <span aria-hidden="true">{label}</span>
+      {/* In the header (a size container): below 16.5em of bar, a word cut
+          to « P… » informs nobody — the pictogram stands alone. */}
+      <span aria-hidden="true" className="truncate [@container_(max-width:16.5em)]:hidden">{label}</span>
     </span>
   );
 }

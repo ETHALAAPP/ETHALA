@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Explorer — pet-sitters pour Rex · ETHALA</title>
+<script>document.documentElement.classList.add("js");</script>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="atelier.css">
+<style>
+  :root { --top: 140px; }
+  body { min-height: 100svh; }
+
+  /* Filter row */
+  .filters { display: flex; align-items: center; gap: 8px; padding: 4px var(--gutter) 16px; }
+  .filters__scroll { display: flex; gap: 8px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: -2px; }
+  .filters__scroll { -webkit-mask: linear-gradient(to left, transparent, #000 28px); mask: linear-gradient(to left, transparent, #000 28px); padding-inline-end: 20px; }
+  [dir="rtl"] .filters__scroll { -webkit-mask: linear-gradient(to right, transparent, #000 28px); mask: linear-gradient(to right, transparent, #000 28px); }
+  .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; flex: none; border-radius: 999px; cursor: pointer;
+    background: var(--surface); border: 1px solid var(--hairline); color: var(--ink); font: 500 .9375rem/1 var(--font);
+    transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out); }
+  .chip:hover { border-color: rgb(var(--tint) / .28); }
+  .chip:active { transform: scale(.97); }
+  .chip img { width: 30px; height: 30px; margin-inline-start: -8px; border-radius: 50%; background: var(--owner-ground); }
+  .chip .icon { color: var(--ink-soft); }
+  .chip--filters { margin-inline-start: auto; }
+
+  /* The split: list ≈44 %, stage ≈56 % */
+  .split { display: grid; grid-template-columns: 44fr 56fr; height: calc(100svh - var(--top)); min-height: 560px; }
+  .list { overflow-y: auto; padding: 8px 20px 40px var(--gutter); }
+  .list__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 12px 16px 20px; }
+  .list__head h1 { font-size: 1.75rem; line-height: 1.15; }
+  .order { margin-block-start: 6px; color: var(--ink-soft); font-size: .9375rem; }
+  .views { display: none; }
+
+  /* One label grid rules every row: [mark] name · commune · fit · from-price */
+  .grid { display: grid; grid-template-columns: 40px minmax(0, 1fr) 7rem 8rem 5.75rem; column-gap: 10px; align-items: center; }
+  .labels { padding: 0 16px 10px; color: var(--ink-soft); font-size: .8125rem; font-weight: 500; border-block-end: 1px solid var(--hairline); }
+  .labels span:first-child { grid-column: 1 / span 2; }
+  .rows { list-style: none; margin: 0; padding: 8px 0 0; }
+  .sitter { position: relative; border-radius: 24px; margin-block-end: 4px;
+    transition: background-color 220ms var(--ease-out), box-shadow 220ms var(--ease-out); }
+  .sitter + .sitter::before { content: ""; position: absolute; inset-inline: 16px; inset-block-start: -2px; height: 1px; background: var(--hairline); }
+  .sitter.is-selected::before, .sitter.is-selected + .sitter::before { opacity: 0; }
+  .sitter.is-selected { background: var(--surface); box-shadow: var(--lift); }
+  .sitter__select { width: 100%; min-height: 76px; padding: 14px 16px; border: 0; background: none; color: inherit; text-align: start; cursor: pointer; border-radius: 24px; }
+  .sitter:not(.is-selected) .sitter__select:hover { background: rgb(var(--tint) / .045); }
+  .mono { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #F3E3D9; color: #8A4A36; font-weight: 600; font-size: .875rem; letter-spacing: .02em; }
+  .c-name { font-weight: 600; font-size: 1.0625rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c-commune { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-soft); font-size: .9375rem; }
+  .c-price { display: flex; flex-direction: column; align-items: flex-end; text-align: end; line-height: 1.25; }
+  .c-price b { font-weight: 600; font-size: 1.0625rem; font-variant-numeric: tabular-nums; }
+  .c-price small { color: var(--ink-soft); font-size: .8125rem; }
+  .c-price .from { display: none; }
+
+  /* Fit: icon + word, never colour alone. « À confirmer » is quiet, not an alarm. */
+  .fit { display: inline-flex; align-items: center; gap: 6px; justify-self: start; min-height: 32px; padding: 0 12px 0 10px; border-radius: 999px; font-size: .875rem; font-weight: 500; white-space: nowrap; }
+  .fit--ok { background: rgb(11 75 70 / .09); color: var(--primary); }
+  .fit--ask { background: transparent; color: var(--ink-soft); box-shadow: inset 0 0 0 1px rgb(var(--tint) / .32); }
+
+  /* A change stays marked until it is seen. */
+  .news { display: inline-flex; align-items: center; gap: 6px; margin-block-start: 4px; font-size: .8125rem; font-weight: 500; color: var(--ink);
+    transition: opacity 200ms var(--ease-out); }
+  .news::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
+  .news.is-seen { opacity: 0; }
+
+  .sitter__more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 240ms var(--ease-out); }
+  .sitter.is-selected .sitter__more { grid-template-rows: 1fr; }
+  .sitter__more > div { overflow: hidden; }
+  .more { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 2px 16px 18px calc(16px + 40px + 10px); }
+  .more .quote { flex: 1 1 100%; color: var(--ink); font-size: 1rem; line-height: 1.55; max-width: 42ch; }
+  .more .also { flex: 1 1 auto; color: var(--ink-soft); font-size: .875rem; }
+  .more .pill { min-height: 48px; padding: 0 24px; font-size: 1rem; }
+  .sitter:not(.is-selected) .more { visibility: hidden; }
+  .end { padding: 28px 16px 0; color: var(--ink-soft); font-size: .9375rem; }
+
+  /* A narrow list keeps the same label grid, stacked: name / commune / fit, price at the end. */
+  .list, .stage__panel { container: list / inline-size; }
+  @container list (max-width: 540px) {
+    .labels { display: none; }
+    .grid { grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-areas: "mark name price" "mark commune price" "mark fit price"; row-gap: 4px; align-items: start; }
+    .mono { grid-area: mark; }
+    .c-name { grid-area: name; } .c-commune { grid-area: commune; } .fit { grid-area: fit; margin-block-start: 6px; } .c-price { grid-area: price; }
+    .c-price .from { display: block; color: var(--ink-soft); font-size: .8125rem; }
+    .more { padding-inline-start: 16px; }
+  }
+
+  /* The stage: an inset 32 px panel, never raised. Only the selected zone is. */
+  .stage { position: sticky; top: 0; height: 100%; padding: 0 var(--gutter) 24px 0; }
+  .stage__panel { position: relative; height: 100%; border-radius: var(--radius-stage); overflow: hidden; background: #F1EFEA; box-shadow: inset 0 0 0 1px var(--hairline); }
+  .stage__map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .zone { cursor: pointer; outline: none; }
+  .zone__area { fill: rgb(11 75 70 / .1); stroke: rgb(11 75 70 / .68); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-dasharray: 5 4;
+    transition: fill 200ms var(--ease-out); }
+  .zone__tag rect { fill: #FFFFFF; stroke: rgb(var(--tint) / .16); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .zone__tag text { font: 500 22px var(--font); fill: var(--ink); }
+  .zone:hover .zone__area { fill: rgb(11 75 70 / .16); }
+  .zone.is-selected .zone__area { fill: rgb(11 75 70 / .22); stroke: var(--primary); stroke-width: 2.5; stroke-dasharray: none; }
+  .zone.is-selected .zone__tag { filter: drop-shadow(0 1px 1.5px rgb(var(--tint) / .1)) drop-shadow(0 12px 14px rgb(var(--tint) / .3)); }
+  .zone.is-selected .zone__tag rect { fill: var(--surface); stroke: var(--primary); stroke-width: 1.5; }
+  .zone.is-selected .zone__tag text { fill: var(--primary); font-weight: 600; }
+  .zone:focus-visible .zone__tag rect { stroke: var(--primary); stroke-width: 3; }
+  .stage__note { position: absolute; inset-block-start: 16px; inset-inline-start: 16px; max-width: calc(100% - 32px); display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 14px; border-radius: 999px; background: rgb(255 255 255 / .94); color: var(--ink-soft); font-size: .8125rem; }
+  .attribution { position: absolute; inset-block-end: 10px; inset-inline-end: 14px; padding: 3px 8px; border-radius: 8px; background: rgb(255 255 255 / .9); color: var(--ink-soft); font-size: .75rem; }
+  .peek { display: none; }
+
+  @media (max-width: 1023px) {
+    :root { --top: 0px; }
+    .split { display: block; height: auto; min-height: 0; padding-block-end: 88px; }
+    .list { overflow: visible; padding: 0 16px 24px; }
+    .list__head { padding: 8px 4px 16px; align-items: center; }
+    .list__head h1 { font-size: 1.5rem; }
+    .views { display: inline-grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: rgb(var(--tint) / .07); flex: none; }
+    .views button { min-height: 44px; min-width: 76px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--ink-soft); font: 500 .9375rem/1 var(--font); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out); }
+    .views button[aria-pressed="true"] { background: var(--surface); color: var(--primary); box-shadow: 0 1px 2px rgb(var(--tint) / .12); }
+    .more .pill { width: 100%; min-height: 52px; }
+    .stage { position: relative; height: calc(100svh - 352px); min-height: 400px; padding: 0 12px; }
+    .stage__map.is-narrow .zone__tag text { font-size: 30px; }
+    [data-view="list"] .stage { display: none; }
+    [data-view="map"] .rows, [data-view="map"] .end { display: none; }
+    .peek { display: block; position: absolute; inset-inline: 12px; inset-block-end: 40px; padding: 14px 14px 16px; border-radius: 24px; background: var(--surface); box-shadow: var(--lift); }
+    .peek .pill { width: 100%; min-height: 48px; margin-block-start: 12px; font-size: 1rem; }
+  }
+</style>
+</head>
+<body class="space-owner has-tabbar">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+  <symbol id="i-home-care" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 12h.01M3 18h.01M3 6h.01M8 12h13M8 18h13M8 6h13"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15M9 3.236v15"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+</svg>
+
+  <header class="appbar">
+    <a class="brand" href="entry.html" aria-label="ETHALA, accueil"><img src="../../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="34" height="34"><span>ETHALA</span></a>
+    <nav aria-label="Navigation principale">
+      <ul class="tabs">
+        <li><a href="#" aria-current="page">Accueil</a></li>
+        <li><a href="#">Demandes</a></li>
+        <li><a href="#">Messages</a></li>
+        <li><a href="#">Compte</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="filters" role="group" aria-label="Critères de recherche">
+    <div class="filters__scroll">
+    <button class="chip" type="button"><img src="../../../../../src/assets/illustrations/animals/dog-192.webp" alt="" width="30" height="30">Rex · chien</button>
+    <button class="chip" type="button"><svg class="icon icon--sm"><use href="#i-home-care"/></svg>Garde chez le pet-sitter</button>
+    <button class="chip" type="button"><svg class="icon icon--sm"><use href="#i-pin"/></svg>Alger</button>
+    </div>
+    <button class="chip chip--filters" type="button"><svg class="icon icon--sm"><use href="#i-sliders"/></svg>Filtres</button>
+  </div>
+
+  <main class="split" id="split" data-view="list">
+    <section class="list" aria-labelledby="count">
+      <div class="list__head">
+        <div>
+          <h1 id="count">4 pet-sitters</h1>
+          <p class="order">Les plus proches de votre zone d'abord</p>
+        </div>
+        <div class="views" role="group" aria-label="Affichage">
+          <button type="button" data-view="list" aria-pressed="true"><svg class="icon icon--sm"><use href="#i-list"/></svg>Liste</button>
+          <button type="button" data-view="map" aria-pressed="false"><svg class="icon icon--sm"><use href="#i-map"/></svg>Carte</button>
+        </div>
+      </div>
+
+      <div class="grid labels" aria-hidden="true"><span>Pet-sitter</span><span>Commune</span><span>Pour Rex</span><span style="text-align:end">À partir de</span></div>
+
+      <ul class="rows">
+        <li class="sitter is-selected" data-id="amina">
+          <button class="sitter__select grid" type="button" aria-pressed="true" aria-controls="more-amina">
+            <span class="mono" aria-hidden="true">AB</span>
+            <span class="c-name">Amina B.</span>
+            <span class="c-commune"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin"/></svg>Hydra</span>
+            <span class="fit fit--ok"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>Confirmé</span>
+            <span class="c-price"><small class="from">à partir de</small><b>1&#8239;200&nbsp;DA</b><small>par nuit</small></span>
+          </button>
+          <div class="sitter__more" id="more-amina"><div><div class="more">
+            <p class="quote">« Je garde les chiens chez moi, dans une maison avec cour clôturée. »</p>
+            <p class="also">Aussi : promenade, 600&nbsp;DA par promenade</p>
+            <a class="pill pill--primary" href="#">Voir le profil</a>
+          </div></div></div>
+        </li>
+        <li class="sitter" data-id="karim">
+          <button class="sitter__select grid" type="button" aria-pressed="false" aria-controls="more-karim">
+            <span class="mono" aria-hidden="true">KB</span>
+            <span class="c-name">Karim B.</span>
+            <span class="c-commune"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin"/></svg>El Biar</span>
+            <span class="fit fit--ok"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>Confirmé</span>
+            <span class="c-price"><small class="from">à partir de</small><b>900&nbsp;DA</b><small>par nuit</small><span class="news" id="news-karim">Nouveau<span class="sr-only"> : tarif modifié depuis votre dernière visite</span></span></span>
+          </button>
+          <div class="sitter__more" id="more-karim"><div><div class="more">
+            <p class="quote">« Promenades quotidiennes et gardes courtes, sept jours sur sept. »</p>
+            <p class="also">Aussi : promenade, 500&nbsp;DA par promenade</p>
+            <a class="pill pill--primary" href="#" tabindex="-1">Voir le profil</a>
+          </div></div></div>
+        </li>
+        <li class="sitter" data-id="youcef">
+          <button class="sitter__select grid" type="button" aria-pressed="false" aria-controls="more-youcef">
+            <span class="mono" aria-hidden="true">YH</span>
+            <span class="c-name">Youcef H.</span>
+            <span class="c-commune"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin"/></svg>Bab Ezzouar</span>
+            <span class="fit fit--ask"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-help"/></svg>À confirmer</span>
+            <span class="c-price"><small class="from">à partir de</small><b>800&nbsp;DA</b><small>par nuit</small></span>
+          </button>
+          <div class="sitter__more" id="more-youcef"><div><div class="more">
+            <p class="quote">« Appartement calme, sans autre animal. J'accueille un chat ou un petit chien. »</p>
+            <p class="also">Un point est à confirmer avec Youcef pour Rex.</p>
+            <a class="pill pill--primary" href="#" tabindex="-1">Voir le profil</a>
+          </div></div></div>
+        </li>
+        <li class="sitter" data-id="nadia">
+          <button class="sitter__select grid" type="button" aria-pressed="false" aria-controls="more-nadia">
+            <span class="mono" aria-hidden="true">NL</span>
+            <span class="c-name">Nadia L.</span>
+            <span class="c-commune"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin"/></svg>Chéraga</span>
+            <span class="fit fit--ok"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>Confirmé</span>
+            <span class="c-price"><small class="from">à partir de</small><b>1&#8239;500&nbsp;DA</b><small>par nuit</small></span>
+          </button>
+          <div class="sitter__more" id="more-nadia"><div><div class="more">
+            <p class="quote">« Maison avec jardin, habituée aux chats comme aux chiens. »</p>
+            <p class="also">Aussi : visite à domicile, 900&nbsp;DA par visite · promenade, 700&nbsp;DA par promenade</p>
+            <a class="pill pill--primary" href="#" tabindex="-1">Voir le profil</a>
+          </div></div></div>
+        </li>
+      </ul>
+      <p class="end">Ce sont les 4 pet-sitters d'Alger qui proposent la garde chez eux.</p>
+    </section>
+
+    <aside class="stage" aria-label="Carte des zones">
+      <div class="stage__panel">
+        <svg class="stage__map" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="map-title">
+          <title id="map-title">Alger : zones approximatives des 4 pet-sitters, à l'échelle de la commune</title>
+          <rect x="-2000" y="-2000" width="5000" height="5000" fill="#F1EFEA"/>
+          <path fill="#D6E2E4" d="M-2000 -2000H3000V256H1000C930 262 890 270 860 282C820 300 790 318 760 320C720 324 680 330 640 326C590 320 560 308 540 292C515 272 495 248 478 232C462 218 450 212 430 216C400 224 360 250 300 256C240 262 200 236 150 232C100 228 50 246 0 250H-2000Z"/>
+          <ellipse cx="590" cy="352" rx="34" ry="18" fill="#E2E9DD"/>
+          <ellipse cx="350" cy="470" rx="46" ry="26" fill="#E2E9DD"/>
+          <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+            <path stroke-width="9" d="M-2000 290H0C60 284 110 268 160 270C210 272 250 296 310 290C370 284 410 258 440 252C470 248 500 280 530 316C560 344 610 360 660 360C720 360 770 352 820 330C880 306 940 292 3000 290"/>
+            <path stroke-width="11" d="M-2000 560C100 548 250 538 400 560C520 578 640 552 760 540C880 528 960 548 3000 540"/>
+            <path stroke-width="7" d="M330 262C342 380 318 520 300 1400"/>
+            <path stroke-width="7" d="M622 332C612 450 652 600 640 1400"/>
+            <path stroke-width="7" d="M900 292C884 420 918 640 910 1400"/>
+            <path stroke-width="5" d="M120 272C160 400 140 520 180 1400"/>
+            <path stroke-width="5" d="M440 300C470 400 520 430 560 520C590 590 560 700 600 1400"/>
+            <path stroke-width="4" d="M-2000 680C200 660 500 700 760 680C900 670 960 690 3000 680"/>
+          </g>
+          <g class="zone" data-id="nadia" tabindex="0" role="button" aria-pressed="false" aria-label="Chéraga, Nadia L.">
+            <path class="zone__area" d="M308 461 C303 475 285 487 269 496 C253 506 230 520 213 518 C196 516 180 497 167 484 C153 472 134 458 132 444 C130 429 142 408 155 396 C168 385 189 381 208 377 C226 373 252 366 267 373 C282 379 290 400 297 415 C304 430 312 447 308 461Z"/>
+            <g class="zone__tag"><rect rx="20"/><text x="222" y="446" text-anchor="middle" dominant-baseline="middle">Chéraga</text></g>
+          </g>
+          <g class="zone" data-id="karim" tabindex="0" role="button" aria-pressed="false" aria-label="El Biar, Karim B.">
+            <path class="zone__area" d="M469 374 C464 383 452 390 442 395 C432 399 420 402 409 401 C397 401 383 398 373 392 C364 385 351 372 351 363 C351 353 365 342 374 335 C383 327 392 321 403 317 C415 314 431 312 443 316 C455 319 472 329 476 339 C481 348 475 365 469 374Z"/>
+            <g class="zone__tag"><rect rx="20"/><text x="414" y="358" text-anchor="middle" dominant-baseline="middle">El Biar</text></g>
+          </g>
+          <g class="zone is-selected" data-id="amina" tabindex="0" role="button" aria-pressed="true" aria-label="Hydra, Amina B.">
+            <path class="zone__area" d="M569 474 C565 485 551 494 539 501 C527 509 508 521 496 519 C483 517 475 499 464 489 C454 479 434 471 433 461 C431 451 447 436 457 428 C467 420 480 414 492 412 C505 410 520 412 531 416 C543 421 555 429 561 439 C567 448 572 464 569 474Z"/>
+            <g class="zone__tag"><rect rx="20"/><text x="502" y="464" text-anchor="middle" dominant-baseline="middle">Hydra</text></g>
+          </g>
+          <g class="zone" data-id="youcef" tabindex="0" role="button" aria-pressed="false" aria-label="Bab Ezzouar, Youcef H.">
+            <path class="zone__area" d="M858 465 C853 476 831 484 816 491 C801 498 786 507 771 507 C755 506 734 498 723 488 C713 478 710 461 709 448 C709 434 711 417 720 408 C730 399 751 396 766 394 C781 393 796 394 809 399 C822 404 834 413 842 424 C850 435 862 454 858 465Z"/>
+            <g class="zone__tag"><rect rx="20"/><text x="784" y="450" text-anchor="middle" dominant-baseline="middle">Bab Ezzouar</text></g>
+          </g>
+        </svg>
+        <p class="stage__note"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin"/></svg>Zones à l'échelle de la commune, jamais d'adresse</p>
+        <div class="peek" id="peek" aria-live="polite"></div>
+        <p class="attribution">© OpenFreeMap © OpenStreetMap</p>
+      </div>
+    </aside>
+  </main>
+
+  <nav class="tabbar-wrap" aria-label="Navigation principale (mobile)">
+    <ul class="tabbar">
+      <li><a href="#" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-home-care"/></svg>Accueil</a></li>
+      <li><a href="#"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg>Demandes</a></li>
+      <li><a href="#"><svg class="icon" aria-hidden="true"><use href="#i-msg"/></svg>Messages</a></li>
+      <li><a href="#"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>Compte</a></li>
+    </ul>
+  </nav>
+  <span class="proto-tag">Prototype P03 — Atelier</span>
+
+<script>
+  (function () {
+    var rows = [].slice.call(document.querySelectorAll(".sitter"));
+    var zones = [].slice.call(document.querySelectorAll(".zone"));
+    var peek = document.getElementById("peek"), split = document.getElementById("split");
+
+    /* Frame the map to its panel (a narrow phone panel zooms onto the zones), then size each label to its text. */
+    var map = document.querySelector(".stage__map"), panel = document.querySelector(".stage__panel");
+    function frame() {
+      if (!panel.clientWidth) return;
+      var narrow = panel.clientWidth < 640;
+      map.setAttribute("viewBox", narrow ? "96 150 808 400" : "0 0 1000 800");
+      map.setAttribute("preserveAspectRatio", narrow ? "xMidYMin meet" : "xMidYMid meet"); /* phone: zones sit above the peek */
+      map.classList.toggle("is-narrow", narrow);
+      zones.forEach(function (z) {
+        var t = z.querySelector("text"), r = z.querySelector("rect"), b = t.getBBox(), px = b.height * .62, py = b.height * .34;
+        r.setAttribute("x", b.x - px); r.setAttribute("y", b.y - py); r.setAttribute("width", b.width + 2 * px); r.setAttribute("height", b.height + 2 * py);
+        r.setAttribute("rx", (b.height + 2 * py) / 2);
+      });
+    }
+    frame();
+    if ("ResizeObserver" in window) new ResizeObserver(frame).observe(panel);
+
+    function renderPeek(row) {
+      var g = row.querySelector(".sitter__select").cloneNode(true);
+      var news = g.querySelector(".news"); if (news) news.remove();
+      peek.innerHTML = '<div class="grid">' + g.innerHTML + '</div><a class="pill pill--primary" href="#">Voir le profil</a>';
+    }
+
+    /* One state: the selected row and its zone are raised together; nothing else is. */
+    function select(id, fromMap) {
+      rows.forEach(function (r) {
+        var on = r.dataset.id === id;
+        r.classList.toggle("is-selected", on);
+        r.querySelector(".sitter__select").setAttribute("aria-pressed", on);
+        r.querySelector(".more .pill").tabIndex = on ? 0 : -1;
+        if (on) {
+          var news = r.querySelector(".news"); if (news && !news.classList.contains("is-seen")) { news.classList.add("is-seen"); setTimeout(function () { news.remove(); }, 220); }
+          renderPeek(r);
+          if (fromMap && split.dataset.view !== "map") r.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        }
+      });
+      zones.forEach(function (z) { var on = z.dataset.id === id; z.classList.toggle("is-selected", on); z.setAttribute("aria-pressed", on); });
+    }
+
+    rows.forEach(function (r) { r.querySelector(".sitter__select").addEventListener("click", function () { select(r.dataset.id); }); });
+    zones.forEach(function (z) {
+      z.addEventListener("click", function () { select(z.dataset.id, true); });
+      z.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(z.dataset.id, true); z.focus(); } });
+    });
+    document.querySelectorAll(".views button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        split.dataset.view = b.dataset.view;
+        document.querySelectorAll(".views button").forEach(function (o) { o.setAttribute("aria-pressed", o === b); });
+      });
+    });
+    var view = new URLSearchParams(location.search).get("view"); if (view === "map") document.querySelector('.views [data-view="map"]').click();
+    renderPeek(rows[0]);
+  })();
+</script>
+</body>
+</html>

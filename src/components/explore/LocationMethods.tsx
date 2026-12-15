@@ -21,7 +21,7 @@ export default function LocationMethods({ value, onChange }: { value: Mode; onCh
           aria-haspopup={mode === "administrative" ? undefined : "dialog"}
           onClick={() => onChange(mode)}
           className={cn(
-            "surface surface-press flex min-h-14 items-center gap-3 rounded-xl border-2 px-3 text-start text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "surface surface-press flex min-h-14 items-center gap-3 rounded-xl border-2 px-3 text-start text-sm font-semibold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
             value === mode ? "border-primary" : "border-transparent",
           )}
         >

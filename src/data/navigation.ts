@@ -157,6 +157,24 @@ export const START_PATH = "/start";
 export const REGISTER_PATH = "/register";
 export const LOGIN_PATH = "/login";
 
+/** Where each journey starts once there is a session (ETHALA 1.5). */
+export const JOURNEY_START: Readonly<Record<"owner" | "sitter", string>> = {
+  owner: "/owner/need/pet",
+  sitter: "/sitter/start",
+};
+
+/**
+ * Where a journey arrow on `/welcome` leads (ETHALA 1.5, D01–D03): the role is
+ * chosen before any account, and the choice travels in `next`, the same
+ * parameter every detour already uses. A device that already holds an account
+ * signs in to it rather than opening a second one. Choosing creates nothing
+ * and switches no space.
+ */
+export function entryChoicePath(state: DemoState, choice: "owner" | "sitter"): string {
+  const door = state.account ? LOGIN_PATH : REGISTER_PATH;
+  return `${door}?next=${encodeURIComponent(JOURNEY_START[choice])}`;
+}
+
 /* ------------------------------------------------------------ badges */
 
 /**
@@ -202,6 +220,25 @@ export const MESSAGES_PATH = "/messages";
     by the Back control and by the browser's Back alike. */
 export const MESSAGES_TABS = ["conversations", "notifications"] as const;
 export type MessagesTab = (typeof MESSAGES_TABS)[number];
+
+/** A conversation's own address: `/messages/:id` or the owner's door from a
+    profile, `/messages/to/:sitterId`. Below 1024 px it is a screen of its own,
+    drawn without the shell's header, footer or bar (ETHALA 1.5, D05). */
+export function isConversationPath(pathname: string): boolean {
+  return /^\/messages\/(to\/)?[^/]+\/?$/.test(pathname);
+}
+
+/**
+ * The addresses that are one master–detail page on a wide screen — the list
+ * or rail stays mounted while the pane beside it changes (ETHALA 1.5, D05 and
+ * D06). The shell keys the page on this rather than on the path, so choosing
+ * a row neither remounts the page nor replays its entrance. Null elsewhere.
+ */
+export function splitPageKey(pathname: string): string | null {
+  if (/^\/settings(\/[^/]+)?\/?$/.test(pathname)) return "/settings";
+  if (pathname === MESSAGES_PATH || isConversationPath(pathname)) return MESSAGES_PATH;
+  return null;
+}
 
 export function messagesTabFrom(params: URLSearchParams): MessagesTab {
   return params.get("tab") === "notifications" ? "notifications" : "conversations";

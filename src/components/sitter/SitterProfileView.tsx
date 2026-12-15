@@ -18,7 +18,7 @@ import { useAction } from "@/hooks/use-action";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import { useDemo } from "@/state/demo/context";
 import { cn } from "@/lib/utils";
-import { formatDZD } from "@/utils/format";
+import { formatDZD, initialsOf } from "@/utils/format";
 
 /**
  * The public sitter profile — ONE component.
@@ -145,7 +145,7 @@ export default function SitterProfileView({
                 aria-hidden="true"
                 className="flex size-20 shrink-0 items-center justify-center rounded-full bg-brand-soft text-3xl font-semibold text-brand md:size-24 md:text-4xl"
               >
-                {sitter.publicName.charAt(0)}
+                {initialsOf(sitter.publicName)}
               </span>
             )
           )}
@@ -308,9 +308,9 @@ export function QuotedRate({
       <p className={cn("min-w-0 whitespace-nowrap leading-tight", className)}>
         {/* Never truncated: "à partir de" qualifies the amount, and an
             amount without its qualifier says something false. */}
-        {isFrom && <span className="block text-xs text-muted-foreground">{t("search.card.from")}</span>}
-        <span className="block text-lg font-semibold tabular-nums text-foreground">{formatDZD(amount, lng)}</span>
-        <span className="block text-xs text-muted-foreground">{t(CARE_UNIT_KEY[careType])}</span>
+        {isFrom && <span className="block text-caption text-muted-foreground">{t("search.card.from")}</span>}
+        <span className="block text-price font-semibold tabular-nums text-foreground">{formatDZD(amount, lng)}</span>
+        <span className="block text-caption text-muted-foreground">{t(CARE_UNIT_KEY[careType])}</span>
       </p>
     );
   }

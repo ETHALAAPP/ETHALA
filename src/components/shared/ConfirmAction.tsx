@@ -12,7 +12,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 /** A button that asks before doing something that cannot be taken back —
     withdrawing, cancelling, signing out, deleting. The consequence is the
@@ -77,9 +77,9 @@ export default function ConfirmAction({
             }}
             className={
               destructive
-                ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                ? buttonVariants({ variant: "destructive" })
                 : tone === "brand"
-                  ? "bg-brand text-brand-foreground hover:bg-brand-hover"
+                  ? buttonVariants({ variant: "ending" })
                   : undefined
             }
           >

@@ -3,6 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
+import RequestSteps from "@/components/request/RequestSteps";
 import FlowScreen from "@/components/shared/FlowScreen";
 import OptionGroup from "@/components/shared/OptionGroup";
 import { DateRangeField } from "@/components/shared/fields";
@@ -95,9 +96,10 @@ export default function RequestWhen() {
   const [dates, setDates] = useDraftField<DateRange | null>(draftScope, "dates", () => initial.dates, {
     validate: dateRangeOrNull,
   });
-  const [errors, setErrors] = useState<{ care?: string; dates?: string }>({});
+  const [errors, setErrors] = useState<{ care?: string; dates?: string; end?: string }>({});
   const careRef = useRef<HTMLDivElement>(null);
   const datesRef = useRef<HTMLInputElement>(null);
+  const endRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (sitter) dispatch({ type: "touchRequestDraft", sitterId: sitter.id, search });
@@ -115,11 +117,13 @@ export default function RequestWhen() {
     const next: typeof errors = {};
     if (!careType) next.care = t("need.care.careRequired");
     if (!period) next.dates = t("need.care.datesRequired");
+    else if (period.end < period.start) next.end = t("need.care.endBeforeStart");
     else if (period.start < todayISO) next.dates = t("need.care.datesPast");
     else if (overlapsDeclaredUnavailable(sitter, period)) next.dates = t("request.when.unavailable", { sitter: sitterName });
     setErrors(next);
     if (next.care) return careRef.current?.focus();
     if (next.dates) return datesRef.current?.focus();
+    if (next.end) return endRef.current?.focus();
     if (!careType || !period) return;
 
     const params = new URLSearchParams(search);
@@ -151,6 +155,7 @@ export default function RequestWhen() {
           </Button>
         }
         footNote={<DemoLine>{t("need.care.availabilityNote")}</DemoLine>}
+        aside={<RequestSteps sitter={sitter} stage="when" careType={null} dates={null} petName={null} whenTo="" />}
       >
         <form
           id={FORM_ID}
@@ -197,8 +202,10 @@ export default function RequestWhen() {
             value={dates}
             onChange={(next) => {
               setDates(next);
-              setErrors((e) => ({ ...e, dates: undefined }));
+              setErrors((e) => ({ ...e, dates: undefined, end: undefined }));
             }}
+            endError={errors.end}
+            endRef={endRef}
             singleLabel={t("need.care.dateLabel")}
             startLabel={t("need.care.startLabel")}
             endLabel={t("need.care.endLabel")}

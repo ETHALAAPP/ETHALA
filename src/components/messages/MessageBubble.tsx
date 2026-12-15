@@ -25,7 +25,7 @@ export default function MessageBubble({
 }) {
   return (
     <div className={cn("flex flex-col", mine ? "items-end" : "items-start", className)}>
-      <p className="mb-1 px-1 text-xs text-muted-foreground">
+      <p className="mb-1 px-1 text-caption text-muted-foreground">
         <span className="font-semibold text-foreground">{author}</span>
         {meta && <span> · {meta}</span>}
       </p>
@@ -35,7 +35,7 @@ export default function MessageBubble({
       <div
         dir="auto"
         className={cn(
-          "max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-2.5 text-[0.9375rem] leading-relaxed text-foreground",
+          "max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-2.5 text-ui leading-relaxed text-foreground",
           mine ? "rounded-ee-md bg-primary-soft" : "rounded-es-md bg-muted",
         )}
       >

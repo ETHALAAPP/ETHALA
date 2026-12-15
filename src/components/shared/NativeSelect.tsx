@@ -19,7 +19,7 @@ const NativeSelect = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSele
       className={cn(
         "h-11 w-full appearance-none rounded-md border border-input bg-card pe-9 ps-3 text-base text-foreground",
         "bg-[length:1rem] bg-[position:right_0.75rem_center] bg-no-repeat rtl:bg-[position:left_0.75rem_center]",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+        "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       style={{ backgroundImage: CHEVRON, ...style }}

@@ -132,7 +132,7 @@ export default function PetForm({
 
         {!speciesLocked && (
           <div>
-            <p id="pet-species" className="mb-3 text-[0.9375rem] font-medium text-foreground">
+            <p id="pet-species" className="mb-3 text-ui font-medium text-foreground">
               {t("needFlow.pet.question")}
             </p>
             {/* `withSpecies` rebuilds the detail record rather than carrying

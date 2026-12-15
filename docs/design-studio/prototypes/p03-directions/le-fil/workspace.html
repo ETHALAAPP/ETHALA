@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ma candidature pet-sitter — ETHALA · Le Fil (P03)</title>
+<link rel="stylesheet" href="../shared/base.css">
+<script>
+  (function () {
+    if (/[?&]lang=ar(&|$)/.test(location.search)) { document.documentElement.lang = "ar"; document.documentElement.dir = "rtl"; }
+  })();
+</script>
+<style>
+  :root {
+    --ground: var(--sitter-ground); --surface: var(--sitter-surface);
+    --rule: #D0DDD6; --rule-strong: #A9BDB3; --tint: #D2E8E0;
+    --margin: clamp(16px, 4vw, 48px);
+    --container: min(1120px, 100vw - 2 * var(--margin));
+    --rail: 420px; --gap: 64px; --knot-ground: var(--ground);
+  }
+  html { background: var(--ground); }
+  body { background: var(--ground); caret-color: var(--primary); }
+  ::selection { background: var(--primary); color: #fff; }
+  a { color: inherit; }
+  .icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .top { height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-inline: var(--margin); }
+  .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding-inline-end: 8px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 17px; letter-spacing: 0.06em; }
+  .brand img { width: 34px; height: 34px; }
+  .tabs { display: flex; gap: 4px; padding: 4px; margin: 0; list-style: none; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); }
+  .tabs a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 18px; border-radius: 999px; text-decoration: none; font-size: 15px; color: var(--ink-soft);
+    transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out); }
+  .tabs a:hover { color: var(--ink); background: #E6EFEA; }
+  .tabs a[aria-current="page"] { background: var(--tint); color: var(--primary); font-weight: 600; }
+  .top-end { width: 140px; }
+
+  main { width: var(--container); margin-inline: auto; padding-block: 8px 96px; }
+  /* DemoNotice, full weight */
+  .demo { display: flex; align-items: center; gap: 12px; margin: 0 0 28px; padding: 14px 18px; border-radius: 16px; background: var(--surface);
+    box-shadow: inset 0 0 0 1.5px var(--ink); font-size: 16px; font-weight: 600; line-height: 1.45; }
+  .demo .icon { width: 22px; height: 22px; }
+
+  .intro { margin-block-end: 32px; }
+  h1 { margin: 0; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+  .lead { font-weight: 600; } .cont { font-weight: 300; }
+  .state { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 14px 0 0; font-size: 16px; }
+  .state strong { font-weight: 600; }
+  .state span { color: var(--ink-soft); }
+  .intro-art { position: absolute; inset-block-start: 0; inset-inline-start: calc(100% + var(--gap) + 24px); width: 300px; height: auto; }
+
+  /* The rail: the thread with its knots. */
+  .rail { position: relative; width: var(--rail); }
+  .thread-layer { position: absolute; z-index: 1; inset-block: 0; inset-inline-start: 0; width: 32px; height: 100%; overflow: visible; pointer-events: none; }
+  .thread { fill: none; stroke: var(--brand); stroke-width: 3; stroke-linecap: round; }
+  .thread-basted { stroke-dasharray: 2 8; }
+  .rail h2 { margin: 0 0 8px; padding-inline-start: 48px; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .step { position: relative; }
+  .step-link { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 16px; align-items: center; min-height: 56px; padding-block: 8px; padding-inline: 0 12px; border-radius: 16px;
+    text-decoration: none; transition: background-color 180ms var(--ease-out); }
+  a.step-link:hover { background: rgba(247, 251, 249, 0.6); }
+  .knot { position: relative; z-index: 2; width: 16px; height: 16px; justify-self: center; overflow: visible; }
+  .knot .ring { fill: var(--knot-ground); stroke: var(--brand); stroke-width: 2; }
+  .knot .fill { fill: var(--brand); }
+  .step.is-locked .knot .ring { stroke: #5F6E69; }
+  .step-label { display: block; font-size: 16px; font-weight: 600; line-height: 1.35; }
+  .step-status { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-soft); }
+  .step-status .icon { width: 15px; height: 15px; }
+  .step.is-current { --knot-ground: var(--surface); }
+  .step.is-current > .step-link { background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule-strong); }
+  .step.is-locked .step-label { font-weight: 500; color: var(--ink-soft); }
+  .gap { display: flex; align-items: center; gap: 8px; margin: 28px 0 20px; padding-inline-start: 48px; font-size: 15px; font-weight: 500; }
+  .gap .icon { width: 18px; height: 18px; color: var(--ink-soft); }
+
+  /* The current step, opened beside its knot. */
+  .detail { position: absolute; inset-block-start: 0; inset-inline-start: calc(100% + var(--gap)); width: calc(var(--container) - var(--rail) - var(--gap));
+    padding: 28px 32px 24px; border-radius: 24px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); }
+  .detail-state { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; color: var(--ink-soft); }
+  .detail-state .knot { width: 14px; height: 14px; }
+  .detail h3 { margin: 6px 0 0; font-size: 28px; font-weight: 600; letter-spacing: -0.015em; }
+  .detail .facts { margin: 10px 0 0; font-size: 18px; }
+  .detail .rule { margin: 8px 0 0; max-width: 58ch; font-size: 15px; line-height: 1.55; color: var(--ink-soft); }
+  .pill { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; margin-block-start: 22px; padding-inline: 26px; border-radius: 999px;
+    background: var(--primary); color: var(--on-primary); font-size: 16px; font-weight: 500; text-decoration: none;
+    transition: background-color 180ms var(--ease-out), transform 160ms var(--ease-out); }
+  .pill:hover { background: var(--primary-hover); }
+  .pill:active { transform: scale(0.97); }
+  .pill .icon { width: 18px; height: 18px; }
+  [dir="rtl"] .pill .icon { transform: scaleX(-1); }
+  .next { margin: 24px 0 0; padding-block-start: 16px; border-block-start: 1px solid var(--rule); font-size: 15px; color: var(--ink-soft); }
+  .next strong { color: var(--ink); font-weight: 600; }
+
+  .bottom-bar { display: none; }
+  [lang="ar"] h1 { letter-spacing: 0; line-height: 1.3; }
+  [lang="ar"] .detail .rule { line-height: 1.75; }
+
+  @media (max-width: 1023.98px) {
+    .tabs, .top-end, .intro-art { display: none; }
+    .top { height: 60px; }
+    main { padding-block-end: 112px; }
+    .demo { margin-block-end: 24px; font-size: 15px; }
+    .intro { display: block; margin-block-end: 28px; }
+    .rail { width: auto; }
+    .step.is-current { background: var(--surface); border-radius: 20px; box-shadow: inset 0 0 0 1px var(--rule-strong); margin-block: 4px; }
+    .step.is-current > .step-link { background: none; box-shadow: none; }
+    .detail { position: static; width: auto; margin-inline: 48px 0; padding-block: 0 18px; padding-inline: 0 16px; background: none; box-shadow: none; border-radius: 0; }
+    .detail .detail-state { display: none; }
+    .detail h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .detail .facts { margin-top: 0; }
+    .detail h3 { font-size: 22px; }
+    .detail .facts { font-size: 16px; }
+    .pill { width: 100%; }
+    .bottom-bar { display: block; position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 20; background: var(--surface); box-shadow: 0 -1px 0 var(--rule); }
+    .bottom-bar ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+    .bottom-bar a { display: grid; justify-items: center; gap: 2px; padding-block: 8px 10px; min-height: 60px; text-decoration: none; font-size: 12px; color: var(--ink-soft); }
+    .bottom-bar a[aria-current="page"] { color: var(--primary); font-weight: 600; }
+    .proto-tag { inset-block: 18px auto; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20H4z"/><path d="M10 20v-5h4v5"/></symbol>
+    <symbol id="i-requests" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2.5"/><path d="M9 9h6M9 13h6M9 17h3"/></symbol>
+    <symbol id="i-messages" viewBox="0 0 24 24"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V16h0a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-account" viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.5"/><path d="M5.5 19.5c1.2-3 3.7-4.5 6.5-4.5s5.3 1.5 6.5 4.5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2M12 7.8v.1"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <a class="brand" href="#" aria-label="ETHALA — Accueil" data-ar-label="ETHALA — الرئيسية"><img src="../../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="34" height="34"><span>ETHALA</span></a>
+  <nav aria-label="Navigation pet-sitter" data-ar-label="تنقّل الحاضن">
+    <ul class="tabs">
+      <li><a href="#"><svg class="icon"><use href="#i-home"/></svg><span data-ar="الرئيسية">Accueil</span></a></li>
+      <li><a href="#"><svg class="icon"><use href="#i-requests"/></svg><span data-ar="الطلبات">Demandes</span></a></li>
+      <li><a href="#"><svg class="icon"><use href="#i-messages"/></svg><span data-ar="الرسائل">Messages</span></a></li>
+      <li><a href="#" aria-current="page"><svg class="icon"><use href="#i-account"/></svg><span data-ar="الحساب">Compte</span></a></li>
+    </ul>
+  </nav>
+  <div class="top-end"></div>
+</header>
+
+<main>
+  <p class="demo" role="note"><svg class="icon"><use href="#i-info"/></svg><span data-ar="نموذج أولي: لا يجري أي تحقق فعلي.">Prototype : aucune vérification réelle n'est effectuée.</span></p>
+
+  <div class="intro">
+    <div>
+      <h1><span class="lead" data-ar="طلبي">Ma candidature</span> <span class="cont" data-ar="كحارس حيوانات">pet-sitter</span></h1>
+      <p class="state"><strong data-ar="طلب قيد الإعداد">Candidature en préparation</strong><span class="num" data-ar="الخطوات المكتملة: 3/5 · التالية: التقييم">Étapes terminées : 3/5 · Ensuite : Évaluation</span></p>
+    </div>
+  </div>
+
+  <div class="rail" id="rail">
+    <img class="intro-art" src="../../../../../src/assets/illustrations/application/application-intro-600.webp" alt="" width="600" height="294" decoding="async">
+    <svg class="thread-layer" aria-hidden="true" focusable="false"><path class="thread" data-thread="admission" d=""/><path class="thread thread-basted" data-thread="publication" d=""/></svg>
+
+    <h2 id="h-admission" data-ar="الطلب">Candidature</h2>
+    <ol class="steps" aria-labelledby="h-admission" data-list="admission">
+      <li class="step is-done"><a class="step-link" href="#">
+        <svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/><circle class="fill" cx="8" cy="8" r="5"/></svg>
+        <span><span class="step-label" data-ar="المعلومات الشخصية">Informations personnelles</span><span class="step-status" data-ar="تم">Terminé</span></span></a></li>
+      <li class="step is-done"><a class="step-link" href="#">
+        <svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/><circle class="fill" cx="8" cy="8" r="5"/></svg>
+        <span><span class="step-label" data-ar="الخبرة والخدمات">Expérience et services</span><span class="step-status" data-ar="تم">Terminé</span></span></a></li>
+      <li class="step is-done"><a class="step-link" href="#">
+        <svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/><circle class="fill" cx="8" cy="8" r="5"/></svg>
+        <span><span class="step-label" data-ar="الرعاية والسلامة">Garde et sécurité</span><span class="step-status" data-ar="تم">Terminé</span></span></a></li>
+      <li class="step is-current"><a class="step-link" href="#" aria-current="step">
+        <svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/><path class="fill" d="M3 8a5 5 0 0 0 10 0z"/></svg>
+        <span><span class="step-label" data-ar="التقييم">Évaluation</span><span class="step-status" data-ar="قيد الإنجاز">En cours</span></span></a>
+        <section class="detail" aria-labelledby="h-current">
+          <p class="detail-state"><svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/><path class="fill" d="M3 8a5 5 0 0 0 10 0z"/></svg><span data-ar="قيد الإنجاز">En cours</span></p>
+          <h3 id="h-current" data-ar="التقييم">Évaluation</h3>
+          <p class="facts num" data-ar="10 أسئلة، تُجاب مرة واحدة">10 questions, en une seule fois.</p>
+          <p class="rule" data-ar="بعد التأكيد تُقفل إجاباتك: هناك محاولة واحدة، ولا يمنح أخرى إلا الفريق.">Une fois validées, vos réponses sont verrouillées : il y a une seule tentative, et seule l’équipe peut en accorder une autre.</p>
+          <a class="pill" href="#"><span data-ar="متابعة التقييم">Continuer l'évaluation</span><svg class="icon"><use href="#i-arrow"/></svg></a>
+          <p class="next"><strong data-ar="التالية: الهوية">Ensuite : Identité</strong> <span data-ar="— وثيقة وهمية للعرض التجريبي">— document fictif de démonstration</span></p>
+        </section>
+      </li>
+      <li class="step is-todo"><a class="step-link" href="#">
+        <svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/></svg>
+        <span><span class="step-label" data-ar="الهوية">Identité</span><span class="step-status" data-ar="للإنجاز">À faire</span></span></a></li>
+    </ol>
+
+    <p class="gap"><svg class="icon"><use href="#i-lock"/></svg><span data-ar="بعد الموافقة">Après l'approbation</span></p>
+
+    <h2 id="h-publication" data-ar="ملفي العلني">Mon profil public</h2>
+    <ol class="steps" aria-labelledby="h-publication" data-list="publication">
+      <li class="step is-locked"><div class="step-link" aria-disabled="true">
+        <svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/></svg>
+        <span><span class="step-label" data-ar="التقديم">Présentation</span><span class="step-status"><svg class="icon"><use href="#i-lock"/></svg><span data-ar="مقفل">Verrouillé</span></span></span></div></li>
+      <li class="step is-locked"><div class="step-link" aria-disabled="true">
+        <svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/></svg>
+        <span><span class="step-label" data-ar="الأسعار والمدد">Tarifs et durées</span><span class="step-status"><svg class="icon"><use href="#i-lock"/></svg><span data-ar="مقفل">Verrouillé</span></span></span></div></li>
+      <li class="step is-locked"><div class="step-link" aria-disabled="true">
+        <svg class="knot" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="5"/></svg>
+        <span><span class="step-label" data-ar="التوفر">Disponibilités</span><span class="step-status"><svg class="icon"><use href="#i-lock"/></svg><span data-ar="مقفل">Verrouillé</span></span></span></div></li>
+    </ol>
+  </div>
+</main>
+
+<nav class="bottom-bar" aria-label="Navigation pet-sitter" data-ar-label="تنقّل الحاضن">
+  <ul>
+    <li><a href="#"><svg class="icon"><use href="#i-home"/></svg><span data-ar="الرئيسية">Accueil</span></a></li>
+    <li><a href="#"><svg class="icon"><use href="#i-requests"/></svg><span data-ar="الطلبات">Demandes</span></a></li>
+    <li><a href="#"><svg class="icon"><use href="#i-messages"/></svg><span data-ar="الرسائل">Messages</span></a></li>
+    <li><a href="#" aria-current="page"><svg class="icon"><use href="#i-account"/></svg><span data-ar="الحساب">Compte</span></a></li>
+  </ul>
+</nav>
+<span class="proto-tag">Prototype P03 — Le Fil</span>
+
+<script>
+(function () {
+  if (document.documentElement.dir === "rtl") {
+    document.title = "طلبي كحارس حيوانات — ETHALA · Le Fil (P03)";
+    document.querySelectorAll("[data-ar]").forEach(function (el) { el.textContent = el.getAttribute("data-ar"); });
+    document.querySelectorAll("[data-ar-label]").forEach(function (el) { el.setAttribute("aria-label", el.getAttribute("data-ar-label")); });
+  }
+  /* The rail's thread joins the knots that exist; nothing here decides a state —
+     each knot's state is written in the markup from the fixture (3 done, 1 in progress, 1 to do, 3 locked). */
+  var rail = document.getElementById("rail");
+  function draw() {
+    var r = rail.getBoundingClientRect();
+    rail.querySelectorAll("[data-list]").forEach(function (list) {
+      var knots = list.querySelectorAll(":scope > .step > .step-link > .knot");
+      var a = knots[0].getBoundingClientRect(), b = knots[knots.length - 1].getBoundingClientRect();
+      var y1 = a.top + a.height / 2 - r.top, y2 = b.top + b.height / 2 - r.top;
+      rail.querySelector('[data-thread="' + list.dataset.list + '"]').setAttribute("d", "M 16 " + y1.toFixed(1) + " V " + y2.toFixed(1));
+    });
+  }
+  draw();
+  if (document.fonts) document.fonts.ready.then(draw);
+  addEventListener("resize", draw);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+{
+ "390": {
+  "fast": {
+   "indicatorEverShown": false,
+   "readyAtMs": 161,
+   "end": {
+    "loadingShown": false,
+    "errorShown": false,
+    "canvasReady": true,
+    "canvasOpacity": "1",
+    "offscreenCls": true,
+    "spinState": "paused",
+    "spinAnim": "paused",
+    "focus": "BUTTON|Charger : rapide (15",
+    "loadingRole": "status",
+    "status": "Prête en < 300 ms : aucun indicateur n'a été montré"
+   }
+  },
+  "slow": {
+   "indicatorShownAtMs": 322,
+   "indicatorHiddenAfterReady": true,
+   "readyAtMs": 2025,
+   "roleStatus": "status"
+  },
+  "slowMid": {
+   "loadingShown": true,
+   "errorShown": false,
+   "canvasReady": false,
+   "canvasOpacity": "0",
+   "offscreenCls": true,
+   "spinState": "paused",
+   "spinAnim": "paused",
+   "focus": "BUTTON|Charger : lent (2 s)",
+   "loadingRole": "status",
+   "status": "Indicateur affiché (chargement > 300 ms)"
+  },
+  "slowOffscreen": {
+   "loadingShown": true,
+   "errorShown": false,
+   "canvasReady": false,
+   "canvasOpacity": "0",
+   "offscreenCls": true,
+   "spinState": "paused",
+   "spinAnim": "paused",
+   "focus": "BUTTON|Charger : lent (2 s)",
+   "loadingRole": "status",
+   "status": "Indicateur affiché (chargement > 300 ms)"
+  },
+  "slowBack": {
+   "loadingShown": true,
+   "errorShown": false,
+   "canvasReady": false,
+   "canvasOpacity": "0",
+   "offscreenCls": true,
+   "spinState": "paused",
+   "spinAnim": "paused",
+   "focus": "BUTTON|Charger : lent (2 s)",
+   "loadingRole": "status",
+   "status": "Indicateur affiché (chargement > 300 ms)"
+  },
+  "fail": {
+   "indicatorShownAtMs": 318,
+   "errorAtMs": 1225,
+   "end": {
+    "loadingShown": false,
+    "errorShown": true,
+    "canvasReady": false,
+    "canvasOpacity": "0",
+    "offscreenCls": true,
+    "spinState": "paused",
+    "spinAnim": "paused",
+    "focus": "BUTTON|Charger : échec",
+    "loadingRole": "status",
+    "status": "Échec annoncé, liste intacte, « Réessayer » proposé"
+   }
+  },
+  "failMsg": "La carte n'a pas pu se charger. Les mêmes résultats sont dans la liste. Réessayer",
+  "failRole": "null|null",
+  "afterRetry": {
+   "loadingShown": true,
+   "errorShown": false,
+   "canvasReady": false,
+   "canvasOpacity": "0",
+   "offscreenCls": false,
+   "spinState": "running",
+   "spinAnim": "running",
+   "focus": "BUTTON|Réessayer",
+   "loadingRole": "status",
+   "status": "Indicateur affiché (chargement > 300 ms)"
+  },
+  "listUsable": true,
+  "docW": 390
+ },
+ "1440": {
+  "fast": {
+   "indicatorEverShown": false,
+   "readyAtMs": 167,
+   "end": {
+    "loadingShown": false,
+    "errorShown": false,
+    "canvasReady": true,
+    "canvasOpacity": "1",
+    "offscreenCls": false,
+    "spinState": "running",
+    "spinAnim": "running",
+    "focus": "BUTTON|Charger : rapide (15",
+    "loadingRole": "status",
+    "status": "Prête en < 300 ms : aucun indicateur n'a été montré"
+   }
+  },
+  "slow": {
+   "indicatorShownAtMs": 326,
+   "indicatorHiddenAfterReady": true,
+   "readyAtMs": 2001,
+   "roleStatus": "status"
+  },
+  "slowMid": {
+   "loadingShown": true,
+   "errorShown": false,
+   "canvasReady": false,
+   "canvasOpacity": "0",
+   "offscreenCls": false,
+   "spinState": "running",
+   "spinAnim": "running",
+   "focus": "BUTTON|Charger : lent (2 s)",
+   "loadingRole": "status",
+   "status": "Indicateur affiché (chargement > 300 ms)"
+  },
+  "slowOffscreen": {
+   "loadingShown": true,
+   "errorShown": false,
+   "canvasReady": false,
+   "canvasOpacity": "0",
+   "offscreenCls": true,
+   "spinState": "paused",
+   "spinAnim": "paused",
+   "focus": "BUTTON|Charger : lent (2 s)",
+   "loadingRole": "status",
+   "status": "Indicateur affiché (chargement > 300 ms)"
+  },
+  "slowBack": {
+   "loadingShown": true,
+   "errorShown": false,
+   "canvasReady": false,
+   "canvasOpacity": "0",
+   "offscreenCls": false,
+   "spinState": "running",
+   "spinAnim": "running",
+   "focus": "BUTTON|Charger : lent (2 s)",
+   "loadingRole": "status",
+   "status": "Indicateur affiché (chargement > 300 ms)"
+  },
+  "fail": {
+   "indicatorShownAtMs": 319,
+   "errorAtMs": 1241,
+   "end": {
+    "loadingShown": false,
+    "errorShown": true,
+    "canvasReady": false,
+    "canvasOpacity": "0",
+    "offscreenCls": false,
+    "spinState": "running",
+    "spinAnim": "running",
+    "focus": "BUTTON|Charger : échec",
+    "loadingRole": "status",
+    "status": "Échec annoncé, liste intacte, « Réessayer » proposé"
+   }
+  },
+  "failMsg": "La carte n'a pas pu se charger. Les mêmes résultats sont dans la liste. Réessayer",
+  "failRole": "null|null",
+  "afterRetry": {
+   "loadingShown": true,
+   "errorShown": false,
+   "canvasReady": false,
+   "canvasOpacity": "0",
+   "offscreenCls": false,
+   "spinState": "running",
+   "spinAnim": "running",
+   "focus": "BUTTON|Réessayer",
+   "loadingRole": "status",
+   "status": "Indicateur affiché (chargement > 300 ms)"
+  },
+  "listUsable": true,
+  "docW": 1440
+ }
+}

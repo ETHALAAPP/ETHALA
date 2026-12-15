@@ -68,7 +68,8 @@ const state = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter:
     localStorage.setItem("nidz.demo", JSON.stringify(state));
   });
   await page.goto(`${BASE}/sitter/profile`);
-  await page.locator("summary", { hasText: "Experience and services" }).click();
+  /* Updated in ETHALA 1.5: the hub's steps list their screens on a rail,
+     always visible — there is no fold to open first. */
   await page.getByRole("link", { name: /Services and rates/ }).first().click();
   await page.waitForURL(/\/services/);
   t = await text(page);
@@ -78,9 +79,8 @@ const state = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter:
   await page.getByRole("radio", { name: "Yes", exact: true }).click();
   await page.getByRole("button", { name: "Save" }).click();
   await page.waitForURL(/\/sitter\/profile$/);
-  await page.locator("summary", { hasText: "Care and safety" }).click();
   t = await text(page);
-  check("boarding adds the home to the care step", /Home\s*— to do/.test(t), t.match(/Care and safety[\s\S]{0,200}/)?.[0]);
+  check("boarding adds the home to the care step", (await page.getByRole("link", { name: "Home — to do" }).count()) === 1, t.match(/Care and safety[\s\S]{0,200}/)?.[0]);
   await page.goBack();
   await page.waitForTimeout(300);
   check("Back from the dashboard does not reopen the saved form", !page.url().includes("/services"), page.url());
@@ -90,7 +90,6 @@ const state = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter:
      sitter side; precision goes into the stated limits. Retired in Nidz 1.7:
      « a dog without sizes is refused ».) */
   await page.goto(`${BASE}/sitter/profile`);
-  await page.locator("summary", { hasText: "Experience and services" }).click();
   await page.getByRole("link", { name: /Animals accepted/ }).first().click();
   await page.getByRole("checkbox", { name: "Dogs", exact: true }).click();
   check("ticking dogs asks no breed question (categories only)", (await page.getByRole("radio", { name: /All breeds|Certain breeds/ }).count()) === 0);
@@ -165,7 +164,8 @@ const state = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter:
   const { page, context } = await open({ lang: "fr", state });
   await page.goto(`${BASE}/sitter/profile`);
   const t = await text(page);
-  check("FR: the two application steps and the meter", t.includes("Identité") && t.includes("Évaluation") && /Étapes terminées : \d\/2/.test(t), t.slice(0, 300));
+  /* Updated in ETHALA 1.5: French puts a no-break space before « : » (\s matches it). */
+  check("FR: the two application steps and the meter", t.includes("Identité") && t.includes("Évaluation") && /Étapes terminées\s: \d\/2/.test(t), t.slice(0, 300));
   await context.close();
 }
 

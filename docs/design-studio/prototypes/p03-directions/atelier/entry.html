@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ETHALA — La garde de votre animal, en toute confiance.</title>
+<script>
+  /* Before first paint: language + direction, and the « js » flag that arms the Settle pre-state. */
+  (function () {
+    var h = document.documentElement, ar = new URLSearchParams(location.search).get("lang") === "ar";
+    h.classList.add("js");
+    if (ar) { h.lang = "ar"; h.dir = "rtl"; }
+    window.__AR = ar;
+  })();
+</script>
+<link rel="preload" as="image" href="../../shared/legacy-welcome/welcome-landscape-1280.webp"
+  imagesrcset="../../shared/legacy-welcome/welcome-landscape-1280.webp 1280w, ../../shared/legacy-welcome/welcome-landscape-2000.webp 2000w"
+  imagesizes="(min-width: 1024px) min(82vw, 1230px), 175vw" media="(min-width: 768px)" fetchpriority="high">
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="atelier.css">
+<style>
+  body { overflow-x: clip; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 1440px; margin-inline: auto; padding: 16px var(--gutter); }
+  .lang { display: flex; gap: 4px; }
+  .lang a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; text-decoration: none;
+    color: var(--ink-soft); font-size: .9375rem; font-weight: 500; transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out); }
+  .lang a:hover { color: var(--ink); background: rgb(var(--tint) / .06); }
+  .lang a[aria-current="true"] { color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline); }
+
+  /* Hero: one scene, one sentence, one working action. */
+  .hero { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: center;
+    max-width: 1440px; margin-inline: auto; padding: 8px var(--gutter) 88px; min-height: min(calc(100svh - 76px), 900px); }
+  .hero__copy { grid-column: 1 / span 6; grid-row: 1; padding-block-end: 24px; }
+  .hero__scene { grid-column: 7 / span 6; grid-row: 1; margin-inline-start: -56px; }
+  .hero h1 { font-size: clamp(2.125rem, 4.7vw, 4.5rem); line-height: 1.06; max-width: 11.5em; text-wrap: wrap; }
+  :lang(ar) .hero h1 { line-height: 1.45; text-wrap: balance; }
+  .lede { margin-block-start: 24px; font-size: 1.25rem; line-height: 1.55; color: var(--ink-soft); max-width: 25em; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: 40px; }
+
+  /* The welcome scene, cropped to its figure (the art is never mirrored: dir=ltr keeps its geometry physical). */
+  .scene { width: 100%; }
+  .scene .figure__art { position: relative; aspect-ratio: 730 / 552; overflow: clip; }
+  .scene img { position: absolute; inset-block-start: 0; inset-inline-start: 0; width: 175.34%; max-width: none;
+    transform: translate(-40.625%, -7.34%); }
+  .scene .plinth { inset-inline: 3% 5%; inset-block-end: -6.5%; height: 15%; }
+
+  /* Rooms: one figure on its plinth, one truthful sentence. Alternating sides. */
+  .room { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: center;
+    max-width: 1440px; margin-inline: auto; padding: clamp(64px, 9vw, 136px) var(--gutter); }
+  .room__fig { grid-column: 2 / span 4; grid-row: 1; justify-self: center; width: 100%; }
+  .room__line { grid-column: 7 / span 5; grid-row: 1; font-size: clamp(1.625rem, 2.9vw, 2.625rem); line-height: 1.32; font-weight: 600; letter-spacing: -0.01em; }
+  :lang(ar) .room__line { letter-spacing: 0; line-height: 1.5; }
+  .room--flip .room__fig { grid-column: 8 / span 4; }
+  .room--flip .room__line { grid-column: 2 / span 5; }
+  .room .figure { margin-inline: auto; }
+  .room--walk .figure { max-width: 400px; }
+  .room--walk .plinth { inset-inline: 2% 3%; inset-block-end: -3%; height: 11%; }
+  .room--board .figure { max-width: 330px; }
+  .room--board .plinth { inset-inline: 14% 22%; inset-block-end: -2.5%; height: 8%; }
+  .room--commit .figure { max-width: 380px; }
+  .room--commit .plinth { inset-inline: 4% 44%; inset-block-end: -2%; height: 9%; }
+  /* The supplied sleeve ends on a straight crop: soften only that corner, never the dog. */
+  .room--commit img { -webkit-mask: linear-gradient(#000, #000) left / 66% 100% no-repeat, linear-gradient(to top, transparent 2.5%, #000 11%) right / 34.5% 100% no-repeat;
+    mask: linear-gradient(#000, #000) left / 66% 100% no-repeat, linear-gradient(to top, transparent 2.5%, #000 11%) right / 34.5% 100% no-repeat; }
+
+  .close { max-width: 1440px; margin-inline: auto; padding: clamp(56px, 8vw, 120px) var(--gutter) 56px; text-align: center; }
+  .close h2 { font-size: clamp(1.625rem, 2.6vw, 2.375rem); line-height: 1.32; max-width: 20em; margin-inline: auto; }
+  .close .actions { justify-content: center; margin-block-start: 32px; }
+  .foot { max-width: 1440px; margin-inline: auto; padding: 32px var(--gutter) 40px; display: flex; flex-wrap: wrap; gap: 8px 24px;
+    justify-content: space-between; align-items: center; color: var(--ink-soft); font-size: .875rem; border-block-start: 1px solid var(--hairline); }
+
+  @media (max-width: 1023px) and (min-width: 768px) {
+    .hero { grid-template-columns: 1fr; min-height: auto; padding-block-end: 56px; }
+    .hero__scene { grid-column: 1; grid-row: 1; width: 82%; margin-inline: auto; }
+    .hero__copy { grid-column: 1; grid-row: 2; padding-block-start: 48px; }
+  }
+  @media (max-width: 767px) {
+    .top { padding-block: 10px; }
+    .hero { display: flex; flex-direction: column; align-items: stretch; overflow-x: clip; min-height: calc(100svh - 64px); padding: 0 20px 44px; }
+    .hero__scene { order: -1; margin-inline: -20px; width: auto; direction: ltr; } /* the bleed follows the art, not the reading direction */
+    .scene { width: 108vw; margin-inline-start: 14px; } /* inside dir=ltr: the bleed stays on the art's open side */
+    .scene .figure__art { aspect-ratio: 624 / 485; }
+    .scene img { width: 102.56%; transform: translate(-1.25%, -20.95%); }
+    .scene .plinth { inset-inline: 3% 4%; inset-block-end: -5%; height: 12%; }
+    .hero__copy { padding: 28px 0 0; display: flex; flex-direction: column; flex: 1; }
+    .hero h1 { font-size: 2.125rem; line-height: 1.12; }
+    :lang(ar) .hero h1 { line-height: 1.45; }
+    .lede { margin-block-start: 14px; font-size: 1.0625rem; }
+    .actions { flex-direction: column; margin-block-start: auto; padding-block-start: 28px; }
+    .actions .pill { width: 100%; min-height: 56px; }
+    .room { display: flex; flex-direction: column; gap: 40px; padding-block: 64px; }
+    .room__fig { width: 78%; align-self: center; }
+    .room__line { text-align: start; align-self: stretch; line-height: 1.34; }
+    .close .actions .pill { width: 100%; }
+  }
+</style>
+</head>
+<body class="space-paper">
+  <header class="top">
+    <a class="brand" href="entry.html" aria-label="ETHALA"><img src="../../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="34" height="34"><span>ETHALA</span></a>
+    <nav class="lang" aria-label="Langue" data-ar-label="اللغة">
+      <a href="entry.html" lang="fr" id="lang-fr">Français</a>
+      <a href="entry.html?lang=ar" lang="ar" id="lang-ar">العربية</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__copy">
+        <h1 id="hero-title" data-ar="رعاية حيوانك، بكل ثقة.">La garde de votre animal, en toute confiance.</h1>
+        <p class="lede" data-ar="اعثر على شخص يناسب رفيقك، بالقرب منك.">Trouvez une personne adaptée à votre compagnon, près de chez vous.</p>
+        <div class="actions">
+          <a class="pill pill--primary" href="#register" data-ar="فتح حساب">Ouvrir un compte</a>
+          <a class="pill pill--outline" href="#login" data-ar="تسجيل الدخول">Se connecter</a>
+        </div>
+      </div>
+      <div class="hero__scene">
+        <figure class="figure scene settle" id="hero-figure" dir="ltr">
+          <div class="figure__art">
+            <picture>
+              <source media="(max-width: 767px)" width="640" height="1384" sizes="111vw"
+                srcset="../../shared/legacy-welcome/welcome-portrait-640.webp 640w, ../../shared/legacy-welcome/welcome-portrait-1024.webp 1024w">
+              <img src="../../shared/legacy-welcome/welcome-landscape-1280.webp" width="1280" height="654"
+                srcset="../../shared/legacy-welcome/welcome-landscape-1280.webp 1280w, ../../shared/legacy-welcome/welcome-landscape-2000.webp 2000w"
+                sizes="(min-width: 1024px) min(82vw, 1230px), 175vw" fetchpriority="high" decoding="async"
+                alt="Une femme assise caresse un chat, un grand chien assis derrière elle."
+                data-ar-alt="امرأة جالسة تداعب قطًا، وكلب كبير جالس خلفها.">
+            </picture>
+          </div>
+          <span class="plinth" aria-hidden="true"></span>
+        </figure>
+      </div>
+    </section>
+
+    <section class="room room--walk" aria-label="Près de chez vous" data-ar-label="بالقرب منك">
+      <div class="room__fig" dir="ltr">
+        <figure class="figure settle">
+          <img class="figure__art" src="../../../../../src/assets/illustrations/services/walking-600.webp"
+            srcset="../../../../../src/assets/illustrations/services/walking-600.webp 600w, ../../../../../src/assets/illustrations/services/walking-1200.webp 1200w"
+            sizes="(min-width: 768px) 400px, 78vw" width="600" height="600" loading="lazy" decoding="async"
+            alt="Un promeneur avance avec quatre chiens en laisse." data-ar-alt="رجل يتنزه مع أربعة كلاب مربوطة.">
+          <span class="plinth" aria-hidden="true"></span>
+        </figure>
+      </div>
+      <p class="room__line" data-ar="الحاضنون في بلديتك أولًا، ثم في ولايتك.">Les pet-sitters de votre commune d'abord, puis ceux de votre wilaya.</p>
+    </section>
+
+    <section class="room room--board room--flip" aria-label="Demander" data-ar-label="الطلب">
+      <div class="room__fig" dir="ltr">
+        <figure class="figure settle">
+          <img class="figure__art" src="../../../../../src/assets/illustrations/services/boarding-600.webp"
+            srcset="../../../../../src/assets/illustrations/services/boarding-600.webp 600w, ../../../../../src/assets/illustrations/services/boarding-1200.webp 1200w"
+            sizes="(min-width: 768px) 330px, 78vw" width="600" height="753" loading="lazy" decoding="async"
+            alt="Un pet-sitter installé dans un fauteuil garde un chien et un chat sur ses genoux." data-ar-alt="حاضن جالس في كرسي يحتضن كلبًا وقطًا.">
+          <span class="plinth" aria-hidden="true"></span>
+        </figure>
+      </div>
+      <p class="room__line" data-ar="أرسل طلبًا إلى حاضن، أو انشره واختر من بين العروض التي تصلك.">Envoyez une demande à un pet-sitter, ou publiez-la et choisissez parmi les propositions reçues.</p>
+    </section>
+
+    <section class="room room--commit" aria-label="Suivre la garde" data-ar-label="متابعة الرعاية">
+      <div class="room__fig" dir="ltr">
+        <figure class="figure settle">
+          <img class="figure__art" src="../../../../../src/assets/illustrations/application/commitments-600.webp"
+            srcset="../../../../../src/assets/illustrations/application/commitments-600.webp 600w, ../../../../../src/assets/illustrations/application/commitments-1200.webp 1200w"
+            sizes="(min-width: 768px) 380px, 78vw" width="600" height="598" loading="lazy" decoding="async"
+            alt="Un chien tope dans la main d'une personne." data-ar-alt="كلب يضرب كفّه بكفّ إنسان.">
+          <span class="plinth" aria-hidden="true"></span>
+        </figure>
+      </div>
+      <p class="room__line" data-ar="تابع كل رعاية، من إرسال الطلب حتى إتمامها الذي تؤكده أنت.">Suivez chaque garde, de la demande envoyée jusqu'à la garde effectuée, que vous confirmez.</p>
+    </section>
+
+    <section class="close" aria-labelledby="close-title">
+      <h2 id="close-title" data-ar="حساب واحد، لتطلب رعاية لحيوانك أو لترعى حيوانات غيرك.">Un seul compte, pour faire garder votre animal ou pour garder ceux des autres.</h2>
+      <div class="actions">
+        <a class="pill pill--primary" href="#register" data-ar="فتح حساب">Ouvrir un compte</a>
+        <a class="pill pill--outline" href="#login" data-ar="تسجيل الدخول">Se connecter</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>ETHALA</span>
+    <span data-ar="نموذج واجهة، بدون خادم">Prototype d'interface, sans serveur</span>
+  </footer>
+  <span class="proto-tag" data-ar="نموذج P03 — Atelier">Prototype P03 — Atelier</span>
+
+<script>
+  (function () {
+    var ar = window.__AR;
+    document.getElementById(ar ? "lang-ar" : "lang-fr").setAttribute("aria-current", "true");
+    if (ar) {
+      document.title = "ETHALA — رعاية حيوانك، بكل ثقة.";
+      document.querySelectorAll("[data-ar]").forEach(function (el) { el.textContent = el.getAttribute("data-ar"); });
+      document.querySelectorAll("[data-ar-alt]").forEach(function (el) { el.alt = el.getAttribute("data-ar-alt"); });
+      document.querySelectorAll("[data-ar-label]").forEach(function (el) { el.setAttribute("aria-label", el.getAttribute("data-ar-label")); });
+      document.querySelectorAll('a[href^="entry.html"]').forEach(function (a) { if (a.id !== "lang-fr") a.href = "entry.html?lang=ar"; });
+    }
+
+    /* Settle: the hero figure settles once its art has decoded; each room settles once on entering the viewport. */
+    var settle = function (el) { el.classList.add("is-settled"); };
+    var hero = document.getElementById("hero-figure"), img = hero.querySelector("img");
+    var go = function () { requestAnimationFrame(function () { requestAnimationFrame(function () { settle(hero); }); }); };
+    if (img.complete && img.naturalWidth) go(); else { img.addEventListener("load", go, { once: true }); img.addEventListener("error", go, { once: true }); }
+    setTimeout(function () { settle(hero); }, 1200); /* never wait on a slow image */
+
+    var rooms = document.querySelectorAll(".room .settle");
+    if (!("IntersectionObserver" in window)) { rooms.forEach(settle); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { settle(e.target); io.unobserve(e.target); } });
+    }, { threshold: 0.35 });
+    rooms.forEach(function (r) { io.observe(r); });
+  })();
+</script>
+</body>
+</html>

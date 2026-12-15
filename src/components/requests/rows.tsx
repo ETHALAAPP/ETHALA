@@ -25,7 +25,7 @@ import { formatDZD } from "@/utils/format";
    and a proposal are three different things (§14.3). */
 
 const ROW =
-  "surface surface-press flex items-start gap-3.5 p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
+  "surface surface-press flex items-start gap-3.5 p-4 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-[3px]";
 
 export function DirectRequestRow({ request, to, who }: { request: CareRequest; to: string; who: "sitter" | "owner" }) {
   const { t } = useTranslation();
@@ -151,7 +151,7 @@ export function ProposalRow({
             <StatusBadge status={proposalStatusKey(proposal, post)} />
             <KindTag kind="proposal" />
           </span>
-          {proposal.simulated && <span className="mt-1 block text-xs font-semibold text-muted-foreground">{t("proposals.simulated")}</span>}
+          {proposal.simulated && <span className="mt-1 block text-caption font-semibold text-muted-foreground">{t("proposals.simulated")}</span>}
         </span>
       </Link>
     </li>
@@ -187,7 +187,7 @@ export function RowGroup({
             type="button"
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
-            className="-ms-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-sm font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="-ms-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-sm font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
           >
             {t("requestsHub.history", { count: history.length })}
             <ChevronDown className={cn("size-4 transition-transform duration-200 ease-out", open && "rotate-180")} aria-hidden="true" />

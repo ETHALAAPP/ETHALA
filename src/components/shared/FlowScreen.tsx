@@ -44,7 +44,13 @@ export default function FlowScreen({
   topEnd,
   titleAdornment,
   introId,
+  aside,
 }: {
+  /** ETHALA 1.5: a column beside the stage from 1024 px (the request's steps).
+      With it, the action row sits after the fields inside the stage there,
+      and the pinned bar serves narrower screens only. Hidden below 1024 px:
+      the step must still read whole without it. */
+  aside?: ReactNode;
   /** An id on the intro, for a group the question labels. */
   introId?: string;
   /** A control at the inline end of the top bar (e.g. the language). */
@@ -92,6 +98,26 @@ export default function FlowScreen({
 
   const measure = wide ? "max-w-[720px]" : "max-w-[560px]";
   const hasTopBar = Boolean(backTo || progress || topEnd);
+  const hasActions = Boolean(action || secondaryAction || footNote);
+
+  const actions = (
+    <>
+      {footNote && <div className="mb-3 text-sm text-muted-foreground">{footNote}</div>}
+      {/* DOM order is primary then secondary, so assistive technology
+          and the tab order reach the dominant action first. Reversed
+          on mobile so it is also the one closest to the thumb. */}
+      <div
+        className={cn(
+          "flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center",
+          /* Full width on mobile, intrinsic on desktop (§17). */
+          "[&>*]:w-full sm:[&>*]:w-auto",
+        )}
+      >
+        {action}
+        {secondaryAction}
+      </div>
+    </>
+  );
 
   return (
     /* `has-pinned-action` is what src/index.css keys the bottom scroll padding
@@ -141,7 +167,13 @@ export default function FlowScreen({
 
       <main className="flex-1">
         <div className={cn("container pb-10 md:pb-16", hasTopBar ? "pt-2 md:pt-6" : "pt-8 md:pt-12")}>
-          <div key={stepKey ?? title} className={cn("page-in mx-auto", measure)}>
+          <div
+            className={cn(
+              aside &&
+                "lg:mx-auto lg:grid lg:max-w-[1040px] lg:grid-cols-[17rem_minmax(0,40rem)] lg:items-start lg:justify-between lg:gap-x-12",
+            )}
+          >
+          <div key={stepKey ?? title} className={cn("page-in mx-auto", measure, aside && "lg:col-start-2 lg:row-start-1 lg:mx-0 lg:max-w-none")}>
             <div className="flex items-start gap-1.5">
               <h1
                 ref={heading}
@@ -153,40 +185,28 @@ export default function FlowScreen({
               {titleAdornment && <span className="mt-0.5 shrink-0">{titleAdornment}</span>}
             </div>
             {intro && (
-              <p id={introId} className="mt-3 text-base leading-relaxed text-muted-foreground md:text-lg">
+              <p id={introId} className="mt-3 text-base leading-relaxed text-muted-foreground">
                 {intro}
               </p>
             )}
             {headerExtra}
             {children && <div className="mt-7 md:mt-9">{children}</div>}
+            {aside && hasActions && <div className="mt-9 hidden lg:block">{actions}</div>}
+          </div>
+          {aside && <div className="hidden lg:sticky lg:top-[5.5rem] lg:col-start-1 lg:row-start-1 lg:block">{aside}</div>}
           </div>
         </div>
       </main>
 
-      {(action || secondaryAction || footNote) && (
+      {hasActions && (
         <div
-          className="sticky bottom-0 z-30 bg-background shadow-chrome-t"
+          className={cn("sticky bottom-0 z-30 bg-background shadow-chrome-t", aside && "lg:hidden")}
           /* The iOS home indicator overlaps a bottom-pinned bar and erodes the
              44px target underneath it. */
           style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         >
           <div className="container py-3 md:py-4">
-            <div className={cn("mx-auto", measure)}>
-              {footNote && <div className="mb-3 text-sm text-muted-foreground">{footNote}</div>}
-              {/* DOM order is primary then secondary, so assistive technology
-                  and the tab order reach the dominant action first. Reversed
-                  on mobile so it is also the one closest to the thumb. */}
-              <div
-                className={cn(
-                  "flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center",
-                  /* Full width on mobile, intrinsic on desktop (§17). */
-                  "[&>*]:w-full sm:[&>*]:w-auto",
-                )}
-              >
-                {action}
-                {secondaryAction}
-              </div>
-            </div>
+            <div className={cn("mx-auto", measure)}>{actions}</div>
           </div>
         </div>
       )}

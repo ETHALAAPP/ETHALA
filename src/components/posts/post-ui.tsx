@@ -52,7 +52,7 @@ export function PostCard({
     <li className={cn("list-none", className)}>
       <Link
         to={to}
-        className="surface surface-press flex h-full flex-col gap-3 p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="surface surface-press flex h-full flex-col gap-3 p-4 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-[3px] focus-visible:ring-offset-background"
       >
         <div className="flex items-start gap-3.5">
           <AnimalPortrait species={post.pet.species} className="size-20 shrink-0 rounded-2xl" sizes="80px" />
@@ -65,7 +65,7 @@ export function PostCard({
               {kind ? ` · ${kind}` : ""}
               {age ? ` · ${age}` : ""}
             </p>
-            {post.isDemoFixture && <p className="mt-1 text-xs font-medium text-muted-foreground">{t("posts.example")}</p>}
+            {post.isDemoFixture && <p className="mt-1 text-caption font-medium text-muted-foreground">{t("posts.example")}</p>}
           </div>
         </div>
 
@@ -147,7 +147,7 @@ export function CompatLine({
 export function KindTag({ kind }: { kind: "post" | "direct" | "proposal" }) {
   const { t } = useTranslation();
   return (
-    <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground">
+    <span className="inline-flex items-center gap-1 text-caption font-semibold text-muted-foreground">
       <FileText className="size-3.5" aria-hidden="true" />
       {t(`requestKind.${kind}`)}
     </span>

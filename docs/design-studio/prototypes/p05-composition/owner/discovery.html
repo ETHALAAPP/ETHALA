@@ -1,0 +1,1021 @@
+<!doctype html>
+<html lang="fr" dir="ltr" data-space="owner">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-t-title="c.titleDiscovery">Explorer les pet-sitters — ETHALA · P05</title>
+<link rel="stylesheet" href="../../p03-directions/shared/base.css">
+<link rel="stylesheet" href="../shared/system.css">
+<link rel="stylesheet" href="owner.css">
+<script src="kit.js"></script>
+<style>
+  :root { --top: 72px; --margin: clamp(16px, 2.2vw, 32px); --gutter: 24px; --cap: 1344px; --map-ground: #F3EEE6; }
+  body { overflow-x: hidden; }
+
+  /* ---------- App bar (owner) ---------- */
+  .top { height: var(--top); max-width: var(--cap); margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-inline: var(--margin); }
+  .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding-inline-end: 8px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: var(--fs-h3); letter-spacing: 0.06em; }
+  .brand img { width: 34px; height: 34px; }
+  .tabs { display: flex; gap: 4px; padding: 4px; margin: 0; list-style: none; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 1px var(--border); }
+  .tabs a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 18px; border-radius: 999px; text-decoration: none; font-size: var(--fs-ui); color: var(--ink-soft);
+    transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out); }
+  .tabs a[aria-current="page"] { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+  .tabs a[aria-current="page"] .icon { stroke-width: 2.2; }
+  @media (hover: hover) and (pointer: fine) { .tabs a:not([aria-current="page"]):hover { color: var(--foreground); background: var(--secondary); } }
+  .top-end { width: 140px; }
+
+  /* ---------- Explore head: views + criteria ---------- */
+  .explore { max-width: var(--cap); margin-inline: auto; padding-inline: var(--margin); }
+  .head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-block: 4px 18px; }
+  .views > a { flex: 0 0 auto; min-width: 0; }
+  .criteria { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .chip { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 14px 12px; border-radius: 999px; border: 1px solid var(--input-edge);
+    background: var(--card); color: var(--foreground); font-size: var(--fs-ui); font-weight: 500; white-space: nowrap; cursor: pointer;
+    transition: background-color 180ms var(--ease-out), transform 150ms var(--ease-out); }
+  .chip:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) { .chip:hover { background: var(--secondary); } }
+  .chip .pet { width: 28px; height: 28px; border-radius: 999px; background: var(--sand); object-fit: contain; margin-inline-start: -6px; }
+  .chip .icon { width: 18px; height: 18px; color: var(--ink-soft); }
+  .chip-filters { padding-inline: 14px; }
+  .chip-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding-inline: 6px; border-radius: 999px; background: var(--foreground); color: #fff; font-size: 12px; font-weight: 600; }
+
+  /* ---------- Split: list cols 1–5 scrolls alone, map cols 6–12 stays ---------- */
+  .split { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter);
+    height: calc(100dvh - var(--top) - var(--head, 82px)); min-height: 520px; padding-block-end: var(--margin); }
+  .list-col { grid-column: 1 / span 5; display: flex; flex-direction: column; min-height: 0; }
+  .list-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 0 8px; padding-inline-end: 20px; }
+  .result-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; }
+  .result-line strong { font-size: var(--fs-h2); font-weight: 600; letter-spacing: -0.015em; }
+  :lang(ar) .result-line strong { letter-spacing: 0; }
+  .result-line span { color: var(--ink-soft); font-size: var(--fs-meta); }
+  .display { display: none; }
+  .list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-inline-end: 20px; margin-inline-end: -4px; border-radius: 4px;
+    scrollbar-width: thin; scrollbar-color: var(--input-edge) transparent; }
+  .list:focus-visible { outline-offset: -3px; }
+  .rows { list-style: none; margin: 0; padding: 0 0 24px; }
+
+  /* A result row: what decides (name, the asked price) on one line; where and food on the next; then the sitter's own words. */
+  .row { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; padding: 16px 16px 12px;
+    border-block-end: 1px solid var(--border); border-radius: 0; cursor: pointer; transition: background-color 200ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .row:not(.is-selected):hover, .row.is-hot:not(.is-selected) { background: rgb(255 249 242 / 0.66); } }
+  .row.is-selected { background: var(--card); border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--select-outline); border-block-end-color: transparent; }
+  .row .initials { width: 44px; height: 44px; font-size: 15px; }
+  .row .tick { inset-block-start: 36px; inset-inline-end: -17px; }
+  .row.is-selected .tick { opacity: 1; transform: none; }
+  .r1 { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; }
+  .name { margin: 0; font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
+  :lang(ar) .name { letter-spacing: 0; }
+  .name button { all: unset; cursor: pointer; border-radius: 6px; }
+  .name button:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+  .ask { margin: 0; margin-inline-start: auto; white-space: nowrap; font-size: var(--fs-h3); font-weight: 600; }
+  .ask .unit { font-size: var(--fs-caption); font-weight: 400; color: var(--ink-soft); }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; margin: 2px 0 0; font-size: var(--fs-meta); color: var(--ink-soft); }
+  .meta > span { display: inline-flex; align-items: center; gap: 6px; }
+  .meta .icon { width: 16px; height: 16px; }
+  .headline { margin: 10px 0 0; font-size: var(--fs-body); line-height: 1.45; max-width: 52ch; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .r-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-block-start: 10px; }
+  .r-facts .status { font-size: var(--fs-meta); }
+  .r-facts .status .icon { width: 18px; height: 18px; }
+  .also { list-style: none; margin: 0; padding: 0; display: contents; }
+  .also li { font-size: var(--fs-meta); color: var(--ink-soft); }
+  .also .price { color: var(--foreground); font-weight: 500; }
+  .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; margin-block-start: 4px; }
+  .foot .link { font-size: var(--fs-meta); }
+  .empty { display: grid; justify-items: center; gap: 12px; margin-block-start: 8px; padding: 32px 20px; text-align: center; }
+  .empty .tile { width: 64px; height: 64px; }
+  .empty h2 { margin: 0; font-size: var(--fs-h3); font-weight: 600; }
+  .empty p { margin: 0; max-width: 34ch; color: var(--ink-soft); }
+
+  /* ---------- Map: zones, compact cartouches, nothing else drawn over it ---------- */
+  .map-panel { grid-column: 6 / span 7; display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 0; }
+  .map-view { position: relative; flex: 1 1 auto; min-height: 0; border-radius: 28px; overflow: clip; background: var(--map-ground); box-shadow: inset 0 0 0 1px var(--border); }
+  .map-base { position: absolute; inset: 0; width: 100%; height: 100%; direction: ltr; }
+  .zone { fill: rgb(24 33 31 / 0.04); stroke: #6B7773; stroke-width: 1.5; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; transition: fill 200ms var(--ease-out); }
+  .zone.is-selected { fill: rgb(24 33 31 / 0.09); stroke: var(--foreground); stroke-width: 2; stroke-dasharray: none; }
+  .zone-name { font-family: var(--font); font-weight: 500; fill: #4F5E5A; paint-order: stroke; stroke: var(--map-ground); stroke-width: 3px; stroke-linejoin: round; }
+  .markers { position: absolute; inset: 0; pointer-events: none; }
+
+  /* The cartouche: avatar, name, commune, asked price, food. Pressed = ink outline + the thread's tick (never colour alone). */
+  .cart { position: absolute; inset: 0 auto auto 0; pointer-events: auto; display: grid; grid-template-columns: 32px auto auto; align-items: center; column-gap: 10px;
+    min-height: 48px; padding: 6px 12px 6px 7px; border: 0; border-radius: 999px; background: var(--card); color: var(--foreground); text-align: start;
+    font: inherit; white-space: nowrap; cursor: pointer; box-shadow: inset 0 0 0 1px var(--input-edge), 0 2px 8px rgb(var(--shadow-tint) / 0.16);
+    transform: translate(var(--x, 0), var(--y, 0)) translate(-50%, -50%); transition: transform 220ms var(--ease-out), box-shadow 180ms var(--ease-out), background-color 180ms var(--ease-out); }
+  [dir="rtl"] .cart { padding: 6px 7px 6px 12px; } /* geography never mirrors: positions stay physical */
+  .cart:active { scale: 0.97; }
+  .cart[hidden] { display: none; }
+  .cart .initials { width: 32px; height: 32px; font-size: 12px; }
+  .c-main { display: grid; line-height: 1.2; }
+  .c-name { font-size: var(--fs-meta); font-weight: 600; }
+  .c-place { font-size: var(--fs-caption); color: var(--ink-soft); }
+  .c-side { display: inline-flex; align-items: center; gap: 6px; padding-inline-start: 10px; border-inline-start: 1px solid var(--border); align-self: stretch; }
+  .c-price { font-size: var(--fs-meta); font-weight: 600; }
+  .c-side .icon { width: 18px; height: 18px; color: var(--ink-soft); }
+  @media (hover: hover) and (pointer: fine) { .cart:not([aria-pressed="true"]):hover, .cart.is-hot:not([aria-pressed="true"]) { background: var(--secondary); } }
+  .cart.is-hot, .cart:hover { z-index: 2; }
+  .cart[aria-pressed="true"], .cart[aria-current="true"] { z-index: 3; box-shadow: inset 0 0 0 2px var(--select-outline), 0 4px 14px rgb(var(--shadow-tint) / 0.2); }
+  .cart .tick { inset-block-start: calc(50% - 1.5px); inset-inline-end: calc(100% + 6px); --tick-origin: right center; }
+  [dir="rtl"] .cart .tick { --tick-origin: left center; }
+  .cart[aria-pressed="true"] .tick, .cart[aria-current="true"] .tick { opacity: 1; transform: none; }
+  .cart:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; z-index: 4; }
+  /* A cluster is the same cartouche: how many, which communes, the price span. */
+  .cart.is-cluster { grid-template-columns: 32px minmax(0, auto) auto; max-width: min(300px, calc(100% - 16px)); }
+  .cart.is-cluster .c-main { min-width: 0; }
+  .cart.is-cluster .c-place { overflow: hidden; text-overflow: ellipsis; }
+  .cart.is-cluster .initials { background: var(--foreground); color: #fff; }
+  .cart.is-cluster .initials .icon { width: 18px; height: 18px; }
+  .cart.is-cluster[aria-expanded="true"] { background: var(--secondary); }
+  .cart.in-stack { box-shadow: inset 0 0 0 1px var(--input-edge), 0 6px 18px rgb(var(--shadow-tint) / 0.18); }
+  .cart.in-stack[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--select-outline), 0 6px 18px rgb(var(--shadow-tint) / 0.2); }
+  @starting-style { .cart.in-stack { opacity: 0; } }
+  .cart.in-stack { transition: transform 220ms var(--ease-out), opacity 160ms var(--ease-out), box-shadow 180ms var(--ease-out), background-color 180ms var(--ease-out); }
+
+  .zoom { position: absolute; inset-block-start: 16px; inset-inline-end: 16px; z-index: 5; display: grid; border-radius: 16px; overflow: hidden; background: var(--card); box-shadow: 0 0 0 1px var(--input-edge); }
+  .zoom button { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; color: var(--foreground); cursor: pointer; }
+  .zoom button + button { border-block-start: 1px solid var(--border); }
+  .zoom button[aria-disabled="true"] { color: var(--disabled-fg); cursor: not-allowed; }
+  @media (hover: hover) and (pointer: fine) { .zoom button:not([aria-disabled="true"]):hover { background: var(--secondary); } }
+  /* Search this area: the map's one on-demand control, after the visitor moved it (the app's rule). */
+  .area-btn { position: absolute; z-index: 5; inset-block-start: 16px; inset-inline-start: 50%; translate: -50% 0; min-height: 44px; padding-inline: 18px;
+    font-size: var(--fs-ui); box-shadow: 0 4px 14px rgb(var(--shadow-tint) / 0.22); }
+  [dir="rtl"] .area-btn { translate: 50% 0; }
+  .area-btn[hidden] { display: none; }
+  @starting-style { .area-btn { opacity: 0; translate: -50% -6px; } }
+  .area-btn { transition: opacity 180ms var(--ease-out), translate 200ms var(--ease-out), background-color 180ms var(--ease-out), transform 150ms var(--ease-out); }
+  .attribution { position: absolute; z-index: 1; inset-block-end: 8px; inset-inline-end: 12px; margin: 0; padding: 2px 8px; border-radius: 6px; background: rgb(255 249 242 / 0.92); font-size: 12px; color: var(--ink-soft); }
+
+  /* The legend lives under the map, never over it. */
+  .map-legend { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 24px; margin: 0; padding-inline: 4px;
+    font-size: var(--fs-caption); line-height: 1.45; color: var(--ink-soft); }
+  .map-legend p { margin: 0; display: flex; align-items: flex-start; gap: 6px; max-width: 54ch; }
+  .map-legend p strong { font-weight: 500; color: var(--foreground); }
+  .map-legend .icon { width: 16px; height: 16px; margin-block-start: 1px; }
+  .food-key { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 14px; }
+  .food-key li { display: inline-flex; align-items: center; gap: 6px; }
+  .map-pick { display: none; }
+
+  /* Map failure: the list keeps every result */
+  .map-fail { position: relative; flex: 1 1 auto; display: grid; align-content: center; justify-items: center; gap: 12px; padding: 32px; text-align: center; border-radius: 28px;
+    background: var(--card); box-shadow: inset 0 0 0 1px var(--border); }
+  .map-fail[hidden], .map-view[hidden] { display: none; }
+  .map-fail .tile { width: 64px; height: 64px; background: var(--secondary); color: var(--ink-soft); }
+  .map-fail .tile .icon { width: 28px; height: 28px; }
+  .map-fail h2 { margin: 0; font-size: var(--fs-h2); font-weight: 600; }
+  .map-fail p { margin: 0; max-width: 40ch; color: var(--ink-soft); }
+  .map-fail .pill { display: none; }
+
+  /* The map-area chip: a criterion like the others, removable. */
+  .chip-area { padding-inline: 14px 8px; gap: 6px; }
+  .chip-area[hidden] { display: none; }
+  .chip-area .icon { color: var(--foreground); }
+  .chip-area .x { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; background: var(--secondary); }
+
+  .bottom-bar { display: none; }
+
+  /* ---------- Mobile and tablet: one column, Liste / Carte ---------- */
+  @media (max-width: 1023.98px) {
+    :root { --top: 60px; }
+    .tabs, .top-end { display: none; }
+    .head { display: grid; gap: 12px; padding-block-end: 14px; }
+    .views { display: flex; }
+    .views > a { flex: 1 1 auto; min-width: 0; padding-inline: 12px; white-space: normal; text-align: center; line-height: 1.2; }
+    .criteria { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--margin)); padding-inline: var(--margin); padding-block: 3px; scrollbar-width: none; }
+    .chip { flex: none; }
+    .split { display: block; height: auto; min-height: 0; padding-block-end: 104px; }
+    .list-head { padding-inline-end: 0; flex-wrap: wrap; }
+    .display { display: inline-flex; }
+    .display > button { min-width: 0; padding-inline: 16px; }
+    .list { overflow: visible; padding-inline-end: 0; margin-inline-end: 0; }
+    .row { padding-inline: 14px; }
+    .row .tick { inset-inline-end: -12px; width: 16px; }
+    .map-panel { display: none; height: auto; }
+    .explore.show-map .list { display: none; }
+    .explore.show-map .map-panel { display: flex; }
+    .map-view { flex: none; height: clamp(340px, 58svh, 540px); border-radius: 24px; }
+    .map-fail { min-height: 320px; }
+    .map-fail .pill { display: inline-flex; }
+    .map-pick { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin: 0; padding: 4px 4px 0; }
+    .map-pick[hidden] { display: none; }
+    .map-pick p { margin: 0; font-size: var(--fs-meta); color: var(--ink-soft); }
+    .map-pick p strong { color: var(--foreground); font-weight: 600; }
+    .map-pick .acts { display: flex; gap: 4px 16px; flex-wrap: wrap; }
+    .bottom-bar { display: block; position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 20; background: var(--card); box-shadow: 0 -1px 0 var(--border);
+      padding-block-end: env(safe-area-inset-bottom); }
+    .bottom-bar ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+    .bottom-bar a { display: grid; justify-items: center; gap: 2px; padding-block: 8px 10px; min-height: 60px; text-decoration: none; font-size: 12px; color: var(--ink-soft); }
+    .bottom-bar a[aria-current="page"] { color: var(--primary); font-weight: 600; }
+    .bottom-bar a[aria-current="page"] .icon { stroke-width: 2.2; }
+    .states { inset-block-end: 76px; }
+  }
+  @media (max-width: 479.98px) {
+    /* A phone keeps the whole cartouche, a notch tighter. */
+    .cart { column-gap: 8px; padding-inline: 6px 10px; }
+    [dir="rtl"] .cart { padding-inline: 6px 10px; }
+    .c-side { padding-inline-start: 8px; }
+    .r1 { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  }
+  @media (max-width: 359.98px) {
+    .list-head { display: grid; }
+    .display { justify-self: stretch; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#results" data-t="c.skip">Aller aux résultats</a>
+
+<header class="top">
+  <a class="brand" href="discovery.html" data-t-aria="c.homeLabel" aria-label="ETHALA — Accueil"><img src="../../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="34" height="34"><span>ETHALA</span></a>
+  <nav data-t-aria="nav.ownerLabel" aria-label="Navigation propriétaire">
+    <ul class="tabs">
+      <li><a href="discovery.html" aria-current="page"><svg class="icon"><use href="#i-home"/></svg><span data-t="nav.home">Accueil</span></a></li>
+      <li><a href="#" data-unbuilt><svg class="icon"><use href="#i-requests"/></svg><span data-t="nav.myRequests">Demandes</span></a></li>
+      <li><a href="#" data-unbuilt><svg class="icon"><use href="#i-messages"/></svg><span data-t="nav.messages">Messages</span></a></li>
+      <li><a href="#" data-unbuilt><svg class="icon"><use href="#i-account"/></svg><span data-t="nav.account">Compte</span></a></li>
+    </ul>
+  </nav>
+  <div class="top-end"></div>
+</header>
+
+<main class="explore" id="explore">
+  <h1 class="sr-only" data-t="home.views.explore">Explorer les pet-sitters</h1>
+  <div class="head" id="head">
+    <nav class="seg views" data-t-aria="nav.home" aria-label="Accueil">
+      <a href="#" data-unbuilt data-t="home.views.animals">Mes animaux</a>
+      <a href="discovery.html" aria-current="page" data-t="home.views.explore">Explorer les pet-sitters</a>
+    </nav>
+    <div class="criteria" role="group" data-t-aria="c.criteria" aria-label="Votre recherche">
+      <button class="chip" type="button" data-open="g-pet" aria-haspopup="dialog"><img class="pet" src="../../../../../src/assets/illustrations/animals/dog-192.webp" alt="" width="28" height="28"><span class="sr-only" data-t="c.srPet">Animal :</span> <bdi>Rex</bdi><svg class="icon"><use href="#i-chev"/></svg></button>
+      <button class="chip" type="button" data-open="g-care" aria-haspopup="dialog"><span class="sr-only" data-t="c.srCare">Type de garde :</span> <span id="chip-care">Garde chez le pet-sitter</span><svg class="icon"><use href="#i-chev"/></svg></button>
+      <button class="chip" type="button" data-open="g-zone" aria-haspopup="dialog"><svg class="icon"><use href="#i-pin"/></svg><span class="sr-only" data-t="c.srZone">Zone :</span> <span data-t="c.wilaya">Alger</span><svg class="icon"><use href="#i-chev"/></svg></button>
+      <button class="chip chip-filters" type="button" data-open="g-price" aria-haspopup="dialog" id="chip-filters"><svg class="icon"><use href="#i-sliders"/></svg><span data-t="explore.filters.button">Filtres</span><span class="chip-count num" id="chip-count" aria-hidden="true" hidden>1</span></button>
+      <button class="chip chip-area" type="button" id="chip-area" hidden><svg class="icon"><use href="#i-zone"/></svg><span data-t="explore.area.chip">Zone de la carte</span><span class="x" aria-hidden="true"><svg class="icon icon-sm"><use href="#i-close"/></svg></span></button>
+    </div>
+  </div>
+
+  <div class="split" id="split">
+    <section class="list-col" aria-labelledby="count">
+      <div class="list-head">
+        <p class="result-line" aria-live="polite"><strong id="count">4 pet-sitters</strong> <span id="order" data-t="explore.sortedBy.home">Les plus proches de votre zone d'abord</span></p>
+        <div class="seg display" role="group" data-t-aria="c.display" aria-label="Affichage">
+          <button type="button" aria-pressed="true" data-view="list"><svg class="icon icon-sm"><use href="#i-list"/></svg><span data-t="explore.display.list">Liste</span></button>
+          <button type="button" aria-pressed="false" data-view="map"><svg class="icon icon-sm"><use href="#i-pin"/></svg><span data-t="explore.display.map">Carte</span></button>
+        </div>
+      </div>
+      <div class="list" id="results" tabindex="-1" data-t-aria="c.resultsList" aria-label="Résultats">
+        <ol class="rows" id="rows"></ol>
+        <div class="empty card" id="empty" hidden>
+          <span class="tile"><img src="../../../../../src/assets/illustrations/animals/dog-192.webp" alt="" width="64" height="64"></span>
+          <h2 id="empty-title" data-t="explore.emptyTitle">Aucun pet-sitter pour ces critères</h2>
+          <p id="empty-body" data-t="explore.emptyBody">Élargissez la zone ou retirez un filtre.</p>
+          <button class="pill pill--sm" type="button" id="empty-reset" data-t="explore.sheet.reset">Réinitialiser</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="map-panel" id="map-panel" data-t-aria="map.label.owner" aria-label="Carte des pet-sitters (zones approximatives)">
+      <div class="map-view" id="map-view">
+        <!-- Placeholder base in the spirit of OpenFreeMap Positron: no tiles, no network, commune-level zones only. Geography never mirrors. -->
+        <svg class="map-base" id="map-base" viewBox="0 0 800 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+          <rect x="-600" y="-600" width="2000" height="1820" fill="#F3EEE6"/>
+          <rect x="-600" y="-600" width="2000" height="708" fill="#D7E3E5"/>
+          <path d="M0 0h800v128c-58 6-100 26-146 58-34 24-66 28-100 20-40-10-58-42-104-52-50-12-92 4-140 4-66-2-110-20-152-38C110 104 52 100 0 108z" fill="#D7E3E5"/>
+          <path d="M-600 108H0M800 128h600" stroke="#D7E3E5" stroke-width="40"/>
+          <path d="M0 108c52-8 110-4 158 12 42 18 86 36 152 38 48 0 90-16 140-4 46 10 64 42 104 52 34 8 66 4 100-20 46-32 88-52 146-58" fill="none" stroke="#C5D3D5" stroke-width="2"/>
+          <g fill="none" stroke="#E2D8CA" stroke-width="5" stroke-linecap="round">
+            <path d="M-200 262c220 8 370 34 550 26s200-36 300-12 150 34 350 34"/>
+            <path d="M372 196c-8 90 6 170 44 250s58 120 58 474"/>
+            <path d="M-200 600c290-76 400-92 600-98s230 8 600-22"/>
+          </g>
+          <g fill="none" stroke="#EAE2D6" stroke-width="2.5" stroke-linecap="round">
+            <path d="M210 200c22 80 12 170-22 260"/><path d="M580 250c30 70 42 160 18 300"/><path d="M470 200c64 24 124 70 156 136"/>
+            <path d="M40 470c90-22 170-12 250 10"/><path d="M660 500c40-8 90-8 140 2"/>
+          </g>
+          <g id="zones"></g>
+        </svg>
+        <div class="markers" id="markers"></div>
+        <button class="pill area-btn" type="button" id="area-btn" hidden><svg class="icon icon-sm"><use href="#i-zone"/></svg><span data-t="map.searchArea">Rechercher dans cette zone</span></button>
+        <div class="zoom" role="group" data-t-aria="c.zoomGroup" aria-label="Zoom">
+          <button type="button" data-zoom="in" data-t-aria="map.zoomIn" aria-label="Zoomer"><svg class="icon"><use href="#i-plus"/></svg></button>
+          <button type="button" data-zoom="out" data-t-aria="map.zoomOut" aria-label="Dézoomer"><svg class="icon"><use href="#i-minus"/></svg></button>
+        </div>
+        <p class="attribution"><bdi dir="ltr">© OpenFreeMap © OpenStreetMap</bdi></p>
+      </div>
+
+      <div class="map-fail" id="map-fail" role="status" hidden>
+        <span class="tile" aria-hidden="true"><svg class="icon"><use href="#i-map-off"/></svg></span>
+        <h2 data-t="map.unavailable">La carte n'est pas disponible</h2>
+        <p data-t="map.failure.network">La carte n'a pas pu se charger. Les mêmes résultats sont dans la liste.</p>
+        <button class="pill pill--sm" type="button" id="fail-list"><svg class="icon icon-sm"><use href="#i-list"/></svg><span data-t="map.showList">Voir la liste</span></button>
+      </div>
+
+      <div class="map-pick" id="map-pick" hidden>
+        <p><span data-t="c.pickLabel">Sélection :</span> <strong><bdi id="pick-name"></bdi></strong></p>
+        <div class="acts">
+          <a class="link" id="pick-profile" href="profile.html" data-t="map.openProfile">Voir le profil</a>
+          <button class="link link-btn" type="button" id="pick-list" data-t="map.showList">Voir la liste</button>
+        </div>
+      </div>
+
+      <div class="map-legend" id="map-legend">
+        <p><svg class="icon" aria-hidden="true"><use href="#i-zone"/></svg><span><strong data-t="map.approxLine">Les repères en pointillés indiquent une zone approximative</strong>. <span data-t="c.mapPrivacy">Chaque pet-sitter n'indique qu'une commune ou une wilaya, jamais une adresse.</span></span></p>
+        <ul class="food-key" data-t-aria="c.foodKey" aria-label="Nourriture">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-food"/></svg><span data-t="ethala14.food.provided">Nourriture fournie</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-food-no"/></svg><span data-t="ethala14.food.notProvided">Nourriture non fournie</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-food-unknown"/></svg><span data-t="ethala14.food.unspecified">Nourriture : non renseigné</span></li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</main>
+
+<nav class="bottom-bar" data-t-aria="nav.ownerLabel" aria-label="Navigation propriétaire">
+  <ul>
+    <li><a href="discovery.html" aria-current="page"><svg class="icon"><use href="#i-home"/></svg><span data-t="nav.home">Accueil</span></a></li>
+    <li><a href="#" data-unbuilt><svg class="icon"><use href="#i-requests"/></svg><span data-t="nav.myRequests">Demandes</span></a></li>
+    <li><a href="#" data-unbuilt><svg class="icon"><use href="#i-messages"/></svg><span data-t="nav.messages">Messages</span></a></li>
+    <li><a href="#" data-unbuilt><svg class="icon"><use href="#i-account"/></svg><span data-t="nav.account">Compte</span></a></li>
+  </ul>
+</nav>
+
+<!-- Filters: one sheet for the query and the filters (side panel ≥ 720 px, bottom sheet below) -->
+<dialog class="sheet" id="filters" aria-labelledby="filters-title">
+  <form class="sheet-inner" id="filters-form" method="dialog">
+    <div class="sheet-head">
+      <h2 id="filters-title" data-t="explore.filters.title">Filtres</h2>
+      <button class="icon-btn" type="button" data-close data-t-aria="explore.sheet.close" aria-label="Fermer"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <fieldset class="group" id="g-pet">
+        <legend class="label" data-t="request.summary.pet">Animal</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="pet" value="rex" checked><span class="tile" style="width:44px;height:44px"><img src="../../../../../src/assets/illustrations/animals/dog-192.webp" alt="" width="44" height="44"></span>
+            <span class="choice-main"><span class="choice-title"><bdi>Rex</bdi></span><span class="choice-sub" data-t="species.dog">Chien</span></span><span class="radio" aria-hidden="true"></span></label>
+        </div>
+      </fieldset>
+      <fieldset class="group" id="g-care">
+        <legend class="label" data-t="need.care.careLabel">Type de garde</legend>
+        <div class="choices" id="care-choices"></div>
+      </fieldset>
+      <fieldset class="group" id="g-zone">
+        <legend class="label" data-t="request.summary.ownerZone">Zone du propriétaire</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="zone" value="alger" checked><span class="tile" style="width:44px;height:44px;background:var(--secondary);color:var(--ink-soft)"><svg class="icon"><use href="#i-pin"/></svg></span>
+            <span class="choice-main"><span class="choice-title" data-t="c.wilaya">Alger</span><span class="choice-sub" data-t="map.approxShort">zone approximative</span></span><span class="radio" aria-hidden="true"></span></label>
+        </div>
+      </fieldset>
+      <fieldset class="group" id="g-price">
+        <legend class="label" data-t="search.filters.maxPrice">Prix maximum</legend>
+        <div class="choices" id="price-choices"></div>
+      </fieldset>
+    </div>
+    <div class="sheet-foot">
+      <button class="pill pill--quiet pill--sm" type="button" id="filters-reset" data-t="explore.sheet.reset">Réinitialiser</button>
+      <button class="pill" type="submit" id="filters-apply" data-t="explore.filters.apply">Voir les résultats</button>
+    </div>
+  </form>
+</dialog>
+<style>
+  .group + .group { margin-block-start: 24px; }
+  .group .label { display: block; margin-block-end: 10px; }
+  .choices { display: grid; gap: 8px; }
+  .choices .choice { min-height: 64px; }
+</style>
+
+<div class="states" id="states">
+  <div class="states-panel" id="states-panel" role="group" aria-labelledby="states-title" hidden>
+    <p><strong id="states-title" data-t="c.states">États du prototype</strong><br><span data-t="c.statesNote">Commandes de démonstration, pas une fonction de l'app.</span></p>
+    <label><input type="checkbox" id="st-mapfail"><span data-t="c.stateMapFail">Carte indisponible (échec du chargement)</span></label>
+    <label><input type="checkbox" id="st-food"><span data-t="c.stateFood">Un profil sans information sur la nourriture</span></label>
+    <button class="st" type="button" id="st-clear" data-t="c.stateClear">Effacer l'état enregistré</button>
+  </div>
+  <button class="states-toggle" type="button" id="states-toggle" aria-expanded="false" aria-controls="states-panel"><svg class="icon"><use href="#i-flask"/></svg><span data-t="c.statesShort">États</span></button>
+</div>
+<p class="sr-only" aria-live="polite" id="announce"></p>
+
+<script>
+(function () {
+  "use strict";
+  var K = KIT, L = K.lang;
+  K.define({
+    fr: {
+      "c.titleDiscovery": "Explorer les pet-sitters — ETHALA · P05",
+      "c.skip": "Aller aux résultats", "c.homeLabel": "ETHALA — Accueil",
+      "nav.ownerLabel": "Navigation propriétaire", "nav.home": "Accueil", "nav.myRequests": "Demandes", "nav.messages": "Messages", "nav.account": "Compte",
+      "home.views.animals": "Mes animaux", "home.views.explore": "Explorer les pet-sitters",
+      "c.criteria": "Votre recherche", "c.srPet": "Animal :", "c.srCare": "Type de garde :", "c.srZone": "Zone :", "c.wilaya": "Alger",
+      "care.boarding": "Garde chez le pet-sitter", "care.atOwner": "Garde à mon domicile", "care.walk": "Promenade",
+      "care.unit.night": "par nuit", "care.unit.visit": "par visite", "care.unit.walk": "par promenade",
+      "explore.filters.button": "Filtres", "explore.filters.title": "Filtres", "explore.filters.apply": "Voir les résultats",
+      "explore.filters.buttonCount_one": "Filtres, {{count}} actif", "explore.filters.buttonCount_many": "Filtres, {{count}} actifs", "explore.filters.buttonCount_other": "Filtres, {{count}} actifs",
+      "explore.count_one": "{{count}} pet-sitter", "explore.count_many": "{{count}} pet-sitters", "explore.count_other": "{{count}} pet-sitters",
+      "explore.sortedBy.home": "Les plus proches de votre zone d'abord",
+      "explore.display.list": "Liste", "explore.display.map": "Carte", "c.display": "Affichage", "c.resultsList": "Résultats",
+      "explore.emptyTitle": "Aucun pet-sitter pour ces critères", "explore.emptyBody": "Élargissez la zone ou retirez un filtre.",
+      "explore.sheet.reset": "Réinitialiser", "explore.sheet.close": "Fermer",
+      "trust.declared": "Informations fournies par le pet-sitter", "search.card.demoTag": "Exemple", "map.openProfile": "Voir le profil",
+      "ownerPost.viewProfileOf": "Voir le profil de {{name}}",
+      "compat.owner.confirmed": "Accepte ce type d'animal", "profile.uncertainTitle": "À confirmer avec ce pet-sitter",
+      "map.label.owner": "Carte des pet-sitters (zones approximatives)", "map.approxLine": "Les repères en pointillés indiquent une zone approximative",
+      "map.approxShort": "zone approximative", "map.zoomIn": "Zoomer", "map.zoomOut": "Dézoomer", "c.zoomGroup": "Zoom",
+      "map.zoneOne": "{{name}}, zone {{zone}}",
+      "map.zoneMany_one": "{{count}} résultat, zone {{zone}}", "map.zoneMany_many": "{{count}} résultats, zone {{zone}}", "map.zoneMany_other": "{{count}} résultats, zone {{zone}}",
+      "map.closePreview": "Fermer", "map.unavailable": "La carte n'est pas disponible",
+      "map.failure.network": "La carte n'a pas pu se charger. Les mêmes résultats sont dans la liste.", "map.showList": "Voir la liste",
+      "c.mapPrivacy": "Chaque pet-sitter n'indique qu'une commune ou une wilaya, jamais une adresse.",
+      "c.pagerLabel": "Pet-sitters de cette zone", "c.pagerPrev": "Pet-sitter précédent dans cette zone", "c.pagerNext": "Pet-sitter suivant dans cette zone",
+      "c.selected": "Sélection : {{name}}",
+      "request.summary.pet": "Animal", "need.care.careLabel": "Type de garde", "request.summary.ownerZone": "Zone du propriétaire",
+      "search.filters.maxPrice": "Prix maximum", "search.filters.anyPrice": "Tous les prix", "search.filters.upToUnit": "{{price}} ou moins {{unit}}",
+      "species.dog": "Chien",
+      "c.states": "États du prototype", "c.statesShort": "États", "c.statesNote": "Commandes de démonstration, pas une fonction de l'app.",
+      "c.stateMapFail": "Carte indisponible (échec du chargement)", "c.stateClear": "Effacer l'état enregistré",
+      "c.unbuilt": "Écran hors du périmètre de ce prototype.",
+      "ethala14.food.provided": "Nourriture fournie", "ethala14.food.notProvided": "Nourriture non fournie", "ethala14.food.unspecified": "Nourriture : non renseigné",
+      "explore.area.chip": "Zone de la carte", "explore.area.clear": "Retirer la zone de la carte", "map.searchArea": "Rechercher dans cette zone",
+      "explore.emptyArea": "Personne dans cette partie de la carte. Revenez à toute la zone.",
+      "c.pickLabel": "Sélection :", "c.foodKey": "Nourriture", "c.stateFood": "Un profil sans information sur la nourriture",
+      "c.clusterRange": "{{min}} – {{max}}"
+    },
+    ar: {
+      "c.titleDiscovery": "استكشاف الحاضنين — ETHALA · P05",
+      "c.skip": "الانتقال إلى النتائج", "c.homeLabel": "ETHALA — الرئيسية",
+      "nav.ownerLabel": "تنقّل المالك", "nav.home": "الرئيسية", "nav.myRequests": "الطلبات", "nav.messages": "الرسائل", "nav.account": "الحساب",
+      "home.views.animals": "حيواناتي", "home.views.explore": "استكشاف الحاضنين",
+      "c.criteria": "بحثك", "c.srPet": "الحيوان:", "c.srCare": "نوع الرعاية:", "c.srZone": "المنطقة:", "c.wilaya": "الجزائر",
+      "care.boarding": "الإيواء عند الحاضن", "care.atOwner": "الرعاية في منزلي", "care.walk": "التمشية",
+      "care.unit.night": "في الليلة", "care.unit.visit": "لكل زيارة", "care.unit.walk": "لكل تمشية",
+      "explore.filters.button": "التصفية", "explore.filters.title": "التصفية", "explore.filters.apply": "عرض النتائج",
+      "explore.filters.buttonCount_zero": "التصفية", "explore.filters.buttonCount_one": "التصفية، {{count}} مفعّل", "explore.filters.buttonCount_two": "التصفية، {{count}} مفعّلان",
+      "explore.filters.buttonCount_few": "التصفية، {{count}} مفعّلة", "explore.filters.buttonCount_many": "التصفية، {{count}} مفعّلة", "explore.filters.buttonCount_other": "التصفية، {{count}} مفعّلة",
+      "explore.count_zero": "لا حاضنين", "explore.count_one": "حاضن واحد", "explore.count_two": "حاضنان", "explore.count_few": "{{count}} حاضنين",
+      "explore.count_many": "{{count}} حاضنًا", "explore.count_other": "{{count}} حاضن",
+      "explore.sortedBy.home": "الأقرب إلى منطقتك أولاً",
+      "explore.display.list": "قائمة", "explore.display.map": "خريطة", "c.display": "العرض", "c.resultsList": "النتائج",
+      "explore.emptyTitle": "لا حاضنين لهذه المعايير", "explore.emptyBody": "وسّع المنطقة أو أزل أحد عوامل التصفية.",
+      "explore.sheet.reset": "إعادة الضبط", "explore.sheet.close": "إغلاق",
+      "trust.declared": "معلومات قدّمها الحاضن", "search.card.demoTag": "مثال", "map.openProfile": "عرض الملف",
+      "ownerPost.viewProfileOf": "عرض ملف {{name}}",
+      "compat.owner.confirmed": "يقبل هذا النوع من الحيوانات", "profile.uncertainTitle": "يبقى للتأكيد مع هذا الحاضن",
+      "map.label.owner": "خريطة الحاضنين (مناطق تقريبية)", "map.approxLine": "تشير العلامات ذات الإطار المتقطع إلى مناطق تقريبية",
+      "map.approxShort": "منطقة تقريبية", "map.zoomIn": "تكبير", "map.zoomOut": "تصغير", "c.zoomGroup": "التكبير",
+      "map.zoneOne": "{{name}}، منطقة {{zone}}",
+      "map.zoneMany_zero": "لا نتائج، منطقة {{zone}}", "map.zoneMany_one": "{{count}} نتيجة، منطقة {{zone}}", "map.zoneMany_two": "نتيجتان، منطقة {{zone}}",
+      "map.zoneMany_few": "{{count}} نتائج، منطقة {{zone}}", "map.zoneMany_many": "{{count}} نتيجة، منطقة {{zone}}", "map.zoneMany_other": "{{count}} نتيجة، منطقة {{zone}}",
+      "map.closePreview": "إغلاق", "map.unavailable": "الخريطة غير متاحة",
+      "map.failure.network": "تعذّر تحميل الخريطة. النتائج نفسها في القائمة.", "map.showList": "عرض القائمة",
+      "c.mapPrivacy": "لا يذكر كل حاضن إلا بلدية أو ولاية، ولا يذكر عنوانًا أبدًا.",
+      "c.pagerLabel": "حاضنو هذه المنطقة", "c.pagerPrev": "الحاضن السابق في هذه المنطقة", "c.pagerNext": "الحاضن التالي في هذه المنطقة",
+      "c.selected": "التحديد: {{name}}",
+      "request.summary.pet": "الحيوان", "need.care.careLabel": "نوع الرعاية", "request.summary.ownerZone": "منطقة المالك",
+      "search.filters.maxPrice": "السعر الأقصى", "search.filters.anyPrice": "كل الأسعار", "search.filters.upToUnit": "{{price}} أو أقل {{unit}}",
+      "species.dog": "كلب",
+      "c.states": "حالات النموذج", "c.statesShort": "الحالات", "c.statesNote": "أدوات عرض، وليست وظيفة في التطبيق.",
+      "c.stateMapFail": "الخريطة غير متاحة (فشل التحميل)", "c.stateClear": "مسح الحالة المحفوظة",
+      "c.unbuilt": "شاشة خارج نطاق هذا النموذج.",
+      "ethala14.food.provided": "الطعام متوفّر", "ethala14.food.notProvided": "الطعام غير متوفّر", "ethala14.food.unspecified": "لم يُحدّد توفّر الطعام",
+      "explore.area.chip": "منطقة الخريطة", "explore.area.clear": "إزالة منطقة الخريطة", "map.searchArea": "ابحث في هذه المنطقة",
+      "explore.emptyArea": "لا أحد في هذا الجزء من الخريطة. عد إلى المنطقة كاملة.",
+      "c.pickLabel": "التحديد:", "c.foodKey": "الطعام", "c.stateFood": "ملف بلا معلومة عن الطعام",
+      "c.clusterRange": "{{min}} – {{max}}"
+    }
+  });
+  K.apply();
+
+  /* ---------- Fixture: src/data/demo-sitters.ts (read only) + FIXTURES.md ---------- */
+  var COMMUNES = {
+    "hydra": { fr: "Hydra", ar: "حيدرة", cx: 446, cy: 390, r: 62, lx: 446, ly: 474, anchor: "middle" },
+    "el-biar": { fr: "El Biar", ar: "الابيار", cx: 410, cy: 318, r: 64, lx: 480, ly: 272, anchor: "start" },
+    "bab-ezzouar": { fr: "Bab Ezzouar", ar: "باب الزوار", cx: 665, cy: 440, r: 70, lx: 665, ly: 532, anchor: "middle" },
+    "cheraga": { fr: "Cheraga", ar: "الشراقة", cx: 175, cy: 362, r: 72, lx: 175, ly: 456, anchor: "middle" }
+  };
+  var SITTERS = [
+    { id: "amina-b", food: false, name: "Amina B.", initials: "AB", commune: "hydra", group: "centre", rates: { boarding: 1200, walk: 600 }, fit: "ok",
+      headline: { fr: "Je garde les chiens chez moi, dans une maison avec cour clôturée.", ar: "أستقبل الكلاب في بيتي، وهو منزل بفناء مسيَّج." } },
+    { id: "karim-b", food: false, name: "Karim B.", initials: "KB", commune: "el-biar", group: "centre", rates: { boarding: 900, walk: 500 }, fit: "ok",
+      headline: { fr: "Promenades quotidiennes et gardes courtes, sept jours sur sept.", ar: "تمشية يومية وحضانة قصيرة، طوال أيام الأسبوع." } },
+    { id: "youcef-h", food: true, name: "Youcef H.", initials: "YH", commune: "bab-ezzouar", group: "east", rates: { boarding: 800 }, fit: "ask",
+      headline: { fr: "Appartement calme, sans autre animal. J'accueille un chat ou un petit chien.", ar: "شقة هادئة بلا حيوانات أخرى. أستقبل قطة واحدة أو كلبًا صغيرًا." } },
+    { id: "nadia-l", food: false, name: "Nadia L.", initials: "NL", commune: "cheraga", group: "west", rates: { boarding: 1500, atOwner: 900, walk: 700 }, fit: "ok",
+      headline: { fr: "Maison avec jardin, habituée aux chats comme aux chiens.", ar: "منزل بحديقة، معتادة على القطط والكلاب معًا." } }
+  ];
+  var CARE = ["boarding", "atOwner", "walk"];
+  var UNIT = { boarding: "care.unit.night", atOwner: "care.unit.visit", walk: "care.unit.walk" };
+  var PRICES = [null, 1000, 1300];
+
+  /* ---------- One state for list and map: query, filters, selection, view ---------- */
+  var KEY = "ethala.p05.owner.explore";
+  var DEFAULTS = { care: "boarding", maxPrice: null, selected: "amina-b", view: "list", mapFail: false, foodUnknown: false, area: null, listScroll: 0, winScroll: 0, returnTo: null };
+  var state = load();
+  function load() {
+    var s = {};
+    try { s = JSON.parse(sessionStorage.getItem(KEY) || "{}") || {}; } catch (e) { s = {}; }
+    var out = {};
+    Object.keys(DEFAULTS).forEach(function (k) { out[k] = s[k] !== undefined ? s[k] : DEFAULTS[k]; });
+    /* storage is untrusted input */
+    if (CARE.indexOf(out.care) < 0) out.care = "boarding";
+    if (PRICES.indexOf(out.maxPrice) < 0) out.maxPrice = null;
+    if (out.view !== "map") out.view = "list";
+    out.mapFail = out.mapFail === true;
+    out.foodUnknown = out.foodUnknown === true;
+    var A = out.area;
+    out.area = (A && [A.x1, A.y1, A.x2, A.y2].every(function (n) { return typeof n === "number" && isFinite(n); }) && A.x2 > A.x1 && A.y2 > A.y1) ? A : null;
+    if (out.selected !== null && !byId(out.selected)) out.selected = "amina-b";
+    return out;
+  }
+  function save() { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* view state only: best effort */ } }
+
+  function byId(id) { return SITTERS.filter(function (s) { return s.id === id; })[0]; }
+  function communeName(c) { return COMMUNES[c][L] || COMMUNES[c].fr; }
+  function placeText(s) { return communeName(s.commune) + (L === "ar" ? "، " : ", ") + K.t("c.wilaya"); }
+  function pointOf(s) { var z = COMMUNES[s.commune]; return { x: z.cx, y: z.cy }; }
+  function inArea(s) { if (!state.area) return true; var p = pointOf(s), A = state.area; return p.x >= A.x1 && p.x <= A.x2 && p.y >= A.y1 && p.y <= A.y2; }
+  function results() {
+    return SITTERS.filter(function (s) {
+      var r = s.rates[state.care];
+      return r != null && (state.maxPrice == null || r <= state.maxPrice) && inArea(s);
+    });
+  }
+  /* foodProvided: true / false / null (« non renseigné » stays distinct from « non fournie »). */
+  function food(s) { return (state.foodUnknown && s.id === "nadia-l") ? null : s.food; }
+  var FOOD = { "true": ["i-food", "ethala14.food.provided"], "false": ["i-food-no", "ethala14.food.notProvided"], "null": ["i-food-unknown", "ethala14.food.unspecified"] };
+  function foodOf(s) { return FOOD[String(food(s))]; }
+  function isDesktop() { return matchMedia("(min-width: 1024px)").matches; }
+
+  var explore = document.getElementById("explore");
+  var rowsBox = document.getElementById("rows"), list = document.getElementById("results"), empty = document.getElementById("empty");
+  var markersBox = document.getElementById("markers"), zonesBox = document.getElementById("zones");
+  var base = document.getElementById("map-base"), mapView = document.getElementById("map-view"), mapPanel = document.getElementById("map-panel");
+  var areaBtn = document.getElementById("area-btn"), areaChip = document.getElementById("chip-area");
+  var pick = document.getElementById("map-pick");
+  var announce = document.getElementById("announce");
+  var SVGNS = "http://www.w3.org/2000/svg";
+
+  function icon(id, cls) { return '<svg class="icon ' + (cls || "") + '" aria-hidden="true"><use href="#' + id + '"/></svg>'; }
+  function fitInto(p, s) {
+    p.className = "status status--" + s.fit;
+    p.innerHTML = icon(s.fit === "ok" ? "i-ok" : "i-ask");
+    var w = document.createElement("strong"); w.textContent = K.t(s.fit === "ok" ? "compat.owner.confirmed" : "profile.uncertainTitle");
+    p.appendChild(w);
+  }
+  function profileHref(id) { return K.href("profile.html?id=" + id + "&care=" + state.care); }
+  function priceLabel(s) { return K.money(s.rates[state.care]) + " " + K.t(UNIT[state.care]); }
+
+  /* ---------- Rows: the details live here, and only here ---------- */
+  function rowEl(s) {
+    var li = document.createElement("li"); li.className = "row"; li.dataset.id = s.id;
+    li.innerHTML = '<span class="initials" aria-hidden="true"></span><div class="row-body">' +
+      '<div class="r1"><h2 class="name"><button type="button" aria-pressed="false"><bdi></bdi></button></h2><p class="ask num"><span class="sr-only"></span><span class="v"></span> <span class="unit"></span></p></div>' +
+      '<p class="meta"><span class="where">' + icon("i-zone") + '<span></span></span><span class="food"><svg class="icon" aria-hidden="true"><use href=""/></svg><span></span></span></p>' +
+      '<p class="headline" dir="auto"></p>' +
+      '<div class="r-facts"><p></p><ul class="also num"></ul></div>' +
+      '<div class="foot"><p class="prov">' + icon("i-declared") + '<span></span><span class="sep" aria-hidden="true">·</span><span class="badge badge--neutral"></span></p><a class="link"></a></div></div>' +
+      '<span class="tick" aria-hidden="true"></span>';
+    li.querySelector(".initials").textContent = s.initials;
+    li.querySelector("bdi").textContent = s.name;
+    li.querySelector(".ask .sr-only").textContent = K.t("care." + state.care) + " : ";
+    li.querySelector(".ask .v").textContent = K.money(s.rates[state.care]);
+    li.querySelector(".ask .unit").textContent = K.t(UNIT[state.care]);
+    li.querySelector(".where > span").textContent = placeText(s);
+    var f = foodOf(s);
+    li.querySelector(".food use").setAttribute("href", "#" + f[0]);
+    li.querySelector(".food > span").textContent = K.t(f[1]);
+    li.querySelector(".headline").textContent = "« " + s.headline[L] + " »";
+    fitInto(li.querySelector(".r-facts > p"), s);
+    var also = li.querySelector(".also");
+    CARE.forEach(function (c) {
+      if (c === state.care || s.rates[c] == null) return;
+      var it = document.createElement("li");
+      it.appendChild(document.createTextNode(K.t("care." + c) + " · "));
+      var pr = document.createElement("span"); pr.className = "price"; pr.textContent = K.money(s.rates[c]);
+      it.appendChild(pr); it.appendChild(document.createTextNode(" " + K.t(UNIT[c])));
+      also.appendChild(it);
+    });
+    var prov = li.querySelectorAll(".prov > span");
+    prov[0].textContent = K.t("trust.declared"); prov[2].textContent = K.t("search.card.demoTag");
+    var a = li.querySelector(".link");
+    a.textContent = K.t("map.openProfile"); a.href = profileHref(s.id); a.setAttribute("aria-label", K.t("ownerPost.viewProfileOf", { name: K.iso(s.name) }));
+    a.addEventListener("click", function () { leaveTo(s.id); });
+    li.addEventListener("click", function (e) { if (!e.target.closest("a")) select(s.id, { from: "list" }); });
+    li.addEventListener("mouseenter", function () { hot(s.id, true); });
+    li.addEventListener("mouseleave", function () { hot(s.id, false); });
+    return li;
+  }
+
+  /* ---------- Map: zones (commune level, never a point) ---------- */
+  function buildZones(res) {
+    zonesBox.innerHTML = "";
+    var present = {};
+    res.forEach(function (s) { present[s.commune] = true; });
+    ["circle", "text"].forEach(function (kind) {
+      Object.keys(COMMUNES).forEach(function (c) {
+        if (!present[c]) return;
+        var z = COMMUNES[c], n = document.createElementNS(SVGNS, kind);
+        if (kind === "circle") { n.setAttribute("class", "zone"); n.setAttribute("cx", z.cx); n.setAttribute("cy", z.cy); n.setAttribute("r", z.r); n.dataset.commune = c; }
+        else { n.setAttribute("class", "zone-name"); n.setAttribute("x", z.lx); n.setAttribute("y", z.ly); n.setAttribute("text-anchor", z.anchor); n.textContent = communeName(c); }
+        zonesBox.appendChild(n);
+      });
+    });
+  }
+
+  /* ---------- Cartouches: one per result; a cluster only where two would overlap at this zoom ---------- */
+  var carts = {}, clusters = {}, expanded = null, revealId = null;
+  function cartEl(s) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "cart"; b.dataset.id = s.id; b.setAttribute("aria-pressed", "false");
+    var f = foodOf(s);
+    b.innerHTML = '<span class="initials" aria-hidden="true"></span><span class="c-main"><span class="c-name"><bdi></bdi></span><span class="c-place"></span></span>' +
+      '<span class="c-side"><span class="c-price num"></span>' + icon(f[0]) + '</span><span class="tick" aria-hidden="true"></span>';
+    b.querySelector(".initials").textContent = s.initials;
+    b.querySelector("bdi").textContent = s.name;
+    b.querySelector(".c-place").textContent = communeName(s.commune);
+    b.querySelector(".c-price").textContent = K.money(s.rates[state.care]);
+    b.setAttribute("aria-label", [K.iso(s.name), communeName(s.commune), priceLabel(s), K.t(f[1])].join(", "));
+    b.addEventListener("click", function (e) { e.stopPropagation(); select(s.id, { from: "map" }); });
+    b.addEventListener("mouseenter", function () { hot(s.id, true); });
+    b.addEventListener("mouseleave", function () { hot(s.id, false); });
+    b.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && b.classList.contains("in-stack")) { e.preventDefault(); var k = expanded; collapse(); if (clusters[k]) clusters[k].focus(); }
+    });
+    return b;
+  }
+  function clusterEl(key, members) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "cart is-cluster"; b.dataset.key = key; b.setAttribute("aria-expanded", "false");
+    var prices = members.map(function (m) { return m.rates[state.care]; });
+    var lo = Math.min.apply(null, prices), hi = Math.max.apply(null, prices);
+    b.innerHTML = '<span class="initials" aria-hidden="true">' + icon("i-people") + '</span><span class="c-main"><span class="c-name"></span><span class="c-place"></span></span>' +
+      '<span class="c-side"><span class="c-price num"></span></span><span class="tick" aria-hidden="true"></span>';
+    b.querySelector(".c-name").textContent = K.tp("explore.count", members.length);
+    b.querySelector(".c-place").textContent = members.map(function (m) { return communeName(m.commune); }).join(" · ");
+    b.querySelector(".c-price").textContent = lo === hi ? K.money(lo) : K.t("c.clusterRange", { min: K.money(lo), max: K.money(hi) });
+    b.setAttribute("aria-label", K.tp("map.zoneMany", members.length, { zone: members.map(function (m) { return communeName(m.commune); }).join(" · ") }));
+    b.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (expanded === key) { collapse(); return; }
+      expanded = key; layout();
+      var first = carts[(members.filter(function (m) { return m.id === state.selected; })[0] || members[0]).id];
+      if (first) first.focus({ preventScroll: true });
+    });
+    return b;
+  }
+  function buildCarts(res) {
+    markersBox.innerHTML = ""; carts = {}; clusters = {}; expanded = null;
+    res.forEach(function (s) { var b = cartEl(s); carts[s.id] = b; markersBox.appendChild(b); });
+    layout();
+  }
+  function collapse() { if (!expanded) return; expanded = null; layout(); }
+
+  function screenOf(p) {
+    var m = base.getScreenCTM(), r = mapView.getBoundingClientRect();
+    var pt = base.createSVGPoint(); pt.x = p.x; pt.y = p.y; var q = pt.matrixTransform(m);
+    return { x: q.x - r.left, y: q.y - r.top };
+  }
+  /* Placement: each cartouche sits inside its own approximate zone (the zone is the only truth about where a sitter is).
+     In proximity order, it takes the first spot of its zone that overlaps nothing already placed; when its zone has
+     no free spot, it joins the cartouche it collides with, and the two become a cluster anchored where that one stood. */
+  var SPOTS = [[0, 0], [0, -0.55], [0, 0.55], [-0.5, 0], [0.5, 0], [-0.4, -0.45], [0.4, -0.45], [-0.4, 0.45], [0.4, 0.45]];
+  function layout() {
+    if (!mapView.offsetParent || state.mapFail) return;
+    var res = results(), pad = 6, rect = mapView.getBoundingClientRect(), scale = cam.z * k1(), edge = 8;
+    var zr = document.querySelector(".zoom").getBoundingClientRect();
+    var zoomBox = { x: zr.left - rect.left + zr.width / 2, y: zr.top - rect.top + zr.height / 2, w: zr.width + 8, h: zr.height + 8, members: [] };
+    var placed = [zoomBox];
+    function hits(x, y, w, h) {
+      for (var i = 0; i < placed.length; i++) { var P = placed[i]; if (Math.abs(x - P.x) < (w + P.w) / 2 + pad && Math.abs(y - P.y) < (h + P.h) / 2 + pad) return P; }
+      return null;
+    }
+    res.forEach(function (s) {
+      var b = carts[s.id], c = screenOf(pointOf(s)), r = COMMUNES[s.commune].r * scale;
+      if (!b.hidden && b.offsetWidth) { b._w = b.offsetWidth; b._h = b.offsetHeight; }
+      var w = b._w || 200, h = b._h || 48, spot = null;
+      for (var i = 0; i < SPOTS.length && !spot; i++) {
+        var x = c.x + SPOTS[i][0] * r, y = c.y + SPOTS[i][1] * r;
+        var inside = x - w / 2 >= edge && x + w / 2 <= rect.width - edge && y - h / 2 >= edge && y + h / 2 <= rect.height - edge;
+        if (inside && !hits(x, y, w, h)) spot = { x: x, y: y };
+      }
+      if (!spot && !hits(c.x, c.y, w, h)) spot = { x: Math.max(w / 2 + edge, Math.min(rect.width - w / 2 - edge, c.x)), y: Math.max(h / 2 + edge, Math.min(rect.height - h / 2 - edge, c.y)) };
+      if (spot) { placed.push({ x: spot.x, y: spot.y, w: w, h: h, members: [s] }); return; }
+      var into = hits(c.x, c.y, w, h);
+      if (into === zoomBox) into = placed.length > 1 ? placed[placed.length - 1] : null;
+      if (!into) { placed.push({ x: c.x, y: c.y, w: w, h: h, members: [s] }); return; }
+      into.members.push(s); into.w = Math.max(into.w, 220);
+    });
+    placed.shift();
+    /* The selection is never hidden on the map. On a wide map, a cluster holding it after a list pick opens. On a phone
+       it stays closed, marked current, and the strip under the map names the selection: no stack over the map unasked. */
+    if (revealId) {
+      if (!matchMedia("(max-width: 1023.98px)").matches) placed.forEach(function (P) { if (P.members.length > 1 && P.members.some(function (x) { return x.id === revealId; })) expanded = P.members.map(function (x) { return x.id; }).sort().join("+"); });
+      revealId = null;
+    }
+    var seenKeys = {};
+    placed.forEach(function (P) {
+      if (P.members.length === 1) { var b = carts[P.members[0].id]; b.hidden = false; b.classList.remove("in-stack"); pos(b, P.x, P.y); return; }
+      var m = P.members, key = m.map(function (x) { return x.id; }).sort().join("+"); seenKeys[key] = true;
+      var cl = clusters[key];
+      if (!cl) { cl = clusters[key] = clusterEl(key, m); markersBox.insertBefore(cl, carts[m[0].id]); }
+      var cx = Math.max(cl.offsetWidth / 2 + edge, Math.min(rect.width - cl.offsetWidth / 2 - edge, P.x)), cy = P.y;
+      pos(cl, cx, cy);
+      var open = expanded === key;
+      cl.setAttribute("aria-expanded", open ? "true" : "false");
+      if (!open && m.some(function (x) { return x.id === state.selected; })) cl.setAttribute("aria-current", "true"); else cl.removeAttribute("aria-current");
+      /* Expanded: the members stack under the cluster (above it when there is no room), inside the map. */
+      var ch = cl.offsetHeight || 48, gap = 6, hs = m.map(function (x) { return carts[x.id]._h || 48; });
+      var total = hs.reduce(function (a, v) { return a + v + gap; }, 0);
+      var down = cy + ch / 2 + gap + total <= rect.height - edge;
+      var y = down ? cy + ch / 2 + gap : Math.max(edge, cy - ch / 2 - gap - total);
+      m.forEach(function (x, i) {
+        var b = carts[x.id], w = b._w || 200;
+        b.hidden = !open; b.classList.toggle("in-stack", open);
+        if (open) {
+          var yy = y + hs[i] / 2, left = edge, right = rect.width - edge;
+          /* the zoom control is an obstacle on whichever side it sits (the end side: left in Arabic) */
+          if (yy - hs[i] / 2 < zoomBox.y + zoomBox.h / 2 && yy + hs[i] / 2 > zoomBox.y - zoomBox.h / 2) {
+            if (zoomBox.x > rect.width / 2) right = Math.min(right, zoomBox.x - zoomBox.w / 2); else left = Math.max(left, zoomBox.x + zoomBox.w / 2);
+          }
+          /* one clean column, aligned on the cluster's start edge */
+          var cw = cl.offsetWidth, sx = K.rtl ? cx + cw / 2 - w / 2 : cx - cw / 2 + w / 2;
+          pos(b, Math.max(left + w / 2, Math.min(right - w / 2, sx)), yy); y += hs[i] + gap;
+        }
+      });
+    });
+    Object.keys(clusters).forEach(function (k) {
+      if (seenKeys[k]) return;
+      if (document.activeElement === clusters[k]) { var id = k.split("+")[0]; if (carts[id]) carts[id].focus({ preventScroll: true }); }
+      clusters[k].remove(); delete clusters[k]; if (expanded === k) expanded = null;
+    });
+    if (expanded && !clusters[expanded]) expanded = null;
+  }
+  function pos(el, x, y) { el.style.setProperty("--x", Math.round(x) + "px"); el.style.setProperty("--y", Math.round(y) + "px"); }
+  function clusterOf(id) { var k = null; Object.keys(clusters).forEach(function (key) { if (key.split("+").indexOf(id) >= 0) k = key; }); return k; }
+
+  /* Hover runs both ways: a row lights its cartouche (or its cluster), a cartouche lights its row. */
+  function hot(id, on) {
+    var row = rowsBox.querySelector('.row[data-id="' + id + '"]'); if (row) row.classList.toggle("is-hot", on);
+    var c = carts[id]; if (c) c.classList.toggle("is-hot", on);
+    var k = clusterOf(id); if (k && clusters[k]) clusters[k].classList.toggle("is-hot", on);
+  }
+
+  /* ---------- Camera: fit the results, zoom by steps, keep the selection in view ---------- */
+  var cam = { x: 400, y: 310, z: 1 }, ZMIN = 0.55, ZMAX = 2.4, STEP = 1.4, moved = false;
+  function k1() { var r = mapView.getBoundingClientRect(); return Math.max(r.width / 800, r.height / 620); }
+  function seen() { var r = mapView.getBoundingClientRect(), k = cam.z * k1(); return { w: r.width / k, h: r.height / k }; }
+  function applyCam() {
+    if (!mapView.offsetParent) return;
+    var v = seen(), w = 800 / cam.z, h = 620 / cam.z;
+    if (v.w < 800) cam.x = Math.min(800 - v.w / 2, Math.max(v.w / 2, cam.x));
+    if (v.h < 620) cam.y = Math.min(620 - v.h / 2, Math.max(v.h / 2, cam.y));
+    base.setAttribute("viewBox", [cam.x - w / 2, cam.y - h / 2, w, h].map(function (n) { return Math.round(n * 10) / 10; }).join(" "));
+    var unit = 1 / (cam.z * k1());
+    zonesBox.querySelectorAll(".zone-name").forEach(function (t) { t.style.fontSize = (13 * unit) + "px"; t.style.strokeWidth = (3 * unit) + "px"; });
+    zoomBtns.forEach(function (b) {
+      var off = b.dataset.zoom === "in" ? cam.z * STEP > ZMAX + 1e-6 : cam.z / STEP < ZMIN - 1e-6;
+      b.setAttribute("aria-disabled", off ? "true" : "false");
+    });
+    layout();
+  }
+  function fitResults() {
+    if (!mapView.offsetParent) return;
+    var res = results(); if (!res.length) return;
+    var xs = res.map(function (s) { return pointOf(s).x; }), ys = res.map(function (s) { return pointOf(s).y; });
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    var r = mapView.getBoundingClientRect(), K1 = k1(), mx = 118, my = 64;
+    var zx = (r.width - 2 * mx) / (K1 * Math.max(x1 - x0, 1)), zy = (r.height - 2 * my) / (K1 * Math.max(y1 - y0, 1));
+    cam.z = Math.max(ZMIN, Math.min(1.25, zx, zy));
+    cam.x = (x0 + x1) / 2; cam.y = (y0 + y1) / 2;
+    moved = false; areaBtn.hidden = true;
+    applyCam();
+  }
+  function ensureVisible(id) {
+    var s = byId(id); if (!s || !mapView.offsetParent) return;
+    var p = pointOf(s), v = seen(), m = 70 / (cam.z * k1());
+    if (Math.abs(p.x - cam.x) > v.w / 2 - m * 1.6 || Math.abs(p.y - cam.y) > v.h / 2 - m) { cam.x = p.x; cam.y = p.y; applyCam(); }
+  }
+  var zoomBtns = document.querySelectorAll(".zoom [data-zoom]");
+  zoomBtns.forEach(function (b) {
+    b.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (b.getAttribute("aria-disabled") === "true") return;
+      cam.z = b.dataset.zoom === "in" ? Math.min(ZMAX, cam.z * STEP) : Math.max(ZMIN, cam.z / STEP);
+      var s = byId(state.selected);
+      if (s && b.dataset.zoom === "in") { var p = pointOf(s); cam.x = p.x; cam.y = p.y; }
+      moved = true; areaBtn.hidden = false;
+      applyCam();
+    });
+  });
+  markersBox.addEventListener("focusin", function (e) { var k = e.target.closest(".cart"); if (k && k.dataset.id) ensureVisible(k.dataset.id); });
+  /* A tap on the map itself, not a cartouche or a control, clears the selection (the app's rule). */
+  mapView.addEventListener("click", function (e) {
+    if (e.target.closest(".cart, .zoom, .area-btn, .attribution")) return;
+    collapse();
+    if (state.selected) { state.selected = null; save(); renderSelection(); }
+  });
+
+  /* Search this area: the visible rectangle becomes a criterion, shown as a chip and removable. */
+  areaBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    var v = seen();
+    state.area = { x1: cam.x - v.w / 2, y1: cam.y - v.h / 2, x2: cam.x + v.w / 2, y2: cam.y + v.h / 2 };
+    moved = false; areaBtn.hidden = true;
+    renderResults({ keepCamera: true });
+    announce.textContent = K.tp("explore.count", results().length);
+  });
+  function clearArea() { state.area = null; renderResults(); }
+  areaChip.addEventListener("click", function () { clearArea(); document.getElementById("chip-filters").focus(); });
+
+  /* ---------- Selection: list, cartouche, cluster, zone and the mobile strip read the same id ---------- */
+  function select(id, opts) {
+    if (!results().some(function (s) { return s.id === id; })) return;
+    var changed = state.selected !== id;
+    state.selected = id; save();
+    var k = clusterOf(id);
+    expanded = k || null;
+    revealId = id;
+    renderSelection();
+    if (changed) announce.textContent = K.t("c.selected", { name: K.iso(byId(id).name) });
+    ensureVisible(id);
+    if (opts && opts.from === "map") {
+      var row = rowsBox.querySelector('.row[data-id="' + id + '"]');
+      if (row && row.offsetParent) row.scrollIntoView({ block: "nearest", behavior: K.reduced() ? "auto" : "smooth" });
+    }
+  }
+  function renderSelection() {
+    var id = state.selected, s = id ? byId(id) : null;
+    rowsBox.querySelectorAll(".row").forEach(function (r) {
+      var on = r.dataset.id === id;
+      r.classList.toggle("is-selected", on);
+      r.querySelector(".name button").setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    zonesBox.querySelectorAll(".zone").forEach(function (c) { c.classList.toggle("is-selected", !!s && c.dataset.commune === s.commune); });
+    Object.keys(carts).forEach(function (cid) { carts[cid].setAttribute("aria-pressed", cid === id ? "true" : "false"); });
+    layout();
+    pick.hidden = !s || state.mapFail;
+    if (s) {
+      document.getElementById("pick-name").textContent = s.name;
+      var a = document.getElementById("pick-profile");
+      a.href = profileHref(s.id); a.setAttribute("aria-label", K.t("ownerPost.viewProfileOf", { name: K.iso(s.name) }));
+    }
+  }
+  document.getElementById("pick-profile").addEventListener("click", function () { if (state.selected) leaveTo(state.selected); });
+  document.getElementById("pick-list").addEventListener("click", function () {
+    setView("list", document.querySelector('[data-view="list"]'));
+    var row = rowsBox.querySelector('.row[data-id="' + state.selected + '"]');
+    if (row) row.scrollIntoView({ block: "center" });
+  });
+
+  /* ---------- Results: count, chips, rows, zones, cartouches ---------- */
+  function renderResults(opts) {
+    var res = results();
+    if (state.selected && !res.some(function (s) { return s.id === state.selected; })) state.selected = res.length ? res[0].id : null;
+    document.getElementById("count").textContent = K.tp("explore.count", res.length);
+    document.getElementById("chip-care").textContent = K.t("care." + state.care);
+    var active = state.maxPrice != null ? 1 : 0;
+    document.getElementById("chip-count").hidden = !active;
+    document.getElementById("chip-filters").setAttribute("aria-label", active ? K.tp("explore.filters.buttonCount", active) : K.t("explore.filters.button"));
+    areaChip.hidden = !state.area;
+    areaChip.setAttribute("aria-label", K.t("explore.area.clear"));
+    rowsBox.innerHTML = "";
+    res.forEach(function (s) { rowsBox.appendChild(rowEl(s)); });
+    empty.hidden = res.length > 0;
+    var areaEmpty = !res.length && state.area;
+    document.getElementById("empty-body").textContent = K.t(areaEmpty ? "explore.emptyArea" : "explore.emptyBody");
+    document.getElementById("empty-reset").textContent = K.t(areaEmpty ? "explore.area.clear" : "explore.sheet.reset");
+    buildZones(res);
+    buildCarts(res);
+    if (!(opts && opts.keepCamera)) fitResults(); else applyCam();
+    renderSelection();
+    save();
+  }
+
+  /* ---------- Liste / Carte (mobile), same state ---------- */
+  var viewButtons = document.querySelectorAll(".display [data-view]");
+  function setView(v, focus) {
+    state.view = v; save();
+    explore.classList.toggle("show-map", v === "map");
+    viewButtons.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.view === v ? "true" : "false"); });
+    expanded = null; revealId = v === "map" ? state.selected : null;
+    if (!state.area && !moved) fitResults(); else applyCam();
+    if (state.selected) ensureVisible(state.selected);
+    renderSelection();
+    if (focus) focus.focus();
+  }
+  viewButtons.forEach(function (b) { b.addEventListener("click", function () { setView(b.dataset.view); }); });
+  document.getElementById("fail-list").addEventListener("click", function () { setView("list", document.querySelector('[data-view="list"]')); });
+
+  /* ---------- Map failure (prototype state) ---------- */
+  function renderMapFail() {
+    mapView.hidden = state.mapFail;
+    document.getElementById("map-legend").hidden = state.mapFail;
+    document.getElementById("map-fail").hidden = !state.mapFail;
+    document.getElementById("st-mapfail").checked = state.mapFail;
+    collapse();
+    if (!state.mapFail) { if (!state.area && !moved) fitResults(); else applyCam(); }
+    renderSelection();
+  }
+
+  /* ---------- Filters sheet: query + filters, applied together ---------- */
+  var dialog = document.getElementById("filters");
+  var careChoices = document.getElementById("care-choices"), priceChoices = document.getElementById("price-choices");
+  function choice(name, value, title, sub, checked) {
+    var l = document.createElement("label"); l.className = "choice";
+    l.innerHTML = '<input type="radio"><span class="choice-main"><span class="choice-title"></span><span class="choice-sub"></span></span><span class="radio" aria-hidden="true"></span>';
+    var i = l.querySelector("input"); i.name = name; i.value = value; i.checked = !!checked;
+    l.querySelector(".choice-title").textContent = title;
+    var sb = l.querySelector(".choice-sub"); if (sub) sb.textContent = sub; else sb.remove();
+    return l;
+  }
+  function fillSheet(care, price) {
+    careChoices.innerHTML = "";
+    CARE.forEach(function (c) {
+      var n = SITTERS.filter(function (s) { return s.rates[c] != null; }).length;
+      careChoices.appendChild(choice("care", c, K.t("care." + c), K.tp("explore.count", n), c === care));
+    });
+    priceChoices.innerHTML = "";
+    PRICES.forEach(function (p) {
+      var title = p == null ? K.t("search.filters.anyPrice") : K.t("search.filters.upToUnit", { price: K.money(p), unit: K.t(UNIT[care]) });
+      priceChoices.appendChild(choice("price", p == null ? "" : String(p), title, null, p === price));
+    });
+  }
+  var sheet = K.modal(dialog, { onOpen: function () { fillSheet(state.care, state.maxPrice); } });
+  careChoices.addEventListener("change", function (e) {
+    var priceInput = priceChoices.querySelector("input:checked");
+    var p = priceInput && priceInput.value ? Number(priceInput.value) : null;
+    fillSheet(e.target.value, p);
+    careChoices.querySelector('input[value="' + e.target.value + '"]').focus();
+  });
+  document.querySelectorAll("[data-open]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var gid = b.dataset.open;
+      sheet.open(b);
+      var g = document.getElementById(gid);
+      var target = g.querySelector("input:checked") || g.querySelector("input");
+      g.scrollIntoView({ block: "nearest" });
+      if (target) target.focus();
+    });
+  });
+  dialog.querySelector("[data-close]").addEventListener("click", function () { sheet.close("cancel"); });
+  document.getElementById("filters-reset").addEventListener("click", function () { fillSheet("boarding", null); careChoices.querySelector("input").focus(); });
+  document.getElementById("filters-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var care = careChoices.querySelector("input:checked").value;
+    var pv = priceChoices.querySelector("input:checked").value;
+    state.care = care; state.maxPrice = pv ? Number(pv) : null;
+    renderResults();
+    sheet.close("apply");
+  });
+  document.getElementById("empty-reset").addEventListener("click", function () {
+    if (state.area) { clearArea(); return; }
+    state.care = "boarding"; state.maxPrice = null; renderResults();
+  });
+
+  /* ---------- « États » panel (prototype chrome) ---------- */
+  var stToggle = document.getElementById("states-toggle"), stPanel = document.getElementById("states-panel");
+  function setStates(open) { stPanel.hidden = !open; stToggle.setAttribute("aria-expanded", open ? "true" : "false"); }
+  stToggle.addEventListener("click", function () { setStates(stPanel.hidden); });
+  document.getElementById("states").addEventListener("keydown", function (e) { if (e.key === "Escape" && !stPanel.hidden) { setStates(false); stToggle.focus(); } });
+  document.getElementById("st-mapfail").addEventListener("change", function (e) { state.mapFail = e.target.checked; save(); renderMapFail(); });
+  document.getElementById("st-food").checked = state.foodUnknown;
+  document.getElementById("st-food").addEventListener("change", function (e) { state.foodUnknown = e.target.checked; renderResults({ keepCamera: true }); });
+  document.getElementById("st-clear").addEventListener("click", function () {
+    try { sessionStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+    location.replace(K.href("discovery.html"));
+  });
+
+  /* Unbuilt destinations stay honest: they do not pretend to navigate. */
+  document.querySelectorAll("[data-unbuilt]").forEach(function (a) {
+    a.setAttribute("aria-disabled", "true");
+    a.title = K.t("c.unbuilt");
+    a.addEventListener("click", function (e) { e.preventDefault(); announce.textContent = K.t("c.unbuilt"); });
+  });
+
+  /* ---------- Profile round trip: save scroll + selection, restore on return ---------- */
+  function saveScroll() { state.listScroll = list.scrollTop; state.winScroll = window.scrollY; save(); }
+  function leaveTo(id) { state.selected = id; state.returnTo = id; saveScroll(); }
+  addEventListener("pagehide", saveScroll);
+  function restore() {
+    if (isDesktop()) list.scrollTop = state.listScroll || 0;
+    else window.scrollTo(0, state.winScroll || 0);
+    if (state.returnTo) {
+      var a = rowsBox.querySelector('.row[data-id="' + state.returnTo + '"] .link');
+      if (a && a.offsetParent) a.focus({ preventScroll: true });
+      else if (!state.mapFail && state.view === "map" && !pick.hidden) document.getElementById("pick-profile").focus({ preventScroll: true });
+      state.returnTo = null; save();
+    }
+  }
+
+  /* The split fills the viewport below the head. */
+  function fit() {
+    document.documentElement.style.setProperty("--head", document.getElementById("head").offsetHeight + "px");
+    if (!state.area && !moved) fitResults(); else applyCam();
+  }
+  var rq = false;
+  addEventListener("resize", function () { if (rq) return; rq = true; requestAnimationFrame(function () { rq = false; fit(); }); });
+
+  renderResults();
+  setView(state.view);
+  renderMapFail();
+  fit();
+  var ready = document.fonts ? document.fonts.ready : Promise.resolve();
+  ready.then(function () { fit(); requestAnimationFrame(restore); });
+})();
+</script>
+</body>
+</html>

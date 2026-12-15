@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="fr" dir="ltr" data-space="owner">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ETHALA — Messages (P05)</title>
+<link rel="stylesheet" href="../../p03-directions/shared/base.css">
+<link rel="stylesheet" href="../shared/system.css">
+<link rel="stylesheet" href="spaces.css">
+<script src="strings.app.js"></script>
+<script src="composed.js"></script>
+<script src="spaces.js"></script>
+<style>
+  /* Messages — a Read surface: no thread anywhere. Selection is the ink outline + aria-current alone. */
+  .msg-head { display: grid; justify-items: center; gap: 16px; margin-block: 4px 24px; }
+  .msg-head .page-title { text-align: center; }
+  .msg-head .seg { width: min(100%, 560px); }
+  @media (min-width: 1024px) { .msg-head { margin-block: 12px 32px; } }
+  .convs .rows { padding-inline-end: 0; }
+  .convs > .demo { margin-block-end: 16px; }
+  .row-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .row-top time { flex: none; font-size: var(--fs-caption); color: var(--ink-soft); }
+  .preview { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-block-start: 2px; font-size: var(--fs-meta); line-height: 1.5; color: var(--ink-soft); overflow-wrap: anywhere; }
+
+  /* the open conversation */
+  .pane { padding: 24px 20px; }
+  @media (min-width: 640px) { .pane { padding: 28px 32px; } }
+  .d-head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 14px; align-items: center; }
+  .d-head .caption { font-size: var(--fs-meta); color: var(--ink-soft); }
+  .d-head .title { overflow-wrap: anywhere; }
+  .d-head .title:focus { outline: none; }
+  .d-links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+  @media (min-width: 640px) { .d-head { grid-template-columns: auto minmax(0, 1fr) auto; } .d-links { grid-column: auto; } }
+  .ctx { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 4px; margin-block-start: 20px; padding: 14px 16px; border-radius: 20px; background: var(--secondary); box-shadow: inset 0 0 0 1px var(--border); }
+  .ctx .eyebrow { grid-column: 1 / -1; font-size: var(--fs-caption); font-weight: 600; color: var(--ink-soft); }
+  .ctx .portrait, .ctx .portrait img { width: 40px; height: 40px; }
+  .ctx .ctx-title { font-weight: 600; line-height: 1.4; }
+  .ctx .ctx-line { font-size: var(--fs-meta); color: var(--ink-soft); }
+  .ctx .meta { grid-column: 2; margin-block-start: 6px; }
+  .ctx .ctx-note { grid-column: 2; font-size: var(--fs-caption); color: var(--ink-soft); }
+  .ctx--none { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 640px) {
+    .ctx:not(.ctx--none) { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+    .ctx .meta { grid-column: 3; grid-row: 2; margin-block-start: 0; justify-content: flex-end; }
+    .ctx .ctx-note { grid-column: 2 / -1; }
+  }
+  .pane .demo { margin-block-start: 16px; }
+  .log-h { margin: 24px 0 0; font-size: var(--fs-ui); font-weight: 600; color: var(--ink-soft); }
+  .log { display: grid; gap: 14px; margin: 16px 0 0; padding: 0; list-style: none; }
+  .log > li { display: grid; justify-items: end; gap: 4px; }
+  .bubble { max-width: min(88%, 52ch); padding: 10px 14px 11px; border-radius: 20px; border-end-end-radius: 6px; background: var(--secondary); box-shadow: inset 0 0 0 1px var(--border); font-size: var(--fs-ui); line-height: 1.55; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .log > li.just-added .bubble { animation: msg-in 200ms var(--ease-out); }
+  @keyframes msg-in { from { opacity: 0; transform: translateY(6px); } }
+  @media (prefers-reduced-motion: reduce) { .log > li.just-added .bubble { animation: fade-in 120ms ease-out; } }
+  .msg-meta { font-size: var(--fs-caption); color: var(--ink-soft); }
+  .composer { display: grid; gap: 8px; margin-block-start: 24px; padding-block-start: 20px; border-block-start: 1px solid var(--border); }
+  .composer label { font-size: var(--fs-ui); font-weight: 600; }
+  .composer textarea { width: 100%; min-height: 92px; padding: 12px 14px; border: 0; border-radius: 18px; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--input-edge);
+    font: 400 16px/1.55 var(--font); resize: vertical; }
+  .composer textarea::placeholder { color: var(--ink-soft); opacity: 1; }
+  .composer textarea:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+  .composer textarea[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--destructive); }
+  .err { display: flex; gap: 8px; align-items: flex-start; font-size: var(--fs-meta); font-weight: 500; color: var(--destructive); }
+  .err .icon { width: 18px; height: 18px; margin-block-start: 2px; }
+  .composer .actions { display: flex; justify-content: flex-end; margin-block-start: 4px; }
+  @media (max-width: 639.98px) { .composer .actions .pill { width: 100%; } }
+  .pane-foot:not(:empty) { margin-block-start: 14px; }
+  @media (max-width: 1023.98px) { .pane .back { margin-block-end: 10px; } }
+  @media (min-width: 1024px) { .pane .back { display: none; } }
+
+  /* notifications */
+  .ncol { max-width: 720px; margin-inline: auto; }
+  .ncol > .demo { margin-block-end: 16px; }
+  .ncol .rows { padding-inline-end: 0; }
+  .nrow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; column-gap: 14px; align-items: center; padding: 14px 16px; border-radius: 22px; text-decoration: none; transition: background-color 150ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .nrow:hover { background: rgb(255 255 255 / .42); } }
+  .ntile { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 1px var(--border); color: var(--ink); }
+  .ntext { display: block; font-size: var(--fs-ui); font-weight: 500; line-height: 1.45; }
+  .nwhen { display: block; margin-block-start: 2px; font-size: var(--fs-caption); color: var(--ink-soft); }
+  .nrow > .icon { color: var(--ink-soft); }
+  .hidden-note { margin-block-start: 12px; padding-inline: 16px; }
+</style>
+</head>
+<body>
+<header id="topbar" class="topbar"></header>
+
+<main id="main" class="shell" data-view="list">
+  <div class="msg-head hide-in-detail">
+    <h1 class="page-title" data-t="messages.title"></h1>
+    <div class="seg" role="tablist" id="tabs"></div>
+  </div>
+  <div id="panel" role="tabpanel"></div>
+  <div id="states" class="states"></div>
+</main>
+
+<nav id="bottombar" class="bottombar"></nav>
+
+<script>
+(function () {
+  "use strict";
+  var IMG = "../../../../../src/assets/illustrations/animals/dog-192.webp";
+  /* The owner's conversations. Every sitter is an example profile (src/data/demo-sitters.ts): nobody answers.
+     The messages are what the owner typed — user data, so they stay in French whatever the interface language. */
+  var convs = [
+    { id: "amina", name: "Amina B.", initials: "AB", kind: "clarify", request: "req-amina", tab: "sent", status: "pending", pet: "Rex", start: "2027-01-02", end: "2027-01-05",
+      msgs: [{ at: "2026-12-10T18:40:00", text: "Bonjour Amina, Rex peut-il garder sa panière la nuit ? Il dort mal sans elle." }] },
+    { id: "karim", name: "Karim B.", initials: "KB", kind: "post", request: "post-rex", tab: "validated", status: "accepted", pet: "Rex", start: "2026-12-19", end: "2026-12-22",
+      msgs: [{ at: "2026-12-08T20:15:00", text: "Merci Karim ! Je peux déposer Rex le 19 vers 18 h, cela vous convient ?" }] },
+    { id: "youcef", name: "Youcef H.", initials: "YH", kind: "none",
+      msgs: [{ at: "2026-12-01T10:00:00", text: "Bonjour Youcef, votre cour est-elle clôturée ? Rex aime explorer." }] },
+  ];
+  /* What ETHALA would signal (src/data/notifications.ts kinds). Proposals are essential; reminders optional. */
+  var notes = [
+    { id: "n-reminder", topic: "reminders", icon: "clock", key: "notifications.reminder", vars: function () { return { pet: ES.bdi("Rex"), date: ES.date("2026-12-19") }; }, today: true, to: { tab: "validated", id: "post-rex" } },
+    { id: "n-proposal", topic: "proposals", icon: "inbox", key: "notifications.proposalSimulated", vars: function () { return { name: ES.bdi("Karim B."), pet: ES.bdi("Rex") }; }, at: "2026-12-08T09:30:00", to: { tab: "validated", id: "post-rex" } },
+  ];
+  var ESSENTIAL = { requests: 1, proposals: 1, updates: 1 };
+  function prefs() {
+    var d = { messages: true, reminders: true, opportunities: true, promotions: false };
+    try { var s = JSON.parse(sessionStorage.getItem("p05.prefs") || "{}"); Object.keys(d).forEach(function (k) { if (typeof s[k] === "boolean") d[k] = s[k]; }); } catch (e) {}
+    return d;
+  }
+
+  var P = ES.params;
+  var TABS = ["conversations", "notifications"];
+  var state = { tab: P.get("tab") === "notifications" ? "notifications" : "conversations", c: P.get("c"), busy: false, error: false, draft: {} };
+  ES.sitterNote = true;
+
+  function find(id) { return convs.filter(function (c) { return c.id === id; })[0]; }
+  function current() { var c = state.c && find(state.c); return c || (ES.isDesktop() ? convs[0] : null); }
+  function visibleNotes() { var p = prefs(); return notes.filter(function (n) { return ESSENTIAL[n.topic] || p[n.topic]; }); }
+  function when(iso) { return '<time datetime="' + iso + '">' + ES.rel(iso) + "</time>"; }
+  var example = function () { return '<span class="tag tag--example">' + ES.s("search.card.demoTag") + "</span>"; };
+  var BADGE = { pending: ["pending", "clock"], accepted: ["ok", "check"] };
+  function badge(status) { var b = BADGE[status]; return '<span class="badge badge--' + b[0] + '">' + ES.icon(b[1]) + ES.s("status." + status) + "</span>"; }
+
+  /* ------------------------------------------------ tabs */
+  function renderTabs() {
+    var el = document.getElementById("tabs"), n = visibleNotes().length;
+    el.setAttribute("aria-label", ES.text("messages.title"));
+    el.innerHTML = TABS.map(function (k) {
+      var on = k === state.tab;
+      var count = k === "notifications" && n ? '<span class="count" aria-hidden="true">' + ES.num(n) + '</span><span class="sr-only">' + ES.plural("messages.tabs.notificationCount", n) + "</span>" : "";
+      return '<button type="button" role="tab" id="tab-' + k + '" data-tab="' + k + '" aria-selected="' + on + '" aria-controls="panel" tabindex="' + (on ? 0 : -1) + '">' + ES.s("messages.tabs." + k) + count + "</button>";
+    }).join("");
+    document.getElementById("panel").setAttribute("aria-labelledby", "tab-" + state.tab);
+  }
+
+  /* ------------------------------------------------ conversation list */
+  function metaFor(c) {
+    if (c.kind === "clarify") return '<span class="tag">' + ES.icon("question") + ES.s("clarify.title") + "</span>";
+    if (c.kind === "post") return '<span class="tag">' + ES.icon("requests") + ES.s("requestKind.post") + "</span>";
+    return '<span class="tag">' + ES.s("messages.thread.contextNone") + "</span>";
+  }
+  function convRow(c, sel) {
+    var last = c.msgs[c.msgs.length - 1];
+    return '<li><a class="row" data-id="' + c.id + '" data-focus="row-' + c.id + '" href="' + ES.href("messages.html", { c: c.id }) + '"' + (sel ? ' aria-current="true"' : "") + ">" +
+      '<span class="initials" aria-hidden="true">' + c.initials + "</span><span>" +
+      '<span class="row-top"><span class="row-title">' + ES.bdi(c.name) + "</span>" + when(last.at) + "</span>" +
+      '<span class="preview">' + ES.s("messages.youLabel") + ' <bdi dir="auto">' + ES.esc(last.text) + "</bdi></span>" +
+      '<span class="meta">' + metaFor(c) + example() + "</span></span></a></li>";
+  }
+
+  /* ------------------------------------------------ the open conversation */
+  function context(c) {
+    if (c.kind === "none") {
+      return '<section class="ctx ctx--none" aria-labelledby="ctx-h"><p class="eyebrow" id="ctx-h"' + ES.attrs("messages.thread.contextTitle") + ">" + ES.t("messages.thread.contextTitle") + "</p>" +
+        '<p class="ctx-line"' + ES.attrs("messages.thread.contextNone") + ">" + ES.t("messages.thread.contextNone") + "</p></section>";
+    }
+    return '<section class="ctx" aria-labelledby="ctx-h"><p class="eyebrow" id="ctx-h"' + ES.attrs("messages.thread.contextTitle") + ">" + ES.t("messages.thread.contextTitle") + "</p>" +
+      '<span class="portrait"><img src="' + IMG + '" alt="" width="40" height="40"></span>' +
+      '<div><p class="ctx-title">' + ES.bdi(c.pet) + " · " + ES.s("care.boarding") + "</p>" +
+      '<p class="ctx-line"><bdi class="num">' + ES.range(c.start, c.end) + "</bdi></p></div>" +
+      '<p class="meta">' + badge(c.status) + '<a class="link" href="' + ES.href("requests.html", { tab: c.tab, id: c.request }) + '">' + ES.s("map.openRequest") + "</a></p>" +
+      (c.kind === "post" ? '<p class="ctx-note"' + ES.attrs("messages.thread.contextNote") + ">" + ES.t("messages.thread.contextNote") + "</p>" : "") + "</section>";
+  }
+  function bubble(m, fresh) {
+    return '<li' + (fresh ? ' class="just-added"' : "") + '><p class="bubble" dir="auto">' + ES.esc(m.text) + '</p><p class="msg-meta">' + ES.s("messages.you") + " · " + when(m.at) + "</p></li>";
+  }
+  function renderPane(c, freshIndex) {
+    var pane = document.getElementById("pane"), body = document.getElementById("pane-body");
+    if (!c) { pane.hidden = true; body.innerHTML = ""; return; }
+    pane.hidden = false;
+    var clar = c.kind === "clarify";
+    var h = '<a class="back" href="' + ES.href("messages.html") + '" data-back data-focus="back">' + ES.icon("back") + ES.s("messages.thread.back") + "</a>";
+    h += '<header class="d-head"><span class="initials" aria-hidden="true">' + c.initials + "</span>" +
+      '<div><p class="caption"' + ES.attrs("messages.roleSitter") + ">" + ES.t("messages.roleSitter") + "</p>" +
+      '<h2 class="title" id="d-title" tabindex="-1">' + ES.bdi(c.name) + "</h2>" + '<p class="meta">' + example() + "</p></div>" +
+      '<div class="d-links"><a class="pill pill--quiet pill--sm" href="#" aria-label="' + ES.esc(ES.text("messages.thread.viewProfile", { name: ES.iso(c.name) })) + '">' + ES.s("search.card.viewProfile") + "</a></div></header>";
+    h += context(c);
+    /* Full weight: who will (not) read this, and that nothing leaves the browser. */
+    h += '<div class="demo" role="note">' + ES.icon("info") + "<p><strong" + ES.attrs("messages.thread.noticeExample") + ">" + ES.t("messages.thread.noticeExample", { name: ES.bdi(c.name) }) + "</strong>" +
+      (clar ? ES.s("clarify.localNote") : "") + "</p></div>";
+    if (clar) h += '<h3 class="log-h" id="log-h"' + ES.attrs("clarify.title") + ">" + ES.t("clarify.title") + "</h3>";
+    h += '<ol class="log" role="list" aria-labelledby="' + (clar ? "log-h" : "d-title") + '">' + c.msgs.map(function (m, i) { return bubble(m, i === freshIndex); }).join("") + "</ol>";
+    var err = state.error ? '<p class="err" id="composer-err">' + ES.icon("alert") + ES.s(clar ? "clarify.required" : "messages.composer.required") + "</p>" : "";
+    h += '<form class="composer" id="composer" novalidate>' +
+      '<label for="composer-text"' + ES.attrs(clar ? "clarify.labelOwner" : "messages.composer.label") + ">" + ES.t(clar ? "clarify.labelOwner" : "messages.composer.label") + "</label>" +
+      '<textarea id="composer-text" rows="3" placeholder="' + ES.esc(ES.text("messages.composer.placeholder", { name: ES.iso(c.name) })) + '"' + (state.error ? ' aria-invalid="true" aria-describedby="composer-err"' : "") + ">" + ES.esc(state.draft[c.id] || "") + "</textarea>" + err +
+      '<div class="actions"><button type="submit" class="pill" id="composer-add"' + (state.busy ? ' aria-busy="true" aria-disabled="true"' : "") + ">" + ES.s(clar ? "clarify.add" : "messages.composer.add") + "</button></div></form>";
+    body.innerHTML = h;
+    pane.setAttribute("aria-labelledby", "d-title");
+  }
+
+  /* ------------------------------------------------ notifications */
+  function renderNotifications(panel) {
+    var vis = visibleNotes(), hidden = notes.filter(function (n) { return vis.indexOf(n) < 0; });
+    var h = '<div class="ncol"><div class="demo" role="note">' + ES.icon("bell") + "<p>" + ES.s("notifications.note") + ' <a class="link" href="' + ES.href("settings.html", { section: "notifications" }) + '">' + ES.s("notifications.preferences") + "</a></p></div>";
+    if (!vis.length) {
+      h += '<div class="empty"><h2 class="title"' + ES.attrs("notifications.empty.title") + ">" + ES.t("notifications.empty.title") + "</h2>" + ES.s("notifications.empty.body", null, "p") + "</div>";
+    } else {
+      h += '<ul class="rows" role="list">' + vis.map(function (n) {
+        return '<li><a class="nrow" href="' + ES.href("requests.html", n.to) + '"><span class="ntile">' + ES.icon(n.icon) + "</span>" +
+          '<span><span class="ntext"' + ES.attrs(n.key) + ">" + ES.t(n.key, n.vars()) + '</span><span class="nwhen">' + (n.today ? ES.s("notifications.today") : when(n.at)) + "</span></span>" + ES.icon("chev") + "</a></li>";
+      }).join("") + "</ul>";
+    }
+    if (hidden.length) {
+      var topics = new Intl.ListFormat(ES.lang, { type: "conjunction" }).format(hidden.map(function (n) { return ES.text("settings.notifications.topics." + n.topic); }));
+      h += '<p class="note hidden-note">' + ES.icon("sliders") + "<span><span" + ES.attrs("x.hiddenByPrefs") + ">" + ES.t("x.hiddenByPrefs", { topics: ES.esc(topics) }) + "</span> " +
+        '<a class="link" href="' + ES.href("settings.html", { section: "notifications" }) + '">' + ES.s("notifications.preferences") + "</a></span></p>";
+    }
+    panel.innerHTML = h + "</div>";
+  }
+
+  /* ------------------------------------------------ render */
+  function render(freshIndex) {
+    document.title = ES.text("common.appName") + " — " + ES.text("messages.title") + " (P05)";
+    ES.applyStatic();
+    ES.renderNav("messages");
+    renderTabs();
+    var panel = document.getElementById("panel"), main = document.getElementById("main");
+    if (state.tab === "notifications") {
+      renderNotifications(panel);
+      main.setAttribute("data-view", "list");
+    } else {
+      var c = current();
+      if (!document.getElementById("split")) {
+        panel.innerHTML = '<div class="split" id="split"><div class="master convs" id="master"></div>' +
+          '<section class="pane panel" id="pane"><div id="pane-body"></div><div class="pane-foot"><div id="live" class="live" role="status" aria-live="polite"></div><div id="fb-slot"></div></div></section></div>';
+      }
+      document.getElementById("master").innerHTML = '<div class="demo" role="note">' + ES.icon("info") + "<p><strong" + ES.attrs("messages.local.title") + ">" + ES.t("messages.local.title") + "</strong>" + ES.s("messages.local.body") + "</p></div>" +
+        '<ul class="rows" role="list" aria-label="' + ES.esc(ES.text("messages.tabs.conversations")) + '">' + convs.map(function (x) { return convRow(x, c && x.id === c.id); }).join("") + "</ul>";
+      renderPane(c, freshIndex);
+      main.setAttribute("data-view", !ES.isDesktop() && c && state.c ? "detail" : "list");
+    }
+    ES.restoreFail();
+    ES.renderStates([{ id: "fail", key: "p.fail", checked: ES.failSaves }]);
+  }
+
+  function clearFeedback() { var l = document.getElementById("live"); if (l) l.innerHTML = ""; ES.clearFail(); }
+  function pickTab(tab) {
+    state.tab = tab; state.error = false; ES.clearFail();
+    ES.go(tab === "notifications" ? { tab: tab } : state.c ? { c: state.c } : {});
+    document.getElementById("panel").innerHTML = "";
+    render();
+    document.getElementById("tab-" + tab).focus();
+  }
+  function openConv(id) {
+    var mobile = !ES.isDesktop();
+    keepDraft();
+    state.c = id; state.error = false;
+    ES.go({ c: id }, mobile);
+    clearFeedback(); render();
+    if (mobile) {
+      var pane = document.getElementById("pane");
+      pane.classList.remove("entering"); void pane.offsetWidth; pane.classList.add("entering");
+      window.scrollTo(0, 0);
+      document.getElementById("d-title").focus({ preventScroll: true });
+    } else {
+      var r = document.querySelector('[data-focus="row-' + id + '"]'); if (r) r.focus({ preventScroll: true });
+    }
+  }
+  function keepDraft() { var t = document.getElementById("composer-text"), c = current(); if (t && c) state.draft[c.id] = t.value; }
+
+  /* Adding a message: required, then a transactional save; the text is kept if the write is refused. */
+  function submit() {
+    var c = current(), ta = document.getElementById("composer-text"), text = ta.value.trim();
+    if (state.busy) return;
+    if (!text) { state.error = true; state.draft[c.id] = ta.value; render(); document.getElementById("composer-text").focus(); return; }
+    state.error = false; state.draft[c.id] = ta.value; state.busy = true;
+    var live = document.getElementById("live");
+    ES.clearFail();
+    ES.keepFocus(render);
+    live.innerHTML = ES.savingHTML();
+    ES.save().then(function () {
+      state.busy = false;
+      c.msgs.push({ at: new Date(ES.fromISO(ES.TODAY).getTime() + 12 * 3600 * 1000).toISOString(), text: text });
+      state.draft[c.id] = "";
+      render(c.msgs.length - 1);
+      live.innerHTML = ES.savedHTML(ES.s(c.kind === "clarify" ? "x.addedClarify" : "x.addedMessage"));
+      document.getElementById("composer-text").focus();
+    }, function () {
+      state.busy = false;
+      ES.keepFocus(render);
+      live.innerHTML = "";
+      ES.showFail("fb-slot", "fb-msg", "save.failedTitle", "save.failedBody", submit);
+    });
+  }
+
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest('[role="tab"][data-tab]'); if (t) return pickTab(t.getAttribute("data-tab"));
+    var r = e.target.closest("a.row[data-id]"); if (r) { e.preventDefault(); return openConv(r.getAttribute("data-id")); }
+    var b = e.target.closest("[data-back]");
+    if (b) {
+      e.preventDefault(); keepDraft();
+      var was = state.c;
+      if (history.state && history.state.c) history.back();
+      else { state.c = null; ES.go({}); render(); var row = document.querySelector('[data-focus="row-' + was + '"]'); if (row) row.focus(); }
+    }
+  });
+  document.addEventListener("submit", function (e) { if (e.target.id === "composer") { e.preventDefault(); submit(); } });
+  document.addEventListener("input", function (e) {
+    if (e.target.id === "composer-text" && state.error && e.target.value.trim()) {
+      state.error = false; e.target.removeAttribute("aria-invalid"); e.target.removeAttribute("aria-describedby");
+      var er = document.getElementById("composer-err"); if (er) er.remove();
+    }
+  });
+  ES.tabKeys(document.getElementById("tabs"), pickTab);
+  window.addEventListener("popstate", function () {
+    var q = new URLSearchParams(location.search), was = state.c;
+    state.tab = q.get("tab") === "notifications" ? "notifications" : "conversations"; state.c = q.get("c"); state.error = false;
+    clearFeedback(); render();
+    if (!state.c && was) { var row = document.querySelector('[data-focus="row-' + was + '"]'); if (row) row.focus(); }
+  });
+  ES.onBreakpoint(function () { keepDraft(); ES.keepFocus(render); });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,385 @@
+{
+ "390-cpu4x-replay": [
+  {
+   "run": 1,
+   "thrAnimStartMs": 2983.483999999862,
+   "framesInWindow": 102,
+   "frameDeltaMs": {
+    "median": 16.699999999999818,
+    "p95": 16.700000000000728,
+    "max": 16.800000000000182,
+    "over16_7": 0,
+    "over33": 0,
+    "over50": 0
+   },
+   "longtaskAPI": [],
+   "loaf": [],
+   "traceMainTasksOver50ms": [],
+   "traceMaxMainTaskMs": 19.1,
+   "tracePaintEvents": 152,
+   "cls": 0,
+   "cdp": {
+    "TaskDuration": 1.408787,
+    "ScriptDuration": 0.142068,
+    "LayoutDuration": 0.218978,
+    "RecalcStyleDuration": 0.134651,
+    "LayoutCount": 28,
+    "RecalcStyleCount": 128
+   },
+   "endState": "rest"
+  },
+  {
+   "run": 2,
+   "thrAnimStartMs": 3258.1709999999475,
+   "framesInWindow": 103,
+   "frameDeltaMs": {
+    "median": 16.699999999999818,
+    "p95": 16.799999999999727,
+    "max": 16.800000000000182,
+    "over16_7": 0,
+    "over33": 0,
+    "over50": 0
+   },
+   "longtaskAPI": [],
+   "loaf": [],
+   "traceMainTasksOver50ms": [],
+   "traceMaxMainTaskMs": 20.4,
+   "tracePaintEvents": 152,
+   "cls": 0,
+   "cdp": {
+    "TaskDuration": 1.863541,
+    "ScriptDuration": 0.163255,
+    "LayoutDuration": 0.314774,
+    "RecalcStyleDuration": 0.148715,
+    "LayoutCount": 28,
+    "RecalcStyleCount": 125
+   },
+   "endState": "rest"
+  },
+  {
+   "run": 3,
+   "thrAnimStartMs": 2921.019000000115,
+   "framesInWindow": 103,
+   "frameDeltaMs": {
+    "median": 16.699999999999818,
+    "p95": 16.700000000000728,
+    "max": 16.800000000000182,
+    "over16_7": 0,
+    "over33": 0,
+    "over50": 0
+   },
+   "longtaskAPI": [],
+   "loaf": [],
+   "traceMainTasksOver50ms": [],
+   "traceMaxMainTaskMs": 12.8,
+   "tracePaintEvents": 152,
+   "cls": 0,
+   "cdp": {
+    "TaskDuration": 1.160964,
+    "ScriptDuration": 0.107349,
+    "LayoutDuration": 0.194104,
+    "RecalcStyleDuration": 0.103203,
+    "LayoutCount": 29,
+    "RecalcStyleCount": 132
+   },
+   "endState": "rest"
+  }
+ ],
+ "390-cpu1x-replay": [
+  {
+   "run": 1,
+   "thrAnimStartMs": 2449.9680000001263,
+   "framesInWindow": 102,
+   "frameDeltaMs": {
+    "median": 16.699999999999818,
+    "p95": 16.700000000000728,
+    "max": 16.800000000000182,
+    "over16_7": 0,
+    "over33": 0,
+    "over50": 0
+   },
+   "longtaskAPI": [],
+   "loaf": [],
+   "traceMainTasksOver50ms": [],
+   "traceMaxMainTaskMs": 4.6,
+   "tracePaintEvents": 152,
+   "cls": 0,
+   "cdp": {
+    "TaskDuration": 0.369353,
+    "ScriptDuration": 0.034747,
+    "LayoutDuration": 0.048888,
+    "RecalcStyleDuration": 0.027012,
+    "LayoutCount": 26,
+    "RecalcStyleCount": 131
+   },
+   "endState": "rest"
+  },
+  {
+   "run": 2,
+   "thrAnimStartMs": 2431.4300000000912,
+   "framesInWindow": 102,
+   "frameDeltaMs": {
+    "median": 16.699999999999818,
+    "p95": 16.800000000000182,
+    "max": 16.800000000000182,
+    "over16_7": 0,
+    "over33": 0,
+    "over50": 0
+   },
+   "longtaskAPI": [],
+   "loaf": [],
+   "traceMainTasksOver50ms": [],
+   "traceMaxMainTaskMs": 3.1,
+   "tracePaintEvents": 152,
+   "cls": 0,
+   "cdp": {
+    "TaskDuration": 0.287264,
+    "ScriptDuration": 0.027962,
+    "LayoutDuration": 0.040136,
+    "RecalcStyleDuration": 0.02028,
+    "LayoutCount": 25,
+    "RecalcStyleCount": 130
+   },
+   "endState": "rest"
+  },
+  {
+   "run": 3,
+   "thrAnimStartMs": 2414.5069999999578,
+   "framesInWindow": 102,
+   "frameDeltaMs": {
+    "median": 16.699999999999818,
+    "p95": 16.700000000000273,
+    "max": 16.800000000000182,
+    "over16_7": 0,
+    "over33": 0,
+    "over50": 0
+   },
+   "longtaskAPI": [],
+   "loaf": [],
+   "traceMainTasksOver50ms": [],
+   "traceMaxMainTaskMs": 4,
+   "tracePaintEvents": 152,
+   "cls": 0,
+   "cdp": {
+    "TaskDuration": 0.300678,
+    "ScriptDuration": 0.02839,
+    "LayoutDuration": 0.035361,
+    "RecalcStyleDuration": 0.023227,
+    "LayoutCount": 25,
+    "RecalcStyleCount": 130
+   },
+   "endState": "rest"
+  }
+ ],
+ "1440-cpu1x-load": [
+  {
+   "run": 1,
+   "thrAnimStartMs": 88.26900000008209,
+   "framesInWindow": 102,
+   "frameDeltaMs": {
+    "median": 16.69999999999999,
+    "p95": 16.700000000000045,
+    "max": 16.80000000000001,
+    "over16_7": 0,
+    "over33": 0,
+    "over50": 0
+   },
+   "longtaskAPI": [
+    [
+     10.899999999906868,
+     60
+    ]
+   ],
+   "loaf": [
+    [
+     10.299999999813735,
+     77.20000000018626,
+     11.2
+    ]
+   ],
+   "traceMainTasksOver50ms": [
+    60.8
+   ],
+   "traceMaxMainTaskMs": 60.8,
+   "tracePaintEvents": 181,
+   "cls": 0,
+   "cdp": {
+    "TaskDuration": 0.305758,
+    "ScriptDuration": 0.019801,
+    "LayoutDuration": 0.051921,
+    "RecalcStyleDuration": 0.024174,
+    "LayoutCount": 24,
+    "RecalcStyleCount": 117
+   },
+   "endState": "rest"
+  },
+  {
+   "run": 2,
+   "thrAnimStartMs": 108.72599999993326,
+   "framesInWindow": 102,
+   "frameDeltaMs": {
+    "median": 16.69999999999999,
+    "p95": 16.799999999999955,
+    "max": 16.800000000000182,
+    "over16_7": 0,
+    "over33": 0,
+    "over50": 0
+   },
+   "longtaskAPI": [
+    [
+     16.300000000046566,
+     68
+    ]
+   ],
+   "loaf": [
+    [
+     16.200000000186265,
+     90.69999999995343,
+     18.9
+    ]
+   ],
+   "traceMainTasksOver50ms": [
+    68.5
+   ],
+   "traceMaxMainTaskMs": 68.5,
+   "tracePaintEvents": 181,
+   "cls": 0,
+   "cdp": {
+    "TaskDuration": 0.350257,
+    "ScriptDuration": 0.023459,
+    "LayoutDuration": 0.057665,
+    "RecalcStyleDuration": 0.028572,
+    "LayoutCount": 26,
+    "RecalcStyleCount": 119
+   },
+   "endState": "rest"
+  },
+  {
+   "run": 3,
+   "thrAnimStartMs": 125.51600000006147,
+   "framesInWindow": 102,
+   "frameDeltaMs": {
+    "median": 16.69999999999999,
+    "p95": 16.700000000000045,
+    "max": 16.800000000000068,
+    "over16_7": 0,
+    "over33": 0,
+    "over50": 0
+   },
+   "longtaskAPI": [
+    [
+     16.799999999813735,
+     71
+    ]
+   ],
+   "loaf": [
+    [
+     16,
+     94.69999999995343,
+     21.9
+    ]
+   ],
+   "traceMainTasksOver50ms": [
+    71.3
+   ],
+   "traceMaxMainTaskMs": 71.3,
+   "tracePaintEvents": 183,
+   "cls": 0,
+   "cdp": {
+    "TaskDuration": 0.301673,
+    "ScriptDuration": 0.020571,
+    "LayoutDuration": 0.05934,
+    "RecalcStyleDuration": 0.025781,
+    "LayoutCount": 26,
+    "RecalcStyleCount": 119
+   },
+   "endState": "rest"
+  }
+ ],
+ "1440-cpu1x-replay": [
+  {
+   "run": 1,
+   "thrAnimStartMs": 2485.301000000163,
+   "framesInWindow": 102,
+   "frameDeltaMs": {
+    "median": 16.699999999999818,
+    "p95": 16.799999999999727,
+    "max": 16.800000000000182,
+    "over16_7": 0,
+    "over33": 0,
+    "over50": 0
+   },
+   "longtaskAPI": [],
+   "loaf": [],
+   "traceMainTasksOver50ms": [],
+   "traceMaxMainTaskMs": 2.5,
+   "tracePaintEvents": 153,
+   "cls": 0,
+   "cdp": {
+    "TaskDuration": 0.423535,
+    "ScriptDuration": 0.026412,
+    "LayoutDuration": 0.04822,
+    "RecalcStyleDuration": 0.036187,
+    "LayoutCount": 29,
+    "RecalcStyleCount": 208
+   },
+   "endState": "rest"
+  },
+  {
+   "run": 2,
+   "thrAnimStartMs": 2437.849000000142,
+   "framesInWindow": 103,
+   "frameDeltaMs": {
+    "median": 16.699999999999818,
+    "p95": 16.700000000000273,
+    "max": 16.800000000000182,
+    "over16_7": 0,
+    "over33": 0,
+    "over50": 0
+   },
+   "longtaskAPI": [],
+   "loaf": [],
+   "traceMainTasksOver50ms": [],
+   "traceMaxMainTaskMs": 3,
+   "tracePaintEvents": 153,
+   "cls": 0,
+   "cdp": {
+    "TaskDuration": 0.376054,
+    "ScriptDuration": 0.029939,
+    "LayoutDuration": 0.043815,
+    "RecalcStyleDuration": 0.02792,
+    "LayoutCount": 27,
+    "RecalcStyleCount": 206
+   },
+   "endState": "rest"
+  },
+  {
+   "run": 3,
+   "thrAnimStartMs": 2472.3469999998997,
+   "framesInWindow": 103,
+   "frameDeltaMs": {
+    "median": 16.699999999999818,
+    "p95": 16.700000000000273,
+    "max": 16.799999999999727,
+    "over16_7": 0,
+    "over33": 0,
+    "over50": 0
+   },
+   "longtaskAPI": [],
+   "loaf": [],
+   "traceMainTasksOver50ms": [],
+   "traceMaxMainTaskMs": 4.6,
+   "tracePaintEvents": 153,
+   "cls": 0,
+   "cdp": {
+    "TaskDuration": 0.451809,
+    "ScriptDuration": 0.02598,
+    "LayoutDuration": 0.051378,
+    "RecalcStyleDuration": 0.037413,
+    "LayoutCount": 27,
+    "RecalcStyleCount": 206
+   },
+   "endState": "rest"
+  }
+ ]
+}

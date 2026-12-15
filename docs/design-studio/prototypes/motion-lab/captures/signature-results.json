@@ -1,0 +1,90 @@
+{
+ "fr-1440": {
+  "initial": {
+   "state": "running",
+   "anims": 2
+  },
+  "click": "ok",
+  "clickAnimTimeAtDispatch": 300.00500000008225,
+  "statusAfterClick": "Action reçue pendant le dessin : « Ouvrir un compte » — rien n'attend la fin",
+  "stateAtClick": "running",
+  "statusStillRunning": "running",
+  "final": "rest",
+  "filmstrip": [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/filmstrip/sig-fr-1440-0000ms.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/filmstrip/sig-fr-1440-0150ms.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/filmstrip/sig-fr-1440-0400ms.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/filmstrip/sig-fr-1440-0800ms.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/filmstrip/sig-fr-1440-1200ms.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/filmstrip/sig-fr-1440-1600ms.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/filmstrip/sig-fr-1440-2000ms.png"
+  ],
+  "pathLen": 149,
+  "resize": {
+   "sameAnimObject": true,
+   "timeAtResizeStart": 616.6369999999972,
+   "timeNow": 783.3369999999959,
+   "playState": "running",
+   "pathChanged": true,
+   "state": "running",
+   "stageW": 1024,
+   "svgViewBox": "0 0 1024 1252"
+  },
+  "resizeEnd": "rest"
+ },
+ "ar-1440": {
+  "initial": {
+   "state": "running",
+   "anims": 2
+  },
+  "click": "ok",
+  "clickAnimTimeAtDispatch": 316.6920000000448,
+  "statusAfterClick": "Action reçue pendant le dessin : « فتح حساب » — rien n'attend la fin",
+  "stateAtClick": "running",
+  "statusStillRunning": "running",
+  "final": "rest",
+  "filmstrip": [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/filmstrip/sig-ar-1440-0000ms.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/filmstrip/sig-ar-1440-0150ms.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/filmstrip/sig-ar-1440-0400ms.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/filmstrip/sig-ar-1440-0800ms.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/filmstrip/sig-ar-1440-1200ms.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/filmstrip/sig-ar-1440-1600ms.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/filmstrip/sig-ar-1440-2000ms.png"
+  ],
+  "pathLen": 171,
+  "resize": {
+   "sameAnimObject": true,
+   "timeAtResizeStart": 616.6640000000942,
+   "timeNow": 783.2300000000938,
+   "playState": "running",
+   "pathChanged": true,
+   "state": "running",
+   "stageW": 1024,
+   "svgViewBox": "0 0 1024 1230"
+  },
+  "resizeEnd": "rest"
+ },
+ "fr-390": {
+  "initial": {
+   "state": "rest",
+   "anims": 1
+  },
+  "click": "ok",
+  "clickAnimTimeAtDispatch": 300.03300000014497,
+  "statusAfterClick": "Action reçue pendant le dessin : « Ouvrir un compte » — rien n'attend la fin",
+  "stateAtClick": "running",
+  "statusStillRunning": "running",
+  "final": "rest",
+  "filmstrip": [
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/filmstrip/sig-fr-390-0000ms.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/filmstrip/sig-fr-390-0150ms.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/filmstrip/sig-fr-390-0400ms.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/filmstrip/sig-fr-390-0800ms.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/filmstrip/sig-fr-390-1200ms.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/filmstrip/sig-fr-390-1600ms.png",
+   "/home/user/ETHALA/docs/design-studio/prototypes/motion-lab/captures/filmstrip/sig-fr-390-2000ms.png"
+  ],
+  "pathLen": 189
+ }
+}

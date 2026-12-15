@@ -81,7 +81,7 @@ export default function OptionGroup<T extends string>({
             className={cn(
               "group flex min-h-[4.25rem] w-full items-center gap-3.5 rounded-xl p-3.5 text-start",
               "transition-[transform,box-shadow,background-color] duration-150 ease-out",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+              "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-[3px]",
               /* Disabled wins over selected: an impossible option must never
                  wear the "you chose this" style, whatever value was passed. */
               option.disabled
@@ -110,7 +110,7 @@ export default function OptionGroup<T extends string>({
               </span>
             )}
             <span className="min-w-0 flex-1">
-              <span className={cn("block text-[0.9375rem]", selected ? "font-semibold text-foreground" : "font-medium text-foreground")}>
+              <span className={cn("block text-ui", selected ? "font-semibold text-foreground" : "font-medium text-foreground")}>
                 {option.label}
               </span>
               {/* Kept inside the item so it is part of the option's own

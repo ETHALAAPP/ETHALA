@@ -102,8 +102,20 @@
        of a control. --input is the functional control boundary (>= 3:1 on
        every ground and surface). */
     --border: 40 14% 87%;
-    --input: 160 6% 50%;                /* #78877F-ish — 3.6:1 on white, 3.2:1 on beige */
+    /* Control edges (1.5): each space has its own hue, >= 3:1 on its ground and
+       its surfaces (DESIGN-SYSTEM-CONTRACT §2). --input reads the same value so
+       every existing control takes it. */
+    --input-edge: 40 7% 51%;            /* #8A8478 on paper and white */
+    --input: var(--input-edge);
     --ring: 175 74% 17%;
+
+    /* Le Fil (1.5). --thread is the terracotta thread, ticks, knots and rail
+       progress: an alias of --brand, decorative, never a link or a selection on
+       its own. --select-outline is the ink outline a selection carries.
+       --rail-locked is the ring and dotted segment of a future or locked step. */
+    --thread: var(--brand);
+    --select-outline: var(--foreground);
+    --rail-locked: 160 7% 40%;          /* #5F6E69 */
 
     /* Shadow tint: shadows are the ink, not black. */
     --shadow: 170 30% 12%;
@@ -132,6 +144,8 @@
     --border: 30 36% 84%;               /* #E4D3BF */
     --shadow: 24 35% 18%;
     --primary-soft: 165 30% 87%;        /* #D6E9E2 — reads on beige and cream */
+    --input-edge: 34 17% 47%;           /* #8C7A63 */
+    --input: var(--input-edge);
   }
 
   /* SITTER — pastel sage ground, near-white surfaces, cool hairlines. */
@@ -145,6 +159,8 @@
     --border: 152 16% 84%;              /* #D0DDD6 */
     --shadow: 170 40% 10%;
     --primary-soft: 162 34% 86%;        /* #D2E8E0 */
+    --input-edge: 153 9% 48%;           /* #6F857B */
+    --input: var(--input-edge);
   }
 
   /* There is deliberately no `.dark` block: dark mode is not part of ETHALA. */
@@ -253,7 +269,7 @@
     scroll-padding-bottom: 6rem;
   }
 
-  /* Same rule for a bar that is pinned only below the xl breakpoint. `:has()`
+  /* Same rule for a bar that is pinned only below a breakpoint. `:has()`
      matches the document tree rather than the render tree, so a hidden bar
      would otherwise keep reserving room it no longer occupies. */
   /* The browsable shell's bottom navigation, which exists only below md. */
@@ -263,8 +279,9 @@
     }
   }
 
-  /* The sitter profile's pinned price-and-action bar, which exists below xl. */
-  @media (max-width: 1279.98px) {
+  /* The sitter profile's pinned price-and-action bar, which exists below lg
+     (ETHALA 1.5: from 1024 px the « Votre demande » panel replaces it). */
+  @media (max-width: 1023.98px) {
     html:has(.has-pinned-action-sm) {
       scroll-padding-bottom: 7rem;
     }
@@ -392,21 +409,7 @@
   background-image: repeating-linear-gradient(135deg, hsl(var(--brand) / 0.22) 0 2px, transparent 2px 6px);
 }
 
-@keyframes welcome-settle {
-  from { transform: scale(1.04); }
-  to { transform: scale(1); }
-}
-@keyframes rise-in {
-  from { opacity: 0.01; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.welcome-art {
-  animation: welcome-settle 1.4s cubic-bezier(0.23, 1, 0.32, 1) both;
-  transform-origin: 60% 70%;
-}
-.welcome-rise {
-  animation: rise-in 0.55s cubic-bezier(0.23, 1, 0.32, 1) both;
-}
+/* ETHALA 1.5: the entry's motion lives in components/entry/entry.css. */
 
 /* Motion must never block an action (§24). Use `animation-duration: 0.01ms`
    rather than `animation: none` so Radix still receives `animationend` and

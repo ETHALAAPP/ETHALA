@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="fr" dir="ltr" data-space="sitter">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demandes près de chez vous — ETHALA · P05 Le Fil</title>
+<script src="sa.js"></script>
+<link rel="stylesheet" href="../../p03-directions/shared/base.css">
+<link rel="stylesheet" href="../shared/system.css">
+<link rel="stylesheet" href="sa.css">
+<style>
+  /* Operate surface: the tick beside the ink-outlined selection is the only thread. */
+  .top { max-width: 1344px; margin-inline: auto; height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-inline: var(--page-margin); }
+  .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding-inline-end: 8px; border-radius: 999px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: var(--fs-h3); letter-spacing: 0.06em; }
+  .brand img { width: 34px; height: 34px; }
+  .tabs { display: flex; gap: 4px; padding: 4px; margin: 0; list-style: none; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); }
+  .tabs a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 18px; border-radius: 999px; text-decoration: none; font-size: var(--fs-ui); color: var(--ink-soft);
+    transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out); }
+  .tabs a:hover { color: var(--ink); background: var(--tint); }
+  .tabs a[aria-current="page"] { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+  .space { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding-inline: 14px; border-radius: 999px; font-size: var(--fs-meta); color: var(--ink-soft); box-shadow: inset 0 0 0 1px var(--rule); }
+
+  .feed { max-width: 1344px; margin-inline: auto; padding: 8px var(--page-margin) 48px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: start; }
+  .head { grid-column: 1 / -1; display: grid; gap: 10px; padding-block: 8px 20px; }
+  .head h1 { font-size: var(--fs-h1); line-height: 1.15; letter-spacing: -0.025em; }
+  [lang="ar"] .head h1 { letter-spacing: 0; line-height: 1.35; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: var(--fs-ui); color: var(--ink-soft); }
+  .meta strong { color: var(--ink); font-size: var(--fs-h3); font-weight: 600; }
+  .zone-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding-inline: 12px 14px; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--input-edge); color: var(--ink); font-weight: 500; }
+  .zone-chip .i { width: 16px; height: 16px; color: var(--ink-soft); }
+
+  .list { grid-column: 1 / span 5; min-width: 0; padding-inline-end: 20px; display: grid; gap: 14px; }
+  .head-demo { margin-block-start: 8px; max-width: 880px; }
+  .hidden-note { display: flex; gap: 8px; font-size: var(--fs-meta); color: var(--ink-soft); line-height: 1.45; }
+  .hidden-note .i { width: 16px; height: 16px; margin-block-start: 2px; }
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .row { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 14px; padding: 16px 16px 18px; border-block-end: 1px solid var(--rule); cursor: pointer;
+    transition: background-color 180ms var(--ease-out); }
+  .row:first-child { border-block-start: 1px solid var(--rule); }
+  @media (hover: hover) and (pointer: fine) { .row:hover { background: rgba(247, 251, 249, 0.6); } }
+  .row.is-selected { background: var(--surface); border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--select-outline); border-block-color: transparent; }
+  .row.is-selected + .row { border-block-start-color: transparent; }
+  .pet { width: 52px; height: 52px; border-radius: 999px; background: var(--sand); display: grid; place-items: center; overflow: hidden; }
+  .pet img { width: 44px; height: 44px; object-fit: contain; }
+  .row-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+  .row-name { font-size: var(--fs-h3); line-height: 1.3; }
+  .row-name button { all: unset; cursor: pointer; border-radius: 6px; }
+  .row-name button:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+  .row-kind { font-size: var(--fs-meta); color: var(--ink-soft); margin-block-start: 1px; }
+  .line { display: flex; align-items: flex-start; gap: 8px; margin-block-start: 8px; font-size: var(--fs-ui); line-height: 1.45; }
+  .line + .line { margin-block-start: 4px; }
+  .line .i { width: 18px; height: 18px; color: var(--ink-soft); margin-block-start: 1px; }
+  .fit { display: flex; align-items: center; gap: 8px; margin-block-start: 10px; font-size: var(--fs-ui); font-weight: 500; }
+  .fit .i { width: 20px; height: 20px; }
+  .fit-ok .i { color: var(--success); }
+  .fit-ask .i { color: var(--warning); }
+  .prov { margin-block-start: 8px; font-size: var(--fs-caption); color: var(--ink-soft); }
+  .tick { position: absolute; inset-block-start: 40px; inset-inline-end: -20px; width: 22px; height: 3px; border-radius: 3px; background: var(--thread);
+    opacity: 0; transform: scaleX(0.3); transform-origin: left center; transition: opacity 200ms var(--ease-out), transform 220ms var(--ease-out); }
+  [dir="rtl"] .tick { transform-origin: right center; }
+  .row.is-selected .tick { opacity: 1; transform: none; }
+
+  /* Detail pane */
+  .detail { grid-column: 6 / span 7; position: sticky; inset-block-start: 16px; max-height: calc(100dvh - 32px); overflow: auto; overscroll-behavior: contain;
+    border-radius: 28px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); }
+  .detail:focus { outline: none; }
+  .d-in { padding: 26px 28px 28px; display: grid; gap: 22px; }
+  .d-back { display: none; }
+  .d-head { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 16px; align-items: center; }
+  .pet--lg { width: 72px; height: 72px; }
+  .pet--lg img { width: 60px; height: 60px; }
+  .d-head h2 { font-size: var(--fs-h2); line-height: 1.15; letter-spacing: -0.02em; }
+  .d-head h2:focus { outline: none; }
+  .d-head p { font-size: var(--fs-ui); color: var(--ink-soft); margin-block-start: 2px; }
+  .d-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px 28px; padding-block-start: 20px; border-block-start: 1px solid var(--rule); }
+  .d-cols h3, .d-block h3 { font-size: var(--fs-ui); font-weight: 600; margin-block-end: 8px; }
+  dl.facts { margin: 0; display: grid; gap: 8px; }
+  dl.facts div { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; align-items: start; }
+  dl.facts dt { margin-block-start: 1px; color: var(--ink-soft); }
+  dl.facts dd { margin: 0; font-size: var(--fs-ui); line-height: 1.45; }
+  dl.facts .sub { display: block; font-size: var(--fs-caption); color: var(--ink-soft); }
+  blockquote { margin: 0; font-size: var(--fs-ui); line-height: 1.55; }
+  .fitlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .fitlist li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; font-size: var(--fs-meta); line-height: 1.5; }
+  .fitlist .i { margin-block-start: 1px; color: var(--ink-soft); }
+  .fitlist .is-ok .i { color: var(--success); }
+  .fitlist .is-ask .i { color: var(--warning); }
+  .fitlist strong { font-weight: 600; }
+  .d-full { grid-column: 1 / -1; }
+
+  .mine { display: grid; gap: 8px; padding: 16px 18px; border-radius: 18px; background: var(--tint); box-shadow: inset 0 0 0 1px var(--rule); }
+  .mine-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: var(--fs-ui); font-weight: 600; }
+  .mine p { font-size: var(--fs-ui); line-height: 1.5; }
+  .mine .quote { color: var(--ink-soft); }
+  .mine .pill { justify-self: start; margin-block-start: 4px; }
+
+  .d-action { display: grid; gap: 12px; padding-block-start: 20px; border-block-start: 1px solid var(--rule); }
+  .rate { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; font-size: var(--fs-ui); }
+  .rate .price { font-size: var(--fs-h2); font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .rate .unit { font-size: var(--fs-ui); font-weight: 400; color: var(--ink-soft); }
+  .act-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+  .small-note { display: flex; gap: 8px; font-size: var(--fs-meta); color: var(--ink-soft); line-height: 1.45; }
+  .small-note .i { width: 16px; height: 16px; margin-block-start: 2px; }
+  .feedback { display: grid; gap: 12px; border-radius: 8px; }
+  .feedback:focus { outline: none; }
+  .feedback:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+  .how { list-style: none; margin: 0; padding: 18px 0 0; border-block-start: 1px solid var(--rule); display: grid; gap: 12px; }
+  .how li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; font-size: var(--fs-meta); line-height: 1.5; color: var(--ink-soft); }
+  .how .i { color: var(--ink-soft); margin-block-start: 1px; }
+  .how strong { color: var(--ink); font-weight: 600; }
+
+  /* Sheet */
+  .ctx { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px 14px; border-radius: 18px; background: var(--tint); }
+  .ctx .pet { width: 44px; height: 44px; } .ctx .pet img { width: 36px; height: 36px; }
+  .ctx p { font-size: var(--fs-meta); line-height: 1.4; } .ctx strong { font-size: var(--fs-body); }
+  .sheet .rate { padding-block: 4px; }
+
+  .bottom-bar { display: none; }
+
+  @media (max-width: 1023.98px) {
+    .top { height: 60px; }
+    .tabs, .space { display: none; }
+    .feed { display: block; padding-block-end: 96px; }
+    .list { padding-inline-end: 0; }
+    .tick { display: none; }
+    .detail { display: none; position: static; max-height: none; overflow: visible; border-radius: 24px; }
+    .feed.show-detail .list, .feed.show-detail .head { display: none; }
+    .feed.show-detail .detail { display: block; }
+    .d-back { display: inline-flex; margin: 8px 0 -6px; }
+    .d-in { padding: 18px 18px 22px; gap: 18px; }
+    .d-cols { grid-template-columns: minmax(0, 1fr); }
+    .bottom-bar { display: block; position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 20; background: var(--surface); box-shadow: 0 -1px 0 var(--rule); padding-block-end: env(safe-area-inset-bottom); }
+    .bottom-bar ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+    .bottom-bar a { display: grid; justify-items: center; gap: 2px; padding-block: 8px 10px; min-height: 60px; text-decoration: none; font-size: 12px; color: var(--ink-soft); }
+    .bottom-bar a[aria-current="page"] { color: var(--primary); font-weight: 600; }
+    .bottom-bar a[aria-current="page"] .i { stroke-width: 2.2; }
+    .proto-tag { inset-block-end: 72px; }
+  }
+  @media (max-width: 599.98px) {
+    .head h1 { font-size: var(--fs-h1); }
+    .act-row .pill { width: 100%; }
+    .d-head { grid-template-columns: 60px minmax(0, 1fr); }
+    .pet--lg { width: 60px; height: 60px; } .pet--lg img { width: 50px; height: 50px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#" data-t-aria="c.brandHome"><img src="../../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="34" height="34"><span>ETHALA</span></a>
+  <nav data-t-aria="nav.sitterLabel">
+    <ul class="tabs">
+      <li><a href="#" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg><span data-t="nav.home"></span></a></li>
+      <li><a href="#"><svg class="i" aria-hidden="true"><use href="#i-requests"/></svg><span data-t="nav.myRequests"></span></a></li>
+      <li><a href="#"><svg class="i" aria-hidden="true"><use href="#i-messages"/></svg><span data-t="nav.messages"></span></a></li>
+      <li><a href="#"><svg class="i" aria-hidden="true"><use href="#i-account"/></svg><span data-t="nav.account"></span></a></li>
+    </ul>
+  </nav>
+  <span class="space" id="space"></span>
+</header>
+
+<main class="feed" id="feed">
+  <div class="head">
+    <h1 data-t="feed.title"></h1>
+    <div class="meta"><strong id="count"></strong><span class="zone-chip"><svg class="i" aria-hidden="true"><use href="#i-zone"/></svg><span id="zone"></span></span><span data-t="explore.sortedBy.home"></span></div>
+    <div class="demo head-demo" role="note"><svg class="i i22" aria-hidden="true"><use href="#i-info"/></svg><div><p data-t="feed.demoTitle"></p><p data-t="c.feedDemoBody"></p></div></div>
+  </div>
+  <section class="list" aria-labelledby="list-h">
+    <h2 class="sr-only" id="list-h" data-t="feed.tabs.forYou"></h2>
+    <ol class="rows" id="rows"></ol>
+    <p class="hidden-note"><svg class="i" aria-hidden="true"><use href="#i-eyeoff"/></svg><span data-t="c.hiddenMismatch"></span></p>
+  </section>
+  <section class="detail" id="detail" tabindex="-1" aria-labelledby="d-title"></section>
+</main>
+
+<nav class="bottom-bar" data-t-aria="nav.sitterLabel">
+  <ul>
+    <li><a href="#" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg><span data-t="nav.home"></span></a></li>
+    <li><a href="#"><svg class="i" aria-hidden="true"><use href="#i-requests"/></svg><span data-t="nav.myRequests"></span></a></li>
+    <li><a href="#"><svg class="i" aria-hidden="true"><use href="#i-messages"/></svg><span data-t="nav.messages"></span></a></li>
+    <li><a href="#"><svg class="i" aria-hidden="true"><use href="#i-account"/></svg><span data-t="nav.account"></span></a></li>
+  </ul>
+</nav>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-h">
+  <div class="sheet-head"><h2 id="sheet-h" data-t="propose.title"></h2><button class="iconbtn" type="button" data-close data-t-aria="common.cancel"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <form class="sheet-body" id="sheet-form" novalidate>
+    <div class="ctx" id="sheet-ctx"></div>
+    <div class="demo" role="note"><svg class="i i22" aria-hidden="true"><use href="#i-info"/></svg><p data-t="propose.exampleBody"></p></div>
+    <div class="rate" id="sheet-rate"></div>
+    <div class="field">
+      <label for="msg" data-t="propose.messageLabel"></label>
+      <p class="help" id="msg-help" data-t="propose.messageHelp"></p>
+      <textarea id="msg" name="msg" rows="4" dir="auto" aria-describedby="msg-help" data-t-ph="propose.messagePlaceholder"></textarea>
+    </div>
+    <p class="small-note"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span data-t="propose.noPayment"></span></p>
+    <div id="sheet-fb"></div>
+  </form>
+  <div class="sheet-actions">
+    <button class="pill pill--quiet" type="button" data-close data-t="common.cancel"></button>
+    <button class="pill" type="submit" form="sheet-form" id="send"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg><span data-t="propose.submit"></span></button>
+  </div>
+</dialog>
+
+<dialog class="dlg" id="wd-dlg" aria-labelledby="wd-h" aria-describedby="wd-d">
+  <div class="dlg-body">
+    <span class="dlg-icon"><svg class="i i22" aria-hidden="true"><use href="#i-undo"/></svg></span>
+    <h2 id="wd-h" data-t="postDetail.withdrawTitle"></h2>
+    <p id="wd-d" data-t="postDetail.withdrawBody"></p>
+    <div class="dlg-actions">
+      <button class="pill pill--quiet" type="button" data-close data-t="common.cancel"></button>
+      <button class="pill pill--ending" type="button" id="wd-confirm"><span data-t="postDetail.withdrawConfirm"></span></button>
+    </div>
+  </div>
+</dialog>
+<span class="proto-tag">Prototype P05 — Le Fil</span>
+
+<script>
+(function () {
+  "use strict";
+  var STR = {
+    fr: {
+      "nav.home": "Accueil", "nav.myRequests": "Demandes", "nav.messages": "Messages", "nav.account": "Compte", "nav.sitterLabel": "Navigation pet-sitter",
+      "space.current": "Espace actif : {{space}}", "space.sitter": "Pet-sitter",
+      "feed.title": "Demandes près de chez vous", "feed.tabs.forYou": "Pour vous",
+      "feed.count_one": "{{count}} demande", "feed.count_other": "{{count}} demandes",
+      "feed.place.profile": "Ma zone ({{place}})", "explore.sortedBy.home": "Les plus proches de votre zone d'abord",
+      "feed.demoTitle": "Exemples et vos propres demandes",
+      "feed.mini.fits": "Correspond à votre profil",
+      "feed.proposal.pending": "Proposition envoyée — en attente", "feed.proposal.withdrawn": "Proposition retirée",
+      "posts.example": "Exemple — aucun vrai propriétaire",
+      "species.cat": "Chat", "species.rabbit": "Lapin", "species.dog": "Chien",
+      "care.boarding": "Garde chez le pet-sitter", "care.unit.night": "par nuit", "care.unit.visit": "par visite",
+      "postDetail.careTitle": "Garde et dates", "postDetail.area": "Zone : {{area}}", "postDetail.by": "Publiée par {{name}}",
+      "postDetail.factsTitle": "Ce que dit le propriétaire", "postDetail.fitTitle": "Par rapport à votre profil",
+      "postDetail.serviceOk": "Vous proposez ce type de garde.",
+      "postDetail.notDeclaredBusy": "Vous n'avez pas déclaré ces dates indisponibles — ce n'est pas une confirmation de disponibilité.",
+      "postDetail.breedNotBehaviour": "Une race ne dit rien du comportement : lisez les besoins ci-dessus.",
+      "postDetail.propose": "Proposer mes services", "postDetail.yourProposal": "Votre proposition :",
+      "postDetail.withdraw": "Retirer ma proposition", "postDetail.withdrawTitle": "Retirer votre proposition ?",
+      "postDetail.withdrawBody": "Le propriétaire ne la verra plus. Vous pourrez proposer de nouveau plus tard.", "postDetail.withdrawConfirm": "Retirer",
+      "postDetail.proposedTitle": "Proposition ajoutée", "postDetail.proposedExample": "C'est une demande d'exemple : aucun propriétaire ne la lira.",
+      "compat.sitter.confirmed": "Correspond aux animaux que vous acceptez",
+      "profile.calendar.legendConfirm": "À confirmer",
+      "notifications.proposalDecision.outdated": "{{name}} a modifié la demande pour {{pet}} : votre proposition ne s'applique plus — vous pouvez en faire une nouvelle",
+      "propose.title": "Proposer mes services", "propose.messageLabel": "Un message (facultatif)",
+      "propose.messageHelp": "Votre expérience avec ce type d'animal, une question sur les besoins…",
+      "propose.messagePlaceholder": "Ex. J'ai déjà gardé un chien réactif ; pouvons-nous nous rencontrer avant ?",
+      "propose.rateTitle": "Votre tarif déclaré", "propose.noPayment": "Proposer n'engage personne et ne demande aucun paiement.",
+      "propose.submit": "Envoyer ma proposition", "propose.exampleBody": "C'est une demande d'exemple : votre proposition sera gardée, et aucun propriétaire ne la lira.",
+      "save.failedTitle": "Impossible d'enregistrer ces informations.",
+      "save.failedBody": "Rien n'a été enregistré : ce navigateur n'a pas pu les conserver (stockage plein ou bloqué, par exemple en navigation privée). Ce que vous avez saisi est toujours là : vous pouvez réessayer.",
+      "save.retry": "Réessayer", "common.cancel": "Annuler", "common.back": "Retour", "status.withdrawn": "Retirée",
+      "c.brandHome": "ETHALA — Accueil",
+      "c.feedDemoBody": "Exemples, plus vos propres demandes publiées sur cet appareil. Une demande compatible ne dit rien de votre emploi du temps aux dates demandées.",
+      "c.careAtOwner": "Garde au domicile du propriétaire",
+      "c.outdated": "Obsolète",
+      "c.kindUnsure": "Vous avez écrit vous-même certaines races : ETHALA ne peut pas dire si celle-ci en fait partie. À confirmer avec le propriétaire.",
+      "c.hiddenMismatch": "Les demandes pour des animaux que vous n'acceptez pas ne sont pas affichées ici.",
+      "c.howOne": "Une seule proposition est acceptée par demande : les autres sont alors marquées « Non retenue ».",
+      "c.howOutdated": "Si le propriétaire modifie la garde ou les dates, les propositions en attente deviennent « Obsolète » : il faut en refaire une.",
+      "c.howNotBooking": "Une acceptation est un accord pour organiser une garde, pas une réservation ni un paiement.",
+      "c.sentAgo": "Envoyée le {{date}}",
+      "c.saving": "Enregistrement…",
+      "c.msgNoisette": "Bonjour, j'ai déjà gardé deux lapins béliers ; Noisette aurait une pièce calme pour elle seule.",
+      "c.yourMessage": "Votre message :"
+    },
+    ar: {
+      "nav.home": "الرئيسية", "nav.myRequests": "الطلبات", "nav.messages": "الرسائل", "nav.account": "الحساب", "nav.sitterLabel": "تنقّل الحاضن",
+      "space.current": "المساحة الحالية: {{space}}", "space.sitter": "الحاضن",
+      "feed.title": "طلبات قريبة منك", "feed.tabs.forYou": "لك",
+      "feed.count_one": "طلب واحد", "feed.count_few": "{{count}} طلبات", "feed.count_other": "{{count}} طلب",
+      "feed.place.profile": "منطقتي ({{place}})", "explore.sortedBy.home": "الأقرب إلى منطقتك أولاً",
+      "feed.demoTitle": "أمثلة وطلباتك الخاصة",
+      "feed.mini.fits": "يناسب ملفك",
+      "feed.proposal.pending": "تم إرسال العرض — قيد الانتظار", "feed.proposal.withdrawn": "تم سحب العرض",
+      "posts.example": "مثال — لا يوجد مالك حقيقي",
+      "species.cat": "قط", "species.rabbit": "أرنب", "species.dog": "كلب",
+      "care.boarding": "الإيواء عند الحاضن", "care.unit.night": "في الليلة", "care.unit.visit": "لكل زيارة",
+      "postDetail.careTitle": "الرعاية والتواريخ", "postDetail.area": "المنطقة: {{area}}", "postDetail.by": "نشره {{name}}",
+      "postDetail.factsTitle": "ما يقوله المالك", "postDetail.fitTitle": "مقارنة بملفك",
+      "postDetail.serviceOk": "أنت تقدم هذا النوع من الرعاية.",
+      "postDetail.notDeclaredBusy": "لم تصرّح بأن هذه التواريخ غير متاحة — وهذا ليس تأكيدًا للتوفر.",
+      "postDetail.breedNotBehaviour": "السلالة لا تقول شيئًا عن السلوك: اقرأ الاحتياجات أعلاه.",
+      "postDetail.propose": "عرض خدماتي", "postDetail.yourProposal": "عرضك:",
+      "postDetail.withdraw": "سحب عرضي", "postDetail.withdrawTitle": "سحب عرضك؟",
+      "postDetail.withdrawBody": "لن يراه المالك بعد الآن. يمكنك تقديم عرض جديد لاحقًا.", "postDetail.withdrawConfirm": "سحب",
+      "postDetail.proposedTitle": "تمت إضافة العرض", "postDetail.proposedExample": "هذا طلب تجريبي: لن يقرأه أي مالك.",
+      "compat.sitter.confirmed": "يطابق الحيوانات التي تقبلها",
+      "profile.calendar.legendConfirm": "بحاجة إلى تأكيد",
+      "notifications.proposalDecision.outdated": "عدّل {{name}} طلب الرعاية من أجل {{pet}}: لم يعد عرضك قائماً — يمكنك تقديم عرض جديد",
+      "propose.title": "عرض خدماتي", "propose.messageLabel": "رسالة (اختيارية)",
+      "propose.messageHelp": "خبرتك مع هذا النوع من الحيوانات، سؤال حول الاحتياجات…",
+      "propose.messagePlaceholder": "مثلًا: سبق أن اعتنيت كلبًا عصبيًا؛ هل يمكننا أن نلتقي قبل ذلك؟",
+      "propose.rateTitle": "سعرك المصرّح به", "propose.noPayment": "تقديم العرض لا يُلزم أحدًا ولا يطلب أي دفع.",
+      "propose.submit": "إرسال عرضي", "propose.exampleBody": "هذا طلب تجريبي: سيُحفظ عرضك، ولن يقرأه أي مالك.",
+      "save.failedTitle": "تعذّر حفظ هذه المعلومات.",
+      "save.failedBody": "لم يُحفظ أي شيء: لم يتمكّن هذا المتصفح من الاحتفاظ بها (التخزين ممتلئ أو محظور، في نافذة خاصة مثلاً). ما أدخلته لا يزال هنا، ويمكنك إعادة المحاولة.",
+      "save.retry": "إعادة المحاولة", "common.cancel": "إلغاء", "common.back": "رجوع", "status.withdrawn": "مسحوب",
+      "c.brandHome": "ETHALA — الرئيسية",
+      "c.feedDemoBody": "أمثلة، إضافة إلى طلباتك المنشورة على هذا الجهاز. الطلب المتوافق لا يقول شيئًا عن جدولك في التواريخ المطلوبة.",
+      "c.careAtOwner": "الرعاية في منزل المالك",
+      "c.outdated": "لم يعد قائماً",
+      "c.kindUnsure": "كتبت بنفسك بعض السلالات: لا يمكن لـ ETHALA أن تحدّد إن كانت هذه منها. يجب التأكيد مع المالك.",
+      "c.hiddenMismatch": "لا تظهر هنا الطلبات الخاصة بحيوانات لا تقبلها.",
+      "c.howOne": "يُقبل عرض واحد فقط لكل طلب: تُعلَّم العروض الأخرى حينها بـ«لم يُختر».",
+      "c.howOutdated": "إذا عدّل المالك نوع الرعاية أو التواريخ، لا تعود العروض المنتظرة قائمة: يجب تقديم عرض جديد.",
+      "c.howNotBooking": "القبول اتفاق لتنظيم رعاية، وليس حجزًا ولا دفعًا.",
+      "c.sentAgo": "أُرسل في {{date}}",
+      "c.saving": "جارٍ الحفظ…",
+      "c.msgNoisette": "مرحبًا، سبق أن اعتنيت بأرنبين متدلّيي الأذنين؛ ستكون لنويزيت غرفة هادئة خاصة بها.",
+      "c.yourMessage": "رسالتك:"
+    }
+  };
+  SA.init(STR);
+  var t = SA.t, h = SA.h, esc = SA.esc, icon = SA.icon, L = SA.lang;
+  var ART = "../../../../../src/assets/illustrations/animals/";
+  var loc = function (o) { return o[L]; };
+  var iso = function (s) { return "\u2068" + s + "\u2069"; }; // keeps "Samir K." whole inside Arabic text
+
+  /* The sitter on this device (composed persona): Hydra, Alger; cats, rabbits, some dog breeds plus one typed by hand;
+     boarding 1 000 DA per night, home visits 700 DA per visit. Posts: the app's own example fixtures (demo-posts.ts). */
+  var RATES = { boarding: [1000, "care.unit.night"], atOwner: [700, "care.unit.visit"] };
+  var POSTS = [
+    { id: "mimi", owner: "Samir K.", species: "cat", art: "cat", name: "Mimi", kind: { fr: "Européen (chat de gouttière)", ar: "قط منزلي" }, care: "atOwner", from: 5, to: 9,
+      commune: { fr: "Kouba", ar: "القبة" }, wilaya: { fr: "Alger", ar: "الجزائر" }, compat: "confirmed",
+      notes: { fr: "Prend un demi-comprimé le matin, caché dans sa pâtée. Très craintive avec les inconnus les premiers jours.", ar: "تتناول نصف قرص كل صباح مخفيًا في طعامها الرطب. خجولة جدًا مع الغرباء في الأيام الأولى." },
+      proposal: { status: "outdated", sent: -2 } },
+    { id: "noisette", owner: "Rania B.", species: "rabbit", art: "rabbit", name: "Noisette", kind: { fr: "Bélier nain", ar: "أرنب ذو الأذنين المتدليتين" }, care: "boarding", from: 3, to: 7,
+      commune: { fr: "Bab Ezzouar", ar: "باب الزوار" }, wilaya: { fr: "Alger", ar: "الجزائر" }, compat: "confirmed",
+      notes: { fr: "Foin à volonté et légumes frais le soir. Ne supporte pas d'être porté.", ar: "تبن بلا حدود وخضار طازجة في المساء. لا يحب أن يُحمل." },
+      proposal: { status: "pending", sent: -1, message: "c.msgNoisette" } },
+    { id: "rex", owner: "Leïla H.", species: "dog", art: "dog", name: "Rex", kind: { fr: "Berger allemand", ar: "راعي ألماني" }, care: "boarding", from: 12, to: 16,
+      commune: { fr: "Boufarik", ar: "بوفاريك" }, wilaya: { fr: "Blida", ar: "البليدة" }, compat: "unknown",
+      notes: { fr: "Réactif avec les chiens mâles. Habitué à deux longues promenades par jour.", ar: "يتفاعل بحدة مع الكلاب الذكور. معتاد على نزهتين طويلتين يوميًا." },
+      proposal: null }
+  ];
+  var state = SA.params.get("state") || "";
+  var selected = /sheet|sent|failed|detail/.test(state) ? "rex" : state === "withdraw" ? "noisette" : "mimi";
+  var failNext = state === "failed";
+  var feed = document.getElementById("feed"), rowsEl = document.getElementById("rows"), detail = document.getElementById("detail");
+  var sheet = document.getElementById("sheet"), wd = document.getElementById("wd-dlg");
+  SA.wireDialog(sheet); SA.wireDialog(wd);
+  var mobile = window.matchMedia("(max-width: 1023.98px)");
+  var flash = null; // feedback shown once in the detail after a write
+  var picked = !!state; // on a phone, nothing is selected until a row has been opened
+
+  var countKey = L === "ar" ? (POSTS.length >= 3 && POSTS.length <= 10 ? "feed.count_few" : "feed.count_other") : (POSTS.length === 1 ? "feed.count_one" : "feed.count_other");
+  document.getElementById("count").textContent = t(countKey, { count: POSTS.length });
+  document.getElementById("zone").textContent = t("feed.place.profile", { place: L === "ar" ? "حيدرة، الجزائر" : "Hydra, Alger" });
+  document.getElementById("space").textContent = t("space.current", { space: t("space.sitter") });
+
+  var byId = function (id) { return POSTS.filter(function (p) { return p.id === id; })[0]; };
+  var careLabel = function (p) { return p.care === "atOwner" ? h("c.careAtOwner") : esc(t("care.boarding")); };
+  var place = function (p) { return esc(loc(p.commune) + (L === "ar" ? "، " : ", ") + loc(p.wilaya)); };
+  var dates = function (p) { return esc(SA.fmtRange(SA.day(p.from), SA.day(p.to))); };
+  function badge(p) {
+    if (!p.proposal) return "";
+    if (p.proposal.status === "pending") return '<span class="badge badge--pending">' + icon("clock") + esc(t("feed.proposal.pending")) + "</span>";
+    if (p.proposal.status === "outdated") return '<span class="badge badge--neutral">' + icon("refresh") + h("c.outdated") + "</span>";
+    if (p.proposal.status === "withdrawn") return '<span class="badge badge--neutral">' + icon("undo") + esc(t("status.withdrawn")) + "</span>";
+    return "";
+  }
+  function fitRow(p) {
+    return p.compat === "confirmed"
+      ? '<p class="fit fit-ok">' + icon("ok") + esc(t("feed.mini.fits")) + "</p>"
+      : '<p class="fit fit-ask">' + icon("ask") + esc(t("profile.calendar.legendConfirm")) + "</p>";
+  }
+
+  function renderRows() {
+    rowsEl.innerHTML = POSTS.map(function (p) {
+      var on = p.id === selected && (picked || !mobile.matches);
+      return '<li class="row' + (on ? " is-selected" : "") + '" data-id="' + p.id + '">' +
+        '<span class="pet"><img src="' + ART + p.art + '-192.webp" alt="" width="44" height="44"></span><div>' +
+        '<div class="row-top"><h3 class="row-name"><button type="button" aria-pressed="' + on + '" aria-controls="detail"><bdi>' + esc(p.name) + "</bdi></button></h3>" + badge(p) + "</div>" +
+        '<p class="row-kind">' + esc(t("species." + p.species)) + " · " + esc(loc(p.kind)) + "</p>" +
+        '<p class="line">' + icon("calendar") + "<span>" + careLabel(p) + ' · <span class="num">' + dates(p) + "</span></span></p>" +
+        '<p class="line">' + icon("zone") + "<span>" + place(p) + "</span></p>" +
+        fitRow(p) + '<p class="prov">' + esc(t("posts.example")) + "</p></div>" +
+        '<span class="tick" aria-hidden="true"></span></li>';
+    }).join("");
+  }
+
+  function mineBlock(p) {
+    var pr = p.proposal;
+    if (!pr) return "";
+    var head = '<p class="mine-h">' + esc(t("postDetail.yourProposal")) + " " + badge(p) + "</p>";
+    if (pr.status === "outdated")
+      return '<div class="mine">' + head + "<p>" + esc(t("notifications.proposalDecision.outdated", { name: iso(p.owner), pet: iso(p.name) })) + "</p></div>";
+    if (pr.status === "pending")
+      return '<div class="mine">' + head + '<p class="quote">' + h("c.sentAgo", { date: SA.fmtDate(SA.day(pr.sent), { day: "numeric", month: "long" }) }) + "</p>" +
+        (pr.message ? '<p><span class="quote">' + h("c.yourMessage") + '</span> <span dir="auto">' + (pr.message.indexOf("c.") === 0 ? h(pr.message) : esc(pr.message)) + "</span></p>" : "") +
+        '<button class="pill pill--ending pill--small" type="button" data-act="withdraw">' + icon("undo") + "<span>" + esc(t("postDetail.withdraw")) + "</span></button></div>";
+    if (pr.status === "withdrawn")
+      return '<div class="mine">' + head + "<p>" + esc(t("feed.proposal.withdrawn")) + "</p></div>";
+    return "";
+  }
+
+  function renderDetail() {
+    var p = byId(selected);
+    var rate = RATES[p.care];
+    var canPropose = !p.proposal || p.proposal.status !== "pending";
+    detail.innerHTML = '<div class="d-in">' +
+      '<button class="linkbtn d-back" type="button" data-act="back">' + icon("back", "mirror") + "<span>" + esc(t("common.back")) + "</span></button>" +
+      '<div class="d-head"><span class="pet pet--lg"><img src="' + ART + p.art + '-384.webp" alt="" width="60" height="60"></span><div>' +
+      '<h2 id="d-title" tabindex="-1"><bdi>' + esc(p.name) + "</bdi></h2><p>" + esc(t("species." + p.species)) + " · " + esc(loc(p.kind)) + "</p>" +
+      "<p>" + esc(t("postDetail.by", { name: iso(p.owner) })) + " · " + esc(t("posts.example")) + "</p></div></div>" +
+      (flash ? flash : "") +
+      mineBlock(p) +
+      '<div class="d-cols"><section><h3>' + esc(t("postDetail.careTitle")) + '</h3><dl class="facts">' +
+      "<div><dt>" + icon("calendar") + '<span class="sr-only">' + esc(t("postDetail.careTitle")) + "</span></dt><dd>" + careLabel(p) + '<span class="sub num">' + dates(p) + "</span></dd></div>" +
+      "<div><dt>" + icon("zone") + "</dt><dd>" + esc(t("postDetail.area", { area: loc(p.commune) + (L === "ar" ? "، " : ", ") + loc(p.wilaya) })) + "</dd></div></dl></section>" +
+      "<section><h3>" + esc(t("postDetail.fitTitle")) + '</h3><ul class="fitlist">' +
+      (p.compat === "confirmed"
+        ? '<li class="is-ok">' + icon("ok") + "<span>" + esc(t("compat.sitter.confirmed")) + "</span></li>"
+        : '<li class="is-ask">' + icon("ask") + "<span><strong>" + esc(t("profile.calendar.legendConfirm")) + "</strong> — " + h("c.kindUnsure") + "</span></li>") +
+      '<li class="is-ok">' + icon("check") + "<span>" + esc(t("postDetail.serviceOk")) + "</span></li>" +
+      "<li>" + icon("info") + "<span>" + esc(t("postDetail.notDeclaredBusy")) + "</span></li>" +
+      (p.species === "dog" ? "<li>" + icon("info") + "<span>" + esc(t("postDetail.breedNotBehaviour")) + "</span></li>" : "") +
+      "</ul></section>" +
+      '<section class="d-full"><h3>' + esc(t("postDetail.factsTitle")) + '</h3><blockquote dir="auto">' + esc(loc(p.notes)) + "</blockquote></section></div>" +
+      (canPropose ? '<div class="d-action"><div class="rate"><span>' + esc(t("propose.rateTitle")) + '</span><span><span class="price">' + esc(SA.fmtMoney(rate[0])) + '</span> <span class="unit">' + esc(t(rate[1])) + "</span></span></div>" +
+        '<div class="act-row"><button class="pill" type="button" data-act="propose">' + icon("hand") + "<span>" + esc(t("postDetail.propose")) + "</span></button></div>" +
+        '<p class="small-note">' + icon("info") + "<span>" + esc(t("propose.noPayment")) + "</span></p></div>" : "") +
+      '<ul class="how"><li>' + icon("one") + "<span>" + h("c.howOne") + "</span></li><li>" + icon("refresh") + "<span>" + h("c.howOutdated") + "</span></li><li>" +
+      icon("info") + "<span>" + h("c.howNotBooking") + "</span></li></ul></div>";
+  }
+
+  function select(id, opts) {
+    selected = id; flash = null; picked = true;
+    renderRows(); renderDetail();
+    if (mobile.matches && opts && opts.open) { feed.classList.add("show-detail"); window.scrollTo(0, 0); detail.querySelector("#d-title").focus(); }
+    else if (opts && opts.focusRow) { rowsEl.querySelector('[data-id="' + id + '"] .row-name button').focus(); }
+  }
+
+  rowsEl.addEventListener("click", function (e) {
+    var row = e.target.closest(".row");
+    if (row) select(row.dataset.id, { open: true, focusRow: !mobile.matches });
+  });
+  detail.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.act === "back") { feed.classList.remove("show-detail"); var r = rowsEl.querySelector('[data-id="' + selected + '"] .row-name button'); r.focus(); r.scrollIntoView({ block: "center" }); }
+    if (b.dataset.act === "propose") openSheet();
+    if (b.dataset.act === "withdraw") SA.openDialog(wd, wd.querySelector("[data-close]"));
+  });
+
+  function openSheet() {
+    var p = byId(selected), rate = RATES[p.care];
+    document.getElementById("sheet-ctx").innerHTML = '<span class="pet"><img src="' + ART + p.art + '-192.webp" alt="" width="36" height="36"></span><div><p><strong><bdi>' + esc(p.name) + "</bdi></strong> · " +
+      esc(t("species." + p.species)) + "</p><p>" + careLabel(p) + ' · <span class="num">' + dates(p) + "</span> · " + place(p) + "</p></div>";
+    document.getElementById("sheet-rate").innerHTML = "<span>" + esc(t("propose.rateTitle")) + '</span><span><span class="price">' + esc(SA.fmtMoney(rate[0])) + '</span> <span class="unit">' + esc(t(rate[1])) + "</span></span>";
+    document.getElementById("sheet-fb").innerHTML = "";
+    SA.openDialog(sheet, document.getElementById("msg"));
+  }
+
+  document.getElementById("sheet-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var btn = document.getElementById("send");
+    sheet.setAttribute("data-busy", "");
+    SA.busy(btn, t("c.saving"), 700, function () {
+      sheet.removeAttribute("data-busy");
+      var fb = document.getElementById("sheet-fb");
+      if (failNext) {
+        failNext = false;
+        fb.innerHTML = '<div class="fb" role="group" tabindex="-1" aria-labelledby="fb-h" aria-describedby="fb-d">' + icon("alert", "i22") + '<div><h3 id="fb-h">' + esc(t("save.failedTitle")) +
+          '</h3><p id="fb-d">' + esc(t("save.failedBody")) + '</p><button class="pill pill--quiet pill--small" type="submit">' + esc(t("save.retry")) + "</button></div></div>";
+        var g = fb.firstChild; g.focus(); g.scrollIntoView({ block: "center" });
+        return;
+      }
+      var p = byId(selected), msg = document.getElementById("msg").value.trim();
+      p.proposal = { status: "pending", sent: 0, message: msg || null };
+      flash = '<div class="feedback" id="flash" tabindex="-1" role="status"><div class="fb fb--ok">' + icon("ok", "i22") + "<div><h3>" + esc(t("postDetail.proposedTitle")) + "</h3></div></div>" +
+        '<div class="demo">' + icon("info", "i22") + "<p>" + esc(t("postDetail.proposedExample")) + "</p></div></div>";
+      SA.closeDialog(sheet, function () {
+        document.getElementById("msg").value = "";
+        renderRows(); renderDetail();
+        var f = document.getElementById("flash"); f.focus(); f.scrollIntoView({ block: "nearest" });
+      });
+    });
+  });
+
+  document.getElementById("wd-confirm").addEventListener("click", function () {
+    var btn = this, p = byId(selected);
+    if (!p.proposal || p.proposal.status !== "pending") return;
+    wd.setAttribute("data-busy", "");
+    SA.busy(btn, t("c.saving"), 600, function () {
+      wd.removeAttribute("data-busy");
+      p.proposal = { status: "withdrawn", sent: p.proposal.sent };
+      SA.closeDialog(wd, function () { renderRows(); renderDetail(); detail.querySelector("#d-title").focus(); });
+    });
+  });
+
+  renderRows(); renderDetail();
+  if (state === "detail" && mobile.matches) feed.classList.add("show-detail");
+  if (state === "sheet" || state === "failed") {
+    if (mobile.matches) feed.classList.add("show-detail");
+    openSheet();
+    if (state === "failed") { document.getElementById("msg").value = L === "ar" ? "سبق أن اعتنيت بكلب راعٍ ألماني لمدة أسبوع." : "J'ai déjà gardé un berger allemand pendant une semaine."; document.getElementById("send").click(); }
+  }
+  if (state === "sent") {
+    byId("rex").proposal = { status: "pending", sent: 0, message: null };
+    flash = '<div class="feedback" id="flash" tabindex="-1" role="status"><div class="fb fb--ok">' + icon("ok", "i22") + "<div><h3>" + esc(t("postDetail.proposedTitle")) + "</h3></div></div>" +
+      '<div class="demo">' + icon("info", "i22") + "<p>" + esc(t("postDetail.proposedExample")) + "</p></div></div>";
+    renderRows(); renderDetail();
+  }
+  if (state === "withdraw") SA.openDialog(wd, wd.querySelector("[data-close]"));
+})();
+</script>
+</body>
+</html>

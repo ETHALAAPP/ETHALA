@@ -64,11 +64,31 @@ export default function Header({
      begins (NAV-01). */
   const home = (navigable && all.find((d) => d.labelKey === "nav.home")?.to) || workspaceHome(state, workspace);
   const destinations = navigable ? all.filter((d) => d.labelKey !== "nav.home") : [];
+  /* The wordmark stands for « Accueil » on desktop (UX-ARCHITECTURE, Bars),
+     so it also says when Accueil is where you are: tint + aria-current, as a
+     tab would (ETHALA 1.5 finish review: no current place on /search). */
+  const homeDestination = navigable ? all.find((d) => d.labelKey === "nav.home") : undefined;
+  const homeCurrent = Boolean(homeDestination && isDestinationActive(homeDestination, pathname));
   const signedIn = hasSession(state);
 
   return (
-    <header className={TOP_BAR}>
-      <div className={cn(TOP_BAR_ROW, "justify-between")}>
+    /* A size container, so the lockup can respond to the bar's width in
+       units of its own text size (below). */
+    <header className={cn(TOP_BAR, "[container-type:inline-size]")}>
+      <div
+        className={cn(
+          TOP_BAR_ROW,
+          "justify-between",
+          /* From lg the tabs sit at the true centre of the bar, whatever the
+             width of the wordmark group and of the actions. Between md and lg
+             a true centre leaves the wordmark group ~170 px — too little for a
+             back control, the lockup and the space badge, which ran under
+             the tabs at 768 (Phase 12 layout sweep) — so there the tabs are
+             centred in the room the group leaves. */
+          destinations.length > 0 &&
+            "md:grid md:grid-cols-[auto_minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
+        )}
+      >
         <div className="flex min-w-0 items-center gap-2">
           {/* A secondary screen's back control lands here (see `BackButton`):
               the same spot as on a flow step, held in view by the sticky bar.
@@ -78,9 +98,18 @@ export default function Header({
             to={home}
             onClick={choose}
             aria-label={`${t("common.appName")} — ${t("nav.home")}`}
-            className="flex min-h-11 shrink-0 items-center gap-2 rounded-full pe-2 ps-1 [span:empty+&]:-ms-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            aria-current={homeCurrent ? "page" : undefined}
+            className={cn(
+              "flex min-h-11 shrink-0 items-center gap-2 rounded-full pe-2 ps-1 transition-colors duration-150 [span:empty+&]:-ms-1 md:pe-3.5 md:ps-2",
+              "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-[3px]",
+              homeCurrent && "md:bg-primary-soft",
+            )}
           >
-            <BrandMark />
+            {/* At a large text size on a narrow phone, a secondary screen's back
+                control and the whole lockup no longer fit side by side: the
+                name gives way and the mark — named « ETHALA — Accueil » —
+                stays. 16em is the room the row needs, measured. */}
+            <BrandMark nameClassName="[@container_(max-width:16em)]:[span:not(:empty)+a_&]:hidden" />
           </Link>
           {signedIn && <SpaceBadge workspace={workspace} />}
         </div>
@@ -89,7 +118,7 @@ export default function Header({
           <nav
             /* Named per workspace, matching the mobile bar. */
             aria-label={t(workspace === "sitter" ? "nav.sitterLabel" : "nav.ownerLabel")}
-            className="hidden md:block"
+            className="hidden md:block md:justify-self-center"
           >
             <ul role="list" className="flex items-center gap-1 rounded-full bg-card p-1 shadow-pill">
               {destinations.map((destination) => {
@@ -105,7 +134,7 @@ export default function Header({
                       aria-label={badge > 0 && badgeLabelKey ? t(badgeLabelKey, { count: badge }) : undefined}
                       className={cn(
                         "inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm transition-colors duration-150",
-                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
                         isActive
                           ? "bg-primary-soft font-semibold text-primary"
                           : "font-normal text-muted-foreground hover:bg-secondary hover:text-foreground",
@@ -118,7 +147,7 @@ export default function Header({
                       {badge > 0 && (
                         <span
                           aria-hidden="true"
-                          className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[0.6875rem] font-bold text-primary-foreground"
+                          className="flex h-5 min-w-5 items-center justify-center rounded-full bg-foreground px-1.5 text-xs font-bold text-background"
                         >
                           {badge > 9 ? "9+" : badge}
                         </span>
@@ -131,7 +160,7 @@ export default function Header({
           </nav>
         )}
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 md:justify-self-end">
           {actions}
           {/* Where a space has no navigation (before the introduction, or a
               sitter screen opened with no sitter side), Compte stays one tap
@@ -139,7 +168,7 @@ export default function Header({
           {!signedIn && (
             <Link
               to={WELCOME_PATH}
-              className="inline-flex h-11 items-center rounded-full bg-card px-4 text-sm font-semibold text-primary shadow-pill transition-[transform,background-color] duration-150 ease-out hover:bg-secondary active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              className="inline-flex h-11 items-center rounded-full bg-card px-4 text-sm font-semibold text-primary shadow-pill transition-[transform,background-color] duration-150 ease-out hover:bg-secondary active:scale-[0.97] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-[3px]"
             >
               {t("welcome.signIn")}
             </Link>
@@ -150,7 +179,7 @@ export default function Header({
               className={({ isActive }) =>
                 cn(
                   "inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-card shadow-pill transition-colors",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                  "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-[3px]",
                   isActive ? "text-primary" : "text-foreground hover:bg-secondary",
                 )
               }

@@ -41,7 +41,7 @@ export default function AgeField({
 
   return (
     <fieldset aria-describedby={question ? `${id}-q` : undefined}>
-      <legend className="text-[0.9375rem] font-medium text-foreground">{label}</legend>
+      <legend className="text-ui font-medium text-foreground">{label}</legend>
       {question && (
         <p id={`${id}-q`} className="mt-1 text-sm text-muted-foreground">
           {question}

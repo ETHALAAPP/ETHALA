@@ -118,7 +118,7 @@ export default function SitterPostDetail() {
             <h1 className="text-h1 font-semibold text-foreground">
               <bdi>{post.pet.name}</bdi>
             </h1>
-            <p className="mt-1 text-[0.9375rem] text-muted-foreground">
+            <p className="mt-1 text-ui text-muted-foreground">
               {categoryText(post.pet, t)}
               {kind ? ` · ${kind}` : ""}
             </p>
@@ -136,7 +136,7 @@ export default function SitterPostDetail() {
             <CareIcon className="size-5 text-primary" aria-hidden="true" />
             {t(`care.${post.careType}`)}
           </p>
-          <p className="mt-1 text-[0.9375rem] text-foreground">{formatDateRange(post.dates, locale)}</p>
+          <p className="mt-1 text-ui text-foreground">{formatDateRange(post.dates, locale)}</p>
           <p className="mt-1 text-sm text-muted-foreground">
             {t("postDetail.area", { area: isolate(area ?? "") })} · {t("postDetail.by", { name: isolate(post.ownerName) })}
           </p>
@@ -146,7 +146,7 @@ export default function SitterPostDetail() {
           <h2 id="post-needs" className="text-title font-semibold text-foreground">
             {t("needFlow.needs.title")}
           </h2>
-          <p className={needs.kind === "text" ? "mt-2 whitespace-pre-line text-[0.9375rem] text-foreground" : "mt-2 text-sm text-muted-foreground"}>
+          <p className={needs.kind === "text" ? "mt-2 whitespace-pre-line text-ui text-foreground" : "mt-2 text-sm text-muted-foreground"}>
             {needs.text}
           </p>
         </section>

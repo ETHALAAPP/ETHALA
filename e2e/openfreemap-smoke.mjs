@@ -56,8 +56,9 @@ for (const workspace of ["owner", "sitter"]) {
     !resources.some(([url, status]) => url.startsWith("https://tiles.openfreemap.org/") && pattern.test(url) && success(status)),
   ).map(([kind]) => kind);
   await page.goto(`${BASE}${workspace === "owner" ? "/?view=explore&display=map" : "/sitter/feed?tab=all&species=fish&display=map"}`);
+  /* Updated in ETHALA 1.5: the owner's map draws cartouches, not markers. */
   const pin = workspace === "owner"
-    ? page.locator(".ethala-pin:not([data-variant=cluster])").first()
+    ? page.locator("[data-cartouche-layer] > div > [data-cartouche]").first()
     : page.locator(".ethala-pin").filter({ has: page.locator("img") }).and(page.getByRole("button", { name: /Nemo.*area/ })).first();
   const pinVisible = await pin.waitFor({ timeout: 30000 }).then(() => true, () => false);
   for (let i = 0; i < 16 && pinVisible && missing().length; i += 1) await page.waitForTimeout(250);
@@ -67,7 +68,10 @@ for (const workspace of ["owner", "sitter"]) {
   check(`${workspace}: markers drawn`, pinVisible);
   if (pinVisible) {
     await pin.click();
-    check(`${workspace}: marker opens its preview`, await page.getByRole("button", { name: "Close", exact: true }).isVisible());
+    /* Updated in ETHALA 1.5: the owner's cartouche is pressed and named under
+       the map; the sitter's marker still opens its preview. */
+    if (workspace === "owner") check("owner: a cartouche is pressed and named under the map", (await pin.getAttribute("aria-pressed")) === "true" && (await page.getByText("Selected", { exact: true }).isVisible()));
+    else check(`${workspace}: marker opens its preview`, await page.getByRole("button", { name: "Close", exact: true }).isVisible());
     if (workspace === "sitter") {
       // Zoom around the result rather than the camera center behind its card.
       for (let i = 0; i < 4; i += 1) {

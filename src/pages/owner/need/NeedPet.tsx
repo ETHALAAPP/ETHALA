@@ -92,6 +92,8 @@ export default function NeedPet() {
         </title>
       </Helmet>
       <FlowScreen
+        /* A wide picker (UX architecture): four cards to a row from 640 px. */
+        wide
         backTo={flow.next ?? "/"}
         title={title}
         intro={flow.then === "pets" ? t("needFlow.pet.addQuestion") : t("needFlow.pet.question")}

@@ -81,7 +81,7 @@ export default function WorkspaceNav({
           const isActive = index === active;
           const badge = navBadge(state, workspace, to);
           return (
-            <li key={to} className="relative flex-1">
+            <li key={to} className="relative min-w-0 flex-1">
               <Link
                 to={to}
                 onClick={choose}
@@ -90,8 +90,8 @@ export default function WorkspaceNav({
                 className={cn(
                   /* min-h-14 keeps every tab above the ~44px ETHALA floor (§17)
                      even with the label under the icon. */
-                  "relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-center text-[0.6875rem] transition-colors duration-150",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                  "relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-center text-xs transition-colors duration-150",
+                  "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring",
                   isActive ? "font-semibold text-primary" : "font-normal text-muted-foreground active:text-foreground",
                 )}
               >
@@ -100,8 +100,10 @@ export default function WorkspaceNav({
                   {badge > 0 && <TabBadge count={badge} />}
                 </span>
                 {/* Icon AND label (§84): an icon-only bar asks every user to
-                    have already learned it. */}
-                <span className="line-clamp-1">{t(labelKey)}</span>
+                    have already learned it. Four equal shares whatever the
+                    text size: a label too long for its share ends in « … »
+                    rather than pushing the last tabs off the screen. */}
+                <span className="max-w-full truncate">{t(labelKey)}</span>
               </Link>
             </li>
           );
@@ -112,14 +114,14 @@ export default function WorkspaceNav({
 }
 
 /** The drawn number. Decorative: the tab's accessible name carries it in
-    words. Teal, the one action colour, ringed in the bar's white so it reads
-    on the icon. */
+    words. Ink, not teal: a count is not an action (guardian ruling 2,
+    condition 2); ringed in the bar's white so it reads on the icon. */
 export function TabBadge({ count, className }: { count: number; className?: string }) {
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "absolute -end-2.5 -top-1.5 flex h-[1.125rem] min-w-[1.125rem] animate-pop items-center justify-center rounded-full bg-primary px-1 text-[0.625rem] font-bold leading-none text-primary-foreground ring-2 ring-card",
+        "absolute -end-3.5 -top-1.5 flex h-[1.125rem] min-w-[1.125rem] animate-pop items-center justify-center rounded-full bg-foreground px-1 text-xs font-bold leading-none text-background ring-2 ring-card",
         className,
       )}
     >

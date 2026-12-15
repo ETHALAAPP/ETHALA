@@ -29,7 +29,6 @@ const Help = lazy(() => import("@/pages/Help"));
 const Settings = lazy(() => import("@/pages/Settings"));
 const Account = lazy(() => import("@/pages/Account"));
 const Messages = lazy(() => import("@/pages/Messages"));
-const MessageThread = lazy(() => import("@/pages/MessageThread"));
 const Welcome = lazy(() => import("@/pages/onboarding/Welcome"));
 const Start = lazy(() => import("@/pages/onboarding/Start"));
 const registerScreen = (name: "RegisterStart" | "RegisterStepScreen" | "Login") =>
@@ -48,7 +47,6 @@ const OwnerPostDetail = lazy(() => import("@/pages/owner/OwnerPostDetail"));
 const SitterFeed = lazy(() => import("@/pages/sitter/SitterFeed"));
 const SitterPostDetail = lazy(() => import("@/pages/sitter/SitterPostDetail"));
 const SitterPropose = lazy(() => import("@/pages/sitter/SitterPropose"));
-const SettingsSection = lazy(() => import("@/pages/SettingsSection"));
 const Auth = lazy(() => import("@/pages/Auth"));
 const OwnerAccount = lazy(() => import("@/pages/owner/OwnerAccount"));
 const PetEdit = lazy(() => import("@/pages/owner/PetEdit"));
@@ -276,10 +274,6 @@ const App = () => {
             <Route path="/sitter/profile/limits" element={<StepLimits />} />
             <Route path="/sitter/profile/availability" element={<StepAvailability />} />
             <Route path="/sitter/trust" element={<SitterTrust />} />
-            {/* A conversation is a full-screen thread with its own top bar and
-                composer (Nidz 1.4). The list is browsable, below. */}
-            <Route path="/messages/to/:sitterId" element={<MessageThread />} />
-            <Route path="/messages/:id" element={<MessageThread />} />
             <Route path="/sitter/preview" element={<SitterPreview />} />
             <Route path="/sitter/published" element={<SitterPublished />} />
 
@@ -323,10 +317,16 @@ const App = () => {
                   `/settings` keeps resolving, so old links and the gear on
                   every flow step still land on the language choice. */}
               <Route path="/account" element={<Account />} />
-              <Route path="/settings" element={<Settings />} />
-              <Route path="/settings/:section" element={<SettingsSection />} />
-              {/* Local conversations and the notifications slot (1.4). */}
+              {/* One route, so the rail stays mounted while the section beside
+                  it changes (ETHALA 1.5, D06). */}
+              <Route path="/settings/:section?" element={<Settings />} />
+              {/* Local conversations and the notifications slot (1.4). A
+                  conversation keeps its own address; from 1024 px it opens
+                  beside the list, below that it is a screen of its own drawn
+                  without the shell (ETHALA 1.5, D05 — see Layout). */}
               <Route path="/messages" element={<Messages />} />
+              <Route path="/messages/:id" element={<Messages />} />
+              <Route path="/messages/to/:sitterId" element={<Messages />} />
               {/* Profiles moved out of the sitter's own namespace; the old
                   path stays reachable so existing links do not break. */}
               <Route path="/sitter/:id" element={<LegacySitterRedirect />} />

@@ -19,8 +19,11 @@ export default function BrandMark({
   tone = "ink",
   size = "md",
   withName = true,
+  nameClassName,
 }: {
   className?: string;
+  /** Extra classes for the name alone (the header lets it give way). */
+  nameClassName?: string;
   tone?: "ink" | "light";
   size?: "md" | "lg";
   withName?: boolean;
@@ -43,6 +46,7 @@ export default function BrandMark({
             "font-semibold tracking-[0.06em]",
             size === "lg" ? "text-xl" : "text-[1.0625rem]",
             tone === "light" ? "text-white" : "text-foreground",
+            nameClassName,
           )}
         >
           {t("common.appName")}

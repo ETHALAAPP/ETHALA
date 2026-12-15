@@ -648,7 +648,11 @@ export type AdminDecision =
   | { action: "suspend"; at: string; adminId: string; reason: string }
   | { action: "reinstate"; at: string; adminId: string; reason: string; profile: SitterProfile };
 
-const reasonOk = (reason: string) => reason.trim().length >= 3;
+/** A decision's reason (correction, refusal, suspension, reinstatement,
+    moderation) is at least this long — stated up front on every admin form. */
+export const REASON_MIN = 3;
+
+const reasonOk = (reason: string) => reason.trim().length >= REASON_MIN;
 
 /** A written justification is a sentence, not a tick: at least this long. */
 export const JUSTIFICATION_MIN = 15;

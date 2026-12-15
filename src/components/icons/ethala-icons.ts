@@ -78,3 +78,28 @@ export const DogWalker = createLucideIcon("DogWalker", [
   ["path", { d: "M11 14 L11 27 L5 41 M11 27 L19 41 M11 15 L18 22 L24 23 M24 23 L35 29", transform: "scale(.5)", strokeWidth: "2.5", key: "walker" }],
   ["path", { d: "M25 29 L28 33 L36 33 L39 28 L39 24 L43 28 L46 29 L45 33 L41 33 L39 37 L39 42 M36 37 L29 36 L28 42 M28 33 L24 28", transform: "scale(.5)", strokeWidth: "2.5", key: "dog" }],
 ]);
+
+/* Food (ETHALA 1.5, Gate B): a bowl, read by shape and never by colour alone.
+   Three states, one per `FoodOffer` (src/data/food.ts). */
+
+/** The sitter supplies the food: a bowl with its contents. */
+export const FoodBowl = createLucideIcon("FoodBowl", [
+  ["path", { d: "M3.5 12.5h17", key: "rim" }],
+  ["path", { d: "M5 12.5c.4 3.9 3.3 6.5 7 6.5s6.6-2.6 7-6.5", key: "bowl" }],
+  ["path", { d: "M7.5 12.5c.6-2.3 2.4-3.6 4.5-3.6s3.9 1.3 4.5 3.6", key: "food" }],
+]);
+
+/** The owner brings the food: an empty bowl, struck through. */
+export const FoodBowlOff = createLucideIcon("FoodBowlOff", [
+  ["path", { d: "M3.5 12.5h17", key: "rim" }],
+  ["path", { d: "M5 12.5c.4 3.9 3.3 6.5 7 6.5s6.6-2.6 7-6.5", key: "bowl" }],
+  ["path", { d: "m5 4.5 14 15", key: "strike" }],
+]);
+
+/** Not stated: an empty bowl under a question mark. */
+export const FoodBowlUnknown = createLucideIcon("FoodBowlUnknown", [
+  ["path", { d: "M3.5 12.5h17", key: "rim" }],
+  ["path", { d: "M5 12.5c.4 3.9 3.3 6.5 7 6.5s6.6-2.6 7-6.5", key: "bowl" }],
+  ["path", { d: "M10.2 5.6a1.9 1.9 0 1 1 2.7 1.7c-.6.3-.9.7-.9 1.4", key: "hook" }],
+  ["path", { d: "M12 10.4v.1", key: "dot" }],
+]);

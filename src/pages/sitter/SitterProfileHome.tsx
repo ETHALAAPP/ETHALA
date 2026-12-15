@@ -2,22 +2,13 @@ import { useEffect, useRef } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate } from "react-router-dom";
-import {
-  ArrowRight,
-  Check,
-  ChevronDown,
-  ClipboardCheck,
-  HandHeart,
-  House,
-  IdCard,
-  UserRound,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { ArrowRight, Check, ChevronDown } from "lucide-react";
 
 import { ACCOUNT_PATH } from "@/components/layout/workspace-nav";
 import BackButton from "@/components/shared/BackButton";
 import { ACTION_LINK } from "@/components/shared/link-styles";
 import { LIST_GROUP, REGISTER_ROW } from "@/components/shared/register";
+import { Rail, type RailStep } from "@/components/shared/Rail";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import { DemoNotice } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
@@ -53,8 +44,11 @@ import type { AppLocale } from "@/i18n";
  * « Mon profil pet-sitter » — the sitter's application and public profile.
  *
  * The application begins with assessment and identity. While it is under
- * review, the required profile sections appear above the application status.
- * Approval opens activation only after those profile sections are complete.
+ * review, the required profile sections appear above the application status
+ * (ETHALA 1.4: they can be completed during the review). Approval opens
+ * activation only after those profile sections are complete. ETHALA 1.5
+ * draws each list as a rail whose screens are always visible (SIT-008) and
+ * brings the sitter back to the row they left from (SIT-009).
  *
  * No review time is promised anywhere, because none can be. Completeness is
  * administrative (§118): it says what is answered, never how good or how
@@ -63,13 +57,6 @@ import type { AppLocale } from "@/i18n";
 
 type Sub = { id: string; path: string; done: boolean };
 
-const STEP_ICON: Record<AdmissionStep | PublicationStep, LucideIcon> = {
-  personal: UserRound,
-  experience: HandHeart,
-  care: House,
-  assessment: ClipboardCheck,
-  identity: IdCard,
-};
 
 export default function SitterProfileHome() {
   const { t } = useTranslation();
@@ -79,7 +66,7 @@ export default function SitterProfileHome() {
   const action = useAction((s) => s.sitter?.application ?? null);
 
   useEffect(() => {
-    heading.current?.focus({ preventScroll: true });
+    if (!restoreRow()) heading.current?.focus({ preventScroll: true });
   }, []);
 
   const workspace = state.sitter;
@@ -265,7 +252,7 @@ export default function SitterProfileHome() {
             {profileSteps}
 
             <details className="group/app mt-10">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl text-title font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl text-title font-semibold text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
                 {t("admission.hub.approvedApplication")}
                 <ChevronDown
                   className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 ease-out group-open/app:rotate-180 motion-reduce:transition-none"
@@ -405,18 +392,40 @@ function PrimaryAction({
   }
 }
 
-function DoneMark({ done }: { done: boolean }) {
-  return done ? (
-    <span className="absolute -bottom-0.5 -end-0.5 flex size-[1.125rem] items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-card">
-      <Check className="size-3" strokeWidth={3} />
-    </span>
-  ) : null;
+/** Which hub row opened the task the sitter comes back from (SIT-009): view
+    state for this tab only, read once when the hub mounts. */
+const RETURN_ROW = "ethala.hub.returnRow";
+
+function rememberRow(id: string) {
+  try {
+    sessionStorage.setItem(RETURN_ROW, id);
+  } catch {
+    /* Private mode: the hub falls back to its heading. */
+  }
+}
+
+/** Focus the row the sitter left from, or say there is none. */
+function restoreRow(): boolean {
+  let id: string | null = null;
+  try {
+    id = sessionStorage.getItem(RETURN_ROW);
+    sessionStorage.removeItem(RETURN_ROW);
+  } catch {
+    return false;
+  }
+  if (!id) return false;
+  const row = document.querySelector<HTMLElement>(`[data-hub-row="${CSS.escape(id)}"]`);
+  if (!row) return false;
+  row.focus({ preventScroll: true });
+  row.scrollIntoView({ block: "center" });
+  return true;
 }
 
 /**
- * The steps, compact. A step with one screen is a row that opens it; a step
- * with several discloses its screens in place (native `<details>`: keyboard,
- * screen readers and find-in-page work with nothing added).
+ * The steps as a rail (ETHALA 1.5, SIT-008/009). Each step is a knot with its
+ * words, and its screens are always listed under it — no fold to reopen, so
+ * a sitter coming back from a screen finds the row where they left it (the
+ * hub focuses it). Every row says its state in words; the tick is extra.
  */
 function StepList<S extends AdmissionStep | PublicationStep>({
   steps,
@@ -430,73 +439,61 @@ function StepList<S extends AdmissionStep | PublicationStep>({
   flagged: (step: S) => boolean;
 }) {
   const { t } = useTranslation();
-  return (
-    <div className={LIST_GROUP}>
-      {steps.map((step) => {
-        const Icon: LucideIcon = STEP_ICON[step as AdmissionStep | PublicationStep];
-        const done = requirements.filter((r) => r.step === step).every((r) => r.ok);
-        const flag = flagged(step);
-        const head = (
-          <span className="flex min-w-0 flex-1 items-center gap-3.5">
-            <span aria-hidden="true" className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
-              <Icon className="size-5" />
-              <DoneMark done={done} />
-            </span>
-            <span className="min-w-0">
-              <span className="block font-medium text-foreground">
-                {t(`admission.step.${step}.label`)}
-                <span className="sr-only"> — {done ? t("sitterSections.answeredState") : t("admission.hub.toDo")}</span>
-              </span>
-              <span className="mt-0.5 block text-sm text-muted-foreground">{t(`admission.step.${step}.hint`)}</span>
-              {flag && <span className="mt-1 block text-sm font-medium text-brand">{t("admission.hub.flagged")}</span>}
-            </span>
-          </span>
-        );
-        const items = subs[step];
-        if (items.length === 1) {
-          return (
-            <Link key={step} to={items[0].path} state={FROM_DASHBOARD} className={REGISTER_ROW}>
-              {head}
-              <ArrowRight className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
-            </Link>
-          );
-        }
-        return (
-          <details key={step} className="group/step">
-            <summary className={cn(REGISTER_ROW, "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>
-              {head}
-              <ChevronDown
-                className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 ease-out group-open/step:rotate-180 motion-reduce:transition-none"
-                aria-hidden="true"
-              />
-            </summary>
-            <ul className="pb-2">
-              {items.map((sub) => (
-                <li key={sub.id}>
-                  <Link
-                    to={sub.path}
-                    state={FROM_DASHBOARD}
-                    className="flex min-h-11 items-center justify-between gap-3 py-2 pe-4 ps-[4.375rem] text-base text-foreground transition-colors hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                  >
-                    <span className="flex min-w-0 items-center gap-2">
-                      {sub.done ? (
-                        <Check className="size-4 shrink-0 text-primary" strokeWidth={2.5} aria-hidden="true" />
-                      ) : (
-                        <span aria-hidden="true" className="size-4 shrink-0 rounded-full border-2 border-muted-foreground/60" />
-                      )}
-                      <span className="min-w-0">
-                        {t(`admission.row.${sub.id}.label`)}
-                        <span className="sr-only"> — {sub.done ? t("sitterSections.answeredState") : t("admission.hub.toDo")}</span>
-                      </span>
+  const isDone = (step: S) => requirements.filter((r) => r.step === step).every((r) => r.ok);
+  const current = steps.find((step) => !isDone(step));
+  const railSteps: RailStep[] = steps.map((step) => {
+    const done = isDone(step);
+    const items = subs[step];
+    const doneCount = items.filter((sub) => sub.done).length;
+    return {
+      key: step,
+      state: done ? "done" : step === current ? "current" : "upcoming",
+      label: (
+        <>
+          {t(`admission.step.${step}.label`)}
+          <span className="sr-only"> — {done ? t("sitterSections.answeredState") : t("admission.hub.toDo")}</span>
+        </>
+      ),
+      stateText: items.length > 1 ? t("admission.hub.rowsDone", { done: doneCount, total: items.length }) : t(`admission.step.${step}.hint`),
+      hint: (
+        <>
+          {flagged(step) && <p className="text-sm font-medium text-brand">{t("admission.hub.flagged")}</p>}
+          <ul className="-ms-2 mt-0.5">
+            {items.map((sub) => (
+              <li key={sub.id}>
+                <Link
+                  to={sub.path}
+                  state={FROM_DASHBOARD}
+                  data-hub-row={sub.id}
+                  aria-label={`${t(`admission.row.${sub.id}.label`)} — ${sub.done ? t("sitterSections.answeredState") : t("admission.hub.toDo")}`}
+                  onClick={() => rememberRow(sub.id)}
+                  className="group/row flex min-h-11 items-center gap-2.5 rounded-xl px-2 py-1.5 text-base text-foreground transition-colors duration-150 hover:bg-foreground/[0.05] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+                >
+                  {sub.done ? (
+                    <Check className="size-4 shrink-0 text-primary" strokeWidth={2.5} aria-hidden="true" />
+                  ) : (
+                    <span aria-hidden="true" className="size-4 shrink-0 rounded-full border-2 border-[hsl(var(--input-edge))]" />
+                  )}
+                  {/* Under the label on a phone, beside it from 640 px: a long
+                      word never has to share a 320 px row with the state. */}
+                  <span className="min-w-0 flex-1 sm:flex sm:items-baseline sm:justify-between sm:gap-3">
+                    <span className="block hyphens-auto break-words">{t(`admission.row.${sub.id}.label`)}</span>
+                    <span className="block shrink-0 text-sm text-muted-foreground first-letter:uppercase">
+                      {sub.done ? t("sitterSections.answeredState") : t("admission.hub.toDo")}
                     </span>
-                    <ArrowRight className="size-4 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </details>
-        );
-      })}
+                  </span>
+                  <ArrowRight className="size-4 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      ),
+    };
+  });
+  return (
+    <div className="rounded-3xl bg-card p-2 shadow-card md:p-3">
+      <Rail steps={railSteps} />
     </div>
   );
 }

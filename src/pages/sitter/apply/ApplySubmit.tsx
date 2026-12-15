@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useNavigate } from "react-router-dom";
@@ -40,6 +40,8 @@ import { toISODate, today } from "@/utils/dates";
    profile for review. Nowhere does it promise how long a review takes.
    ------------------------------------------------------------------------ */
 
+const ACKS = ["accuracy", "responsibleCare", "privacyRead"] as const;
+
 export default function ApplySubmit() {
   const { t } = useTranslation();
   const lng = useAppLocale();
@@ -50,6 +52,8 @@ export default function ApplySubmit() {
   /* Withdrawing ends the review: one more tap to confirm it, as for every
      « ending » action. */
   const [confirmWithdraw, setConfirmWithdraw] = useState(false);
+  const missingRef = useRef<HTMLHeadingElement>(null);
+  const ackRefs = useRef<Partial<Record<(typeof ACKS)[number], HTMLButtonElement | null>>>({});
 
   const sitter = state.sitter;
   if (!sitter) return <Navigate to="/sitter/start" replace />;
@@ -68,10 +72,12 @@ export default function ApplySubmit() {
   const submit = () => {
     if (missing.length > 0) {
       setError(t("admission.submit.missingError"));
+      missingRef.current?.focus();
       return;
     }
     if (!acknowledgmentsComplete(acks)) {
       setError(t("admission.submit.ackError"));
+      ackRefs.current[ACKS.find((key) => !acks[key]) ?? "accuracy"]?.focus();
       return;
     }
     if (!ready) return;
@@ -128,7 +134,7 @@ export default function ApplySubmit() {
         <div className="space-y-8">
           {!pending && (
             <section aria-labelledby="submit-missing">
-              <h2 id="submit-missing" className="text-name font-semibold text-foreground">
+              <h2 ref={missingRef} tabIndex={-1} id="submit-missing" className="text-name font-semibold text-foreground focus:outline-none">
                 {missing.length > 0 ? t("admission.submit.missingTitle", { n: missing.length }) : t("admission.submit.allDone")}
               </h2>
               {missing.length > 0 ? (
@@ -210,12 +216,25 @@ export default function ApplySubmit() {
             </section>
           )}
 
+          {/* ETHALA 1.5 (SIT-007): the privacy text comes before the
+              commitment that says it was read, and everything sits above the
+              send action. */}
+          <section aria-labelledby="submit-privacy">
+            <h2 id="submit-privacy" className="text-name font-semibold text-foreground">
+              {t("admission.submit.privacyTitle")}
+            </h2>
+            <p className="mt-1 text-base leading-relaxed text-muted-foreground">{t("admission.submit.privacyBody")}</p>
+          </section>
+
           {!pending && (
             <fieldset className="space-y-4">
               <legend className="mb-2 text-name font-semibold text-foreground">{t("admission.submit.ackTitle")}</legend>
-              {(["accuracy", "responsibleCare", "privacyRead"] as const).map((key) => (
+              {ACKS.map((key) => (
                 <label key={key} className="flex cursor-pointer items-start gap-3 text-base leading-relaxed text-foreground">
                   <Checkbox
+                    ref={(el) => {
+                      ackRefs.current[key] = el;
+                    }}
                     className="mt-1"
                     checked={acks[key]}
                     onCheckedChange={(v) => {
@@ -228,13 +247,6 @@ export default function ApplySubmit() {
               ))}
             </fieldset>
           )}
-
-          <section aria-labelledby="submit-privacy">
-            <h2 id="submit-privacy" className="text-name font-semibold text-foreground">
-              {t("admission.submit.privacyTitle")}
-            </h2>
-            <p className="mt-1 text-base leading-relaxed text-muted-foreground">{t("admission.submit.privacyBody")}</p>
-          </section>
 
           {confirmWithdraw && (
             <p role="status" className="text-base text-foreground">

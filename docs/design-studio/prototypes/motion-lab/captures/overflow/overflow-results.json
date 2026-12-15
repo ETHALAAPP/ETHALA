@@ -1,0 +1,65 @@
+{
+ "320": {
+  "scrollW": 320,
+  "clientW": 320,
+  "bodyScrollW": 320,
+  "offenders": [],
+  "nOffenders": 0
+ },
+ "390": {
+  "scrollW": 390,
+  "clientW": 390,
+  "bodyScrollW": 390,
+  "offenders": [],
+  "nOffenders": 0
+ },
+ "1440": {
+  "scrollW": 1440,
+  "clientW": 1440,
+  "bodyScrollW": 1440,
+  "offenders": [],
+  "nOffenders": 0
+ },
+ "320?lang=ar": {
+  "scrollW": 320,
+  "clientW": 320,
+  "bodyScrollW": 320,
+  "offenders": [],
+  "nOffenders": 0
+ },
+ "320?reduced=1": {
+  "scrollW": 320,
+  "clientW": 320,
+  "bodyScrollW": 320,
+  "offenders": [],
+  "nOffenders": 0
+ },
+ "390?lang=ar": {
+  "scrollW": 390,
+  "clientW": 390,
+  "bodyScrollW": 390,
+  "offenders": [],
+  "nOffenders": 0
+ },
+ "390?reduced=1": {
+  "scrollW": 390,
+  "clientW": 390,
+  "bodyScrollW": 390,
+  "offenders": [],
+  "nOffenders": 0
+ },
+ "1440?lang=ar": {
+  "scrollW": 1440,
+  "clientW": 1440,
+  "bodyScrollW": 1440,
+  "offenders": [],
+  "nOffenders": 0
+ },
+ "1440?reduced=1": {
+  "scrollW": 1440,
+  "clientW": 1440,
+  "bodyScrollW": 1440,
+  "offenders": [],
+  "nOffenders": 0
+ }
+}

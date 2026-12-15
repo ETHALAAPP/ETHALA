@@ -55,7 +55,7 @@ export default function LanguageSwitcher({ className, withCode = false }: { clas
         className={cn(
           "inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full transition-[transform,background-color] duration-150 ease-out active:scale-[0.97]",
           withCode ? "pe-4 ps-3.5 text-sm font-semibold" : "w-11",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+          "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-[3px]",
           "bg-card text-foreground shadow-pill hover:bg-secondary data-[state=open]:bg-secondary",
           className,
         )}
@@ -64,7 +64,7 @@ export default function LanguageSwitcher({ className, withCode = false }: { clas
         {withCode && <span aria-hidden="true">{CODE[current]}</span>}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-48">
-        <DropdownMenuLabel className="px-3 pb-1 pt-2 text-xs font-medium text-muted-foreground">
+        <DropdownMenuLabel className="px-3 pb-1 pt-2 text-caption font-medium text-muted-foreground">
           {t("common.language")}
         </DropdownMenuLabel>
         <DropdownMenuRadioGroup value={current} onValueChange={(lng) => setLocale(lng as AppLocale)}>

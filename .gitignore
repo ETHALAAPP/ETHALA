@@ -57,3 +57,9 @@ dist-ssr
 # Quality-bar boards downloaded from impeccable.style for reference only.
 **/.impeccable/reference/
 # impeccable-ignore-end
+
+# ETHALA 1.5: raw browser performance traces from the design studio are kept
+# locally (≈95 MB of JSON, plus one Playwright trace archive); their measured
+# results stay committed (perf-results.json, MASTER-EXECUTION-STATUS.md).
+docs/design-studio/prototypes/motion-lab/captures/perf/trace-*.json
+docs/design-studio/prototypes/preflight-01/captures/trace-desktop.zip

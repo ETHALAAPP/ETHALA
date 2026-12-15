@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explorer les pet-sitters — ETHALA · Le Fil (P03)</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+  :root {
+    --ground: var(--owner-ground); --surface: var(--owner-surface);
+    --rule: #E4D3BF; --rule-strong: #CDB79C; --tint: #F6EADC;
+    --brand-soft: #F8E9E2;
+    --margin: clamp(16px, 2.2vw, 32px); --gutter: 24px;
+    --top: 72px;
+  }
+  html { background: var(--ground); }
+  body { background: var(--ground); caret-color: var(--primary); }
+  ::selection { background: var(--primary); color: #fff; }
+  a { color: inherit; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .num { font-variant-numeric: tabular-nums; }
+  * { scrollbar-width: thin; scrollbar-color: var(--rule-strong) transparent; }
+
+  /* App bar */
+  .top { height: var(--top); display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-inline: var(--margin); }
+  .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding-inline-end: 8px; border-radius: 999px;
+    text-decoration: none; font-weight: 600; font-size: 17px; letter-spacing: 0.06em; }
+  .brand img { width: 34px; height: 34px; }
+  .tabs { display: flex; gap: 4px; padding: 4px; margin: 0; list-style: none; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); }
+  .tabs a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 18px; border-radius: 999px;
+    text-decoration: none; font-size: 15px; color: var(--ink-soft); transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out); }
+  .tabs a:hover { color: var(--ink); background: var(--tint); }
+  .tabs a[aria-current="page"] { background: #D6E9E2; color: var(--primary); font-weight: 600; }
+  .top-end { width: 140px; }
+
+  /* Explore head */
+  .head { padding-inline: var(--margin); display: grid; gap: 14px; padding-block-end: 16px; }
+  .views { display: inline-flex; justify-self: start; padding: 4px; border-radius: 999px; background: var(--tint); }
+  .views a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 18px; border-radius: 999px; text-decoration: none; font-size: 15px; color: var(--ink-soft); }
+  .views a[aria-current="page"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(24, 33, 31, 0.08); }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 14px 12px; border-radius: 999px; border: 1px solid var(--rule-strong);
+    background: var(--surface); color: var(--ink); font-size: 15px; font-weight: 500; cursor: pointer; transition: border-color 180ms var(--ease-out), transform 160ms var(--ease-out); }
+  .chip:hover { border-color: var(--ink-soft); }
+  .chip:active { transform: scale(0.97); }
+  .chip .pet { width: 28px; height: 28px; border-radius: 999px; background: var(--ground); object-fit: contain; margin-inline-start: -6px; }
+  .chip .icon { width: 18px; height: 18px; color: var(--ink-soft); }
+  .chip-filters { padding-inline: 14px; }
+  .result-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; }
+  .result-line strong { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .result-line span { color: var(--ink-soft); font-size: 15px; }
+  .display { display: none; }
+
+  /* Split: list cols 1–5 scrolls on its own, map cols 6–12 stays */
+  .split { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); padding-inline: var(--margin);
+    height: calc(100dvh - var(--top) - var(--head, 164px)); min-height: 460px; padding-block-end: var(--margin); }
+  .list { grid-column: 1 / span 5; overflow-y: auto; overscroll-behavior: contain; padding-inline-end: 18px; margin-inline-end: -6px; }
+  .rows { list-style: none; margin: 0; padding: 0 0 24px; }
+  .row { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 16px; padding: 18px 18px 20px;
+    border-block-end: 1px solid var(--rule); border-radius: 0; cursor: pointer; transition: background-color 200ms var(--ease-out); }
+  .row:hover { background: rgba(255, 249, 242, 0.55); }
+  .row.is-selected { background: var(--surface); border-radius: 20px; box-shadow: inset 0 0 0 1.5px var(--ink); border-block-end-color: transparent; }
+  .initials { width: 48px; height: 48px; border-radius: 999px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); font-weight: 600; font-size: 16px; letter-spacing: 0.02em; }
+  .name { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.3; }
+  .name button { all: unset; cursor: pointer; border-radius: 6px; }
+  .name button:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+  .place { display: flex; align-items: center; gap: 6px; margin: 2px 0 0; font-size: 14px; color: var(--ink-soft); }
+  .place .icon { width: 16px; height: 16px; }
+  .headline { margin: 10px 0 0; font-size: 15px; line-height: 1.5; max-width: 52ch; }
+  .rates { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 4px; }
+  .rates li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; font-size: 15px; }
+  .rates .price { font-weight: 600; }
+  .rates .unit { font-weight: 400; color: var(--ink-soft); }
+  .fit { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-size: 15px; }
+  .fit .icon { width: 20px; height: 20px; }
+  .fit-ok .icon { color: #166534; }
+  .fit-ask .icon { color: #9A5700; }
+  .fit strong { font-weight: 600; }
+  .fit span { color: var(--ink-soft); }
+  .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 12px; }
+  .prov { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12.5px; color: var(--ink-soft); }
+  .prov .icon { width: 14px; height: 14px; }
+  .profile-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding-inline: 4px; color: var(--primary); font-weight: 500; font-size: 15px;
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; border-radius: 6px; }
+  .profile-link:hover { text-decoration-thickness: 2px; }
+  /* The thread's two ends: a short terracotta tick on the selected row and on its zone. */
+  .tick { position: absolute; inset-block-start: 36px; inset-inline-end: -16px; width: 22px; height: 3px; border-radius: 3px; background: var(--brand);
+    opacity: 0; transform: scaleX(0.3); transform-origin: var(--tick-origin, left center); transition: opacity 200ms var(--ease-out), transform 220ms var(--ease-out); }
+  [dir="rtl"] .tick { --tick-origin: right center; }
+  .row.is-selected .tick { opacity: 1; transform: none; }
+
+  /* Map */
+  .map-panel { grid-column: 6 / span 7; position: sticky; inset-block-start: 0; height: 100%; border-radius: 28px; overflow: hidden;
+    background: #F3EEE6; box-shadow: inset 0 0 0 1px var(--rule); }
+  .map-view { position: absolute; inset: 0; }
+  .map-base { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .zone { fill: rgba(24, 33, 31, 0.045); stroke: #6B7773; stroke-width: 1.5; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; transition: fill 200ms var(--ease-out); }
+  .zone.is-selected { fill: rgba(24, 33, 31, 0.1); stroke: var(--ink); stroke-width: 2; }
+  .zone-name { font: 500 13px var(--font); fill: #4F5E5A; }
+  .marker { position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-width: 44px; min-height: 44px; padding-inline: 14px; border-radius: 999px; border: 1px solid var(--rule-strong); background: var(--surface);
+    color: var(--ink); font: 600 15px var(--font); cursor: pointer; box-shadow: 0 2px 6px rgba(24, 33, 31, 0.12);
+    transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), transform 160ms var(--ease-out); }
+  .marker:hover { border-color: var(--ink-soft); }
+  .marker:active { transform: translate(-50%, -50%) scale(0.96); }
+  .marker[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .marker .tick { position: absolute; inset-block-start: calc(50% - 1.5px); inset-inline-end: calc(100% + 6px); inset-inline-start: auto; --tick-origin: right center; }
+  [dir="rtl"] .marker .tick { --tick-origin: left center; }
+  .marker[aria-pressed="true"] .tick { opacity: 1; transform: none; }
+  .map-note { position: absolute; inset-block-end: 8px; inset-inline-start: 12px; margin: 0; max-width: calc(100% - 250px); padding: 8px 12px; border-radius: 12px;
+    background: rgba(255, 249, 242, 0.92); font-size: 13px; color: var(--ink-soft); line-height: 1.4; }
+  .zoom { position: absolute; inset-block-start: 16px; inset-inline-end: 16px; display: grid; border-radius: 16px; overflow: hidden; background: var(--surface); box-shadow: 0 0 0 1px var(--rule-strong); }
+  .zoom button { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
+  .zoom button + button { border-block-start: 1px solid var(--rule); }
+  .zoom button:hover { background: var(--tint); }
+  .attribution { position: absolute; inset-block-end: 8px; inset-inline-end: 12px; margin: 0; padding: 2px 8px; border-radius: 6px; background: rgba(255, 249, 242, 0.9); font-size: 12px; color: var(--ink-soft); }
+  .preview { position: absolute; inset-inline-start: 16px; inset-block-start: 16px; width: min(380px, calc(100% - 92px)); padding: 16px 18px 12px; border-radius: 22px;
+    background: var(--surface); box-shadow: 0 0 0 1px var(--rule), 0 10px 28px rgba(60, 40, 20, 0.14); }
+  .preview-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-block-end: 6px; }
+  .preview-zone { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; color: var(--ink-soft); }
+  .preview-zone .icon { width: 16px; height: 16px; }
+  .pager { display: inline-flex; align-items: center; gap: 2px; }
+  .pager button { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer; }
+  .pager button:hover:not(:disabled) { background: var(--tint); }
+  .pager button:disabled { color: #A9A097; cursor: default; }
+  .pager output { min-width: 42px; text-align: center; font-size: 14px; font-weight: 600; }
+  [dir="rtl"] .pager .icon { transform: scaleX(-1); }
+  .preview .name { font-size: 17px; }
+  .preview .rates { margin-top: 8px; }
+  .preview .fit { margin-top: 8px; }
+  .preview .profile-link { margin-top: 4px; }
+
+  .bottom-bar { display: none; }
+
+  @media (max-width: 1023.98px) {
+    :root { --top: 60px; }
+    .tabs, .top-end { display: none; }
+    .head { gap: 12px; }
+    .views { justify-self: stretch; }
+    .views a { flex: 1 1 auto; justify-content: center; padding-inline: 14px; white-space: nowrap; }
+    .filters { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--margin)); padding-inline: var(--margin); padding-block: 2px; scrollbar-width: none; }
+    .chip { flex: none; }
+    .display { display: inline-flex; justify-self: stretch; padding: 4px; border-radius: 999px; background: var(--tint); }
+    .display button { flex: 1; min-height: 44px; border: 0; border-radius: 999px; background: transparent; font: 500 15px var(--font); color: var(--ink-soft); cursor: pointer; }
+    .display button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(24, 33, 31, 0.08); }
+    .split { display: block; height: auto; min-height: 0; padding-block-end: 96px; }
+    .list { overflow: visible; padding-inline-end: 0; margin-inline-end: 0; }
+    .row { padding-inline: 14px; }
+    .tick { inset-inline-end: -9px; width: 16px; }
+    .map-panel { display: none; position: static; height: auto; overflow: visible; background: none; box-shadow: none; border-radius: 0; }
+    .zone-name { font-size: 26px; }
+    .map-view { position: relative; height: auto; aspect-ratio: 800 / 620; border-radius: 24px; overflow: hidden; background: #F3EEE6; box-shadow: inset 0 0 0 1px var(--rule); }
+    .explore.show-map .list { display: none; }
+    .explore.show-map .map-panel { display: block; }
+    .map-note { inset-block: 12px auto; inset-inline-end: 68px; max-width: none; }
+    .preview { position: relative; inset: auto; width: auto; margin-block-start: 12px; box-shadow: 0 0 0 1px var(--rule); }
+    .proto-tag { inset-block: 18px auto; }
+    .bottom-bar { display: block; position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 20; background: var(--surface); box-shadow: 0 -1px 0 var(--rule);
+      padding-block-end: env(safe-area-inset-bottom); }
+    .bottom-bar ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+    .bottom-bar a { display: grid; justify-items: center; gap: 2px; padding-block: 8px 10px; min-height: 60px; text-decoration: none; font-size: 12px; color: var(--ink-soft); }
+    .bottom-bar a[aria-current="page"] { color: var(--primary); font-weight: 600; }
+    .bottom-bar a[aria-current="page"] .icon { stroke-width: 2.2; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20H4z"/><path d="M10 20v-5h4v5"/></symbol>
+    <symbol id="i-requests" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2.5"/><path d="M9 9h6M9 13h6M9 17h3"/></symbol>
+    <symbol id="i-messages" viewBox="0 0 24 24"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V16h0a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-account" viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.5"/><path d="M5.5 19.5c1.2-3 3.7-4.5 6.5-4.5s5.3 1.5 6.5 4.5"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 20.5s6-5.6 6-10.5a6 6 0 1 0-12 0c0 4.9 6 10.5 6 10.5z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+    <symbol id="i-zone" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="1.6"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.2 2.5 2.5 5-5.2"/></symbol>
+    <symbol id="i-ask" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" stroke-dasharray="3.2 2.6"/><path d="M9.8 9.6a2.3 2.3 0 1 1 3.4 2c-.8.5-1.2 1-1.2 1.9"/><path d="M12 16.6v.1"/></symbol>
+    <symbol id="i-declared" viewBox="0 0 24 24"><path d="M5 19.5h4l9.5-9.5a2.1 2.1 0 0 0-3-3L6 16.5z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <a class="brand" href="#" aria-label="ETHALA — Accueil"><img src="../../../../../src/assets/brand/ethala-logo-transparent.svg" alt="" width="34" height="34"><span>ETHALA</span></a>
+  <nav aria-label="Navigation propriétaire">
+    <ul class="tabs">
+      <li><a href="#" aria-current="page"><svg class="icon"><use href="#i-home"/></svg>Accueil</a></li>
+      <li><a href="#"><svg class="icon"><use href="#i-requests"/></svg>Demandes</a></li>
+      <li><a href="#"><svg class="icon"><use href="#i-messages"/></svg>Messages</a></li>
+      <li><a href="#"><svg class="icon"><use href="#i-account"/></svg>Compte</a></li>
+    </ul>
+  </nav>
+  <div class="top-end"></div>
+</header>
+
+<main class="explore" id="explore">
+  <h1 class="sr-only">Explorer les pet-sitters</h1>
+  <div class="head" id="head">
+    <nav class="views" aria-label="Accueil">
+      <a href="#">Mes animaux</a>
+      <a href="#" aria-current="page">Explorer les pet-sitters</a>
+    </nav>
+    <div class="filters">
+      <button class="chip" type="button"><img class="pet" src="../../../../../src/assets/illustrations/animals/dog-192.webp" alt="" width="28" height="28"><span class="sr-only">Animal : </span>Rex<svg class="icon"><use href="#i-chev"/></svg></button>
+      <button class="chip" type="button"><span class="sr-only">Garde : </span>Garde chez le pet-sitter<svg class="icon"><use href="#i-chev"/></svg></button>
+      <button class="chip" type="button" aria-label="Zone : Alger. Changer"><svg class="icon"><use href="#i-pin"/></svg>Alger<svg class="icon"><use href="#i-chev"/></svg></button>
+      <button class="chip chip-filters" type="button"><svg class="icon"><use href="#i-sliders"/></svg>Filtres</button>
+    </div>
+    <p class="result-line"><strong>4 pet-sitters</strong><span>Les plus proches de votre zone d'abord</span></p>
+    <div class="display" role="group" aria-label="Affichage">
+      <button type="button" aria-pressed="true" data-view="list">Liste</button>
+      <button type="button" aria-pressed="false" data-view="map">Carte</button>
+    </div>
+  </div>
+
+  <div class="split">
+    <section class="list" aria-label="Liste">
+      <ol class="rows">
+        <li class="row is-selected" data-id="amina" data-zone="centre">
+          <span class="initials" aria-hidden="true">AB</span>
+          <div>
+            <h2 class="name"><button type="button" aria-pressed="true">Amina B.</button></h2>
+            <p class="place"><svg class="icon"><use href="#i-zone"/></svg>Hydra, Alger</p>
+            <p class="headline">« Je garde les chiens chez moi, dans une maison avec cour clôturée. »</p>
+            <ul class="rates num">
+              <li><span>Garde chez le pet-sitter</span><span class="price">1&#8239;200&nbsp;DA <span class="unit">par nuit</span></span></li>
+              <li><span>Promenade</span><span class="price">600&nbsp;DA <span class="unit">par promenade</span></span></li>
+            </ul>
+            <p class="fit fit-ok"><svg class="icon"><use href="#i-ok"/></svg><strong>Confirmé</strong><span>· accepte les chiens</span></p>
+            <div class="foot">
+              <p class="prov"><svg class="icon"><use href="#i-declared"/></svg>Informations fournies par le pet-sitter · Exemple</p>
+              <a class="profile-link" href="#">Voir le profil</a>
+            </div>
+          </div>
+          <span class="tick" aria-hidden="true"></span>
+        </li>
+        <li class="row" data-id="karim" data-zone="centre">
+          <span class="initials" aria-hidden="true">KB</span>
+          <div>
+            <h2 class="name"><button type="button" aria-pressed="false">Karim B.</button></h2>
+            <p class="place"><svg class="icon"><use href="#i-zone"/></svg>El Biar, Alger</p>
+            <ul class="rates num">
+              <li><span>Garde chez le pet-sitter</span><span class="price">900&nbsp;DA <span class="unit">par nuit</span></span></li>
+              <li><span>Promenade</span><span class="price">500&nbsp;DA <span class="unit">par promenade</span></span></li>
+            </ul>
+            <p class="fit fit-ok"><svg class="icon"><use href="#i-ok"/></svg><strong>Confirmé</strong></p>
+            <div class="foot">
+              <p class="prov"><svg class="icon"><use href="#i-declared"/></svg>Informations fournies par le pet-sitter · Exemple</p>
+              <a class="profile-link" href="#">Voir le profil</a>
+            </div>
+          </div>
+          <span class="tick" aria-hidden="true"></span>
+        </li>
+        <li class="row" data-id="youcef" data-zone="east">
+          <span class="initials" aria-hidden="true">YH</span>
+          <div>
+            <h2 class="name"><button type="button" aria-pressed="false">Youcef H.</button></h2>
+            <p class="place"><svg class="icon"><use href="#i-zone"/></svg>Bab Ezzouar, Alger</p>
+            <ul class="rates num">
+              <li><span>Garde chez le pet-sitter</span><span class="price">800&nbsp;DA <span class="unit">par nuit</span></span></li>
+            </ul>
+            <p class="fit fit-ask"><svg class="icon"><use href="#i-ask"/></svg><strong>À confirmer</strong><span>avec ce pet-sitter</span></p>
+            <div class="foot">
+              <p class="prov"><svg class="icon"><use href="#i-declared"/></svg>Informations fournies par le pet-sitter · Exemple</p>
+              <a class="profile-link" href="#">Voir le profil</a>
+            </div>
+          </div>
+          <span class="tick" aria-hidden="true"></span>
+        </li>
+        <li class="row" data-id="nadia" data-zone="west">
+          <span class="initials" aria-hidden="true">NL</span>
+          <div>
+            <h2 class="name"><button type="button" aria-pressed="false">Nadia L.</button></h2>
+            <p class="place"><svg class="icon"><use href="#i-zone"/></svg>Chéraga, Alger</p>
+            <ul class="rates num">
+              <li><span>Garde chez le pet-sitter</span><span class="price">1&#8239;500&nbsp;DA <span class="unit">par nuit</span></span></li>
+              <li><span>Visite à domicile</span><span class="price">900&nbsp;DA <span class="unit">par visite</span></span></li>
+              <li><span>Promenade</span><span class="price">700&nbsp;DA <span class="unit">par promenade</span></span></li>
+            </ul>
+            <p class="fit fit-ok"><svg class="icon"><use href="#i-ok"/></svg><strong>Confirmé</strong></p>
+            <div class="foot">
+              <p class="prov"><svg class="icon"><use href="#i-declared"/></svg>Informations fournies par le pet-sitter · Exemple</p>
+              <a class="profile-link" href="#">Voir le profil</a>
+            </div>
+          </div>
+          <span class="tick" aria-hidden="true"></span>
+        </li>
+      </ol>
+    </section>
+
+    <section class="map-panel" aria-label="Carte des pet-sitters (zones approximatives)">
+      <div class="map-view">
+      <!-- Placeholder base in the spirit of OpenFreeMap Positron: no tiles, no network, commune-level zones only. -->
+      <svg class="map-base" viewBox="0 0 800 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="800" height="620" fill="#F3EEE6"/>
+        <path d="M0 0h800v128c-58 6-100 26-146 58-34 24-66 28-100 20-40-10-58-42-104-52-50-12-92 4-140 4-66-2-110-20-152-38C110 104 52 100 0 108z" fill="#D7E3E5"/>
+        <path d="M0 108c52-8 110-4 158 12 42 18 86 36 152 38 48 0 90-16 140-4 46 10 64 42 104 52 34 8 66 4 100-20 46-32 88-52 146-58" fill="none" stroke="#C5D3D5" stroke-width="2"/>
+        <g fill="none" stroke="#E2D8CA" stroke-width="5" stroke-linecap="round">
+          <path d="M20 270c120 4 230 26 330 18s200-36 300-12 150 34 150 34"/>
+          <path d="M372 196c-8 90 6 170 44 250s58 120 58 174"/>
+          <path d="M90 560c100-36 200-52 310-58s230 8 400-22"/>
+        </g>
+        <g fill="none" stroke="#EAE2D6" stroke-width="2.5" stroke-linecap="round">
+          <path d="M210 200c22 80 12 170-22 260"/><path d="M580 250c30 70 42 160 18 300"/><path d="M470 200c64 24 124 70 156 136"/>
+          <path d="M40 470c90-22 170-12 250 10"/><path d="M660 500c40-8 90-8 140 2"/>
+        </g>
+        <circle class="zone" data-zone="west" cx="175" cy="362" r="72"/>
+        <circle class="zone is-selected" data-zone="centre" cx="410" cy="318" r="64"/>
+        <circle class="zone is-selected" data-zone="centre" cx="446" cy="390" r="62"/>
+        <circle class="zone" data-zone="east" cx="665" cy="440" r="70"/>
+        <text class="zone-name" x="175" y="456" text-anchor="middle">Chéraga</text>
+        <text class="zone-name" x="482" y="276">El Biar</text>
+        <text class="zone-name" x="446" y="474" text-anchor="middle">Hydra</text>
+        <text class="zone-name" x="665" y="532" text-anchor="middle">Bab Ezzouar</text>
+      </svg>
+      <p class="map-note">Les repères en pointillés indiquent une zone approximative</p>
+      <div class="zoom"><button type="button" aria-label="Zoomer"><svg class="icon"><use href="#i-plus"/></svg></button><button type="button" aria-label="Dézoomer"><svg class="icon"><use href="#i-minus"/></svg></button></div>
+      <div class="markers">
+        <button class="marker" type="button" data-zone="west" data-x="175" data-y="362" aria-pressed="false" aria-label="Nadia L., zone Chéraga"><span class="num">1&#8239;500&nbsp;DA</span><span class="tick" aria-hidden="true"></span></button>
+        <button class="marker" type="button" data-zone="centre" data-x="428" data-y="354" aria-pressed="true" aria-label="2 résultats, zone Hydra, El Biar"><span class="num">2</span><span class="tick" aria-hidden="true"></span></button>
+        <button class="marker" type="button" data-zone="east" data-x="665" data-y="440" aria-pressed="false" aria-label="Youcef H., zone Bab Ezzouar"><span class="num">800&nbsp;DA</span><span class="tick" aria-hidden="true"></span></button>
+      </div>
+      <p class="attribution">© OpenFreeMap © OpenStreetMap</p>
+      </div>
+      <div class="preview" id="preview" aria-live="polite">
+        <div class="preview-top">
+          <p class="preview-zone"><svg class="icon"><use href="#i-zone"/></svg><span data-p="zone">Hydra · El Biar</span></p>
+          <div class="pager" data-p="pager">
+            <button type="button" data-step="-1" aria-label="Pet-sitter précédent dans cette zone"><svg class="icon"><use href="#i-prev"/></svg></button>
+            <output class="num" data-p="count">1 / 2</output>
+            <button type="button" data-step="1" aria-label="Pet-sitter suivant dans cette zone"><svg class="icon"><use href="#i-next"/></svg></button>
+          </div>
+        </div>
+        <h2 class="name" data-p="name">Amina B.</h2>
+        <p class="place" data-p="place"><svg class="icon"><use href="#i-zone"/></svg>Hydra, Alger</p>
+        <ul class="rates num" data-p="rates"></ul>
+        <p class="fit" data-p="fit"></p>
+        <a class="profile-link" href="#">Voir le profil</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<nav class="bottom-bar" aria-label="Navigation propriétaire">
+  <ul>
+    <li><a href="#" aria-current="page"><svg class="icon"><use href="#i-home"/></svg>Accueil</a></li>
+    <li><a href="#"><svg class="icon"><use href="#i-requests"/></svg>Demandes</a></li>
+    <li><a href="#"><svg class="icon"><use href="#i-messages"/></svg>Messages</a></li>
+    <li><a href="#"><svg class="icon"><use href="#i-account"/></svg>Compte</a></li>
+  </ul>
+</nav>
+<span class="proto-tag">Prototype P03 — Le Fil</span>
+
+<script>
+(function () {
+  /* One state for the list and the map: the selected sitter. */
+  var ZONES = { centre: "Hydra · El Biar", east: "Bab Ezzouar", west: "Chéraga" };
+  var rows = [].slice.call(document.querySelectorAll(".row"));
+  var markers = [].slice.call(document.querySelectorAll(".marker"));
+  var zones = [].slice.call(document.querySelectorAll(".zone"));
+  var preview = document.getElementById("preview");
+  var selected = "amina";
+
+  function inZone(z) { return rows.filter(function (r) { return r.dataset.zone === z; }); }
+  function select(id, opts) {
+    selected = id;
+    var row = rows.filter(function (r) { return r.dataset.id === id; })[0];
+    var zone = row.dataset.zone, group = inZone(zone), index = group.indexOf(row);
+    rows.forEach(function (r) {
+      var on = r === row;
+      r.classList.toggle("is-selected", on);
+      r.querySelector(".name button").setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    markers.forEach(function (m) { m.setAttribute("aria-pressed", m.dataset.zone === zone ? "true" : "false"); });
+    zones.forEach(function (c) { c.classList.toggle("is-selected", c.dataset.zone === zone); });
+    var q = function (k) { return preview.querySelector('[data-p="' + k + '"]'); };
+    q("zone").textContent = ZONES[zone];
+    q("name").textContent = row.querySelector(".name button").textContent;
+    q("place").innerHTML = row.querySelector(".place").innerHTML;
+    q("rates").innerHTML = row.querySelector(".rates").innerHTML;
+    var fit = row.querySelector(".fit");
+    q("fit").className = fit.className; q("fit").innerHTML = fit.innerHTML;
+    var pager = q("pager");
+    pager.hidden = group.length < 2;
+    q("count").textContent = (index + 1) + " / " + group.length;
+    pager.querySelector('[data-step="-1"]').disabled = index === 0;
+    pager.querySelector('[data-step="1"]').disabled = index === group.length - 1;
+    if (opts && opts.reveal && row.offsetParent) {
+      var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      row.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+    }
+  }
+  rows.forEach(function (r) {
+    r.addEventListener("click", function (e) { if (!e.target.closest("a")) select(r.dataset.id); });
+  });
+  markers.forEach(function (m) {
+    m.addEventListener("click", function () {
+      var group = inZone(m.dataset.zone);
+      var current = group.filter(function (r) { return r.dataset.id === selected; })[0];
+      select((current || group[0]).dataset.id, { reveal: true });
+    });
+  });
+  preview.querySelectorAll("[data-step]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var row = rows.filter(function (r) { return r.dataset.id === selected; })[0];
+      var group = inZone(row.dataset.zone), i = group.indexOf(row) + Number(b.dataset.step);
+      if (group[i]) select(group[i].dataset.id, { reveal: true });
+    });
+  });
+  /* Mobile: Liste / Carte. */
+  var explore = document.getElementById("explore");
+  document.querySelectorAll(".display button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      explore.classList.toggle("show-map", b.dataset.view === "map");
+      place();
+      document.querySelectorAll(".display button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    });
+  });
+  /* Markers follow their zone on the drawn base, whatever the panel's shape. */
+  var base = document.querySelector(".map-base"), panel = document.querySelector(".map-view");
+  function place() {
+    var m = base.getScreenCTM(), r = panel.getBoundingClientRect();
+    if (!m || !r.width) return;
+    markers.forEach(function (k) {
+      var pt = base.createSVGPoint(); pt.x = +k.dataset.x; pt.y = +k.dataset.y;
+      var p = pt.matrixTransform(m);
+      k.style.left = (p.x - r.left) + "px"; k.style.top = (p.y - r.top) + "px";
+    });
+  }
+  /* The split fills the viewport below the head. */
+  function fit() { document.documentElement.style.setProperty("--head", document.getElementById("head").offsetHeight + "px"); place(); }
+  fit(); addEventListener("resize", fit);
+  if (document.fonts) document.fonts.ready.then(fit);
+  select(selected);
+})();
+</script>
+</body>
+</html>

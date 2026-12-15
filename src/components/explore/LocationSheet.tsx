@@ -66,7 +66,7 @@ export default function LocationSheet({
 
   const canApply = !draft.near || Boolean(found);
   const row =
-    "flex w-full min-h-14 items-center gap-3 rounded-2xl border-2 px-4 py-3 text-start transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+    "flex w-full min-h-14 items-center gap-3 rounded-2xl border-2 px-4 py-3 text-start transition-colors duration-150 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring";
 
   return mapOpen && open ? (
     <PointLocationSheet
@@ -103,7 +103,7 @@ export default function LocationSheet({
         >
           <Navigation className="size-5 shrink-0 text-primary" aria-hidden="true" />
           <span className="min-w-0 flex-1">
-            <span className="block text-[0.9375rem] font-semibold text-foreground">{t("needFlow.location.nearby")}</span>
+            <span className="block text-ui font-semibold text-foreground">{t("needFlow.location.nearby")}</span>
             <span className="block text-sm text-muted-foreground">{t("explore.place.nearHint")}</span>
           </span>
           {draft.near && found && <Check className="size-5 shrink-0 text-primary" aria-hidden="true" />}
@@ -153,7 +153,7 @@ export default function LocationSheet({
         >
           <MapPin className="size-5 shrink-0 text-primary" aria-hidden="true" />
           <span className="min-w-0 flex-1">
-            <span className="block text-[0.9375rem] font-semibold text-foreground">{t("needFlow.location.manual")}</span>
+            <span className="block text-ui font-semibold text-foreground">{t("needFlow.location.manual")}</span>
             <span className="block text-sm text-muted-foreground">{t(withCommune ? "needFlow.location.manualHint" : "explore.place.manualWilaya")}</span>
           </span>
         </button>

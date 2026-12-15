@@ -3,7 +3,10 @@
    "read"; unread is per space; only the visitor's own sitter profile can
    answer; an example profile says nobody will read it.
    Nidz 1.7: the test tools sit in Paramètres › Gestion du compte, and the
-   sitter space opens on its feed. */
+   sitter space opens on its feed.
+   Updated in ETHALA 1.5: unchanged checks, at the phone width this lot opens
+   at — where a conversation is still a screen of its own. From 1024 px it
+   opens beside the list (D05); that is covered by lot22 section 10. */
 import { ACCOUNT, BASE, check, clean, done, open, publishedSitter, seedState, storedState } from "./lib.mjs";
 
 const FAKE = /\b(sent|delivered|seen|read by|envoyé|délivré|vu par|lu par)\b|message envoyé|a lu votre/i;

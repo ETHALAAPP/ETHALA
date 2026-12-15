@@ -35,7 +35,7 @@ export function MatchReasonList({
   if (tokens.length === 0 && absences.length === 0 && !trailing?.length) return null;
 
   return (
-    <ul role="list" className={cn("flex flex-wrap items-center gap-1.5 text-[0.8125rem]", className)}>
+    <ul role="list" className={cn("flex flex-wrap items-center gap-1.5 text-caption", className)}>
       {tokens.map((reason) => (
         <li
           key={reasonKey(reason)}

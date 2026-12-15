@@ -1,0 +1,66 @@
+{
+ "390": {
+  "backwards_t100": "matrix(1, 0, 0, 1, 0, 0.526992)",
+  "backwards": {
+   "cls": "page page-in",
+   "transformComputed": "none",
+   "fill": "backwards",
+   "anim": "page-in 0.22s",
+   "checkTransform": "none ✓",
+   "checkBar": "oui ✓",
+   "barBottomGap": 0
+  },
+  "both_t100": "matrix(1, 0, 0, 1, 0, 0.294725)",
+  "both": {
+   "cls": "page page-in-both",
+   "transformComputed": "matrix(1, 0, 0, 1, 0, 0)",
+   "fill": "both",
+   "anim": "page-in 0.22s",
+   "checkTransform": "matrix(1, 0, 0, 1, 0, 0) ✗",
+   "checkBar": "non ✗ (457 px sous le cadre)",
+   "barBottomGap": 457
+  },
+  "requests": {
+   "cls": "page page-in",
+   "transformComputed": "none",
+   "fill": "backwards",
+   "anim": "page-in 0.22s",
+   "checkTransform": "none ✓",
+   "checkBar": "sans objet (pas de barre sur cet écran)",
+   "barBottomGap": null
+  },
+  "docW": 390
+ },
+ "1440": {
+  "backwards_t100": "matrix(1, 0, 0, 1, 0, 0.294598)",
+  "backwards": {
+   "cls": "page page-in",
+   "transformComputed": "none",
+   "fill": "backwards",
+   "anim": "page-in 0.22s",
+   "checkTransform": "none ✓",
+   "checkBar": "oui ✓",
+   "barBottomGap": 0
+  },
+  "both_t100": "matrix(1, 0, 0, 1, 0, 0.526597)",
+  "both": {
+   "cls": "page page-in-both",
+   "transformComputed": "matrix(1, 0, 0, 1, 0, 0)",
+   "fill": "both",
+   "anim": "page-in 0.22s",
+   "checkTransform": "matrix(1, 0, 0, 1, 0, 0) ✗",
+   "checkBar": "non ✗ (473 px sous le cadre)",
+   "barBottomGap": 473
+  },
+  "requests": {
+   "cls": "page page-in",
+   "transformComputed": "none",
+   "fill": "backwards",
+   "anim": "page-in 0.22s",
+   "checkTransform": "none ✓",
+   "checkBar": "sans objet (pas de barre sur cet écran)",
+   "barBottomGap": null
+  },
+  "docW": 1440
+ }
+}
