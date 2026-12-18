@@ -82,7 +82,7 @@ export default function Welcome() {
           gives way (14.5em, measured) so the language control — the one a
           visitor who cannot read this page needs — stays on screen. */}
       <header className="entry-wrap entry-bar [container-type:inline-size]">
-        <BrandMark nameClassName="[@container_(max-width:14.5em)]:hidden" />
+        <BrandMark className="[&>img]:size-[2.375rem]" nameClassName="[@container_(max-width:14.5em)]:hidden" />
         {/* Quiet on the entry paper: ink, no white chip or shadow — the only
             raised objects here are the actions (ETHALA 1.5 finish review). */}
         <LanguageSwitcher withCode className="bg-transparent shadow-none hover:bg-foreground/[0.06] data-[state=open]:bg-foreground/[0.06]" />
