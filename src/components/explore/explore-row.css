@@ -1,6 +1,28 @@
+.sitter-list {
+  position: relative;
+  overflow: hidden;
+  overflow-anchor: none;
+  margin-inline: -16px;
+  padding-inline: 16px;
+  scroll-padding-top: 16px;
+  scroll-snap-type: y mandatory;
+}
+.sitter-list[data-sliding] {
+  scroll-snap-type: none;
+}
+.sitter-list::after {
+  content: "";
+  display: block;
+  height: 100%;
+}
+.sitter-list:has(> li:nth-child(2)) {
+  touch-action: pan-x pinch-zoom;
+}
 .sitter-result {
   position: relative;
   margin-block: 16px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 .sitter-sheet {
   position: relative;

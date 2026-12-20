@@ -1,0 +1,74 @@
+import { ACCOUNT, BASE, check, done, open, seedState } from "./lib.mjs";
+
+for (const width of [1308, 390]) {
+  const { page, context } = await open({
+    lang: "fr", viewport: { width, height: 836 },
+    state: seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false } }),
+  });
+  await page.goto(BASE + "/?view=explore");
+  const rows = page.locator("[data-row-id]");
+  await rows.first().waitFor();
+  await page.waitForTimeout(450);
+  const ids = await rows.evaluateAll(nodes => nodes.map(n => n.dataset.rowId));
+  const aligned = async id => {
+    await page.waitForTimeout(500);
+    return page.locator('[data-row-id="' + id + '"]').evaluate(el =>
+      window.scrollY === 0 && Math.abs(el.getBoundingClientRect().top - el.parentElement.getBoundingClientRect().top - 16) < 2);
+  };
+  check("No decorative ticks " + width, await page.locator("[data-tick]").count() === 0);
+  if (width > 1000) {
+    await page.mouse.move(245, 480);
+    for (const dy of [110, 98, 75, 51, 24, 9, 3]) await page.mouse.wheel(0, dy);
+    check("Inertia advances one card", await aligned(ids[1]));
+    await page.mouse.wheel(0, 100);
+    await page.waitForTimeout(90);
+    await page.mouse.wheel(0, -100);
+    check("Reverse mid-flight", await aligned(ids[1]));
+    await page.mouse.wheel(0, -100);
+    check("Back to first", await aligned(ids[0]));
+    await page.mouse.wheel(0, -100);
+    check("First to last", await aligned(ids.at(-1)));
+    await page.mouse.wheel(0, 100);
+    check("Last to first", await aligned(ids[0]));
+    await page.reload();
+    await rows.first().waitFor();
+    check("Reload keeps the loop position", await aligned(ids[0]));
+    await page.locator('[data-row-id="' + ids[0] + '"] a').first().click();
+    await page.waitForURL(/\/sitters\//);
+    await page.goBack();
+    await rows.first().waitFor();
+    check("Back restores the loop position", await aligned(ids[0]));
+  } else {
+    const session = await context.newCDPSession(page);
+    const touch = (type, y) => session.send("Input.dispatchTouchEvent", {
+      type, touchPoints: y ? [{ x: 160, y }] : [],
+    });
+    await touch("touchStart", 620);
+    for (let y = 590; y > 65; y -= 36) await touch("touchMove", y);
+    await touch("touchEnd");
+    check("One long swipe advances one card", await aligned(ids[1]));
+    await touch("touchStart", 455);
+    await touch("touchMove", 545);
+    await touch("touchEnd");
+    check("Reverse swipe snaps to the same origin", await aligned(ids[0]));
+    await page.goto(BASE + "/?view=explore&display=map");
+  }
+  const marker = page.locator("[data-cartouche][data-sitter-id]:visible").last();
+  await marker.waitFor({ timeout: 10000 });
+  const id = await marker.getAttribute("data-sitter-id");
+  await marker.click();
+  check("Marker brings corresponding card into view " + width, await rows.first().isVisible() && await aligned(id));
+  if (width > 1000) {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(BASE + "/?view=explore&species=dog&care=atOwner");
+    await rows.first().waitFor();
+    const pair = await rows.evaluateAll(nodes => nodes.map(n => n.dataset.rowId));
+    await page.mouse.move(230, 485);
+    await page.mouse.wheel(0, 100);
+    check("Filtered pair, second result", pair.length === 2 && await aligned(pair[1]));
+    await page.mouse.wheel(0, 100);
+    check("Filtered pair loops with reduced motion", await aligned(pair[0]));
+  }
+  await context.close();
+}
+await done();

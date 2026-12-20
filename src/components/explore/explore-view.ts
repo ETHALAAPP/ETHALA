@@ -10,13 +10,13 @@
 
 export const EXPLORE_VIEW_KEY = "ethala.explore.view";
 
-export type ExploreView = { key: string; selected: string | null; scroll: number };
+export type ExploreView = { key: string; selected: string | null; scroll: number; first?: string; card?: string };
 
 const MAX_ID = 120;
 const MAX_SCROLL = 1_000_000;
 
 export function serializeExploreView(view: ExploreView): string {
-  return JSON.stringify({ v: 1, key: view.key, selected: view.selected, scroll: view.scroll });
+  return JSON.stringify({ v: 1, key: view.key, selected: view.selected, scroll: view.scroll, first: view.first, card: view.card });
 }
 
 export function parseExploreView(raw: string | null, key: string): ExploreView | null {
@@ -36,7 +36,9 @@ export function parseExploreView(raw: string | null, key: string): ExploreView |
   else if (picked !== null) return null;
   const scroll = v.scroll;
   if (typeof scroll !== "number" || !Number.isFinite(scroll) || scroll < 0 || scroll > MAX_SCROLL) return null;
-  return { key, selected, scroll: Math.round(scroll) };
+  const first = typeof v.first === "string" && v.first.length > 0 && v.first.length <= MAX_ID ? v.first : undefined;
+  const card = typeof v.card === "string" && v.card.length > 0 && v.card.length <= MAX_ID ? v.card : undefined;
+  return { key, selected, scroll: Math.round(scroll), ...(first && { first }), ...(card && { card }) };
 }
 
 export function readExploreView(key: string): ExploreView | null {

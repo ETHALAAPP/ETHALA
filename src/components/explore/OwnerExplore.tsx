@@ -40,7 +40,7 @@ import { formatDZD } from "@/utils/format";
 
 import ExploreBar, { type ExploreDisplay } from "./ExploreBar";
 import ExploreMap from "./ExploreMap";
-import { useScrollReveal } from "@/hooks/use-scroll-reveal";
+import { useSitterLoop } from "./use-sitter-loop";
 import ExploreRow from "./ExploreRow";
 import ExploreSheet from "./ExploreSheet";
 import LocationSheet from "./LocationSheet";
@@ -198,24 +198,12 @@ export default function OwnerExplore({
   const selectedResult = selected ? results.find((r) => r.sitter.id === selected) ?? null : null;
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [revealToken, setRevealToken] = useState(0);
-  const revealList = useScrollReveal();
   const rows = useRef(new Map<string, HTMLLIElement>());
   const bar = useRef<HTMLDivElement>(null);
   const stripLink = useRef<HTMLAnchorElement>(null);
-  const reduceMotion = state.preferences.reduceMotion;
-
-  /** Scrolls the page so the row stands clear of the sticky bar (and of the
-      phone's tab bar), only when it does not already. */
-  const bringRowIntoView = useCallback((id: string) => {
-    const row = rows.current.get(id);
-    if (!row) return;
-    const rect = row.getBoundingClientRect();
-    const top = (bar.current?.getBoundingClientRect().bottom ?? 0) + 12;
-    const bottom = window.innerHeight - (wide ? 16 : TAB_BAR_PX);
-    if (rect.top >= top && rect.bottom <= bottom) return;
-    const still = reduceMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: Math.max(0, window.scrollY + rect.top - top), behavior: still ? "auto" : "smooth" });
-  }, [wide, reduceMotion]);
+  const { list, first, align, active } = useSitterLoop(resultIds, bar, showList, state.preferences.reduceMotion, restored?.first, restored?.card);
+  const offset = first ? results.findIndex(r => r.sitter.id === first) : 0;
+  const ordered = offset > 0 ? [...results.slice(offset), ...results.slice(0, offset)] : results;
 
   /* Pressing the selected one again releases it (`aria-pressed`). */
   const selectFromList = (id: string) => {
@@ -223,26 +211,26 @@ export default function OwnerExplore({
     setPicked(next);
     if (next) setRevealToken((n) => n + 1);
   };
-  const selectFromMap = (id: string) => {
-    const next = selected === id ? null : id;
-    setPicked(next);
-    if (next && wide) requestAnimationFrame(() => bringRowIntoView(next));
-  };
-
-  /* « Voir dans la liste » on a phone: the list comes back with the row in
-     view and its name focused. */
   const pendingRow = useRef<string | null>(null);
-  const showInList = () => {
-    pendingRow.current = selected;
-    write(criteria, { display: "list" });
+  const selectFromMap = (id: string) => {
+    setPicked(id);
+    if (wide) {
+      const row = rows.current.get(id);
+      if (row) align(row);
+    } else {
+      pendingRow.current = id;
+      write(criteria, { display: "list" });
+    }
   };
-  useEffect(() => {
+  useLayoutEffect(() => {
     const id = pendingRow.current;
-    if (!id || display !== "list") return;
+    if (!id || !showList) return;
     pendingRow.current = null;
-    bringRowIntoView(id);
-    rows.current.get(id)?.querySelector<HTMLButtonElement>("h2 button")?.focus({ preventScroll: true });
-  }, [display, bringRowIntoView]);
+    const row = rows.current.get(id);
+    if (!row) return;
+    align(row);
+    row.querySelector<HTMLButtonElement>("h2 button")?.focus({ preventScroll: true });
+  }, [showList, align]);
 
   /* The scroll position, followed while here: read when leaving, because by
      then the next screen may already have changed it. */
@@ -263,21 +251,29 @@ export default function OwnerExplore({
       cancelAnimationFrame(frame);
     };
   }, [pathname]);
-  const view = useRef({ key: viewKey, selected });
+  const view = useRef({ key: viewKey, first, selected });
   useLayoutEffect(() => {
-    view.current = { key: viewKey, selected };
-  }, [viewKey, selected]);
+    view.current = { key: viewKey, first, selected };
+  }, [viewKey, first, selected]);
   useEffect(() => {
-    writeExploreView({ key: viewKey, selected, scroll: lastScroll.current });
-  }, [viewKey, selected]);
-  /* A layout cleanup runs inside the commit that removes the screen, before
-     any scroll the next one causes. */
-  useLayoutEffect(() => () => writeExploreView({ ...view.current, scroll: lastScroll.current }), []);
+    writeExploreView({ key: viewKey, first, selected, card: active.current, scroll: lastScroll.current });
+  }, [viewKey, first, selected, active]);
+  // Full reloads don't run React cleanup. Keep the offset paired with the
+  // current order on both pagehide and ordinary in-app navigation.
+  useLayoutEffect(() => {
+    const save = () => writeExploreView({ ...view.current, card: active.current, scroll: lastScroll.current });
+    window.addEventListener("pagehide", save);
+    return () => {
+      window.removeEventListener("pagehide", save);
+      save();
+    };
+  }, [active]);
   /* Following « Voir le profil »: that sitter is the selection to come back to. */
   const leave = (id: string) => {
+    active.current = id;
     lastScroll.current = window.scrollY;
-    view.current = { key: viewKey, selected: id };
-    writeExploreView({ key: viewKey, selected: id, scroll: lastScroll.current });
+    view.current = { key: viewKey, first, selected: id };
+    writeExploreView({ key: viewKey, first, selected: id, card: active.current, scroll: lastScroll.current });
   };
 
   // Restore the list ourselves after it mounts. Native POP restoration would
@@ -296,6 +292,20 @@ export default function OwnerExplore({
     if (!id) return;
     const target = !wide && display === "map" ? stripLink.current : rows.current.get(id)?.querySelector<HTMLAnchorElement>("a[href]");
     target?.focus({ preventScroll: true });
+    // The sticky header can finish sizing after the initial layout on mobile.
+    if (restored.scroll > 0) {
+      const observer = new ResizeObserver(() => {
+        if (document.documentElement.scrollHeight - innerHeight < restored.scroll) return;
+        observer.disconnect();
+        window.scrollTo({ top: restored.scroll, behavior: "instant" });
+      });
+      observer.observe(document.body);
+      const limit = window.setTimeout(() => observer.disconnect(), 500);
+      return () => {
+        clearTimeout(limit);
+        observer.disconnect();
+      };
+    }
     // Once, on arrival.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -387,7 +397,6 @@ export default function OwnerExplore({
       search={search}
       selected={r.sitter.id === selected}
       hot={r.sitter.id === hoverId}
-      showTick={wide}
       onSelect={selectFromList}
       onHover={setHoverId}
       onLeave={leave}
@@ -493,8 +502,8 @@ export default function OwnerExplore({
                 }
               />
             ) : (
-              <ul role="list" ref={revealList}>
-                {results.map(row)}
+              <ul role="list" ref={list} className="sitter-list">
+                {ordered.map(row)}
               </ul>
             )}
           </div>
@@ -568,7 +577,7 @@ export default function OwnerExplore({
                   </Link>
                   <button
                     type="button"
-                    onClick={showInList}
+                    onClick={() => selectFromMap(selectedResult.sitter.id)}
                     className="inline-flex min-h-11 items-center text-sm font-semibold text-foreground underline underline-offset-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-ring"
                   >
                     {t("map.showInList")}
