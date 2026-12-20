@@ -6,8 +6,9 @@ for (const [width, lang, reducedMotion] of [[1440,"fr","no-preference"],[390,"ar
   await page.goto(BASE + "/?view=explore");
   const row = page.locator("[data-row-id]").nth(3);
   const id = await row.getAttribute("data-row-id");
-  await row.evaluate(el=>el.scrollIntoView({block:"center"}));
-  await page.waitForTimeout(320);
+  await page.locator(".sitter-list").focus();
+  for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowDown");
+  await page.waitForSelector(".sitter-list:not([data-moving]) [data-current]");
   const sizes = el => [".sitter-portrait", ".sitter-rate"].map(selector => {
     const item = el.querySelector(selector);
     return [item.offsetWidth, item.offsetHeight];

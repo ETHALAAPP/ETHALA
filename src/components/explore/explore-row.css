@@ -1,28 +1,32 @@
 .sitter-list {
+  --snap-accent: #0b4c46;
   position: relative;
-  overflow: hidden;
-  overflow-anchor: none;
+  isolation: isolate;
+  overflow: clip;
   margin-inline: -16px;
-  padding-inline: 16px;
-  scroll-padding-top: 16px;
-  scroll-snap-type: y mandatory;
+  outline: none;
 }
-.sitter-list[data-sliding] {
-  scroll-snap-type: none;
-}
-.sitter-list::after {
-  content: "";
-  display: block;
-  height: 100%;
+.sitter-list:focus-visible {
+  outline: 2px solid var(--snap-accent);
+  outline-offset: -3px;
+  border-radius: 24px;
 }
 .sitter-list:has(> li:nth-child(2)) {
   touch-action: pan-x pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
 }
-.sitter-result {
-  position: relative;
-  margin-block: 16px;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
+.sitter-list[data-dragging], .sitter-list[data-dragging] * { cursor: grabbing; }
+.sitter-list img { -webkit-user-drag: none; }
+.sitter-list .sitter-result {
+  position: absolute;
+  top: calc(50% - 58px);
+  inset-inline: 16px;
+  transform-origin: center;
+}
+.sitter-list:is([data-moving], [data-dragging]) .sitter-sheet {
+  transform: none !important;
 }
 .sitter-sheet {
   position: relative;

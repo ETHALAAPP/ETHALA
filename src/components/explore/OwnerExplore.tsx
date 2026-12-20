@@ -7,7 +7,6 @@ import { ChipGroup } from "@/components/shared/Chip";
 import EmptyState from "@/components/shared/EmptyState";
 import NativeSelect from "@/components/shared/NativeSelect";
 import { DateRangeField } from "@/components/shared/fields";
-import { DemoNotice } from "@/components/shared/trust";
 import { SPECIES_ICON } from "@/components/shared/species";
 import { useReasonLabel } from "@/components/sitter/use-reason-label";
 import { Button } from "@/components/ui/button";
@@ -201,9 +200,7 @@ export default function OwnerExplore({
   const rows = useRef(new Map<string, HTMLLIElement>());
   const bar = useRef<HTMLDivElement>(null);
   const stripLink = useRef<HTMLAnchorElement>(null);
-  const { list, first, align, active } = useSitterLoop(resultIds, bar, showList, state.preferences.reduceMotion, restored?.first, restored?.card);
-  const offset = first ? results.findIndex(r => r.sitter.id === first) : 0;
-  const ordered = offset > 0 ? [...results.slice(offset), ...results.slice(0, offset)] : results;
+  const { list, align, active } = useSitterLoop(resultIds, bar, showList, state.preferences.reduceMotion, restored?.card);
 
   /* Pressing the selected one again releases it (`aria-pressed`). */
   const selectFromList = (id: string) => {
@@ -228,8 +225,7 @@ export default function OwnerExplore({
     pendingRow.current = null;
     const row = rows.current.get(id);
     if (!row) return;
-    align(row);
-    row.querySelector<HTMLButtonElement>("h2 button")?.focus({ preventScroll: true });
+    align(row, true);
   }, [showList, align]);
 
   /* The scroll position, followed while here: read when leaving, because by
@@ -251,13 +247,13 @@ export default function OwnerExplore({
       cancelAnimationFrame(frame);
     };
   }, [pathname]);
-  const view = useRef({ key: viewKey, first, selected });
+  const view = useRef({ key: viewKey, selected });
   useLayoutEffect(() => {
-    view.current = { key: viewKey, first, selected };
-  }, [viewKey, first, selected]);
+    view.current = { key: viewKey, selected };
+  }, [viewKey, selected]);
   useEffect(() => {
-    writeExploreView({ key: viewKey, first, selected, card: active.current, scroll: lastScroll.current });
-  }, [viewKey, first, selected, active]);
+    writeExploreView({ key: viewKey, selected, card: active.current, scroll: lastScroll.current });
+  }, [viewKey, selected, active]);
   // Full reloads don't run React cleanup. Keep the offset paired with the
   // current order on both pagehide and ordinary in-app navigation.
   useLayoutEffect(() => {
@@ -272,8 +268,8 @@ export default function OwnerExplore({
   const leave = (id: string) => {
     active.current = id;
     lastScroll.current = window.scrollY;
-    view.current = { key: viewKey, first, selected: id };
-    writeExploreView({ key: viewKey, first, selected: id, card: active.current, scroll: lastScroll.current });
+    view.current = { key: viewKey, selected: id };
+    writeExploreView({ key: viewKey, selected: id, card: active.current, scroll: lastScroll.current });
   };
 
   // Restore the list ourselves after it mounts. Native POP restoration would
@@ -474,9 +470,6 @@ export default function OwnerExplore({
                 </button>
               </p>
             )}
-            {/* Scoped to the fixtures: once the visitor's own profile is listed,
-                a blanket « fictional » would call it invented. */}
-            {results.some((r) => r.sitter.isDemoFixture) && <DemoNotice compact className="mb-3" title={t("search.demo.title")} body={t("search.demo.body")} />}
             {results.length === 0 ? (
               <EmptyState
                 icon={SearchX}
@@ -502,9 +495,12 @@ export default function OwnerExplore({
                 }
               />
             ) : (
-              <ul role="list" ref={list} className="sitter-list">
-                {ordered.map(row)}
-              </ul>
+              <>
+                <ul role="list" aria-label={countText} tabIndex={0} ref={list} className="sitter-list">
+                  {results.map(row)}
+                </ul>
+                <span className="sr-only" aria-live="polite" aria-atomic="true" />
+              </>
             )}
           </div>
         )}

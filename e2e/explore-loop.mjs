@@ -1,6 +1,6 @@
 import { ACCOUNT, BASE, check, done, open, seedState } from "./lib.mjs";
 
-for (const width of [1308, 390]) {
+for (const width of [1308, 375]) {
   const { page, context } = await open({
     lang: "fr", viewport: { width, height: 836 },
     state: seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false } }),
@@ -13,7 +13,7 @@ for (const width of [1308, 390]) {
   const aligned = async id => {
     await page.waitForTimeout(500);
     return page.locator('[data-row-id="' + id + '"]').evaluate(el =>
-      window.scrollY === 0 && Math.abs(el.getBoundingClientRect().top - el.parentElement.getBoundingClientRect().top - 16) < 2);
+      window.scrollY === 0 && el.hasAttribute("data-current") && Math.abs(el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2 - el.parentElement.getBoundingClientRect().top - el.parentElement.clientHeight / 2) < 2);
   };
   check("No decorative ticks " + width, await page.locator("[data-tick]").count() === 0);
   if (width > 1000) {
@@ -30,6 +30,14 @@ for (const width of [1308, 390]) {
     check("First to last", await aligned(ids.at(-1)));
     await page.mouse.wheel(0, 100);
     check("Last to first", await aligned(ids[0]));
+    await page.mouse.move(100, 610);
+    await page.mouse.down();
+    await page.mouse.move(100, 465, { steps: 10 });
+    await page.mouse.up();
+    check("Independent mouse drag", await aligned(ids[1]));
+    await page.locator(".sitter-list").focus();
+    await page.keyboard.press("ArrowUp");
+    check("Keyboard previous", await aligned(ids[0]));
     await page.reload();
     await rows.first().waitFor();
     check("Reload keeps the loop position", await aligned(ids[0]));
@@ -69,6 +77,7 @@ for (const width of [1308, 390]) {
     await page.mouse.wheel(0, 100);
     check("Filtered pair loops with reduced motion", await aligned(pair[0]));
   }
+  check("No browser errors " + width, !page.errors.length);
   await context.close();
 }
 await done();

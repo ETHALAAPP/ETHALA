@@ -1,156 +1,190 @@
-import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { flushSync } from "react-dom";
+import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 
-/** Keep one real, focusable row per sitter. Only rotate the keyed rows at
- * the ends, preserving the outgoing card's position before the next paint. */
+// Enrichr Infinite Snap Cards · https://enrichr.dev/elements/infinite-snap-cards.json
+// The five presentation slots wrap over the full result set, never a sliced search.
+const options = { count: 5, spread: 0.4, scale: 0.8, fade: 0.5, sensitivity: 1 };
+
 export function useSitterLoop(
   ids: Set<string>,
   bar: RefObject<HTMLDivElement>,
   visible: boolean,
   reduced: boolean,
-  restoredFirst?: string,
   restoredCard?: string,
 ) {
   const list = useRef<HTMLUListElement>(null);
-  const [rotation, setRotation] = useState({ ids, first: restoredFirst });
-  if (rotation.ids !== ids) setRotation({ ids, first: undefined });
-  const first = rotation.ids === ids ? rotation.first : undefined;
   const active = useRef(restoredCard);
-  const motion = useRef<{ frame: number; target: HTMLElement } | null>(null);
-  const stop = useCallback(() => {
-    if (motion.current) cancelAnimationFrame(motion.current.frame);
-    motion.current = null;
-  }, []);
-  const align = useCallback((target: HTMLElement) => {
-    const node = list.current;
-    if (!node) return;
-    stop();
-    active.current = target.dataset.rowId;
-    node.dataset.sliding = "";
-    const start = node.scrollTop;
-    const distance = target.getBoundingClientRect().top - node.getBoundingClientRect().top - 16;
-    const scroll = (progress: number) => {
-      node.scrollTop = start + distance * progress;
-      if (progress === 1) delete node.dataset.sliding;
-    };
-    if (reduced || matchMedia("(prefers-reduced-motion: reduce)").matches || Math.abs(distance) < 1) {
-      scroll(1);
-      return;
-    }
-    const began = performance.now();
-    const tick = (time: number) => {
-      const progress = Math.max(0, Math.min(1, (time - began) / 360));
-      scroll(1 - (1 - progress) ** 3);
-      motion.current = progress < 1 ? { frame: requestAnimationFrame(tick), target } : null;
-    };
-    motion.current = { frame: requestAnimationFrame(tick), target };
-  }, [reduced, stop]);
+  const navigate = useRef<(row: HTMLElement, focus: boolean) => void>();
+  const align = useCallback((row: HTMLElement, focus = false) => navigate.current?.(row, focus), []);
 
   useLayoutEffect(() => {
     const node = list.current;
-    if (!visible || !node) return;
-    const measure = () => {
-      const available = innerHeight - node.getBoundingClientRect().top - window.scrollY - 12;
-      const tallest = Math.max(...Array.from(node.children, el => el.getBoundingClientRect().height));
-      node.style.height = Math.ceil(Math.max(tallest + 32, available)) + "px";
+    if (!visible || !node || !ids.size) return;
+    const cards = Array.from(node.children) as HTMLElement[];
+    const n = cards.length;
+    const media = matchMedia("(prefers-reduced-motion: reduce)");
+    const still = () => reduced || media.matches;
+    const wrap = (i: number) => ((i % n) + n) % n;
+    let target = Math.max(0, cards.findIndex(el => el.dataset.rowId === active.current));
+    let pos = target, frame = 0, step = 1, shown = -1, fit = 1;
+    let painted = new Set(cards.keys());
+    const status = node.nextElementSibling;
+    const render = () => {
+      const center = Math.round(pos);
+      const index = wrap(center);
+      const next = new Set<number>();
+      const count = Math.min(n, options.count);
+      const from = Math.round(pos - (count - 1) / 2);
+      for (let slot = from; slot < from + count; slot++) {
+        const i = wrap(slot);
+        const el = cards[i];
+        const d = slot - pos, distance = Math.abs(d);
+        next.add(i);
+        el.style.transform = `translate3d(0, calc(-50% + ${d * step}px), 0) scale(${fit * Math.max(.5, 1 - distance * .13)})`;
+        el.style.opacity = String(Math.max(0, 1 - distance * options.fade));
+        el.style.zIndex = String(100 - Math.round(distance * 10));
+        el.style.visibility = "visible";
+      }
+      for (const i of painted) if (!next.has(i)) cards[i].style.visibility = "hidden";
+      painted = next;
+      if (shown === index) return;
+      if (shown >= 0 && cards[shown].contains(document.activeElement)) node.focus({ preventScroll: true });
+      shown = index;
+      cards.forEach((el, i) => {
+        el.inert = i !== index;
+        el.toggleAttribute("data-current", i === index);
+      });
+      if (status) status.textContent = `${cards[index].querySelector("h2")?.textContent}, ${index + 1} / ${n}`;
     };
-    measure();
+    const measure = () => {
+      const h = Math.max(...cards.map(el => el.offsetHeight));
+      const space = innerHeight - node.getBoundingClientRect().top - scrollY - 12;
+      fit = options.scale * Math.min(1, Math.max(.88, (space - 16) / h));
+      step = Math.max(24, h * fit * options.spread);
+      node.style.height = Math.ceil(Math.max(h * fit + 16, space)) + "px";
+      render();
+    };
+    const go = (destination: number, focus = false) => {
+      cancelAnimationFrame(frame);
+      target = destination;
+      active.current = cards[wrap(target)].dataset.rowId;
+      const start = pos, began = performance.now();
+      const finish = () => {
+        pos = target = wrap(target);
+        frame = 0;
+        delete node.dataset.moving;
+        render();
+        if (focus) cards[target].querySelector<HTMLButtonElement>("h2 button")?.focus({ preventScroll: true });
+      };
+      if (still() || Math.abs(start - target) < .001) return finish();
+      node.dataset.moving = "";
+      const tick = (now: number) => {
+        const t = Math.max(0, (now - began) / 335);
+        if (t >= 1) return finish();
+        pos = target + (start - target) * (1 - t) ** 3;
+        render();
+        frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+    };
+    navigate.current = (row, focus) => {
+      const i = cards.indexOf(row);
+      if (i >= 0) go(i + n * Math.round((pos - i) / n), focus);
+    };
+
+    // No idle timer or animation lock. Ignore the momentum tail of one input.
+    let last = -Infinity, previous = 0;
+    let drag: { id: number; x: number; y: number; origin: number; moved: boolean } | null = null;
+    let suppressClick = false;
+    const wheel = (e: WheelEvent) => {
+      if (n < 2 || e.ctrlKey || e.shiftKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      e.preventDefault();
+      if (drag?.moved) return;
+      drag = null;
+      const dy = e.deltaY * options.sensitivity * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 400 : 1);
+      const gap = e.timeStamp - last;
+      const fresh = gap > 155 || dy * previous < 0 ||
+        (gap > 55 && Math.abs(dy) >= Math.max(40, Math.abs(previous))) ||
+        (gap > 30 && Math.abs(dy) > Math.max(18, Math.abs(previous) * 3));
+      previous = dy;
+      last = e.timeStamp;
+      if (fresh) go(target + Math.sign(dy));
+    };
+    const down = (e: PointerEvent) => {
+      if (n < 2 || e.button !== 0 || !e.isPrimary) return;
+      suppressClick = false;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, origin: pos, moved: false };
+    };
+    const move = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (e.pointerType === "mouse" && !e.buttons && !drag.moved) {
+        drag = null;
+        return;
+      }
+      const dy = drag.y - e.clientY;
+      if (!drag.moved) {
+        if (Math.abs(dy) < 6 || Math.abs(dy) <= Math.abs(e.clientX - drag.x)) return;
+        drag.moved = true;
+        drag.origin = pos;
+        node.setPointerCapture(e.pointerId);
+        node.dataset.dragging = "";
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      if (still()) return;
+      pos = drag.origin + Math.max(-1, Math.min(1, dy * options.sensitivity / step));
+      if (!frame) frame = requestAnimationFrame(() => { frame = 0; render(); });
+    };
+    const up = (e: PointerEvent) => {
+      // Touch implicitly captures the original child before the list takes over.
+      if (e.type === "lostpointercapture" && e.target !== node) return;
+      if (!drag || e.pointerId !== drag.id) return;
+      const gesture = drag;
+      drag = null;
+      if (!gesture.moved) return;
+      suppressClick = true;
+      delete node.dataset.dragging;
+      const dy = gesture.y - e.clientY;
+      go(target + (e.type === "pointerup" && Math.abs(dy) >= 28 ? Math.sign(dy) : 0));
+    };
+    const click = (e: MouseEvent) => {
+      if (suppressClick && e.detail) {
+        e.preventDefault();
+        e.stopPropagation();
+        suppressClick = false;
+      }
+    };
+    const key = (e: KeyboardEvent) => {
+      if (n < 2 || !["ArrowDown", "ArrowUp"].includes(e.key)) return;
+      e.preventDefault();
+      if (!e.repeat && !drag?.moved) go(target + (e.key === "ArrowDown" ? 1 : -1));
+    };
+    const preference = () => go(target);
+    const controller = new AbortController();
+    const { signal } = controller;
+    node.addEventListener("wheel", wheel, { passive: false, signal });
+    node.addEventListener("pointerdown", down, { signal });
+    node.addEventListener("pointermove", move, { signal });
+    node.addEventListener("pointerup", up, { signal });
+    node.addEventListener("pointercancel", up, { signal });
+    node.addEventListener("lostpointercapture", up, { signal });
+    node.addEventListener("click", click, { capture: true, signal });
+    node.addEventListener("dragstart", e => e.preventDefault(), { signal });
+    node.addEventListener("keydown", key, { signal });
+    window.addEventListener("resize", measure, { signal });
+    media.addEventListener("change", preference, { signal });
     const resize = new ResizeObserver(measure);
     if (bar.current) resize.observe(bar.current);
-    for (const row of node.children) resize.observe(row);
-    for (const row of node.children) {
-      if (row instanceof HTMLElement && row.dataset.rowId === active.current) {
-        node.scrollTop = row.offsetTop - 16;
-        break;
-      }
-    }
-    const step = (direction: number) => {
-      const rows = Array.from(node.children) as HTMLElement[];
-      const top = node.getBoundingClientRect().top + 16;
-      const distance = (el: HTMLElement) => Math.abs(el.getBoundingClientRect().top - top);
-      const current = motion.current?.target ?? rows.reduce((a, b) => distance(a) <= distance(b) ? a : b);
-      const index = rows.indexOf(current);
-      const count = rows.length;
-      const target = rows[(index + direction + count) % count];
-      // Replenish the space below the viewport before the final row reaches
-      // the top. In reverse, prepend the preceding rows at the first edge.
-      if ((direction > 0 && index >= count - 3 && index > 0) || (direction < 0 && index === 0)) {
-        const head = direction < 0 ? rows[Math.max(1, count - 3)] : count > 3 ? rows[index - 1] : current;
-        const y = current.getBoundingClientRect().top;
-        node.dataset.sliding = "";
-        flushSync(() => setRotation({ ids, first: head.dataset.rowId }));
-        node.scrollTop += current.getBoundingClientRect().top - y;
-      }
-      align(target);
-    };
-
-    // A trackpad delivers many events, including a long decaying tail. A
-    // reversal or a fresh impulse can take over before the slide finishes.
-    let lastTime = -Infinity, lastDelta = 0, accumulated = 0, consumed = false;
-    const wheel = (event: WheelEvent) => {
-      if (ids.size < 2 || event.ctrlKey || event.shiftKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-      event.preventDefault();
-      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
-      const gap = event.timeStamp - lastTime;
-      const magnitude = Math.abs(delta);
-      if (gap > 160 || delta * lastDelta < 0 ||
-          (gap > 65 && magnitude >= 40 && magnitude >= Math.abs(lastDelta)) ||
-          (gap > 35 && magnitude > 18 && magnitude > Math.abs(lastDelta) * 3)) {
-        accumulated = 0;
-        consumed = false;
-      }
-      lastTime = event.timeStamp;
-      lastDelta = delta;
-      accumulated += delta;
-      if (!consumed && Math.abs(accumulated) >= 8) {
-        consumed = true;
-        step(Math.sign(delta));
-      }
-    };
-    let start: Touch | null = null;
-    const begin = (e: TouchEvent) => {
-      start = e.touches.length === 1 ? e.touches[0] : null;
-    };
-    const cancel = () => { start = null; };
-    const end = (e: TouchEvent) => {
-      if (!start || ids.size < 2) return;
-      const touch = e.changedTouches[0];
-      const dy = start.clientY - touch.clientY;
-      const dx = start.clientX - touch.clientX;
-      cancel();
-      if (Math.abs(dy) < 32 || Math.abs(dy) <= Math.abs(dx)) return;
-      e.preventDefault();
-      step(Math.sign(dy));
-    };
-    const focus = (event: FocusEvent) => {
-      const row = (event.target as HTMLElement).closest<HTMLElement>("[data-row-id]");
-      if (row && row !== motion.current?.target && (event.target as HTMLElement).matches(":focus-visible")) align(row);
-    };
-    const key = (event: KeyboardEvent) => {
-      if (ids.size < 2 || !["ArrowDown", "ArrowUp"].includes(event.key)) return;
-      event.preventDefault();
-      if (!event.repeat) step(event.key === "ArrowDown" ? 1 : -1);
-    };
-    node.addEventListener("wheel", wheel, { passive: false });
-    node.addEventListener("touchstart", begin, { passive: true });
-    node.addEventListener("touchcancel", cancel);
-    node.addEventListener("touchend", end, { passive: false });
-    window.addEventListener("resize", measure);
-    node.addEventListener("focusin", focus);
-    node.addEventListener("keydown", key);
+    cards.forEach(el => resize.observe(el));
+    measure();
     return () => {
-      stop();
-      delete node.dataset.sliding;
+      controller.abort();
       resize.disconnect();
-      node.removeEventListener("wheel", wheel);
-      node.removeEventListener("touchstart", begin);
-      node.removeEventListener("touchcancel", cancel);
-      node.removeEventListener("touchend", end);
-      window.removeEventListener("resize", measure);
-      node.removeEventListener("focusin", focus);
-      node.removeEventListener("keydown", key);
+      cancelAnimationFrame(frame);
+      navigate.current = undefined;
+      delete node.dataset.moving;
+      delete node.dataset.dragging;
     };
-  }, [align, bar, ids, stop, visible]);
+  }, [bar, ids, reduced, visible]);
 
-  return { list, first, align, active };
+  return { list, align, active };
 }

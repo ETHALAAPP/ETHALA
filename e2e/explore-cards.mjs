@@ -20,22 +20,22 @@ for (const [width,lang,care] of [[1440,"fr",""],[390,"fr","walk"],[320,"ar","atO
       (rtl ? profile.right<=food.left : profile.left>=food.right);
   })));
   check("Cards fit "+width,await rows.evaluateAll(els=>document.body.scrollWidth <= innerWidth && els.every(el=>{
-    // The selection tick intentionally extends into the gutter beside the map.
     const card = el.querySelector("article");
     return card && card.scrollWidth <= card.clientWidth + 2;
   })));
   check("Available rates grouped without empty slots "+width, await rows.evaluateAll(els=>els.every(el=>{
     const prices=el.querySelector(".sitter-prices");
+    const scale=el.getBoundingClientRect().height / el.offsetHeight;
     const rates=[...prices.children];
     return rates.length>0 && rates.every((rate,i)=>
-      Math.abs(rate.getBoundingClientRect().top - (i ? rates[i-1].getBoundingClientRect().bottom + parseFloat(getComputedStyle(prices).rowGap) : prices.getBoundingClientRect().top)) < 1
+      Math.abs(rate.getBoundingClientRect().top - (i ? rates[i-1].getBoundingClientRect().bottom + parseFloat(getComputedStyle(prices).rowGap)*scale : prices.getBoundingClientRect().top)) < 1
     );
   })));
   if(width===1440){
     check("Large portrait and profile below details", await rows.evaluateAll(els=>els.every(el=>{
       const face=el.querySelector(".sitter-portrait")?.getBoundingClientRect();
       const link=el.querySelector("a").getBoundingClientRect();
-      return face?.width===168 && face.left < el.querySelector("h2").getBoundingClientRect().left && face.bottom < link.top;
+      return el.querySelector(".sitter-portrait").offsetWidth===168 && face.left < el.querySelector("h2").getBoundingClientRect().left && face.bottom < link.top;
     })));
     check("Walk duration instead of service name", /45\s*min/.test(await page.locator('[data-row-id="amina-b"] [data-service="walk"]').innerText()));
     await rows.first().hover({position:{x:12,y:20}});
