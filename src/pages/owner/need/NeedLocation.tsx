@@ -11,7 +11,7 @@ import InfoTip from "@/components/shared/InfoTip";
 import { LocationFields } from "@/components/shared/fields";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
 import { Button } from "@/components/ui/button";
-import { checkLocation, normalizeCommuneId, normalizeWilayaId, wilayaName, wilayaPosition } from "@/data/algeria";
+import { placeName, checkLocation, normalizeCommuneId, normalizeWilayaId, wilayaName, wilayaPosition } from "@/data/algeria";
 import { ownerLocation, pointWilaya, publicPoint, type OwnerLocation } from "@/data/location";
 import { criteriaFromNeed, criteriaToParams } from "@/data/criteria";
 import { useDraftField } from "@/hooks/use-form-draft";
@@ -32,6 +32,7 @@ export default function NeedLocation() {
   const flow = useNeedFlow();
   const { state } = useDemo();
   const save = useSave({ scope: SCOPE });
+  const [manual, setManual] = useState(false);
   const [choice, setChoice] = useState<OwnerLocation>(state.need.publicLocation ?? { mode: "administrative" });
   const [sheet, setSheet] = useState<"map" | "gps" | null>(null);
   const [location, setLocation] = useDraftField<{ wilayaCode: string | null; communeCode: string | null }>(
@@ -117,14 +118,14 @@ export default function NeedLocation() {
       >
         <form id={FORM_ID} noValidate className="space-y-6" onSubmit={(event) => { event.preventDefault(); submit("continue"); }}>
           <LocationMethods
-            value={choice.mode}
+            value={choice.mode === "administrative" && !manual ? null : choice.mode}
             onChange={(mode) => {
               setError(undefined);
-              if (mode === "administrative") setChoice({ mode });
+              if (mode === "administrative") { setManual(true); setChoice({ mode }); }
               else setSheet(mode);
             }}
           />
-          {choice.mode === "administrative" ? (
+          {choice.mode === "administrative" ? manual ? (
               <LocationFields
                 locale={locale}
                 wilayaCode={location.wilayaCode}
@@ -138,6 +139,8 @@ export default function NeedLocation() {
                 help={t("need.location.privacy")}
                 error={error}
               />
+          ) : (
+            <p className="empty:hidden text-sm" role="status">{error ?? placeName(location, locale)}</p>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-card p-3 text-sm">
               <p>{t("locationPicker.precision.area")} · <bdi>{wilayaName(selectedWilaya, locale)}</bdi></p>
@@ -155,7 +158,7 @@ export default function NeedLocation() {
           onClose={() => setSheet(null)}
           onConfirm={(point) => {
             const safe = ownerLocation(point, sheet);
-            if (safe) setChoice(safe);
+            if (safe) { setManual(false); setChoice(safe); }
           }}
         />
       )}

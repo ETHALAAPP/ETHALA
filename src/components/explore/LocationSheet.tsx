@@ -45,11 +45,12 @@ export default function LocationSheet({
   const locale = useAppLocale();
   const position = useDevicePosition();
   const [draft, setDraft] = useState<Place>(value);
+  const [manual, setManual] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
 
   /* Each opening starts from what the page shows. */
   useEffect(() => {
-    if (open) setDraft(value);
+    if (open) { setDraft(value); setManual(false); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
@@ -60,6 +61,7 @@ export default function LocationSheet({
   }, [found, draft.near]);
 
   const chooseNear = () => {
+    setManual(false);
     setDraft({ near: true, wilaya: found?.point.wilayaId ?? null, commune: null });
     if (!found) position.locate();
   };
@@ -90,7 +92,7 @@ export default function LocationSheet({
         onApply(draft.near && found ? { near: true, wilaya: found.point.wilayaId, commune: null } : { ...draft, near: false });
         onOpenChange(false);
       }}
-      onReset={() => setDraft({ near: false, wilaya: null, commune: null })}
+      onReset={() => { setManual(false); setDraft({ near: false, wilaya: null, commune: null }); }}
       resetDisabled={!draft.near && !draft.wilaya && !draft.point}
       applyDisabled={!canApply}
     >
@@ -103,7 +105,7 @@ export default function LocationSheet({
         >
           <Navigation className="size-5 shrink-0 text-primary" aria-hidden="true" />
           <span className="min-w-0 flex-1">
-            <span className="block text-ui font-semibold text-foreground">{t("needFlow.location.nearby")}</span>
+            <span className="block text-ui font-semibold text-foreground">{t("locationPicker.gps")}</span>
             <span className="block text-sm text-muted-foreground">{t("explore.place.nearHint")}</span>
           </span>
           {draft.near && found && <Check className="size-5 shrink-0 text-primary" aria-hidden="true" />}
@@ -147,19 +149,20 @@ export default function LocationSheet({
         </button>
         <button
           type="button"
-          aria-pressed={!draft.near && !draft.point}
-          onClick={() => setDraft((d) => ({ ...d, near: false, point: null }))}
-          className={cn(row, !draft.near && !draft.point ? "border-primary bg-primary-soft/50" : "border-transparent bg-secondary")}
+          aria-expanded={manual}
+          aria-pressed={manual}
+          onClick={() => { setManual(true); setDraft((d) => ({ ...d, near: false, point: null })); }}
+          className={cn(row, manual ? "border-primary bg-primary-soft/50" : "border-transparent bg-secondary")}
         >
           <MapPin className="size-5 shrink-0 text-primary" aria-hidden="true" />
           <span className="min-w-0 flex-1">
-            <span className="block text-ui font-semibold text-foreground">{t("needFlow.location.manual")}</span>
+            <span className="block text-ui font-semibold text-foreground">{t("locationPicker.administrative")}</span>
             <span className="block text-sm text-muted-foreground">{t(withCommune ? "needFlow.location.manualHint" : "explore.place.manualWilaya")}</span>
           </span>
         </button>
       </div>
 
-      {!draft.near && !draft.point && (
+      {manual && (
         <LocationFields
           locale={locale}
           wilayaCode={draft.wilaya}

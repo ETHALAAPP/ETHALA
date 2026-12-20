@@ -7,7 +7,7 @@ import ConfirmAction from "@/components/shared/ConfirmAction";
 import OptionGroup from "@/components/shared/OptionGroup";
 import { LIST_GROUP, REGISTER_ROW } from "@/components/shared/register";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
-import { LocationFields } from "@/components/shared/fields";
+import AreaFields from "@/components/explore/AreaFields";
 import { DemoNotice } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -402,7 +402,7 @@ function LocationPrefs() {
     <>
       <Block id="loc-area" title={t("settings.location.areaTitle")} note={t("settings.location.areaNote")}>
         <div className="surface space-y-4 p-4">
-          <LocationFields
+          <AreaFields
             locale={locale}
             wilayaCode={place.wilayaCode}
             communeCode={place.communeCode}

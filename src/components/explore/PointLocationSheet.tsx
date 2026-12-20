@@ -22,7 +22,7 @@ export default function PointLocationSheet({
   mode, purpose, initial, onClose, onConfirm,
 }: {
   mode: "gps" | "map";
-  purpose: "owner" | "sitter" | "search";
+  purpose: "owner" | "sitter" | "search" | "area";
   initial?: LocationPoint | null;
   onClose: () => void;
   onConfirm: (point: LocationPoint) => void;

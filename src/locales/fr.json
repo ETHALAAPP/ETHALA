@@ -2330,7 +2330,7 @@
     "current": "Espace actif : {{space}}"
   },
   "locationPicker": {
-    "administrative": "Wilaya ou commune",
+    "administrative": "Wilaya et commune",
     "gps": "Position GPS",
     "map": "Choisir sur la carte",
     "change": "Modifier le lieu",
@@ -2346,6 +2346,7 @@
     "searchPoint": "Point choisi sur la carte",
     "mapUnavailable": "La carte n’a pas pu s’ouvrir. Utilisez le GPS ou choisissez une wilaya ou une commune.",
     "disclosure": {
+      "area": "Seule la wilaya est retenue. Les coordonnées ne sont pas enregistrées.",
       "owner": "Les pet-sitters verront une zone approximative. Votre point exact reste privé.",
       "sitter": "Les propriétaires verront ce point précis sur votre profil public après l’enregistrement. Choisissez le lieu où vous proposez vos services.",
       "search": "Ce point sert à trier les résultats pendant cette visite. Il n’est pas publié."

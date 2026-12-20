@@ -4,7 +4,8 @@ import { useTranslation } from "react-i18next";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 
 import FlowScreen from "@/components/shared/FlowScreen";
-import { FieldShell, LocationFields } from "@/components/shared/fields";
+import { FieldShell } from "@/components/shared/fields";
+import AreaFields from "@/components/explore/AreaFields";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
 import { DemoLine } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
@@ -427,7 +428,7 @@ export function ApplyArea() {
       save={save}
       onSubmit={submit}
     >
-      <LocationFields
+      <AreaFields
         locale={locale}
         wilayaCode={location.wilayaCode}
         communeCode={location.communeCode}

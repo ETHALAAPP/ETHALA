@@ -2292,7 +2292,7 @@
     "current": "Active space: {{space}}"
   },
   "locationPicker": {
-    "administrative": "Wilaya or commune",
+    "administrative": "Wilaya and commune",
     "gps": "GPS location",
     "map": "Select on map",
     "change": "Change location",
@@ -2308,6 +2308,7 @@
     "searchPoint": "Point selected on the map",
     "mapUnavailable": "The map could not open. You can use GPS or select a wilaya or commune.",
     "disclosure": {
+      "area": "Only the wilaya is kept. Coordinates are not saved.",
       "owner": "Sitters will see an approximate area. Your exact point stays private.",
       "sitter": "Owners will see this exact point on your public profile once you save it. Choose the place where you offer care.",
       "search": "This point orders your results during this visit. It is not published."

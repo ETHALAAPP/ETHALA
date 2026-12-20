@@ -5,19 +5,20 @@ import { cn } from "@/lib/utils";
 
 type Mode = "administrative" | "gps" | "map";
 
-export default function LocationMethods({ value, onChange }: { value: Mode; onChange: (mode: Mode) => void }) {
+export default function LocationMethods({ value, onChange }: { value: Mode | null; onChange: (mode: Mode) => void }) {
   const { t } = useTranslation();
   return (
     <div role="group" aria-label={t("needFlow.location.methodLabel")} className="grid gap-2">
       {([
-        { value: "administrative", label: t("locationPicker.administrative"), icon: MapPin },
         { value: "gps", label: t("locationPicker.gps"), icon: LocateFixed },
         { value: "map", label: t("locationPicker.map"), icon: Map },
+        { value: "administrative", label: t("locationPicker.administrative"), icon: MapPin },
       ] as const).map(({ value: mode, label, icon: Icon }) => (
         <button
           key={mode}
           type="button"
           aria-pressed={value === mode}
+          aria-expanded={mode === "administrative" ? value === mode : undefined}
           aria-haspopup={mode === "administrative" ? undefined : "dialog"}
           onClick={() => onChange(mode)}
           className={cn(

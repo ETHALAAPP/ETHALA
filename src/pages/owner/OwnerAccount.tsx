@@ -7,7 +7,8 @@ import { Chip } from "@/components/shared/Chip";
 import { SPECIES_ICON } from "@/components/shared/species";
 import { ACCOUNT_PATH } from "@/components/layout/workspace-nav";
 import FlowScreen from "@/components/shared/FlowScreen";
-import { FieldShell, LocationFields } from "@/components/shared/fields";
+import { FieldShell } from "@/components/shared/fields";
+import AreaFields from "@/components/explore/AreaFields";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
 import { DemoLine } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
@@ -255,7 +256,7 @@ export default function OwnerAccount() {
             )}
           </FieldShell>
 
-          <LocationFields
+          <AreaFields
             locale={locale}
             wilayaCode={wilayaId}
             communeCode={communeId}
