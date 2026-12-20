@@ -16,7 +16,7 @@ for (const [width, lang, reducedMotion] of [[1440,"fr","no-preference"],[390,"ar
   const y = await page.evaluate(()=>scrollY);
   const motion = () => page.evaluate(()=>document.getAnimations().map(a=>a.effect?.pseudoElement).filter(Boolean));
   const settled = () => page.waitForFunction(()=>!document.querySelector("html[data-profile-motion]"));
-  await row.locator("a[href^='/sitters/']").click();
+  await row.locator("a[href^='/sitters/']:not([data-service])").click();
   await page.locator("main article h1").waitFor();
   if (reducedMotion !== "reduce") await page.waitForFunction(()=>document.getAnimations().some(a=>
     a.effect?.pseudoElement==="::view-transition-group(sitter-sheet)" && a.currentTime>95));
@@ -49,7 +49,7 @@ for (const [width, lang, reducedMotion] of [[1440,"fr","no-preference"],[390,"ar
   }
   await settled();
   check("Same card, scroll and focus "+width+" "+lang,
-    Math.abs(await page.evaluate(()=>scrollY)-y)<2 && await row.locator("a[href^='/sitters/']").evaluate(el=>el===document.activeElement));
+    Math.abs(await page.evaluate(()=>scrollY)-y)<2 && await row.locator("a[href^='/sitters/']:not([data-service])").evaluate(el=>el===document.activeElement));
   if (width===1440) {
     await page.goForward();
     await page.locator("main article h1").waitFor();

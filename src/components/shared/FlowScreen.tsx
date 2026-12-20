@@ -31,6 +31,7 @@ import { cn } from "@/lib/utils";
 export default function FlowScreen({
   backTo,
   backLabel,
+  expandBack,
   progress,
   title,
   intro,
@@ -68,6 +69,7 @@ export default function FlowScreen({
       now. */
   backTo?: string;
   backLabel?: string;
+  expandBack?: boolean;
   /** Discreet completion indicator, for the multi-step sitter profile builder.
       Deliberately no "Étape 4 sur 7" text (Audit p.363) — the position is
       exposed to assistive technology, not printed on the screen. */
@@ -89,7 +91,7 @@ export default function FlowScreen({
   const { t } = useTranslation();
   const heading = useRef<HTMLHeadingElement>(null);
   const { fill, content } = useStepMotion(progress?.current, progress?.total);
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
   const guided = Boolean(progress) || /^\/(register|owner\/need|sitter\/apply)(\/|$)/.test(pathname);
 
   useEffect(() => {
@@ -134,7 +136,7 @@ export default function FlowScreen({
         <div className={TOP_BAR}>
           <div className={cn(TOP_BAR_ROW, guided && "step-row")}>
             {backTo ? (
-              <BackButton fallback={backTo} label={backLabel} />
+              <BackButton fallback={backTo} label={backLabel} expand={expandBack} />
             ) : (
               <span className="size-11 shrink-0" aria-hidden="true" />
             )}
@@ -178,7 +180,7 @@ export default function FlowScreen({
                 "lg:mx-auto lg:grid lg:max-w-[1040px] lg:grid-cols-[17rem_minmax(0,40rem)] lg:items-start lg:justify-between lg:gap-x-12",
             )}
           >
-          <div ref={content} key={stepKey ?? title} className={cn("page-in mx-auto", measure, aside && "lg:col-start-2 lg:row-start-1 lg:mx-0 lg:max-w-none")}>
+          <div ref={content} data-step-motion={state?.stepMotion} key={stepKey ?? title} className={cn("page-in mx-auto", measure, aside && "lg:col-start-2 lg:row-start-1 lg:mx-0 lg:max-w-none")}>
             <div className="flex items-start gap-1.5">
               <h1
                 ref={heading}

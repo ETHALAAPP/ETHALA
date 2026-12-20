@@ -1,8 +1,9 @@
 import { useId, useRef } from "react";
-import { CircleAlert, Paperclip } from "lucide-react";
+import { CircleAlert, CircleCheck, CircleDashed, Paperclip } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import type { FieldFeedback } from "./field-feedback";
 import { ChipGroup } from "@/components/shared/Chip";
 import Combobox, { type ComboboxOption } from "@/components/shared/Combobox";
 import InfoTip from "@/components/shared/InfoTip";
@@ -60,6 +61,7 @@ export function FieldShell({
   help,
   info,
   error,
+  feedback,
   children,
   className,
 }: {
@@ -69,13 +71,16 @@ export function FieldShell({
       `InfoTip` for what may and may not go there). */
   info?: string;
   error?: string;
+  feedback?: FieldFeedback;
   children: (wiring: FieldWiring) => React.ReactNode;
   className?: string;
 }) {
   const id = useId();
+  const { t } = useTranslation();
+  const statusId = feedback && !error ? `${id}-status` : null;
   const helpId = help && !error ? `${id}-help` : null;
   const errorId = error ? `${id}-error` : null;
-  const describedBy = [helpId, errorId].filter(Boolean).join(" ") || undefined;
+  const describedBy = [statusId, helpId, errorId].filter(Boolean).join(" ") || undefined;
 
   return (
     <div className={className}>
@@ -83,9 +88,21 @@ export function FieldShell({
         <Label id={`${id}-label`} htmlFor={id} className="text-ui font-medium text-foreground">
           {label}
         </Label>
+        {statusId && (
+          feedback?.state === "valid" ? (
+            <CircleCheck aria-hidden="true" className="size-4 text-primary" />
+          ) : (
+            <CircleDashed aria-hidden="true" className="size-4 text-muted-foreground" />
+          )
+        )}
         {info && <InfoTip topic={label}>{info}</InfoTip>}
       </div>
       {children({ id, describedBy, labelId: `${id}-label`, invalid: Boolean(error) })}
+      {statusId && (
+        <span id={statusId} className="sr-only">
+          {feedback?.state === "valid" ? t("common.fieldValid") : t("common.fieldIncomplete")}
+        </span>
+      )}
       {helpId && (
         <p id={helpId} className="mt-2 text-sm text-muted-foreground">
           {help}
@@ -359,6 +376,7 @@ export function LocationFields({
 export function DateRangeField({
   singleDay,
   requireEndSelection = false,
+  feedback,
   value,
   onChange,
   startLabel,
@@ -376,6 +394,7 @@ export function DateRangeField({
   endRef?: React.Ref<HTMLInputElement>;
   singleDay: boolean;
   requireEndSelection?: boolean;
+  feedback?: { start: FieldFeedback; end: FieldFeedback };
   value: DateRange | null;
   onChange: (next: DateRange | null) => void;
   startLabel: string;
@@ -390,7 +409,7 @@ export function DateRangeField({
      can still be typed. Said at once, on the end field (ETHALA 1.5, OWN-005):
      the forms used to pass it on and the step came back empty with no word. */
   const inverted = !singleDay && Boolean(value?.start && value.end && value.end < value.start);
-  const shownEndError = endError ?? (inverted ? t("need.care.endBeforeStart") : undefined);
+  const shownEndError = feedback?.end.error ?? endError ?? (inverted ? t("need.care.endBeforeStart") : undefined);
 
   const setStart = (start: string) => {
     if (!start) return onChange(null);
@@ -403,7 +422,7 @@ export function DateRangeField({
 
   return (
     <div className="space-y-5">
-      <FieldShell label={singleDay ? singleLabel : startLabel} help={singleDay ? help : undefined} error={error}>
+      <FieldShell label={singleDay ? singleLabel : startLabel} help={singleDay ? help : undefined} feedback={feedback?.start} error={feedback?.start.error ?? error}>
         {({ id, describedBy, invalid }) => (
           <Input
             id={id}
@@ -412,14 +431,14 @@ export function DateRangeField({
             min={min}
             value={value?.start ?? ""}
             aria-describedby={describedBy}
-            aria-invalid={invalid || undefined}
+            aria-invalid={invalid || (feedback?.start.state === "valid" ? false : undefined)}
             onChange={(e) => setStart(e.target.value)}
           />
         )}
       </FieldShell>
 
       {!singleDay && (
-        <FieldShell label={endLabel} help={help} error={shownEndError}>
+        <FieldShell label={endLabel} help={help} feedback={feedback?.end} error={shownEndError}>
           {({ id, describedBy, invalid }) => (
             <Input
               id={id}
@@ -431,7 +450,7 @@ export function DateRangeField({
               value={value?.end ?? ""}
               disabled={!value?.start}
               aria-describedby={describedBy}
-              aria-invalid={invalid || undefined}
+              aria-invalid={invalid || (feedback?.end.state === "valid" ? false : undefined)}
               onChange={(e) =>
                 value?.start && onChange({ start: value.start, end: e.target.value || (requireEndSelection ? "" : value.start) })
               }

@@ -9,6 +9,9 @@ import EmptyState from "@/components/shared/EmptyState";
 import BriefCapsule from "@/components/search/BriefCapsule";
 import { useBriefText } from "@/components/search/use-brief-text";
 import SitterProfileView, { QuotedRate } from "@/components/sitter/SitterProfileView";
+import BookingPanel from "@/components/sitter/profile/BookingPanel";
+import { useProfileBooking } from "@/hooks/use-profile-booking";
+import type { SitterProfile as Profile } from "@/data/types";
 import RequestPanel from "@/components/sitter/profile/RequestPanel";
 import { Button } from "@/components/ui/button";
 import { parseCriteria, petFit, reasonsFor } from "@/data/criteria";
@@ -42,16 +45,10 @@ import { formatDZD } from "@/utils/format";
  */
 export default function SitterProfile() {
   const { t } = useTranslation();
-  const lng = useAppLocale();
   const { id } = useParams();
-  const card = useLocation().state;
   const [searchParams] = useSearchParams();
-  const { state, commit } = useDemo();
+  const { state } = useDemo();
   const { sitter, isOwnProfile } = useSitter(id);
-
-  const paramKey = searchParams.toString();
-  const criteria = useMemo(() => parseCriteria(new URLSearchParams(paramKey)), [paramKey]);
-  const brief = useBriefText(criteria);
 
   /* An unpublished draft is not a public profile. `useSitter` resolves it so
      the sitter's own preview can render, but this route serves the public and
@@ -83,6 +80,21 @@ export default function SitterProfile() {
     );
   }
 
+  const search = searchParams.toString();
+  return <PublicProfile key={sitter.id + "?" + search} sitter={sitter} search={search} isOwnProfile={isOwnProfile} />;
+}
+
+function PublicProfile({ sitter, search, isOwnProfile }: { sitter: Profile; search: string; isOwnProfile: boolean }) {
+  const { t } = useTranslation();
+  const lng = useAppLocale();
+  const { state } = useDemo();
+  const card = useLocation().state;
+  const booking = useProfileBooking(sitter, search, isOwnProfile);
+  const original = new URLSearchParams(search);
+  original.delete("booking");
+  const paramKey = original.toString();
+  const criteria = useMemo(() => parseCriteria(new URLSearchParams(paramKey)), [paramKey]);
+  const brief = useBriefText(criteria);
   const hasCriteria = Boolean(
     criteria.species || criteria.kind || criteria.care || criteria.commune || criteria.wilaya || criteria.dates,
   );
@@ -108,7 +120,11 @@ export default function SitterProfile() {
   /* …but the page quotes ONE price only once a service is chosen and offered
      (ETHALA 1.5, D12): « à partir de » the cheapest service priced a
      different service than the one the owner will pick at the next step. */
-  const rate = criteria.care && budgetRate ? { amount: budgetRate.amount, careType: budgetRate.careType } : null;
+  const selectedCare = booking.started ? booking.when.careType : criteria.care;
+  const selectedDates = booking.started ? (booking.when.ready ? booking.when.period : null) : criteria.dates;
+  const selectedPet = booking.started && hasSession(state) ? booking.pets.selected?.pet : null;
+  const rate = selectedCare && offeredServices(sitter).includes(selectedCare)
+    ? rateFor(sitter, [selectedCare]) : null;
 
   /* Every criterion the visitor set that this sitter does not satisfy. Derived
      from the same reasons the fit section uses, so the two halves of the
@@ -152,7 +168,7 @@ export default function SitterProfile() {
      about a sitter who takes only small ones, or about one whose size limit
      cannot be checked because the dog's size was never given (Audit 1.3
      LOT 03: "Bien adapté à Milo" only when the reasons are in the data). */
-  const pet = state.pets.find((p) => p.id === state.need.petId) ?? null;
+  const pet = hasSession(state) ? state.pets.find((p) => p.id === state.need.petId) : null;
   const petName =
     pet &&
     pet.species === criteria.species &&
@@ -168,7 +184,13 @@ export default function SitterProfile() {
   const uncertain = askedFit?.level === "unknown" ? [t(`compat.owner.unknown.${askedFit.reason}`)] : [];
 
   const canBlock = !isOwnProfile && hasSession(state);
-  const requestTo = { pathname: `/owner/request/${sitter.id}`, search: paramKey };
+  original.set("booking", "when");
+  const requestTo = { pathname: `/sitters/${sitter.id}`, search: original.toString() };
+  const begin = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    booking.start(event.currentTarget);
+  };
 
   /* Your own profile does not invite you to request care from yourself; it
      offers the thing you would actually want from this page. */
@@ -178,7 +200,7 @@ export default function SitterProfile() {
     </Button>
   ) : (
     <Button asChild size="lg" className="w-full sm:w-auto">
-      <Link to={requestTo}>{t("profile.cta")}</Link>
+      <Link data-start-booking="" to={requestTo} onClick={begin}>{t("profile.cta")}</Link>
     </Button>
   );
 
@@ -228,7 +250,7 @@ export default function SitterProfile() {
           demande » panel sit side by side, and the panel replaces the pinned
           bar. The panel is `sticky`, so nothing above it may clip overflow. */}
       <div className="container pb-36 pt-2 md:pb-40 md:pt-6 lg:pb-16">
-        <div className="mx-auto max-w-[760px] lg:grid lg:max-w-[1120px] lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-x-10">
+        <div className="booking-layout">
           <div className="min-w-0">
           {/* The panel states the same context on a wide screen. */}
           {capsule && <div className="mb-3 lg:hidden">{capsule}</div>}
@@ -241,15 +263,16 @@ export default function SitterProfile() {
           } as React.CSSProperties} className="-mx-4 rounded-[2rem] bg-card px-5 pb-4 pt-7 shadow-raised sm:mx-0 md:px-10 md:pt-10">
             <SitterProfileView
               allowReport
-              care={criteria.care}
-              requestSearch={isOwnProfile ? undefined : paramKey}
+              care={selectedCare}
+              onRate={isOwnProfile ? undefined : booking.start}
+              askTo={isOwnProfile ? undefined : askHref}
               sitter={sitter}
               hasCriteria={hasCriteria}
               reasons={reasons}
               mismatches={mismatches}
               uncertain={uncertain}
               petName={petName}
-              askedDates={criteria.dates}
+              askedDates={selectedDates}
             />
           </article>
           {/* Safety (Nidz 1.7 §24): an owner can stop seeing a sitter. */}
@@ -259,25 +282,25 @@ export default function SitterProfile() {
             </div>
           )}
           </div>
-          <RequestPanel
-            className="hidden lg:sticky lg:top-[5.5rem] lg:block"
-            criteria={criteria}
-            animalLabel={petName ?? brief.title}
-            zoneLabel={zoneLabel}
-            rate={rate}
-            editTo={hasCriteria ? { pathname: "/search", search: paramKey } : null}
-            requestTo={requestTo}
-            askTo={askHref}
-            askLabel={t("messages.askName", { name: sitter.publicName })}
-            ownProfileTo={isOwnProfile ? "/sitter/profile" : null}
-          />
+          {booking.open ? <BookingPanel booking={booking} /> : (
+            <RequestPanel
+              className="hidden lg:sticky lg:top-[5.5rem] lg:block"
+              criteria={{ ...criteria, care: selectedCare, dates: selectedDates, species: selectedPet?.species ?? criteria.species }}
+              animalLabel={selectedPet?.name ?? petName ?? brief.title}
+              zoneLabel={zoneLabel}
+              rate={rate}
+              onStart={begin}
+              requestTo={requestTo}
+              ownProfileTo={isOwnProfile ? "/sitter/profile" : null}
+            />
+          )}
         </div>
       </div>
 
       {/* THE action bar below 1024 px: the rate of the chosen service with its
           unit (none until a service is chosen, D12), the way to ask a
           question, and « Demander une garde ». */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 lg:hidden bg-gradient-to-t from-background from-55% to-transparent px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-6">
+      {!booking.open && <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 lg:hidden bg-gradient-to-t from-background from-55% to-transparent px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-6">
         <div className="pointer-events-auto mx-auto flex max-w-[760px] items-center gap-2 rounded-full bg-card p-1.5 ps-5 shadow-raised">
           {/* The price keeps its width; the action's label wraps instead. */}
           {rate ? <QuotedRate amount={rate.amount} careType={rate.careType} isFrom={false} compact className="shrink-0" /> : null}
@@ -292,7 +315,7 @@ export default function SitterProfile() {
             {cta}
           </div>
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

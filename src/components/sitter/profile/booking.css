@@ -1,0 +1,155 @@
+.booking-layout [data-profile-id], .booking-layout .sitter-rate, .booking-panel {
+  scroll-margin-block-start: .75rem;
+}
+.booking-panel {
+  position: relative;
+  min-width: 0;
+  margin-block-start: 1.5rem;
+  overflow-wrap: anywhere;
+}
+.booking-scroll {
+  min-width: 0;
+  animation: booking-open 220ms cubic-bezier(.22,.78,.25,1) backwards;
+  transform-origin: top;
+}
+@keyframes booking-open {
+  from { opacity: .55; transform: translateY(-6px) scale(.995); }
+}
+.booking-panel .page-in { animation-duration: 210ms; }
+.booking-actions {
+  position: sticky;
+  bottom: 0;
+  border-radius: 0 0 1.75rem 1.75rem;
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+}
+.booking-fields [role="radio"] {
+  background: hsl(var(--background) / .5);
+  box-shadow: none;
+  padding: .625rem .75rem;
+  gap: .5rem;
+}
+.booking-fields [role="radio"][aria-checked="true"] {
+  background: hsl(var(--card));
+  box-shadow: inset 0 0 0 2px hsl(var(--primary));
+}
+.booking-fields [role="radio"] > span:first-child { gap: .4rem; }
+.booking-fields [role="radio"] .sitter-rate {
+  width: auto;
+  min-height: 2rem;
+  padding: .25rem 0;
+  gap: .375rem;
+  background: transparent;
+  box-shadow: none;
+}
+.booking-fields .sitter-rate[data-primary] strong { font-size: 1rem; }
+.booking-fields input[type="date"] { max-width: 100%; min-width: 0; }
+.booking-panel .animal-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.booking-panel [data-continue]:disabled {
+  background: hsl(var(--secondary));
+  color: hsl(var(--muted-foreground));
+  box-shadow: none;
+  opacity: 1;
+}
+
+/* Keep the knot and thread independent of the label width. The entire
+   desktop label fits in the gutter, including the longest translation. */
+.booking-steps li { position: relative; }
+.booking-steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  background: repeating-linear-gradient(to bottom, hsl(var(--rail-locked)) 0 3px, transparent 3px 7px);
+  pointer-events: none;
+}
+.booking-steps li[data-rail-step="done"]::after { background: hsl(var(--thread)); }
+.booking-knot {
+  position: relative;
+  z-index: 1;
+  text-align: start;
+  font-size: .8125rem;
+  line-height: 1.25;
+}
+.booking-knot[aria-disabled] { cursor: help; color: hsl(var(--muted-foreground)); }
+.booking-knot[aria-current] { background: hsl(var(--secondary)); }
+.booking-knot > span:first-child { position: relative; border-radius: 100%; background: hsl(var(--card)); }
+.booking-knot:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 2px; }
+
+@media (min-width: 1024px) {
+  .booking-panel { position: sticky; top: 5.5rem; margin-block-start: 0; }
+  .booking-scroll {
+    overflow-y: auto;
+    max-height: calc(100dvh - 6.5rem);
+    scroll-padding-block: 1rem 6rem;
+  }
+  .booking-steps { position: absolute; inset-inline-start: -8.5rem; top: 1rem; width: 8.25rem; }
+  .booking-steps li { min-height: 4.75rem; }
+  .booking-steps li:not(:last-child)::after {
+    inset-inline-start: calc(1.375rem - 1px);
+    width: 2px;
+    inset-block: 1.375rem -1.375rem;
+  }
+  .booking-knot { background: hsl(var(--card)); box-shadow: 0 2px 7px hsl(var(--shadow) / .08); }
+  .booking-knot > span:last-child > span { width: 5.5rem; padding-inline-end: .5rem; }
+  .booking-knot:not(:hover, :focus-visible, :active, :focus) {
+    grid-template-columns: auto 0fr;
+  }
+  .booking-knot:focus { grid-template-columns: auto 1fr; }
+}
+
+@media (max-width: 1023px) {
+  .booking-steps ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block-end: 1rem; }
+  .booking-steps li:not(:last-child)::after {
+    inset-inline-start: 50%;
+    top: calc(1.375rem - 1px);
+    height: 2px;
+    width: 100%;
+    background: repeating-linear-gradient(to right, hsl(var(--rail-locked)) 0 3px, transparent 3px 7px);
+  }
+  .booking-steps li[data-rail-step="done"]::after { background: hsl(var(--thread)); }
+  .booking-steps .booking-knot {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+    width: 100%;
+    text-align: center;
+    background: transparent;
+  }
+  .booking-knot > span:last-child > span { padding-inline: 2px; }
+  .booking-knot[aria-current] > span:first-child { box-shadow: inset 0 0 0 2px hsl(var(--thread)); }
+  .booking-scroll { min-height: 23rem; }
+  .booking-panel { min-height: calc(100dvh - 6rem); }
+}
+
+/* Supporting information folds independently. The layers move only on the
+   block axis and remain inside the clipped, reversible grid track. */
+.profile-content section section { padding-block: 1rem; }
+.profile-content section section:first-child { padding-top: 0; }
+.profile-content section section:last-child { padding-bottom: 0; }
+.profile-content section section :is(h3,h4) { font-size: 1rem; line-height: 1.4; }
+.profile-content section section + section { border-top: 1px solid hsl(var(--border) / .65); }
+.profile-layers {
+  position: relative;
+  isolation: isolate;
+  margin: .35rem .25rem 1.25rem;
+  transform: translateY(0);
+  transition: transform 220ms cubic-bezier(.22,.78,.25,1);
+}
+.profile-layers::before, .profile-layers::after {
+  position: absolute;
+  content: "";
+  inset: 0 1.25rem;
+  z-index: -2;
+  border-radius: 1rem;
+  background: hsl(var(--background));
+  box-shadow: 0 2px 5px hsl(var(--shadow) / .09);
+  transform: translateY(10px);
+  transition: transform 220ms cubic-bezier(.22,.78,.25,1);
+}
+.profile-layers::after {
+  inset-inline: .625rem;
+  z-index: -1;
+  background: hsl(var(--secondary));
+  transform: translateY(5px);
+}
+.detail-reveal[aria-hidden="true"] .profile-layers { transform: translateY(-6px); }
+.detail-reveal[aria-hidden="true"] .profile-layers::before,
+.detail-reveal[aria-hidden="true"] .profile-layers::after { transform: translateY(0); }

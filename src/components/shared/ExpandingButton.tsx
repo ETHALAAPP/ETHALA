@@ -1,0 +1,18 @@
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+/** Use only where there is inline room for the full label. The first 44px
+ * always belong to the icon. Touch users see the name before activating. */
+export default function ExpandingButton({ icon, label, className, ...props }:
+  Omit<ComponentPropsWithoutRef<"button">, "children"> & { icon: ReactNode; label: string }
+) {
+  return (
+    <button type="button" aria-label={label} {...props}
+      className={cn("expanding-button min-h-11 max-w-full rounded-full text-sm font-semibold", className)}>
+      <span className="grid size-11 place-items-center" aria-hidden="true">{icon}</span>
+      <span className="overflow-hidden" aria-hidden="true">
+        <span className="block pe-4">{label}</span>
+      </span>
+    </button>
+  );
+}

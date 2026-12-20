@@ -50,7 +50,7 @@ export default function ReviewSection({
   return (
     <section aria-labelledby="sitter-reviews" className="py-7 md:py-8">
       <SectionHeading id="sitter-reviews" className="text-title font-semibold text-foreground">
-        {t("reviews.title")}
+        {t("booking.reviews")}
       </SectionHeading>
 
       {!summary ? (
@@ -101,9 +101,9 @@ export default function ReviewSection({
             })}
           </ul>
 
-          <ul role="list" className="mt-5 space-y-3">
+          <ul role="list" className="mt-5 divide-y divide-border">
             {shown.map((review) => (
-              <li key={review.id} className="rounded-lg bg-muted p-4">
+              <li key={review.id} className="py-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                   <p className="font-medium text-foreground">
                     <bdi>{review.authorName}</bdi>

@@ -28,11 +28,11 @@ const owner = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter:
      « Votre demande » panel (an h2 of its own) sits beside it, outside the
      profile's section order. */
   const headings = (await page.locator("main article h2").allInnerTexts()).map((h) => h.trim());
-  const order = ["Animaux acceptés", "Services et tarifs", "À propos", "Conditions d'accueil", "Restrictions", "Disponibilités"];
+  const order = ["Services et tarifs", "Accueil & compatibilité", "Disponibilités", "Expérience & présentation", "Avis & expériences"];
   const at = order.map((title) => headings.findIndex((h) => h.replace(/[’]/g, "'") === title));
-  check("profile: open sections, in the 1.0 order", at.every((i, n) => i >= 0 && (n === 0 || i > at[n - 1])), headings.join(" | "));
+  check("profile: open sections, in the 2.0 order", at.every((i, n) => i >= 0 && (n === 0 || i > at[n - 1])), headings.join(" | "));
   check("…and the reviews last", /Avis/.test(headings.at(-1) ?? ""), headings.at(-1));
-  check("…no fold left to open", (await page.locator("main button[aria-expanded]:not([aria-haspopup]):not([aria-controls='profile-hosting-details'])").count()) === 0);
+  check("prices and calendar available without expanding details", await page.locator("#profile-services").isVisible() && await page.locator("[data-iso]").first().isVisible());
   check("restrictions: every limit readable without a tap", (await page.getByText("Je ne peux pas accueillir de chat", { exact: false }).isVisible()) && (await page.getByText("Je ne garde pas de chien non sociable").isVisible()));
   check("restrictions: terracotta pictograms, one per limit", (await page.locator("section[aria-labelledby='profile-restrictions'] li .bg-brand-soft").count()) === 2);
   /* The hosting details are one tap away and the grid says what was not stated. */

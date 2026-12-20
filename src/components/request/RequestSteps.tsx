@@ -74,7 +74,7 @@ export default function RequestSteps({
                   <p>
                     {t(`care.${careType}`)} · {formatDateRange(dates, lng)}
                   </p>
-                  <Link to={whenTo} replace aria-label={t("request.review.changeWhen")} className={ACTION_LINK}>
+                  <Link to={whenTo} state={{ stepMotion: "retreat" }} replace aria-label={t("request.review.changeWhen")} className={ACTION_LINK}>
                     {t("search.context.edit")}
                   </Link>
                 </>

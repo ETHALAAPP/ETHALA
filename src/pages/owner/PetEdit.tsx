@@ -57,15 +57,21 @@ const FORM_ID = "pet-edit";
  */
 export default function PetEdit() {
   const { id } = useParams();
-  return <PetEditScreen key={id ?? "new"} />;
+  return <PetEditScreen key={id ?? "new"} id={id} />;
 }
 
-function PetEditScreen() {
+type InlineEdit = {
+  sitterId: string;
+  species?: Species;
+  onDone: (id: string | null) => void;
+};
+
+/** The same saved-pet editor, either a full route or inside a request. */
+export function PetEditScreen({ id, inline }: { id?: string; inline?: InlineEdit }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const { id } = useParams();
   const { state, dispatch } = useDemo();
 
   const isNew = !id;
@@ -84,9 +90,9 @@ function PetEditScreen() {
      was not built for. Parsed with the browser's own URL parser (see
      `sameOriginPath`). */
   const candidateNext = sameOriginPath(searchParams.get("next"));
-  const requestSitter = sitterIdFromRequestPath(candidateNext);
+  const requestSitter = inline?.sitterId ?? sitterIdFromRequestPath(candidateNext);
   const next = requestSitter ? candidateNext : null;
-  const startSpecies = searchParams.get("species");
+  const startSpecies = inline?.species ?? searchParams.get("species");
 
   /* Created once, in the initialiser, so a re-render never mints a new id
      mid-edit. The starting species is the one the request asked for when
@@ -136,10 +142,11 @@ function PetEditScreen() {
   /* A pet id that names nothing — a stale bookmark, a deleted animal, a
      hand-edited URL — goes back to the list rather than rendering an empty
      form that would silently create a second animal on save. */
-  if (id && !openedWith) return <Navigate to={next ?? "/owner/pets"} replace />;
+  if (id && !openedWith) return inline ? null : <Navigate to={next ?? "/owner/pets"} replace />;
 
   /* Back to where this screen was opened from. */
   const leave = (selectPetId: string | null) => {
+    if (inline) return inline.onDone(selectPetId);
     if (next && requestSitter) {
       if (selectPetId) {
         dispatch({
@@ -186,9 +193,60 @@ function PetEditScreen() {
   const takeSaved = () => {
     if (id && !current) {
       clearDraft();
-      navigate(next ?? "/owner/pets", { replace: true });
+      if (inline) inline.onDone(null);
+      else navigate(next ?? "/owner/pets", { replace: true });
     } else save.discard();
   };
+
+  const form = (
+    <form
+      id={FORM_ID}
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit();
+      }}
+    >
+      <PetForm
+        pet={pet}
+        onChange={(next) => {
+          setPet(next);
+          setNameError(undefined);
+        }}
+        nameError={nameError}
+        nameRef={nameRef}
+        /* Locked on an existing animal: changing species discards every
+           species-specific answer, which is right while creating and
+           destructive afterwards. */
+        speciesLocked={Boolean(existing)}
+      />
+      <SaveFeedback
+        className="mt-8"
+        save={{ failure: save.failure, attempt: save.attempt, discard: takeSaved }}
+        onRetry={retry}
+        onKeepMine={() => submit(true)}
+        /* A refused delete is not a refused save: it says what did not
+           happen, about the animal as stored. */
+        failedTitle={
+          lastAttempt.current === "remove" && existing
+            ? t("pets.deleteFailedTitle", { name: existing.name })
+            : undefined
+        }
+        failedBody={lastAttempt.current === "remove" ? t("pets.deleteFailedBody") : undefined}
+      />
+    </form>
+  );
+
+  if (inline) return (
+    <div>
+      <DraftNotice save={save} />
+      {form}
+      <div className="sticky bottom-0 flex flex-wrap items-center gap-2 bg-card py-3">
+        <Button type="submit" form={FORM_ID} disabled={!pet.name.trim()} className="flex-1">{t("pets.save")}</Button>
+        <Button variant="ghost" onClick={() => inline.onDone(null)}>{t("common.cancel")}</Button>
+      </div>
+    </div>
+  );
 
   return (
     <>
@@ -237,42 +295,7 @@ function PetEditScreen() {
           ) : undefined
         }
       >
-        <form
-          id={FORM_ID}
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault();
-            submit();
-          }}
-        >
-          <PetForm
-            pet={pet}
-            onChange={(next) => {
-              setPet(next);
-              setNameError(undefined);
-            }}
-            nameError={nameError}
-            nameRef={nameRef}
-            /* Locked on an existing animal: changing species discards every
-               species-specific answer, which is right while creating and
-               destructive afterwards. */
-            speciesLocked={Boolean(existing)}
-          />
-          <SaveFeedback
-            className="mt-8"
-            save={{ failure: save.failure, attempt: save.attempt, discard: takeSaved }}
-            onRetry={retry}
-            onKeepMine={() => submit(true)}
-            /* A refused delete is not a refused save: it says what did not
-               happen, about the animal as stored. */
-            failedTitle={
-              lastAttempt.current === "remove" && existing
-                ? t("pets.deleteFailedTitle", { name: existing.name })
-                : undefined
-            }
-            failedBody={lastAttempt.current === "remove" ? t("pets.deleteFailedBody") : undefined}
-          />
-        </form>
+        {form}
       </FlowScreen>
     </>
   );

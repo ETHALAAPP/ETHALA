@@ -1,8 +1,10 @@
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { BedDouble, Ban, Clock, DoorOpen, Heart, Home, Layers, PawPrint, Trees } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+import ProfileDetails from "./ProfileDetails";
+import { FoodBadge } from "@/components/explore/SitterBadges";
 import { HOUSING_ICON, OUTDOOR_ICON } from "@/components/icons/domain-icons";
 import { AnimalPortrait } from "@/components/illustrations/animals";
 import { careLines } from "@/components/sitter/care-lines";
@@ -21,7 +23,7 @@ import { formatList } from "@/utils/format";
    is the sitter's own declaration; the page says so once.
    ------------------------------------------------------------------------ */
 
-export type SectionTag = "h2" | "h3";
+export type SectionTag = "h2" | "h3" | "h4";
 
 export function ProfileSection({
   id,
@@ -82,18 +84,18 @@ export function AcceptedAnimals({ sitter, heading }: { sitter: SitterProfile; he
 }
 
 /** Every service with its price and unit, one row each. */
-export function ServicesRates({ sitter, heading, care, search }: {
+export function ServicesRates({ sitter, heading, care, onRate }: {
   sitter: SitterProfile;
   heading: SectionTag;
   care: CareType | null;
-  search?: string;
+  onRate?: (element: HTMLElement, service: CareType) => void;
 }) {
   const { t } = useTranslation();
   if (!offeredServices(sitter).length) return null;
   return (
     <ProfileSection id="profile-services" heading={heading} title={t("profile.page.services")}>
       <ul role="list" className="grid gap-3">
-        <ServiceBadges sitter={sitter} care={care} search={search} titled />
+        <ServiceBadges sitter={sitter} care={care} onRate={onRate} titled />
       </ul>
     </ProfileSection>
   );
@@ -109,7 +111,6 @@ type Tile = { key: string; icon: LucideIcon; label: string; value: string | null
 export function HostingConditions({ sitter, heading }: { sitter: SitterProfile; heading: SectionTag }) {
   const { t } = useTranslation();
   const lng = useAppLocale();
-  const [details, setDetails] = useState(false);
   const { housing, care } = sitter;
 
   const residentPets =
@@ -138,16 +139,14 @@ export function HostingConditions({ sitter, heading }: { sitter: SitterProfile; 
 
   return (
     <ProfileSection id="profile-hosting" heading={heading} title={t("profile.page.hosting")}>
-      <dl data-facts="" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+      <div className="mb-4"><FoodBadge sitter={sitter} /></div>
+      <dl data-facts="" className="grid grid-cols-2 gap-x-4 gap-y-5">
         {tiles.map(({ key, icon: Icon, label, value }) => (
           <div
             key={key}
-            className={cn(
-              "flex min-h-[6.5rem] flex-col gap-2 rounded-2xl p-3.5",
-              value === null ? "border border-dashed border-border" : "bg-secondary/70",
-            )}
+            className="grid min-w-0 content-start gap-1 sm:grid-cols-[1.5rem_1fr] sm:gap-x-2"
           >
-            <Icon className={cn("size-5", value === null ? "text-muted-foreground" : "text-primary")} aria-hidden="true" />
+            <Icon className={cn("size-5 sm:row-span-2", value === null ? "text-muted-foreground" : "text-primary")} aria-hidden="true" />
             <dt className="text-caption text-muted-foreground">{label}</dt>
             <dd className={cn("text-sm leading-snug", value === null ? "italic text-muted-foreground" : "font-semibold text-foreground")}>
               {value ?? t("profile.page.notDeclared")}
@@ -156,33 +155,22 @@ export function HostingConditions({ sitter, heading }: { sitter: SitterProfile; 
         ))}
       </dl>
 
-      {(blocks.length > 0 || conditions) && (
-        <div className="mt-4">
-          <button
-            type="button"
-            aria-expanded={details}
-            aria-controls="profile-hosting-details"
-            onClick={() => setDetails((d) => !d)}
-            className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
-          >
-            {details ? t("profile.page.hideDetails") : t("profile.page.showDetails")}
-          </button>
-          <div id="profile-hosting-details" hidden={!details} className="mt-3 max-w-[64ch] space-y-5">
-            {blocks.map((block) => (
-              <div key={block.id}>
-                <p className="text-ui font-semibold text-foreground">{block.title}</p>
-                <ul role="list" className="mt-1.5 space-y-1.5">
-                  {block.lines.map((line, i) => (
-                    <li key={i} className="text-base leading-relaxed text-foreground">
-                      {line}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-            {conditions && <p className="text-base leading-relaxed text-foreground">{conditions}</p>}
-          </div>
-        </div>
+      {conditions && <p className="mt-4 max-w-[64ch] text-ui font-medium">{conditions}</p>}
+      {blocks.length > 0 && (
+        <ProfileDetails id="profile-hosting-details" label={t("profile.page.showDetails")}>
+          {blocks.map((block) => (
+            <div key={block.id}>
+              <p className="text-ui font-semibold text-foreground">{block.title}</p>
+              <ul role="list" className="mt-1.5 space-y-1.5">
+                {block.lines.map((line, i) => (
+                  <li key={i} className="text-base leading-relaxed text-foreground">
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </ProfileDetails>
       )}
       <p className="mt-4 max-w-[64ch] text-sm text-muted-foreground">{t("profile.care.declaredNote")}</p>
     </ProfileSection>

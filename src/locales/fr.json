@@ -12,7 +12,24 @@
       "unspecified": "Nourriture : non renseigné"
     }
   },
+  "booking": {
+    "compatibility": "Accueil & compatibilité",
+    "experience": "Expérience & présentation",
+    "reviews": "Avis & expériences",
+    "moreExperience": "En savoir plus",
+    "wrongService": "Cette prestation ne convient pas à cet animal.",
+    "needsDates": "Sélectionnez une garde et des dates valides pour continuer.",
+    "needsPet": "Choisissez un animal compatible pour continuer.",
+    "minimize": "Réduire la demande",
+    "saved": "Demande enregistrée en démo",
+    "duplicate": "Cette demande existe déjà",
+    "local": "Vos informations restent dans ce navigateur. Aucun pet-sitter n’a été contacté.",
+    "profile": "Retour au profil",
+    "login": "Connectez-vous pour choisir un animal et poursuivre votre demande."
+  },
   "common": {
+    "fieldIncomplete": "À compléter",
+    "fieldValid": "Saisie valide",
     "appName": "ETHALA",
     "language": "Langue",
     "english": "Anglais",

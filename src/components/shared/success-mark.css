@@ -1,0 +1,30 @@
+.success-mark {
+  display: inline-grid;
+  position: relative;
+  width: 3.5rem;
+  aspect-ratio: 1;
+  color: var(--service-rate-color);
+}
+.success-mark svg { width: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion) .success-mark path {
+    stroke-dasharray: 1;
+    animation: check-stroke 460ms cubic-bezier(.22,.78,.25,1) backwards;
+  }
+  html:not(.reduce-motion) .success-mark::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: 0 0 0 2px #8BCFC9, 0 0 8px #0B4B46, 0 0 14px #041D1B33, 0 0 18px #F2A62466;
+    animation: check-ring 680ms 140ms cubic-bezier(.22,.78,.25,1);
+  }
+}
+@keyframes check-stroke { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+@keyframes check-ring {
+  0% { transform: scale(.95); opacity: 0; }
+  24% { opacity: .78; }
+  100% { transform: scale(1.52); opacity: 0; }
+}

@@ -26,10 +26,11 @@ export function FoodBadge({ sitter }: { sitter: SitterProfile }) {
   );
 }
 
-export function ServiceBadges({ sitter, care, search, titled = false }: {
+export function ServiceBadges({ sitter, care, search, onRate, titled = false }: {
   sitter: SitterProfile;
   care: CareType | null;
   search?: string;
+  onRate?: (element: HTMLElement, service: CareType) => void;
   titled?: boolean;
 }) {
   const { t } = useTranslation();
@@ -38,9 +39,9 @@ export function ServiceBadges({ sitter, care, search, titled = false }: {
   const primary = care && services.includes(care) ? care : services[0];
 
   return services.map(service => {
-    const badge = <RateBadge key={service} sitter={sitter} service={service} primary={primary === service} search={search} />;
+    const badge = <RateBadge key={service} sitter={sitter} service={service} primary={primary === service} search={search} onRate={onRate} />;
     return titled ? (
-      <li key={service} className="flex flex-wrap items-center justify-between gap-3">
+        <li key={service} className="profile-service flex items-center justify-between gap-3">
         <span className="text-ui font-medium">{t(`care.${service}`)}</span>
         {badge}
       </li>
@@ -48,10 +49,11 @@ export function ServiceBadges({ sitter, care, search, titled = false }: {
   });
 }
 
-export function RateBadge({ sitter, service, primary, search }: {
+export function RateBadge({ sitter, service, primary, search, onRate }: {
   sitter: SitterProfile;
   service: CareType;
   primary: boolean;
+  onRate?: (element: HTMLElement, service: CareType) => void;
   search?: string;
 }) {
   const { t } = useTranslation();
@@ -78,16 +80,22 @@ export function RateBadge({ sitter, service, primary, search }: {
       <span className="sr-only">{t(`search.card.${service}`)} </span>
       <span className="tabular-nums">
         <strong className="font-medium">{formatDZD(amount, lng)}</strong>
-        <span className="text-xs">{service === "walk"
-          ? walkMinutes ? `/${walkMinutes} ${t("admission.duration.minutes")}` : null
+        <span className="text-xs">{service === "walk" && walkMinutes
+          ? `/${walkMinutes} ${t("admission.duration.minutes")}`
           : `/${t(`search.card.${service}Unit`)}`}</span>
       </span>
     </>
   );
+  if (onRate) return (
+    <button type="button" {...props} onClick={event => onRate(event.currentTarget, service)}>
+      {content}
+    </button>
+  );
+  params.set("booking", "when");
   return search === undefined ? (
     <span {...props}>{content}</span>
   ) : (
-    <Link {...props} state={{ fromRate: true }} to={{ pathname: "/owner/request/" + sitter.id + "/when", search: params.toString() }}>
+    <Link {...props} state={{ fromRate: true }} to={{ pathname: "/sitters/" + sitter.id, search: params.toString() }}>
       {content}
     </Link>
   );

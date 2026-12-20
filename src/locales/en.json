@@ -12,7 +12,24 @@
       "unspecified": "Food provision not specified"
     }
   },
+  "booking": {
+    "compatibility": "Hosting & compatibility",
+    "experience": "Experience & background",
+    "reviews": "Reviews & experiences",
+    "moreExperience": "Read more",
+    "wrongService": "This service is unsuitable for this animal.",
+    "needsDates": "Choose a service and valid dates to continue.",
+    "needsPet": "Select a compatible pet to continue.",
+    "minimize": "Minimize request",
+    "saved": "Demo request saved",
+    "duplicate": "You already have this request",
+    "local": "Your information stays in this browser. No sitter was contacted.",
+    "profile": "Back to profile",
+    "login": "Sign in to choose a pet and continue your request."
+  },
   "common": {
+    "fieldIncomplete": "Incomplete",
+    "fieldValid": "Valid entry",
     "appName": "ETHALA",
     "language": "Language",
     "english": "English",

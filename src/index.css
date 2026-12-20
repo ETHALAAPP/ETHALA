@@ -2,6 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
+:root { --service-rate-color: #087443; }
+
+/* Shared geometry for the profile and its lazy-loading placeholder. */
+.booking-layout { margin-inline: auto; max-width: 47.5rem; }
+@media (min-width: 1024px) {
+  .booking-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(23rem, 34vw, 28rem);
+    column-gap: 9rem;
+    align-items: start;
+    max-width: 80rem;
+  }
+}
+
 /* ============================================================================
    ETHALA DESIGN TOKENS — 1.0
    DESIGN.md documents the system as built. All colours are HSL triplets
@@ -250,10 +264,18 @@
   .page-in, .entry-stage > main, .welcome-paper > main {
     animation: screen-arrival 260ms cubic-bezier(.22,.78,.25,1) backwards;
   }
+  /* Start the entrance when the lazy content actually replaces its placeholder. */
+  .page-in:has(> [data-loading-shape]) { animation: none; }
+  /* Only horizontal navigation mirrors with the reading direction. */
+  .page-in[data-step-motion="advance"] { --arrival-y: 16px; --arrival-x: 0px; }
+  .page-in[data-step-motion="retreat"] { --arrival-y: -16px; --arrival-x: 0px; }
   @keyframes screen-arrival {
     from {
       opacity: .45;
-      transform: translateX(calc(28px * var(--screen-direction, 1) * var(--nav-dir, 1)));
+      transform: translate(
+        var(--arrival-x, calc(28px * var(--screen-direction, 1) * var(--nav-dir, 1))),
+        var(--arrival-y, 0px)
+      );
     }
     to { opacity: 1; transform: none; }
   }
@@ -472,6 +494,34 @@
 }
 
 /* ETHALA 1.5: the entry's motion lives in components/entry/entry.css. */
+
+/* Reversing the state retargets the running transition without timers.
+   Grid tracks follow intrinsic content size, including translated copy. */
+.detail-reveal {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 230ms cubic-bezier(.22,.78,.25,1), opacity 180ms ease-out, visibility 0s;
+}
+.detail-reveal[aria-hidden="true"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition-duration: 180ms, 130ms, 0s;
+  transition-delay: 0s, 0s, 180ms;
+}
+
+.expanding-button {
+  display: inline-grid;
+  align-items: center;
+  grid-template-columns: auto 1fr;
+  transition: grid-template-columns 190ms cubic-bezier(.22,.78,.25,1), background-color 150ms ease-out, transform 150ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  .expanding-button:not(:hover, :focus-visible, :active) {
+    grid-template-columns: auto 0fr;
+  }
+}
 
 /* Motion must never block an action (§24). Use `animation-duration: 0.01ms`
    rather than `animation: none` so Radix still receives `animationend` and

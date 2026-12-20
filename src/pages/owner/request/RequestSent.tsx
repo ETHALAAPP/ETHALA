@@ -1,7 +1,7 @@
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
-import { Check } from "lucide-react";
+import SuccessMark from "@/components/shared/SuccessMark";
 
 import RequestSummary from "@/components/request/RequestSummary";
 import FlowScreen from "@/components/shared/FlowScreen";
@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { findRequest, sitterNameFor } from "@/data/repository";
 import { requestSentPath } from "@/data/navigation";
 import { useDemo } from "@/state/demo/context";
-import { AnimalPortrait } from "@/components/illustrations/animals";
 
 /**
  * Sent — in the only sense available here.
@@ -53,17 +52,7 @@ export default function RequestSent() {
         wide
         title={t("request.sent.title")}
         intro={t("request.sent.intro", { sitter: sitterName, pet: request.pet.name })}
-        headerExtra={
-          /* The animal the request is about, with a check for the one thing
-             that did happen: the request is kept on this device. The notice
-             below says plainly that nobody received it. */
-          <div aria-hidden="true" className="relative mt-6 inline-flex motion-safe:animate-scale-in">
-            <AnimalPortrait species={request.pet.species} className="size-20 rounded-full" />
-            <span className="absolute -bottom-1 -end-1 flex size-8 items-center justify-center rounded-full bg-primary text-primary-foreground ring-4 ring-background">
-              <Check className="size-4" strokeWidth={3} />
-            </span>
-          </div>
-        }
+        headerExtra={<div className="mt-6"><SuccessMark /></div>}
         action={
           <Button asChild size="lg">
             <Link to={`/owner/requests/${request.id}`}>{t("request.sent.viewRequest")}</Link>

@@ -40,6 +40,7 @@ import { formatDZD } from "@/utils/format";
 
 import ExploreBar, { type ExploreDisplay } from "./ExploreBar";
 import ExploreMap from "./ExploreMap";
+import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import ExploreRow from "./ExploreRow";
 import ExploreSheet from "./ExploreSheet";
 import LocationSheet from "./LocationSheet";
@@ -197,6 +198,7 @@ export default function OwnerExplore({
   const selectedResult = selected ? results.find((r) => r.sitter.id === selected) ?? null : null;
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [revealToken, setRevealToken] = useState(0);
+  const revealList = useScrollReveal();
   const rows = useRef(new Map<string, HTMLLIElement>());
   const bar = useRef<HTMLDivElement>(null);
   const stripLink = useRef<HTMLAnchorElement>(null);
@@ -491,7 +493,7 @@ export default function OwnerExplore({
                 }
               />
             ) : (
-              <ul role="list">
+              <ul role="list" ref={revealList}>
                 {results.map(row)}
               </ul>
             )}

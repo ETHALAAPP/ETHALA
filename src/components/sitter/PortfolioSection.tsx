@@ -47,7 +47,7 @@ export default function PortfolioSection({
   isDemoFixture: boolean;
   /** The level of the profile's other sections, so the outline never jumps
       back up inside the sitter's preview (where the name is an h2). */
-  headingLevel?: "h2" | "h3";
+  headingLevel?: "h2" | "h3" | "h4";
 }) {
   const SectionHeading = headingLevel;
   const { t } = useTranslation();
@@ -69,7 +69,7 @@ export default function PortfolioSection({
           const Activity = ACTIVITY_ICON[item.activity];
           const SpeciesIcon = SPECIES_ICON[item.species];
           return (
-            <li key={item.id} className="flex gap-3 rounded-lg bg-muted p-3.5">
+            <li key={item.id} className="flex gap-3 py-2">
               <span
                 aria-hidden="true"
                 className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand"
@@ -84,6 +84,8 @@ export default function PortfolioSection({
                     {t(`species.${item.species}`)}
                   </span>
                 </p>
+                {item.imageUrl && <img loading="lazy" src={item.imageUrl} alt={localized(item.caption, locale)}
+                  className="my-2 aspect-[4/3] w-full rounded-xl object-cover" />}
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{localized(item.caption, locale)}</p>
                 <p className="mt-1 text-caption text-muted-foreground">{formatDate(item.createdAt, locale)}</p>
               </div>
@@ -92,7 +94,7 @@ export default function PortfolioSection({
         })}
       </ul>
 
-      {!isDemoFixture && <p className="mt-5 max-w-[64ch] text-sm text-muted-foreground">{t("portfolio.noPhotos")}</p>}
+      {!isDemoFixture && !items.some(item => item.imageUrl) && <p className="mt-5 max-w-[64ch] text-sm text-muted-foreground">{t("portfolio.noPhotos")}</p>}
     </section>
   );
 }

@@ -14,11 +14,11 @@ const Q = `species=dog&care=boarding&wilaya=alger&from=${FROM}&to=${TO}`;
 const AMINA_TITLE = "Your request to Amina B.";
 const h1 = async (page) => clean(await page.locator("h1").innerText());
 
-/* 1. The audit's validation script, from a fresh visitor. */
+/* Existing direct request links still resume through sign-up. The inline
+   profile entry is exercised separately in lot24. */
 {
   const { page, context } = await open({ state: seedState() });
-  await page.goto(`${BASE}/sitters/amina-b?${Q}`);
-  await page.getByRole("link", { name: "Request care" }).first().click();
+  await page.goto(`${BASE}/owner/request/amina-b?${Q}`);
   await page.waitForURL(/\/register\?next=/);
   check("no account → sign-up, carrying the request as next", page.url().includes(encodeURIComponent("/owner/request/amina-b")));
 
@@ -100,12 +100,11 @@ const h1 = async (page) => clean(await page.locator("h1").innerText());
 {
   const dog = { id: "pet-rex", name: "Rex", age: "", sex: "unknown", notes: "", care: {}, species: "dog", details: { size: "medium" } };
   const { page, context } = await open({ state: seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false }, pets: [dog] }) });
-  await page.goto(`${BASE}/sitters/amina-b`);
-  await page.getByRole("link", { name: "Request care" }).first().click();
+  await page.goto(`${BASE}/owner/request/amina-b/when`);
   await page.waitForURL(/\/owner\/request\/amina-b\/when/);
   const radios = await page.getByRole("radio").allInnerTexts();
   check("when-step offers only Amina's services", radios.length === 2 && radios.some((r) => r.includes("Boarding")) && radios.some((r) => r.includes("Walking")), radios.join(" / "));
-  check("services are priced with their unit", radios.every((r) => /per (night|walk)/.test(r)));
+  check("services are priced with their unit", radios.some(r => /\/\s*night/.test(r)) && radios.some(r => /\/\s*45\s*min/.test(r)), radios.join(" / "));
   await page.getByRole("radio", { name: /Boarding/ }).click();
   await page.getByLabel("Start date").fill(FROM);
   await page.getByLabel("End date").fill(TO);
@@ -115,7 +114,9 @@ const h1 = async (page) => clean(await page.locator("h1").innerText());
 
   /* A declared-unavailable period is refused, for this sitter. */
   await page.goto(`${BASE}/owner/request/amina-b/when?care=boarding&from=${isoIn(19)}&to=${isoIn(20)}`);
-  await page.getByRole("button", { name: "See my request" }).click();
+  check("unavailable dates disable the action before submission", await page.getByRole("button", { name: "See my request" }).isDisabled());
+  await page.locator("#request-when").evaluate(form => form.requestSubmit());
+  check("the submit guard also refuses unavailable dates", new URL(page.url()).pathname.endsWith("/when"));
   check("declared-unavailable dates are refused with the sitter's declaration", await page.getByText(/declared unavailable/).first().isVisible());
   await context.close();
 }

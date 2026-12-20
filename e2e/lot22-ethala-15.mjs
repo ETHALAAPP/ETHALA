@@ -95,9 +95,16 @@ const pressedCarts = (page) => page.locator("[data-cartouche][aria-pressed=true]
   await target.scrollIntoViewIfNeeded();
   await page.evaluate(() => window.scrollBy(0, 120));
   await page.waitForTimeout(200);
-  const scrolled = await page.evaluate(() => Math.round(window.scrollY));
-  await target.getByRole("link", { name: /View profile/ }).click();
+  // Playwright may scroll the link again before clicking, especially with
+  // the sticky header. Compare with the offset at actual activation.
+  const link = target.getByRole("link", { name: /View profile/ });
+  await link.evaluate(el => el.addEventListener("click", () => {
+    sessionStorage.setItem("test:departure", String(Math.round(window.scrollY)));
+  }, { capture: true, once: true }));
+  await link.click();
   await page.waitForURL(/\/sitters\//);
+  const scrolled = await page.evaluate(() => Number(sessionStorage.getItem("test:departure")));
+  check("D10: profile opened from a scrolled list", scrolled > 0);
   await page.goBack();
   await carts(page).first().waitFor({ timeout: 15000 });
   await page.waitForTimeout(300);
@@ -257,13 +264,14 @@ const pressedCarts = (page) => page.locator("[data-cartouche][aria-pressed=true]
   await page.getByRole("radio", { name: /Boarding/ }).click();
   await page.getByLabel("Start date").fill(isoIn(6));
   await page.getByLabel("End date").fill(isoIn(3));
-  await page.getByRole("button", { name: "See my request" }).click();
+  check("dates: a reversed period disables the action", await page.getByRole("button", { name: "See my request" }).isDisabled());
+  await page.locator("#request-when").evaluate(form => form.requestSubmit());
   const end = page.getByLabel("End date");
   const described = await end.getAttribute("aria-describedby");
   check("dates: an end before the start is refused on the end field", (await end.getAttribute("aria-invalid")) === "true" && described && (await page.locator(`[id="${described}"]`).innerText()).includes("can't be before the start date"));
   check("dates: focus moves to the end field and nothing is carried on", (await end.evaluate((e) => e === document.activeElement)) && !page.url().includes("from="));
   await end.fill(isoIn(8));
-  check("dates: the message goes once the end is after the start", (await end.getAttribute("aria-invalid")) === null);
+  check("dates: the message goes once the end is after the start", (await end.getAttribute("aria-invalid")) === "false" && !await page.locator("form [role=alert]").count());
   await context.close();
 }
 {

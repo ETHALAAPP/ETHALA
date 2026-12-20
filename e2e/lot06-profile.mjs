@@ -21,9 +21,7 @@ const inFirstScreen = (locator) =>
   const main = page.locator("main");
   check("first screen: the name", await inFirstScreen(page.locator("h1")));
   check("first screen: the commune", await inFirstScreen(main.getByText("Hydra, Algiers").first()));
-  /* 1.0: the category is « Dog »; on the first screen it is said as the fit
-     (« Accepts dogs ») and the « Animals accepted » section starts there. */
-  check("first screen: the animals accepted", (await inFirstScreen(main.getByText("Accepts dogs").first())) && (await inFirstScreen(main.getByRole("heading", { name: "Animals accepted" }))));
+  check("accepted animals are visible without opening details", await main.getByText("Accepts dogs").first().isVisible() && await main.getByRole("heading", { name: "Animals accepted" }).isVisible());
   /* 1.0: the service asked for is on the first screen, and its price with
      its unit rides in the pinned action bar beside « Request care ». */
   const bar = page.locator(".fixed").filter({ has: page.getByRole("link", { name: "Request care" }) });
@@ -36,17 +34,8 @@ const inFirstScreen = (locator) =>
   check("exactly one visible 'Request care', on the first screen", visible === 1 && (await inFirstScreen(ctas.filter({ visible: true }).first())));
   const text = clean(await main.innerText());
   check("a concrete reason, stated as matching the search", text.includes("Accepts dogs") && !/(small|medium|large) dogs/i.test(text));
-  /* Audit 1.3 put limits before « About »; the 1.0 brief fixes another
-     order (§5.2: … À propos, Conditions d'accueil, Restrictions,
-     Disponibilités, Avis). The intent kept: the limits are stated in full,
-     in an open section, never folded away. */
-  const headings = await main.locator("h2").allInnerTexts();
-  const at = (h) => headings.indexOf(h);
-  check(
-    "sections in the brief's order",
-    at("Animals accepted") < at("Services and rates") && at("Services and rates") < at("About") && at("About") < at("Hosting conditions") && at("Hosting conditions") < at("Restrictions") && at("Restrictions") < at("Availability") && at("Availability") < at("Reviews") && at("Animals accepted") >= 0,
-    headings.join(" / "),
-  );
+  const headings = await main.locator("article h2").allInnerTexts();
+  check("five sections in decision order", headings.join("|") === "Services and rates|Hosting & compatibility|Availability|Experience & background|Reviews & experiences", headings.join(" / "));
   const intro = main.locator("#profile-restrictions");
   const limitItems = intro.locator("xpath=following::ul[1]/li");
   check(

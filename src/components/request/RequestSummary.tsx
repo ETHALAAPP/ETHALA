@@ -46,7 +46,7 @@ export default function RequestSummary({
   /** No card of its own — for a caller that already puts it on one. */
   bare?: boolean;
   className?: string;
-  headingLevel?: "h2" | "h3";
+  headingLevel?: "h2" | "h3" | "h4";
 }) {
   const { t } = useTranslation();
   const lng = useAppLocale();

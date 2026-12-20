@@ -1,4 +1,4 @@
-import { ArrowRight, MessageCircle } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { CARE_ICON } from "@/components/icons/domain-icons";
 import { useTranslation } from "react-i18next";
 import { Link, type To } from "react-router-dom";
@@ -31,10 +31,8 @@ export default function RequestPanel({
   animalLabel,
   zoneLabel,
   rate,
-  editTo,
+  onStart,
   requestTo,
-  askTo,
-  askLabel,
   ownProfileTo,
   className,
 }: {
@@ -45,11 +43,8 @@ export default function RequestPanel({
   zoneLabel: string;
   /** Only when a service is chosen AND offered (D12). */
   rate: { amount: number; careType: CareType } | null;
-  /** Back to the same results with the brief editor open; null without a search. */
-  editTo: To | null;
   requestTo: To;
-  askTo: To;
-  askLabel: string;
+  onStart: React.MouseEventHandler<HTMLAnchorElement>;
   /** The sitter's own profile: an edit link instead of a request. */
   ownProfileTo?: To | null;
   className?: string;
@@ -94,35 +89,18 @@ export default function RequestPanel({
           </Row>
         )}
       </dl>
-      {editTo && (
-        <Link
-          to={editTo}
-          state={{ editBrief: true }}
-          className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4"
-        >
-          {t("search.context.editLabel")}
-        </Link>
-      )}
       <div className="mt-4 grid gap-2">
         {ownProfileTo ? (
           <Button asChild size="lg" variant="outline" className="w-full">
             <Link to={ownProfileTo}>{t("sitterFlow.preview.edit")}</Link>
           </Button>
         ) : (
-          <>
             <Button asChild size="lg" className="w-full">
-              <Link to={requestTo}>
+              <Link data-start-booking="" to={requestTo} onClick={onStart}>
                 {t("profile.cta")}
                 <ArrowRight className="rtl:-scale-x-100" aria-hidden="true" />
               </Link>
             </Button>
-            <Button asChild size="lg" variant="ghost" className="w-full">
-              <Link to={askTo} aria-label={askLabel}>
-                <MessageCircle aria-hidden="true" />
-                {t("messages.ask")}
-              </Link>
-            </Button>
-          </>
         )}
       </div>
     </aside>

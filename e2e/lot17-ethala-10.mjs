@@ -259,7 +259,7 @@ for (const width of [320, 390]) {
   }));
   check("profile: the open sections, in order", await (async () => {
     const heads = (await page.locator("article h2").allInnerTexts()).map((h) => clean(h).trim());
-    const want = ["Animals accepted", "Services and rates", "Hosting conditions", "Availability"];
+    const want = ["Services and rates", "Hosting & compatibility", "Availability", "Experience & background", "Reviews & experiences"];
     const at = want.map((w) => heads.findIndex((h) => h.startsWith(w)));
     return at.every((i) => i >= 0) && at.every((i, k) => k === 0 || i > at[k - 1]);
   })());

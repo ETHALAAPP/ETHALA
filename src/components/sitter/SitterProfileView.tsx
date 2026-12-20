@@ -1,4 +1,7 @@
-import { MapPin } from "lucide-react";
+import { Link } from "react-router-dom";
+import { summarise } from "@/data/reviews";
+import ProfileDetails from "@/components/sitter/profile/ProfileDetails";
+import { MapPin, MessageCircle, Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { CareType } from "@/data/types";
 
@@ -7,7 +10,6 @@ import PortfolioSection from "@/components/sitter/PortfolioSection";
 import ReviewSection from "@/components/sitter/ReviewSection";
 import AvailabilityCalendar from "@/components/sitter/profile/AvailabilityCalendar";
 import { AcceptedAnimals, HostingConditions, ProfileSection, Restrictions, ServicesRates } from "@/components/sitter/profile/ProfileSections";
-import { FoodBadge } from "@/components/explore/SitterBadges";
 import { sitterPortfolio, sitterReviews } from "@/data/repository";
 import { isAbsenceReason, type MatchReason } from "@/data/criteria";
 import { placeName } from "@/data/algeria";
@@ -27,24 +29,7 @@ import { formatDZD, initialsOf } from "@/utils/format";
  * preview embeds it. That is also why this component owns no page chrome:
  * no container, no sticky bar, no `<Helmet>`. The page supplies those.
  *
- * ETHALA 1.0 §5.2 — OPEN SECTIONS, in the order an owner decides:
- *
- *   profile        photo or monogram · name · area · the sitter's sentence
- *   fit            only when the visitor searched: why this fits, what does
- *                  not, what is « à confirmer »
- *   animals        the categories accepted, as pictures — no breeds
- *   services       each service with its price and unit
- *   about          the sitter's own words, experience, a declared profession
- *   hosting        a grid of pictograms; « Non précisé » is never a « no »
- *   restrictions   terracotta pictograms; omitted when there is none
- *   availability   a month to page through: declared unavailable, or « à
- *                  confirmer » — never available
- *   evidence       care moments and reviews (« Nouveau sur ETHALA »)
- *
- * No folds (the 1.4 corrections closed them by default; 1.0 opens the page
- * and separates the sections with hairlines). Everything is category A of
- * the trust architecture: declared by the sitter. No rating, verification or
- * availability guarantee exists, because no mechanism produces one (§6.1).
+ * Public services and restrictions stay visible. Only supporting details fold.
  */
 export default function SitterProfileView({
   sitter,
@@ -56,7 +41,8 @@ export default function SitterProfileView({
   headingLevel = "h1",
   askedDates = null,
   care = null,
-  requestSearch,
+  onRate,
+  askTo,
   allowReport = false,
 }: {
   sitter: SitterProfile;
@@ -74,7 +60,8 @@ export default function SitterProfileView({
   /** The owner's dates, outlined on the calendar. */
   askedDates?: DateRange | null;
   care?: CareType | null;
-  requestSearch?: string;
+  onRate?: (element: HTMLElement, service: CareType) => void;
+  askTo?: string;
   /** Readers may report a review (the public page); a preview may not. */
   allowReport?: boolean;
 }) {
@@ -87,6 +74,8 @@ export default function SitterProfileView({
   const report = useAction();
   const portfolio = sitterPortfolio(sitter.id);
 
+  const rating = summarise(reviews);
+  const Subheading = headingLevel === "h1" ? "h3" : "h4";
   const Heading = headingLevel;
   /* Sections sit one level below the name, whatever level that is. */
   const Section = headingLevel === "h1" ? "h2" : "h3";
@@ -127,6 +116,7 @@ export default function SitterProfileView({
         : t("profile.experienceYears", { count: sitter.experience.years })
       : "";
   const hasProfession = Boolean(sitter.professional.kind && sitter.professional.kind !== "none");
+  const splitAt = about.length > 260 ? about.indexOf(" ", 200) : -1;
   const hasAbout = Boolean(about || experienceLine || hasProfession || experienceFacts.length > 0);
 
   return (
@@ -163,105 +153,118 @@ export default function SitterProfileView({
                 )}
               </p>
             )}
+            <p className="mt-2 flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+              {rating && <>
+                <Star aria-hidden="true" className="size-4 fill-[#F2A624] text-[#F2A624]" />
+                <strong className="text-foreground" aria-label={t("reviews.ratingLabel", { value: rating.average })}>
+                  {rating.average.toLocaleString(lng, { minimumFractionDigits: 1 })}
+                </strong>
+                <span aria-hidden="true">·</span>
+              </>}
+              {t("reviews.count", { count: rating?.count ?? 0 })}
+              {sitter.isDemoFixture && (
+                <span className="rounded-full bg-secondary px-2 py-1 text-caption font-medium">{t("search.card.demoTag")}</span>
+              )}
+            </p>
+            {askTo && (
+              <Link to={askTo} aria-label={t("messages.askName", { name: sitter.publicName })}
+                className="mt-1 hidden min-h-11 items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline lg:inline-flex">
+                <MessageCircle className="size-4" aria-hidden="true" />{t("messages.ask")}
+              </Link>
+            )}
           </div>
         </div>
         {headline && <p data-shared="headline" className="mt-5 max-w-[60ch] text-lg leading-relaxed text-foreground">{headline}</p>}
-        <div className="mt-4"><FoodBadge sitter={sitter} /></div>
       </header>
 
-      {/* Why this fits — only when the visitor searched, and only what the
-          sitter's own data supports. The heading names what is actually
-          underneath it (see `isAbsenceReason`). */}
-      {hasCriteria && (reasons.length > 0 || mismatches.length > 0 || uncertain.length > 0) && (
-        <ProfileSection
-          id="profile-fit"
-          heading={Section}
-          title={
-            !reasons.some((r) => !isAbsenceReason(r))
-              ? mismatches.length === 0 && uncertain.length > 0
-                ? t("profile.uncertainTitle")
-                : t("profile.mismatchTitle")
-              : petName
-                ? t("profile.section.fitNamed", { name: petName })
-                : t("profile.section.fit")
-          }
-        >
-          <div className="rounded-2xl bg-secondary/60 p-4">
-            <MatchReasonList reasons={reasons} />
-            {uncertain.map((line) => (
-              <p key={line} className="mt-3 max-w-[64ch] text-sm font-medium text-foreground first:mt-0">
-                {line}
-              </p>
-            ))}
-            {mismatches.length > 0 && (
-              <div className={cn(reasons.length > 0 || uncertain.length > 0 ? "mt-3" : "")}>
-                {reasons.some((r) => !isAbsenceReason(r)) && (
-                  <p className="text-sm font-medium text-foreground">{t("profile.mismatchTitle")}</p>
-                )}
-                <MismatchList className={reasons.some((r) => !isAbsenceReason(r)) ? "mt-2" : ""} items={mismatches} />
-              </div>
-            )}
-          </div>
-        </ProfileSection>
-      )}
+      <ServicesRates sitter={sitter} heading={Section} care={care} onRate={onRate} />
 
-      <AcceptedAnimals sitter={sitter} heading={Section} />
-
-      <ServicesRates sitter={sitter} heading={Section} care={care} search={requestSearch} />
-
-      {/* Omitted when the sitter has said nothing about themselves. */}
-      {hasAbout && (
-        <ProfileSection id="profile-about" heading={Section} title={t("profile.section.about")}>
-          {about && <p className="max-w-[64ch] text-base leading-relaxed text-foreground">{about}</p>}
-          {experienceLine && (
-            <p className={cn("max-w-[64ch] text-base leading-relaxed text-muted-foreground", about && "mt-3")}>{experienceLine}</p>
-          )}
-          {/* A DECLARED profession (§40): naming one is not a credential, and
-              there is no check behind it (§68). */}
-          {hasProfession && (
-            <div className={cn("rounded-2xl bg-secondary/60 p-4", (about || experienceLine) && "mt-4")}>
-              <p className="max-w-[64ch] text-base font-medium text-foreground">
-                {t(`profession.${sitter.professional.kind}`)}
-                {sitter.professional.years !== null && (
-                  <span className="font-normal text-muted-foreground">
-                    {" · "}
-                    {t("profile.professionalYears", { count: sitter.professional.years })}
-                  </span>
-                )}
-              </p>
-              {localized(sitter.professional.detail, lng) && (
-                <p className="mt-1 max-w-[64ch] text-base leading-relaxed text-muted-foreground">
-                  {localized(sitter.professional.detail, lng)}
+      <ProfileSection id="profile-compatibility" heading={Section} title={t("booking.compatibility")}>
+        <AcceptedAnimals sitter={sitter} heading={Subheading} />
+        {/* Why this fits — only when the visitor searched, and only what the
+            sitter's own data supports. The heading names what is actually
+            underneath it (see `isAbsenceReason`). */}
+        {hasCriteria && (reasons.length > 0 || mismatches.length > 0 || uncertain.length > 0) && (
+          <ProfileSection
+            id="profile-fit"
+            heading={Subheading}
+            title={
+              !reasons.some((r) => !isAbsenceReason(r))
+                ? mismatches.length === 0 && uncertain.length > 0
+                  ? t("profile.uncertainTitle")
+                  : t("profile.mismatchTitle")
+                : petName
+                  ? t("profile.section.fitNamed", { name: petName })
+                  : t("profile.section.fit")
+            }
+          >
+            <div className="space-y-1">
+              <MatchReasonList reasons={reasons} />
+              {uncertain.map((line) => (
+                <p key={line} className="mt-3 max-w-[64ch] text-sm font-medium text-foreground first:mt-0">
+                  {line}
                 </p>
-              )}
-              <p className="mt-1.5 max-w-[64ch] text-sm text-muted-foreground">{t("profile.professionalUnverified")}</p>
-            </div>
-          )}
-          {experienceFacts.length > 0 && (
-            <ul role="list" className={cn("flex flex-wrap gap-2", (about || experienceLine || hasProfession) && "mt-4")}>
-              {experienceFacts.map((fact) => (
-                <li key={fact} className="rounded-full bg-secondary px-3 py-1.5 text-sm text-foreground">
-                  {fact}
-                </li>
               ))}
-            </ul>
-          )}
-        </ProfileSection>
-      )}
-
-      <HostingConditions sitter={sitter} heading={Section} />
-
-      <Restrictions sitter={sitter} heading={Section} />
+              {mismatches.length > 0 && (
+                <div className={cn(reasons.length > 0 || uncertain.length > 0 ? "mt-3" : "")}>
+                  {reasons.some((r) => !isAbsenceReason(r)) && (
+                    <p className="text-sm font-medium text-foreground">{t("profile.mismatchTitle")}</p>
+                  )}
+                  <MismatchList className={reasons.some((r) => !isAbsenceReason(r)) ? "mt-2" : ""} items={mismatches} />
+                </div>
+              )}
+            </div>
+          </ProfileSection>
+        )}
+        <Restrictions sitter={sitter} heading={Subheading} />
+        <HostingConditions sitter={sitter} heading={Subheading} />
+      </ProfileSection>
 
       <ProfileSection id="profile-availability" heading={Section} title={t("profile.page.availability")}>
         <AvailabilityCalendar unavailable={sitter.declaredUnavailable} asked={askedDates} />
-        {/* Phrased once in the product: not-declared-busy is not a
-            reservation. */}
       </ProfileSection>
 
-      {/* COMMUNITY evidence, and the absence of it — last, because it
-          qualifies everything above rather than replacing it. */}
-      <PortfolioSection items={portfolio} isDemoFixture={sitter.isDemoFixture} headingLevel={Section} />
+      <ProfileSection id="profile-about" heading={Section} title={t("booking.experience")}>
+        {!hasAbout && !portfolio.length && <p className="text-muted-foreground">{t("profile.page.notDeclared")}</p>}
+        {about && <p className="max-w-[64ch] leading-relaxed">{splitAt < 0 ? about : about.slice(0, splitAt) + "…"}</p>}
+        {experienceLine && <p className="mt-3 leading-relaxed text-muted-foreground">{experienceLine}</p>}
+        {(splitAt >= 0 || hasProfession || experienceFacts.length > 0) && (
+          <ProfileDetails id="profile-experience-details" label={t("booking.moreExperience")}>
+            {splitAt >= 0 && <p className="leading-relaxed">{about.slice(splitAt + 1)}</p>}
+            {/* A DECLARED profession (§40): naming one is not a credential, and
+                there is no check behind it (§68). */}
+            {hasProfession && (
+              <div className="space-y-1">
+                <p className="max-w-[64ch] text-base font-medium text-foreground">
+                  {t(`profession.${sitter.professional.kind}`)}
+                  {sitter.professional.years !== null && (
+                    <span className="font-normal text-muted-foreground">
+                      {" · "}
+                      {t("profile.professionalYears", { count: sitter.professional.years })}
+                    </span>
+                  )}
+                </p>
+                {localized(sitter.professional.detail, lng) && (
+                  <p className="mt-1 max-w-[64ch] text-base leading-relaxed text-muted-foreground">
+                    {localized(sitter.professional.detail, lng)}
+                  </p>
+                )}
+                <p className="mt-1.5 max-w-[64ch] text-sm text-muted-foreground">{t("profile.professionalUnverified")}</p>
+              </div>
+            )}
+            {experienceFacts.length > 0 && (
+              <ul role="list" className={cn("flex flex-wrap gap-2", (about || experienceLine || hasProfession) && "mt-4")}>
+                {experienceFacts.map((fact) => (
+                  <li key={fact} className="rounded-full bg-secondary px-3 py-1.5 text-sm text-foreground">
+                    {fact}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </ProfileDetails>
+        )}
+        <PortfolioSection items={portfolio} isDemoFixture={sitter.isDemoFixture} headingLevel={Subheading} />
+      </ProfileSection>
 
       <ReviewSection
         headingLevel={Section}
