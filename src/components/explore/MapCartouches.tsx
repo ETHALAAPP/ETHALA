@@ -5,7 +5,6 @@ import type * as maplibregl from "maplibre-gl";
 import { Users } from "lucide-react";
 
 import { FoodIcon } from "@/components/sitter/FoodOffering";
-import { Tick } from "@/components/shared/Tick";
 import type { FoodOffer } from "@/data/food";
 import { cn } from "@/lib/utils";
 
@@ -283,7 +282,6 @@ export default function MapCartouches({
                 <span className="truncate text-caption text-muted-foreground">{places.join(" · ")}</span>
               </span>
               {span && <span className="self-stretch border-s border-border ps-2.5 text-sm font-semibold tabular-nums leading-[2rem]">{span}</span>}
-              <Tick on={!isOpen && holdsSelection} className={TICK_CLASS} />
             </button>
             {/* One card holding the members, at least as wide as the group, so
                 no cartouche behind it shows through the gaps. */}
@@ -321,8 +319,6 @@ export default function MapCartouches({
   );
 }
 
-/* The tick sits outside the cartouche on its start side, growing away from it. */
-const TICK_CLASS = "end-[calc(100%+6px)] top-[calc(50%-1.5px)] origin-right rtl:origin-left";
 
 function cartoucheClass(selected: boolean, hot: boolean, inStack = false) {
   return cn(
@@ -334,7 +330,7 @@ function cartoucheClass(selected: boolean, hot: boolean, inStack = false) {
     "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-ring",
     "[@media(hover:hover)_and_(pointer:fine)]:hover:bg-secondary",
     /* Hover (from the map or from its list row) is a lighter edition of the
-       selection — a 1.5 px ink edge, no tick — never a fill change alone
+       selection — a 1.5 px ink edge — never a fill change alone
        (ETHALA 1.5 motion review: the fill step was about 1.07:1). */
     hot && (inStack ? "bg-secondary shadow-[inset_0_0_0_1.5px_hsl(var(--select-outline))]" : "bg-secondary shadow-[inset_0_0_0_1.5px_hsl(var(--select-outline)),0_3px_10px_hsl(var(--foreground)/0.14)]"),
     selected && (inStack ? "shadow-[inset_0_0_0_2px_hsl(var(--select-outline))]" : "shadow-[inset_0_0_0_2px_hsl(var(--select-outline)),0_4px_14px_hsl(var(--foreground)/0.16)]"),
@@ -414,7 +410,6 @@ function Cartouche({
         {sitter.rate !== null && <span className="text-sm font-semibold tabular-nums">{formatRate(sitter.rate)}</span>}
         <FoodIcon offer={sitter.food} className="size-[1.125rem] text-muted-foreground" />
       </span>
-      <Tick on={selected} className={TICK_CLASS} />
     </button>
   );
 }

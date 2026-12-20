@@ -42,13 +42,13 @@ const pressedCarts = (page) => page.locator("[data-cartouche][aria-pressed=true]
     return own ? own.hasAttribute("data-hot") : Boolean(document.querySelector("[data-cartouche-group][data-hot]"));
   }, firstId));
 
-  /* Select from the list: pressed row, pressed cartouche, both ticks. */
+  /* Selection stays shared without decorative thread ends. */
   const second = rows.nth(1);
   const id = await second.getAttribute("data-row-id");
   await second.locator("h2 button").click();
   await page.locator(`[data-cartouche][data-sitter-id="${id}"][aria-pressed=true]`).waitFor({ timeout: 3000 }).catch(() => {});
   check("list → map: the row and its cartouche are pressed", (await second.locator("h2 button").getAttribute("aria-pressed")) === "true" && (await page.locator(`[data-cartouche][data-sitter-id="${id}"]`).getAttribute("aria-pressed")) === "true");
-  check("list → map: the tick is drawn beside both", (await second.locator("[data-tick=on]").count()) === 1 && (await page.locator(`[data-cartouche][data-sitter-id="${id}"] [data-tick=on]`).count()) === 1);
+  check("list → map: neither selection has a thread", (await page.locator("[data-tick]").count()) === 0);
   check("one selection at a time", (await pressedRows(page).count()) === 1 && (await pressedCarts(page).count()) === 1);
   await second.locator("h2 button").click();
   check("pressing the selected row again releases it", (await pressedRows(page).count()) === 0 && (await pressedCarts(page).count()) === 0);
@@ -166,8 +166,7 @@ const pressedCarts = (page) => page.locator("[data-cartouche][aria-pressed=true]
   await context.close();
 }
 
-/* 4. Arabic, wide: the list on the right, the map on the left, the tick
-   pointing from the row toward the map. */
+/* 4. Arabic, wide: the list on the right, the map on the left. */
 {
   const { page, context } = await open({ lang: "ar", state: owner(), viewport: { width: 1440, height: 900 } });
   await page.goto(`${BASE}/search?species=dog&care=boarding`);
@@ -176,8 +175,7 @@ const pressedCarts = (page) => page.locator("[data-cartouche][aria-pressed=true]
   const [r, m] = [await box(row), await box(page.locator(".maplibregl-map"))];
   check("ar wide: the list is on the right, the map on the left", r.x >= m.x + m.width);
   await row.locator("h2 button").click();
-  const tick = await box(row.locator("[data-tick=on]"));
-  check("ar wide: the row's tick stands between the row and the map", tick && tick.x + tick.width <= r.x + 1 && tick.x >= m.x + m.width - 1);
+  check("ar wide: selected row without thread", await row.locator("h2 button").getAttribute("aria-pressed") === "true" && await page.locator("[data-tick]").count() === 0);
   check("ar wide: no horizontal scroll", await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   check("ar wide: no page errors", page.errors.length === 0, page.errors.join(" | "));
   await context.close();

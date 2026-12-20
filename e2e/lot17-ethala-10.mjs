@@ -70,12 +70,7 @@ const carts = (page) => page.locator("[data-cartouche], [data-cartouche-group]")
   await context.close();
 }
 
-/* 3. The map: cartouches, selection, profile and back, list/map keep criteria.
-   Updated in ETHALA 1.5 (Gate B Q1): the owner's map carries compact
-   cartouches instead of zone markers. Retired in ETHALA 1.5: « the preview
-   names a sitter » and « Close dismisses the preview » — there is no preview
-   card any more; the selection is named UNDER the map, and the list holds the
-   details. The same intents are checked on the cartouche and the strip. */
+/* 3. A marker opens its row directly. Profile and Back keep criteria. */
 {
   const { page, context } = await open({ state: owner() });
   await page.goto(`${BASE}/search?species=dog`);
@@ -87,7 +82,7 @@ const carts = (page) => page.locator("[data-cartouche], [data-cartouche-group]")
   check("map: cartouches are buttons with a name", await carts(page).evaluateAll((els) => els.length > 0 && els.every((e) => e.tagName === "BUTTON" && (e.getAttribute("aria-label") ?? "").length > 3)));
   const labels = await page.locator("[data-cartouche]").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
   check("map: a cartouche says the sitter's place and the food, never an address", labels.length > 0 && labels.every((l) => /, Food (provided|not provided|provision not specified)$/.test(l) && !/\d+ (rue|street)/i.test(l)), labels.join(" | "));
-  check("map: the note under the map says the positions are approximate", /never an address: positions are approximate/.test(clean(await page.locator("main").innerText())));
+  check("map: its accessible name identifies approximate areas", await page.getByRole("region", { name: "Map of sitters (approximate areas)" }).first().isVisible());
   check("map: nothing is written over the map but the cartouches", (await page.locator("[data-cartouche-layer] p, .maplibregl-map [role=status]").count()) === 0);
 
   /* A group opens as a stack and closes with Escape, back on the group. */
@@ -102,19 +97,17 @@ const carts = (page) => page.locator("[data-cartouche], [data-cartouche-group]")
   const cart = page.locator("[data-cartouche-layer] > div > [data-cartouche]").first();
   const id = await cart.getAttribute("data-sitter-id");
   await cart.click();
-  check("map: the chosen cartouche is pressed", (await cart.getAttribute("aria-pressed")) === "true");
-  const picked = clean((await page.getByText("Selected", { exact: true }).locator("xpath=following-sibling::bdi").innerText()).trim());
-  check("map: the line under the map names a sitter of the list", listNames.includes(picked), picked);
-  await page.getByRole("link", { name: "View profile" }).click();
+  await page.waitForFunction(() => !location.search.includes("display=map"));
+  const picked = page.locator(`[data-row-id="${id}"]`);
+  check("map: the selected row is focused", await picked.locator("h2 button").evaluate(el => el.matches(":focus") && el.getAttribute("aria-pressed") === "true"));
+  check("map: matching name", listNames.includes(clean(await picked.locator("h2").innerText()).trim()));
+  await picked.getByRole("link", { name: /View profile/ }).click();
   await page.waitForURL(/\/sitters\//);
   check("map: « View profile » opens that profile with the search kept", page.url().includes(`/sitters/${id}`) && page.url().includes("species=dog"));
   await page.goBack();
-  await carts(page).first().waitFor({ timeout: 15000 });
-  check("map: back from the profile, the same sitter is still selected (D10)", (await page.locator(`[data-cartouche][data-sitter-id="${id}"]`).getAttribute("aria-pressed")) === "true");
+  await picked.waitFor();
+  check("map: back from the profile, the same sitter is still selected (D10)", await picked.locator("h2 button").getAttribute("aria-pressed") === "true");
   check("map: …and focus is on the link that was followed", await page.evaluate(() => document.activeElement?.tagName === "A" && document.activeElement.getAttribute("href")?.startsWith("/sitters/")));
-  await page.getByRole("button", { name: "Show in the list" }).click();
-  await page.waitForFunction(() => !location.search.includes("display=map"));
-  check("map: « Show in the list » selects that row and focuses its name", (await page.locator(`[data-row-id="${id}"] h2 button`).getAttribute("aria-pressed")) === "true" && (await page.evaluate((id) => document.activeElement === document.querySelector(`[data-row-id="${id}"] h2 button`), id)));
   check("map → list: the same results", (await names(page)).join("|") === listNames.join("|"));
   check("map: no page errors", page.errors.length === 0, page.errors.join(" | "));
   await context.close();

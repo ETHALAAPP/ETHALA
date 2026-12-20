@@ -8,7 +8,6 @@ import { sitterReviews } from "@/data/repository";
 import { summarise } from "@/data/reviews";
 
 import { MatchReasonList } from "@/components/sitter/match";
-import { Tick } from "@/components/shared/Tick";
 import type { MatchReason, SearchResult } from "@/data/criteria";
 import { localized, type CareType } from "@/data/types";
 import { useAppLocale } from "@/hooks/use-locale";
@@ -26,13 +25,11 @@ const ExploreRow = forwardRef<HTMLLIElement, {
   search: string;
   selected: boolean;
   hot: boolean;
-  /** The tick points at the map: only drawn when the map stands beside. */
-  showTick: boolean;
   onSelect: (id: string) => void;
   onHover: (id: string | null) => void;
   /** Before following « Voir le profil »: the Explorer keeps its view. */
   onLeave: (id: string) => void;
-}>(function ExploreRow({ result, care, reasons, search, selected, hot, showTick, onSelect, onHover, onLeave }, ref) {
+}>(function ExploreRow({ result, care, reasons, search, selected, hot, onSelect, onHover, onLeave }, ref) {
   const { t } = useTranslation();
   const lng = useAppLocale();
   const placeOf = useSitterPlace("card");
@@ -116,7 +113,6 @@ const ExploreRow = forwardRef<HTMLLIElement, {
           <ServiceBadges sitter={sitter} care={care} search={search} />
         </div>
       </article>
-      {showTick && <Tick on={selected} className="start-[calc(100%+6px)] top-[1.625rem]" />}
     </li>
   );
 });
