@@ -18,6 +18,7 @@ export default function BookingSteps({ booking }: { booking: ProfileBooking }) {
           return (
             <li key={i} data-rail-step={state}>
               <ExpandingButton
+                mouseOnly
                 label={labels[i]} aria-label={labels[i] + " · " + hint}
                 icon={<>
                   <Knot state={state} className="mt-0 size-5" />

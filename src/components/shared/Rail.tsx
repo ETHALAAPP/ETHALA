@@ -2,16 +2,7 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-/* ---------------------------------------------------------------------------
-   THE RAIL (ETHALA 1.5 « Le Fil », Operate surfaces)
-
-   A vertical list of steps joined by the terracotta thread. A knot says where
-   each step stands: done (filled), current (lower half filled), upcoming or
-   locked (a neutral ring). The knot is never the only cue: every step carries
-   its words and, for assistive technology, its state. The thread segment
-   between two steps is drawn in terracotta only once the step after it has
-   been reached; otherwise it is a thin neutral line. Nothing here animates.
-   ------------------------------------------------------------------------ */
+/** Each step retains its state marker, label and accessible status. */
 
 export type KnotState = "done" | "current" | "upcoming" | "locked";
 
@@ -67,15 +58,10 @@ export type RailEnding = {
   body?: ReactNode;
 };
 
-const reached = (s: KnotState | "ending" | undefined) => s === "done" || s === "current";
-
 export function Rail({ steps, ending, className }: { steps: RailStep[]; ending?: RailEnding | null; className?: string }) {
   return (
     <ol role="list" className={cn("list-none", className)}>
-      {steps.map((step, i) => {
-        const next = steps[i + 1]?.state ?? (ending ? "ending" : undefined);
-        const inOn = i > 0 && step.state !== "upcoming" && step.state !== "locked";
-        const outOn = reached(next);
+      {steps.map((step) => {
         const current = step.state === "current";
         return (
           <li
@@ -89,8 +75,6 @@ export function Rail({ steps, ending, className }: { steps: RailStep[]; ending?:
               current && "bg-secondary [--knot-ground:var(--secondary)]",
             )}
           >
-            {i > 0 && <Segment position="in" on={inOn} />}
-            {(i < steps.length - 1 || ending) && <Segment position="out" on={outOn} />}
             <Knot state={step.state} />
             <div className="min-w-0">
               <p
@@ -109,7 +93,6 @@ export function Rail({ steps, ending, className }: { steps: RailStep[]; ending?:
       })}
       {ending && (
         <li data-rail-step="ending" className="relative grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 pb-1 pe-3.5 pt-2.5">
-          <Segment position="in" on={false} />
           <span
             aria-hidden="true"
             className="relative z-[1] flex size-7 items-center justify-center justify-self-center rounded-full bg-secondary text-muted-foreground shadow-[inset_0_0_0_1px_hsl(var(--input-edge))] [&_svg]:size-[0.9375rem]"
@@ -124,24 +107,5 @@ export function Rail({ steps, ending, className }: { steps: RailStep[]; ending?:
         </li>
       )}
     </ol>
-  );
-}
-
-/** Half of the thread between two knots: above the knot (`in`) or below it
-    (`out`). Terracotta once reached, a thin neutral line before. */
-function Segment({ position, on }: { position: "in" | "out"; on: boolean }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "absolute rounded-full forced-colors:forced-color-adjust-none",
-        position === "in" ? "top-0 h-[1.375rem]" : "bottom-0 top-[1.375rem]",
-        on
-          ? "start-[0.90625rem] w-[3px] bg-thread forced-colors:bg-[CanvasText]"
-          /* Not reached yet: the basted (dotted) line of the contract, in the
-             neutral locked tone — never the thread's colour. */
-          : "start-[0.9375rem] w-0.5 bg-[repeating-linear-gradient(to_bottom,hsl(var(--rail-locked))_0_3px,transparent_3px_7px)] forced-colors:bg-[repeating-linear-gradient(to_bottom,GrayText_0_3px,transparent_3px_7px)]",
-      )}
-    />
   );
 }

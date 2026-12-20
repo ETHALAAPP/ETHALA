@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Minus, Pencil, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { isSpecies } from "@/data/types";
 import type { ProfileBooking } from "@/hooks/use-profile-booking";
+import { useAnimatedStack } from "@/hooks/use-animated-stack";
 
 import BookingSteps from "./BookingSteps";
 import "./booking.css";
@@ -74,7 +75,8 @@ function AnimalStep({ booking }: { booking: ProfileBooking }) {
   );
 }
 
-export default function BookingPanel({ booking }: { booking: ProfileBooking }) {
+export default function BookingPanel({ booking, summary }: { booking: ProfileBooking; summary: ReactNode }) {
+  const stack = useAnimatedStack();
   const { t } = useTranslation();
   const { when, current, direction, receipt, preview, go, pets, save, send } = booking;
   const { sitter } = when;
@@ -83,11 +85,11 @@ export default function BookingPanel({ booking }: { booking: ProfileBooking }) {
   const nextEnabled = current === 0 ? when.ready : !!preview;
 
   return (
-    <aside ref={booking.panel} data-booking="" aria-labelledby="request-panel-title" className="booking-panel">
-      {!receipt && <BookingSteps booking={booking} />}
-      <div data-panel-scroll="" className="booking-scroll rounded-[1.75rem] bg-card shadow-raised">
-        {receipt ? (
-          <div className="space-y-5 p-5 sm:p-6">
+    <aside ref={booking.panel} data-booking={booking.open ? "" : undefined} aria-labelledby="request-panel-title" className="booking-panel">
+      {booking.open && !receipt && <BookingSteps booking={booking} />}
+      <div ref={stack} data-panel-scroll="" className="booking-scroll rounded-[1.75rem] bg-card shadow-raised">
+        {!booking.open ? summary : receipt ? (
+          <div className="page-in space-y-5 p-5 sm:p-6" data-step-motion="advance">
             <div className="text-center">
               {!receipt.duplicate && <SuccessMark />}
               <h2 data-panel-heading="" tabIndex={-1} id="request-panel-title" className="mt-3 text-title font-semibold outline-none">
@@ -109,19 +111,19 @@ export default function BookingPanel({ booking }: { booking: ProfileBooking }) {
                 <Minus aria-hidden="true" />
               </Button>
             </div>
-            <div className="mx-5 border-t border-border pt-4 sm:mx-6">
+            <div data-stack-group="" className="relative mx-5 border-t border-border pt-4 sm:mx-6">
               {(booking.locked || booking.blockedReason === "booking.login") && (
                 <p role="status" className="mb-3 text-sm font-medium text-brand">
                   {t(booking.blockedReason)}
                 </p>
               )}
-              <div key={current} className="page-in pb-4" data-step-motion={direction}>
+              <div key={current + ":" + (booking.editing ?? "")} className="page-in pb-4" data-step-motion={direction}>
                 <h3 data-panel-heading="" tabIndex={-1} className="mb-4 flex flex-wrap items-center gap-2 text-lg font-semibold outline-none">
                   <span dir="ltr" className="text-sm font-medium tabular-nums text-muted-foreground">{current + 1} / 3</span>
                   {title}
                 </h3>
                 {current === 0 && (
-                  <form id="booking-when" noValidate className="booking-fields space-y-4"
+                  <form id="booking-when" noValidate data-stack-group="" className="booking-fields relative space-y-4"
                     onSubmit={event => { event.preventDefault(); booking.advance(); }}>
                     <DraftNotice save={when.draftState} />
                     <RequestFields when={when} />

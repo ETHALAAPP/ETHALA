@@ -282,9 +282,8 @@ function PublicProfile({ sitter, search, isOwnProfile }: { sitter: Profile; sear
             </div>
           )}
           </div>
-          {booking.open ? <BookingPanel booking={booking} /> : (
+          <BookingPanel booking={booking} summary={
             <RequestPanel
-              className="hidden lg:sticky lg:top-[5.5rem] lg:block"
               criteria={{ ...criteria, care: selectedCare, dates: selectedDates, species: selectedPet?.species ?? criteria.species }}
               animalLabel={selectedPet?.name ?? petName ?? brief.title}
               zoneLabel={zoneLabel}
@@ -293,7 +292,7 @@ function PublicProfile({ sitter, search, isOwnProfile }: { sitter: Profile; sear
               requestTo={requestTo}
               ownProfileTo={isOwnProfile ? "/sitter/profile" : null}
             />
-          )}
+          } />
         </div>
       </div>
 

@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import type { SearchCriteria } from "@/data/criteria";
 import { CARE_UNIT_KEY, type CareType } from "@/data/types";
 import { useAppLocale } from "@/hooks/use-locale";
-import { cn } from "@/lib/utils";
 import { formatDateRange } from "@/utils/dates";
 import { formatDZD } from "@/utils/format";
 
@@ -34,7 +33,6 @@ export default function RequestPanel({
   onStart,
   requestTo,
   ownProfileTo,
-  className,
 }: {
   criteria: SearchCriteria;
   /** The animal: the owner's pet name when it is verifiably this search's
@@ -47,7 +45,6 @@ export default function RequestPanel({
   onStart: React.MouseEventHandler<HTMLAnchorElement>;
   /** The sitter's own profile: an edit link instead of a request. */
   ownProfileTo?: To | null;
-  className?: string;
 }) {
   const { t } = useTranslation();
   const lng = useAppLocale();
@@ -55,7 +52,7 @@ export default function RequestPanel({
   const CareIcon = CARE_ICON[care ?? "boarding"];
 
   return (
-    <aside aria-labelledby="request-panel-title" className={cn("rounded-[1.75rem] bg-card p-6 shadow-raised", className)}>
+    <div className="p-6">
       <h2 id="request-panel-title" className="text-title font-semibold text-foreground">
         {t("request.review.title")}
       </h2>
@@ -103,7 +100,7 @@ export default function RequestPanel({
             </Button>
         )}
       </div>
-    </aside>
+    </div>
   );
 }
 

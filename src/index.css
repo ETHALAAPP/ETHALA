@@ -10,9 +10,12 @@
   .booking-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(23rem, 34vw, 28rem);
-    column-gap: 9rem;
+    /* Keep both original track widths as the gutter narrows. */
+    --rail-gap: .5rem;
+    --rail-width: calc(2.75rem + 2 * var(--rail-gap));
+    column-gap: var(--rail-width);
     align-items: start;
-    max-width: 80rem;
+    max-width: calc(min(100%, 80rem) - 9rem + var(--rail-width));
   }
 }
 
@@ -267,8 +270,8 @@
   /* Start the entrance when the lazy content actually replaces its placeholder. */
   .page-in:has(> [data-loading-shape]) { animation: none; }
   /* Only horizontal navigation mirrors with the reading direction. */
-  .page-in[data-step-motion="advance"] { --arrival-y: 16px; --arrival-x: 0px; }
-  .page-in[data-step-motion="retreat"] { --arrival-y: -16px; --arrival-x: 0px; }
+  .page-in[data-step-motion="advance"] { --arrival-y: -16px; --arrival-x: 0px; }
+  .page-in[data-step-motion="retreat"] { --arrival-y: 16px; --arrival-x: 0px; }
   @keyframes screen-arrival {
     from {
       opacity: .45;
@@ -518,9 +521,15 @@
   transition: grid-template-columns 190ms cubic-bezier(.22,.78,.25,1), background-color 150ms ease-out, transform 150ms ease-out;
 }
 @media (hover: hover) and (pointer: fine) {
-  .expanding-button:not(:hover, :focus-visible, :active) {
+  .expanding-button:not([data-mouse-only]):not(:hover, :focus-visible, :active) {
     grid-template-columns: auto 0fr;
   }
+}
+.expanding-button[data-mouse-only] {
+  grid-template-columns: 2.75rem 0fr;
+}
+.expanding-button[data-mouse-only][data-mouse-over] {
+  grid-template-columns: 2.75rem 1fr;
 }
 
 /* Motion must never block an action (§24). Use `animation-duration: 0.01ms`

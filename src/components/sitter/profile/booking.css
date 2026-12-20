@@ -8,15 +8,19 @@
   overflow-wrap: anywhere;
 }
 .booking-scroll {
+  --panel-motion: 300ms cubic-bezier(.22,.78,.25,1);
+  display: flex;
+  flex-direction: column;
+  height: var(--stack-height, auto);
+  transition: height var(--panel-motion);
+  overflow: clip;
+  overflow-anchor: none;
   min-width: 0;
-  animation: booking-open 220ms cubic-bezier(.22,.78,.25,1) backwards;
-  transform-origin: top;
 }
-@keyframes booking-open {
-  from { opacity: .55; transform: translateY(-6px) scale(.995); }
-}
-.booking-panel .page-in { animation-duration: 210ms; }
+.booking-scroll > * { flex: none; }
+.booking-scroll .page-in[data-step-motion] { animation: screen-arrival var(--panel-motion) backwards; }
 .booking-actions {
+  margin-block-start: auto;
   position: sticky;
   bottom: 0;
   border-radius: 0 0 1.75rem 1.75rem;
@@ -51,16 +55,8 @@
   opacity: 1;
 }
 
-/* Keep the knot and thread independent of the label width. The entire
-   desktop label fits in the gutter, including the longest translation. */
+/* Only the knot occupies the gutter. Its label paints above the panel. */
 .booking-steps li { position: relative; }
-.booking-steps li:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  background: repeating-linear-gradient(to bottom, hsl(var(--rail-locked)) 0 3px, transparent 3px 7px);
-  pointer-events: none;
-}
-.booking-steps li[data-rail-step="done"]::after { background: hsl(var(--thread)); }
 .booking-knot {
   position: relative;
   z-index: 1;
@@ -77,34 +73,29 @@
   .booking-panel { position: sticky; top: 5.5rem; margin-block-start: 0; }
   .booking-scroll {
     overflow-y: auto;
-    max-height: calc(100dvh - 6.5rem);
+    height: min(var(--stack-height, 100dvh), 100dvh - 6.5rem);
     scroll-padding-block: 1rem 6rem;
   }
-  .booking-steps { position: absolute; inset-inline-start: -8.5rem; top: 1rem; width: 8.25rem; }
+  .booking-steps {
+    position: absolute;
+    z-index: 2;
+    inset-inline-end: calc(100% + var(--rail-gap));
+    top: 1rem;
+    width: 2.75rem;
+  }
   .booking-steps li { min-height: 4.75rem; }
-  .booking-steps li:not(:last-child)::after {
-    inset-inline-start: calc(1.375rem - 1px);
-    width: 2px;
-    inset-block: 1.375rem -1.375rem;
+  .booking-knot {
+    width: max-content;
+    max-width: none;
+    white-space: nowrap;
+    background: hsl(var(--card));
+    box-shadow: 0 2px 7px hsl(var(--shadow) / .08);
   }
-  .booking-knot { background: hsl(var(--card)); box-shadow: 0 2px 7px hsl(var(--shadow) / .08); }
-  .booking-knot > span:last-child > span { width: 5.5rem; padding-inline-end: .5rem; }
-  .booking-knot:not(:hover, :focus-visible, :active, :focus) {
-    grid-template-columns: auto 0fr;
-  }
-  .booking-knot:focus { grid-template-columns: auto 1fr; }
 }
 
 @media (max-width: 1023px) {
+  .booking-panel:not([data-booking]) { display: none; }
   .booking-steps ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block-end: 1rem; }
-  .booking-steps li:not(:last-child)::after {
-    inset-inline-start: 50%;
-    top: calc(1.375rem - 1px);
-    height: 2px;
-    width: 100%;
-    background: repeating-linear-gradient(to right, hsl(var(--rail-locked)) 0 3px, transparent 3px 7px);
-  }
-  .booking-steps li[data-rail-step="done"]::after { background: hsl(var(--thread)); }
   .booking-steps .booking-knot {
     display: flex;
     flex-direction: column;

@@ -105,6 +105,11 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
     setStep(next);
   }
 
+  function editPet(id: string | null) {
+    setDirection(id === null ? "retreat" : "advance");
+    setEditing(id);
+  }
+
   function advance() {
     if (!when.ready) return when.focusInvalid();
     if (!account) {
@@ -127,5 +132,5 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
   }
 
   return { when, open, started, current, direction, accessible, blockedReason, locked: locked !== null && locked > accessible,
-    panel, start, minimize, go, advance, send, receipt, preview, save, pets, choosePet, editing, setEditing };
+    panel, start, minimize, go, advance, send, receipt, preview, save, pets, choosePet, editing, setEditing: editPet };
 }
