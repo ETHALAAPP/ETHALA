@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 export type Option<T extends string> = {
   value: T;
   label: string;
+  badge?: React.ReactNode;
   /** One short line explaining what the choice actually means. Omit it rather
       than padding the row with a restatement of the label. */
   description?: string;
@@ -109,10 +110,11 @@ export default function OptionGroup<T extends string>({
                 <Icon className="size-[1.375rem]" />
               </span>
             )}
-            <span className="min-w-0 flex-1">
+            <span className={cn("min-w-0 flex-1", option.badge && "flex flex-wrap items-center justify-between gap-3")}>
               <span className={cn("block text-ui", selected ? "font-semibold text-foreground" : "font-medium text-foreground")}>
                 {option.label}
               </span>
+              {option.badge}
               {/* Kept inside the item so it is part of the option's own
                   content; one short line, so the accessible name does not
                   become a paragraph. */}

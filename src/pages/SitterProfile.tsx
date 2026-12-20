@@ -2,11 +2,10 @@ import { useMemo } from "react";
 import { Ban, MessageCircle } from "lucide-react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 
 import BackButton from "@/components/shared/BackButton";
 import EmptyState from "@/components/shared/EmptyState";
-import { DemoNotice } from "@/components/shared/trust";
 import BriefCapsule from "@/components/search/BriefCapsule";
 import { useBriefText } from "@/components/search/use-brief-text";
 import SitterProfileView, { QuotedRate } from "@/components/sitter/SitterProfileView";
@@ -45,6 +44,7 @@ export default function SitterProfile() {
   const { t } = useTranslation();
   const lng = useAppLocale();
   const { id } = useParams();
+  const card = useLocation().state;
   const [searchParams] = useSearchParams();
   const { state, commit } = useDemo();
   const { sitter, isOwnProfile } = useSitter(id);
@@ -234,15 +234,15 @@ export default function SitterProfile() {
           {capsule && <div className="mb-3 lg:hidden">{capsule}</div>}
           {/* One sheet, its sections open and separated by hairlines. Edge to
               edge on a phone, so the page reads as the profile itself. */}
-          <article data-profile-id={sitter.id} className="-mx-4 rounded-[2rem] bg-card px-5 pb-4 pt-7 shadow-raised sm:mx-0 md:px-10 md:pt-10">
+          <article data-profile-id={sitter.id} data-rate-layout={card?.rateLayout} style={{
+            "--portrait-size": card?.portraitSize ? card.portraitSize + "px" : undefined,
+            "--rate-width": card?.rateWidth ? card.rateWidth + "px" : undefined,
+            "--rate-height": card?.rateHeight ? card.rateHeight + "px" : undefined,
+          } as React.CSSProperties} className="-mx-4 rounded-[2rem] bg-card px-5 pb-4 pt-7 shadow-raised sm:mx-0 md:px-10 md:pt-10">
             <SitterProfileView
               allowReport
-              /* These links are shareable: a visitor can land here first and
-                 see a complete, plausible profile of a person who does not
-                 exist, so the example notice sits in the profile block. */
-              ledeAside={
-                sitter.isDemoFixture ? <DemoNotice compact nested title={t("profile.demo.title")} body={t("profile.demo.body")} /> : undefined
-              }
+              care={criteria.care}
+              requestSearch={isOwnProfile ? undefined : paramKey}
               sitter={sitter}
               hasCriteria={hasCriteria}
               reasons={reasons}

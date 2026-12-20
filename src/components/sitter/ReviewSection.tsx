@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Flag, Info, Star } from "lucide-react";
+import { Flag, Star } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { RATINGS, summarise, type Rating, type Review } from "@/data/reviews";
@@ -29,7 +29,6 @@ const VISIBLE = 3;
 export default function ReviewSection({
   reviews,
   sitterName,
-  isDemoFixture,
   headingLevel = "h2",
   onReport,
 }: {
@@ -39,9 +38,6 @@ export default function ReviewSection({
   sitterName: string;
   /** Same rule as the portfolio: one level below the sitter's name. */
   headingLevel?: "h2" | "h3";
-  /** The sitter is an example, so their reviews are too. Said once, here,
-      rather than on every entry. */
-  isDemoFixture: boolean;
 }) {
   const { t } = useTranslation();
   const locale = useAppLocale();
@@ -53,18 +49,9 @@ export default function ReviewSection({
 
   return (
     <section aria-labelledby="sitter-reviews" className="py-7 md:py-8">
-      {/* On an example profile the heading itself says these are examples
-          (Audit 1.3 LOT 06): a reader who skims headings must not file six
-          invented stays under "Avis" as real opinions. */}
       <SectionHeading id="sitter-reviews" className="text-title font-semibold text-foreground">
-        {isDemoFixture && summary && reviews.every((r) => r.isDemoFixture) ? t("reviews.titleExample") : t("reviews.title")}
+        {t("reviews.title")}
       </SectionHeading>
-      {isDemoFixture && summary && reviews.some((r) => r.isDemoFixture) && (
-        <p className="mt-2 flex max-w-[64ch] items-start gap-2 text-sm font-medium text-foreground">
-          <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          {t("reviews.demoNote")}
-        </p>
-      )}
 
       {!summary ? (
         /* THE COLD START. Stated as a fact about time, not a verdict about the

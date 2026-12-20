@@ -1,14 +1,13 @@
 import { MapPin } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { ReactNode } from "react";
+import type { CareType } from "@/data/types";
 
 import { MatchReasonList, MismatchList } from "@/components/sitter/match";
-import { ProvenanceLabel } from "@/components/shared/trust";
 import PortfolioSection from "@/components/sitter/PortfolioSection";
 import ReviewSection from "@/components/sitter/ReviewSection";
 import AvailabilityCalendar from "@/components/sitter/profile/AvailabilityCalendar";
 import { AcceptedAnimals, HostingConditions, ProfileSection, Restrictions, ServicesRates } from "@/components/sitter/profile/ProfileSections";
-import FoodOffering from "@/components/sitter/FoodOffering";
+import { FoodBadge } from "@/components/explore/SitterBadges";
 import { sitterPortfolio, sitterReviews } from "@/data/repository";
 import { isAbsenceReason, type MatchReason } from "@/data/criteria";
 import { placeName } from "@/data/algeria";
@@ -56,8 +55,8 @@ export default function SitterProfileView({
   petName,
   headingLevel = "h1",
   askedDates = null,
-  /** Rendered at the end of the profile block — the example notice. */
-  ledeAside,
+  care = null,
+  requestSearch,
   allowReport = false,
 }: {
   sitter: SitterProfile;
@@ -74,7 +73,8 @@ export default function SitterProfileView({
   headingLevel?: "h1" | "h2";
   /** The owner's dates, outlined on the calendar. */
   askedDates?: DateRange | null;
-  ledeAside?: ReactNode;
+  care?: CareType | null;
+  requestSearch?: string;
   /** Readers may report a review (the public page); a preview may not. */
   allowReport?: boolean;
 }) {
@@ -130,7 +130,7 @@ export default function SitterProfileView({
   const hasAbout = Boolean(about || experienceLine || hasProfession || experienceFacts.length > 0);
 
   return (
-    <div className="divide-y divide-border/70">
+    <div className="profile-content divide-y divide-border/70">
       {/* --------------------------------------------------------- profile */}
       <header className="pb-7 md:pb-8">
         <div className="flex items-center gap-4">
@@ -138,13 +138,13 @@ export default function SitterProfileView({
               publish; otherwise the terracotta monogram. Never a stock
               portrait (§21, §40). */}
           {sitter.photoUrl ? (
-            <img data-shared="portrait" src={sitter.photoUrl} alt="" className="size-20 shrink-0 rounded-full object-cover md:size-24" />
+            <img data-shared="portrait" src={sitter.photoUrl} alt="" className="sitter-portrait" />
           ) : (
             sitter.publicName && (
               <span
                 aria-hidden="true"
                 data-shared="portrait"
-                className="flex size-20 shrink-0 items-center justify-center rounded-full bg-brand-soft text-3xl font-semibold text-brand md:size-24 md:text-4xl"
+                className="sitter-portrait grid place-items-center bg-brand-soft font-semibold text-brand"
               >
                 {initialsOf(sitter.publicName)}
               </span>
@@ -166,11 +166,7 @@ export default function SitterProfileView({
           </div>
         </div>
         {headline && <p data-shared="headline" className="mt-5 max-w-[60ch] text-lg leading-relaxed text-foreground">{headline}</p>}
-        <FoodOffering sitter={sitter} className="mt-4" />
-        {/* Scopes the whole page: everything below is what this person says
-            about themselves. Said once. */}
-        <ProvenanceLabel className="mt-4" />
-        {ledeAside && <div className="mt-4">{ledeAside}</div>}
+        <div className="mt-4"><FoodBadge sitter={sitter} /></div>
       </header>
 
       {/* Why this fits — only when the visitor searched, and only what the
@@ -211,13 +207,7 @@ export default function SitterProfileView({
 
       <AcceptedAnimals sitter={sitter} heading={Section} />
 
-      <ServicesRates
-        sitter={sitter}
-        heading={Section}
-        /* True today and commits to nothing: the payment model is explicitly
-           unvalidated (§28), so this must not imply one. */
-        note={<p className="mt-3 text-sm text-muted-foreground">{t("profile.noPayment")}</p>}
-      />
+      <ServicesRates sitter={sitter} heading={Section} care={care} search={requestSearch} />
 
       {/* Omitted when the sitter has said nothing about themselves. */}
       {hasAbout && (
@@ -267,7 +257,6 @@ export default function SitterProfileView({
         <AvailabilityCalendar unavailable={sitter.declaredUnavailable} asked={askedDates} />
         {/* Phrased once in the product: not-declared-busy is not a
             reservation. */}
-        <p className="mt-1 max-w-[64ch] text-sm text-muted-foreground">{t("need.care.availabilityNote")}</p>
       </ProfileSection>
 
       {/* COMMUNITY evidence, and the absence of it — last, because it
@@ -278,7 +267,6 @@ export default function SitterProfileView({
         headingLevel={Section}
         reviews={reviews}
         sitterName={sitter.publicName}
-        isDemoFixture={sitter.isDemoFixture}
         onReport={allowReport ? (reviewId) => report.run({ type: "reportReview", reviewId, at: new Date().toISOString() }) : undefined}
       />
       {allowReport && <SaveFeedback save={report.save} onRetry={report.retry} />}

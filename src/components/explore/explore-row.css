@@ -89,10 +89,25 @@
   .sitter-rate { gap: 5px; padding: 5px 6px; font-size: .8125rem; }
   .sitter-rate[data-primary] strong { font-size: .9375rem; }
   .sitter-rate svg { width: 16px; }
-  .sitter-sheet a { padding-inline: 12px; }
+  .sitter-sheet a:not(.sitter-rate) { padding-inline: 12px; }
 }
 @container (max-width: 340px) {
-  .sitter-rate { flex-direction: column; gap: 2px; font-size: .75rem; }
-  .sitter-rate[data-primary] strong { font-size: .8125rem; }
+  :where(.sitter-sheet, .profile-content:not([data-rate-layout="row"] *)) .sitter-rate { flex-direction: column; gap: 2px; font-size: .75rem; }
+  :where(.sitter-sheet, .profile-content:not([data-rate-layout="row"] *)) .sitter-rate[data-primary] strong { font-size: .8125rem; }
   .sitter-prices { grid-auto-rows: minmax(54px,auto); }
 }
+
+a.sitter-rate { cursor: pointer; }
+a.sitter-rate:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 3px; }
+a.sitter-rate:hover { box-shadow: 0 2px 10px hsl(var(--foreground) / .2); }
+.profile-content { container-type: inline-size; }
+.profile-content .sitter-portrait { width: min(48%, var(--portrait-size, 168px)); }
+.profile-content .sitter-rate {
+  width: min(100%, var(--rate-width, clamp(168px, 34cqi, 184px)));
+  min-height: var(--rate-height, 48px);
+  background-color: hsl(var(--background));
+}
+.profile-content .sitter-rate[data-service="boarding"] { background-color: white; }
+
+#request-when .sitter-rate { width: min(100%, 184px); min-height: 48px; background-color: hsl(var(--background)); }
+#request-when .sitter-rate[data-service="boarding"] { background-color: white; }

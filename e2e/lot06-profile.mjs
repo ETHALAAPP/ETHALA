@@ -44,12 +44,10 @@ const inFirstScreen = (locator) =>
   const at = (h) => headings.indexOf(h);
   check(
     "sections in the brief's order",
-    at("Animals accepted") < at("Services and rates") && at("Services and rates") < at("About") && at("About") < at("Hosting conditions") && at("Hosting conditions") < at("Restrictions") && at("Restrictions") < at("Availability") && at("Availability") < at("Reviews — examples") && at("Animals accepted") >= 0,
+    at("Animals accepted") < at("Services and rates") && at("Services and rates") < at("About") && at("About") < at("Hosting conditions") && at("Hosting conditions") < at("Restrictions") && at("Restrictions") < at("Availability") && at("Availability") < at("Reviews") && at("Animals accepted") >= 0,
     headings.join(" / "),
   );
-  /* The owner-facing words are « What this sitter says they cannot accept »
-     (« What I cannot accept » is the sitter's own form label). */
-  const intro = main.getByText("What this sitter says they cannot accept.");
+  const intro = main.locator("#profile-restrictions");
   const limitItems = intro.locator("xpath=following::ul[1]/li");
   check(
     "the limits are stated, not folded away",
@@ -63,8 +61,7 @@ const inFirstScreen = (locator) =>
     return bar ? Math.max(...items.map((e) => e.getBoundingClientRect().bottom)) <= bar.top : false;
   });
   check("the pinned bar hides no content, even at the end of the page", clear);
-  check("example reviews say they are examples in the heading", text.includes("Reviews — examples"));
-  check("the page says the person does not exist", text.includes("This person does not exist"));
+  check("Profile omits example notices", !text.includes("This person does not exist") && !text.includes("Reviews \u2014 examples"));
   check("nothing claims verification", !/\bverified (identity|profile|sitter)\b/i.test(text));
   check("no page errors", page.errors.length === 0, page.errors.join(" | "));
   await context.close();
@@ -78,7 +75,7 @@ const inFirstScreen = (locator) =>
   await page.goto(`${BASE}/sitter/preview`);
   await page.waitForSelector("h1");
   const text = clean(await page.locator("main").innerText());
-  check("preview shows the same 'at a glance' facts", text.includes("Animals accepted") && text.includes("Services and rates") && /DZD\s?900\s+per night/.test(text));
+  check("preview shows the same 'at a glance' facts", text.includes("Animals accepted") && text.includes("Services and rates") && /DZD\s?900\s*\/night/.test(text));
   check("own profile carries no example marker", !text.includes("This person does not exist"));
   await context.close();
 }

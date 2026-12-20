@@ -1,21 +1,19 @@
-import { Building2, DoorClosed, Fence, Footprints, House, Trees } from "lucide-react";
+import { Building2, DoorClosed, Fence, House, MapPinHouse, Trees } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import type { FoodOffer } from "@/data/food";
 import type { CareType, HousingType, OutdoorSpace } from "@/data/types";
 
-import { Balcony, FoodBowl, FoodBowlOff, FoodBowlUnknown, HomeHeart, HomeKey } from "./ethala-icons";
+import { Balcony, FoodBowl, FoodBowlOff, FoodBowlUnknown, DogWalker } from "./ethala-icons";
 
 /* One picture per domain value, defined once — the same rule as
    `SPECIES_ICON`: a `Record` keyed on the union fails to compile when a value
    is added, instead of rendering the wrong picture beside a new word. */
 
 export const CARE_ICON: Record<CareType, LucideIcon> = {
-  boarding: HomeHeart,
-  atOwner: HomeKey,
-  /* Lucide has the picture, so Lucide it is: a custom lead drawn at 16px
-     read as a telephone handset beside a price (finish review). */
-  walk: Footprints,
+  boarding: House,
+  atOwner: MapPinHouse,
+  walk: DogWalker,
 };
 
 export const HOUSING_ICON: Record<HousingType, LucideIcon> = {

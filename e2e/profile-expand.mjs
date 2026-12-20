@@ -8,13 +8,19 @@ for (const [width, lang, reducedMotion] of [[1440,"fr","no-preference"],[390,"ar
   const id = await row.getAttribute("data-row-id");
   await row.evaluate(el=>el.scrollIntoView({block:"center"}));
   await page.waitForTimeout(320);
+  const sizes = el => [".sitter-portrait", ".sitter-rate"].map(selector => {
+    const item = el.querySelector(selector);
+    return [item.offsetWidth, item.offsetHeight];
+  });
+  const before = await row.evaluate(sizes);
   const y = await page.evaluate(()=>scrollY);
   const motion = () => page.evaluate(()=>document.getAnimations().map(a=>a.effect?.pseudoElement).filter(Boolean));
   const settled = () => page.waitForFunction(()=>!document.querySelector("html[data-profile-motion]"));
-  await row.locator("a").click();
+  await row.locator("a[href^='/sitters/']").click();
   await page.locator("main article h1").waitFor();
   if (reducedMotion !== "reduce") await page.waitForFunction(()=>document.getAnimations().some(a=>
     a.effect?.pseudoElement==="::view-transition-group(sitter-sheet)" && a.currentTime>95));
+  check("Portrait and rate sizes " + width, JSON.stringify(before) === JSON.stringify(await page.locator("article[data-profile-id]").evaluate(sizes)));
   const groups = await motion();
   const shared = ["sheet","portrait","name","headline"].every(k=>groups.includes("::view-transition-group(sitter-"+k+")"));
   check("Profile and shared elements "+width+" "+lang,page.url().includes("/sitters/"+id) &&
@@ -43,7 +49,7 @@ for (const [width, lang, reducedMotion] of [[1440,"fr","no-preference"],[390,"ar
   }
   await settled();
   check("Same card, scroll and focus "+width+" "+lang,
-    Math.abs(await page.evaluate(()=>scrollY)-y)<2 && await row.locator("a").evaluate(el=>el===document.activeElement));
+    Math.abs(await page.evaluate(()=>scrollY)-y)<2 && await row.locator("a[href^='/sitters/']").evaluate(el=>el===document.activeElement));
   if (width===1440) {
     await page.goForward();
     await page.locator("main article h1").waitFor();

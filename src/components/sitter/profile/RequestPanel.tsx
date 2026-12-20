@@ -1,4 +1,5 @@
 import { ArrowRight, MessageCircle } from "lucide-react";
+import { CARE_ICON } from "@/components/icons/domain-icons";
 import { useTranslation } from "react-i18next";
 import { Link, type To } from "react-router-dom";
 
@@ -56,6 +57,7 @@ export default function RequestPanel({
   const { t } = useTranslation();
   const lng = useAppLocale();
   const care = criteria.care;
+  const CareIcon = CARE_ICON[care ?? "boarding"];
 
   return (
     <aside aria-labelledby="request-panel-title" className={cn("rounded-[1.75rem] bg-card p-6 shadow-raised", className)}>
@@ -69,7 +71,12 @@ export default function RequestPanel({
             <bdi className="min-w-0 truncate">{animalLabel}</bdi>
           </Row>
         )}
-        <Row label={t("request.summary.care")}>
+        <Row label={
+          <span className="inline-flex items-center gap-2">
+            <CareIcon aria-hidden="true" className="size-4" />
+            {t("request.summary.care")}
+          </span>
+        }>
           {care && rate ? t(`care.${care}`) : <span className="font-normal text-muted-foreground">{t("profile.panel.serviceToChoose")}</span>}
         </Row>
         {criteria.dates && <Row label={t("request.summary.dates")}>{formatDateRange(criteria.dates, lng)}</Row>}
@@ -87,7 +94,6 @@ export default function RequestPanel({
           </Row>
         )}
       </dl>
-      {!rate && !ownProfileTo && <p className="mt-3 text-sm text-muted-foreground">{t("profile.panel.rateDepends")}</p>}
       {editTo && (
         <Link
           to={editTo}
@@ -119,12 +125,11 @@ export default function RequestPanel({
           </>
         )}
       </div>
-      {!ownProfileTo && <p className="mt-3 text-caption text-muted-foreground">{t("profile.panel.note")}</p>}
     </aside>
   );
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+function Row({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="flex min-h-12 items-center justify-between gap-4 border-b border-border py-2">
       <dt className="shrink-0 text-sm text-muted-foreground">{label}</dt>

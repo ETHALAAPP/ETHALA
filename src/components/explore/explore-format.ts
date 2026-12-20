@@ -7,12 +7,17 @@ import { useAppLocale } from "@/hooks/use-locale";
 
 export { initialsOf } from "@/utils/format";
 
-/** Where a sitter said they are: the commune, else the wilaya. Never a raw id. */
-export function useSitterPlace() {
+/** Cards show the wilaya first. Compact labels prefer the commune. */
+export function useSitterPlace(format: "compact" | "card" = "compact") {
   const { t } = useTranslation();
   const lng = useAppLocale();
   return useCallback(
-    (sitter: SitterProfile) => communeName(sitter.communeCode, lng) ?? t("location.wilayaOnly", { name: wilayaName(wilayaOfPlace(sitter), lng) ?? "" }),
-    [t, lng],
+    (sitter: SitterProfile) => {
+      const commune = communeName(sitter.communeCode, lng);
+      const wilaya = wilayaName(wilayaOfPlace(sitter), lng);
+      if (!commune) return t("location.wilayaOnly", { name: wilaya ?? "" });
+      return format === "card" && wilaya ? [wilaya, commune].join(lng === "ar" ? "، " : ", ") : commune;
+    },
+    [t, lng, format],
   );
 }

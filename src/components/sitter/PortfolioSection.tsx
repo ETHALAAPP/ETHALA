@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
-import { Footprints, Hand, Home, Puzzle, UtensilsCrossed, Wrench } from "lucide-react";
+import { Hand, Puzzle, UtensilsCrossed, Wrench } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+import { CARE_ICON } from "@/components/icons/domain-icons";
 import { SPECIES_ICON } from "@/components/shared/species";
 import type { PortfolioActivity, PortfolioItem } from "@/data/portfolio";
 import { localized } from "@/data/types";
@@ -9,9 +10,9 @@ import { useAppLocale } from "@/hooks/use-locale";
 import { formatDate } from "@/utils/dates";
 
 const ACTIVITY_ICON: Record<PortfolioActivity, LucideIcon> = {
-  walk: Footprints,
+  walk: CARE_ICON.walk,
   enrichment: Puzzle,
-  homeStay: Home,
+  homeStay: CARE_ICON.boarding,
   feeding: UtensilsCrossed,
   play: Hand,
   careSetup: Wrench,
@@ -61,7 +62,7 @@ export default function PortfolioSection({
       <SectionHeading id="sitter-portfolio" className="text-title font-semibold text-foreground">
         {t("portfolio.title")}
       </SectionHeading>
-      <p className="mt-1.5 max-w-[64ch] text-sm text-muted-foreground">{t("portfolio.intro")}</p>
+      {!isDemoFixture && <p className="mt-1.5 max-w-[64ch] text-sm text-muted-foreground">{t("portfolio.intro")}</p>}
 
       <ul role="list" className="mt-4 grid gap-3 sm:grid-cols-2">
         {items.map((item) => {
@@ -91,11 +92,7 @@ export default function PortfolioSection({
         })}
       </ul>
 
-      {/* Says which part of this is missing rather than letting the absence of
-          images read as a loading failure. */}
-      <p className="mt-5 max-w-[64ch] text-sm text-muted-foreground">
-        {isDemoFixture ? t("portfolio.noPhotosDemo") : t("portfolio.noPhotos")}
-      </p>
+      {!isDemoFixture && <p className="mt-5 max-w-[64ch] text-sm text-muted-foreground">{t("portfolio.noPhotos")}</p>}
     </section>
   );
 }

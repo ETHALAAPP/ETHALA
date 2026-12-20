@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
-import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Navigate, useLocation, useNavigationType, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import RequestSteps from "@/components/request/RequestSteps";
 import FlowScreen from "@/components/shared/FlowScreen";
@@ -13,7 +13,7 @@ import { normalizeCriteria, parseCriteria } from "@/data/criteria";
 import { offeredServices, overlapsDeclaredUnavailable } from "@/data/offer";
 import { profilePathForRequest, requestPath } from "@/data/request-draft";
 import { isPubliclyListed } from "@/data/repository";
-import { CARE_TYPES, CARE_UNIT_KEY, type CareType, type DateRange } from "@/data/types";
+import { CARE_TYPES, type CareType, type DateRange } from "@/data/types";
 import { dateRangeOrNull, oneOf } from "@/hooks/draft-validators";
 import { useDraftField } from "@/hooks/use-form-draft";
 import { useSave } from "@/hooks/use-save";
@@ -22,8 +22,8 @@ import { useAppLocale } from "@/hooks/use-locale";
 import { useSitter } from "@/hooks/use-sitter";
 import { useDemo } from "@/state/demo/context";
 import { formatDateRange, toISODate, today } from "@/utils/dates";
-import { formatDZD, formatList, isolate } from "@/utils/format";
-import { CARE_ICON } from "@/components/icons/domain-icons";
+import { formatList, isolate } from "@/utils/format";
+import { RateBadge } from "@/components/explore/SitterBadges";
 
 const FORM_ID = "request-when";
 
@@ -50,6 +50,9 @@ export default function RequestWhen() {
   const navigate = useNavigate();
   const { sitterId } = useParams();
   const [searchParams] = useSearchParams();
+  const location = useLocation();
+  const navigation = useNavigationType();
+  const fromRate = navigation === "PUSH" && location.state?.fromRate;
   const { sitter: found } = useSitter(sitterId);
   const { state, dispatch } = useDemo();
   /* Only a sitter owners may find can be asked: an own profile that is not
@@ -91,10 +94,10 @@ export default function RequestWhen() {
      draft is still announced, and can still be thrown away. */
   const draftState = useSave({ scope: draftScope });
   const [careType, setCareType] = useDraftField<CareType | null>(draftScope, "careType", () => initial.care, {
-    validate: oneOf(CARE_TYPES),
+    validate: fromRate && criteria.care ? () => initial.care : oneOf(CARE_TYPES),
   });
   const [dates, setDates] = useDraftField<DateRange | null>(draftScope, "dates", () => initial.dates, {
-    validate: dateRangeOrNull,
+    validate: fromRate && criteria.care === "walk" ? () => initial.dates : dateRangeOrNull,
   });
   const [errors, setErrors] = useState<{ care?: string; dates?: string; end?: string }>({});
   const careRef = useRef<HTMLDivElement>(null);
@@ -184,10 +187,7 @@ export default function RequestWhen() {
               options={offers.map((c) => ({
                 value: c,
                 label: t(`care.${c}`),
-                /* The price with its unit, so the choice is made knowing what
-                   it costs — and what it costs PER. */
-                description: `${formatDZD(sitter.rates[c] as number, lng)} ${t(CARE_UNIT_KEY[c])}`,
-                icon: CARE_ICON[c],
+                badge: <RateBadge sitter={sitter} service={c} primary={c === (careType ?? offers[0])} />,
               }))}
             />
             {errors.care && (

@@ -3,16 +3,17 @@ import { useTranslation } from "react-i18next";
 import { BedDouble, Ban, Clock, DoorOpen, Heart, Home, Layers, PawPrint, Trees } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
-import { CARE_ICON, HOUSING_ICON, OUTDOOR_ICON } from "@/components/icons/domain-icons";
+import { HOUSING_ICON, OUTDOOR_ICON } from "@/components/icons/domain-icons";
 import { AnimalPortrait } from "@/components/illustrations/animals";
 import { careLines } from "@/components/sitter/care-lines";
 import { getKind } from "@/data/animal-kinds";
 import { acceptanceOf } from "@/data/compatibility";
+import { ServiceBadges } from "@/components/explore/SitterBadges";
 import { offeredServices } from "@/data/offer";
-import { CARE_UNIT_KEY, localized, type SitterProfile } from "@/data/types";
+import { type CareType, localized, type SitterProfile } from "@/data/types";
 import { useAppLocale } from "@/hooks/use-locale";
 import { cn } from "@/lib/utils";
-import { formatDZD, formatList } from "@/utils/format";
+import { formatList } from "@/utils/format";
 
 /* ---------------------------------------------------------------------------
    The open sections of a public profile (ETHALA 1.0 §5.2). Open — no folds,
@@ -81,34 +82,19 @@ export function AcceptedAnimals({ sitter, heading }: { sitter: SitterProfile; he
 }
 
 /** Every service with its price and unit, one row each. */
-export function ServicesRates({ sitter, heading, note }: { sitter: SitterProfile; heading: SectionTag; note?: ReactNode }) {
+export function ServicesRates({ sitter, heading, care, search }: {
+  sitter: SitterProfile;
+  heading: SectionTag;
+  care: CareType | null;
+  search?: string;
+}) {
   const { t } = useTranslation();
-  const lng = useAppLocale();
-  const services = offeredServices(sitter);
-  if (services.length === 0) return null;
+  if (!offeredServices(sitter).length) return null;
   return (
     <ProfileSection id="profile-services" heading={heading} title={t("profile.page.services")}>
-      <ul role="list" className="divide-y divide-border/70">
-        {services.map((service) => {
-          const Icon = CARE_ICON[service];
-          return (
-            <li key={service} className="flex items-center gap-3 py-3 first:pt-0">
-              <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
-                <Icon className="size-5" />
-              </span>
-              <span className="min-w-0 flex-1 text-ui font-medium text-foreground">{t(`care.${service}`)}</span>
-              <span className="sr-only"> · </span>
-              <span className="shrink-0 text-end">
-                <span className="block whitespace-nowrap text-ui font-semibold tabular-nums text-foreground">
-                  {formatDZD(sitter.rates[service] as number, lng)}
-                </span>
-                <span className="block text-caption text-muted-foreground">{t(CARE_UNIT_KEY[service])}</span>
-              </span>
-            </li>
-          );
-        })}
+      <ul role="list" className="grid gap-3">
+        <ServiceBadges sitter={sitter} care={care} search={search} titled />
       </ul>
-      {note}
     </ProfileSection>
   );
 }
@@ -146,7 +132,6 @@ export function HostingConditions({ sitter, heading }: { sitter: SitterProfile; 
     { key: "movement", icon: DoorOpen, label: t("profile.page.movement"), value: care.movement ? t(`profile.page.movementValue.${care.movement}`) : null },
     { key: "sleeping", icon: BedDouble, label: t("profile.page.sleeping"), value: care.sleeping ? t(`profile.page.sleepingValue.${care.sleeping}`) : null },
   ];
-  const someUnstated = tiles.some((tile) => tile.value === null);
   /* Only ANSWERED questions, as sentences (§57) — behind one tap. */
   const blocks = careLines(care, sitter.acceptedSpecies, t, lng);
   const conditions = housing.conditions ? localized(housing.conditions, lng) : "";
@@ -170,7 +155,6 @@ export function HostingConditions({ sitter, heading }: { sitter: SitterProfile; 
           </div>
         ))}
       </dl>
-      {someUnstated && <p className="mt-3 max-w-[60ch] text-sm text-muted-foreground">{t("profile.page.notDeclaredNote")}</p>}
 
       {(blocks.length > 0 || conditions) && (
         <div className="mt-4">
@@ -228,7 +212,6 @@ export function Restrictions({ sitter, heading }: { sitter: SitterProfile; headi
   if (items.length === 0) return null;
   return (
     <ProfileSection id="profile-restrictions" heading={heading} title={t("profile.page.restrictions")}>
-      <p className="max-w-[60ch] text-sm text-muted-foreground">{t("profile.page.restrictionsIntro")}</p>
       <ul role="list" className="mt-4 space-y-3">
         {items.map((item, i) => (
           <li key={i} className="flex items-start gap-3">
