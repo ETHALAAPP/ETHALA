@@ -100,7 +100,7 @@ export default function NeedPet() {
         introId="need-pet-question"
         headerExtra={<DraftNotice save={save} />}
         action={
-          <Button type="submit" form={FORM_ID} size="lg" disabled={!ready && category !== "other"}>
+          <Button type="submit" form={FORM_ID} size="lg" data-ready={ready} disabled={!ready && category !== "other"}>
             {t("common.continue")}
           </Button>
         }

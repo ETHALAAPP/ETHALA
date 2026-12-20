@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
 
+import { useStepMotion } from "@/hooks/use-step-motion";
+import { useLocation } from "react-router-dom";
 import BackButton from "@/components/shared/BackButton";
 import { TOP_BAR, TOP_BAR_ROW } from "@/components/shared/top-bar";
 import { cn } from "@/lib/utils";
@@ -86,7 +88,9 @@ export default function FlowScreen({
 }) {
   const { t } = useTranslation();
   const heading = useRef<HTMLHeadingElement>(null);
-  const pct = progress ? Math.round((progress.current / progress.total) * 100) : 0;
+  const { fill, content } = useStepMotion(progress?.current, progress?.total);
+  const { pathname } = useLocation();
+  const guided = Boolean(progress) || /^\/(register|owner\/need|sitter\/apply)(\/|$)/.test(pathname);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
@@ -108,7 +112,7 @@ export default function FlowScreen({
           on mobile so it is also the one closest to the thumb. */}
       <div
         className={cn(
-          "flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center",
+          "step-actions flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center",
           /* Full width on mobile, intrinsic on desktop (§17). */
           "[&>*]:w-full sm:[&>*]:w-auto",
         )}
@@ -123,12 +127,12 @@ export default function FlowScreen({
     /* `has-pinned-action` is what src/index.css keys the bottom scroll padding
        on — the document is the scroll container, but only a screen with a
        pinned action bar needs the room under it. */
-    <div className="has-pinned-action flex min-h-dvh flex-col bg-background">
+    <div className={cn("has-pinned-action flex min-h-dvh flex-col bg-background", guided && "flow-steps", wide && "flow-wide")}>
       {hasTopBar && (
         /* The same bar geometry as the browsable header (`TOP_BAR_ROW`), so
            the back control does not move between a flow step and a profile. */
         <div className={TOP_BAR}>
-          <div className={TOP_BAR_ROW}>
+          <div className={cn(TOP_BAR_ROW, guided && "step-row")}>
             {backTo ? (
               <BackButton fallback={backTo} label={backLabel} />
             ) : (
@@ -145,11 +149,12 @@ export default function FlowScreen({
                 aria-valuetext={progress.label}
                 /* `--track` exists for exactly this (see src/index.css): a
                    light neutral would vanish against the mist ground. */
-                className="mx-auto h-1.5 w-full max-w-[280px] flex-1 overflow-hidden rounded-full bg-track/60"
+                className="mx-auto h-1.5 w-full flex-1 overflow-hidden rounded-full bg-track/60"
               >
                 <div
-                  className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out"
-                  style={{ width: `${pct}%` }}
+                  ref={fill} data-step-fill=""
+                  className="h-full origin-left rounded-full bg-primary rtl:origin-right"
+                  style={{ transform: `scaleX(${progress.current / progress.total})` }}
                 />
               </div>
             ) : (
@@ -173,7 +178,7 @@ export default function FlowScreen({
                 "lg:mx-auto lg:grid lg:max-w-[1040px] lg:grid-cols-[17rem_minmax(0,40rem)] lg:items-start lg:justify-between lg:gap-x-12",
             )}
           >
-          <div key={stepKey ?? title} className={cn("page-in mx-auto", measure, aside && "lg:col-start-2 lg:row-start-1 lg:mx-0 lg:max-w-none")}>
+          <div ref={content} key={stepKey ?? title} className={cn("page-in mx-auto", measure, aside && "lg:col-start-2 lg:row-start-1 lg:mx-0 lg:max-w-none")}>
             <div className="flex items-start gap-1.5">
               <h1
                 ref={heading}

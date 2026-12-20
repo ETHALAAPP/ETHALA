@@ -106,7 +106,7 @@ export default function NeedBreed() {
         titleAdornment={undefined}
         headerExtra={<DraftNotice save={save} />}
         action={
-          <div className="grid w-full gap-2.5 sm:w-full">
+          <div className="breed-actions gap-2.5">
             <div className="grid grid-cols-2 gap-2.5">
               <Button
                 type="button"
@@ -123,7 +123,7 @@ export default function NeedBreed() {
                 {t("needFlow.breed.unknown")}
               </Button>
             </div>
-            <Button type="button" size="lg" disabled={!ready && !otherOpen} onClick={submit}>
+            <Button type="button" size="lg" data-ready={ready} disabled={!ready && !otherOpen} onClick={submit}>
               {t("common.continue")}
             </Button>
           </div>

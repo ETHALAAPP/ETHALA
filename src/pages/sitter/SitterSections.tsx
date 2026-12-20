@@ -60,6 +60,7 @@ const DASHBOARD = "/sitter/profile";
  * would be describing a flow that no longer exists.
  */
 function Section({
+  ready = true,
   title,
   intro,
   children,
@@ -68,6 +69,7 @@ function Section({
   error,
   footNote,
 }: {
+  ready?: boolean;
   title: string;
   intro?: string;
   children: ReactNode;
@@ -109,7 +111,7 @@ function Section({
         progress={progress}
         headerExtra={<DraftNotice save={save} />}
         action={
-          <Button type="submit" form={formId} size="lg">
+          <Button type="submit" form={formId} size="lg" data-ready={progress ? ready : undefined}>
             {progress ? t("admission.saveContinue") : t("sitterSections.save")}
           </Button>
         }
@@ -284,6 +286,7 @@ export function SectionExperience() {
 
   return (
     <Section
+      ready={!!profile && species.length > 0 && REQUIRED_CAPABILITIES.every(key => answers[key] !== "unknown")}
       title={t("sitterSections.experience.label")}
       intro={t("sitterExperience.intro")}
       onSave={save}
@@ -694,6 +697,7 @@ export function SectionCare() {
 
   return (
     <Section
+      ready={!contains || !!containmentReason.trim()}
       title={t("sitterSections.care.label")}
       intro={t("sitterCare.intro")}
       onSave={save}

@@ -56,9 +56,7 @@ export default function WorkspaceNav({
       /* Named per workspace so two navigations stay distinguishable in a
          screen reader's landmark list. */
       aria-label={t(workspace === "sitter" ? "nav.sitterLabel" : "nav.ownerLabel")}
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 md:hidden"
-      /* The iOS home indicator sits under the bar, not on its targets. */
-      style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+      className="fixed inset-x-0 top-14 z-40 bg-background px-3 md:hidden"
     >
       <ul
         role="list"
@@ -83,7 +81,7 @@ export default function WorkspaceNav({
           return (
             <li key={to} className="relative min-w-0 flex-1">
               <Link
-                to={to}
+                to={to === "/" ? "/?view=explore" : to}
                 onClick={choose}
                 aria-current={isActive ? "page" : undefined}
                 aria-label={badge > 0 && badgeLabelKey ? t(badgeLabelKey, { count: badge }) : undefined}

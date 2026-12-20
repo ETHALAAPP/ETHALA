@@ -1,0 +1,82 @@
+/* Keep the live navigation accessible through the browser's snapshot layer. */
+html[data-profile-motion] { view-transition-name: none; }
+html[data-profile-motion] main { view-transition-name: sitter-page; }
+html[data-profile-motion]::view-transition {
+  pointer-events: none;
+  clip-path: inset(var(--profile-bar) 0 0);
+}
+html[data-profile-motion]::view-transition-group(*) {
+  animation-duration: 440ms;
+  animation-timing-function: cubic-bezier(.26,.68,.24,1);
+}
+/* The two pages have independent scroll offsets. Crossfade them in place. */
+html[data-profile-motion]::view-transition-group(sitter-page) {
+  z-index: 0;
+  animation-name: none;
+  transform: none;
+  height: 100%;
+}
+html[data-profile-motion]::view-transition-old(sitter-page) { top: var(--profile-from); }
+html[data-profile-motion]::view-transition-new(sitter-page) { top: var(--profile-to); }
+html[data-profile-motion]::view-transition-old(*),
+html[data-profile-motion]::view-transition-new(*) {
+  animation-duration: 440ms;
+  animation-timing-function: linear;
+  mix-blend-mode: normal;
+}
+html[data-profile-motion]::view-transition-old(*) { animation-name: profile-out; }
+html[data-profile-motion]::view-transition-new(*) { animation-name: profile-in; }
+@keyframes profile-out { 0% { opacity: 1; } 45%, 100% { opacity: 0; } }
+@keyframes profile-in { 0%, 25% { opacity: 0; } 85%, 100% { opacity: 1; } }
+html[data-profile-motion]::view-transition-old(sitter-portrait),
+html[data-profile-motion]::view-transition-old(sitter-name) { animation-name: profile-hold; }
+html[data-profile-motion]::view-transition-new(sitter-portrait),
+html[data-profile-motion]::view-transition-new(sitter-name) { animation-name: profile-arrive; }
+@keyframes profile-hold { 0%, 60% { opacity: 1; } 82%, 100% { opacity: 0; } }
+@keyframes profile-arrive { 0%, 60% { opacity: 0; } 82%, 100% { opacity: 1; } }
+html[data-profile-motion]::view-transition-old(sitter-headline),
+html[data-profile-motion]::view-transition-new(sitter-headline),
+html[data-profile-motion]::view-transition-old(sitter-location),
+html[data-profile-motion]::view-transition-new(sitter-location) {
+  object-fit: none;
+  object-position: left top;
+  height: 100%;
+}
+[dir="rtl"]::view-transition-old(sitter-sheet),
+[dir="rtl"]::view-transition-new(sitter-sheet),
+[dir="rtl"]::view-transition-old(sitter-headline),
+[dir="rtl"]::view-transition-new(sitter-headline),
+[dir="rtl"]::view-transition-old(sitter-location),
+[dir="rtl"]::view-transition-new(sitter-location) { object-position: right top; }
+html[data-profile-motion]::view-transition-group(sitter-sheet) {
+  z-index: 1;
+  overflow: clip;
+  border-radius: 24px;
+  background: hsl(var(--background));
+  box-shadow: 0 6px 22px rgb(4 29 27 / .07);
+}
+html[data-profile-motion]::view-transition-old(sitter-sheet),
+html[data-profile-motion]::view-transition-new(sitter-sheet) {
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+}
+html[data-profile-motion]::view-transition-group(sitter-portrait),
+html[data-profile-motion]::view-transition-group(sitter-name),
+html[data-profile-motion]::view-transition-group(sitter-headline),
+html[data-profile-motion]::view-transition-group(sitter-location) { z-index: 2; }
+html[data-profile-motion]::view-transition-group(sitter-portrait) {
+  border-radius: 50%;
+  overflow: clip;
+}
+html[data-profile-motion]::view-transition-old(sitter-portrait),
+html[data-profile-motion]::view-transition-new(sitter-portrait) {
+  height: 100%;
+  object-fit: cover;
+}
+
+[data-morph] { view-transition-name: sitter-sheet; box-shadow: none; }
+[data-morph=""] [data-shared="portrait"] { view-transition-name: sitter-portrait; }
+[data-morph=""] [data-shared="name"] { view-transition-name: sitter-name; width: fit-content; }
+[data-morph=""] [data-shared="location"] { view-transition-name: sitter-location; width: fit-content; }
+[data-morph=""] [data-shared="headline"] { view-transition-name: sitter-headline; }

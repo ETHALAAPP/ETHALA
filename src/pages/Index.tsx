@@ -47,7 +47,7 @@ export default function Index() {
     setParams(next === "explore" ? { view: "explore" } : {}, { replace: true, preventScrollReset: true });
 
   return (
-    <div className="container pb-10 pt-4 md:pb-16 md:pt-8">
+    <div className="container pb-10 md:pb-16 [--explore-top:calc(var(--header-height)+4.75rem)] md:[--explore-top:9.625rem]">
       <Helmet>
         <title>
           {t("common.appName")} — {t("nav.home")}
@@ -58,17 +58,20 @@ export default function Index() {
       <div className={cn("mx-auto max-w-[1080px]", view === "explore" && "lg:max-w-none")}>
         {/* ETHALA 1.0 §5.1: no greeting — the two views are the header. */}
         <h1 className="sr-only">{t("nav.home")}</h1>
-        <Segmented
-          className="w-full sm:inline-grid sm:w-auto"
-          stretch
-          equal={false}
-          idPrefix="home"
-          label={t("nav.home")}
-          value={view}
-          onChange={setView}
-          items={HOME_VIEWS.map((key) => ({ key, label: t(`home.views.${key}`) }))}
-        />
-        <SegmentPanel idPrefix="home" activeKey={view} className={view === "explore" ? "mt-2" : "mt-6"}>
+        {/* Desktop: 10px inside the header + 14px above the tabs equals
+            16px below them + the map's 8px inset. */}
+        <div className="workspace-tabs">
+          <Segmented
+            stretch
+            equal={false}
+            idPrefix="home"
+            label={t("nav.home")}
+            value={view}
+            onChange={setView}
+            items={HOME_VIEWS.map((key) => ({ key, label: t(`home.views.${key}`) }))}
+          />
+        </div>
+        <SegmentPanel idPrefix="home" activeKey={view} className={view === "animals" ? "mt-4 md:mt-2" : undefined}>
           {view === "animals" ? <MyAnimals pets={state.pets} /> : <OwnerExplore baseParams={{ view: "explore" }} />}
         </SegmentPanel>
       </div>

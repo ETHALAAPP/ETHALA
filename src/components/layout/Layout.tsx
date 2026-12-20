@@ -34,7 +34,12 @@ import { isNavigable, workspaceDestinations, type NavContext } from "./workspace
 /** Rendered beside the routed screen, inside its Suspense boundary: it mounts
     only once the screen's code has loaded, and says so before paint. */
 function RouteReady({ onReady }: { onReady: (ready: true) => void }) {
-  useLayoutEffect(() => onReady(true), [onReady]);
+  useLayoutEffect(() => {
+    onReady(true);
+    if (document.documentElement.hasAttribute("data-profile-motion")) {
+      document.dispatchEvent(new Event("profile-route-ready"));
+    }
+  }, [onReady]);
   return null;
 }
 
@@ -132,13 +137,7 @@ export default function Layout() {
   }
 
   return (
-    /* `has-bottom-nav` reserves scroll padding under the mobile bar, so a
-       focused control is never scrolled underneath it (WCAG 2.2 AA 2.4.11).
-       Conditional, because the bar is genuinely absent on the whole sitter side
-       and before the introduction — applied unconditionally it reserved 5rem of
-       phantom padding under screens with nothing pinned to them, and 11rem
-       where a pinned action bar stacked with it. */
-    <div className={cn("flex min-h-dvh flex-col", hasBar && "has-bottom-nav")}>
+    <div className={cn("workspace-shell flex min-h-dvh flex-col", hasBar && "has-workspace-nav")}>
       {/* The language lives in Paramètres (and on the welcome screen); Messages
           is a tab, not a header icon: one way to each, in the same place on
           both sides (Nidz 1.7 §15.1). */}
@@ -147,14 +146,14 @@ export default function Layout() {
         navContext={navContext}
         backSlot={setBackSlot}
       />
-      {/* `pb-28` below md keeps the last content clear of the floating tab
-          bar, which overlays the page rather than taking a row of its own. */}
-      <main className={cn("flex-1", hasBar && "pb-28 md:pb-0")}>
+      <main className="flex-1">
         {/* Inside the shell, so the header and the bar stay put while a
             screen's code loads — only the page area waits. Keyed on the path
             so each arrival plays the one entrance (`page-in`: 6px rise, 220ms
             ease-out, from an almost-visible first frame). */}
-        <div key={pageKey} className="page-in">
+        <div key={pageKey} className="page-in" ref={el => {
+          if (el && document.documentElement.hasAttribute("data-profile-motion")) el.style.animation = "none";
+        }}>
           <BackSlotContext.Provider value={backSlot}>
             <Suspense fallback={<RouteLoading />}>
               <Outlet />

@@ -91,6 +91,13 @@ describe("hard constraints", () => {
 });
 
 describe("order", () => {
+  test("nearby communes precede distant ones within Algiers, even for legacy profiles", () => {
+    const results = matchSitters(DEMO_SITTERS, c({ wilaya: "alger", commune: "el-biar" }));
+    const km = (code: string) => results.find(r => r.sitter.communeCode === code)!.proximity.km;
+    assert.ok(km("el-biar") < km("hydra"));
+    assert.ok(km("hydra") < km("bab-ezzouar"));
+    assert.ok(results.every((r, i) => !i || results[i - 1].proximity.km <= r.proximity.km));
+  });
   test("without a zone, the order is alphabetical, never price", () => {
     const ids = matchSitters(DEMO_SITTERS, c({ species: "dog" })).map((r) => r.sitter.publicName);
     assert.deepEqual(ids, [...ids].sort((a, b) => a.localeCompare(b)));

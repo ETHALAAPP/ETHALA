@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
 import { TOP_BAR, TOP_BAR_ROW } from "@/components/shared/top-bar";
-import { navBadge, workspaceHome, hasSession, WELCOME_PATH } from "@/data/navigation";
+import { navBadge, hasSession, WELCOME_PATH } from "@/data/navigation";
 import type { Workspace } from "@/data/workspace";
 import BrandMark from "@/components/shared/BrandMark";
 import SpaceBadge from "@/components/shared/SpaceBadge";
@@ -53,65 +53,31 @@ export default function Header({
   const choose = () => {
     if (state.activeWorkspace !== workspace) dispatch({ type: "setWorkspace", workspace });
   };
-  /* Home leaves the DESKTOP nav only: the wordmark beside it is already a link
-     to the same place (§4.2). It stays in the mobile bar, which has no
-     wordmark. */
   const navigable = isNavigable(all);
-  /* So the wordmark goes EXACTLY where the « Accueil » tab goes — its label
-     says so. Since 1.7 a draft sitter's Accueil is the feed, which offers to
-     finish the profile (§17); sending the wordmark to the profile instead
-     left the feed with no way in on desktop. Without a bar, where the space
-     begins (NAV-01). */
-  const home = (navigable && all.find((d) => d.labelKey === "nav.home")?.to) || workspaceHome(state, workspace);
-  const destinations = navigable ? all.filter((d) => d.labelKey !== "nav.home") : [];
-  /* The wordmark stands for « Accueil » on desktop (UX-ARCHITECTURE, Bars),
-     so it also says when Accueil is where you are: tint + aria-current, as a
-     tab would (ETHALA 1.5 finish review: no current place on /search). */
-  const homeDestination = navigable ? all.find((d) => d.labelKey === "nav.home") : undefined;
-  const homeCurrent = Boolean(homeDestination && isDestinationActive(homeDestination, pathname));
+  const destinations = navigable ? all : [];
   const signedIn = hasSession(state);
 
   return (
     /* A size container, so the lockup can respond to the bar's width in
        units of its own text size (below). */
-    <header className={cn(TOP_BAR, "[container-type:inline-size]")}>
+    <header className={cn(TOP_BAR, "fixed inset-x-0 [container-type:inline-size]")}>
       <div
         className={cn(
           TOP_BAR_ROW,
           "justify-between",
-          /* From lg the tabs sit at the true centre of the bar, whatever the
-             width of the wordmark group and of the actions. Between md and lg
-             a true centre leaves the wordmark group ~170 px — too little for a
-             back control, the lockup and the space badge, which ran under
-             the tabs at 768 (Phase 12 layout sweep) — so there the tabs are
-             centred in the room the group leaves. */
-          destinations.length > 0 &&
-            "md:grid md:grid-cols-[auto_minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
+          destinations.length > 0 && "md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
         )}
       >
-        <div className="flex min-w-0 items-center gap-2">
+        <div className={cn("flex min-w-0 items-center gap-2", navigable && "md:[container-type:inline-size]")}>
           {/* A secondary screen's back control lands here (see `BackButton`):
               the same spot as on a flow step, held in view by the sticky bar.
               `contents`, so an empty slot takes no room on a root screen. */}
           <span ref={backSlot} className="contents" />
-          <Link
-            to={home}
-            onClick={choose}
-            aria-label={`${t("common.appName")} — ${t("nav.home")}`}
-            aria-current={homeCurrent ? "page" : undefined}
-            className={cn(
-              "flex min-h-11 shrink-0 items-center gap-2 rounded-full pe-2 ps-1 transition-colors duration-150 [span:empty+&]:-ms-1 md:pe-3.5 md:ps-2",
-              "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-[3px]",
-              homeCurrent && "md:bg-primary-soft",
-            )}
-          >
-            {/* At a large text size on a narrow phone, a secondary screen's back
-                control and the whole lockup no longer fit side by side: the
-                name gives way and the mark — named « ETHALA — Accueil » —
-                stays. 16em is the room the row needs, measured. */}
-            <BrandMark nameClassName="[@container_(max-width:16em)]:[span:not(:empty)+a_&]:hidden" />
-          </Link>
-          {signedIn && <SpaceBadge workspace={workspace} />}
+          <BrandMark
+            className="shrink-0 select-none"
+            nameClassName="[@container_(max-width:15rem)]:hidden [@container_(max-width:18rem)]:[span:not(:empty)+span_&]:hidden"
+          />
+          {signedIn && <SpaceBadge workspace={workspace} className="[@container_(max-width:11rem)]:hidden [@container_(max-width:14rem)]:[span:not(:empty)~&]:hidden" />}
         </div>
 
         {destinations.length > 0 && (
@@ -128,12 +94,12 @@ export default function Header({
                 return (
                   <li key={to}>
                     <Link
-                      to={to}
+                      to={to === "/" ? "/?view=explore" : to}
                       onClick={choose}
                       aria-current={isActive ? "page" : undefined}
                       aria-label={badge > 0 && badgeLabelKey ? t(badgeLabelKey, { count: badge }) : undefined}
                       className={cn(
-                        "inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm transition-colors duration-150",
+                        "inline-flex h-11 items-center gap-1.5 rounded-full px-2 lg:gap-2 lg:px-4 text-sm transition-colors duration-150",
                         "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
                         isActive
                           ? "bg-primary-soft font-semibold text-primary"
@@ -141,7 +107,10 @@ export default function Header({
                       )}
                     >
                       <Icon className="size-4" aria-hidden="true" />
-                      {t(labelKey)}
+                      <span className="grid">
+                        <span aria-hidden="true" className="invisible col-start-1 row-start-1 font-semibold">{t(labelKey)}</span>
+                        <span className="col-start-1 row-start-1 text-center">{t(labelKey)}</span>
+                      </span>
                       {/* Inline after the label here, as in Messages' own
                           tabs: a corner badge on a 16px icon covers it. */}
                       {badge > 0 && (

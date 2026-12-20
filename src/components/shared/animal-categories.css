@@ -1,0 +1,82 @@
+/* The tile and its square image slot keep their original dimensions. */
+.animal-art {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
+  place-items: center;
+  background: hsl(var(--sand));
+}
+.animal-art img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  scale: var(--art-scale, 1);
+}
+[data-animal="cat"], [data-animal="rabbit"] { --art-scale: .8645; }
+/* Match visible heights despite the different margins in the artwork. */
+[data-animal="bird"], [data-animal="hamster"] { --art-scale: .625; }
+[data-animal="guineaPig"] { --art-scale: .54; }
+[data-animal="mouse"] { --art-scale: .66875; }
+[data-animal="turtle"] { --art-scale: .8; }
+[data-animal="ferret"], [data-animal="fish"] { --art-scale: .855; }
+[data-animal="parrot"], [data-animal="snake"] { --art-scale: .9; }
+[data-animal="chameleon"] { --art-scale: .95; }
+[data-animal="other"] { --art-scale: .5; }
+
+.animal-face {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  flex: 1;
+  border-radius: inherit;
+  transition: transform 430ms cubic-bezier(.2,.8,.2,1), opacity 230ms ease, filter 230ms ease;
+}
+.animal-content {
+  flex: 1;
+  border-radius: inherit;
+  overflow: hidden;
+  background: hsl(var(--card));
+  transition: opacity 200ms ease;
+}
+.animal-face::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px transparent;
+  transition: box-shadow 230ms ease;
+}
+.animal-card[data-selected] .animal-face::after { box-shadow: inset 0 0 0 2px #0b4b46; }
+.animal-card .card-shine { z-index: 1; }
+.animal-check {
+  display: grid;
+  place-items: center;
+  background: white;
+  color: #0b4b46;
+  box-shadow: inset 0 0 0 1.5px hsl(var(--input-edge));
+}
+@container (max-width: 110px) {
+  .animal-check { right: 4px; top: 4px; width: 20px; height: 20px; }
+}
+.animal-check svg {
+  scale: .65;
+  opacity: 0;
+  transition: scale 210ms ease, opacity 180ms ease;
+}
+.animal-check path {
+  stroke-dasharray: 25;
+  stroke-dashoffset: 25;
+  transition: stroke-dashoffset 210ms ease;
+}
+.animal-card[data-selected] .animal-check svg { scale: 1; opacity: 1; }
+.animal-card[data-selected] .animal-check path { stroke-dashoffset: 0; }
+.animal-grid:has(> [data-selected]) > .animal-card:not([data-selected], :focus-visible, [data-mouse]) .animal-face {
+  filter: blur(1.5px);
+  opacity: .75;
+}
+@media (hover:hover) and (pointer:fine) {
+  .animal-card[data-mouse]:hover .animal-face { background: #0b4b46; }
+  .animal-card[data-mouse]:hover .animal-content { opacity: .9; }
+}

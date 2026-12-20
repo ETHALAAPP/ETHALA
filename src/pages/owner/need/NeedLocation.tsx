@@ -63,10 +63,10 @@ export default function NeedLocation() {
   const pet = petId ? state.pets.find((p) => p.id === petId) : null;
   if (!pet) return <Navigate to={stepPath("pet", "")} replace />;
 
+  const place = choice.mode === "administrative" ? location : { wilayaCode: selectedWilaya, communeCode: null };
+  const problem = checkLocation(place, { wilayaRequired: true });
   const submit = (destination: Destination) => {
     lastAction.current = destination;
-    const place = choice.mode === "administrative" ? location : { wilayaCode: selectedWilaya, communeCode: null };
-    const problem = checkLocation(place, { wilayaRequired: true });
     if (problem) {
       setError(problem === "wilayaRequired" ? t("need.location.wilayaRequired") : t("location.invalid"));
       wilayaRef.current?.focus();
@@ -107,10 +107,10 @@ export default function NeedLocation() {
         intro={t("needFlow.location.intro")}
         titleAdornment={<InfoTip topic={t("need.location.title")}>{t("locationPicker.disclosure.owner")}</InfoTip>}
         headerExtra={<DraftNotice save={save} />}
-        action={<Button type="button" size="lg" onClick={() => submit("search")}><Search aria-hidden="true" />{t("needFlow.care.see")}</Button>}
+        action={<Button type="submit" form={FORM_ID} data-ready={!problem} size="lg">{t("common.continue")}</Button>}
         secondaryAction={<>
+          <Button type="button" variant="surface" size="lg" onClick={() => submit("search")}><Search aria-hidden="true" />{t("needFlow.care.see")}</Button>
           <Button type="button" variant="surface" size="lg" onClick={() => submit("publish")}><Megaphone aria-hidden="true" />{t("needFlow.care.publish")}</Button>
-          <Button type="submit" form={FORM_ID} variant="ghost" size="lg">{t("common.continue")}</Button>
         </>}
         /* OWN-006: locating, publishing and exploring say what they do. */
         footNote={t("needFlow.care.publishNote")}

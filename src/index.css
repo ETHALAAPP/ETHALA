@@ -246,9 +246,67 @@
     }
   }
 
-  /* A screen's content arriving (6px, 220ms). Keyed on the route by its caller. */
-  .page-in {
-    @apply animate-page-in;
+  /* Only the incoming content moves. Navigation stays live throughout. */
+  .page-in, .entry-stage > main, .welcome-paper > main {
+    animation: screen-arrival 260ms cubic-bezier(.22,.78,.25,1) backwards;
+  }
+  @keyframes screen-arrival {
+    from {
+      opacity: .45;
+      transform: translateX(calc(28px * var(--screen-direction, 1) * var(--nav-dir, 1)));
+    }
+    to { opacity: 1; transform: none; }
+  }
+  body { overflow-x: clip; }
+  .flow-steps { --form-width: 560px; }
+  .flow-steps.flow-wide { --form-width: 720px; }
+  .flow-steps .step-row {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, var(--form-width)) 1fr;
+    column-gap: 12px;
+    max-width: none;
+    padding-inline: clamp(16px, min(15.5%, (100% - var(--form-width)) / 2 - 56px), 50%);
+  }
+  .flow-steps .step-row > :last-child { justify-self: end; }
+  .flow-steps .step-actions {
+    flex-direction: row-reverse;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+  }
+  .flow-steps .step-actions > :first-child:is(button,a) {
+    width: min(190px, 100%);
+  }
+  .flow-steps .step-actions > :not(:first-child) { width: auto; }
+  .flow-steps .step-actions > .breed-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    width: 100%;
+  }
+  .breed-actions > button { width: min(190px, 100%); }
+  @media (min-width: 1024px) {
+    .flow-steps:not(.flow-wide) .step-actions { margin-inline-end: -206px; }
+  }
+  @media (min-width: 1196px) {
+    .flow-steps.flow-wide .step-actions { margin-inline-end: -206px; }
+  }
+  @media (max-width: 727px) {
+    .flow-steps .step-row:has([role=progressbar]) {
+      grid-template-columns: 1fr 1fr;
+      height: auto;
+      grid-template-rows: 56px 6px;
+      padding-inline: 1rem;
+      padding-bottom: 10px;
+    }
+    .flow-steps .step-row > [role=progressbar] {
+      grid-area: 2 / 1 / 3 / -1;
+      max-width: var(--form-width);
+    }
+    .flow-steps .step-row:has([role=progressbar]) > :last-child { grid-area: 1 / 2; }
+  }
+  @media (min-width: 640px) and (max-width: 727px) {
+    .flow-steps .step-row:has([role=progressbar]) { padding-inline: 1.5rem; }
   }
 
   /* Direction multiplier for transform-driven indicators (the tab bar's
@@ -272,11 +330,24 @@
   /* Same rule for a bar that is pinned only below a breakpoint. `:has()`
      matches the document tree rather than the render tree, so a hidden bar
      would otherwise keep reserving room it no longer occupies. */
-  /* The browsable shell's bottom navigation, which exists only below md. */
+  .workspace-shell { --header-height: 3.5rem; padding-top: var(--header-height); }
+  .has-workspace-nav { --header-height: 7.75rem; }
+  @media (min-width: 768px) {
+    .workspace-shell { --header-height: 4.5rem; }
+  }
+  html:has(.workspace-shell) { scrollbar-gutter: stable; scroll-padding-top: 4.5rem; }
+  html:has(.workspace-tabs) { scroll-padding-top: 9.625rem; }
   @media (max-width: 767.98px) {
-    html:has(.has-bottom-nav) {
-      scroll-padding-bottom: 6.5rem;
-    }
+    html:has(.has-workspace-nav) { scroll-padding-top: 7.75rem; }
+    html:has(.has-workspace-nav .workspace-tabs) { scroll-padding-top: 12.5rem; }
+  }
+  .workspace-tabs {
+    @apply sticky z-30 -mx-4 bg-background px-4 pb-2 pt-4 md:pb-4 md:pt-3.5;
+    top: var(--header-height);
+  }
+  .workspace-tabs > :is([role="tablist"], a) {
+    width: min(100%, 19.875rem);
+    margin-inline: auto;
   }
 
   /* The sitter profile's pinned price-and-action bar, which exists below lg
@@ -287,15 +358,6 @@
     }
   }
 
-  /* Below md both are present and stacked, so the room they need is the sum.
-     Each hook is keyed to the breakpoint its layer actually exists at — one
-     class carrying two different breakpoint meanings is what reserved 96px of
-     dead gap on every screen that pinned nothing. */
-  @media (max-width: 767.98px) {
-    html:has(.has-bottom-nav):has(.has-pinned-action-sm) {
-      scroll-padding-bottom: 12.5rem;
-    }
-  }
 }
 
 /* ETHALA 1.0 — the welcome screen's one authored moment: the scene settles
@@ -451,4 +513,15 @@ html.reduce-motion *::after {
    edge in both directions (Audit 1.3, RTL). */
 [dir="rtl"] input[aria-hidden="true"][style*="translateX(-100%)"] {
   transform: translateX(100%) !important;
+}
+
+/* An incomplete step can explain missing answers without suggesting readiness. */
+.step-actions button:is([data-ready="false"], :disabled, [aria-disabled="true"]) {
+  background: hsl(var(--background));
+  color: hsl(var(--muted-foreground));
+  box-shadow: none;
+  opacity: 1;
+}
+#register-step input[data-valid="true"]:not(:focus) {
+  border-color: hsl(var(--primary) / .55);
 }

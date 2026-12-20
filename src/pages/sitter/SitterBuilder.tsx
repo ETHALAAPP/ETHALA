@@ -79,6 +79,7 @@ function toggle<T>(list: T[], value: T): T[] {
 const DASHBOARD = "/sitter/profile";
 
 function BuilderStep({
+  ready = true,
   title,
   intro,
   onSubmit,
@@ -87,6 +88,7 @@ function BuilderStep({
   children,
   footNote,
 }: {
+  ready?: boolean;
   title: string;
   intro?: string;
   /** Returns false to stay on the step. Each step focuses its own offending
@@ -130,7 +132,7 @@ function BuilderStep({
         progress={progress}
         headerExtra={<DraftNotice save={save} />}
         action={
-          <Button type="submit" form={formId} size="lg">
+          <Button type="submit" form={formId} size="lg" data-ready={progress ? ready : undefined}>
             {progress ? t("admission.saveContinue") : t("sitterSections.save")}
           </Button>
         }
@@ -192,6 +194,7 @@ export function StepAbout() {
 
   return (
     <BuilderStep
+      ready={!!headline.trim() && headline.trim().length <= HEADLINE_MAX && about.trim().length <= BIO_MAX}
       title={t("sitterFlow.about.title")}
       intro={t("sitterFlow.about.intro")}
       error={error}
@@ -340,6 +343,11 @@ export function StepServices() {
 
   return (
     <BuilderStep
+      ready={services.length > 0 && food !== null && services.every(s => !("issue" in parseRate(s, rates[s] ?? ""))) &&
+        services.filter(needsDuration).every(s => {
+          const n = Number(durations[s]);
+          return Number.isInteger(n) && n >= DURATION_LIMITS.min && n <= DURATION_LIMITS.max;
+        })}
       title={t("sitterFlow.services.title")}
       intro={t("sitterFlow.services.intro")}
       error={error}
@@ -553,6 +561,7 @@ export function StepAnimals() {
 
   return (
     <BuilderStep
+      ready={accepted.length > 0 && kept.every(r => acceptanceComplete(r.entry))}
       title={t("sitterFlow.animals.title")}
       error={error}
       save={save}
@@ -728,6 +737,7 @@ export function StepHousing() {
   return (
     <BuilderStep
       error={error}
+      ready={!!type && !!outdoor}
       title={t("sitterFlow.housing.title")}
       intro={t("sitterFlow.housing.intro")}
       save={save}
@@ -876,6 +886,7 @@ export function StepLimits() {
 
   return (
     <BuilderStep
+      ready={none || items.length > 0 || !!draft.trim()}
       title={t("sitterFlow.limits.title")}
       intro={t("sitterFlow.limits.intro")}
       save={save}

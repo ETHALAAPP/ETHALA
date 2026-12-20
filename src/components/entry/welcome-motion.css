@@ -1,0 +1,183 @@
+/* The header and hero share one viewport. The choices and footer share
+   the next. All four can grow with translated copy and larger type. */
+@media (min-width: 900px) {
+  .welcome {
+    display: flex;
+    flex-direction: column;
+    min-height: 200svh;
+  }
+  .welcome-paper,
+  .welcome-paper main,
+  .welcome-choices {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+  }
+  .welcome .entry-hero { min-height: calc(100svh - 72px); }
+  .welcome-choices {
+    justify-content: center;
+    padding-block: clamp(40px, 5svh, 72px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion) .welcome-scroll svg {
+    animation: welcome-chevron 1.4s linear infinite;
+  }
+}
+
+/* The loop crosses its seam invisibly, with 14px of downward travel. */
+@keyframes welcome-chevron {
+  from { transform: translateY(-7px); opacity: 0; }
+  35%, 52% { opacity: 1; }
+  to { transform: translateY(7px); opacity: 0; }
+}
+
+/* Keep the static layout for reduced motion and browsers without view timelines. */
+@supports (animation-timeline: view()) and (animation-range: entry 0% entry 100%) and (timeline-scope: --welcome-intro) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* One origin keeps the pauses independent of line wrapping. The
+       clipping box slides down as the copy rises by half a line inside
+       it, exposing successive lines without splitting translated text. */
+    html:not(.reduce-motion) .welcome-choices {
+      timeline-scope: --welcome-intro;
+      --intro-timeline: --welcome-intro;
+      --card-end: min(76svh, 49svh + 214px);
+      --card-range: cover min(57svh, 42svh + 150px) cover var(--card-end);
+    }
+    html:not(.reduce-motion) .welcome-choices h2 {
+      view-timeline: --welcome-intro block;
+      view-timeline-inset: 0;
+      --copy-range: cover 14svh cover 33svh;
+    }
+    html:not(.reduce-motion) .welcome-choices > p {
+      --copy-range: cover 35svh cover 51svh;
+    }
+    html:not(.reduce-motion) .welcome-choices > :is(h2,p) {
+      overflow: clip;
+      animation: welcome-mask auto cubic-bezier(.25,.1,.35,1) both;
+      animation-timeline: var(--intro-timeline);
+      animation-range: var(--copy-range);
+    }
+    html:not(.reduce-motion) .welcome-choices > :is(h2,p) > span {
+      display: block;
+      animation: welcome-copy auto cubic-bezier(.25,.1,.35,1) both;
+      animation-timeline: var(--intro-timeline);
+      animation-range: var(--copy-range);
+    }
+    html:not(.reduce-motion) .welcome-choices li {
+      animation: welcome-rise auto cubic-bezier(.4,0,.2,1) both;
+      animation-timeline: var(--intro-timeline);
+      animation-range: var(--card-range);
+    }
+    /* The outer list items move together. Hold only the inner panels'
+       pointer effects, never clicks, scrolling or keyboard access. */
+    html:not(.reduce-motion) .journey-link[data-mouse]:hover {
+      animation: welcome-hold auto step-end backwards;
+      animation-timeline: var(--intro-timeline);
+      animation-range: var(--card-range);
+    }
+    @container style(--journey-phase: revealing) {
+      .journey-panel {
+        --reveal-tilt: none;
+        --reveal-glow: 0;
+        --reveal-duration: 0ms;
+        --reveal-scale: 1;
+        --reveal-lift: 0px;
+      }
+    }
+  }
+
+  @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+    html:not(.reduce-motion) .welcome .entry-hero {
+      view-timeline-name: --welcome-hero;
+    }
+    html:not(.reduce-motion) .welcome .entry-hero > div {
+      animation: welcome-fade auto linear both;
+      animation-timeline: --welcome-hero;
+      animation-range: exit 0% exit 90%;
+    }
+    html:not(.reduce-motion) .welcome .entry-hero-art {
+      animation: welcome-depth auto linear both;
+      animation-timeline: --welcome-hero;
+      animation-range: exit 0% exit 100%;
+    }
+    html:not(.reduce-motion) .journey-panel img {
+      animation: welcome-art auto cubic-bezier(.4,0,.2,1) both;
+      animation-timeline: var(--intro-timeline);
+      animation-range: cover min(61svh, 44svh + 162px) cover var(--card-end);
+    }
+  }
+
+  /* On a phone the cards are stacked, so each one rises as it arrives
+     instead of both following the whole list. */
+  @media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+    html:not(.reduce-motion) .welcome-choices li {
+      animation-name: welcome-mobile;
+    }
+    html:not(.reduce-motion) .welcome-choices:not(:focus-within) li + li,
+    html:not(.reduce-motion) .welcome-choices:not(:focus-within) li + li .journey-link[data-mouse]:hover {
+      animation-timeline: view();
+      animation-range: cover min(32%, 305px) cover min(56%, 490px);
+    }
+  }
+
+  /* In portrait the tablet hero ends well inside the viewport. Use
+     actual available scroll so the introduction still starts at rest. */
+  @media (min-width: 720px) and (max-width: 899px) and (orientation: portrait) and (prefers-reduced-motion: no-preference) {
+    html:not(.reduce-motion) .welcome-choices {
+      --intro-timeline: scroll(root block);
+      --card-range: min(58%, 340px) min(90%, 535px);
+    }
+    html:not(.reduce-motion) .welcome-choices h2 {
+      --copy-range: 0% min(23%, 140px);
+    }
+    html:not(.reduce-motion) .welcome-choices > p {
+      --copy-range: min(26%, 156px) min(50%, 300px);
+    }
+    html:not(.reduce-motion) .welcome-choices:not(:focus-within) li + li,
+    html:not(.reduce-motion) .welcome-choices:not(:focus-within) li + li .journey-link[data-mouse]:hover {
+      animation-timeline: var(--intro-timeline);
+      animation-range: var(--card-range);
+    }
+  }
+
+  /* Tab can reach a link before the browser scrolls it far enough to
+     finish its reveal. Keep the whole choice visible during keyboard use. */
+  .welcome .welcome-choices:has(.journey-link:focus-visible)
+    :is(h2, p, h2 > span, p > span, li, .journey-panel img) {
+    animation: none;
+  }
+}
+
+@keyframes welcome-fade {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(-56px); }
+}
+@keyframes welcome-depth {
+  /* Never let the illustration spill into the next scene on short screens. */
+  to { transform: translateY(clamp(0px, 50svh - 50% - 36px, 22svh)); }
+}
+@keyframes welcome-mask {
+  from { opacity: 0; transform: translateY(-100%); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes welcome-copy {
+  from { transform: translateY(calc(100% + .55lh)); }
+  to { transform: none; }
+}
+@keyframes welcome-rise {
+  from { opacity: 0; transform: translateY(72px) scale(.92); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes welcome-art {
+  from { opacity: 0; transform: translateY(32px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes welcome-mobile {
+  from { opacity: 0; transform: translateY(40px) scale(.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes welcome-hold {
+  from, to { --journey-phase: revealing; }
+}

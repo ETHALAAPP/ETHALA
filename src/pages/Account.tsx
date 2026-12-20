@@ -65,7 +65,7 @@ export default function Account() {
     : null;
 
   return (
-    <div className="container pb-10 pt-4 md:pb-16 md:pt-8">
+    <div className="container pb-10 md:pb-16">
       <Helmet>
         <title>
           {t("common.appName")} — {t("account.title")}
@@ -74,22 +74,20 @@ export default function Account() {
       </Helmet>
 
       <div className="mx-auto max-w-[720px]">
-        {/* The gear at the top end — top-left in Arabic — where people look
-            for settings. Paramètres is its own screen (§22.4). */}
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="text-h1 font-semibold text-foreground md:text-h1-lg">{t("account.title")}</h1>
+        <h1 className="sr-only">{t("account.title")}</h1>
+        <div className="workspace-tabs">
           <Link
             to={SETTINGS_PATH}
             title={t("nav.settings")}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-card text-foreground shadow-pill transition-[transform,background-color] duration-150 ease-out hover:bg-secondary active:scale-[0.97] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-[3px]"
+            className="flex h-[3.25rem] items-center justify-center gap-2 rounded-full bg-card text-sm font-semibold text-primary shadow-pill transition-[transform,background-color] duration-150 ease-out hover:bg-secondary active:scale-[0.97] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-[3px]"
           >
             <SettingsIcon className="size-5" aria-hidden="true" />
-            <span className="sr-only">{t("nav.settings")}</span>
+            <span>{t("nav.settings")}</span>
           </Link>
         </div>
 
         {account && (
-          <section aria-label={t("account.identity.title")} className="surface mt-5 flex items-center gap-4 p-4">
+          <section aria-label={t("account.identity.title")} className="surface mt-2 flex items-center gap-4 p-4">
             {account.photoUrl ? (
               <img src={account.photoUrl} alt="" className="size-16 shrink-0 rounded-full object-cover" />
             ) : (

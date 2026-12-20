@@ -138,11 +138,12 @@ export default function SitterProfileView({
               publish; otherwise the terracotta monogram. Never a stock
               portrait (§21, §40). */}
           {sitter.photoUrl ? (
-            <img src={sitter.photoUrl} alt="" className="size-20 shrink-0 rounded-full object-cover md:size-24" />
+            <img data-shared="portrait" src={sitter.photoUrl} alt="" className="size-20 shrink-0 rounded-full object-cover md:size-24" />
           ) : (
             sitter.publicName && (
               <span
                 aria-hidden="true"
+                data-shared="portrait"
                 className="flex size-20 shrink-0 items-center justify-center rounded-full bg-brand-soft text-3xl font-semibold text-brand md:size-24 md:text-4xl"
               >
                 {initialsOf(sitter.publicName)}
@@ -150,11 +151,11 @@ export default function SitterProfileView({
             )
           )}
           <div className="min-w-0">
-            <Heading className={cn("text-balance font-semibold text-foreground", headingLevel === "h1" ? "text-h1 md:text-h1-lg" : "text-title")}>
+            <Heading data-shared="name" className={cn("text-balance font-semibold text-foreground", headingLevel === "h1" ? "text-h1 md:text-h1-lg" : "text-title")}>
               <bdi>{sitter.publicName}</bdi>
             </Heading>
             {location && (
-              <p className="mt-1 flex items-center gap-1.5 text-base text-muted-foreground">
+              <p data-shared="location" className="mt-1 flex items-center gap-1.5 text-base text-muted-foreground">
                 <MapPin className="size-4 shrink-0" aria-hidden="true" />
                 <bdi>{location}</bdi>
                 {sitter.publicLocation && sitter.publicLocation.mode !== "administrative" && sitter.publicLocation.confirmed && (
@@ -164,7 +165,7 @@ export default function SitterProfileView({
             )}
           </div>
         </div>
-        {headline && <p className="mt-5 max-w-[60ch] text-lg leading-relaxed text-foreground">{headline}</p>}
+        {headline && <p data-shared="headline" className="mt-5 max-w-[60ch] text-lg leading-relaxed text-foreground">{headline}</p>}
         <FoodOffering sitter={sitter} className="mt-4" />
         {/* Scopes the whole page: everything below is what this person says
             about themselves. Said once. */}

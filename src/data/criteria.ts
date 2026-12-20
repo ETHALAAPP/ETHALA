@@ -342,23 +342,9 @@ export type SearchResult = {
  * The zone is no longer a filter: « ETHALA affiche d'abord les pet-sitters
  * proches ». The DEFAULT order is
  *
- *   1. nearness to the zone searched (or to the owner's own area): same
- *      commune, same wilaya, then other wilayas nearest first by the
- *      approximate distance between their chefs-lieux;
- *   2. confirmed compatibility before « à confirmer »;
- *   3. alphabetical by public name.
- *
- * Alphabetical is deliberate. It is neutral and anyone can check it; it makes
- * no claim that the first row is the "best match", which ETHALA has no basis to
- * say. Audit 1.2 used price as the second tier, and Audit 1.3 LOT 03 names the
- * problem with that: cheapest-first quietly passes itself off as relevance.
- * Price ordering is still available — as an option the owner picks
- * (`sort: "price"`), and the screen says it was their choice.
- *
- * Proximity is SHOWN as a shared administrative area, never as a distance.
- * The only coordinates ETHALA holds are approximate chef-lieu positions, used to
- * order other wilayas; "2.1 km away" would be a precision claim with nothing
- * behind it, while "in your commune" is a fact.
+ *   1. estimated distance from the search origin to the public area;
+ *   2. shared administrative area, compatibility and optional price on ties;
+ *   3. public name for stable ties and when no location is available.
  *
  * Nothing else ranks, and each omission is a decision:
  *
@@ -369,8 +355,7 @@ export type SearchResult = {
  *   - EXPERIENCE YEARS: a soft preference the owner did not express. Sorting on
  *     it silently answers a question nobody asked.
  *   - WEIGHTED SCORES: §116 rules out inventing weights for sophistication's
- *     sake. Three tiers, each statable in one sentence, is the whole ranking,
- *     and the results screen states it.
+ *     sake. No weighted score is used.
  */
 /**
  * Identity of a reason, for deduplication.
@@ -465,6 +450,24 @@ export function partitionReasons(results: SearchResult[]): {
   return { universal, perResult };
 }
 
+// Approximate commune centres for legacy Algiers profiles, for ordering only.
+// ESSA Tlemcen, Annex A (https://thesis.essa-tlemcen.dz/server/api/core/bitstreams/4d826da5-2992-430b-a93d-ee9c55cff741/content#page=92).
+const algerCentres: Partial<Record<string, readonly [number, number]>> = {
+  hydra: [36.743692, 3.025041],
+  "el-biar": [36.76627, 3.032346],
+  kouba: [36.723921, 3.078794],
+  "bab-ezzouar": [36.720369, 3.186633],
+  cheraga: [36.763201, 2.928525],
+};
+
+function orderingPoint(place: Placed) {
+  if (place.publicLocation && place.publicLocation.mode !== "administrative") return publicPoint(place)?.point;
+  if (place.communeCode && wilayaOfPlace(place) === "alger" && Object.prototype.hasOwnProperty.call(algerCentres, place.communeCode)) {
+    return algerCentres[place.communeCode];
+  }
+  return publicPoint({ ...place, publicLocation: { mode: "administrative" } })?.point;
+}
+
 export function matchSitters(
   sitters: SitterProfile[],
   c: SearchCriteria,
@@ -472,14 +475,14 @@ export function matchSitters(
       search names no zone; never filters, because someone looking for care
       somewhere they are travelling to is a normal case. */
   home: Origin | null = null,
-  /** The interface language, so "alphabetical" means the same thing the
-      sentence above the list says, whatever the browser's own locale. */
+  /** Tie-break equal distances in the interface language. */
   locale = "en",
   /** The device position for « À proximité de moi », when it is known in
       this visit (`useDevicePoint`). Ignored unless the criteria ask for it. */
   point: readonly [number, number] | null = null,
 ): SearchResult[] {
   const origin = searchOrigin(c, home, point);
+  const from = origin?.point ?? (origin && orderingPoint(origin));
   const collator = new Intl.Collator(locale, { sensitivity: "base" });
 
   return sitters
@@ -499,13 +502,15 @@ export function matchSitters(
          never "confirmed available", and the results screen must say so. */
       if (c.dates && overlapsDeclaredUnavailable(sitter, c.dates)) return [];
 
-      return [{ sitter, rate, reasons: reasonsFor(sitter, c), compat, proximity: proximity(origin, sitter) }];
+      const distance = proximity(origin, sitter);
+      const target = from && orderingPoint(sitter);
+      if (from && target) distance.km = haversineKm(from, target);
+      return [{ sitter, rate, reasons: reasonsFor(sitter, c), compat, proximity: distance }];
     })
     .sort((a, b) => {
-      /* 1. Nearest first: commune, wilaya, then other wilayas by the
-         approximate distance between chefs-lieux (Nidz 1.7). */
-      const near = compareProximity(a.proximity, b.proximity);
-      if (near !== 0) return near;
+      // A wilaya boundary must not put a more distant sitter first.
+      if (a.proximity.km !== b.proximity.km) return a.proximity.km - b.proximity.km;
+      if (a.proximity.tier !== b.proximity.tier) return a.proximity.tier - b.proximity.tier;
       /* 2. What is confirmed before what is to be confirmed. */
       const fit = compatibilityRank(a.compat) - compatibilityRank(b.compat);
       if (fit !== 0) return fit;

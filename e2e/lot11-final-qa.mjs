@@ -39,7 +39,7 @@ const { page, context } = await open({ lang: "fr", viewport: { width: 390, heigh
 await page.goto(`${BASE}/`);
 await page.waitForURL(/\/welcome/);
 await shot(page, "accueil");
-await page.getByRole("link", { name: "Ouvrir un compte" }).click();
+await page.getByRole("link", { name: "Faire garder mon animal" }).click();
 await page.getByRole("button", { name: "Continuer avec un numéro de téléphone" }).click();
 await page.getByLabel("Numéro de mobile").fill("550123456");
 await continuer(page).click();
@@ -51,14 +51,7 @@ check("ACCOUNT: a missing last name is named and the first name kept", (await pa
 await page.getByLabel("Nom", { exact: true }).fill("Kaci");
 await continuer(page).click();
 await page.getByRole("button", { name: "Passer cette étape" }).click();
-await page.waitForURL(/\/start/);
-await shot(page, "premier-choix");
-check("ACCOUNT: opened, signed in, then the first choice", (await storedState(page)).signedIn === true);
-
-/* ============================================================ OWNER */
-/* ETHALA 1.0: the first choice is the organic split — the owner half is one
-   link (« Faire garder mon animal »), no longer a « Trouver une garde » button. */
-await page.getByRole("link", { name: /^Faire garder mon animal/ }).click();
+check("ACCOUNT: opened and signed in", (await storedState(page)).signedIn === true);
 await page.waitForURL(/\/owner\/need\/pet/);
 await page.getByRole("button", { name: "Chien", exact: true }).click();
 await continuer(page).click();

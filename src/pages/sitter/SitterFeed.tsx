@@ -261,7 +261,7 @@ export default function SitterFeed() {
           items={FEED_TABS.map((key) => ({ key, label: t(`feed.tabs.${key}`) }))}
         />
         <SegmentPanel idPrefix="feed" activeKey={criteria.tab} className="mt-2">
-          <div className="sticky top-14 z-20 -mx-4 bg-background/95 px-4 pb-3 pt-2 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:top-[4.5rem] md:mx-0 md:px-0">
+          <div className="sticky top-[var(--header-height)] z-20 -mx-4 bg-background/95 px-4 pb-3 pt-2 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:top-[4.5rem] md:mx-0 md:px-0">
             <ExploreBar
               placeLabel={placeLabel}
               nearMe={criteria.near}
