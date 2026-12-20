@@ -67,7 +67,7 @@ export default function NeedAbout() {
         title={t("needFlow.about.title")}
         headerExtra={<DraftNotice save={save} />}
         action={
-          <Button type="submit" form={FORM_ID} size="lg">
+          <Button type="submit" form={FORM_ID} size="lg" data-ready={!!draft.name.trim()}>
             {t("common.continue")}
           </Button>
         }

@@ -29,6 +29,6 @@ export function useBack(fallback: string) {
   return useCallback(() => {
     const index = (window.history.state as { idx?: number } | null)?.idx ?? 0;
     if (index > 0) navigate(-1);
-    else navigate(fallback, { replace: true });
+    else navigate(fallback, { replace: true, state: { backward: true } });
   }, [navigate, fallback]);
 }

@@ -1,0 +1,94 @@
+export const SIZE = 10;
+export const STEP = SIZE + 2;
+export const RIPPLE_MS = 1800;
+export type Ripple = { x: number; y: number; start: number };
+
+export function paintGrid(ctx: CanvasRenderingContext2D) {
+  const { width, height } = ctx.canvas;
+  ctx.fillStyle = "rgba(11, 75, 70, .018)";
+  for (let y = 0; y < height; y += STEP) {
+    for (let x = 0; x < width; x += STEP) ctx.fillRect(x, y, SIZE, SIZE);
+  }
+}
+
+function smooth(t: number) {
+  const x = Math.min(1, Math.max(0, t));
+  return x * x * (3 - 2 * x);
+}
+
+// A paper coordinate always gets the same mix, regardless of which effect lit it.
+export function paintPixel(
+  ctx: CanvasRenderingContext2D, x: number, y: number, left: number, top: number,
+  shoulder: number, crest: number,
+) {
+  if (shoulder < .018) return;
+  const seed = Math.imul(x + 1, 73856093) ^ Math.imul(y + 1, 19349663);
+  const grain = ((seed ^ (seed >>> 16)) & 255) / 255;
+  ctx.fillStyle = "#8BCFC9";
+  ctx.globalAlpha = shoulder * .23;
+  ctx.fillRect(x - left, y - top, SIZE, SIZE);
+  if (crest < .02 || grain < .26) return;
+  ctx.fillStyle = grain > .955 ? "#F2A624" : grain < .32 ? "#041D1B" : "#0B4B46";
+  ctx.globalAlpha = crest * (grain > .955 ? .72 : grain * .37);
+  ctx.fillRect(x - left, y - top, SIZE, SIZE);
+}
+
+// Distances use the exact paper coordinate, even when a tap lands in a gap.
+// A wide aqua shoulder precedes the crest and decays more slowly behind it.
+export function paintRipple(
+  ctx: CanvasRenderingContext2D, wave: Ripple, now: number,
+  left: number, top: number, width: number, height: number,
+) {
+  const t = Math.max(0, (now - wave.start) / RIPPLE_MS);
+  const strength = smooth(t / .055) * (1 - smooth((t - .28) / .72));
+  const radius = Math.min(410, Math.max(245, width * .32)) * t * (1.55 - .55 * t);
+  const reach = radius + 54;
+  const x0 = Math.floor(Math.max(left, wave.x - reach) / STEP) * STEP;
+  const y0 = Math.floor(Math.max(top, wave.y - reach) / STEP) * STEP;
+  const x1 = Math.min(left + width, wave.x + reach);
+  const y1 = Math.min(top + height, wave.y + reach);
+  for (let y = y0; y < y1; y += STEP) {
+    const dy = y + SIZE / 2 - wave.y;
+    for (let x = x0; x < x1; x += STEP) {
+      const dx = x + SIZE / 2 - wave.x;
+      const offset = Math.sqrt(dx * dx + dy * dy) - radius;
+      if (offset < -106 || offset > 54) continue;
+      const shoulder = smooth(1 - Math.abs(offset) / (offset < 0 ? 106 : 54));
+      const crest = smooth(1 - Math.abs(offset) / (offset < 0 ? 49 : 31));
+      paintPixel(ctx, x, y, left, top, shoulder * strength, crest * strength);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+// Passive listeners leave taps, scrolling, selection and link navigation native.
+export function listenForTaps(paper: HTMLElement, emit: (wave: Ripple) => void) {
+  let press: (Ripple & { id: number }) | null = null;
+  const cancel = () => { press = null; };
+  const down = (e: PointerEvent) => {
+    press = e.isPrimary && e.button === 0
+      ? { x: e.clientX, y: e.clientY, start: e.timeStamp, id: e.pointerId }
+      : null;
+  };
+  const move = (e: PointerEvent) => {
+    if (press?.id === e.pointerId && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) cancel();
+  };
+  const up = (e: PointerEvent) => {
+    move(e);
+    const tap = press;
+    cancel();
+    if (!tap || tap.id !== e.pointerId || e.timeStamp - tap.start > 500) return;
+    const box = paper.getBoundingClientRect();
+    emit({ x: tap.x - box.left, y: tap.y - box.top, start: performance.now() });
+  };
+  const controller = new AbortController();
+  const options = { capture: true, passive: true, signal: controller.signal };
+  window.addEventListener("pointerdown", down, options);
+  window.addEventListener("pointermove", move, options);
+  window.addEventListener("pointerup", up, options);
+  window.addEventListener("pointercancel", cancel, options);
+  window.addEventListener("scroll", cancel, options);
+  // A normal click can blur the previously focused control before pointerup.
+  window.addEventListener("blur", cancel, { signal: controller.signal });
+  return () => controller.abort();
+}

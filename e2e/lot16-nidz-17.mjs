@@ -76,17 +76,11 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   const { context, page } = await open({ viewport });
   await page.goto(`${BASE}/`);
   await page.waitForURL(/\/welcome/);
-  const create = page.getByRole("link", { name: "Open an account" });
-  const signIn = page.getByRole("link", { name: "Sign in" });
-  check(`welcome @${viewport.width}: both actions in the first screen`, (await inViewport(page, create)) && (await inViewport(page, signIn)));
-  /* Updated in ETHALA 1.5 (Gate B Q3): the role is chosen on this screen, so
-     the hero carries exactly the two account actions and the only other
-     controls in main are the two chapters' arrows. Retired in ETHALA 1.5:
-     « exactly two controls in main ». */
-  const heroActions = await page.locator("section.entry-hero a, section.entry-hero button").count();
-  const arrows = await page.locator("#journeys li a").count();
-  const actions = await page.locator("main a, main button").count();
-  check(`welcome @${viewport.width}: the hero carries the two account actions, the chapters one arrow each, nothing else`, heroActions === 2 && arrows === 2 && actions === 4, `${heroActions} in the hero, ${arrows} arrows, ${actions} in main`);
+  const signIn = page.getByRole("banner").getByRole("link", { name: "Sign in" });
+  check("Welcome: header sign-in in view", await inViewport(page, signIn));
+  check("Welcome: a scroll cue and only two journey links in main",
+    await page.locator('.entry-hero button[aria-controls="journeys"]').count() === 1 &&
+    await page.locator("#journeys li a").count() === 2 && await page.locator("main a, main button").count() === 3);
   /* Updated in ETHALA 1.5 (Gate B Q2): the signature picture (the woman with
      her dog and cat) is the hero's own image, whole, starting in the first
      screen, the full width of a phone. Retired in ETHALA 1.5: « the
@@ -200,20 +194,14 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   check("Continue is disabled with nothing chosen", await btn(page, "Continue").isDisabled());
   check("no settings gear on the step", (await page.getByRole("link", { name: "Settings" }).count()) === 0);
   await btn(page, "Rabbit").click();
-  /* Updated in ETHALA 1.5 (UX architecture « Picker »): the chosen card has
-     an ink outline and the word « Selected »; the others are left as they
-     were. Retired: « the others' pictures recede (blur) » — the blur made
-     every alternative look unavailable. */
-  await page.waitForTimeout(300);
-  const untouched = await page.evaluate(() =>
-    [...document.querySelectorAll('button[aria-pressed="false"]')].every((e) => {
-      const art = getComputedStyle(e.firstElementChild);
-      return art.filter === "none" && Number(art.opacity) === 1;
-    }),
-  );
+  await page.waitForTimeout(350);
   const rabbit = btn(page, "Rabbit");
-  check("choosing one: it is pressed, outlined in ink and says « Selected »", (await rabbit.getAttribute("aria-pressed")) === "true" && (await rabbit.locator("[data-chosen]").innerText()).includes("Selected") && (await rabbit.evaluate((e) => getComputedStyle(e, "::after").boxShadow.includes("inset"))));
-  check("the other cards are neither dimmed nor blurred, and keep their names", untouched && (await btn(page, "Cat").count()) === 1);
+  check("selection is announced and marked with a check only", (await rabbit.getAttribute("aria-pressed")) === "true" &&
+    await rabbit.evaluate(e => !!e.querySelector("[data-chosen] svg") && e.innerText.trim() === "Rabbit"));
+  check("other cards recede without losing their names", await btn(page,"Cat").evaluate(e=>{
+    const style = getComputedStyle(e.firstElementChild);
+    return style.filter === "blur(1.5px)" && Number(style.opacity) === .75;
+  }));
   await rabbit.click();
   check("tapping it again deselects it", (await page.locator('button[aria-pressed="true"]').count()) === 0 && (await page.locator("[data-chosen]").count()) === 0);
   await btn(page, "Other").click();

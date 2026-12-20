@@ -2,9 +2,11 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { DirectionProvider } from "@radix-ui/react-direction";
-import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
+import ProfileRouter from "@/components/explore/ProfileRouter";
+import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
+import { ScreenMotion } from "@/components/shared/screen-motion";
 import Layout from "@/components/layout/Layout";
 import SessionGate from "@/components/layout/SessionGate";
 import SpaceTheme from "@/components/layout/SpaceTheme";
@@ -183,11 +185,12 @@ const App = () => {
           and dependency are left in place — removing a dependency is a
           separate decision, not a side effect of a cleanup. */}
       <Toaster />
-      <BrowserRouter>
+      <ProfileRouter>
         <DemoProvider>
           <SpaceTheme />
           <Suspense fallback={<RouteLoading />}>
           <SessionGate>
+          <ScreenMotion>
           <Routes>
             {/* Flow screens: full viewport, own back control, own action bar,
                 no site chrome. */}
@@ -334,10 +337,11 @@ const App = () => {
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>
+          </ScreenMotion>
           </SessionGate>
           </Suspense>
         </DemoProvider>
-      </BrowserRouter>
+      </ProfileRouter>
     </TooltipProvider>
     </DirectionProvider>
   </QueryClientProvider>

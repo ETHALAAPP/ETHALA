@@ -1,0 +1,65 @@
+import { open, BASE, check, done, ACCOUNT, seedState } from "./lib.mjs";
+
+for (const [width, lang, reducedMotion] of [[1440,"fr","no-preference"],[390,"ar","no-preference"],[390,"fr","reduce"]]) {
+  const { page, context } = await open({ lang, reducedMotion, viewport: { width, height: 850 },
+    state: seedState({ account: ACCOUNT, capabilities: {owner:true,sitter:false} }) });
+  await page.goto(BASE + "/?view=explore");
+  const row = page.locator("[data-row-id]").nth(3);
+  const id = await row.getAttribute("data-row-id");
+  await row.evaluate(el=>el.scrollIntoView({block:"center"}));
+  await page.waitForTimeout(320);
+  const y = await page.evaluate(()=>scrollY);
+  const motion = () => page.evaluate(()=>document.getAnimations().map(a=>a.effect?.pseudoElement).filter(Boolean));
+  const settled = () => page.waitForFunction(()=>!document.querySelector("html[data-profile-motion]"));
+  await row.locator("a").click();
+  await page.locator("main article h1").waitFor();
+  if (reducedMotion !== "reduce") await page.waitForFunction(()=>document.getAnimations().some(a=>
+    a.effect?.pseudoElement==="::view-transition-group(sitter-sheet)" && a.currentTime>95));
+  const groups = await motion();
+  const shared = ["sheet","portrait","name","headline"].every(k=>groups.includes("::view-transition-group(sitter-"+k+")"));
+  check("Profile and shared elements "+width+" "+lang,page.url().includes("/sitters/"+id) &&
+    (reducedMotion==="reduce" ? groups.length===0 : shared));
+  if(width===1440) {
+    await page.evaluate(()=>{
+      window.reversed = new Promise(resolve=>{
+        const anim = document.getAnimations().find(a=>a.effect?.pseudoElement==="::view-transition-group(sitter-sheet)");
+        anim.finished.then(()=>resolve(anim.playbackRate<0),()=>resolve(false));
+      });
+    });
+    await page.locator("header button").first().click();
+    check("Back immediately reverses the same timeline",await page.evaluate(()=>window.reversed));
+  } else {
+    await settled();
+    await page.evaluate(()=>window.scrollTo(0,1200));
+    await page.goBack();
+  }
+  await row.waitFor();
+  if(width!==1440 && reducedMotion!=="reduce"){
+    await page.waitForFunction(()=>document.getAnimations().some(a=>a.effect?.pseudoElement==="::view-transition-group(sitter-sheet)"));
+    check("Collapse starts at the visible profile",await page.evaluate(()=>{
+      const a=document.getAnimations().find(a=>a.effect?.pseudoElement==="::view-transition-group(sitter-sheet)");
+      return new DOMMatrix(a.effect.getKeyframes()[0].transform).m42>=0;
+    }));
+  }
+  await settled();
+  check("Same card, scroll and focus "+width+" "+lang,
+    Math.abs(await page.evaluate(()=>scrollY)-y)<2 && await row.locator("a").evaluate(el=>el===document.activeElement));
+  if (width===1440) {
+    await page.goForward();
+    await page.locator("main article h1").waitFor();
+    await settled();
+    await page.goBack();
+    await page.waitForFunction(()=>document.getAnimations().some(a=>
+      a.effect?.pseudoElement==="::view-transition-group(sitter-sheet)" && a.currentTime>100));
+    await page.goForward();
+    await page.locator("main article h1").waitFor();
+    await settled();
+    await page.goBack();
+    await row.waitFor();
+    await settled();
+    check("Forward during collapse preserves the original list position",Math.abs(await page.evaluate(()=>scrollY)-y)<2);
+    await page.locator(".maplibregl-map").waitFor();
+  }
+  await context.close();
+}
+await done();

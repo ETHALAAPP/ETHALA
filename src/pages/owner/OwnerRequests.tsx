@@ -63,7 +63,7 @@ export default function OwnerRequests() {
   const proposalKey = (p: (typeof proposals)[number]) => proposalStatusKey(p, findPost(state, p.postId));
 
   return (
-    <div className="container pb-10 pt-4 md:pb-16 md:pt-8">
+    <div className="container pb-10 md:pb-16">
       <Helmet>
         <title>
           {t("common.appName")} — {t("ownerRequests.title")}
@@ -71,22 +71,23 @@ export default function OwnerRequests() {
       </Helmet>
 
       <div className="mx-auto max-w-[720px]">
-        <h1 className="text-h1 font-semibold text-foreground md:text-h1-lg">{t("ownerRequests.title")}</h1>
+        <h1 className="sr-only">{t("ownerRequests.title")}</h1>
 
-        <Segmented
-          className="mt-5 w-full"
-          stretch
-          idPrefix="requests"
-          label={t("ownerRequests.title")}
-          value={tab}
-          onChange={setTab}
-          items={REQUEST_TABS.map((key) => ({
-            key,
-            label: t(`requestsHub.tabs.${key}`),
-            count: key === "received" ? pendingProposals : undefined,
-            countLabel: key === "received" ? t("requestsHub.waitingCount", { count: pendingProposals }) : undefined,
-          }))}
-        />
+        <div className="workspace-tabs">
+          <Segmented
+            stretch
+            idPrefix="requests"
+            label={t("ownerRequests.title")}
+            value={tab}
+            onChange={setTab}
+            items={REQUEST_TABS.map((key) => ({
+              key,
+              label: t(`requestsHub.tabs.${key}`),
+              count: key === "received" ? pendingProposals : undefined,
+              countLabel: key === "received" ? t("requestsHub.waitingCount", { count: pendingProposals }) : undefined,
+            }))}
+          />
+        </div>
 
         <SegmentPanel idPrefix="requests" activeKey={tab}>
           {tab === "received" && (

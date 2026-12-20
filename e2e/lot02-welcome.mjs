@@ -8,21 +8,6 @@ const inViewport = (page, locator) =>
     return r.top >= 0 && r.bottom <= window.innerHeight && r.left >= 0 && r.right <= window.innerWidth;
   });
 
-/* Nidz 1.7 (§2, §4): the welcome screen without a session carries « Open an
-   account » and « Sign in »; the two doors of 1.3 (« Find care », « Become a
-   pet-sitter ») moved to the first choice, `/start`, shown once an account
-   exists. The same guarantees hold for both screens. */
-/* ETHALA 1.0 (§3.2): the first choice is the « Immersive Organic Split » —
-   each half ONE link, whole, with no button or arrow. Retired in ETHALA 1.0:
-   « "Find care" is a button » (it is now the owner half's link, « Get my pet
-   looked after »); the guarantees — visible without scrolling, not masked,
-   going where it says — are checked on the halves' titles and links.
-   Updated in ETHALA 1.2 (brief §1): the halves are no longer links. Each
-   section carries ONE round arrow link, under its text, named by the
-   section's title; the guarantees are checked on the titles and on those
-   arrows. Retired in ETHALA 1.2: « each half is one link » and « a tap on
-   the empty part of the half still goes » — the brief makes the arrow the
-   only control, and a stray tap on the picture now does nothing. */
 const SIGNED_IN = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false } });
 const CASES = [
   { lang: "en", viewport: { width: 390, height: 844 }, open: "Open an account", signIn: "Sign in", find: "Get my pet looked after", become: "Become a pet-sitter" },
@@ -47,11 +32,13 @@ for (const c of CASES) {
     await page.waitForURL(/\/welcome/);
     const create = page.getByRole("link", { name: c.open });
     const signIn = page.getByRole("link", { name: c.signIn, exact: true });
-    check(`${tag} welcome: "${c.open}" visible without scrolling`, await inViewport(page, create));
+    check(tag + " no generic registration", (await create.count()) === 0);
+    const bar = await page.locator("header").boundingBox();
+    check(tag + " compact header", bar.height >= 64 && bar.height <= 72);
     check(`${tag} welcome: "${c.signIn}" visible without scrolling`, await inViewport(page, signIn));
     check(`${tag} welcome: no horizontal scroll`, await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
     /* Nothing covers the page: the element at the centre of each action IS the action. */
-    check(`${tag} welcome: no overlay above the actions`, (await unmasked(create)) && (await unmasked(signIn)));
+    check(`${tag} welcome: no overlay above the actions`, (await unmasked(signIn)));
     /* 1.4: an icon-only trigger whose accessible name carries the current
        language ("Langue : Français"), opening a menu. */
     check(`${tag} welcome: language selector reachable`, await page.getByRole("button", { name: /Language|Langue|اللغة/ }).isVisible());
@@ -88,9 +75,9 @@ for (const c of CASES) {
 {
   const { page, context } = await open({ lang: "en" });
   await page.goto(`${BASE}/welcome`);
-  await page.getByRole("link", { name: "Open an account" }).click();
+  await page.getByRole("link", { name: "Become a pet-sitter" }).click();
   await page.waitForURL(/\/register/);
-  check("Open an account → sign-up", true);
+  check("Sitter card carries the journey", new URL(page.url()).searchParams.get("next") === "/sitter/start");
   await page.goto(`${BASE}/welcome`);
   await page.getByRole("link", { name: "Sign in", exact: true }).click();
   await page.waitForURL(/\/login/);
@@ -120,57 +107,18 @@ for (const c of CASES) {
   await context.close();
 }
 
-/* ETHALA 1.5 (Gate B Q3, D01, D03): the role is chosen on /welcome, before
-   any account. Each chapter's arrow opens the account door with its journey
-   in `next` — sign-up on a fresh device, sign-in once an account exists on it
-   — and the choice survives the sign-up steps. Choosing creates nothing. */
-const thread = (page) => page.locator("svg.entry-thread-layer");
+/* A whole card selects a journey without creating an account. */
 {
   const { page, context } = await open({ lang: "en" });
   await page.goto(`${BASE}/welcome`);
   const arrow = page.getByRole("link", { name: "Get my pet looked after", exact: true });
   await arrow.scrollIntoViewIfNeeded();
-  check("welcome chapters: the owner's arrow is reached, unmasked", await unmasked(arrow));
-  const box = await arrow.boundingBox();
-  check("welcome chapters: arrows are at least 44 px", box && box.width >= 44 && box.height >= 44);
-  const one = async (who) => page.locator(`li.entry-chapter--${who} a, li.entry-chapter--${who} button`).count();
-  check("welcome chapters: each chapter has exactly one control, its arrow", (await one("owner")) === 1 && (await one("sitter")) === 1);
-  check("the thread is decorative (aria-hidden, not focusable)", (await thread(page).getAttribute("aria-hidden")) === "true" && (await thread(page).getAttribute("focusable")) === "false");
-  check("the thread is drawn from the pictures (a path exists)", ((await thread(page).locator("path").getAttribute("d")) ?? "").length > 20);
-  /* The thread passes behind the words, never over one: at the centre of
-     every line of text on the page, the text is what is drawn. */
-  const covered = await page.evaluate(async () => {
-    /* The layer ignores the pointer; let it be hit for the measure, so the
-       topmost of text and thread is what answers. */
-    const layer = document.querySelector("svg.entry-thread-layer");
-    layer.style.pointerEvents = "auto";
-    const hits = [];
-    const H = document.documentElement.scrollHeight;
-    for (let y = 0; y < H; y += Math.round(window.innerHeight * 0.8)) {
-      window.scrollTo(0, y);
-      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-      const walker = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT);
-      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-        if (!n.data.trim() || n.parentElement.closest(".sr-only")) continue;
-        const range = document.createRange();
-        range.selectNodeContents(n);
-        for (const r of range.getClientRects()) {
-          const x = r.left + r.width / 2;
-          const yy = r.top + r.height / 2;
-          if (yy < 0 || yy > window.innerHeight) continue;
-          const top = document.elementFromPoint(x, yy);
-          if (top && top.closest("svg.entry-thread-layer")) hits.push(n.data.trim().slice(0, 30));
-        }
-      }
-    }
-    layer.style.pointerEvents = "";
-    window.scrollTo(0, 0);
-    return hits;
-  });
-  check("the thread never sits above a word", covered.length === 0, covered.join(" | "));
+  check("Owner card is unmasked", await unmasked(arrow));
+  check("Two full cards, no arrows or thread", await page.locator("#journeys a:has(img)").count() === 2 &&
+    await page.locator("#journeys button, #journeys svg, .entry-thread-layer").count() === 0);
   await arrow.click();
   await page.waitForURL(/\/register\?/);
-  check("owner arrow on a fresh device → sign-up carrying the journey", new URL(page.url()).searchParams.get("next") === "/owner/need/pet", page.url());
+  check("owner card on a fresh device → sign-up carrying the journey", new URL(page.url()).searchParams.get("next") === "/owner/need/pet", page.url());
   check("choosing created nothing", await page.evaluate(() => !JSON.parse(localStorage.getItem("nidz.demo") ?? "{}").account));
   await page.getByRole("button", { name: "Continue with a phone number" }).click();
   await page.waitForURL(/\/register\/phone/);
@@ -185,42 +133,92 @@ const thread = (page) => page.locator("svg.entry-thread-layer");
   await arrow.scrollIntoViewIfNeeded();
   await arrow.click();
   await page.waitForURL(/\/login\?/);
-  check("sitter arrow with an account on the device → sign-in carrying the journey", new URL(page.url()).searchParams.get("next") === "/sitter/start", page.url());
+  check("sitter card with an account on the device → sign-in carrying the journey", new URL(page.url()).searchParams.get("next") === "/sitter/start", page.url());
   await context.close();
 }
-/* Under reduced motion the thread is drawn at rest and every picture is
-   shown: nothing waits for a scroll. */
+/* The scroll cue moves inside a stationary ring and leads to the two choices. */
 {
-  const { page, context } = await open({ lang: "ar", reducedMotion: "reduce" });
-  await page.goto(`${BASE}/welcome`);
-  await page.waitForTimeout(400);
-  const still = await page.evaluate(() => {
-    const p = document.querySelector("svg.entry-thread-layer path");
-    const s = p && getComputedStyle(p);
-    return {
-      dash: s?.strokeDasharray,
-      offset: s?.strokeDashoffset,
-      running: p ? p.getAnimations().length : -1,
-      waiting: document.querySelectorAll("[data-waiting]").length,
-    };
-  });
-  check("reduced motion: the thread is whole and still", still.dash === "none" && parseFloat(still.offset) === 0 && still.running === 0, JSON.stringify(still));
-  check("reduced motion: no picture waits for a scroll", still.waiting === 0, JSON.stringify(still));
-  check("Arabic: the page reads right to left", (await page.getAttribute("html", "dir")) === "rtl");
+  const { page, context } = await open({ lang: "fr", viewport: { width: 1532, height: 931 } });
+  await page.goto(BASE + "/welcome");
+  const cue = page.locator('.entry-hero button[aria-controls="journeys"]');
+  const present = await cue.count() === 1;
+  check("One scroll cue in the hero", present);
+  if (present) {
+    check("Bare 44px amber Lucide chevron", await cue.evaluate(button => {
+      const box = button.getBoundingClientRect();
+      const icon = button.querySelector("svg.lucide-chevron-down");
+      const style = getComputedStyle(button);
+      return box.width === 48 && box.height === 48 && Math.abs(box.left + 24 - innerWidth / 2) < 1 &&
+        style.backgroundColor === "rgba(0, 0, 0, 0)" && style.boxShadow === "none" &&
+        parseFloat(style.borderWidth) === 0 && !!icon && icon.clientWidth === 44 &&
+        getComputedStyle(icon).stroke === getComputedStyle(document.querySelector("mark")).color &&
+        getComputedStyle(icon).stroke === "rgb(242, 166, 36)";
+    }));
+    check("Chevron fades downward 12–16px, resets invisibly and repeats", await cue.evaluate(button => {
+      const icon = button.querySelector("svg");
+      const [motion] = icon.getAnimations();
+      if (!motion || motion.effect.getTiming().iterations !== Infinity || button.getAnimations().length) return false;
+      motion.pause();
+      const duration = motion.effect.getComputedTiming().duration;
+      // At exactly 100% an infinite animation is already on its next cycle.
+      const samples = Array.from({ length: 102 }, (_, i) => {
+        motion.currentTime = i === 100 ? duration - .1 : duration * Math.min(i, 100) / 100;
+        const style = getComputedStyle(icon);
+        const matrix = new DOMMatrix(style.transform);
+        return { y: matrix.m42, alpha: Number(style.opacity), straight: matrix.m11 === 1 && matrix.m22 === 1 && matrix.m41 === 0 };
+      });
+      motion.play();
+      const bottom = Math.max(...samples.map(s => s.y));
+      return duration === 1400 && Math.abs(bottom - Math.min(...samples.map(s => s.y)) - 14) < .01 &&
+        samples[0].alpha < .000001 && samples.at(-1).alpha < .000001 && samples.some(s => s.alpha > .95) &&
+        samples.some(s => s.y > 2 && s.alpha > .2 && s.alpha < .8) &&
+        samples.every((s, i) => s.straight && (i === 0 || s.y >= samples[i - 1].y || s.alpha < .000001));
+    }));
+    await cue.click();
+    await page.waitForFunction(() => scrollY > 0);
+    check("Scroll passes through the hero before arriving", await page.evaluate(() => scrollY < innerHeight - 1));
+    await page.waitForFunction(() => Math.abs(document.querySelector("#journeys").getBoundingClientRect().top) < 1);
+    check("Profile selection receives focus", await page.locator("#journeys").evaluate(el => el === document.activeElement));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload();
+    check("The hidden heading never covers the mobile cue", await unmasked(cue));
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await page.reload();
+    check("The introduction waits for scroll on portrait tablets", await page.locator("#journeys h2").evaluate(el =>
+      getComputedStyle(el).opacity === "0"));
+    await cue.click();
+    await page.waitForFunction(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 1);
+    check("Both tablet choices settle by the end of the page", await page.locator("#journeys li").evaluateAll(items =>
+      items.every(el => getComputedStyle(el).opacity === "1")));
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.reload();
+    await cue.click();
+    await page.waitForFunction(() => Math.abs(document.querySelector("#journeys").getBoundingClientRect().top) < 1);
+    check("Small screens show both choices without an extra swipe", await page.locator("#journeys li").evaluateAll(items =>
+      items.length === 2 && items.every(el => getComputedStyle(el).opacity === "1" && el.getBoundingClientRect().top < innerHeight)));
+  }
   await context.close();
 }
-/* ETHALA's own « reduce motion » (Paramètres › Préférences) stills the
-   thread too, although the device asks for motion: WAAPI is beyond the CSS
-   rule that stills the rest of the app. */
-{
-  const { page, context } = await open({ lang: "fr", reducedMotion: "no-preference", state: { version: 5, entered: true, preferences: { reduceMotion: true } } });
-  await page.goto(`${BASE}/welcome`);
-  await page.waitForTimeout(400);
-  const still = await page.evaluate(() => {
-    const p = document.querySelector("svg.entry-thread-layer path");
-    return { dash: getComputedStyle(p).strokeDasharray, running: p.getAnimations().length, waiting: document.querySelectorAll("[data-waiting]").length };
+for (const appPreference of [true, false]) {
+  const { page, context } = await open({
+    lang: "ar", viewport: { width: 1280, height: 900 },
+    reducedMotion: appPreference ? "no-preference" : "reduce",
+    state: appPreference ? seedState({ preferences: { reduceMotion: true } }) : null,
   });
-  check("in-app reduce motion: the thread is whole and still", still.dash === "none" && still.running === 0 && still.waiting === 0, JSON.stringify(still));
+  await page.goto(BASE + "/welcome");
+  check("Reduced motion keeps the chevron still and jumps directly to the choices", await page.evaluate(() => {
+    const cue = document.querySelector('.entry-hero button[aria-controls="journeys"]');
+    if (!cue || cue.getAnimations({ subtree: true }).length) return false;
+    cue.click();
+    return Math.abs(document.querySelector("#journeys").getBoundingClientRect().top) < 1;
+  }));
+  const card = page.locator("#journeys a").first();
+  await card.hover({ position: { x: 30, y: 30 } });
+  check("Reduced motion keeps cards still", await card.evaluate(el => getComputedStyle(el).transform === "none" && getComputedStyle(el.firstElementChild).transform === "none"));
+  check("Reduced motion shows all content without scroll animations", await page.evaluate(() =>
+    document.querySelector("main").getAnimations({ subtree: true }).every(a => !(a.timeline instanceof ScrollTimeline)) &&
+    getComputedStyle(document.querySelector("#journeys li")).opacity === "1"));
+  check("Arabic: right to left", (await page.getAttribute("html", "dir")) === "rtl");
   await context.close();
 }
 
@@ -237,6 +235,152 @@ const thread = (page) => page.locator("svg.entry-thread-layer");
     return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && Number(s.opacity) > 0;
   });
   check("first Tab focuses a visible control", visible);
+  await page.locator("header button").focus();
+  await page.keyboard.press("Tab");
+  check("Tab reaches the labelled scroll cue", await page.evaluate(() => document.activeElement.matches('.entry-hero button[aria-label]')));
+  await page.keyboard.press("Enter");
+  check("Keyboard activation focuses the choices", await page.evaluate(() => document.activeElement.id === "journeys"));
+  for (const role of ["owner", "sitter"]) {
+    await page.keyboard.press("Tab");
+    check(`Tab reveals the entire ${role} card on mobile`, await page.evaluate(expected => {
+      const link = document.activeElement;
+      return link.getAttribute("aria-labelledby") === `journey-${expected}` &&
+        link.matches(":focus-visible") && getComputedStyle(link.closest("li")).opacity === "1";
+    }, role));
+  }
+  await context.close();
+}
+
+for (const [lang, width, height] of [["fr", 1440, 960], ["fr", 390, 844], ["ar", 390, 844]]) {
+  const { page, context } = await open({ lang, viewport: { width, height } });
+  await page.goto(BASE + "/welcome");
+  const stages = await page.evaluate(async () => {
+    const title = document.querySelector("#journeys h2");
+    const intro = document.querySelector("#journeys > p");
+    const card = document.querySelector("#journeys li");
+    const origin = title.getBoundingClientRect().top - new DOMMatrix(getComputedStyle(title).transform).m42 - innerHeight;
+    const samples = [];
+    for (const distance of [.12, .34, .44, .54, .44]) {
+      scrollTo(0, origin + distance * innerHeight);
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      samples.push([title, intro, card].map(el => Number(getComputedStyle(el).opacity)));
+    }
+    return samples;
+  });
+  const [early, alone, follow, breath, reverse] = stages;
+  check(`${lang} ${width}: both lines have a clipping boundary`, await page.evaluate(() =>
+    [...document.querySelectorAll("#journeys > :is(h2,p)")].every(el =>
+      getComputedStyle(el).overflow === "clip" && el.querySelector("span"))));
+  check(`${lang} ${width}: subtitle settles before cards, then reverses`, breath[1] === 1 && breath[2] === 0 &&
+    Math.abs(follow[1] - reverse[1]) < .01);
+  check(`${lang} ${width}: title waits until well inside the viewport`, early[0] === 0);
+  check(`${lang} ${width}: title is readable alone before the subtitle`, alone[0] > .65 && alone[1] === 0);
+  check(`${lang} ${width}: subtitle fades in before the cards`, follow[0] === 1 && follow[1] > 0 && follow[1] < 1 && follow[2] === 0);
+  await context.close();
+}
+
+{
+  const { page, context } = await open({ lang: "fr", viewport: { width: 1440, height: 960 } });
+  await page.goto(BASE + "/welcome");
+  await page.evaluate(() => document.fonts.ready);
+  const cards = page.locator("#journeys a");
+  const first = cards.first();
+  const panel = first.locator(".journey-panel");
+  const scene = await page.evaluate(() => ({
+    top: document.querySelector("#journeys").getBoundingClientRect().top,
+    row: document.querySelector("#journeys ul").getBoundingClientRect().toJSON(),
+    height: innerHeight,
+  }));
+  check("First viewport is dedicated to the hero", Math.abs(scene.top - scene.height) <= 1);
+  const sample = (y) => page.evaluate(async position => {
+    scrollTo(0, position);
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const style = selector => getComputedStyle(document.querySelector(selector));
+    const transform = style(".entry-hero-art").transform;
+    return {
+      hero: Number(style(".entry-hero > div").opacity),
+      parallax: transform === "none" ? 0 : new DOMMatrix(transform).m42,
+      cards: [...document.querySelectorAll("#journeys li")].map(el => Number(getComputedStyle(el).opacity)),
+      art: Number(style(".journey-panel img").opacity),
+    };
+  }, y);
+  const start = await sample(0);
+  const middle = await sample(scene.height * .4);
+  const rowStart = scene.row.top - scene.height;
+  const partialY = rowStart + scene.row.height + (scene.height - scene.row.height) * .35;
+  const partial = await sample(partialY);
+  await first.hover({ position: { x: 55, y: 40 } });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  check("Hover waits for the card entrance", await panel.evaluate(el =>
+    el.matches(":hover") && getComputedStyle(el).transform === "none" && getComputedStyle(el.querySelector(".journey-glow")).opacity === "0"));
+  await page.mouse.move(0, 0);
+  const end = await sample(scene.height);
+  check("Only transforms and opacity run while scrolling", await page.evaluate(() =>
+    document.querySelector("main").getAnimations({ subtree: true }).filter(a => a.timeline instanceof ScrollTimeline)
+      .every(a => a.effect.getKeyframes().every(frame => Object.keys(frame).every(key =>
+        ["offset", "computedOffset", "easing", "composite", "opacity", "transform"].includes(key))))));
+  check("Hero fades and artwork scrolls slower", start.hero === 1 && middle.hero > 0 && middle.hero < 1 && middle.parallax > 0);
+  check("Cards rise together with delayed artwork", start.cards[0] === 0 && partial.cards[0] > 0 && partial.cards[0] < 1 &&
+    partial.cards[0] === partial.cards[1] && partial.art < partial.cards[0]);
+  check("Both cards finish together", end.cards.every(v => v === 1) && end.art === 1);
+  const a = await first.boundingBox();
+  const b = await cards.last().boundingBox();
+  check("Equal cards in one row", a.width === b.width && a.height === b.height && a.y === b.y);
+  check("Compact cards with aligned titles and descriptions", a.height >= 190 && a.height <= 200 &&
+    await cards.evaluateAll(links => ["h3", "p"].every(selector =>
+      links[0].querySelector(selector).getBoundingClientRect().top === links[1].querySelector(selector).getBoundingClientRect().top)));
+  check("Welcome owner description", await first.locator("p").textContent() === "Trouvez une garde adaptée à votre compagnon.");
+  const reverse = await sample(partialY);
+  check("Scrolling back restores the same progress", Math.abs(reverse.cards[0] - partial.cards[0]) < .01);
+  const restored = await sample(0);
+  check("Top restores the original hero", restored.hero === 1 && restored.parallax === 0 && restored.cards[0] === 0);
+  check("Only confiance is highlighted", (await page.locator("h1 mark").textContent()) === "confiance");
+  await page.locator("header button").focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  check("Tab reaches a visible card outline", await first.evaluate(el => el.matches(":focus-visible") && getComputedStyle(el).outlineStyle === "solid"));
+  await sample(scene.height);
+  await first.hover({ position: { x: 12, y: 12 } });
+  const reads = await first.evaluate(async el => {
+    let count = 0;
+    const bounds = el.getBoundingClientRect.bind(el);
+    const { x, y } = bounds();
+    el.getBoundingClientRect = () => { count++; return bounds(); };
+    try {
+      for (let i = 0; i < 12; i++) {
+        el.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerType: "mouse", clientX: x + i, clientY: y + 12 }));
+      }
+      await new Promise(requestAnimationFrame);
+      return count;
+    } finally {
+      delete el.getBoundingClientRect;
+    }
+  });
+  check("A burst of pointer events measures the link at most once per frame", reads <= 1, String(reads));
+  const edge = () => panel.locator(".journey-spot").evaluate(async el => {
+    await new Promise(requestAnimationFrame);
+    await Promise.all(el.getAnimations().map(animation => animation.finished));
+    return new DOMMatrix(getComputedStyle(el).transform).m41;
+  });
+  const left = await edge();
+  const tilt = await panel.evaluate(async el => {
+    await Promise.all(el.getAnimations().map(animation => animation.finished));
+    const matrix = new DOMMatrix(getComputedStyle(el).transform);
+    return Math.acos(matrix.m33) * 180 / Math.PI;
+  });
+  check("Corner tilt stays within ten degrees", tilt > 0 && tilt <= 10.001, String(tilt));
+  await first.hover({ position: { x: a.width - 20, y: 32 } });
+  check("Border light follows the mouse", left > 0 && left < 20 && await edge() > a.width - 25 &&
+    await panel.locator(".journey-glow").evaluate(el => getComputedStyle(el).opacity === "1"));
+  check("Desktop hover rotates the panel", await panel.evaluate(el => getComputedStyle(el).transform !== "none"));
+  await page.mouse.move(0, 0);
+  await page.waitForFunction(() => getComputedStyle(document.querySelector(".journey-panel")).transform === "none");
+  check("Card settles on leave", true);
+  await page.getByRole("button", { name: "FAQ" }).click();
+  check("FAQ opens without signing in", await page.getByRole("dialog").isVisible());
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog").waitFor({ state: "hidden" });
+  check("No welcome errors", page.errors.length === 0, page.errors.join(" | "));
   await context.close();
 }
 

@@ -155,7 +155,9 @@ function AdminFrame({ name }: { name: string }) {
             <ShieldAlert className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <span>{t("admin.banner")}</span>
           </p>
-          <Outlet />
+          <div key={location.pathname} className="page-in">
+            <Outlet />
+          </div>
         </div>
       </main>
     </div>

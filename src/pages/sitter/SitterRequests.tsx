@@ -89,7 +89,7 @@ export default function SitterRequests() {
   const proposalKey = (p: (typeof sent)[number]) => proposalStatusKey(p, findPost(state, p.postId));
 
   return (
-    <div className="container pb-10 pt-4 md:pb-16 md:pt-8">
+    <div className="container pb-10 md:pb-16">
       <Helmet>
         <title>
           {t("common.appName")} — {t("ownerRequests.title")}
@@ -100,22 +100,23 @@ export default function SitterRequests() {
         {/* No back control: this is the ROOT of the sitter workspace (§86).
             The way to the other side is the switch in Compte, a tab of this
             bar. */}
-        <h1 className="text-h1 font-semibold text-foreground md:text-h1-lg">{t("ownerRequests.title")}</h1>
+        <h1 className="sr-only">{t("ownerRequests.title")}</h1>
 
-        <Segmented
-          className="mt-5 w-full"
-          stretch
-          idPrefix="sitter-requests"
-          label={t("sitterRequests.title")}
-          value={tab}
-          onChange={setTab}
-          items={REQUEST_TABS.map((key) => ({
-            key,
-            label: t(`requestsHub.tabs.${key}`),
-            count: key === "received" ? waiting : undefined,
-            countLabel: key === "received" ? t("requestsHub.waitingCount", { count: waiting }) : undefined,
-          }))}
-        />
+        <div className="workspace-tabs">
+          <Segmented
+            stretch
+            idPrefix="sitter-requests"
+            label={t("sitterRequests.title")}
+            value={tab}
+            onChange={setTab}
+            items={REQUEST_TABS.map((key) => ({
+              key,
+              label: t(`requestsHub.tabs.${key}`),
+              count: key === "received" ? waiting : undefined,
+              countLabel: key === "received" ? t("requestsHub.waitingCount", { count: waiting }) : undefined,
+            }))}
+          />
+        </div>
 
         <SegmentPanel idPrefix="sitter-requests" activeKey={tab}>
           {tab === "received" && (

@@ -85,7 +85,7 @@ export default function Messages() {
   const paneKey = side === "owner" ? sitterId ?? findConversation(state, id)?.sitterId ?? id : id;
 
   return (
-    <div className={cn("container pb-10 pt-4 md:pb-16 md:pt-8", split && "lg:pb-8 lg:pt-6")}>
+    <div className={cn("container pb-10 md:pb-16", split && "lg:pb-8")}>
       {!open && (
         <Helmet>
           <title>
@@ -96,16 +96,9 @@ export default function Messages() {
       )}
 
       <div className={cn("mx-auto", split ? "max-w-[1180px]" : "max-w-[720px]")}>
-        {/* ETHALA 1.0 §7: the title and, centred under it, the two views as
-            one content-wide pill — both segments the same width, so neither
-            view reads as the main one. The shared control: arrow keys,
-            Home / End, one tab stop, the sliding capsule. Beside an open
-            conversation the pill keeps the width of a reading column rather
-            than spanning the split (P05 decision 7). */}
-        <h1 className="text-center text-h1 font-semibold text-foreground md:text-h1-lg">{t("messages.title")}</h1>
-        <div className="mx-auto mt-4 flex max-w-[720px] justify-center">
+        <h1 className="sr-only">{t("messages.title")}</h1>
+        <div className="workspace-tabs">
           <Segmented
-            className="inline-grid"
             stretch
             idPrefix="messages"
             label={t("messages.title")}
@@ -123,14 +116,14 @@ export default function Messages() {
           />
         </div>
 
-        <SegmentPanel idPrefix="messages" activeKey={tab} className={split ? "mt-6" : "mt-5"}>
+        <SegmentPanel idPrefix="messages" activeKey={tab} className="mt-2">
           {split ? (
             <div className="grid grid-cols-[21rem_minmax(0,1fr)] items-start gap-6 xl:grid-cols-[23rem_minmax(0,1fr)] xl:gap-8">
               <div className="min-w-0">
                 <DemoNotice compact className="mb-4" title={t("messages.local.title")} body={t("messages.local.body")} />
                 <ConversationList conversations={conversations} side={side} selected={selected} rail />
               </div>
-              <div className="sticky top-[5.5rem] h-[calc(100dvh-15.5rem)] max-h-[54rem] min-h-[28rem]">
+              <div className="sticky top-[10.125rem] h-[calc(100dvh-15.5rem)] max-h-[54rem] min-h-[28rem]">
                 {/* One pane per person: choosing another row remounts it, so a
                     draft, an error or a retry never follows into another
                     conversation; an owner's first message (/to/:sitter →

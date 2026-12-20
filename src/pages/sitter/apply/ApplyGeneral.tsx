@@ -67,6 +67,7 @@ function useNext(next: string | null) {
 }
 
 function GeneralStep({
+  ready,
   step,
   title,
   intro,
@@ -77,6 +78,7 @@ function GeneralStep({
   children,
   footNote,
 }: {
+  ready: boolean;
   step: number;
   title: string;
   intro: string;
@@ -103,7 +105,7 @@ function GeneralStep({
         progress={{ current: step, total: TOTAL, label: t("admission.general.progress", { current: step, total: TOTAL }) }}
         headerExtra={<DraftNotice save={save} />}
         action={
-          <Button type="submit" form={formId} size="lg">
+          <Button type="submit" form={formId} size="lg" data-ready={ready}>
             {t("common.continue")}
           </Button>
         }
@@ -160,19 +162,19 @@ export function ApplyIdentity() {
   const askBirth = correctingGeneral || !oldEnough(general?.birthDate ?? null, todayISO);
   if (!askFirst && !askLast && !askBirth) return <Navigate to={APPLY.contact} replace />;
 
+  const legalFirstName = (askFirst ? first : general?.legalFirstName ?? "").trim();
+  const legalLastName = (askLast ? last : general?.legalLastName ?? "").trim();
+  const birthDate = askBirth ? birth : general?.birthDate ?? null;
+  const found = {
+    first: legalFirstName ? undefined : t("admission.errors.firstRequired"),
+    last: legalLastName ? undefined : t("admission.errors.lastRequired"),
+    birth: !birthDate
+      ? t("admission.errors.birthRequired")
+      : oldEnough(birthDate, todayISO)
+        ? undefined
+        : t("admission.errors.tooYoung", { age: MIN_AGE }),
+  };
   const submit = (force: boolean) => {
-    const legalFirstName = (askFirst ? first : general?.legalFirstName ?? "").trim();
-    const legalLastName = (askLast ? last : general?.legalLastName ?? "").trim();
-    const birthDate = askBirth ? birth : general?.birthDate ?? null;
-    const found = {
-      first: legalFirstName ? undefined : t("admission.errors.firstRequired"),
-      last: legalLastName ? undefined : t("admission.errors.lastRequired"),
-      birth: !birthDate
-        ? t("admission.errors.birthRequired")
-        : oldEnough(birthDate, todayISO)
-          ? undefined
-          : t("admission.errors.tooYoung", { age: MIN_AGE }),
-    };
     setErrors(found);
     if (found.first) return firstRef.current?.focus();
     if (found.last) return lastRef.current?.focus();
@@ -187,6 +189,7 @@ export function ApplyIdentity() {
   return (
     <GeneralStep
       step={1}
+      ready={!found.first && !found.last && !found.birth}
       title={t("admission.general.identityTitle")}
       intro={t("admission.general.identityIntro")}
       backTo="/sitter/profile"
@@ -268,17 +271,17 @@ export function ApplyContact() {
   const askPhone = !existingPhone || state.sitter.application.correction?.sections.includes("general");
   if (!askPhone && emailValid(general?.email ?? "")) return <Navigate to={APPLY.area} replace />;
 
+  const normalized = askPhone ? normalizeAlgerianPhone(phone) : existingPhone;
+  const nextEmail = general?.email ? email.trim() : "";
+  const found = {
+    phone: askPhone && !phone.trim()
+      ? t("admission.errors.phoneRequired")
+      : normalized
+        ? undefined
+        : t("admission.errors.phoneInvalid"),
+    email: emailValid(nextEmail) ? undefined : t("admission.errors.emailInvalid"),
+  };
   const submit = (force: boolean) => {
-    const normalized = askPhone ? normalizeAlgerianPhone(phone) : existingPhone;
-    const nextEmail = general?.email ? email.trim() : "";
-    const found = {
-      phone: askPhone && !phone.trim()
-        ? t("admission.errors.phoneRequired")
-        : normalized
-          ? undefined
-          : t("admission.errors.phoneInvalid"),
-      email: emailValid(nextEmail) ? undefined : t("admission.errors.emailInvalid"),
-    };
     setErrors(found);
     if (found.phone) return phoneRef.current?.focus();
     if (found.email) return emailRef.current?.focus();
@@ -292,6 +295,7 @@ export function ApplyContact() {
   return (
     <GeneralStep
       step={2}
+      ready={!found.phone && !found.email}
       title={t("admission.general.contactTitle")}
       intro={t("admission.general.contactIntro")}
       backTo="/sitter/profile"
@@ -415,6 +419,7 @@ export function ApplyArea() {
   return (
     <GeneralStep
       step={3}
+      ready={!checkLocation(location, { wilayaRequired: true })}
       title={t("sitterFlow.location.title")}
       intro={t("admission.general.areaIntro")}
       backTo="/sitter/profile"

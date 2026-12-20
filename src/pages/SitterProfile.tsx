@@ -234,7 +234,7 @@ export default function SitterProfile() {
           {capsule && <div className="mb-3 lg:hidden">{capsule}</div>}
           {/* One sheet, its sections open and separated by hairlines. Edge to
               edge on a phone, so the page reads as the profile itself. */}
-          <article className="-mx-4 rounded-[2rem] bg-card px-5 pb-4 pt-7 shadow-raised sm:mx-0 md:px-10 md:pt-10">
+          <article data-profile-id={sitter.id} className="-mx-4 rounded-[2rem] bg-card px-5 pb-4 pt-7 shadow-raised sm:mx-0 md:px-10 md:pt-10">
             <SitterProfileView
               allowReport
               /* These links are shareable: a visitor can land here first and

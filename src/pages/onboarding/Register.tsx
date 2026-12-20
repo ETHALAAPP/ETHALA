@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { Phone } from "lucide-react";
+import { Eye, Phone } from "lucide-react";
 
 import { REGISTER_STEPS, REGISTER_STEP_IDS, isProviderId, type AuthProviderId, type RegisterStep } from "@/auth/providers";
 import FlowScreen from "@/components/shared/FlowScreen";
@@ -285,6 +285,8 @@ export function RegisterStepScreen() {
   const finishing = useRef(false);
 
   useEffect(() => {
+    setError(undefined);
+    setLastError(undefined);
     if (!finishing.current) markJourneyStep(historyIndex());
   }, [rawStep]);
 
@@ -403,7 +405,7 @@ export function RegisterStepScreen() {
         intro={t(`register.${step}.intro`)}
         headerExtra={<DraftNotice save={save} />}
         action={
-          <Button type="submit" form="register-step" size="lg">
+          <Button type="submit" form="register-step" size="lg" data-ready={stepDone(step, draft)}>
             {step === "photo" ? t("register.finish") : t("common.continue")}
           </Button>
         }
@@ -442,6 +444,8 @@ export function RegisterStepScreen() {
                   <Input
                     id={id}
                     ref={firstRef}
+                    data-valid={!!draft.firstName.trim()}
+                    onBlur={() => setError(draft.firstName.trim() ? undefined : t("request.name.firstRequired"))}
                     value={draft.firstName}
                     autoComplete="given-name"
                     aria-describedby={describedBy}
@@ -449,7 +453,7 @@ export function RegisterStepScreen() {
                     onChange={(e) => {
                       const value = e.target.value;
                       setDraft((d) => ({ ...d, firstName: value }));
-                      setError(undefined);
+                      setError(value.trim() ? undefined : t("request.name.firstRequired"));
                     }}
                   />
                 )}
@@ -459,6 +463,8 @@ export function RegisterStepScreen() {
                   <Input
                     id={id}
                     ref={lastRef}
+                    data-valid={!!draft.lastName.trim()}
+                    onBlur={() => setLastError(draft.lastName.trim() ? undefined : t("request.name.lastRequired"))}
                     value={draft.lastName}
                     autoComplete="family-name"
                     aria-describedby={describedBy}
@@ -466,11 +472,18 @@ export function RegisterStepScreen() {
                     onChange={(e) => {
                       const value = e.target.value;
                       setDraft((d) => ({ ...d, lastName: value }));
-                      setLastError(undefined);
+                      setLastError(value.trim() ? undefined : t("request.name.lastRequired"));
                     }}
                   />
                 )}
               </FieldShell>
+              <div className="flex items-center gap-3 border-t border-border pt-4 text-sm">
+                <Eye className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <span className="shrink-0 text-muted-foreground">{t("register.name.publicPreview")}</span>
+                <output className="ms-auto min-w-0 text-end font-semibold text-primary [overflow-wrap:anywhere]" aria-live="polite">
+                  <bdi>{draft.firstName.trim() ? publicNameOf(draft) : t("register.name.previewPlaceholder")}</bdi>
+                </output>
+              </div>
             </>
           )}
 
@@ -487,6 +500,8 @@ export function RegisterStepScreen() {
                   <Input
                     id={id}
                     ref={phoneRef}
+                    data-valid={stepDone("phone", draft)}
+                    onBlur={() => setError(stepDone("phone", draft) ? undefined : t("request.phone.invalid"))}
                     type="tel"
                     inputMode="numeric"
                     dir="ltr"
@@ -499,7 +514,7 @@ export function RegisterStepScreen() {
                       const value = e.target.value;
                       /* A new number means a new code. */
                       setDraft((d) => ({ ...d, phone: value, code: "" }));
-                      setError(undefined);
+                      if (error || !value.trim()) setError(DIGITS.test(value.replace(/\s+/g, "")) ? undefined : t("request.phone.invalid"));
                     }}
                   />
                 </div>
@@ -517,10 +532,12 @@ export function RegisterStepScreen() {
                 <div dir="ltr" className="mt-3 flex justify-start rtl:justify-end">
                   <InputOTP
                     maxLength={6}
+                    aria-invalid={!!error}
+                    onBlur={() => setError(stepDone("code", draft) ? undefined : t("register.code.invalid"))}
                     value={draft.code}
                     onChange={(value) => {
                       setDraft((d) => ({ ...d, code: value.replace(/\D/g, "") }));
-                      setError(undefined);
+                      if (error) setError(/^\d{6}$/.test(value) ? undefined : t("register.code.invalid"));
                     }}
                     inputMode="numeric"
                     autoComplete="one-time-code"

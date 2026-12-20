@@ -110,7 +110,7 @@ export function NameStep({
         intro={intro}
         headerExtra={<DraftNotice save={save} />}
         action={
-          <Button type="submit" form={formId} size="lg">
+          <Button type="submit" form={formId} size="lg" data-ready={!!firstName.trim() && !!lastName.trim()}>
             {t("common.continue")}
           </Button>
         }
@@ -235,7 +235,7 @@ export function PhoneStep({
         intro={intro}
         headerExtra={<DraftNotice save={save} />}
         action={
-          <Button type="submit" form={formId} size="lg">
+          <Button type="submit" form={formId} size="lg" data-ready={!!account && DIGITS.test(number.replace(/\s/g, ""))}>
             {t("common.continue")}
           </Button>
         }

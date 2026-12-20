@@ -25,7 +25,6 @@ import {
   normalizeCriteria,
   parseCriteria,
   partitionReasons,
-  splitByDistance,
   type SearchCriteria,
   type SearchResult,
 } from "@/data/criteria";
@@ -54,8 +53,6 @@ import { groupByZone, inArea, type MapZone } from "./zones";
 const ANY = "any";
 /** Below 1024 the floating tab bar covers the screen's last 7rem. */
 const TAB_BAR_PX = 112;
-/** Room kept under the phone map for the line naming the selection. */
-const STRIP_PX = 56;
 const LEGEND_ID = "explore-after-map";
 
 /**
@@ -105,6 +102,27 @@ export default function OwnerExplore({
   /* Side by side from 1024px: both views, whatever `display` says. */
   const showList = wide || display === "list";
   const showMap = wide || display === "map";
+  const mapColumn = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const column = mapColumn.current;
+    const grid = column?.parentElement;
+    if (!showMap || !column || !grid) return;
+    const measure = () => {
+      // On desktop the column sticks while scrolling. Measure its original row.
+      const top = wide ? grid.getBoundingClientRect().top + 8 : column.getBoundingClientRect().top;
+      const bottom = window.matchMedia("(min-width: 768px)").matches ? 16 : TAB_BAR_PX;
+      column.style.height = Math.max(260, Math.floor(window.innerHeight - top - window.scrollY - bottom)) + "px";
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(grid);
+    observer.observe(document.documentElement);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [showMap, wide]);
 
   const write = (next: SearchCriteria, view: { display?: ExploreDisplay; area?: Bbox | null; preservePublicationPlace?: boolean } = {}) => {
     const normalized = normalizeCriteria(next);
@@ -140,7 +158,11 @@ export default function OwnerExplore({
   const needPoint = useMemo(() => needLocation && needLocation.mode !== "administrative"
     ? publicPoint({ publicLocation: needLocation })?.point ?? null
     : null, [needLocation]);
-  const home = state.account?.wilayaId || state.account?.communeId ? { wilayaCode: state.account.wilayaId, communeCode: state.account.communeId } : null;
+  const home = state.account?.wilayaId || state.account?.communeId
+    ? { wilayaCode: state.account.wilayaId, communeCode: state.account.communeId }
+    : state.need.wilayaCode || state.need.communeCode
+      ? { wilayaCode: state.need.wilayaCode, communeCode: state.need.communeCode }
+      : null;
   const pool = useMemo(() => publicSitters(state, { excludeOwn: !syncNeed }), [state, syncNeed]);
   const all = useMemo(
     () => matchSitters(pool, manualPoint || (needPoint && !criteria.near) ? {
@@ -151,25 +173,8 @@ export default function OwnerExplore({
   const results = useMemo(() => all.filter((r) => inArea(area, r.sitter)), [all, area]);
   const { universal, perResult } = useMemo(() => partitionReasons(results), [results]);
   const reasonLabel = useReasonLabel();
-  const groups = useMemo(() => splitByDistance(results), [results]);
   const search = new URLSearchParams(criteriaToParams(criteria)).toString();
 
-  const orderFrom = criteria.near && point ? "me" : manualPoint || criteria.commune || criteria.wilaya ? "zone" : home ? "home" : null;
-  const priceOrder = criteria.sort === "price" && criteria.care !== null;
-  const orderText =
-    results.length < 2
-      ? null
-      : t(
-          priceOrder
-            ? orderFrom
-              ? "explore.sortedBy.priceNear"
-              : "explore.sortedBy.price"
-            : orderFrom === "me"
-              ? "explore.sortedBy.me"
-              : orderFrom
-                ? `explore.sortedBy.${orderFrom}`
-                : "explore.sortedBy.alpha",
-        );
   const countText = t("explore.count", { count: results.length });
 
   const placeLabel = manualPoint ? t("locationPicker.searchPoint") : criteria.near
@@ -245,7 +250,9 @@ export default function OwnerExplore({
     const onScroll = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        lastScroll.current = window.scrollY;
+        // Forward may restore the profile's scroll while the outgoing list
+        // is still mounted for an interrupted transition.
+        if (window.location.pathname === pathname) lastScroll.current = window.scrollY;
       });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -253,9 +260,11 @@ export default function OwnerExplore({
       window.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [pathname]);
   const view = useRef({ key: viewKey, selected });
-  view.current = { key: viewKey, selected };
+  useLayoutEffect(() => {
+    view.current = { key: viewKey, selected };
+  }, [viewKey, selected]);
   useEffect(() => {
     writeExploreView({ key: viewKey, selected, scroll: lastScroll.current });
   }, [viewKey, selected]);
@@ -268,6 +277,14 @@ export default function OwnerExplore({
     view.current = { key: viewKey, selected: id };
     writeExploreView({ key: viewKey, selected: id, scroll: lastScroll.current });
   };
+
+  // Restore the list ourselves after it mounts. Native POP restoration would
+  // scroll the outgoing profile to the list's offset before its snapshot.
+  useLayoutEffect(() => {
+    if (!document.startViewTransition) return;
+    window.history.scrollRestoration = "manual";
+    return () => { window.history.scrollRestoration = "auto"; };
+  }, []);
 
   /* Back or reload: the same scroll, and focus on the link that was left. */
   useLayoutEffect(() => {
@@ -283,6 +300,15 @@ export default function OwnerExplore({
 
 
   /* ------------------------------------------------------------------ map */
+  // Keep the map's footprint, but don't rebuild WebGL tiles while the browser
+  // is compositing the return to a card.
+  const [deferMap, setDeferMap] = useState(() => wide && document.documentElement.dataset.profileMotion === "collapse");
+  useLayoutEffect(() => {
+    if (!deferMap) return;
+    const resume = () => setDeferMap(false);
+    document.addEventListener("profile-motion-end", resume);
+    return () => document.removeEventListener("profile-motion-end", resume);
+  }, [deferMap]);
   const [mapOpened, setMapOpened] = useState(showMap);
   if (showMap && !mapOpened) setMapOpened(true);
   const [mapFailed, setMapFailed] = useState(false);
@@ -354,6 +380,7 @@ export default function OwnerExplore({
       key={r.sitter.id}
       ref={(node) => (node ? rows.current.set(r.sitter.id, node) : rows.current.delete(r.sitter.id))}
       result={r}
+      care={criteria.care}
       reasons={perResult.get(r.sitter.id) ?? []}
       search={search}
       selected={r.sitter.id === selected}
@@ -389,7 +416,7 @@ export default function OwnerExplore({
           (ETHALA 1.5 finish review). */}
       <div className="lg:grid lg:grid-cols-12 lg:gap-x-8">
       <div className="lg:col-span-5">
-      <div ref={bar} className="sticky top-14 z-20 -mx-4 bg-background/95 px-4 pb-3 pt-2 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:top-[4.5rem] md:mx-0 md:px-0">
+      <div ref={bar} className="sticky top-[var(--explore-top,3.5rem)] z-20 -mx-4 bg-background/95 px-4 pb-3 pt-2 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:top-[var(--explore-top,4.5rem)] md:mx-0 md:px-0">
         <ExploreBar
           placeLabel={placeLabel}
           nearMe={criteria.near}
@@ -405,7 +432,6 @@ export default function OwnerExplore({
           toggleClassName="lg:hidden"
           countText={countText}
           /* On the phone's map the order means nothing. */
-          orderText={showList ? orderText : null}
           areaActive={Boolean(area)}
           onClearArea={() => write(criteria, { area: null })}
         />
@@ -465,23 +491,9 @@ export default function OwnerExplore({
                 }
               />
             ) : (
-              <>
-                <ul role="list" className="-mx-3 sm:mx-0">
-                  {groups.near.map(row)}
-                </ul>
-                {groups.near.length === 0 && <p className="text-sm text-muted-foreground">{t("search.results.noneNear")}</p>}
-                {groups.farther.length > 0 && (
-                  <section aria-labelledby="explore-farther" className="mt-8">
-                    <h2 id="explore-farther" className="text-title font-semibold text-foreground">
-                      {t("explore.fartherTitle")}
-                    </h2>
-                    <p className="mt-1 text-sm text-muted-foreground">{t("explore.fartherNote")}</p>
-                    <ul role="list" className="-mx-3 mt-2 sm:mx-0">
-                      {groups.farther.map(row)}
-                    </ul>
-                  </section>
-                )}
-              </>
+              <ul role="list">
+                {results.map(row)}
+              </ul>
             )}
           </div>
         )}
@@ -491,8 +503,9 @@ export default function OwnerExplore({
           /* Kept mounted behind the phone's list (a class, not `hidden`: the
              attribute loses to `flex`). */
           <div
+            ref={mapColumn}
             className={cn(
-              "mt-1 flex-col gap-2.5 lg:sticky lg:top-[5rem] lg:col-span-7 lg:mt-2 lg:h-[calc(100dvh-6.5rem)] lg:min-h-[28rem]",
+              "mt-1 flex-col gap-2.5 lg:sticky lg:top-[calc(var(--explore-top,4.5rem)+0.5rem)] lg:col-span-7 lg:mt-2",
               showMap ? "flex" : "hidden",
             )}
           >
@@ -507,30 +520,34 @@ export default function OwnerExplore({
             >
               {t("map.skip")}
             </a>
-            <ExploreMap
-              zones={zones}
-              selectedId={null}
-              onSelect={(id) => {
-                /* Only a tap on the map itself reaches here: it clears. */
-                if (id === null) setPicked(null);
-              }}
-              frameKey={frameKey}
-              userPoint={point}
-              onLocate={position.locate}
-              locating={position.state.status === "locating"}
-              locateError={positionError(position.state)}
-              onAreaSearch={(bbox) => {
-                setPicked(null);
-                write(criteria, { area: bbox });
-              }}
-              label={t("map.label.owner")}
-              onShowList={wide ? undefined : () => write(criteria, { display: "list" })}
-              cartouches={cartouches}
-              sizing={wide ? "parent" : "fill"}
-              reserve={STRIP_PX}
-              onFailureChange={setMapFailed}
-              className={wide ? "min-h-0 flex-1" : undefined}
-            />
+            {deferMap ? (
+              <div className="min-h-[10rem] flex-1 rounded-3xl bg-muted" aria-busy="true" />
+            ) : (
+              <ExploreMap
+                zones={zones}
+                selectedId={null}
+                onSelect={(id) => {
+                  /* Only a tap on the map itself reaches here: it clears. */
+                  if (id === null) setPicked(null);
+                }}
+                frameKey={frameKey}
+                userPoint={point}
+                onLocate={position.locate}
+                locating={position.state.status === "locating"}
+                locateError={positionError(position.state)}
+                onAreaSearch={(bbox) => {
+                  setPicked(null);
+                  write(criteria, { area: bbox });
+                }}
+                label={t("map.label.owner")}
+                onShowList={wide ? undefined : () => write(criteria, { display: "list" })}
+                cartouches={cartouches}
+                sizing="parent"
+                onFailureChange={setMapFailed}
+                className="min-h-[10rem] flex-1"
+              />
+            )}
+            <MapLegend id={LEGEND_ID} unplaced={mapFailed ? 0 : placed.unplaced.length} />
             {/* The phone's map names the selection under it — never over it. */}
             {!wide && selectedResult && !mapFailed && (
               <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1">
@@ -557,7 +574,6 @@ export default function OwnerExplore({
                 </div>
               </div>
             )}
-            {!mapFailed && <MapLegend id={LEGEND_ID} unplaced={placed.unplaced.length} className={wide ? undefined : "pb-2"} />}
           </div>
         )}
       </div>
