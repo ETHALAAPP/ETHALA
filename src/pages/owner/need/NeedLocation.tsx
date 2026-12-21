@@ -125,10 +125,10 @@ export default function NeedLocation() {
         intro={t("needFlow.location.intro")}
         titleAdornment={<InfoTip topic={t("need.location.title")}>{t("locationPicker.disclosure.owner")}</InfoTip>}
         headerExtra={<DraftNotice save={save} />}
-        action={<Button type="submit" form={FORM_ID} data-ready={!problem} size="lg">{t("common.continue")}</Button>}
+        action={<Button className={flow.panel ? "sm:order-last" : undefined} type="submit" form={FORM_ID} data-ready={!problem} size="lg">{t("common.continue")}</Button>}
         secondaryAction={<>
-          <Button type="button" variant="surface" size="lg" onClick={() => submit("search")}><Search aria-hidden="true" />{t("needFlow.care.see")}</Button>
-          <Button type="button" variant="surface" size="lg" onClick={() => submit("publish")}><Megaphone aria-hidden="true" />{t("needFlow.care.publish")}</Button>
+          {(!flow.panel || flow.intent === "search") && <Button className={flow.panel ? "sm:ms-auto" : undefined} type="button" variant="surface" size="lg" onClick={() => submit("search")}><Search aria-hidden="true" />{t("needFlow.care.see")}</Button>}
+          {(!flow.panel || flow.intent === "publish") && <Button className={flow.panel ? "sm:ms-auto" : undefined} type="button" variant="surface" size="lg" onClick={() => submit("publish")}><Megaphone aria-hidden="true" />{t("needFlow.care.publish")}</Button>}
         </>}
         /* OWN-006: locating, publishing and exploring say what they do. */
         footNote={!flow.panel && t("needFlow.care.publishNote")}

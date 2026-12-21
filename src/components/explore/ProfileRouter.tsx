@@ -2,6 +2,7 @@ import { useLayoutEffect, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Router } from "react-router-dom";
 import { createBrowserHistory, type Location } from "@remix-run/router";
+import { bookingOrigin } from "@/data/booking-animal";
 import "./profile-motion.css";
 
 function profilePair(from: Location, to: Location) {
@@ -44,11 +45,17 @@ function mark(sheet: HTMLElement, edge: "from" | "to") {
    other. The side is read from where the two tabs sit on screen, so it
    follows the bar in Arabic too. The snapshot layer is clipped under the
    bars: they stay live and fixed, their capsule sliding. */
-type TabMove = { kind: "page"; dir: number } | { kind: "view"; from: DOMRect };
+type TabMove = { kind: "page" | "animal"; dir: number } | { kind: "view"; from: DOMRect };
 
 const visible = (el: Element) => el.getClientRects().length > 0;
 function tabMove(from: Location, to: Location): TabMove | null {
   if (from.pathname !== to.pathname) {
+    const entering = bookingOrigin(to);
+    const origin = entering ?? bookingOrigin(from);
+    const profile = (entering ? from : to).pathname;
+    if (origin && (profile === "/sitters/" + origin.sitterId || profile === "/owner/request/" + origin.sitterId)) {
+      return { kind: "animal", dir: entering ? -1 : 1 };
+    }
     const links = [...document.querySelectorAll<HTMLAnchorElement>("header nav a[href], nav.fixed a[href]")].filter(visible);
     const current = links.find((a) => a.getAttribute("aria-current") === "page");
     const target = links.find((a) => new URL(a.href).pathname === to.pathname);
@@ -110,17 +117,22 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
       const from = previous;
       const pair = profilePair(previous, next.location);
       previous = next.location;
-      const enabled = pair && document.startViewTransition && !root.classList.contains("reduce-motion")
+      const motionAllowed = document.startViewTransition && !root.classList.contains("reduce-motion")
         && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const enabled = pair && motionAllowed;
+      const move = !pair && motionAllowed ? tabMove(from, next.location) : null;
 
       if (running) {
         // Reverse the actual compositor timelines from their current positions.
         const active = running;
-        if (enabled && active.id === pair.id && active.opening !== pair.opening) {
+        const reverse = enabled && active.id === pair.id && active.opening !== pair.opening;
+        const reverseAnimal = move?.kind === "animal" && active.id === "booking-animal"
+          && active.opening !== (move.dir < 0);
+        if (reverse || reverseAnimal) {
           const animations = document.getAnimations().filter(a =>
             (a.effect as KeyframeEffect | null)?.pseudoElement?.startsWith("::view-transition"));
           if (animations.length) {
-            active.opening = pair.opening;
+            active.opening = !active.opening;
             animations.forEach(a => a.reverse());
             // Keep the live snapshot's DOM until the reversed timeline ends.
             active.finish = () => flushSync(() => setRoute(next));
@@ -130,13 +142,10 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
         active.transition.skipTransition();
         clear();
       }
-      const motionAllowed = document.startViewTransition && !root.classList.contains("reduce-motion")
-        && !matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const move = !pair && motionAllowed ? tabMove(from, next.location) : null;
       if (move) {
         root.dataset.tabMotion = move.kind;
-        root.style.setProperty("--tab-bar", barBottom() + "px");
-        if (move.kind === "page") root.style.setProperty("--tab-dir", String(move.dir));
+        root.style.setProperty("--tab-bar", move.kind === "animal" ? "0px" : barBottom() + "px");
+        if (move.kind !== "view") root.style.setProperty("--tab-dir", String(move.dir));
         markTab("from");
         const transition = document.startViewTransition(async () => {
           if (running?.transition !== transition) return;
@@ -144,6 +153,12 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
           flushSync(() => setRoute(next));
           if (document.querySelector("main .page-in > [aria-busy=true]")) await ready;
           if (running?.transition !== transition) return;
+          if (move.kind === "animal") {
+            if (move.dir < 0) window.scrollTo({ top: 0, behavior: "instant" });
+            // Only suppress this arrival. Subsequent steps get their normal entrance.
+            document.querySelectorAll<HTMLElement>(".booking-scroll .page-in, [data-panel-flow] .page-in, [data-animal-profile][role=dialog]")
+              .forEach(el => { el.style.animation = "none"; });
+          }
           markTab("to");
           if (move.kind === "view") {
             const selected = [...document.querySelectorAll("main [role=tab][aria-selected=true]")].find(visible);
@@ -152,17 +167,23 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
             root.style.setProperty("--tab-dir", String(dir));
           }
         });
-        running = { transition, id: "", opening: false };
+        running = { transition, id: move.kind === "animal" ? "booking-animal" : "", opening: move.kind === "animal" && move.dir < 0 };
         transition.ready.catch(() => { /* Skipped in hidden tabs, or no direction. */ });
         // A page that is not being painted never runs the slide: end it.
         // (A frozen document never settles `finished` either, so clear here.)
         const guard = window.setTimeout(() => {
           transition.skipTransition();
-          if (running?.transition === transition) clear();
+          if (running?.transition === transition) {
+            running.finish?.();
+            clear();
+          }
         }, 1500);
         transition.finished.finally(() => {
           clearTimeout(guard);
-          if (running?.transition === transition) clear();
+          if (running?.transition === transition) {
+            running.finish?.();
+            clear();
+          }
         });
         return;
       }

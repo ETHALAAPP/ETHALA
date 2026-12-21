@@ -1,6 +1,7 @@
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
-import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
+import { bookingOrigin } from "@/data/booking-animal";
 import { Plus } from "lucide-react";
 
 import OwnerExplore from "@/components/explore/OwnerExplore";
@@ -35,9 +36,11 @@ export default function Index() {
   const { state } = useDemo();
   const [params, setParams] = useSearchParams();
   const view = homeViewFrom(params);
+  const fromNeed = params.get("source") === "need";
+  const origin = bookingOrigin(useLocation());
 
   if (!hasSession(state)) return <Navigate to={WELCOME_PATH} replace />;
-  if (state.activeWorkspace === "sitter" && state.sitter) {
+  if (!origin && state.activeWorkspace === "sitter" && state.sitter) {
     return <Navigate to={workspaceHome(state, "sitter")} replace />;
   }
 
@@ -70,7 +73,9 @@ export default function Index() {
           />
         </div>
         <SegmentPanel idPrefix="home" activeKey={view}>
-          {view === "animals" ? <MyAnimals pets={state.pets} /> : <OwnerExplore baseParams={{ view: "explore" }} />}
+          {view === "animals" ? <MyAnimals pets={state.pets} /> : (
+            <OwnerExplore syncNeed={fromNeed} baseParams={fromNeed ? { view: "explore", source: "need" } : { view: "explore" }} />
+          )}
         </SegmentPanel>
       </div>
     </div>

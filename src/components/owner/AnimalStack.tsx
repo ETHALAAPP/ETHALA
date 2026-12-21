@@ -3,7 +3,9 @@ import AnimalCreation from "./AnimalCreation";
 import { PetEditScreen } from "@/pages/owner/PetEdit";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { bookingOrigin } from "@/data/booking-animal";
+import { requestPath } from "@/data/request-draft";
 import { CalendarDays, Dna, Megaphone, PawPrint, Plus, Search, X } from "lucide-react";
 import { useSitterLoop } from "@/components/explore/use-sitter-loop";
 import { AnimalPortrait } from "@/components/illustrations/animals";
@@ -164,6 +166,9 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
   const wide = useIsWide();
   const { state } = useDemo();
   const [params, setParams] = useSearchParams();
+  const location = useLocation();
+  const origin = bookingOrigin(location);
+  const navigate = useNavigate();
   const selected = pets.find(pet => pet.id === params.get("animal"));
   const creating = params.get("panel") === "add";
   const open = creating || !!selected;
@@ -216,6 +221,10 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
     setParams(id ? { animal: id } : {}, { replace: true, preventScrollReset: true });
   }
   const close = () => {
+    if (origin) {
+      if (location.state?.legacyRequest) return navigate(requestPath(origin.sitterId, origin.search), { replace: true });
+      return navigate(-1);
+    }
     select();
     const target = creating || !pets.length ? "a[href*='panel=add']" : "[data-current] h2 button";
     requestAnimationFrame(() => master.current?.querySelector<HTMLElement>(target)?.focus({ preventScroll: true }));
@@ -243,7 +252,10 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
       ?.focus({ preventScroll: true }));
   };
 
-  const content = view === "add" ? <AnimalCreation close={close} created={select} />
+  const askToExit = useRef<(() => void) | null>(null);
+  const requestClose = () => creating && askToExit.current ? askToExit.current() : close();
+  const content = view === "add" ? <AnimalCreation closing={!creating} close={close} created={origin ? close : select}
+    origin={origin} exitRef={askToExit} />
     : detail && query && view ? <AnimalCarePanel key={detail.id + intent} pet={detail} query={query} profile={() => select(detail.id)} />
     : detail ? <AnimalProfile key={detail.id} pet={detail} onRemoved={removed} /> : null;
   const title = view === "add" ? t("home.animals.add") : detail?.name;
@@ -251,7 +263,7 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
   return (
     <div ref={workspace} className="animal-workspace lg:grid lg:grid-cols-12 lg:gap-x-8" data-open={open ? "" : undefined}
       data-creating={creating ? "" : undefined}
-      onKeyDown={event => { if (wide && open && !event.defaultPrevented && event.key === "Escape") close(); }}>
+      onKeyDown={event => { if (wide && open && !event.defaultPrevented && event.key === "Escape") requestClose(); }}>
       <div ref={master} className="animal-master relative lg:col-span-5">
         {!pets.length ? <>
           {/* The empty state sits exactly where an animal card would: same
@@ -281,12 +293,12 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
           onTransitionEnd={event => { if (!open && event.target === event.currentTarget) setLast(null); }}
           className="animal-detail relative col-span-7 mt-2 overflow-y-auto overscroll-contain rounded-3xl bg-card px-8 pt-8">
           <Button type="button" variant="ghost" size="icon" aria-label={closeLabel}
-            className="absolute end-4 top-4 z-30" onClick={close}><X aria-hidden="true" /></Button>
+            className="absolute end-4 top-4 z-30" onClick={requestClose}><X aria-hidden="true" /></Button>
           {content}
           <div ref={panelGhost} className="animal-ghost" aria-hidden="true" />
         </aside>
       ) : (
-        <Sheet open={open} onOpenChange={open => { if (!open) close(); }}>
+        <Sheet open={open} onOpenChange={open => { if (!open) requestClose(); }}>
           <SheetContent ref={sheet} side="bottom" data-animal-profile="" aria-describedby={undefined}
             data-flow={view ? "" : undefined} closeLabel={closeLabel} className="max-h-[90dvh] overflow-y-auto bg-card pb-0"
             onCloseAutoFocus={event => { event.preventDefault(); list.current?.focus({ preventScroll: true }); }}>

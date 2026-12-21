@@ -12,7 +12,6 @@ import SuccessMark from "@/components/shared/SuccessMark";
 import { DemoLine } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { isSpecies } from "@/data/types";
 import type { ProfileBooking } from "@/hooks/use-profile-booking";
 import { useAnimatedStack } from "@/hooks/use-animated-stack";
 
@@ -25,14 +24,11 @@ function AnimalStep({ booking }: { booking: ProfileBooking }) {
   const { t } = useTranslation();
   const { when, pets, editing, setEditing, choosePet } = booking;
   const { candidates, selected, fitMessage, allowed } = pets;
-  const { criteria, sitter } = when;
-  const start = criteria.species && isSpecies(criteria.species) && sitter.acceptedSpecies.includes(criteria.species)
-    ? criteria.species : sitter.acceptedSpecies.length === 1 ? sitter.acceptedSpecies[0] : undefined;
 
   if (editing) return (
     <Suspense fallback={<div role="status">{t("common.loading")}<Skeleton className="mt-4 h-40" /></div>}>
-      <PetEditScreen id={editing === "new" ? undefined : editing} inline={{
-        sitterId: sitter.id, species: start,
+      <PetEditScreen id={editing} inline={{
+        sitterId: when.sitter.id,
         onDone: id => {
           if (id) choosePet(id);
           setEditing(null);
@@ -66,11 +62,12 @@ function AnimalStep({ booking }: { booking: ProfileBooking }) {
           </Button>
         )}
         <Button type="button" variant={candidates.length ? "link" : "default"}
-          className={candidates.length ? "px-0 text-sm" : "w-full"} onClick={() => setEditing("new")}>
+          className={candidates.length ? "px-0 text-sm" : "w-full"} onClick={booking.addAnimal}>
           <Plus aria-hidden="true" />
-          {t(candidates.length ? "request.review.addAnother" : "request.review.addPet")}
+          {t("home.animals.add")}
         </Button>
       </div>
+      {booking.draftFailed && <p role="alert" className="mt-3 text-sm text-destructive">{t("save.failedBody")}</p>}
     </div>
   );
 }
@@ -86,7 +83,7 @@ export default function BookingPanel({ booking, summary }: { booking: ProfileBoo
 
   return (
     <aside ref={booking.panel} data-booking={booking.open ? "" : undefined} aria-labelledby="request-panel-title" className="booking-panel">
-      {booking.open && !receipt && <BookingSteps booking={booking} />}
+      {!receipt && <BookingSteps booking={booking} />}
       <div ref={stack} data-panel-scroll="" className="booking-scroll rounded-[1.75rem] bg-card shadow-raised">
         {!booking.open ? summary : receipt ? (
           <div className="page-in space-y-5 p-5 sm:p-6" data-step-motion="advance">

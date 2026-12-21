@@ -1,3 +1,5 @@
+:root { --navigation-duration: 360ms; }
+
 /* Keep the live navigation accessible through the browser's snapshot layer. */
 html[data-profile-motion] { view-transition-name: none; }
 html[data-profile-motion] main { view-transition-name: sitter-page; }
@@ -6,7 +8,7 @@ html[data-profile-motion]::view-transition {
   clip-path: inset(var(--profile-bar) 0 0);
 }
 html[data-profile-motion]::view-transition-group(*) {
-  animation-duration: 440ms;
+  animation-duration: var(--navigation-duration);
   animation-timing-function: cubic-bezier(.26,.68,.24,1);
 }
 /* The two pages have independent scroll offsets. Crossfade them in place. */
@@ -20,7 +22,7 @@ html[data-profile-motion]::view-transition-old(sitter-page) { top: var(--profile
 html[data-profile-motion]::view-transition-new(sitter-page) { top: var(--profile-to); }
 html[data-profile-motion]::view-transition-old(*),
 html[data-profile-motion]::view-transition-new(*) {
-  animation-duration: 440ms;
+  animation-duration: var(--navigation-duration);
   animation-timing-function: linear;
   mix-blend-mode: normal;
 }
@@ -30,8 +32,8 @@ html[data-profile-motion]::view-transition-new(*) { animation-name: profile-in; 
 @keyframes profile-in { 0%, 25% { opacity: 0; } 85%, 100% { opacity: 1; } }
 /* Back to the stack: the list is already there under the closing sheet, so the
    page never goes blank between the two. */
-html[data-profile-motion=collapse]::view-transition-old(sitter-page) { animation: profile-page-out 220ms ease-out both; }
-html[data-profile-motion=collapse]::view-transition-new(sitter-page) { animation: profile-page-in 300ms ease-out both; }
+html[data-profile-motion=collapse]::view-transition-old(sitter-page) { animation: profile-page-out var(--navigation-duration) ease-out both; }
+html[data-profile-motion=collapse]::view-transition-new(sitter-page) { animation: profile-page-in var(--navigation-duration) ease-out both; }
 @keyframes profile-page-out { to { opacity: 0; } }
 @keyframes profile-page-in { from { opacity: 0; } }
 html[data-profile-motion]::view-transition-old(sitter-portrait),
@@ -119,7 +121,7 @@ html[data-tab-motion]::view-transition-old(tab-page),
 html[data-tab-motion]::view-transition-new(tab-page),
 html[data-tab-motion]::view-transition-old(tab-foot),
 html[data-tab-motion]::view-transition-new(tab-foot) {
-  animation-duration: 360ms;
+  animation-duration: var(--navigation-duration);
   animation-timing-function: cubic-bezier(.22,.8,.24,1);
   animation-fill-mode: both;
   mix-blend-mode: normal;
@@ -146,6 +148,34 @@ html[data-tab-motion=page]::view-transition-new(tab-subnav) {
 }
 html[data-tab-motion=view]::view-transition-new(tab-subnav) { animation: none; }
 html[data-tab-motion=view]::view-transition-old(tab-subnav) { animation: none; opacity: 0; }
+
+/* The booking detour shares the tab slide. Both navigation bars fade in place. */
+html[data-tab-motion=animal] .workspace-shell > header nav,
+html[data-tab-motion=animal] .workspace-shell > nav.fixed { view-transition-name: animal-nav; }
+html[data-tab-motion=animal]::view-transition-group(animal-nav),
+html[data-tab-motion=animal]::view-transition-group(tab-subnav) {
+  animation: none;
+  z-index: 2;
+}
+html[data-tab-motion=animal]::view-transition-old(animal-nav),
+html[data-tab-motion=animal]::view-transition-old(tab-subnav) {
+  animation: profile-page-out var(--navigation-duration) ease-in-out both;
+}
+html[data-tab-motion=animal]::view-transition-new(animal-nav),
+html[data-tab-motion=animal]::view-transition-new(tab-subnav) {
+  animation: profile-page-in var(--navigation-duration) ease-in-out both;
+}
+html[data-tab-motion=animal] [data-animal-profile][role=dialog] {
+  view-transition-name: animal-sheet;
+  animation: none;
+}
+html[data-tab-motion=animal]::view-transition-group(animal-sheet) { z-index: 3; animation: none; }
+html[data-tab-motion=animal]::view-transition-old(animal-sheet) {
+  animation: tab-slide-out var(--navigation-duration) cubic-bezier(.22,.8,.24,1) both;
+}
+html[data-tab-motion=animal]::view-transition-new(animal-sheet) {
+  animation: tab-slide-in var(--navigation-duration) cubic-bezier(.22,.8,.24,1) both;
+}
 @keyframes tab-slide-out {
   to { transform: translateX(calc(-32% * var(--tab-dir, 1))); opacity: 0; }
 }

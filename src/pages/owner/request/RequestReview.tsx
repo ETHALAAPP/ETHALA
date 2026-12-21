@@ -18,7 +18,6 @@ import { offeredServices, overlapsDeclaredUnavailable } from "@/data/offer";
 import { FROM_REQUEST, profilePathForRequest, requestPath, requestWhenPath } from "@/data/request-draft";
 import { requestSentPath } from "@/data/navigation";
 import { isPubliclyListed } from "@/data/repository";
-import { isSpecies, type PetCategory } from "@/data/types";
 import { useAppLocale } from "@/hooks/use-locale";
 import { requestPreview, useRequestDelivery } from "@/hooks/use-request-delivery";
 import { useRequestPets } from "@/hooks/use-request-pets";
@@ -126,17 +125,7 @@ export default function RequestReview() {
 
   const sitterName = isolate(sitter.publicName);
 
-  /* The species a new animal starts as: what the search asked for if this
-     sitter takes it, otherwise this sitter's only species. A live choice on the
-     animal screen either way — never recorded unless the owner saves it. */
-  const startSpecies: PetCategory | null =
-    criteria.species && isSpecies(criteria.species) && sitter.acceptedSpecies.includes(criteria.species)
-      ? criteria.species
-      : sitter.acceptedSpecies.length === 1
-        ? sitter.acceptedSpecies[0]
-        : null;
-  const addParams = new URLSearchParams({ ...(startSpecies ? { species: startSpecies } : {}), next: here });
-  const addHref = `/owner/pets/new?${addParams.toString()}`;
+  const addState = { bookingOrigin: { sitterId: sitter.id, search } };
   const editHref = selected ? `/owner/pets/${selected.pet.id}?next=${encodeURIComponent(here)}` : null;
 
   const canSend = Boolean(selected) && selected!.fit.level !== "incompatible";
@@ -201,7 +190,7 @@ export default function RequestReview() {
             /* With no animal there is nothing to send yet, and the one useful
                thing to do is the action — not a disabled "Send" beside it. */
             <Button asChild size="lg">
-              <Link to={addHref} state={FROM_REQUEST}>
+              <Link to="/?panel=add" state={addState}>
                 {t("request.review.addPet")}
               </Link>
             </Button>
@@ -282,8 +271,8 @@ export default function RequestReview() {
                   </Link>
                 )}
                 <Link
-                  to={addHref}
-                  state={FROM_REQUEST}
+                  to="/?panel=add"
+                  state={addState}
                   className={ACTION_LINK}
                 >
                   <Plus className="size-4" aria-hidden="true" />

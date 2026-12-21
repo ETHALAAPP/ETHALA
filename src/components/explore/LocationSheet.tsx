@@ -95,7 +95,8 @@ export default function LocationSheet({
       resetDisabled={!draft.near && !draft.wilaya && !draft.point}
       applyDisabled={!canApply}
     >
-      <div className="space-y-2">
+      <div className="[overflow-anchor:none]">
+        <div className="space-y-2">
         <button
           type="button"
           aria-pressed={draft.near}
@@ -112,7 +113,7 @@ export default function LocationSheet({
           {draft.near && found && <Check className="size-5 shrink-0 text-primary" aria-hidden="true" />}
           {chevron(expanded === "near")}
         </button>
-        <Disclosure id="place-near" open={expanded === "near"} className="px-1 pb-1 pt-1">
+        <Disclosure measured id="place-near" open={expanded === "near"} className="px-1 pb-1 pt-1">
           <div aria-live="polite" className="text-sm">
             {position.state.status === "locating" && (
               <p className="flex animate-fade-in items-center gap-2 text-foreground motion-reduce:animate-none">
@@ -152,7 +153,7 @@ export default function LocationSheet({
           {draft.point && <Check className="size-5 shrink-0 text-primary" aria-hidden="true" />}
           {chevron(expanded === "map")}
         </button>
-        <Disclosure id="place-map" open={expanded === "map"} className="px-1 pb-1 pt-1">
+        <Disclosure measured id="place-map" open={expanded === "map"} className="px-1 pb-1 pt-1">
           <PointPicker
             mode="map"
             purpose="search"
@@ -183,7 +184,7 @@ export default function LocationSheet({
           </span>
           {chevron(expanded === "manual")}
         </button>
-        <Disclosure id="place-manual" open={expanded === "manual"} className="px-1 pb-1 pt-2">
+        <Disclosure measured id="place-manual" open={expanded === "manual"} className="px-1 pb-1 pt-2">
           <LocationFields
             locale={locale}
             wilayaCode={draft.wilaya}
@@ -196,8 +197,11 @@ export default function LocationSheet({
             wilayaOnly={!withCommune}
           />
         </Disclosure>
+        </div>
+        <Disclosure measured open={!canApply} className="pt-7">
+          <p className="text-sm text-muted-foreground">{t("explore.place.needPosition")}</p>
+        </Disclosure>
       </div>
-      {!canApply && <p className="text-sm text-muted-foreground">{t("explore.place.needPosition")}</p>}
     </ExploreSheet>
   );
 }

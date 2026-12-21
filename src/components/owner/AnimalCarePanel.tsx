@@ -1,10 +1,10 @@
 import { ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import OwnerExplore from "@/components/explore/OwnerExplore";
 import { PanelFlow } from "@/components/shared/panel-flow";
 import { Button } from "@/components/ui/button";
-import { postPath } from "@/data/navigation";
+import { postPath, requestsPath } from "@/data/navigation";
 import type { Pet } from "@/data/pets";
 import NeedCare from "@/pages/owner/need/NeedCare";
 import NeedLocation from "@/pages/owner/need/NeedLocation";
@@ -18,15 +18,16 @@ export function AnimalCarePanel({ pet, query, profile }: {
   const { t } = useTranslation();
   const { state } = useDemo();
   const [, setParams] = useSearchParams();
+  const navigate = useNavigate();
   const intent = query.get("intent") === "publish" ? "publish" : "search";
   const label = intent === "publish" ? t("home.animals.publish") : t("home.animals.find");
   const requested = query.get("panel");
   const placed = state.need.petId === pet.id && !!state.need.wilayaCode;
   const receipt = state.posts.find(post => post.id === query.get("receipt") && post.petId === pet.id);
-  const step = requested === "done" && receipt ? "done"
+  const step = intent === "publish" && requested === "done" && receipt ? "done"
     : requested === "needs" ? "needs"
-    : requested === "results" && state.need.petId === pet.id ? "results"
-    : placed && (requested === "care" || requested === "publish") ? requested
+    : intent === "search" && requested === "results" && state.need.petId === pet.id ? "results"
+    : placed && (requested === "care" || (intent === "publish" && requested === "publish")) ? requested
     : "location";
   // Carry only this card's context. Post edits and request redirects belong to standalone flows.
   const base = { pet: pet.id, intent, animal: pet.id, panel: step };
@@ -50,8 +51,8 @@ export function AnimalCarePanel({ pet, query, profile }: {
   return (
     <PanelFlow.Provider value={{
       back, search: "?" + new URLSearchParams(base), label: label + " · " + pet.name,
-      results: criteria => go("results", { ...Object.fromEntries(criteria), via: step, intent: "search" }),
-      published: (receipt, fresh) => go("done", { receipt, fresh: fresh ? "1" : "0", intent: "publish" }, true),
+      results: criteria => setParams({ view: "explore", source: "need", ...Object.fromEntries(criteria) }),
+      published: id => navigate(requestsPath("owner", "sent") + "&published=" + encodeURIComponent(id), { replace: true }),
     }}>
       {step === "needs" && <NeedNeeds />}
       {step === "location" && <NeedLocation />}

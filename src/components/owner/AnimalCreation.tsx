@@ -1,4 +1,6 @@
-import { useRef, useState } from "react";
+import { useImperativeHandle, useRef, useState, type Ref } from "react";
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { saveWholeDraft } from "@/hooks/use-form-draft";
 import { useTranslation } from "react-i18next";
 import { AnimalPortrait } from "@/components/illustrations/animals";
 import { AnimalGridSingle } from "@/components/shared/AnimalCategories";
@@ -10,25 +12,51 @@ import InfoTip from "@/components/shared/InfoTip";
 import KindPicker from "@/components/shared/KindPicker";
 import { PanelFlow } from "@/components/shared/panel-flow";
 import PhotoField from "@/components/shared/PhotoField";
-import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
+import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { classificationOf, OTHER_CATEGORY_MAX } from "@/data/animal-catalogue";
 import { useSave } from "@/hooks/use-save";
+import type { BookingOrigin } from "@/data/booking-animal";
 import {
-  ANIMAL_DRAFT_SCOPE, categoryAnswered, draftCategory, petFromDraft, useAnimalDraft, type AnimalDraft,
+  ANIMAL_DRAFT_SCOPE, categoryAnswered, draftAge, draftCategory, petFromDraft, useAnimalDraft, type AnimalDraft,
 } from "@/pages/owner/need/animal-draft";
 
 const sexes = ["female", "male", "unknown"] as const;
 const formId = "create-animal";
 
-export default function AnimalCreation({ close, created }: { close: () => void; created: (id: string) => void }) {
+export default function AnimalCreation({ closing, close, created, exitRef, origin }: {
+  closing: boolean;
+  close: () => void;
+  created: (id: string) => void;
+  exitRef: Ref<() => void>;
+  origin: BookingOrigin | null;
+}) {
   const { t } = useTranslation();
-  const [draft, setDraft] = useAnimalDraft();
+  const [liveDraft, setDraft] = useAnimalDraft();
+  // Discard immediately, but keep the outgoing step in place until the panel closes.
+  const [exitDraft, setExitDraft] = useState<AnimalDraft | null>(null);
+  const draft = (closing || origin) && exitDraft ? exitDraft : liveDraft;
   const save = useSave({ scope: ANIMAL_DRAFT_SCOPE });
   const [photoBusy, setPhotoBusy] = useState(false);
-  const [showKind, setShowKind] = useState(false);
+  const [confirmExit, setConfirmExit] = useState(false);
+  const [draftFailed, setDraftFailed] = useState(false);
+  function requestClose() {
+    if (!draft.category && !draft.otherCategory && !draft.name.trim() && !draft.ageMode && !draft.sex && !draft.photo && !draft.notes && !draft.needs) return close();
+    setDraftFailed(false);
+    setConfirmExit(true);
+  }
+  useImperativeHandle(exitRef, () => requestClose);
+  function leave(keep: boolean) {
+    if (keep && !saveWholeDraft(ANIMAL_DRAFT_SCOPE, draft)) return setDraftFailed(true);
+    if (!keep) {
+      setExitDraft(draft);
+      save.discard();
+    }
+    setConfirmExit(false);
+    close();
+  }
   const completed = useRef(false);
   const retryNothing = useRef(false);
   const category = draftCategory(draft);
@@ -38,7 +66,7 @@ export default function AnimalCreation({ close, created }: { close: () => void; 
   const limit = !categoryAnswered(draft) ? 1 : !draft.name.trim() ? 2 : total;
   const current = Math.max(1, Math.min(limit, Math.trunc(draft.panelStep)));
   const classification = classificationOf(category);
-  const choosingKind = current === 1 && showKind && category && category !== "other" && classification;
+  const choosingKind = current === 1 && draft.panelKind && category && category !== "other" && classification;
   const validKind = !draft.kindOther || draft.kindOther.trim().length >= 2;
   // The breed is required: a listed breed, the owner's own words, or « Je ne sais pas ».
   const kindAnswered = draft.kindMode === "listed" ? !!draft.kindId
@@ -48,15 +76,16 @@ export default function AnimalCreation({ close, created }: { close: () => void; 
     : current === 1 ? categoryAnswered(draft) && validKind
     : current === 2 ? !!draft.name.trim()
     // Age needs an answer: an age typed in, « Âge approximatif » or « Je ne connais pas son âge ».
-    : current === 3 ? draft.ageMode === "unknown" || draft.ageMode === "estimated"
-      || (draft.ageMode === "known" && draft.ageYears + draft.ageMonths > 0)
+    : current === 3 ? draftAge(draft) !== null
+    : current === 4 ? sexes.some(sex => sex === draft.sex)
+    : current === 5 ? !!draft.photo && !photoBusy
     // Last step: save with written needs; « Rien à signaler » is the other way out.
     : current === total ? (!!draft.notes.trim() || draft.needs === "nothing") && !photoBusy
     : !photoBusy;
   const update = (patch: Partial<AnimalDraft>) => setDraft(previous => ({ ...previous, ...patch }));
   const back = () => {
-    if (choosingKind) return setShowKind(false);
-    if (current === 1) return close();
+    if (choosingKind) return update({ panelKind: false });
+    if (current === 1) return requestClose();
     setPhotoBusy(false);
     update({ panelStep: current - 1 });
   };
@@ -64,15 +93,17 @@ export default function AnimalCreation({ close, created }: { close: () => void; 
   function advance(nothing = draft.needs === "nothing" && !draft.notes.trim()) {
     if (!ready || completed.current) return;
     // The category leads straight to its breed (still optional) before the name.
-    if (current === 1 && classification && category !== "other" && !choosingKind) return setShowKind(true);
+    if (current === 1 && classification && category !== "other" && !choosingKind) return update({ panelKind: true });
     if (current < total) {
-      setShowKind(false);
-      return update({ panelStep: current + 1 });
+      return update({ panelStep: current + 1, panelKind: false });
     }
     retryNothing.current = nothing;
     const needs = nothing ? "nothing" : draft.notes.trim() ? "declared" : "";
     const pet = petFromDraft({ ...draft, needs }, `pet-${Date.now().toString(36)}`);
-    if (!pet || !save.save({ type: "savePet", pet })) return;
+    if (!pet || !save.save(origin ? [
+      { type: "savePet", pet },
+      { type: "handoffPet", ...origin, petId: pet.id },
+    ] : { type: "savePet", pet })) return;
     completed.current = true;
     created(pet.id);
   }
@@ -86,11 +117,15 @@ export default function AnimalCreation({ close, created }: { close: () => void; 
         intro={choosingKind ? t(`needFlow.breed.question.${classification}`) : current === 1 ? t("needFlow.pet.addQuestion") : current === 6 ? t("needFlow.needs.question") : undefined}
         introId="creation-question"
         titleAdornment={current === 6 && <InfoTip topic={titles[5]}>{t("needFlow.needs.info")}</InfoTip>}
-        headerExtra={<DraftNotice save={save} />}
         action={<Button form={formId} size="lg" type="submit" disabled={!ready}>
-          {current === total ? t("pets.save") : t("common.continue")}
+          {current === total ? t(origin ? "needFlow.about.createAndResume" : "pets.save") : t("common.continue")}
         </Button>}
-        secondaryAction={current === total && (
+        secondaryAction={current === 5 && !draft.photo ? (
+          <Button size="lg" type="button" variant="surface" disabled={photoBusy}
+            onClick={() => update({ panelStep: current + 1 })}>
+            {t("needFlow.about.skipPhoto")}
+          </Button>
+        ) : current === total && (
           /* A choice, not a shortcut: it selects « nothing to report » and
              « Enregistrer » saves it. Typing a need unselects it. */
           <Button size="lg" type="button" variant="surface" aria-pressed={draft.needs === "nothing"}
@@ -125,7 +160,7 @@ export default function AnimalCreation({ close, created }: { close: () => void; 
                 onChange={e => update({ name: e.target.value })} />}
             </FieldShell>
           )}
-          {current === 3 && <AgeField label={t("needFlow.about.ageQuestion")}
+          {current === 3 && <AgeField requireBoth label={t("needFlow.about.ageQuestion")}
             value={{ mode: draft.ageMode, years: draft.ageYears, months: draft.ageMonths }}
             onChange={age => update({ ageMode: age.mode, ageYears: age.years, ageMonths: age.months })} />}
           {current === 4 && <ChipGroup label={t("pets.sexLabel")} value={draft.sex || null}
@@ -142,6 +177,18 @@ export default function AnimalCreation({ close, created }: { close: () => void; 
           <SaveFeedback save={save} onRetry={() => advance(retryNothing.current)} />
         </form>
       </FlowScreen>
+      <AlertDialog open={confirmExit} onOpenChange={setConfirmExit}>
+        <AlertDialogContent className="max-w-md" onKeyDown={event => event.stopPropagation()}>
+          <AlertDialogTitle>{t("save.animalExit")}</AlertDialogTitle>
+          <AlertDialogDescription>{t("save.animalExitHint")}</AlertDialogDescription>
+          {draftFailed && <p role="alert" className="text-sm text-destructive">{t("save.failedBody")}</p>}
+          <div className="grid gap-2">
+            <Button disabled={photoBusy} onClick={() => leave(true)}>{t("save.keepAnimal")}</Button>
+            <Button variant="surface" onClick={() => leave(false)}>{t("save.leaveAnimal")}</Button>
+            <AlertDialogCancel className="mt-0">{t("common.cancel")}</AlertDialogCancel>
+          </div>
+        </AlertDialogContent>
+      </AlertDialog>
     </PanelFlow.Provider>
   );
 }

@@ -21,6 +21,7 @@ for (const [width, lang] of [[1440, "fr"], [1024, "en"], [390, "ar"], [320, "fr"
   check(tag + " one initial action, no open form", await start.count() === 1 && !(await panel.isVisible()));
   if (!await start.count()) { await context.close(); continue; }
   await start.click();
+  await panel.waitFor();
   check(tag + " starts in place", page.url() === url && await steps.count() === 3 && await next.isDisabled());
   const after = await profile.boundingBox();
   check(tag + " profile stays mounted and aligned", before.width === after.width && before.x === after.x && await profile.isVisible());
@@ -49,6 +50,7 @@ for (const [width, lang] of [[1440, "fr"], [1024, "en"], [390, "ar"], [320, "fr"
   await profile.locator('[data-service="walk"]').click();
   await panel.locator("button:has(.lucide-minus)").click();
   await start.click();
+  await dates.first().waitFor();
   check(tag + " minimizing retains the chosen walk", await dates.count() === 1 && await dates.first().inputValue() === isoIn(2));
   await steps.last().click();
   if (width === 1440) {
@@ -75,7 +77,7 @@ for (const [width, lang] of [[1440, "fr"], [1024, "en"], [390, "ar"], [320, "fr"
   check(tag + " opens the saved request", page.url().endsWith(requests[0].id));
   await context.close();
 }
-// A new visitor authenticates once, then adds and edits a pet on the same profile.
+// A new visitor authenticates once, creates in My animals, then edits on the profile.
 {
   const { page, context } = await open({ state: seedState() });
   const query = `species=dog&care=boarding&wilaya=alger&from=${isoIn(3)}&to=${isoIn(6)}`;
@@ -97,10 +99,23 @@ for (const [width, lang] of [[1440, "fr"], [1024, "en"], [390, "ar"], [320, "fr"
   await page.getByRole("button", { name: "Skip this step" }).click();
   await page.waitForURL(/\/sitters\/amina-b\?.*booking=pet/);
   const url = page.url();
-  await panel.getByRole("button", { name: "Add my animal" }).click();
+  await panel.getByRole("button", { name: "Add an animal" }).click();
+  const form = page.locator("#create-animal");
+  const creation = page.locator("[data-animal-profile]");
+  const advance = () => creation.getByRole("button", { name: "Continue", exact: true }).click();
+  await form.getByText("Dog", { exact: true }).click();
+  await advance();
+  await form.getByRole("radio", { name: /know/i }).click();
+  await advance();
+  await form.locator("input").first().fill("Milo");
+  await advance();
+  await form.getByRole("checkbox", { name: /know its age/ }).click();
+  await advance();
+  await advance();
+  await creation.getByRole("button", { name: "Skip", exact: true }).click();
+  await form.locator("textarea").fill("Morning walk");
+  await creation.getByRole("button", { name: "Create and continue my request" }).click();
   const name = panel.getByLabel("What is your animal called?");
-  await name.fill("Milo");
-  await panel.getByRole("button", { name: "Save", exact: true }).click();
   check("the new pet is selected", await panel.getByRole("radio", { name: /Milo/ }).isChecked());
   await panel.getByRole("button", { name: /Edit .*Milo/ }).click();
   await name.fill("Milo II");

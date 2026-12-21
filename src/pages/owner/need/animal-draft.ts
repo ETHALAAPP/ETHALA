@@ -41,6 +41,7 @@ export type AnimalDraft = {
   name: string;
   sex: string;
   panelStep: number;
+  panelKind: boolean;
   /** "" not answered · "known" · "estimated" · "unknown" */
   ageMode: string;
   ageYears: number;
@@ -60,6 +61,7 @@ export const EMPTY_ANIMAL_DRAFT: AnimalDraft = {
   name: "",
   sex: "",
   panelStep: 1,
+  panelKind: false,
   ageMode: "",
   ageYears: 0,
   ageMonths: 0,
@@ -91,8 +93,8 @@ export function hasKindStep(draft: AnimalDraft): boolean {
 export function draftAge(draft: AnimalDraft): PetAge | null {
   if (draft.ageMode === "unknown") return { status: "unknown" };
   if (draft.ageMode !== "known" && draft.ageMode !== "estimated") return null;
-  const age = clampAge({ status: draft.ageMode, years: draft.ageYears, months: draft.ageMonths });
-  return age.status !== "unknown" && age.years === 0 && age.months === 0 ? null : age;
+  if (draft.ageYears < 0 || draft.ageMonths < 0) return null;
+  return clampAge({ status: draft.ageMode, years: draft.ageYears, months: draft.ageMonths });
 }
 
 /** The finished draft as a new animal — always a NEW id, so nothing saved can

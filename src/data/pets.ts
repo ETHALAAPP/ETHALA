@@ -369,7 +369,7 @@ function restoreAge(value: unknown): PetAge | null {
   const months = typeof value.months === "number" ? value.months : 0;
   if (!Number.isFinite(years) || !Number.isFinite(months)) return null;
   const age = clampAge({ status: value.status, years, months });
-  /* « 0 years 0 months » says nothing: treated as not answered. */
+  if (value.years === 0 && value.months === 0) return age;
   return age.status !== "unknown" && age.years === 0 && age.months === 0 ? null : age;
 }
 

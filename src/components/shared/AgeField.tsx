@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Chip } from "@/components/shared/Chip";
@@ -11,8 +11,7 @@ import NativeSelect from "@/components/shared/NativeSelect";
    Two native selects (the phone's own wheel, the fastest control there is
    for a number) for years and months, so a three-month-old kitten and a
    twelve-year-old parrot are both two taps. « Âge approximatif » marks an
-   estimate; « Je ne connais pas son âge » is a complete answer that clears
-   and disables the numbers — nobody is made to invent an age.
+   estimate; an unknown age temporarily disables the previous selection.
    ------------------------------------------------------------------------ */
 
 export type AgeValue = { mode: string; years: number; months: number };
@@ -22,19 +21,38 @@ export default function AgeField({
   onChange,
   label,
   question,
+  requireBoth = false,
 }: {
   value: AgeValue;
   onChange: (next: AgeValue) => void;
   label: string;
   question?: string;
+  requireBoth?: boolean;
 }) {
   const { t } = useTranslation();
   const id = useId();
   const unknown = value.mode === "unknown";
   const estimated = value.mode === "estimated";
+  // Saved pets store only the unknown status, while drafts retain the numbers.
+  const previous = useRef<AgeValue | null>(null);
+  // In the creation draft -1 means unanswered. Zero is a selectable age.
+  const numbers = requireBoth && !value.mode ? { ...value, years: -1, months: -1 } : value;
+  const hasSelection = requireBoth ? value.years >= 0 || value.months >= 0 : value.years || value.months;
+  const selection = unknown
+    ? previous.current ?? { ...value, mode: hasSelection ? "known" : "" }
+    : numbers;
+
+  function toggleUnknown() {
+    if (unknown) {
+      onChange(selection);
+    } else {
+      previous.current = selection;
+      onChange({ ...selection, mode: "unknown" });
+    }
+  }
 
   const setNumbers = (patch: Partial<AgeValue>) => {
-    const next = { ...value, ...patch };
+    const next = { ...selection, ...patch };
     /* Touching a number answers the question: known, unless marked estimated. */
     onChange({ ...next, mode: estimated ? "estimated" : "known" });
   };
@@ -53,12 +71,9 @@ export default function AgeField({
             {t("age.years")}
           </label>
           <NativeSelect
-            /* A fresh select on every unknown toggle: the browser must not
-               bring back the age that « Je ne connais pas son âge » erased. */
-            key={unknown ? "years-unknown" : "years"}
             id={`${id}-years`}
             disabled={unknown}
-            value={unknown || !value.mode ? "" : String(value.years)}
+            value={selection.mode && selection.years >= 0 ? String(selection.years) : ""}
             onChange={(e) => setNumbers({ years: Number(e.target.value) || 0 })}
           >
             <option value="" disabled>
@@ -76,10 +91,9 @@ export default function AgeField({
             {t("age.months")}
           </label>
           <NativeSelect
-            key={unknown ? "months-unknown" : "months"}
             id={`${id}-months`}
             disabled={unknown}
-            value={unknown || !value.mode ? "" : String(value.months)}
+            value={selection.mode && selection.months >= 0 ? String(selection.months) : ""}
             onChange={(e) => setNumbers({ months: Number(e.target.value) || 0 })}
           >
             <option value="" disabled>
@@ -96,15 +110,14 @@ export default function AgeField({
       <div className="mt-3 flex flex-wrap gap-2">
         <Chip
           selected={estimated}
-          disabled={unknown}
-          onClick={() => onChange({ ...value, mode: estimated ? (value.mode ? "known" : "") : "estimated" })}
+          disabled={requireBoth && (selection.years < 0 || selection.months < 0)}
+          onClick={() => onChange({ ...selection, mode: estimated ? "known" : "estimated" })}
         >
           {t("age.estimated")}
         </Chip>
         <Chip
           selected={unknown}
-          /* Erases the chosen age for good: unticking starts again from « Choisir ». */
-          onClick={() => onChange({ mode: unknown ? "" : "unknown", years: 0, months: 0 })}
+          onClick={toggleUnknown}
         >
           {t("age.unknown")}
         </Chip>

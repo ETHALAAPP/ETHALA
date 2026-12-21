@@ -86,7 +86,7 @@ export default function ExploreSheet({
             <SheetDescription className="sr-only">{description}</SheetDescription>
           </div>
         </SheetHeader>
-        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4 md:px-6">
+        <div className={cn("flex-1 overflow-y-auto overscroll-contain px-5 py-4 md:px-6", panel && "[scrollbar-gutter:stable]")}>
           <div ref={content} className="mx-auto max-w-[640px] space-y-7">{children}</div>
         </div>
         <div className="shrink-0 px-5 pt-3 shadow-chrome-t md:px-6" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>

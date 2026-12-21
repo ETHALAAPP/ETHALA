@@ -2,6 +2,7 @@ import { useLayoutEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 import { themeSpaceFor, type ThemeSpace } from "@/data/workspace";
+import { bookingOrigin } from "@/data/booking-animal";
 import { useDemo } from "@/state/demo/context";
 
 /** The browser chrome colour for each ground — must track src/index.css. */
@@ -20,9 +21,9 @@ const THEME_COLOR: Record<ThemeSpace, string> = {
  * screen never paints one frame on the wrong ground. Renders nothing.
  */
 export default function SpaceTheme() {
-  const { pathname } = useLocation();
+  const location = useLocation();
   const { state } = useDemo();
-  const space = themeSpaceFor(pathname, state.activeWorkspace);
+  const space = bookingOrigin(location) ? "owner" : themeSpaceFor(location.pathname, state.activeWorkspace);
 
   useLayoutEffect(() => {
     const root = document.documentElement;

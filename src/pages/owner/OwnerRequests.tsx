@@ -59,6 +59,16 @@ export default function OwnerRequests() {
 
   const live = <T,>(items: T[], key: (item: T) => string) => items.filter((i) => LIVE.has(key(i)) && key(i) !== "accepted");
   const ended = <T,>(items: T[], key: (item: T) => string) => items.filter((i) => !LIVE.has(key(i)));
+  const publishedId = params.get("published");
+  const postsFirst = posts.some(post => post.id === publishedId);
+  const publishedGroup = tab === "sent" && (
+    <RowGroup
+      title={t("requestsHub.owner.postsTitle")}
+      rows={live(posts, postStatusKey).sort((a, b) => Number(b.id === publishedId) - Number(a.id === publishedId)).map(postRow)}
+      history={ended(posts, postStatusKey).map(postRow)}
+      empty={<p className="mt-2 text-sm text-muted-foreground">{t("requestsHub.owner.postsEmpty")}</p>}
+    />
+  );
 
   const proposalKey = (p: (typeof proposals)[number]) => proposalStatusKey(p, findPost(state, p.postId));
 
@@ -113,6 +123,7 @@ export default function OwnerRequests() {
 
           {tab === "sent" && (
             <>
+              {postsFirst && publishedGroup}
               <DraftCards drafts={drafts} className="mt-1" />
               <RowGroup
                 title={t("requestsHub.owner.directTitle")}
@@ -120,12 +131,7 @@ export default function OwnerRequests() {
                 history={ended(direct, requestStatusKey).map(directRow)}
                 empty={<p className="mt-2 text-sm text-muted-foreground">{t("requestsHub.owner.directEmpty")}</p>}
               />
-              <RowGroup
-                title={t("requestsHub.owner.postsTitle")}
-                rows={live(posts, postStatusKey).map(postRow)}
-                history={ended(posts, postStatusKey).map(postRow)}
-                empty={<p className="mt-2 text-sm text-muted-foreground">{t("requestsHub.owner.postsEmpty")}</p>}
-              />
+              {!postsFirst && publishedGroup}
               <div className="mt-6 flex flex-wrap gap-2">
                 <Button asChild>
                   <Link to="/">{t("requestsHub.owner.start")}</Link>

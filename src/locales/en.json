@@ -1561,6 +1561,10 @@
     "useSaved": "Use the saved version",
     "draftRestored": "We found what you had started typing. It isn't saved yet.",
     "discardDraft": "Discard this draft",
+    "animalExit": "Save a draft?",
+    "animalExitHint": "You can resume your pet’s profile at this step on this device. Leaving without saving will discard all answers in this profile.",
+    "keepAnimal": "Save draft",
+    "leaveAnimal": "Leave without saving",
     "conflictBodySingle": "It changed elsewhere — in another tab or on another screen — since you opened this screen, and nothing has been saved here. Show the saved version to carry on."
   },
   "messages": {
@@ -1913,6 +1917,8 @@
       "ageTitle": "Age",
       "ageQuestion": "How old is your animal?",
       "photoTitle": "Photo",
+      "skipPhoto": "Skip",
+      "createAndResume": "Create and continue my request",
       "photoLabel": "A photo of your animal"
     },
     "needs": {
@@ -1939,7 +1945,7 @@
       "retry": "Try again",
       "chooseManually": "Choose by hand",
       "error": {
-        "denied": "Location access was refused. You can allow it in your browser settings, or choose by hand.",
+        "denied": "Location access was refused. You can allow it in your browser settings.",
         "unavailable": "Your position could not be determined.",
         "timeout": "Finding your position took too long.",
         "unsupported": "This browser cannot give a position here.",

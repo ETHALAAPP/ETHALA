@@ -114,17 +114,17 @@ export default function NeedPublish() {
         backTo={stepPath("care", flow.search)}
         title={t("publish.title")}
         action={
-          <Button type="button" size="lg" onClick={publish} disabled={Boolean(duplicate)}>
+          <Button className={flow.panel ? "sm:ms-auto" : undefined} type="button" size="lg" onClick={publish} disabled={Boolean(duplicate)}>
             {t("common.continue")}
           </Button>
         }
-        secondaryAction={
+        secondaryAction={!flow.panel && (
           <Button asChild size="lg" variant="surface">
             <Link to={stepPath("care", flow.search)} replace>
               {t("publish.back")}
             </Link>
           </Button>
-        }
+        )}
       >
         <ul role="list" className="grid gap-4">
           {points.map(({ icon: Icon, key }) => (

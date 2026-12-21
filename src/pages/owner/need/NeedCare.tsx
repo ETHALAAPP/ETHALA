@@ -125,13 +125,13 @@ export default function NeedCare() {
 
   const publishFirst = flow.intent === "publish";
   const seeButton = (
-    <Button key="see" type="button" size="lg" variant={publishFirst ? "surface" : "default"} onClick={() => go("search")}>
+    <Button key="see" className={flow.panel ? "sm:ms-auto" : undefined} type="button" size="lg" variant={publishFirst ? "surface" : "default"} onClick={() => go("search")}>
       <Search aria-hidden="true" />
       {t("needFlow.care.see")}
     </Button>
   );
   const publishButton = (
-    <Button key="publish" type="button" size="lg" variant={publishFirst ? "default" : "surface"} onClick={() => go("publish")}>
+    <Button key="publish" className={flow.panel ? "sm:ms-auto" : undefined} type="button" size="lg" variant={publishFirst ? "default" : "surface"} onClick={() => go("publish")}>
       <Megaphone aria-hidden="true" />
       {t("needFlow.care.publish")}
     </Button>
@@ -159,9 +159,9 @@ export default function NeedCare() {
             seeButton
           )
         }
-        secondaryAction={post ? undefined : publishFirst ? seeButton : publishButton}
+        secondaryAction={post || flow.panel ? undefined : publishFirst ? seeButton : publishButton}
         /* OWN-006: the two ways out say what they do. */
-        footNote={post ? undefined : t("needFlow.care.publishNote")}
+        footNote={post || flow.panel ? undefined : t("needFlow.care.publishNote")}
       >
         <form
           id={FORM_ID}

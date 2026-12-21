@@ -13,36 +13,50 @@ import { cn } from "@/lib/utils";
  * inert: nothing in it can be focused or read. Reduced motion: it simply
  * appears and disappears.
  */
-export default function Disclosure({ open, children, className, id, compact }: {
+export default function Disclosure({ open, children, className, id, compact, measured = false }: {
   open: boolean;
   children: ReactNode;
   className?: string;
   id?: string;
   /** Leave no empty grid/flex item between siblings once folded. */
   compact?: boolean;
+  /** Retarget the fold when asynchronous content changes size mid-transition. */
+  measured?: boolean;
 }) {
   const [mounted, setMounted] = useState(open);
   if (open && !mounted) setMounted(true);
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
+    const box = outer.current, content = inner.current;
+    if (!measured || !open || !box || !content) return;
+    // Measure the natural content, never the animated viewport. CSS starts
+    // each new transition at the current height, including during reversals.
+    const measure = () => box.style.setProperty("--fold-height", content.offsetHeight + "px");
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(content, { box: "border-box" });
+    return () => observer.disconnect();
+  }, [measured, open]);
+  useLayoutEffect(() => {
     const box = outer.current;
     if (!box) return;
     box.inert = !open;
     if (open || !mounted) return;
     // No transitionend fires with reduced motion or a hidden ancestor.
-    const fold = box.getAnimations().find(a => a instanceof CSSTransition && a.transitionProperty === "grid-template-rows");
+    const fold = box.getAnimations().find(a => a instanceof CSSTransition &&
+      a.transitionProperty === (measured ? "height" : "grid-template-rows"));
     if (!fold) return setMounted(false);
     let closing = true;
     const finish = () => { if (closing) setMounted(false); };
     fold.finished.then(finish, finish);
     return () => { closing = false; };
-  }, [open, mounted]);
+  }, [open, mounted, measured]);
   /* While open, a change of content (a status replacing an error, a retry)
      eases to its new height instead of snapping. */
   useEffect(() => {
     const box = outer.current, content = inner.current;
-    if (!open || !box || !content) return;
+    if (measured || !open || !box || !content) return;
     let height = content.offsetHeight;
     const observer = new ResizeObserver(() => {
       const next = content.offsetHeight;
@@ -56,7 +70,7 @@ export default function Disclosure({ open, children, className, id, compact }: {
     });
     observer.observe(content);
     return () => observer.disconnect();
-  }, [open]);
+  }, [open, measured]);
   if (compact && !mounted) return null;
   return (
     <div
@@ -64,10 +78,15 @@ export default function Disclosure({ open, children, className, id, compact }: {
       id={id}
       className={cn(
         compact && "feedback-reveal",
-        "grid transition-[grid-template-rows,opacity] duration-300 motion-reduce:transition-none",
-        open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+        "duration-300 motion-reduce:transition-none",
+        measured ? "overflow-hidden transition-[height,opacity]" : "grid transition-[grid-template-rows,opacity]",
+        !measured && (open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"),
+        open ? "opacity-100" : "opacity-0",
       )}
-      style={{ transitionTimingFunction: "cubic-bezier(.2,.8,.2,1)" }}
+      style={{
+        height: measured ? (open ? "var(--fold-height, 0px)" : 0) : undefined,
+        transitionTimingFunction: "cubic-bezier(.2,.8,.2,1)",
+      }}
     >
       <div className="min-h-0 overflow-hidden">
         <div ref={inner} className={className}>{mounted && children}</div>

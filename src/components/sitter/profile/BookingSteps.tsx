@@ -10,7 +10,7 @@ export default function BookingSteps({ booking }: { booking: ProfileBooking }) {
   const { current, accessible, go } = booking;
   const labels = [t("request.steps.when"), t("request.steps.pet"), t("request.steps.send")];
   return (
-    <nav aria-label={t("request.steps.label")} className="booking-steps">
+    <nav aria-label={t("request.steps.label")} aria-hidden={!booking.open} className="booking-steps">
       <ol style={{ "--steps-done": current / 2 } as CSSProperties}>
         {([0, 1, 2] as const).map(i => {
           const locked = i > accessible;
@@ -19,6 +19,7 @@ export default function BookingSteps({ booking }: { booking: ProfileBooking }) {
           return (
             <li key={i} data-rail-step={state}>
               <ExpandingButton
+                tabIndex={booking.open ? 0 : -1}
                 mouseOnly
                 label={labels[i]} aria-label={labels[i] + " · " + hint}
                 icon={<>

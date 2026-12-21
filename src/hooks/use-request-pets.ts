@@ -51,6 +51,7 @@ export function useRequestPets(sitter: SitterProfile | null, criteria: SearchCri
    */
   // Keep an explicit inline choice even when it becomes unavailable. Never
   // silently replace it with a different pet when the owner changes service.
+  const handoff = preselectable.find(c => c.pet.id === draft?.petHandoff)?.pet.id;
   const resolvedPetId = inline && urlPetId ? (exists(urlPetId) ? urlPetId : null) :
     (exists(draft?.petHandoff) ? draft?.petHandoff : null) ??
     (exists(urlPetId) ? urlPetId : null) ??
@@ -69,5 +70,5 @@ export function useRequestPets(sitter: SitterProfile | null, criteria: SearchCri
     return t(`request.review.fitUnknown.${fit.reason}`, { sitter: sitterName, name: isolate(pet.name) });
   };
 
-  return { candidates, draft, resolvedPetId, selected, fitMessage, allowed };
+  return { candidates, draft, resolvedPetId, selected, fitMessage, allowed, handoff };
 }

@@ -4,6 +4,7 @@ import { Outlet, useLocation, useNavigationType } from "react-router-dom";
 import { hasSession, isConversationPath, isFocusScreen, splitPageKey } from "@/data/navigation";
 import { useIsWide } from "@/hooks/use-mobile";
 import { resolveWorkspace, type Workspace } from "@/data/workspace";
+import { bookingOrigin } from "@/data/booking-animal";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
 
@@ -114,7 +115,7 @@ export default function Layout() {
 
      Reading the state here never WRITES it. Only an explicit switch changes the
      active workspace; drawing a nav must not decide who you are. */
-  const workspace: Workspace = resolveWorkspace(pathname, state.activeWorkspace);
+  const workspace: Workspace = bookingOrigin(location) ? "owner" : resolveWorkspace(pathname, state.activeWorkspace);
 
   const navContext: NavContext = {
     /* Nidz 1.7: navigation is for someone inside their account. A shared

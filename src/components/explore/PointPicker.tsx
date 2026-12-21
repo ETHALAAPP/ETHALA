@@ -106,10 +106,7 @@ export default function PointPicker({
           {fix.status === "found" && <p role="status" className="text-sm text-muted-foreground">{t("locationPicker.accuracy", { meters: fix.accuracy })}</p>}
           {fix.status === "inaccurate" && <p role="alert" className="text-sm text-foreground">{t("locationPicker.inaccurate")}</p>}
           {fix.status !== "idle" && fix.status !== "locating" && fix.status !== "found" && fix.status !== "inaccurate" && (
-            <div className="space-y-2">
-              <p role="alert" className="text-sm text-foreground">{t(`needFlow.location.error.${fix.status}`)}</p>
-              <Button type="button" variant="ghost" onClick={cancel}>{t("needFlow.location.chooseManually")}</Button>
-            </div>
+            <p role="alert" className="text-sm text-foreground">{t(`needFlow.location.error.${fix.status}`)}</p>
           )}
         </div>
       )}
@@ -117,11 +114,11 @@ export default function PointPicker({
         <p role="status" className="text-sm text-destructive">
           {point && !wilaya && t(isInAlgeria(point) ? "locationPicker.unavailableArea" : "needFlow.location.error.outside")}
         </p>
-      ) : (
+      ) : (mode === "map" || point) && (
       <div className="flex gap-2 rounded-xl bg-secondary p-3 text-sm text-foreground">
         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
         <div className="space-y-1">
-          <p>{disclosure}</p>
+          {mode === "map" && <p>{disclosure}</p>}
           <p role="status" className="text-muted-foreground">
             {point && (wilaya ? (
               ownerPreview?.radiusM

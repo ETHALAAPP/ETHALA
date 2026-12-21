@@ -70,22 +70,41 @@
 .booking-knot:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 2px; }
 
 @media (min-width: 1024px) {
-  .booking-panel { position: sticky; top: 5.5rem; margin-block-start: 0; }
+  .booking-panel { position: sticky; top: 6rem; margin-block-start: 0; }
   .booking-scroll {
     overflow-y: auto;
-    height: min(var(--stack-height, 100dvh), 100dvh - 6.5rem);
+    height: min(var(--stack-height, 100dvh), 100dvh - 7rem);
+    transition: height 380ms cubic-bezier(.4, 0, .2, 1);
+    scrollbar-gutter: stable;
     scroll-padding-block: 1rem 6rem;
+  }
+  /* Keep the open form and its step markers steady as fields and errors change. */
+  .booking-panel[data-booking] .booking-scroll:has(> [data-stack-group]) {
+    height: min(40rem, 100dvh - 7rem);
+    scroll-padding-block-start: 4.5rem;
+  }
+  .booking-scroll > :has(> #request-panel-title + button) {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: hsl(var(--card));
   }
   .booking-steps {
     position: absolute;
+    transition: opacity 260ms ease-out 65ms, translate 380ms cubic-bezier(.4, 0, .2, 1), visibility 0s;
     z-index: 2;
     inset-inline-end: calc(100% + var(--rail-gap));
-    /* The rail spans the panel: first step at its top, the second at its
-       middle, the third at its bottom. It follows the panel's height as the
-       steps change it. */
+    /* The rail stays aligned with the open form. */
     top: 1rem;
     bottom: 1rem;
     width: 2.75rem;
+  }
+  .booking-panel:not([data-booking]) .booking-steps {
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 -8px;
+    transition: opacity 240ms ease-in, translate 300ms ease-in, visibility 0s 240ms;
   }
   .booking-steps ol {
     position: relative;

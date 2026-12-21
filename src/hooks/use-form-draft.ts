@@ -86,21 +86,33 @@ function readRecord(scope: string): DraftRecord | null {
     one journey — not « something found from an earlier visit ». */
 const writtenThisVisit = new Set<string>();
 
-function writeField(scope: string, field: string, value: unknown): void {
+function writeField(scope: string, field: string, value: unknown): boolean {
+  return saveDraftFields(scope, { [field]: value });
+}
+
+/** Persist related fields together before leaving a multi-screen form. */
+export function saveDraftFields(scope: string, fields: Record<string, unknown>): boolean {
   writtenThisVisit.add(scope);
   const ls = storage();
-  if (!ls) return;
+  if (!ls) return false;
   try {
     const rec = readRecord(scope) ?? { v: VERSION, fields: {}, base: null, savedAt: "" };
-    rec.fields[field] = value;
+    rec.fields = { ...rec.fields, ...fields };
     rec.base ??= pendingBase.get(scope) ?? null;
     rec.savedAt = new Date().toISOString();
     ls.setItem(PREFIX + scope, JSON.stringify(rec));
+    return true;
   } catch {
+    return false;
     /* Full quota or blocked storage: the form still works, the draft just
        does not outlive the screen. A draft is not a save, so this is not the
        A-02 failure path — submitting is, and it reports its own result. */
   }
+}
+
+/** Explicit save for whole-form drafts with no transient fields. */
+export function saveWholeDraft(scope: string, value: Record<string, unknown>) {
+  return writeField(scope, WHOLE, value);
 }
 
 /** A draft left by an EARLIER visit (a reload, the app closed and reopened),

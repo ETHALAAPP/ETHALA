@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { hasSession } from "@/data/navigation";
 import type { CareRequest, CareType, SitterProfile } from "@/data/types";
 import { useDemo } from "@/state/demo/context";
-import { clearDraft, useDraftField } from "./use-form-draft";
+import { clearDraft, saveDraftFields, useDraftField } from "./use-form-draft";
 import { useRequestWhen } from "./use-request-when";
 import { useRequestPets } from "./use-request-pets";
 import { requestPreview, useRequestDelivery } from "./use-request-delivery";
@@ -17,7 +17,8 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
   const navigate = useNavigate();
   const location = useLocation();
   const params = new URLSearchParams(search);
-  const entry = params.get("booking");
+  const resume = useRef(location.state?.resumeBooking);
+  const entry = resume.current ? "pet" : params.get("booking");
   params.delete("booking");
   const when = useRequestWhen(sitter, params.toString(), !!location.state?.fromRate);
   const [petId, choosePet] = useDraftField<string | null>(when.draftScope, "pet", () => params.get("pet"));
@@ -33,6 +34,40 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
   const submitted = useRef(false);
   const panel = useRef<HTMLElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
+  const leaving = useRef<Animation[]>([]);
+
+  // Fade only the rows. The card and the step rail keep their own geometry.
+  function switchPanel(next: boolean) {
+    const stack = panel.current?.querySelector<HTMLElement>("[data-panel-scroll]");
+    if (!stack || !matchMedia("(min-width: 1024px)").matches ||
+      state.preferences.reduceMotion || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setOpen(next);
+      return;
+    }
+    if (leaving.current.length) return;
+    const fadeDuration = 110;
+    const rows = Array.from(stack.children);
+    const animations = rows.map(row => row.animate(
+      { opacity: 0, translate: next ? "0 5px" : "0 -5px" },
+      { duration: fadeDuration, easing: "ease-in", fill: "forwards" },
+    ));
+    leaving.current = animations;
+    // The document timeline can pause in a background preview.
+    window.setTimeout(() => {
+      if (stack.isConnected && leaving.current === animations) setOpen(next);
+    }, fadeDuration);
+  }
+
+  useLayoutEffect(() => {
+    if (!leaving.current.length) return;
+    leaving.current.forEach(animation => animation.cancel());
+    leaving.current = [];
+    const rows = panel.current?.querySelectorAll("[data-panel-scroll] > *");
+    rows?.forEach(row => row.animate(
+      [{ opacity: 0, translate: open ? "0 8px" : "0 -8px" }, { opacity: 1, translate: "0 0" }],
+      { duration: 280, easing: "cubic-bezier(.22,.78,.25,1)" },
+    ));
+  }, [open]);
 
   const preview = account && when.ready && when.careType && when.period && pets.selected
     ? requestPreview(sitter, account, when.criteria, when.careType, when.period, pets.selected.pet)
@@ -44,6 +79,28 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
   if (account && pets.resolvedPetId) draft.set("pet", pets.resolvedPetId);
   else draft.delete("pet");
   const bookmark = draft.toString();
+  const [draftFailed, setDraftFailed] = useState(false);
+
+  function addAnimal() {
+    if (!account || !when.ready || current !== 1 || own) return;
+    // Keep the raw range too: a walk temporarily hides the end of a stay.
+    if (!saveDraftFields(when.draftScope, { careType: when.careType, dates: when.dates, pet: pets.resolvedPetId })) {
+      setDraftFailed(true);
+      return;
+    }
+    const resumeBooking = { top: window.scrollY, scroll: panel.current?.querySelector("[data-panel-scroll]")?.scrollTop ?? 0 };
+    navigate(location.pathname + location.search + location.hash, {
+      replace: true, state: { ...location.state, fromRate: false, resumeBooking },
+    });
+    navigate("/?panel=add", { state: { bookingOrigin: { sitterId: sitter.id, search: bookmark } } });
+  }
+
+  // Apply the one-shot choice before paint, only when it fits this request.
+  useLayoutEffect(() => {
+    if (!resume.current || !pets.draft?.petHandoff || current !== 1) return;
+    if (pets.handoff) choosePet(pets.handoff);
+    dispatch({ type: "consumePetHandoff" });
+  }, [current, pets.draft?.petHandoff, pets.handoff, choosePet, dispatch]);
 
   // A bookmark is written only after an explicit start, never on a profile view.
   useEffect(() => {
@@ -58,8 +115,16 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
     if (matchMedia("(max-width: 1023px)").matches) node.scrollIntoView({ block: "start" });
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
+    if (resume.current && current === 1) {
+      const { top, scroll } = resume.current;
+      resume.current = null;
+      window.scrollTo({ top, behavior: "instant" });
+      panel.current?.querySelector("[data-panel-scroll]")?.scrollTo(0, scroll);
+      panel.current?.querySelector<HTMLElement>("[data-panel-heading]")?.focus({ preventScroll: true });
+      return;
+    }
     const frame = requestAnimationFrame(focusPanel);
     return () => cancelAnimationFrame(frame);
   }, [open, current, editing, receipt]);
@@ -77,13 +142,20 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
     setStep(0);
     setLocked(null);
     setStarted(true);
-    setOpen(true);
+    if (!open) switchPanel(true);
     if (open && current === 0 && !editing && !receipt) focusPanel();
   }
 
   function minimize() {
-    setOpen(false);
-    requestAnimationFrame(() => {
+    switchPanel(false);
+  }
+
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    const minimized = wasOpen.current && !open;
+    wasOpen.current = open;
+    if (!minimized) return;
+    const frame = requestAnimationFrame(() => {
       const target = returnTo.current?.getClientRects().length ? returnTo.current :
         Array.from(document.querySelectorAll<HTMLElement>("[data-start-booking]")).find(el => el.getClientRects().length);
       target?.focus({ preventScroll: true });
@@ -92,7 +164,8 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
         anchor?.scrollIntoView({ block: "start" });
       }
     });
-  }
+    return () => cancelAnimationFrame(frame);
+  }, [open]);
 
   function go(next: BookingStep) {
     if (next > accessible) {
@@ -132,5 +205,6 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
   }
 
   return { when, open, started, current, direction, accessible, blockedReason, locked: locked !== null && locked > accessible,
-    panel, start, minimize, go, advance, send, receipt, preview, save, pets, choosePet, editing, setEditing: editPet };
+    panel, start, minimize, go, advance, send, receipt, preview, save, pets, choosePet, editing, setEditing: editPet,
+    addAnimal, draftFailed };
 }

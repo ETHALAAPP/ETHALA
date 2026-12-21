@@ -12,7 +12,7 @@ export function ageText(pet: Pick<SharedPet, "age" | "ageInfo">, t: TFunction): 
   if (info) {
     const parts = [
       info.years > 0 ? t("age.yearsCount", { count: info.years }) : null,
-      info.months > 0 ? t("age.monthsCount", { count: info.months }) : null,
+      info.months > 0 || info.years === 0 ? t("age.monthsCount", { count: info.months }) : null,
     ].filter(Boolean) as string[];
     const value = parts.join(t("age.and"));
     return info.status === "estimated" ? t("age.about", { value }) : value;

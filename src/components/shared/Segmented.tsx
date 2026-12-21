@@ -109,6 +109,7 @@ export default function Segmented<K extends string>({
           )}
           style={{
             width: indicator.width,
+            transitionDuration: idPrefix === "home" ? "var(--navigation-duration)" : undefined,
             /* offsetLeft is measured from the physical left in both
                directions, so the capsule is anchored on the physical left
                too — correct in Arabic without a direction branch. */

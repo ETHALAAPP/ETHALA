@@ -1,4 +1,13 @@
 .animal-master { transition: filter 230ms ease; }
+/* Keep the keyboard cue on the current animal, not around the entire list. */
+.animal-master .sitter-list:focus-visible {
+  outline: none;
+  border-radius: 0;
+}
+.animal-master .sitter-list:focus-visible [data-current] h2 button {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 /* Removing an animal: a frozen copy of each column leaves while the new
    state (other animals, or the invitation to add one) settles in. */
 .animal-ghost {
@@ -72,6 +81,7 @@
 /* Keep the meter and the primary action in place, even for the long species picker. */
 [data-animal-profile]:has(> [data-panel-flow]) { padding-block-start: 1rem; }
 [data-animal-profile][role="dialog"][data-flow] { height: 90dvh; }
+[data-animal-profile][role="dialog"][data-state] { animation-duration: var(--navigation-duration); }
 [data-panel-flow] {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
@@ -106,14 +116,14 @@
 @media (min-width: 1024px) {
   .animal-toolbar { padding-block: 8px calc(2rem + 1.375 * .875rem); }
   .animal-workspace {
-    --split-motion: 460ms cubic-bezier(.65,0,.35,1);
+    --split-motion: var(--navigation-duration) cubic-bezier(.65,0,.35,1);
     --center-offset: calc(70% + 22.4px);
   }
   .animal-workspace:dir(rtl) { --center-offset: calc(-70% - 22.4px); }
   /* Half the remaining seven tracks is 7/10 of five tracks plus a gutter. */
   .animal-master {
     transform: translateX(var(--center-offset));
-    transition: transform var(--split-motion), filter 230ms ease;
+    transition: transform var(--split-motion), filter var(--split-motion);
     position: relative;
     z-index: 1;
     align-self: start;
@@ -124,7 +134,7 @@
     opacity: 0;
     visibility: hidden;
     clip-path: inset(0 0 0 100% round 24px);
-    transition: opacity var(--split-motion), clip-path var(--split-motion), visibility 460ms;
+    transition: opacity var(--split-motion), clip-path var(--split-motion), visibility var(--navigation-duration);
   }
   .animal-detail:dir(rtl) { clip-path: inset(0 100% 0 0 round 24px); }
   .animal-workspace[data-open] .animal-detail {

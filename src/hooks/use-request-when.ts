@@ -122,6 +122,6 @@ export function useRequestWhen(sitter: SitterProfile, search: string, fromRate =
   return {
     sitter, sitterName, careType, period, offers, upcoming, choose, setDates,
     feedback, ready, focusInvalid, careRef, datesRef, endRef, draftState,
-    draftScope, search: params.toString(), criteria,
+    draftScope, search: params.toString(), criteria, dates,
   };
 }

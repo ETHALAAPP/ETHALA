@@ -26,18 +26,13 @@ import { emptyPet, restorePet, type Pet } from "@/data/pets";
 import { useFormDraft } from "@/hooks/use-form-draft";
 import { useSave } from "@/hooks/use-save";
 import { cameFromRequest, requestSearchOf, sitterIdFromRequestPath, withPet } from "@/data/request-draft";
-import { SPECIES, type Species } from "@/data/types";
 import { useDemo } from "@/state/demo/context";
 import { sameOriginPath } from "@/utils/safe-path";
 
 const FORM_ID = "pet-edit";
 
 /**
- * Add or edit one animal.
- *
- * One screen for both, because they are the same form — the only differences
- * are the title, whether the species can still be changed, and whether there is
- * anything to delete. Two near-identical screens would drift.
+ * Edit a saved animal. Legacy creation links open the My animals panel.
  *
  * Draft state is local and only committed on submit, so abandoning half an edit
  * leaves the saved animal exactly as it was.
@@ -50,29 +45,30 @@ const FORM_ID = "pet-edit";
  * profile", not "the same request with nothing selected". The selection
  * travels as a one-shot hand-off in the demo state (`handoffPet`).
  *
- * Saving here can never touch another animal: a new animal always gets a new
- * id, and an existing one is only ever saved under its own.
- */
-/**
- * Keyed by route, so `/owner/pets/:id` and `/owner/pets/new` never share one
- * instance. React Router reuses the element across those two routes, and with
- * it the draft held in `useState` — moving from Rex's screen to "add an
- * animal" opened a form pre-filled with Rex, whose save then overwrote him.
+ * Key the editor by id so two animals can never share a form instance.
  */
 export default function PetEdit() {
   const { id } = useParams();
-  return <PetEditScreen key={id ?? "new"} id={id} />;
+  const [params] = useSearchParams();
+  if (!id) {
+    const next = sameOriginPath(params.get("next"));
+    const sitterId = sitterIdFromRequestPath(next);
+    const state = sitterId && next ? {
+      bookingOrigin: { sitterId, search: requestSearchOf(next) }, legacyRequest: true,
+    } : null;
+    return <Navigate replace to="/?panel=add" state={state} />;
+  }
+  return <PetEditScreen key={id} id={id} />;
 }
 
 type InlineEdit = {
   sitterId: string;
-  species?: Species;
   onDone: (id: string | null) => void;
 };
 
 /** The same saved-pet editor, either a full route or inside a request. */
 export function PetEditScreen({ id, inline, onProfileRemoved }: {
-  id?: string;
+  id: string;
   inline?: InlineEdit;
   onProfileRemoved?: () => void;
 }) {
@@ -86,8 +82,7 @@ export function PetEditScreen({ id, inline, onProfileRemoved }: {
   const [searchParams] = useSearchParams();
   const { state, dispatch } = useDemo();
 
-  const isNew = !id;
-  const current = id ? (state.pets.find((p) => p.id === id) ?? null) : null;
+  const current = state.pets.find((p) => p.id === id) ?? null;
   /* The animal as it was when this screen opened. Another tab can delete or
      change it while this one is being edited (Audit 1.3.1 A-19); the form
      stays on what the visitor was editing, and saving then asks instead of
@@ -104,27 +99,13 @@ export function PetEditScreen({ id, inline, onProfileRemoved }: {
   const candidateNext = sameOriginPath(searchParams.get("next"));
   const requestSitter = inline?.sitterId ?? sitterIdFromRequestPath(candidateNext);
   const next = requestSitter ? candidateNext : null;
-  const startSpecies = inline?.species ?? searchParams.get("species");
 
-  /* Created once, in the initialiser, so a re-render never mints a new id
-     mid-edit. The starting species is the one the request asked for when
-     there is one; otherwise dog, only because the form has to show something.
-     Either way it is a live radio group, not a guess recorded anywhere. */
-  /* An unsaved draft for this tab (Audit 1.3 LOT 08): leaving for Compte to
-     change the language, or reloading, no longer empties the form. Keyed by
-     the animal, and for a new one by the request it is for, so two drafts
-     never mix. What comes back is validated through `restorePet` and must
-     still be the same animal; the photo (an object URL) is never kept. */
+  // A stale id redirects below. Never mint a new id in the editor.
   type Draft = Pet & Record<string, unknown>;
-  const draftKey = id ? `pet-${id}` : `pet-new-${requestSitter ?? ""}`;
+  const draftKey = `pet-${id}`;
   const [pet, setPetDraft, clearDraft] = useFormDraft<Draft>(
     draftKey,
-    () =>
-      (existing ??
-        emptyPet(
-          `pet-${Date.now().toString(36)}`,
-          (SPECIES as readonly string[]).includes(startSpecies ?? "") ? (startSpecies as Species) : "dog",
-        )) as Draft,
+    () => (existing ?? emptyPet(id, "dog")) as Draft,
     {
       restore: (raw, fallback) => {
         const restored = restorePet(raw);
@@ -153,7 +134,7 @@ export function PetEditScreen({ id, inline, onProfileRemoved }: {
   /* A pet id that names nothing — a stale bookmark, a deleted animal, a
      hand-edited URL — goes back to the list rather than rendering an empty
      form that would silently create a second animal on save. */
-  if (id && !openedWith) return inline ? null : <Navigate to={next ?? "/owner/pets"} replace />;
+  if (!openedWith) return inline ? null : <Navigate to={next ?? "/owner/pets"} replace />;
 
   /* Back to where this screen was opened from. */
   const leave = (selectPetId: string | null) => {
@@ -344,15 +325,14 @@ export function PetEditScreen({ id, inline, onProfileRemoved }: {
     <>
       <Helmet>
         <title>
-          {t("common.appName")} — {isNew ? t("pets.addTitle") : pet.name || t("pets.editTitle")}
+          {t("common.appName")} — {pet.name || t("pets.editTitle")}
         </title>
         <meta name="robots" content="noindex" />
       </Helmet>
       <FlowScreen
         backTo={next ?? "/owner/pets"}
         wide
-        title={isNew ? t("pets.addTitle") : (pet.name || t("pets.editTitle"))}
-        intro={isNew ? t("pets.addIntro") : undefined}
+        title={pet.name || t("pets.editTitle")}
         headerExtra={<DraftNotice save={save} />}
         action={
           <Button type="submit" form={FORM_ID} size="lg">

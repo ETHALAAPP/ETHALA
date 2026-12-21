@@ -26,12 +26,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
-import { LOGIN_PATH, REGISTER_PATH, START_PATH, afterSignInPath, hasSession } from "@/data/navigation";
+import { LOGIN_PATH, REGISTER_PATH, afterSignInPath, hasSession, workspaceHome } from "@/data/navigation";
 import { publicNameOf } from "@/data/publications";
 import { PHONE_PREFIX } from "@/data/types";
 import { clearDraft, clearFormDrafts, useFormDraft } from "@/hooks/use-form-draft";
 import { useSave } from "@/hooks/use-save";
 import { useDemo } from "@/state/demo/context";
+import { welcomeTransition } from "./welcome-motion";
 import { isolate } from "@/utils/format";
 import { sameOriginPath } from "@/utils/safe-path";
 
@@ -335,17 +336,21 @@ export function RegisterStepScreen() {
     if (!saved) return;
     clearRegistration();
     clearDraft(SCOPE);
+    /* Opening an account always lands on the owner's Accueil (Mes animaux),
+       whether the photo was added (« Terminer ») or skipped (« Passer »). */
+    const destination = workspaceHome(state, "owner");
     /* Leave no finished step behind the destination (register-history). */
-    const destination = next ?? START_PATH;
     const back = stepsBackToStart(historyIndex());
-    if (back) {
-      finishing.current = true;
-      setAfterJourney(destination);
-      navigate(-back);
-    } else {
-      endJourney();
-      navigate(destination, { replace: true });
-    }
+    welcomeTransition(destination, () => {
+      if (back) {
+        finishing.current = true;
+        setAfterJourney(destination);
+        navigate(-back);
+      } else {
+        endJourney();
+        navigate(destination, { replace: true });
+      }
+    });
   };
 
   const progress = { current: index + 1, total: steps.length, label: t("register.progress", { current: index + 1, total: steps.length }) };

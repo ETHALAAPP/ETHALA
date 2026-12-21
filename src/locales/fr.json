@@ -1590,6 +1590,10 @@
     "useSaved": "Reprendre la version enregistrée",
     "draftRestored": "Nous avons retrouvé ce que vous aviez commencé à saisir. Ce n'est pas encore enregistré.",
     "discardDraft": "Effacer ce brouillon",
+    "animalExit": "Enregistrer un brouillon ?",
+    "animalExitHint": "Vous pourrez reprendre la fiche de votre animal à cette étape sur cet appareil. Si vous quittez sans enregistrer, les réponses de cette fiche seront perdues.",
+    "keepAnimal": "Enregistrer le brouillon",
+    "leaveAnimal": "Quitter sans enregistrer",
     "conflictBodySingle": "Elles ont changé ailleurs — dans un autre onglet ou un autre écran — depuis que vous avez ouvert cet écran, et rien n'a été enregistré ici. Affichez la version enregistrée pour continuer."
   },
   "messages": {
@@ -1946,6 +1950,8 @@
       "ageTitle": "Âge",
       "ageQuestion": "Quel âge a votre animal ?",
       "photoTitle": "Photo",
+      "skipPhoto": "Ignorer",
+      "createAndResume": "Créer et poursuivre ma demande",
       "photoLabel": "Une photo de votre animal"
     },
     "needs": {
@@ -1972,7 +1978,7 @@
       "retry": "Réessayer",
       "chooseManually": "Choisir manuellement",
       "error": {
-        "denied": "L'accès à la position a été refusé. Vous pouvez l'autoriser dans les réglages du navigateur, ou choisir manuellement.",
+        "denied": "L'accès à la position a été refusé. Vous pouvez l'autoriser dans les réglages du navigateur.",
         "unavailable": "Votre position n'a pas pu être déterminée.",
         "timeout": "La recherche de votre position a pris trop de temps.",
         "unsupported": "Ce navigateur ne peut pas donner de position ici.",
