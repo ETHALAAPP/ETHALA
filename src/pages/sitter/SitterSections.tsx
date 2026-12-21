@@ -12,7 +12,6 @@ import { useGuidedProgress, useReturnToDashboard } from "@/hooks/use-return-to-d
 import OptionGroup from "@/components/shared/OptionGroup";
 import { FieldShell } from "@/components/shared/fields";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
-import { DemoLine } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -295,7 +294,6 @@ export function SectionExperience() {
       onSave={save}
       save={saver}
       error={error}
-      footNote={<DemoLine>{t("sitterExperience.demoNote")}</DemoLine>}
     >
       <fieldset ref={speciesRef} tabIndex={-1} className="focus:outline-none">
         <legend className="mb-3 text-ui font-medium text-foreground">{t("sitterFlow.about.speciesLabel")}</legend>
@@ -432,7 +430,6 @@ export function SectionProfessional() {
       intro={t("sitterProfessional.intro")}
       onSave={save}
       save={saver}
-      footNote={<DemoLine>{t("sitterProfessional.demoNote")}</DemoLine>}
     >
       <div>
         <p id="prof-kind" className="mb-3 text-sm font-medium text-foreground">
@@ -483,7 +480,6 @@ export function SectionProfessional() {
 
           <DeclaredField
             label={t("sitterProfessional.evidenceLabel")}
-            help={t("sitterProfessional.evidenceHelp")}
             value={canEvidence}
             onChange={setCanEvidence}
           />
@@ -706,7 +702,6 @@ export function SectionCare() {
       onSave={save}
       save={saver}
       error={error}
-      footNote={<DemoLine>{t("sitterCare.demoNote")}</DemoLine>}
     >
       <Block id="care-home" title={t("sitterCare.blocks.inTheHome")}>
         <ChoiceField

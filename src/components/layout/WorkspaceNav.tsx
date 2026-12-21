@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { navBadge } from "@/data/navigation";
 import { useDemo } from "@/state/demo/context";
+import { useWorkspaceTab } from "./use-workspace-tab";
 import type { Workspace } from "@/data/workspace";
 import { isDestinationActive, isNavigable, workspaceDestinations, type NavContext } from "./workspace-nav";
 
@@ -38,12 +39,9 @@ export default function WorkspaceNav({
 }) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const { state, dispatch } = useDemo();
+  const { state } = useDemo();
   const destinations = workspaceDestinations(workspace, context);
-  /* Tapping one of THIS bar's tabs is choosing its space (Audit 1.3 LOT 04). */
-  const choose = () => {
-    if (state.activeWorkspace !== workspace) dispatch({ type: "setWorkspace", workspace });
-  };
+  const choose = useWorkspaceTab(workspace);
 
   /* One destination is a link, not a bar. See `isNavigable`. */
   if (!isNavigable(destinations)) return null;

@@ -3,9 +3,24 @@ import { flushSync } from "react-dom";
 import { Router } from "react-router-dom";
 import { createBrowserHistory, type Location } from "@remix-run/router";
 import { bookingOrigin } from "@/data/booking-animal";
+import { isConversationPath, splitPageKey } from "@/data/navigation";
+import { routeSettled } from "@/lib/route-settled";
+import { stateChangedThisTask } from "@/state/demo/store";
 import "./profile-motion.css";
 
 function profilePair(from: Location, to: Location) {
+  const detailPath = /^\/(?:owner\/requests|owner\/posts|sitter\/posts)\/([^/]+)$/;
+  const expanding = detailPath.test(to.pathname);
+  const detail = expanding ? to : from;
+  const detailId = detailPath.exec(detail.pathname)?.[1];
+  const origin = detail.state as { requestCard?: string; listKey?: string } | null;
+  if (detailId && origin?.requestCard && origin.listKey === (expanding ? from : to).key) {
+    return {
+      opening: expanding, id: "request:" + origin.requestCard,
+      card: `[data-request-card="${CSS.escape(origin.requestCard)}"]`,
+      sheet: `[data-request-detail="${CSS.escape(decodeURIComponent(detailId))}"]`,
+    };
+  }
   const opening = to.pathname.startsWith("/sitters/");
   const profile = opening ? to : from;
   const list = opening ? from : to;
@@ -22,7 +37,7 @@ function mark(sheet: HTMLElement, edge: "from" | "to") {
   root.style.setProperty("--profile-" + edge, main.getBoundingClientRect().top + "px");
   const { top, height } = sheet.getBoundingClientRect();
   let cropped = false;
-  if (sheet.hasAttribute("data-profile-id") && height > innerHeight) {
+  if (sheet.matches("[data-profile-id], [data-request-detail]") && height > innerHeight) {
     const offset = Math.min(Math.max(0, -top), height - innerHeight);
     sheet.style.maxHeight = innerHeight + "px";
     sheet.style.marginBottom = height - innerHeight + "px";
@@ -45,11 +60,22 @@ function mark(sheet: HTMLElement, edge: "from" | "to") {
    other. The side is read from where the two tabs sit on screen, so it
    follows the bar in Arabic too. The snapshot layer is clipped under the
    bars: they stay live and fixed, their capsule sliding. */
-type TabMove = { kind: "page" | "animal"; dir: number } | { kind: "view"; from: DOMRect };
+type TabMove = { kind: "page" | "animal" | "conversation"; dir: number } | { kind: "view"; from: DOMRect };
 
 const visible = (el: Element) => el.getClientRects().length > 0;
 function tabMove(from: Location, to: Location): TabMove | null {
   if (from.pathname !== to.pathname) {
+    const openingProfile = isConversationPath(from.pathname);
+    if ((openingProfile || isConversationPath(to.pathname)) &&
+        /^\/sitters\/[^/]+\/?$/.test(openingProfile ? to.pathname : from.pathname)) {
+      const forward = document.documentElement.dir === "rtl" ? -1 : 1;
+      return { kind: "conversation", dir: openingProfile ? forward : -forward };
+    }
+    // Drafts share the booking slide, with Requests on the right.
+    const detail = from.pathname === "/owner/requests" ? to : to.pathname === "/owner/requests" ? from : null;
+    if (detail?.pathname.startsWith("/sitters/") && (detail.state as { fromRequestDraft?: boolean } | null)?.fromRequestDraft) {
+      return { kind: "animal", dir: detail === to ? -1 : 1 };
+    }
     const entering = bookingOrigin(to);
     const origin = entering ?? bookingOrigin(from);
     const profile = (entering ? from : to).pathname;
@@ -84,6 +110,45 @@ function markTab(edge: "from" | "to") {
   [...document.querySelectorAll(".workspace-tabs")].find(visible)?.setAttribute("data-tab-subnav", "");
 }
 
+/* ---- Any other change of screen ---------------------------------------
+   Every navigation to another screen moves: what the motions above do not
+   take is pushed sideways like a tab (forward from the inline end, Back from
+   the inline start), with the bars that differ fading in or out in place and
+   the ones both screens share staying put (profile-motion.css,
+   `data-screen-motion`). Journey and entry screens push too, from one step
+   to the next, their back/progress bar and action bar staying put. Only a
+   shell page without a views bar keeps its own entrance (`page-in`). */
+
+/** React Router keeps the position of the entry in `history.state.idx`. */
+function historyIdx(): number | null {
+  const idx = (window.history.state as { idx?: unknown } | null)?.idx;
+  return typeof idx === "number" ? idx : null;
+}
+/** The same screen under another address: a pane beside a list that stays
+    (Layout's page key), or a navigation marked `inPlace`. */
+function sameScreen(from: string, to: Location) {
+  if ((to.state as { inPlace?: unknown } | null)?.inPlace) return true;
+  if (matchMedia("(min-width: 1024px)").matches) {
+    const key = splitPageKey(from);
+    return key !== null && key === splitPageKey(to.pathname);
+  }
+  return isConversationPath(from) && isConversationPath(to.pathname);
+}
+const inShell = () => [...document.querySelectorAll(".workspace-shell")].some(visible);
+/** A screen outside the shell (a journey step, the entry): what holds its <main>. */
+/** The element a route renders at the top (a child of #root): all of a
+    standalone screen, its decoration and footer included. */
+function routeRoot(el: HTMLElement): HTMLElement {
+  let at = el;
+  while (at.parentElement && at.parentElement !== document.body && at.parentElement.id !== "root") at = at.parentElement;
+  return at;
+}
+function standaloneScreen(): HTMLElement | null {
+  const parent = [...document.querySelectorAll("main")].find(visible)?.parentElement;
+  if (!parent || parent === document.body || parent.id === "root" || parent.classList.contains("workspace-shell")) return null;
+  return parent;
+}
+
 // A real history entry is still committed on every navigation. Wrapping the
 // history notification also covers browser Back and Forward, not just clicks.
 export default function ProfileRouter({ children }: { children: ReactNode }) {
@@ -93,7 +158,8 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     const root = document.documentElement;
     let previous = history.location;
-    let running: { transition: ViewTransition; id: string; opening: boolean; finish?: () => void } | undefined;
+    let lastIdx = historyIdx();
+    let running: { transition: ViewTransition; id: string; opening: boolean; pending?: boolean; finish?: () => void } | undefined;
     let resolveReady: (() => void) | undefined;
     const clear = () => {
       resolveReady?.();
@@ -101,34 +167,119 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
       running = undefined;
       delete root.dataset.profileMotion;
       delete root.dataset.tabMotion;
+      delete root.dataset.screenMotion;
+      document.querySelectorAll("[data-screen-flow], [data-screen-root]").forEach((el) => {
+        el.removeAttribute("data-screen-flow");
+        el.removeAttribute("data-screen-root");
+      });
       document.dispatchEvent(new Event("profile-motion-end"));
       for (const key of ["--profile-from", "--profile-to", "--profile-bar", "--tab-bar", "--tab-dir", "--tab-from", "--tab-to", "--tab-foot-from", "--tab-foot-to"]) root.style.removeProperty(key);
       document.querySelectorAll("[data-tab-subnav]").forEach((el) => el.removeAttribute("data-tab-subnav"));
       document.querySelectorAll<HTMLElement>("[data-morph]").forEach(el => {
         delete el.dataset.morph;
-        if (el.hasAttribute("data-profile-id")) {
+        if (el.matches("[data-profile-id], [data-request-detail]")) {
           el.style.maxHeight = el.style.marginBottom = el.style.overflow = "";
           el.style.position = el.style.top = "";
         }
       });
     };
 
+    /* The screen push (see `sameScreen` and above). Returns false when it does
+       not apply, and the caller renders the new screen as it is. */
+    const screenMotion = (from: Location, to: Location, backward: boolean) => {
+      if (from.pathname === to.pathname || sameScreen(from.pathname, to)) return false;
+      const shellFrom = inShell();
+      const screenFrom = shellFrom ? null : standaloneScreen();
+      if (!shellFrom && !screenFrom) return false;
+
+      root.dataset.screenMotion = "out";
+      root.style.setProperty("--tab-dir", String((backward ? -1 : 1) * (root.dir === "rtl" ? -1 : 1)));
+      screenFrom?.setAttribute("data-screen-flow", "");
+      // What surrounds the step (ground, decoration) fades over the new screen.
+      if (screenFrom) routeRoot(screenFrom).setAttribute("data-screen-root", "");
+      const transition = document.startViewTransition(async () => {
+        // Always the latest entry: a redirect may have followed `next`, and a
+        // skipped push must still show where the person went.
+        flushSync(() => setRoute({ action: history.action, location: history.location }));
+        if (running?.transition !== transition) return;
+        // The second snapshot waits for the screen's code and any redirect.
+        await routeSettled();
+        if (running?.transition !== transition) return;
+        running.pending = false;
+        const shellTo = inShell();
+        const screenTo = shellTo ? null : standaloneScreen();
+        const ownEntrance = shellFrom && shellTo
+          && ![...document.querySelectorAll(".workspace-shell .workspace-tabs")].some(visible);
+        if (ownEntrance || (!shellTo && !screenTo)) return transition.skipTransition();
+        screenTo?.setAttribute("data-screen-flow", "");
+        root.dataset.screenMotion = "in";
+        // The push is the arrival: the screen's own entrance would play twice.
+        document.querySelectorAll<HTMLElement>(".page-in, .entry-stage > main, .welcome-paper > main")
+          .forEach(el => { el.style.animation = "none"; });
+      });
+      running = { transition, id: "screen", opening: false, pending: true };
+      transition.ready.catch(() => { /* Kept its own entrance, or skipped in a hidden tab. */ });
+      // A page that is not being painted never runs the push: end it.
+      const guard = window.setTimeout(() => {
+        transition.skipTransition();
+        if (running?.transition === transition) clear();
+      }, 3000);
+      transition.finished.finally(() => {
+        clearTimeout(guard);
+        if (running?.transition === transition) clear();
+      });
+      return true;
+    };
+
+    /* A navigation made in the same tap as a save renders together with it,
+       straight away (see `stateChangedThisTask`), so it cannot take the push:
+       the new screen gets an entrance in CSS instead (`data-screen-enter`) —
+       its content slides in from the same side, and the bars it does not share
+       with the screen left fade in. */
+    let enterTimer = 0;
+    const enterMotion = (from: Location, to: Location, backward: boolean) => {
+      if (from.pathname === to.pathname || sameScreen(from.pathname, to)) return;
+      root.dataset.screenEnter = inShell() ? "from-shell" : "from-screen";
+      root.style.setProperty("--enter-dir", String((backward ? -1 : 1) * (root.dir === "rtl" ? -1 : 1)));
+      window.clearTimeout(enterTimer);
+      enterTimer = window.setTimeout(() => {
+        delete root.dataset.screenEnter;
+        root.style.removeProperty("--enter-dir");
+      }, 500);
+    };
+
     const listen = history.listen(next => {
       const from = previous;
       const pair = profilePair(previous, next.location);
       previous = next.location;
+      const idx = historyIdx();
+      const backward = next.action === "POP" && idx !== null && lastIdx !== null && idx < lastIdx;
+      lastIdx = idx;
+      // The welcome push (onboarding/welcome-motion.ts) owns its navigations.
+      if (root.hasAttribute("data-welcome-motion")) {
+        setRoute(next);
+        return;
+      }
       const motionAllowed = document.startViewTransition && !root.classList.contains("reduce-motion")
         && !matchMedia("(prefers-reduced-motion: reduce)").matches;
       const enabled = pair && motionAllowed;
       const move = !pair && motionAllowed ? tabMove(from, next.location) : null;
 
+      // A redirect while a screen push waits for its screen: the push
+      // captures where it finally lands, never the hop.
+      if (running?.pending) {
+        setRoute(next);
+        return;
+      }
+      const reversible = move?.kind === "animal" || move?.kind === "conversation";
+      const slideId = reversible ? "slide-" + move.kind : "";
       if (running) {
         // Reverse the actual compositor timelines from their current positions.
         const active = running;
         const reverse = enabled && active.id === pair.id && active.opening !== pair.opening;
-        const reverseAnimal = move?.kind === "animal" && active.id === "booking-animal"
+        const reverseSlide = reversible && active.id === slideId
           && active.opening !== (move.dir < 0);
-        if (reverse || reverseAnimal) {
+        if (reverse || reverseSlide) {
           const animations = document.getAnimations().filter(a =>
             (a.effect as KeyframeEffect | null)?.pseudoElement?.startsWith("::view-transition"));
           if (animations.length) {
@@ -144,17 +295,18 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
       }
       if (move) {
         root.dataset.tabMotion = move.kind;
-        root.style.setProperty("--tab-bar", move.kind === "animal" ? "0px" : barBottom() + "px");
+        root.style.setProperty("--tab-bar", reversible ? "0px" : barBottom() + "px");
         if (move.kind !== "view") root.style.setProperty("--tab-dir", String(move.dir));
         markTab("from");
         const transition = document.startViewTransition(async () => {
           if (running?.transition !== transition) return;
           const ready = new Promise<void>(resolve => { resolveReady = resolve; });
           flushSync(() => setRoute(next));
-          if (document.querySelector("main .page-in > [aria-busy=true]")) await ready;
+          if (move.kind === "conversation") await routeSettled();
+          else if (document.querySelector("main .page-in > [aria-busy=true]")) await ready;
           if (running?.transition !== transition) return;
           if (move.kind === "animal") {
-            if (move.dir < 0) window.scrollTo({ top: 0, behavior: "instant" });
+            if (bookingOrigin(next.location)) window.scrollTo({ top: 0, behavior: "instant" });
             // Only suppress this arrival. Subsequent steps get their normal entrance.
             document.querySelectorAll<HTMLElement>(".booking-scroll .page-in, [data-panel-flow] .page-in, [data-animal-profile][role=dialog]")
               .forEach(el => { el.style.animation = "none"; });
@@ -167,7 +319,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
             root.style.setProperty("--tab-dir", String(dir));
           }
         });
-        running = { transition, id: move.kind === "animal" ? "booking-animal" : "", opening: move.kind === "animal" && move.dir < 0 };
+        running = { transition, id: slideId, opening: reversible && move.dir < 0 };
         transition.ready.catch(() => { /* Skipped in hidden tabs, or no direction. */ });
         // A page that is not being painted never runs the slide: end it.
         // (A frozen document never settles `finished` either, so clear here.)
@@ -189,6 +341,8 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
       }
       const source = enabled && document.querySelector<HTMLElement>(pair.opening ? pair.card : pair.sheet);
       if (!source || !pair || !source.getClientRects().length) {
+        if (motionAllowed && stateChangedThisTask()) enterMotion(from, next.location, backward);
+        else if (motionAllowed && screenMotion(from, next.location, backward)) return;
         setRoute(next);
         return;
       }
@@ -207,6 +361,9 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
         if (pair.opening) window.scrollTo({ top: 0, behavior: "instant" });
         const target = document.querySelector<HTMLElement>(pair.opening ? pair.sheet : pair.card);
         if (!target) return transition.skipTransition();
+        if (target.hasAttribute("data-request-card")) {
+          target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+        }
         mark(target, "to");
       });
       running = { transition, id: pair.id, opening: pair.opening };

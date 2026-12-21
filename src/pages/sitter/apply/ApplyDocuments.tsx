@@ -9,7 +9,6 @@ import { APPLY, assessedAttempt } from "@/data/admission";
 import FlowScreen from "@/components/shared/FlowScreen";
 import OptionGroup from "@/components/shared/OptionGroup";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
-import { DemoNotice } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import {
   ID_DOCUMENT_TYPES,
@@ -101,7 +100,7 @@ function SlotPicker({
             </Button>
             <Button
               type="button"
-              variant="ghost"
+              variant="destructiveGhost"
               onClick={() => {
                 onChange(null);
                 setChoosing(true);
@@ -253,7 +252,7 @@ export default function ApplyDocuments() {
         }
       >
         <div className="space-y-10">
-          <DemoNotice compact title={t("admission.identity.demoTitle")} body={t("admission.identity.demoBody")} />
+          <p className="text-sm text-muted-foreground">{t("admission.identity.demoBody")}</p>
 
           <div>
             <p id="doc-type" className="mb-3 text-ui font-medium text-foreground">

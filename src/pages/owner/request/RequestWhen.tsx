@@ -6,7 +6,6 @@ import { Navigate, useLocation, useNavigationType, useNavigate, useParams, useSe
 import RequestSteps from "@/components/request/RequestSteps";
 import FlowScreen from "@/components/shared/FlowScreen";
 import RequestFields from "@/components/request/RequestFields";
-import { DemoLine } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { profilePathForRequest, requestPath } from "@/data/request-draft";
 import { isPubliclyListed } from "@/data/repository";
@@ -34,13 +33,15 @@ function WhenScreen({ sitter, search }: { sitter: SitterProfile; search: string 
   const { dispatch } = useDemo();
   const location = useLocation();
   const navigation = useNavigationType();
-  const when = useRequestWhen(sitter, search, navigation === "PUSH" && location.state?.fromRate);
+  const when = useRequestWhen(sitter, search, { fromRate: navigation === "PUSH" && location.state?.fromRate });
   const { ready, sitterName, draftState } = when;
   const summary = requestPath(sitter.id, search);
 
   useEffect(() => {
-    if (sitter) dispatch({ type: "touchRequestDraft", sitterId: sitter.id, search });
-  }, [sitter, search, dispatch]);
+    const params = new URLSearchParams(when.draftSearch);
+    params.set("booking", "when");
+    dispatch({ type: "touchRequestDraft", sitterId: sitter.id, search: params.toString() });
+  }, [sitter.id, when.draftSearch, dispatch]);
 
   const submit = () => {
     if (!ready) return when.focusInvalid();
@@ -56,7 +57,6 @@ function WhenScreen({ sitter, search }: { sitter: SitterProfile; search: string 
         </title>
       </Helmet>
       <FlowScreen
-        expandBack
         backTo={profilePathForRequest(summary) ?? "/search"}
         title={t("request.when.title")}
         intro={t("request.when.intro", { sitter: sitterName })}
@@ -66,7 +66,6 @@ function WhenScreen({ sitter, search }: { sitter: SitterProfile; search: string 
             {t("request.when.submit")}
           </Button>
         }
-        footNote={<DemoLine>{t("need.care.availabilityNote")}</DemoLine>}
         aside={<RequestSteps sitter={sitter} stage="when" careType={null} dates={null} petName={null} whenTo="" />}
       >
         <form

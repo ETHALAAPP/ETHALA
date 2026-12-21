@@ -199,13 +199,13 @@ describe("tab bars (Nidz 1.7: the same four on both sides)", () => {
    an account signs in to it instead of opening a second one. */
 describe("entryChoicePath", () => {
   test("no account here: opening an account, then the chosen journey", () => {
-    assert.equal(entryChoicePath(INITIAL_STATE, "owner"), "/register?next=%2Fowner%2Fneed%2Fpet");
+    assert.equal(entryChoicePath(INITIAL_STATE, "owner"), "/register?next=%2F");
     assert.equal(entryChoicePath(INITIAL_STATE, "sitter"), "/register?next=%2Fsitter%2Fstart");
   });
 
   test("an account on this device: signing in to it, then the chosen journey", () => {
     const state: DemoState = { ...INITIAL_STATE, account: account(), signedIn: false };
-    assert.equal(entryChoicePath(state, "owner"), "/login?next=%2Fowner%2Fneed%2Fpet");
+    assert.equal(entryChoicePath(state, "owner"), "/login?next=%2F");
     assert.equal(entryChoicePath(state, "sitter"), "/login?next=%2Fsitter%2Fstart");
   });
 

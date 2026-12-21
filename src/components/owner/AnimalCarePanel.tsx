@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { BackControl } from "@/components/shared/BackButton";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import OwnerExplore from "@/components/explore/OwnerExplore";
@@ -41,9 +41,7 @@ export function AnimalCarePanel({ pet, query, profile }: {
   };
   const heading = (
     <div className="mb-4 flex items-center gap-3 pe-10">
-      <Button variant="ghost" size="icon" aria-label={t("common.back")} onClick={back}>
-        <ArrowLeft className="rtl:rotate-180" />
-      </Button>
+      <BackControl onClick={back} className="shadow-none" />
       <span className="min-w-0 truncate font-medium text-primary">{label} · <bdi>{pet.name}</bdi></span>
     </div>
   );

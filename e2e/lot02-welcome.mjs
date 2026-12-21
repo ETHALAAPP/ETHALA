@@ -118,11 +118,11 @@ for (const c of CASES) {
     await page.locator("#journeys button, #journeys svg, .entry-thread-layer").count() === 0);
   await arrow.click();
   await page.waitForURL(/\/register\?/);
-  check("owner card on a fresh device → sign-up carrying the journey", new URL(page.url()).searchParams.get("next") === "/owner/need/pet", page.url());
+  check("owner card on a fresh device → sign-up carrying the journey", new URL(page.url()).searchParams.get("next") === "/", page.url());
   check("choosing created nothing", await page.evaluate(() => !JSON.parse(localStorage.getItem("nidz.demo") ?? "{}").account));
   await page.getByRole("button", { name: "Continue with a phone number" }).click();
   await page.waitForURL(/\/register\/phone/);
-  check("the journey is carried into the sign-up steps", new URL(page.url()).searchParams.get("next") === "/owner/need/pet", page.url());
+  check("the journey is carried into the sign-up steps", new URL(page.url()).searchParams.get("next") === "/", page.url());
   check("no page errors", page.errors.length === 0, page.errors.join(" | "));
   await context.close();
 }

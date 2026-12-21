@@ -114,10 +114,8 @@ const PUBLIC_PATHS: readonly RegExp[] = [
    these first segments are the sitter's own area, not profile ids. */
 const SITTER_AREA = new Set(["feed", "posts", "requests", "profile", "join", "preview", "published", "trust", "start", "register", "dashboard", "apply"]);
 
-/* ETHALA 1.0 §5.2: a screen that IS one decision draws no main navigation —
-   the header keeps the wordmark and Back, and the screen pins its own single
-   action bar. Today: a public sitter profile. */
-const FOCUS_PATHS: readonly RegExp[] = [/^\/sitters\/[^/]+$/];
+/* Profiles and individual request sheets keep the wordmark and Back. */
+const FOCUS_PATHS: readonly RegExp[] = [/^\/sitters\/[^/]+$/, /^\/(?:owner\/requests|owner\/posts|sitter\/posts)\/[^/]+$/];
 
 export function isFocusScreen(pathname: string): boolean {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
@@ -159,7 +157,9 @@ export const LOGIN_PATH = "/login";
 
 /** Where each journey starts once there is a session (ETHALA 1.5). */
 export const JOURNEY_START: Readonly<Record<"owner" | "sitter", string>> = {
-  owner: "/owner/need/pet",
+  /* The owner starts on the Accueil (Mes animaux), where animals are added:
+     the full-screen « Votre animal » step was removed. */
+  owner: "/",
   sitter: "/sitter/start",
 };
 

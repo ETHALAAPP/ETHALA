@@ -502,7 +502,7 @@ export function DocumentField({
             <Paperclip className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <span className="truncate">{fileName}</span>
           </span>
-          <Button type="button" variant="ghost" size="sm" onClick={onClear}>
+          <Button type="button" variant="destructiveGhost" size="sm" onClick={onClear}>
             {t("common.remove")}
           </Button>
         </div>

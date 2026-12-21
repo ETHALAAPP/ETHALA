@@ -1,8 +1,8 @@
-import { FeedbackReveal } from "@/components/shared/Disclosure";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import Disclosure, { FeedbackReveal } from "@/components/shared/Disclosure";
+import { createContext, useContext, useEffect, useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowRight, Copy, Download, LogOut, Trash2 } from "lucide-react";
+import { ArrowRight, ChevronDown, Copy, Download, LogOut, Pencil, Trash2 } from "lucide-react";
 
 import ConfirmAction from "@/components/shared/ConfirmAction";
 import OptionGroup from "@/components/shared/OptionGroup";
@@ -13,7 +13,7 @@ import { DemoNotice } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { checkLocation } from "@/data/algeria";
+import { checkLocation, placeName } from "@/data/algeria";
 import { APP_BUILD, APP_STAGE, APP_VERSION, LICENSES } from "@/data/app-info";
 import { WELCOME_PATH, sitterVisibility } from "@/data/navigation";
 import { ESSENTIAL_TOPICS, OPTIONAL_TOPICS, topicEnabled, type NotificationTopic } from "@/data/preferences";
@@ -50,6 +50,7 @@ export function SectionBody({ id, nested }: { id: SettingsSectionId; nested: boo
     <HeadingDepth.Provider value={nested ? 3 : 2}>
       <div className="space-y-8">
         {id === "security" && <Security />}
+        {id === "privacy" && <Privacy />}
         {id === "notifications" && <Notifications />}
         {id === "preferences" && <Preferences />}
         {id === "location" && <LocationPrefs />}
@@ -122,6 +123,44 @@ function InfoRow({ label, line }: { label: string; line: ReactNode }) {
   );
 }
 
+/**
+ * Progressive disclosure: a secondary explanation, or a tool used now and
+ * then, folded under one row — the filters' accordion (the same row, chevron
+ * and `Disclosure` fold), so the essentials stay in view.
+ */
+function Expandable({ label, line, children, defaultOpen = false }: {
+  label: string;
+  line?: string;
+  children: ReactNode;
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  const id = useId();
+  return (
+    <div>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((v) => !v)}
+        className="flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 border-transparent bg-secondary px-4 py-3 text-start transition-colors duration-150 hover:bg-secondary/80 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block text-ui font-semibold text-foreground">{label}</span>
+          {line && <span className="block text-sm text-muted-foreground">{line}</span>}
+        </span>
+        <ChevronDown
+          aria-hidden="true"
+          className={cn("size-5 shrink-0 text-muted-foreground transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none", open && "rotate-180")}
+        />
+      </button>
+      <Disclosure measured id={id} open={open} className="px-1 pb-1 pt-3">
+        {children}
+      </Disclosure>
+    </div>
+  );
+}
+
 function SwitchRow({
   id,
   label,
@@ -174,9 +213,35 @@ function usePermission(name: "geolocation"): "granted" | "denied" | "prompt" | "
 function Security() {
   const { t } = useTranslation();
   const { state } = useDemo();
-  const action = useAction();
   const account = state.account;
-  const geo = usePermission("geolocation");
+  return (
+    /* The section's own title already says « Sécurité du compte ». */
+    <section aria-label={t("settings.security.accountTitle")} className="space-y-3">
+      <div className={LIST_GROUP}>
+        <LinkRow
+          to={EDIT_ACCOUNT("/settings/security")}
+          label={t("settings.security.phone")}
+          line={account?.phoneNumber ? `${PHONE_PREFIX} ${account.phoneNumber} · ${t("settings.security.unverified")}` : t("settings.security.noPhone")}
+        />
+        <InfoRow
+          label={t("settings.security.method")}
+          line={account?.signInMethod ? t(`settings.security.methodValue.${account.signInMethod}`) : t("settings.security.methodLocal")}
+        />
+        <InfoRow label={t("settings.security.session")} line={t("settings.security.sessionLine")} />
+      </div>
+      <Expandable label={t("settings.security.unavailableTitle")}>
+        <p className="px-1 text-sm leading-relaxed text-muted-foreground">{t("settings.security.notAvailable")}</p>
+      </Expandable>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------- privacy and data */
+
+function Privacy() {
+  const { t } = useTranslation();
+  const { state } = useDemo();
+  const action = useAction();
   const visibility = sitterVisibility(state);
   const [exported, setExported] = useState(false);
 
@@ -198,29 +263,9 @@ function Security() {
   return (
     <>
       <SaveFeedback save={action.save} onRetry={action.retry} />
-      <Block id="sec-account" title={t("settings.security.accountTitle")}>
-        <div className={LIST_GROUP}>
-          <LinkRow
-            to={EDIT_ACCOUNT("/settings/security")}
-            label={t("settings.security.phone")}
-            line={account?.phoneNumber ? `${PHONE_PREFIX} ${account.phoneNumber} · ${t("settings.security.unverified")}` : t("settings.security.noPhone")}
-          />
-          <InfoRow
-            label={t("settings.security.method")}
-            line={account?.signInMethod ? t(`settings.security.methodValue.${account.signInMethod}`) : t("settings.security.methodLocal")}
-          />
-          <InfoRow label={t("settings.security.session")} line={t("settings.security.sessionLine")} />
-          <LinkRow to="/settings/account" label={t("settings.account.signOut")} line={t("settings.security.signOutLine")} />
-        </div>
-        <p className="mt-3 px-1 text-sm text-muted-foreground">{t("settings.security.notAvailable")}</p>
-      </Block>
-
-      <Block id="sec-privacy" title={t("settings.security.privacyTitle")}>
+      <Block id="sec-privacy" title={t("settings.privacy.dataTitle")}>
         <div className={LIST_GROUP}>
           <InfoRow label={t("settings.security.personalInfo")} line={t("settings.security.personalInfoLine")} />
-          {/* OWN-017: written after a browser network trace — the map's tile
-              service is the only outside host the app contacts. */}
-          <InfoRow label={t("settings.security.leaves")} line={t("settings.security.leavesLine")} />
           {state.sitter && (
             <SwitchRow
               id="sitter-hidden"
@@ -237,7 +282,16 @@ function Security() {
               onChange={(visible) => action.run({ type: "setSitterHidden", hidden: !visible })}
             />
           )}
-          <InfoRow label={t("settings.security.location")} line={t(`settings.security.locationLine.${geo}`)} />
+        </div>
+        <div className="mt-3">
+          <Expandable label={t("settings.privacy.howKept")}>
+            <div className={LIST_GROUP}>
+              <InfoRow label={t("settings.security.localTitle")} line={t("settings.security.localBody")} />
+              {/* OWN-017: written after a browser network trace — the map's tile
+                  service is the only outside host the app contacts. */}
+              <InfoRow label={t("settings.security.leaves")} line={t("settings.security.leavesLine")} />
+            </div>
+          </Expandable>
         </div>
       </Block>
 
@@ -277,9 +331,6 @@ function Security() {
               </p>
             )}
           </FeedbackReveal>
-        </div>
-        <div className={cn("mt-3", LIST_GROUP)}>
-          <LinkRow to="/policies#privacy" label={t("settings.security.privacyPolicy")} />
         </div>
       </Block>
     </>
@@ -385,6 +436,12 @@ function LocationPrefs() {
   const [place, setPlace] = useState({ wilayaCode: account?.wilayaId ?? null, communeCode: account?.communeId ?? null });
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string>();
+  /* The fields open on demand, as on the animal's profile: the saved area is
+     what the section shows first. */
+  const [editing, setEditing] = useState(false);
+  const current = account?.wilayaId
+    ? placeName({ wilayaCode: account.wilayaId, communeCode: account.communeId ?? null }, locale)
+    : null;
 
   const submit = (force = false) => {
     if (checkLocation(place, { wilayaRequired: false })) {
@@ -398,13 +455,36 @@ function LocationPrefs() {
           : null,
       { force },
     );
-    if (result) setSaved(true);
+    if (result) {
+      setSaved(true);
+      setEditing(false);
+    }
   };
 
   return (
     <>
       <Block id="loc-area" title={t("settings.location.areaTitle")} note={t("settings.location.areaNote")}>
-        <div className="surface space-y-4 p-4">
+        <div className="surface p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="min-w-0 text-ui font-medium text-foreground">
+              <bdi>{current ?? t("settings.location.noArea")}</bdi>
+            </p>
+            <Button type="button" variant="surface" aria-expanded={editing} aria-controls="loc-area-fields" onClick={() => {
+              setEditing((v) => !v);
+              setSaved(false);
+            }}>
+              <Pencil aria-hidden="true" />
+              {t("settings.location.edit")}
+            </Button>
+          </div>
+          <FeedbackReveal>
+            {saved && !editing && (
+              <p role="status" className="mt-2 text-sm text-muted-foreground">
+                {t("settings.location.saved")}
+              </p>
+            )}
+          </FeedbackReveal>
+          <Disclosure measured id="loc-area-fields" open={editing} className="space-y-4 pt-4">
           <AreaFields
             locale={locale}
             wilayaCode={place.wilayaCode}
@@ -421,16 +501,19 @@ function LocationPrefs() {
             anyWilayaLabel={t("settings.location.noArea")}
             error={error}
           />
-          <Button type="button" onClick={() => submit()}>
-            {t("ownerAccount.save")}
-          </Button>
-          <FeedbackReveal>
-            {saved && (
-              <p role="status" className="text-sm text-muted-foreground">
-                {t("settings.location.saved")}
-              </p>
-            )}
-          </FeedbackReveal>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" onClick={() => submit()}>
+              {t("ownerAccount.save")}
+            </Button>
+            <Button type="button" variant="ghost" onClick={() => {
+              setEditing(false);
+              setError(undefined);
+              setPlace({ wilayaCode: account?.wilayaId ?? null, communeCode: account?.communeId ?? null });
+            }}>
+              {t("common.cancel")}
+            </Button>
+          </div>
+          </Disclosure>
           <SaveFeedback save={save} onRetry={() => submit()} onKeepMine={() => submit(true)} />
         </div>
       </Block>
@@ -473,7 +556,8 @@ function HelpSection() {
         <LinkRow to="/help" label={t("settings.help.center")} line={t("settings.help.centerLine")} />
         <LinkRow to="/help#faq" label={t("settings.help.faq")} />
       </div>
-      <Block id="help-contact" title={t("settings.help.contactTitle")} note={t("settings.help.contactNote")}>
+      <Block id="help-contact" title={t("settings.help.contactTitle")}>
+        <Expandable label={t("settings.help.contactOpen")} line={t("settings.help.contactNote")}>
         <div className="surface space-y-4 p-4">
           <OptionGroup
             labelledBy="help-contact"
@@ -510,6 +594,7 @@ function HelpSection() {
             )}
           </FeedbackReveal>
         </div>
+        </Expandable>
       </Block>
     </>
   );
@@ -538,7 +623,8 @@ function Legal() {
         <LinkRow to="/policies#privacy" label={t("settings.security.privacyPolicy")} />
         <LinkRow to="/policies" label={t("settings.legal.legalInfo")} />
       </div>
-      <Block id="legal-licenses" title={t("settings.legal.licensesTitle")} note={t("settings.legal.licensesNote")}>
+      <Block id="legal-licenses" title={t("settings.legal.licensesTitle")}>
+        <Expandable label={t("settings.legal.licensesOpen")} line={t("settings.legal.licensesNote")}>
         <ul role="list" className={LIST_GROUP}>
           {LICENSES.map((l) => (
             <li key={l.name} className={cn(REGISTER_ROW, "min-h-12 hover:bg-transparent")}>
@@ -549,6 +635,7 @@ function Legal() {
         </ul>
         <p className="mt-3 px-1 text-sm text-muted-foreground">{t("settings.legal.mapData")}</p>
         <p className="mt-2 px-1 text-sm text-muted-foreground">{t("settings.legal.illustrations")}</p>
+        </Expandable>
       </Block>
     </>
   );

@@ -4,7 +4,6 @@ import { Link, Navigate } from "react-router-dom";
 
 import FlowScreen from "@/components/shared/FlowScreen";
 import SitterProfileView from "@/components/sitter/SitterProfileView";
-import { DemoNotice } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { sitterVisibility } from "@/data/navigation";
 import { useReturnToDashboard } from "@/hooks/use-return-to-dashboard";
@@ -59,12 +58,6 @@ export default function SitterPreview() {
           )
         }
       >
-        <DemoNotice
-          compact
-          className="mb-8"
-          title={t("sitterFlow.preview.provenanceTitle")}
-          body={t("sitterFlow.preview.provenanceBody")}
-        />
         {!listed && <p className="mb-8 text-sm text-muted-foreground">{t("admission.preview.notPublic")}</p>}
 
         {/* `headingLevel="h2"`: the screen's own h1 belongs to FlowScreen. */}

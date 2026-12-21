@@ -11,10 +11,9 @@ import { ACCOUNT, BASE, check, clean, done, open, seedState, storedState } from 
   await page.waitForSelector("h1");
   check("a profile without an account", !page.url().includes("/auth") && clean(await page.locator("h1").innerText()) === "Amina B.");
 
-  /* 2. No photo before discovery. */
-  await page.goto(`${BASE}/owner/need/pet`);
-  await page.waitForSelector("h1");
-  check("need flow: no photo field", (await page.getByText(/photo/i).count()) === 0 && (await page.locator("input[type=file]").count()) === 0);
+  /* 2. No photo before discovery.
+     Retired with the « Votre animal » page (/owner/need/pet), removed: an
+     animal is added from Mes animaux, whose panel asks for its photo. */
   await context.close();
 }
 

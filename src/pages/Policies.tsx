@@ -3,16 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import BackButton from "@/components/shared/BackButton";
 
-/**
- * What this demonstration stores, and where.
- *
- * Not a privacy policy — ETHALA has no service to write one about. It is a
- * factual description of the only data handling that happens: everything the
- * visitor types stays in their own browser, and nothing is transmitted. A
- * page of legal-sounding boilerplate here would imply an operator, a
- * processor and a retention policy, none of which exist (§28, §6.1).
- */
-const POINTS = ["storage", "transmit", "location", "documents", "photos", "remove"] as const;
+const POINTS = ["transmit", "location", "remove"] as const;
 
 export default function Policies() {
   const { t } = useTranslation();

@@ -172,7 +172,6 @@ export function HostingConditions({ sitter, heading }: { sitter: SitterProfile; 
           ))}
         </ProfileDetails>
       )}
-      <p className="mt-4 max-w-[64ch] text-sm text-muted-foreground">{t("profile.care.declaredNote")}</p>
     </ProfileSection>
   );
 }

@@ -1,7 +1,8 @@
 import Disclosure from "@/components/shared/Disclosure";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import RequestCardLink from "./RequestCardLink";
 import { ChevronDown, MessageCircleQuestion } from "lucide-react";
 
 import { CARE_ICON } from "@/components/icons/domain-icons";
@@ -36,7 +37,7 @@ export function DirectRequestRow({ request, to, who }: { request: CareRequest; t
   const name = who === "sitter" ? sitterNameFor(state, request.sitterId) : request.ownerName;
   return (
     <li>
-      <Link to={to} className={ROW}>
+      <RequestCardLink card={`request-${request.id}`} to={to} className={ROW}>
         <AnimalPortrait species={request.pet.species} className="size-12 shrink-0 rounded-[16%]" sizes="48px" />
         <span className="min-w-0 flex-1">
           <span className="block break-words text-name font-semibold text-foreground">
@@ -63,7 +64,7 @@ export function DirectRequestRow({ request, to, who }: { request: CareRequest; t
             </span>
           )}
         </span>
-      </Link>
+      </RequestCardLink>
     </li>
   );
 }
@@ -78,7 +79,7 @@ export function PostRow({ post, to }: { post: CarePost; to: string }) {
   const area = placeName({ wilayaCode: post.wilayaCode, communeCode: post.communeCode }, lng);
   return (
     <li>
-      <Link to={to} className={ROW}>
+      <RequestCardLink card={`post-${post.id}`} to={to} className={ROW}>
         <AnimalPortrait species={post.pet.species} className="size-12 shrink-0 rounded-[16%]" sizes="48px" />
         <span className="min-w-0 flex-1">
           <span className="block break-words text-name font-semibold text-foreground">
@@ -103,7 +104,7 @@ export function PostRow({ post, to }: { post: CarePost; to: string }) {
             <KindTag kind="post" />
           </span>
         </span>
-      </Link>
+      </RequestCardLink>
     </li>
   );
 }
@@ -126,7 +127,7 @@ export function ProposalRow({
   const name = who === "sitter" ? sitterNameFor(state, proposal.sitterId) : (post?.ownerName ?? "");
   return (
     <li>
-      <Link to={to} className={ROW}>
+      <RequestCardLink card={`proposal-${proposal.id}`} to={to} className={ROW}>
         {post && <AnimalPortrait species={post.pet.species} className="size-12 shrink-0 rounded-[16%]" sizes="48px" />}
         <span className="min-w-0 flex-1">
           <span className="block break-words text-name font-semibold text-foreground">
@@ -154,12 +155,15 @@ export function ProposalRow({
           </span>
           {proposal.simulated && <span className="mt-1 block text-caption font-semibold text-muted-foreground">{t("proposals.simulated")}</span>}
         </span>
-      </Link>
+      </RequestCardLink>
     </li>
   );
 }
 
 /** A group of rows with a heading, and a folded « Historique ». */
+// Remember only the last list entry, so Back can animate to a folded row.
+const expandedHistory = { listKey: "", groups: new Set<string>() };
+
 export function RowGroup({
   title,
   rows,
@@ -172,8 +176,19 @@ export function RowGroup({
   empty?: ReactNode;
 }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
+  const { key } = useLocation();
   const id = title ? `group-${title.replace(/\W+/g, "-")}` : undefined;
+  const group = title ?? "default";
+  const [open, setOpen] = useState(() => expandedHistory.listKey === key && expandedHistory.groups.has(group));
+  function toggleHistory() {
+    if (expandedHistory.listKey !== key) {
+      expandedHistory.listKey = key;
+      expandedHistory.groups.clear();
+    }
+    if (open) expandedHistory.groups.delete(group);
+    else expandedHistory.groups.add(group);
+    setOpen(!open);
+  }
   return (
     <section aria-labelledby={id} className="mt-6">
       {title && (
@@ -187,7 +202,7 @@ export function RowGroup({
           <button
             type="button"
             aria-expanded={open}
-            onClick={() => setOpen((v) => !v)}
+            onClick={toggleHistory}
             className="-ms-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-sm font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
           >
             {t("requestsHub.history", { count: history.length })}

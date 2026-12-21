@@ -21,7 +21,6 @@ import OptionGroup from "@/components/shared/OptionGroup";
 import { DateRangeField, FieldShell } from "@/components/shared/fields";
 import PhotoField from "@/components/shared/PhotoField";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
-import { DemoLine } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -202,7 +201,6 @@ export function StepAbout() {
       intro={t("sitterFlow.about.intro")}
       error={error}
       save={save}
-      footNote={<DemoLine>{t("sitterFlow.about.demoNote")}</DemoLine>}
       onSubmit={({ force }) => {
         if (!headline.trim()) {
           setError(t("sitterFlow.about.headlineRequired"));
@@ -922,7 +920,7 @@ export function StepLimits() {
               <span className="text-base leading-relaxed text-foreground">{item}</span>
               <Button
                 type="button"
-                variant="ghost"
+                variant="destructiveGhost"
                 size="sm"
                 className="shrink-0"
                 onClick={() => setItems((list) => list.filter((_, index) => index !== i))}
@@ -992,7 +990,6 @@ export function StepAvailability() {
     <BuilderStep
       title={t("sitterFlow.availability.title")}
       intro={t("sitterFlow.availability.intro")}
-      footNote={<DemoLine>{t("sitterFlow.availability.demoNote")}</DemoLine>}
       save={save}
       onSubmit={({ force }) => {
         const all = draft ? [...ranges, draft] : ranges;
@@ -1022,7 +1019,7 @@ export function StepAvailability() {
               </span>
               <Button
                 type="button"
-                variant="ghost"
+                variant="destructiveGhost"
                 size="sm"
                 className="shrink-0"
                 onClick={() => setRanges((list) => list.filter((_, index) => index !== i))}

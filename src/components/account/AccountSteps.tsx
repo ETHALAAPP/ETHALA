@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import FlowScreen from "@/components/shared/FlowScreen";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
 import { FieldShell } from "@/components/shared/fields";
-import { DemoLine } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PHONE_PREFIX } from "@/data/types";
@@ -114,7 +113,6 @@ export function NameStep({
             {t("common.continue")}
           </Button>
         }
-        footNote={<DemoLine>{t("request.name.storageNote")}</DemoLine>}
       >
         <form
           id={formId}
@@ -239,7 +237,6 @@ export function PhoneStep({
             {t("common.continue")}
           </Button>
         }
-        footNote={<DemoLine>{t("request.phone.demoNote")}</DemoLine>}
       >
         <form
           id={formId}

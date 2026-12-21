@@ -52,6 +52,21 @@ export type DemoStore = {
   syncFromStorage: () => void;
 };
 
+/* Set when a save is committed, until the current task ends (view state —
+   `dispatch`, e.g. the space chosen on /start — does not count). A navigation made
+   in the same tap as a save (ProfileRouter) must render together with it: the
+   screen being left would otherwise re-render with the new state first, and
+   a guard on it could redirect elsewhere before the new screen is shown. */
+let changedThisTask = false;
+export const stateChangedThisTask = () => changedThisTask;
+function markChanged() {
+  if (changedThisTask) return;
+  changedThisTask = true;
+  setTimeout(() => {
+    changedThisTask = false;
+  }, 0);
+}
+
 export function createDemoStore(): DemoStore {
   let state = loadState();
   /* The record exactly as this tab last saw it on disk — written by it, or
@@ -113,6 +128,7 @@ export function createDemoStore(): DemoStore {
     const written = writeState(next);
     if (!written.ok) return { ok: false, reason: "storage" };
     seenRaw = written.raw;
+    markChanged();
     publish(next);
     return { ok: true, state: next };
   };

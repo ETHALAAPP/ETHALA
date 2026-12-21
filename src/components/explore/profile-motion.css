@@ -146,21 +146,49 @@ html[data-tab-motion=page]::view-transition-new(tab-subnav) {
   animation-duration: 220ms;
   animation-timing-function: ease-in-out;
 }
+/* ETHALA 1.6: a views bar only ONE of the two pages has (Demandes → the
+   sitter's Accueil, which has none) is part of that page: it leaves or
+   arrives with it, on the page's own slide, duration and curve, instead of
+   blinking out on its own shorter fade over the moving pages. */
+html[data-tab-motion=page]::view-transition-old(tab-subnav):only-child,
+html[data-tab-motion=page]::view-transition-new(tab-subnav):only-child {
+  animation-duration: var(--navigation-duration);
+  animation-timing-function: cubic-bezier(.22,.8,.24,1);
+  animation-fill-mode: both;
+  mix-blend-mode: normal;
+}
+html[data-tab-motion=page]::view-transition-old(tab-subnav):only-child { animation-name: tab-slide-out; }
+html[data-tab-motion=page]::view-transition-new(tab-subnav):only-child { animation-name: tab-slide-in; }
 html[data-tab-motion=view]::view-transition-new(tab-subnav) { animation: none; }
 html[data-tab-motion=view]::view-transition-old(tab-subnav) { animation: none; opacity: 0; }
 
+/* The thread and profile have different headers. Fade them in place. */
+html[data-tab-motion=conversation] #root > .page-in { animation: none; }
+html[data-tab-motion=conversation] :is(.workspace-shell, [data-thread-screen]) > header {
+  view-transition-name: thread-header;
+}
+html[data-tab-motion=conversation] [data-thread-composer] { view-transition-name: thread-composer; }
 /* The booking detour shares the tab slide. Both navigation bars fade in place. */
 html[data-tab-motion=animal] .workspace-shell > header nav,
 html[data-tab-motion=animal] .workspace-shell > nav.fixed { view-transition-name: animal-nav; }
+html[data-tab-motion=conversation]::view-transition-group(thread-header),
+html[data-tab-motion=conversation]::view-transition-group(thread-composer),
+html[data-tab-motion=conversation]::view-transition-group(tab-subnav),
 html[data-tab-motion=animal]::view-transition-group(animal-nav),
 html[data-tab-motion=animal]::view-transition-group(tab-subnav) {
   animation: none;
   z-index: 2;
 }
+html[data-tab-motion=conversation]::view-transition-old(thread-header),
+html[data-tab-motion=conversation]::view-transition-old(thread-composer),
+html[data-tab-motion=conversation]::view-transition-old(tab-subnav),
 html[data-tab-motion=animal]::view-transition-old(animal-nav),
 html[data-tab-motion=animal]::view-transition-old(tab-subnav) {
   animation: profile-page-out var(--navigation-duration) ease-in-out both;
 }
+html[data-tab-motion=conversation]::view-transition-new(thread-header),
+html[data-tab-motion=conversation]::view-transition-new(thread-composer),
+html[data-tab-motion=conversation]::view-transition-new(tab-subnav),
 html[data-tab-motion=animal]::view-transition-new(animal-nav),
 html[data-tab-motion=animal]::view-transition-new(tab-subnav) {
   animation: profile-page-in var(--navigation-duration) ease-in-out both;
@@ -185,3 +213,127 @@ html[data-tab-motion=animal]::view-transition-new(animal-sheet) {
 /* The slide replaces the screen's own entrance and the views' fallback:
    switched off inline on the arriving element (Layout, SegmentPanel), not
    here — a rule removed at the end would replay the entrance. */
+
+/* The arrival after opening an account (onboarding/welcome-motion.ts): the
+   tab push above, from the last sign-up step to the owner's Accueil.
+   The pages carry different names, so neither morphs into the other: each
+   slides from where it stood. The bars never slide — the step's fade out in
+   place while the Accueil's fade in, on the same curve and duration. The
+   step's ground is captured on its own (its children are lifted out of it)
+   and fades over the Accueil's: the screen is never blank. The document root
+   is not captured, so the live Accueil is what lies underneath. */
+html[data-welcome-motion] { view-transition-name: none; }
+html[data-welcome-motion] [data-welcome-flow] { view-transition-name: welcome-ground; }
+html[data-welcome-motion] [data-welcome-flow] > main { view-transition-name: welcome-step; }
+html[data-welcome-motion] [data-welcome-flow] > :not(main):first-child { view-transition-name: welcome-step-top; }
+html[data-welcome-motion] [data-welcome-flow] > :not(main):last-child { view-transition-name: welcome-step-actions; }
+html[data-welcome-motion] .workspace-shell > main { view-transition-name: welcome-page; }
+html[data-welcome-motion] .workspace-shell > footer { view-transition-name: welcome-foot; }
+html[data-welcome-motion] .workspace-shell > header { view-transition-name: welcome-header; }
+html[data-welcome-motion] .workspace-shell > nav.fixed { view-transition-name: welcome-bar; }
+html[data-welcome-motion] .workspace-shell .workspace-tabs { view-transition-name: welcome-views; }
+html[data-welcome-motion]::view-transition { pointer-events: none; }
+html[data-welcome-motion]::view-transition-group(*) { animation: none; }
+html[data-welcome-motion]::view-transition-old(*),
+html[data-welcome-motion]::view-transition-new(*) {
+  animation-duration: var(--navigation-duration);
+  animation-timing-function: cubic-bezier(.22,.8,.24,1);
+  animation-fill-mode: both;
+  mix-blend-mode: normal;
+}
+html[data-welcome-motion]::view-transition-group(welcome-ground) { z-index: 0; }
+html[data-welcome-motion]::view-transition-group(welcome-step),
+html[data-welcome-motion]::view-transition-group(welcome-page),
+html[data-welcome-motion]::view-transition-group(welcome-foot) { z-index: 1; }
+html[data-welcome-motion]::view-transition-group(welcome-step-top),
+html[data-welcome-motion]::view-transition-group(welcome-step-actions),
+html[data-welcome-motion]::view-transition-group(welcome-header),
+html[data-welcome-motion]::view-transition-group(welcome-views),
+html[data-welcome-motion]::view-transition-group(welcome-bar) { z-index: 2; }
+html[data-welcome-motion]::view-transition-old(welcome-step) { animation-name: tab-slide-out; }
+html[data-welcome-motion]::view-transition-new(welcome-page),
+html[data-welcome-motion]::view-transition-new(welcome-foot) { animation-name: tab-slide-in; }
+html[data-welcome-motion]::view-transition-old(welcome-ground),
+html[data-welcome-motion]::view-transition-old(welcome-step-top),
+html[data-welcome-motion]::view-transition-old(welcome-step-actions) { animation-name: profile-page-out; }
+html[data-welcome-motion]::view-transition-new(welcome-header),
+html[data-welcome-motion]::view-transition-new(welcome-views),
+html[data-welcome-motion]::view-transition-new(welcome-bar) { animation-name: profile-page-in; }
+
+/* Any other change of screen (ProfileRouter `screenMotion`): the same push.
+   Two phases, so the leaving and arriving pages carry different names and
+   never morph into each other: `out` names the old screen before its picture
+   is taken, `in` the new one before its own. The bars keep ONE name in both
+   phases: a bar both screens share is a pair that stays in place and only
+   cross-fades what changed in it (the default plus-lighter blend keeps
+   identical pixels whole); a bar only one screen has fades in or out. A
+   journey step's ground fades over the live screen under it: never blank. */
+html[data-screen-motion] { view-transition-name: none; }
+html[data-screen-motion="out"] .workspace-shell > main,
+html[data-screen-motion="out"] [data-screen-flow] > main { view-transition-name: screen-page-out; }
+html[data-screen-motion="out"] .workspace-shell > footer { view-transition-name: screen-foot-out; }
+html[data-screen-motion="out"] [data-screen-root] { view-transition-name: screen-ground-out; }
+html[data-screen-motion="in"] .workspace-shell > main,
+html[data-screen-motion="in"] [data-screen-flow] > main { view-transition-name: screen-page-in; }
+html[data-screen-motion="in"] .workspace-shell > footer { view-transition-name: screen-foot-in; }
+/* A step's back/progress bar and its action bar: one name in both phases,
+   so from one step to the next they stay in place like the shell's bars. */
+html[data-screen-motion] [data-screen-flow] > :not(main):first-child { view-transition-name: screen-top; }
+html[data-screen-motion] [data-screen-flow] > :not(main):last-child { view-transition-name: screen-actions; }
+html[data-screen-motion] .workspace-shell > header { view-transition-name: screen-header; }
+html[data-screen-motion] .workspace-shell > nav.fixed { view-transition-name: screen-bar; }
+html[data-screen-motion] .workspace-shell .workspace-tabs { view-transition-name: screen-views; }
+html[data-screen-motion]::view-transition { pointer-events: none; }
+html[data-screen-motion]::view-transition-group(*) {
+  animation-duration: var(--navigation-duration);
+  animation-timing-function: cubic-bezier(.22,.8,.24,1);
+}
+html[data-screen-motion]::view-transition-old(*),
+html[data-screen-motion]::view-transition-new(*) {
+  animation-duration: var(--navigation-duration);
+  animation-timing-function: cubic-bezier(.22,.8,.24,1);
+  animation-fill-mode: both;
+}
+html[data-screen-motion]::view-transition-group(screen-ground-out) { z-index: 0; animation: none; }
+html[data-screen-motion]::view-transition-group(screen-page-out),
+html[data-screen-motion]::view-transition-group(screen-page-in),
+html[data-screen-motion]::view-transition-group(screen-foot-out),
+html[data-screen-motion]::view-transition-group(screen-foot-in) { z-index: 1; animation: none; }
+html[data-screen-motion]::view-transition-group(screen-header),
+html[data-screen-motion]::view-transition-group(screen-bar),
+html[data-screen-motion]::view-transition-group(screen-views),
+html[data-screen-motion]::view-transition-group(screen-top),
+html[data-screen-motion]::view-transition-group(screen-actions) { z-index: 2; }
+html[data-screen-motion]::view-transition-old(screen-page-out),
+html[data-screen-motion]::view-transition-old(screen-foot-out) { animation-name: tab-slide-out; mix-blend-mode: normal; }
+html[data-screen-motion]::view-transition-new(screen-page-in),
+html[data-screen-motion]::view-transition-new(screen-foot-in) { animation-name: tab-slide-in; mix-blend-mode: normal; }
+html[data-screen-motion]::view-transition-old(screen-ground-out) { animation-name: profile-page-out; mix-blend-mode: normal; }
+html[data-screen-motion]::view-transition-old(screen-top):only-child,
+html[data-screen-motion]::view-transition-old(screen-actions):only-child,
+html[data-screen-motion]::view-transition-old(screen-header):only-child,
+html[data-screen-motion]::view-transition-old(screen-bar):only-child,
+html[data-screen-motion]::view-transition-old(screen-views):only-child { animation-name: profile-page-out; }
+html[data-screen-motion]::view-transition-new(screen-top):only-child,
+html[data-screen-motion]::view-transition-new(screen-actions):only-child,
+html[data-screen-motion]::view-transition-new(screen-header):only-child,
+html[data-screen-motion]::view-transition-new(screen-bar):only-child,
+html[data-screen-motion]::view-transition-new(screen-views):only-child { animation-name: profile-page-in; }
+
+/* The entrance for a screen shown in the same tap as a save (ProfileRouter
+   `enterMotion`): no picture of the screen left, so only the arrival moves.
+   A views-bar page (its own `page-in` is off) slides its content in under the
+   bar; other screens keep their `page-in`. The bars the screen left did not
+   have fade in: the shell's after a journey step, a step's after the shell. */
+html[data-screen-enter] .workspace-shell .workspace-tabs ~ * {
+  animation: screen-enter var(--navigation-duration) cubic-bezier(.22,.8,.24,1) backwards;
+}
+html[data-screen-enter="from-screen"] .workspace-shell > header,
+html[data-screen-enter="from-screen"] .workspace-shell > nav.fixed,
+html[data-screen-enter="from-screen"] .workspace-shell .workspace-tabs,
+html[data-screen-enter="from-shell"] .has-pinned-action:has(> main) > :not(main) {
+  animation: profile-page-in var(--navigation-duration) cubic-bezier(.22,.8,.24,1) backwards;
+}
+@keyframes screen-enter {
+  from { transform: translateX(calc(32% * var(--enter-dir, 1))); opacity: 0; }
+}

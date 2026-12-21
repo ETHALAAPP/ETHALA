@@ -8,7 +8,6 @@ import { ArrowRight, Check } from "lucide-react";
 import FlowScreen from "@/components/shared/FlowScreen";
 import { ACTION_LINK } from "@/components/shared/link-styles";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
-import { DemoNotice } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -264,7 +263,6 @@ export default function ApplySubmit() {
             )}
           </FeedbackReveal>
           <SaveFeedback save={action.save} onRetry={action.retry} />
-          <DemoNotice compact title={t("admission.submit.demoTitle")} body={t("admission.submit.demoBody")} />
         </div>
       </FlowScreen>
     </>

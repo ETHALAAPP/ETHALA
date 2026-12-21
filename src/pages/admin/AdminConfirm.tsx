@@ -53,7 +53,7 @@ export default function AdminConfirm({
   /** When set, the dialog asks for the reason itself. */
   reason?: ReasonField;
   confirm: string;
-  /** « ending »: terracotta, for a refusal or a suspension. */
+  /** « ending »: red, for a refusal or a suspension. */
   tone?: "default" | "ending";
   /** Returns whether the decision was written. */
   onConfirm: (reason: string) => boolean;
@@ -146,7 +146,7 @@ export default function AdminConfirm({
         {save && onRetry && <SaveFeedback save={save} onRetry={onRetry} />}
         <AlertDialogFooter className="gap-2 sm:space-x-0">
           <AlertDialogCancel className="mt-0">{t("common.cancel")}</AlertDialogCancel>
-          <Button type="button" variant={tone === "ending" ? "ending" : "default"} onClick={commit}>
+          <Button type="button" variant={tone === "ending" ? "destructive" : "default"} onClick={commit}>
             {confirm}
           </Button>
         </AlertDialogFooter>

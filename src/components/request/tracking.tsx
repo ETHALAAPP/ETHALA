@@ -1,13 +1,13 @@
+import { SHEET_SECTION, TrackingPanel, type PanelStep } from "@/components/requests/RequestDetail";
 import { useEffect, useId, useState, type ReactNode, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { Ban, CalendarDays, CalendarX, FlaskConical, MapPin, MessageCircle, Star, Undo2, UserRound, X } from "lucide-react";
+import { Ban, CalendarDays, CalendarX, MapPin, MessageCircle, Star, Undo2, UserRound, X } from "lucide-react";
 
 import { CARE_ICON } from "@/components/icons/domain-icons";
 import { AnimalPortrait } from "@/components/illustrations/animals";
 import { KindTag } from "@/components/posts/post-ui";
 import { categoryText, petFacts } from "@/components/request/pet-facts";
-import { Rail, type RailStep } from "@/components/shared/Rail";
 import StatusBadge, { type StatusKey } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -96,11 +96,11 @@ export function ChosenSitter({
   const place = sitter ? placeName(sitter, lng) : null;
   const location = sitter && place ? (sitter.communeCode ? place : t("location.wilayaOnly", { name: place })) : null;
   return (
-    <section aria-labelledby="tracking-sitter" className="rounded-3xl bg-card p-4 shadow-card md:p-5">
-      <h2 id="tracking-sitter" className="text-sm font-medium text-muted-foreground">
+    <section aria-labelledby="tracking-sitter" className={SHEET_SECTION}>
+      <h2 id="tracking-sitter" className="text-title font-semibold text-foreground">
         {title}
       </h2>
-      <div className="mt-3 flex items-center gap-3.5">
+      <div className="mt-4 flex items-center gap-3.5">
         {sitter?.photoUrl ? (
           <img src={sitter.photoUrl} alt="" className="size-14 shrink-0 rounded-full object-cover" />
         ) : (
@@ -151,7 +151,8 @@ export function ChosenSitter({
   );
 }
 
-/** What was asked: the service, the dates, the owner's area and the needs. */
+/** What was asked, as two sections: the care (service, dates, the owner's
+ *  area) and the animal (its facts, then the needs and constraints). */
 export function CareFacts({
   pet,
   careType,
@@ -159,6 +160,8 @@ export function CareFacts({
   area,
   needs,
   children,
+  extra,
+  needsTitle,
 }: {
   pet: SharedPet;
   careType: CareType;
@@ -168,6 +171,9 @@ export function CareFacts({
   needs: string;
   /** An action on what was asked (« Modifier la garde ou les dates »). */
   children?: ReactNode;
+  /** Something more about the care (who published it), under its facts. */
+  extra?: ReactNode;
+  needsTitle?: string;
 }) {
   const { t } = useTranslation();
   const lng = useAppLocale();
@@ -179,35 +185,35 @@ export function CareFacts({
     ...(area ? [{ key: "zone", icon: MapPin, label: t("request.summary.ownerZone"), value: area }] : []),
   ];
   return (
-    <section aria-labelledby="tracking-facts">
-      <h2 id="tracking-facts" className="text-title font-semibold text-foreground">
-        {t("tracking.factsTitle")}
-      </h2>
-      <dl className="mt-4 grid gap-x-4 gap-y-4 sm:grid-cols-3">
-        {rows.map(({ key, icon: Icon, label, value }) => (
-          <div key={key} className="flex min-w-0 items-start gap-3">
-            <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
-              <Icon className="size-5" />
-            </span>
-            <div className="min-w-0">
-              <dt className="text-caption text-muted-foreground">{label}</dt>
-              <dd className="mt-0.5 break-words text-ui font-semibold text-foreground">
-                <bdi>{value}</bdi>
-              </dd>
+    <>
+      <section aria-labelledby="tracking-facts" className={SHEET_SECTION}>
+        <h2 id="tracking-facts" className="text-title font-semibold text-foreground">
+          {t("tracking.careTitle")}
+        </h2>
+        <dl className="mt-4 grid gap-x-4 gap-y-4 sm:grid-cols-3">
+          {rows.map(({ key, icon: Icon, label, value }) => (
+            <div key={key} className="flex min-w-0 items-start gap-3">
+              <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
+                <Icon className="size-5" />
+              </span>
+              <div className="min-w-0">
+                <dt className="text-caption text-muted-foreground">{label}</dt>
+                <dd className="mt-0.5 break-words text-ui font-semibold text-foreground">
+                  <bdi>{value}</bdi>
+                </dd>
+              </div>
             </div>
-          </div>
-        ))}
-      </dl>
-      <div className="mt-5">
-        <h3 className="text-ui font-semibold text-foreground">{t("request.summary.needs")}</h3>
-        <p dir="auto" className="mt-1 max-w-[64ch] whitespace-pre-line text-base leading-relaxed text-foreground">
-          {needs}
-        </p>
-      </div>
-      {facts.length > 0 && (
-        <div className="mt-5">
-          <h3 className="text-ui font-semibold text-foreground">{t("request.summary.aboutPet", { name: isolate(pet.name) })}</h3>
-          <dl className="mt-2 grid gap-x-4 gap-y-2 sm:grid-cols-2">
+          ))}
+        </dl>
+        {extra}
+        {children}
+      </section>
+      <section aria-labelledby="tracking-pet" className={SHEET_SECTION}>
+        <h2 id="tracking-pet" className="text-title font-semibold text-foreground">
+          {t("tracking.petTitle")}
+        </h2>
+        {facts.length > 0 && (
+          <dl className="mt-4 grid gap-x-4 gap-y-2 sm:grid-cols-2">
             {facts.map((fact) => (
               <div key={fact.key} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-border/70 pb-2 sm:block sm:border-0 sm:pb-0">
                 <dt className="text-sm text-muted-foreground">{fact.label}</dt>
@@ -217,10 +223,13 @@ export function CareFacts({
               </div>
             ))}
           </dl>
-        </div>
-      )}
-      {children}
-    </section>
+        )}
+        <h3 className="mt-5 text-ui font-semibold text-foreground">{needsTitle ?? t("request.summary.needs")}</h3>
+        <p dir="auto" className="mt-1 max-w-[64ch] whitespace-pre-line text-base leading-relaxed text-foreground">
+          {needs}
+        </p>
+      </section>
+    </>
   );
 }
 
@@ -243,7 +252,13 @@ export function CareTimeline({
   kind,
   hints = {},
   endingBody,
+  children,
+  focus,
 }: {
+  children?: ReactNode;
+  /** The step to open on when it, not the current one, holds what the
+      owner has to do now (confirming the care took place). */
+  focus?: TrackStepKey | null;
   steps: TrackStep[];
   ending: TrackEnding | null;
   kind: "direct" | "post";
@@ -262,46 +277,63 @@ export function CareTimeline({
         ? t(`tracking.step.${step.key}.${kind}`)
         : t(`tracking.step.${step.key}`);
   const EndIcon = ending ? ENDING_ICON[ending.key] : null;
-  /* « Le Fil » (1.5): the steps sit on the rail; each says its state in
-     words under its label, the knot only repeats it. */
-  const railSteps: RailStep[] = steps.map((step) => ({
-    key: step.key,
-    state: step.state,
-    label: label(step),
-    stateText: (
-      <>
-        {t(`tracking.state.${step.state}`)}
-        {step.at && (
-          <>
-            <span aria-hidden="true"> · </span>
-            <time dateTime={step.at}>{dayOf(step.at, lng)}</time>
-          </>
-        )}
-      </>
-    ),
-    hint: hints[step.key],
-  }));
-  return (
-    <section aria-labelledby="tracking-timeline">
-      <h2 id="tracking-timeline" className="text-title font-semibold text-foreground">
-        {t("tracking.title")}
-      </h2>
-      <Rail
-        className="mt-3"
-        steps={railSteps}
-        ending={
-          ending && EndIcon
-            ? {
-                icon: <EndIcon />,
-                label: t(`tracking.ending.${ending.key}`),
-                stateText: ending.at ? <time dateTime={ending.at}>{dayOf(ending.at, lng)}</time> : undefined,
-                body: endingBody,
-              }
-            : null
-        }
-      />
-    </section>
-  );
+  /* One step at a time, as on the booking panel: what the step is, when it
+     was reached, and what it asks of the owner (its hint). */
+  const panelSteps: PanelStep[] = steps.map((step) => {
+    const hint = hints[step.key];
+    return {
+      key: step.key,
+      label: label(step),
+      state: step.state,
+      hint: t(`tracking.state.${step.state}`),
+      /* A step to come opens only when it has something to say (« you can
+         confirm it from … »); otherwise it is locked, as on the booking form. */
+      locked: step.state === "upcoming" && !hint,
+      body: (
+        <>
+          <p className="text-sm text-muted-foreground first-letter:uppercase">
+            {t(`tracking.state.${step.state}`)}
+            {step.at && (
+              <>
+                <span aria-hidden="true"> · </span>
+                <time dateTime={step.at}>{dayOf(step.at, lng)}</time>
+              </>
+            )}
+          </p>
+          {hint && <div className="mt-3 max-w-[60ch] text-base leading-relaxed text-foreground">{hint}</div>}
+        </>
+      ),
+    };
+  });
+  /* An ending replaces the steps that will never come, in terracotta — an
+     outcome, not an error. */
+  if (ending && EndIcon) {
+    panelSteps.push({
+      key: "ending",
+      label: t(`tracking.ending.${ending.key}`),
+      state: "done",
+      body: (
+        <div className="flex items-start gap-3">
+          <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
+            <EndIcon className="size-5" />
+          </span>
+          <div className="min-w-0">
+            {ending.at && (
+              <p className="text-sm text-muted-foreground">
+                <time dateTime={ending.at}>{dayOf(ending.at, lng)}</time>
+              </p>
+            )}
+            {endingBody && <div className="mt-1 max-w-[60ch] text-base leading-relaxed text-foreground">{endingBody}</div>}
+          </div>
+        </div>
+      ),
+    });
+  }
+  const current = steps.findIndex((step) => step.state === "current");
+  const lastDone = panelSteps.map((step) => step.state).lastIndexOf("done");
+  const focused = focus ? steps.findIndex((step) => step.key === focus) : -1;
+  const initial = ending ? panelSteps.length - 1 : focused >= 0 ? focused : current >= 0 ? current : Math.max(0, lastDone);
+  return <TrackingPanel title={t("request.review.title")} steps={panelSteps} initial={initial} footer={children} />;
 }
 
 /* ------------------------------------------------------------- review */
@@ -356,18 +388,12 @@ export function CareReview({
       <h2 id={`${id}-title`} ref={headingRef} tabIndex={-1} className="text-title font-semibold text-foreground focus:outline-none">
         {t("tracking.review.title")}
       </h2>
-      <p className="mt-2 flex items-start gap-2 rounded-2xl bg-sand/70 p-3 text-sm text-foreground">
-        <FlaskConical className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        <span>
-          <span className="font-semibold">{t("tracking.review.simTitle")}</span> {t("tracking.review.simBody", { name: isolate(sitterName) })}
-        </span>
-      </p>
 
       {review ? (
         <div className="mt-4">
           <p className="flex items-center gap-1" aria-label={t("tracking.review.stars", { count: review.rating })} role="img">
             {RATINGS.map((n) => (
-              <Star key={n} aria-hidden="true" className={cn("size-5", n <= review.rating ? "fill-primary text-primary" : "text-input")} />
+              <Star key={n} aria-hidden="true" className={cn("rating-star size-5", n <= review.rating && "fill-current")} />
             ))}
           </p>
           {review.body && (
@@ -423,8 +449,8 @@ export function CareReview({
                     aria-hidden="true"
                     className={cn(
                       "size-7 transition-[color,fill,transform] duration-150 ease-out group-active:scale-90",
-                      /* A selection: teal, the selection colour. */
-                      rating !== null && n <= rating ? "fill-primary text-primary" : "text-muted-foreground",
+                      "rating-star",
+                      rating !== null && n <= rating && "fill-current",
                     )}
                   />
                   <span className="sr-only">{t("tracking.review.stars", { count: n })}</span>

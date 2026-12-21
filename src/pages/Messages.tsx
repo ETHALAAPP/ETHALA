@@ -19,7 +19,6 @@ import { AnimalPortrait } from "@/components/illustrations/animals";
 import EmptyState from "@/components/shared/EmptyState";
 import Segmented, { SegmentPanel } from "@/components/shared/Segmented";
 import { LIST_GROUP, REGISTER_ROW } from "@/components/shared/register";
-import { DemoNotice } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { lastMessage, unreadCount, type Conversation, type ConversationSide } from "@/data/conversations";
 import { notificationsFor, type LocalNotification } from "@/data/notifications";
@@ -120,7 +119,6 @@ export default function Messages() {
           {split ? (
             <div className="grid grid-cols-[21rem_minmax(0,1fr)] items-start gap-6 xl:grid-cols-[23rem_minmax(0,1fr)] xl:gap-8">
               <div className="min-w-0">
-                <DemoNotice compact className="mb-4" title={t("messages.local.title")} body={t("messages.local.body")} />
                 <ConversationList conversations={conversations} side={side} selected={selected} rail />
               </div>
               <div className="sticky top-[10.125rem] h-[calc(100dvh-15.5rem)] max-h-[54rem] min-h-[28rem]">
@@ -133,9 +131,6 @@ export default function Messages() {
             </div>
           ) : tab === "conversations" ? (
             <>
-              {/* Short, at full contrast, and only where it applies: the
-                  Notifications view carries its own « nothing is sent » line. */}
-              <DemoNotice compact className="mb-5" title={t("messages.local.title")} body={t("messages.local.body")} />
               <ConversationList conversations={conversations} side={side} selected={null} rail={false} />
             </>
           ) : (
@@ -312,7 +307,6 @@ function NotificationList({ items }: { items: LocalNotification[] }) {
       <p className="mb-3 flex items-start gap-2 px-1 text-sm text-muted-foreground">
         <BellRing className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         <span>
-          {t("notifications.note")}{" "}
           <Link to="/settings/notifications" className="font-semibold text-primary underline underline-offset-4">
             {t("notifications.preferences")}
           </Link>

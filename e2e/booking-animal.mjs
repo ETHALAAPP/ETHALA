@@ -34,6 +34,7 @@ for (const width of [1318, 390]) {
   await next();
   await form.getByRole("checkbox", { name: /Je ne connais pas son âge/ }).click();
   await next();
+  await form.getByRole("radio", { name: "Mâle", exact: true }).click();
   await next();
   await creation.getByText("Ignorer", { exact: true }).click();
   await form.locator("textarea").fill("Promenade le matin");

@@ -469,7 +469,7 @@ function SitterRow({ row, lng }: { row: Row; lng: ReturnType<typeof useAppLocale
         </span>
         <span className="max-md:col-start-2 max-md:row-start-2 max-md:justify-self-end">
           {(!suspended || eligible) && (
-            <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+            <Button variant="outline" size="sm" className={suspended ? undefined : "text-destructive"} onClick={() => setOpen(true)}>
               {suspended ? t("admin.sitters.reinstate") : t("admin.sitters.suspend")}
             </Button>
           )}
@@ -572,7 +572,7 @@ function ReviewRow({ id, sitter, author, rating, body }: { id: string; sitter: s
           {t("admin.reviews.about", { sitter: isolate(sitter), author: isolate(author) })}
         </p>
         <span className="inline-flex items-center gap-1 text-sm text-foreground">
-          <Star className="size-4 fill-current text-foreground" aria-hidden="true" />
+          <Star className="rating-star size-4 fill-current" aria-hidden="true" />
           {t("admin.reviews.rating", { rating })}
         </span>
       </div>

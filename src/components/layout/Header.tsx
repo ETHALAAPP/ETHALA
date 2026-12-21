@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
+import { useWorkspaceTab } from "./use-workspace-tab";
 import { TOP_BAR, TOP_BAR_ROW } from "@/components/shared/top-bar";
 import { navBadge, hasSession, WELCOME_PATH } from "@/data/navigation";
 import type { Workspace } from "@/data/workspace";
@@ -47,12 +48,9 @@ export default function Header({
 }) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const { state, dispatch } = useDemo();
+  const { state } = useDemo();
   const all = workspaceDestinations(workspace, navContext);
-  /* Same rule as the bar: using this space's navigation is choosing it. */
-  const choose = () => {
-    if (state.activeWorkspace !== workspace) dispatch({ type: "setWorkspace", workspace });
-  };
+  const choose = useWorkspaceTab(workspace);
   const navigable = isNavigable(all);
   const destinations = navigable ? all : [];
   const signedIn = hasSession(state);

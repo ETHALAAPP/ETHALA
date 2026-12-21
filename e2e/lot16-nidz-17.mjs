@@ -110,7 +110,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   await page.getByLabel("Mobile number").fill("550123456");
   await btn(page, "Continue").click();
   await page.waitForURL(/\/register\/code/);
-  check("code: says no SMS was sent", await page.getByText("No SMS was sent").isVisible());
+  check("code: explains how to proceed", await page.getByText("Enter any six digits of your choice.").isVisible());
   /* Updated in ETHALA 1.5 (OWN-003): the other half — nothing on the step may
      say a code was sent (the field's label used to read « Code sent to … »). */
   const codeText = await page.locator("body").innerText();
@@ -174,66 +174,18 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   await page.goto(`${BASE}/sitters/amina-b`);
   check("public profiles stay readable signed out", /\/sitters\/amina-b/.test(page.url()));
   await page.goto(`${BASE}/register`);
-  check("one account per device: opening another offers to sign in", await page.getByText(/An account already exists on this device/).isVisible());
+  check("existing account: opening another offers to sign in", await page.getByText(/An account already exists for/).isVisible());
   await page.goto(`${BASE}/login`);
   await btn(page, "Continue as Lina K.").click();
   check("signing in returns to the last space's home", /\/sitter\/feed/.test(page.url()));
   await context.close();
 }
 
-/* ------------------------------------ 5. the animal grid and its selection */
-{
-  const { context, page } = await open({ state: state() });
-  await page.goto(`${BASE}/owner/need/pet`);
-  const cards = page.locator("button[aria-pressed]");
-  check("13 animals plus « Other », dog, cat and bird first", (await cards.count()) === 14 && (await cards.nth(0).innerText()).includes("Dog") && (await cards.nth(2).innerText()).includes("Bird") && (await cards.nth(13).innerText()).includes("Other"));
-  check("three cards per row", await page.evaluate(() => {
-    const b = [...document.querySelectorAll("button[aria-pressed]")].slice(0, 4).map((e) => e.getBoundingClientRect().top);
-    return b[0] === b[1] && b[1] === b[2] && b[3] > b[0];
-  }));
-  check("Continue is disabled with nothing chosen", await btn(page, "Continue").isDisabled());
-  check("no settings gear on the step", (await page.getByRole("link", { name: "Settings" }).count()) === 0);
-  await btn(page, "Rabbit").click();
-  await page.waitForTimeout(350);
-  const rabbit = btn(page, "Rabbit");
-  check("selection is announced and marked with a check only", (await rabbit.getAttribute("aria-pressed")) === "true" &&
-    await rabbit.evaluate(e => !!e.querySelector("[data-chosen] svg") && e.innerText.trim() === "Rabbit"));
-  check("other cards recede without losing their names", await btn(page,"Cat").evaluate(e=>{
-    const style = getComputedStyle(e.firstElementChild);
-    return style.filter === "blur(1.5px)" && Number(style.opacity) === .75;
-  }));
-  await rabbit.click();
-  check("tapping it again deselects it", (await page.locator('button[aria-pressed="true"]').count()) === 0 && (await page.locator("[data-chosen]").count()) === 0);
-  await btn(page, "Other").click();
-  await btn(page, "Continue").click();
-  check("« Other » needs a name before continuing", /need\/pet/.test(page.url()) && (await page.getByRole("alert").count()) > 0);
-  await btn(page, "Ferret").click();
-  await btn(page, "Continue").click();
-  check("a ferret (no useful classification) skips the breed step", /need\/about/.test(page.url()));
-  await page.getByRole("heading", { name: "Name, age and photo" }).waitFor();
-  // The photo help mentions reducing the image's size. Only look for a size question.
-  check("no dog-size question anywhere on the step", (await page.locator("form").getByText(/^size$|dog(?:['’]s)? size|how (?:big|large)/i).count()) === 0);
-  await page.goBack();
-  await btn(page, "Rabbit").click();
-  await btn(page, "Continue").click();
-  await page.waitForURL(/need\/breed/);
-  check("a rabbit gets the breed step", /need\/breed/.test(page.url()) && (await page.getByRole("heading", { name: "Breed" }).isVisible()));
-  await page.getByPlaceholder("Search for a breed…").fill("lion");
-  check("the breed list is searchable", (await page.getByRole("radio").count()) === 1);
-  await page.getByPlaceholder("Search for a breed…").fill("");
-  await btn(page, "I don't know").click();
-  check("« I don't know » skips to the next step", /need\/about/.test(page.url()));
-  await page.getByLabel("What is your animal called?").fill("Noisette");
-  await page.getByRole("checkbox", { name: "I don't know its age" }).click();
-  await btn(page, "Continue").click();
-  await page.waitForURL(/need\/needs/);
-  await btn(page, "Nothing to report").click();
-  await page.waitForURL(/need\/location/);
-  const s = await stored(page);
-  const pet = s?.pets?.[0];
-  check("the animal is saved once its needs are answered", pet?.name === "Noisette" && pet?.species === "rabbit" && pet?.needsStatus === "nothing" && pet?.ageInfo?.status === "unknown");
-  await context.close();
-}
+/* ------------------------------------ 5. the animal grid and its selection
+   Retired with the « Votre animal » page (/owner/need/pet), removed: an
+   animal is added from Mes animaux, and the address now forwards there. The
+   grid's selection (check only, others recede, deselection) is still covered
+   on the Accueil's « Ajouter un animal » panel by e2e/animal-cards.mjs. */
 
 /* --------------------------------------------------------- 6. location */
 {
@@ -377,7 +329,8 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   const conversation = { id: "c1", sitterId: "my-profile", ownerName: "Lina K.", createdAt: T1, context: { pet: null, careType: null, dates: null, communeCode: null }, messages: [{ id: "m1", author: "sitter", text: "Hello", createdAt: T1 }], seen: { owner: null, sitter: T1 } };
   const { context, page } = await open({ state: state({ conversations: [conversation], capabilities: { owner: true, sitter: true }, sitter: sitter() }) });
   await page.goto(`${BASE}/settings`);
-  check("Settings: seven categories", (await page.locator("main nav a").count()) === 7);
+  /* Updated in ETHALA 1.6: eight sections in three categories. */
+  check("Settings: eight sections", (await page.locator("main nav a").count()) === 8);
   await page.goto(`${BASE}/messages?tab=notifications`);
   const before = await page.locator("main ul li").count();
   await page.goto(`${BASE}/settings/notifications`);
@@ -393,8 +346,8 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   await page.getByRole("alertdialog").getByRole("button", { name: "Block" }).click();
   await page.goto(`${BASE}/search?species=dog`);
   check("a blocked sitter no longer appears in results", (await page.getByRole("heading", { name: "Amina B." }).count()) === 0);
-  await page.goto(`${BASE}/settings/security`);
-  check("…and can be unblocked in Security and privacy", await btn(page, "Unblock").isVisible());
+  await page.goto(`${BASE}/settings/privacy`);
+  check("…and can be unblocked in Privacy and data", await btn(page, "Unblock").isVisible());
   await context.close();
 }
 

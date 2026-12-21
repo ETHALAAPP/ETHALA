@@ -245,6 +245,8 @@
 }
 
 @layer components {
+  .rating-star { color: #F2A624; }
+
   /* The 1.4 containers. One card per idea; never a card in a card. */
   .surface {
     @apply rounded-xl bg-card text-card-foreground shadow-card;
@@ -290,18 +292,6 @@
     }
     to { opacity: 1; transform: none; }
   }
-  /* The arrival after opening an account (onboarding/welcome-motion.ts):
-     the last step settles back and fades while the Accueil rises into place,
-     its ground taking over from the neutral paper. Once per account. */
-  html[data-welcome-motion]::view-transition-group(root) { animation-duration: 560ms; }
-  html[data-welcome-motion]::view-transition-old(root) {
-    animation: welcome-out 280ms cubic-bezier(.4,0,1,1) both;
-  }
-  html[data-welcome-motion]::view-transition-new(root) {
-    animation: welcome-in 560ms cubic-bezier(.23,1,.32,1) 40ms both;
-  }
-  @keyframes welcome-out { to { opacity: 0; transform: scale(.985); } }
-  @keyframes welcome-in { from { opacity: 0; transform: translateY(18px) scale(.995); } }
   body { overflow-x: clip; }
   .flow-steps { --form-width: 560px; }
   .flow-steps.flow-wide { --form-width: 720px; }

@@ -33,9 +33,7 @@ const buttonVariants = cva(
         /* The one action colour. */
         default: "bg-primary text-primary-foreground shadow-pill hover:bg-primary-hover",
         destructive: "bg-destructive text-destructive-foreground shadow-pill hover:bg-destructive/90",
-        /* « Le Fil » ending action (1.5): cancel, withdraw, refuse, suspend —
-           only as the commit inside a confirmation, never a page's primary. */
-        ending: "bg-brand text-brand-foreground shadow-pill hover:bg-brand-hover",
+        destructiveGhost: "text-destructive hover:bg-destructive/10 hover:text-destructive",
         /* A white pill. On the mist ground it lifts on its own shadow; inside
            a white card the input-coloured ring carries the boundary. */
         outline:

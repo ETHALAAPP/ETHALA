@@ -94,7 +94,6 @@ export default function PortfolioSection({
         })}
       </ul>
 
-      {!isDemoFixture && !items.some(item => item.imageUrl) && <p className="mt-5 max-w-[64ch] text-sm text-muted-foreground">{t("portfolio.noPhotos")}</p>}
     </section>
   );
 }

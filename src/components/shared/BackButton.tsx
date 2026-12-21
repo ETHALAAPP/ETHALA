@@ -2,8 +2,9 @@ import { useContext } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 
-import ExpandingButton from "@/components/shared/ExpandingButton";
+import ExpandingButton, { ExpandingContent } from "@/components/shared/ExpandingButton";
 import { BackSlotContext } from "@/components/shared/top-bar";
 import { useBack } from "@/hooks/use-back";
 import { cn } from "@/lib/utils";
@@ -29,10 +30,8 @@ import { cn } from "@/lib/utils";
  *    which scrolls under the bar's ground rather than under the button.
  *  - **Direction.** `ArrowLeft` is mirrored under `dir="rtl"`, so it points
  *    back rather than pointing left.
- *  - **An accessible name.** The control is icon-only; the name is carried by
- *    `sr-only` text. A screen that can say where back goes ("Retour aux
- *    résultats") passes it as `label` — it is still the name assistive
- *    technology announces, and the tooltip a mouse user gets.
+ *  - **An accessible name.** The destination is announced even while the
+ *    visible label is collapsed.
  *
  * `fallback` is required, not optional. See `useBack`: a deep link or a guard
  * redirect leaves nothing in history, and a back control that silently does
@@ -41,44 +40,42 @@ import { cn } from "@/lib/utils";
  */
 export default function BackButton({
   fallback,
-  expand = false,
   label,
   className,
 }: {
   /** Where back goes when there is no ETHALA history to pop — a deep link, a
       fresh tab, or a screen arrived at through `<Navigate replace>`. */
   fallback: string;
-  expand?: boolean;
   /** Overrides the generic name when a screen can say something better, e.g.
       "Back to results". */
   label?: string;
   className?: string;
 }) {
-  const { t } = useTranslation();
   const goBack = useBack(fallback);
   const slot = useContext(BackSlotContext);
-  const name = label ?? t("common.back");
+  const button = <BackControl onClick={goBack} label={label} className={className} />;
+  return slot ? createPortal(button, slot) : button;
+}
+
+/** Local step controls stay inside their panel instead of using the header portal. */
+export function BackControl(props: { label?: string; className?: string } & (
+  { onClick: () => void } | { to: string; replace?: boolean }
+)) {
+  const { t } = useTranslation();
+  const name = props.label ?? t("common.back");
 
   const icon = <ArrowLeft className="size-5 rtl:-scale-x-100" strokeWidth={2.25} aria-hidden="true" />;
   const appearance = cn(
-    "shrink-0 rounded-full bg-card text-foreground shadow-pill",
+    "w-fit shrink-0 justify-self-start whitespace-nowrap rounded-full bg-card text-foreground shadow-pill",
     "transition-[transform,background-color] duration-150 ease-out hover:bg-secondary active:scale-[0.97]",
     "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-[3px]",
-    className,
+    props.className,
   );
-  const button = expand ? (
-    <ExpandingButton icon={icon} label={name} onClick={goBack} className={appearance} />
-  ) : (
-    <button
-      type="button"
-      onClick={goBack}
-      title={name}
-      className={cn("inline-flex size-11 items-center justify-center", appearance)}
-    >
-      {icon}
-      <span className="sr-only">{name}</span>
-    </button>
+  if ("to" in props) return (
+    <Link to={props.to} replace={props.replace} aria-label={name}
+      className={cn("expanding-button min-h-11 max-w-full text-sm font-semibold", appearance)}>
+      <ExpandingContent icon={icon} label={name} />
+    </Link>
   );
-
-  return slot ? createPortal(button, slot) : button;
+  return <ExpandingButton icon={icon} label={t("common.back")} aria-label={name} onClick={props.onClick} className={appearance} />;
 }

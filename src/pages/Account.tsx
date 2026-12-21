@@ -8,7 +8,6 @@ import {
   Eye,
   FileText,
   LifeBuoy,
-  PawPrint,
   Search,
   Settings as SettingsIcon,
   UserRound,
@@ -40,7 +39,7 @@ const EDIT_ACCOUNT = `/owner/account?next=${encodeURIComponent(ACCOUNT_PATH)}`;
  * approved split:
  *
  *   Compte       who you are (or that you are browsing without an account),
- *                your animals, your two spaces, help and safety;
+ *                your two spaces, help and safety;
  *   Paramètres   behind the gear at the top-right — language, security and
  *                privacy, the reset, the test tools.
  *
@@ -116,18 +115,6 @@ export default function Account() {
             label={t("account.personal.title")}
             line={t("account.personal.line")}
           />
-          {active === "owner" && (
-            <Row
-              to="/"
-              icon={<PawPrint className="size-5" />}
-              label={t("home.views.animals")}
-              line={
-                state.pets.length > 0
-                  ? state.pets.map((p) => p.name).filter(Boolean).join(" · ")
-                  : t("account.pets.empty")
-              }
-            />
-          )}
         </div>
 
         {/* The switch: one row per space, the current one marked. The other

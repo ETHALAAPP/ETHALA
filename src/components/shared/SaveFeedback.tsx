@@ -151,7 +151,7 @@ export function DraftNotice({
       <Button
         type="button"
         variant="link"
-        className="h-11 px-0 underline"
+        className="h-11 px-0 text-destructive underline"
         onClick={() => {
           focusHeadingAfterRender(ref.current);
           save.discard();

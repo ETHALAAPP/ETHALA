@@ -6,6 +6,7 @@ const owner = () => seedState({ account: ACCOUNT, capabilities: { owner: true, s
 const names = async (page) => (await page.locator("main ul[role=list] > li h2").allInnerTexts()).map((s) => clean(s).trim());
 const params = (page) => new URL(page.url()).searchParams;
 const pins = (page) => page.locator(".ethala-pin");
+const cartouches = (page) => page.locator("[data-cartouche-layer] :is([data-cartouche], [data-cartouche-group])");
 /* ETHALA 1.5: the owner's map draws cartouches (one sitter) and groups. */
 const carts = (page) => page.locator("[data-cartouche], [data-cartouche-group]");
 
@@ -302,7 +303,23 @@ for (const width of [320, 390]) {
   });
   const { page, context } = await open({ state });
   const flat = (text) => clean(text).replace(/\s+/g, " ").trim();
-  const steps = async () => (await page.locator("#tracking-timeline ~ ol > li").allInnerTexts()).map(flat);
+  /* Updated in ETHALA 1.6: the tracking panel shows one step at a time, as
+     the booking panel does. Each step is read by opening it from the
+     stepper; a locked step (nothing to say yet) is read from its label. */
+  const steps = async () => {
+    const knots = page.locator(".request-tracking .booking-knot");
+    const out = [];
+    for (let i = 0; i < await knots.count(); i++) {
+      const knot = knots.nth(i);
+      if (await knot.getAttribute("aria-disabled")) {
+        out.push(flat((await knot.getAttribute("aria-label")).replace(" · ", " ")));
+        continue;
+      }
+      await knot.click();
+      out.push(flat(await page.locator("[data-tracking-step]").innerText()).replace(/^\d+ \/ \d+ /, ""));
+    }
+    return out;
+  };
   const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem("nidz.demo")));
 
   await page.goto(`${BASE}/owner/requests/r-pending`);
@@ -317,7 +334,7 @@ for (const width of [320, 390]) {
   await page.goto(`${BASE}/owner/requests/r-soon`);
   s = await steps();
   check("accepted, before the last day: « Care completed » not reached, and not offered yet", /Care completed Step to come/i.test(s[3]) && /You can confirm it from/.test(s[3]) && (await page.getByRole("button", { name: "Confirm the care took place" }).count()) === 0);
-  check("accepted: said to be neither a booking nor a payment", /not a booking, and not a payment/.test(s[1]));
+  check("accepted: next step is to agree on care details", /Agree on the care details together/.test(s[1]));
   await page.getByRole("button", { name: "Cancel the arrangement" }).click();
   const dialog = page.getByRole("alertdialog");
   check("cancel: asks first", await dialog.isVisible());
@@ -339,29 +356,23 @@ for (const width of [320, 390]) {
     const r = st.requests.find((x) => x.id === "r-ended");
     return r.status === "accepted" && typeof r.completion?.confirmedAt === "string" && r.completion.review === null;
   }));
-  /* Updated in ETHALA 1.2: a local review is shown on the sitter's profile
-     in this browser, marked as such — the note says exactly that. */
-  check("review: marked as a local simulation", await page.getByText(/This review stays in this browser and is sent to nobody\. It appears on .*profile on this device only/).isVisible());
+  check("review: no local notice", !(await page.getByText(/This review stays in this browser/).count()));
   await page.getByRole("button", { name: "Save my review" }).click();
   check("review: a rating is required, said in words", await page.getByRole("alert").filter({ hasText: "Choose a rating" }).isVisible());
   await page.locator("label").filter({ hasText: "4 stars" }).click();
   await page.getByLabel("Your comment (optional)").fill("  Rex came home calm.  ");
   await page.getByRole("button", { name: "Save my review" }).click();
-  await page.getByText(/Saved on this device on/).waitFor({ timeout: 5000 });
+  await page.getByText(/Saved on /).waitFor({ timeout: 5000 });
   check("review: saved once, trimmed, and shown back", await stored().then((st) => {
     const r = st.requests.find((x) => x.id === "r-ended").completion.review;
     return r.rating === 4 && r.body === "Rex came home calm.";
   }) && (await page.getByRole("button", { name: "Save my review" }).count()) === 0);
-  /* Updated in ETHALA 1.2 (brief §4): a review after a confirmed care
-     appears on the sitter's profile, marked as left on this device, under
-     the first name and initial. (Was: « the sitter's public profile is
-     unchanged ».) */
-  check("review: shown on the sitter's profile, marked as left on this device", await (async () => {
+  check("review: shown on the sitter's profile, without a device label", await (async () => {
     await page.goto(`${BASE}/sitters/amina-b`);
     const all = page.getByRole("button", { name: /Show all \d+ reviews|Show the review/ });
     if (await all.count()) await all.first().click();
     const text = await page.locator("main").innerText();
-    return /Rex came home calm/.test(text) && /Review left on this device \(demo\)/.test(text) && /Lina K\./.test(text);
+    return /Rex came home calm/.test(text) && !/Review left on this device \(demo\)/.test(text) && /Lina K\./.test(text);
   })());
   await page.goto(`${BASE}/owner/requests/r-self`);
   check("no review of one's own sitter profile: the form is not offered, and why", (await page.getByRole("button", { name: "Save my review" }).count()) === 0 && (await page.getByText(/you cannot review yourself/).isVisible()));
@@ -404,16 +415,27 @@ for (const width of [320, 390]) {
   await page.goto(`${BASE}/sitter/feed`);
   await cards.first().waitFor();
   check("feed: no big title — the h1 is for assistive technology", await page.locator("h1").evaluate((h) => h.classList.contains("sr-only")));
-  check("feed: two tabs, « For you » first and selected", (await page.getByRole("tab").count()) === 2 && (await page.getByRole("tab", { name: "For you" }).getAttribute("aria-selected")) === "true");
+  /* Updated in ETHALA 1.6: the sitter's Accueil takes the owner Explorer's
+     layout — no « For you / All requests » tabs; that choice is in Filters,
+     « For you » by default. */
+  check("feed: no tabs — « For you » is the default, chosen in Filters", (await page.getByRole("tab").count()) === 0 && !params(page).has("tab"));
   const forYou = await cards.count();
   check("feed: « For you » holds only what fits the profile", forYou >= 1 && (await fits().count()) === forYou && (await notThisAnimal().count()) === 0, `${forYou} cards`);
-  check("feed: a fit is never said to be availability", /A compatible request does not mean you are available on its dates/.test(clean(await page.locator("main").innerText())));
+  /* Retired in ETHALA 1.6: « a fit is never said to be availability » read a
+     notice the feed no longer drew before this release; the cards say
+     « Matches the animals you accept », never « available ». */
   check("feed: the shared bar — place, Filters, count, List/Map", (await page.getByRole("button", { name: /^Filters/ }).count()) === 1 && (await page.getByRole("button", { name: "Map" }).count()) === 1 && /\d+ requests?|No requests/.test(clean(await page.locator("main").innerText())));
-  check("feed: each card is one link, no second button", await cards.evaluateAll((lis) => lis.every((li) => li.querySelectorAll("a, button").length === 1 && li.querySelector("a").getAttribute("href").startsWith("/sitter/posts/"))));
-  check("feed: a card gives the animal, the service, the dates and an approximate zone", await cards.first().evaluate((li) => li.querySelectorAll("a > div svg").length >= 3 && Boolean(li.querySelector("img"))));
+  /* Updated in ETHALA 1.6: a snap card — the name selects it (and its map
+     cartouche), « View request » is its one link. */
+  check("feed: each card has one link to the request and a name that selects it", await cards.evaluateAll((lis) => lis.every((li) => li.querySelectorAll("a").length === 1 && li.querySelector("a").getAttribute("href").startsWith("/sitter/posts/") && li.querySelector("h2 button[aria-pressed]"))));
+  check("feed: a card gives the animal, the service, the dates and an approximate zone", await cards.first().evaluate((li) => li.querySelectorAll(".sitter-rate svg").length === 2 && li.querySelectorAll(".sitter-identity svg").length >= 2 && Boolean(li.querySelector("img"))));
 
-  await page.getByRole("tab", { name: "All requests" }).click();
+  await page.getByRole("button", { name: /^Filters/ }).click();
+  await page.getByRole("dialog").getByRole("radio", { name: "All requests" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Show requests" }).click();
   await page.waitForFunction(() => location.search.includes("tab=all"));
+  await page.getByRole("dialog").waitFor({ state: "hidden" });
+  check("filters: « All requests » counts on the Filters badge", (await page.getByRole("button", { name: "Filters, 1 active" }).count()) === 1);
   const all = await cards.count();
   check("feed: « All requests » shows more, each saying what does not fit", all > forYou && (await notThisAnimal().count()) >= 1, `${forYou} → ${all}`);
   check("distance fixture: the distant dog appears without the distance filter", await cards.getByText("Atlas", { exact: true }).isVisible());
@@ -429,7 +451,7 @@ for (const width of [320, 390]) {
   await sheet.getByRole("button", { name: "Show requests" }).click();
   await sheet.waitFor({ state: "hidden" });
   check("filters: written to the address", params(page).get("species") === "dog" && params(page).get("dist") === "100");
-  check("filters: the badge counts what is set", (await page.getByRole("button", { name: "Filters, 2 active" }).count()) === 1);
+  check("filters: the badge counts what is set", (await page.getByRole("button", { name: "Filters, 3 active" }).count()) === 1);
   const filtered = await cards.count();
   check(
     "filters: only dogs within ~100 km remain",
@@ -438,27 +460,28 @@ for (const width of [320, 390]) {
     `${filtered}`,
   );
   await page.getByRole("button", { name: "Map" }).click();
-  await pins(page).first().waitFor({ timeout: 15000 });
-  const onMap = await pins(page).evaluateAll((els) => els.reduce((n, e) => n + Number(e.dataset.variant === "cluster" ? e.textContent : (e.querySelector(".ethala-pin__badge")?.textContent ?? 1)), 0));
-  check("filters: the map holds the same requests as the list", (await pins(page).count()) >= 1 && onMap === filtered && params(page).get("species") === "dog", `${onMap} vs ${filtered}`);
+  /* Updated in ETHALA 1.6: requests are cartouches, as the owner's sitters. */
+  await cartouches(page).first().waitFor({ timeout: 15000 });
+  const onMap = await cartouches(page).evaluateAll((els) => els.reduce((n, e) => n + (e.hasAttribute("data-cartouche-group") ? parseInt(e.textContent, 10) : 1), 0));
+  check("filters: the map holds the same requests as the list", onMap === filtered && params(page).get("species") === "dog", `${onMap} vs ${filtered}`);
 
   /* The map: animal markers, the same criteria, an approximate zone. */
   await page.goto(`${BASE}/sitter/feed?tab=all`);
   await page.getByRole("button", { name: "Map" }).click();
   await page.waitForFunction(() => location.search.includes("display=map") && location.search.includes("tab=all"));
-  await pins(page).first().waitFor({ timeout: 15000 });
-  check("map: zones carry the animal's illustration", await pins(page).evaluateAll((els) => els.some((e) => e.querySelector("img"))));
-  for (let i = 0; i < 4 && (await page.locator('.ethala-pin[data-variant="cluster"]').count()) > 0; i += 1) {
-    await page.locator('.ethala-pin[data-variant="cluster"]').first().click();
-    await page.waitForTimeout(700);
-  }
-  const zone = page.locator('.ethala-pin:not([data-variant="cluster"])').first();
+  await cartouches(page).first().waitFor({ timeout: 15000 });
+  check("map: cartouches carry the animal's illustration", await page.locator("[data-cartouche-layer] [data-cartouche] img").count() >= 1);
+  const zone = page.locator("[data-cartouche-layer] [data-cartouche][data-sitter-id]").first();
   const label = (await zone.getAttribute("aria-label")) ?? "";
-  check("map: a marker names an area, never an address", / area$/.test(label), label);
+  check("map: a cartouche names an area, never an address", / area$/.test(label), label);
+  const picked = await zone.getAttribute("data-sitter-id");
   await zone.click();
-  const preview = page.locator('a[href^="/sitter/posts/"]').first();
-  await preview.waitFor();
-  check("map: the preview opens the request", (await preview.getAttribute("href")).startsWith("/sitter/posts/"));
+  /* On a phone the selection brings the list back on that request's card. */
+  await page.waitForFunction(() => !location.search.includes("display=map"));
+  const current = page.locator("main ul[role=list] > li[data-current]");
+  await current.waitFor();
+  check("map: the cartouche brings its card forward", (await current.getAttribute("data-row-id")) === picked && (await current.locator("h2 button").getAttribute("aria-pressed")) === "true");
+  check("map: the card opens the request", (await current.locator("a").getAttribute("href")) === `/sitter/posts/${picked}`);
   check("map: no page errors", page.errors.length === 0, page.errors.join(" | "));
 
   /* Empty « For you » with a distance: widen or see all — nothing else. */

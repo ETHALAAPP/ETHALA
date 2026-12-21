@@ -11,7 +11,6 @@ import OptionGroup from "@/components/shared/OptionGroup";
 import { AnimalPortrait } from "@/components/illustrations/animals";
 import BriefCapsule from "@/components/search/BriefCapsule";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
-import { DemoLine } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { parseCriteria } from "@/data/criteria";
 import { offeredServices, overlapsDeclaredUnavailable } from "@/data/offer";
@@ -157,7 +156,6 @@ export default function RequestReview() {
         </title>
       </Helmet>
       <FlowScreen
-        expandBack
         wide
         /* Back to the profile this request is about. The search travels with
            it so the profile still explains the same match. */
@@ -200,7 +198,6 @@ export default function RequestReview() {
             </Button>
           )
         }
-        footNote={<DemoLine>{t("request.review.demoNote")}</DemoLine>}
         aside={
           <RequestSteps
             sitter={sitter}

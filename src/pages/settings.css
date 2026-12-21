@@ -1,0 +1,12 @@
+/* Paramètres: a change of section moves only its column, on the block axis
+   (the booking panel's step motion: 16px, 300ms, same curve). Further down:
+   the new section rises from below; further up: it comes from above. */
+.settings-pane.page-in[data-step-motion] {
+  animation: screen-arrival 300ms cubic-bezier(.22,.78,.25,1) backwards;
+}
+.settings-pane.page-in[data-step-motion="advance"] { --arrival-y: 16px; --arrival-x: 0px; }
+.settings-pane.page-in[data-step-motion="retreat"] { --arrival-y: -16px; --arrival-x: 0px; }
+/* The leaving copy lies over the same place, under the arriving section. */
+.settings-ghost { position: absolute; inset: 0 0 auto; pointer-events: none; }
+.settings-ghost > * { position: absolute; inset: 0 0 auto; }
+.settings-pane { position: relative; }

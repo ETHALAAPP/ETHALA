@@ -37,7 +37,7 @@ check("sitter sees Accept, Ask a question and Decline", (await page.getByRole("b
 await page.getByRole("button", { name: "Ask a question" }).click();
 await page.getByRole("button", { name: /Could we meet before the stay/ }).click();
 check("a 'meet first' suggestion fills the question, as a question", (await page.getByLabel("Your question to the owner").inputValue()).startsWith("Could we meet"));
-check("the composer says nothing is sent", await page.getByText(/This is not sent/).isVisible());
+check("composer omits the local notice", !(await page.getByText(/This is not sent/).count()));
 await page.getByRole("button", { name: "Add to the request" }).click();
 let st = await storedState(page);
 check("question stored on the same request", st.requests[0].thread?.length === 1 && st.requests[0].thread[0].author === "sitter");
@@ -95,7 +95,7 @@ await context.close();
   await page.goto(`${BASE}/owner/requests/req-amina`);
   check("example sitter: no 'Ask a question' offered", (await page.getByRole("button", { name: "Ask a question" }).count()) === 0);
   /* ETHALA 1.0: the reason is now the timeline's waiting step — said once. */
-  check("example sitter: says why, honestly", await page.getByText(/This pet sitter is an example: nobody will answer/).isVisible());
+  check("example sitter: request details remain accessible", await page.getByText(/Your request details stay available at any time/).isVisible());
 
   await page.goto(`${BASE}/sitter/requests`);
   await page.getByRole("button", { name: "Ask a question" }).click();

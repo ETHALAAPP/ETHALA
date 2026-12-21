@@ -1,6 +1,6 @@
 import { CalendarDays, CircleCheck, CircleHelp, CircleSlash, FileText, MapPin } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import RequestCardLink from "@/components/requests/RequestCardLink";
 
 import { CARE_ICON } from "@/components/icons/domain-icons";
 import { AnimalPortrait } from "@/components/illustrations/animals";
@@ -50,7 +50,8 @@ export function PostCard({
 
   return (
     <li className={cn("list-none", className)}>
-      <Link
+      <RequestCardLink
+        card={`feed-${post.id}`}
         to={to}
         className="surface surface-press flex h-full flex-col gap-3 p-4 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-[3px] focus-visible:ring-offset-background"
       >
@@ -104,7 +105,7 @@ export function PostCard({
             {footer}
           </div>
         )}
-      </Link>
+      </RequestCardLink>
     </li>
   );
 }

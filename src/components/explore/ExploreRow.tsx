@@ -86,7 +86,7 @@ const ExploreRow = forwardRef<HTMLLIElement, {
             <div className="flex min-w-0 flex-col items-start">
               <FoodBadge sitter={sitter} />
               <div className="mt-3 flex items-center gap-1.5 text-sm">
-                <Star aria-hidden="true" className={cn("size-4", summary ? "fill-[#F2A624] text-[#F2A624]" : "text-muted-foreground")} />
+                <Star aria-hidden="true" className={cn("rating-star size-4", summary && "fill-current")} />
                 {summary && <strong aria-label={t("reviews.ratingLabel", {value: summary.average})}>{summary.average.toLocaleString(lng, {minimumFractionDigits: 1})}</strong>}
                 <span className="text-xs text-muted-foreground">({t("reviews.count", {count: summary?.count ?? 0})})</span>
               </div>

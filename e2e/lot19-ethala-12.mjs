@@ -179,7 +179,7 @@ check("one attempt is kept with the application", st.sitter.application.quiz.len
 /* -------------------------------------------------------------- 3. documents */
 await page.goto(`${BASE}/sitter/apply/documents`);
 t = await body(page);
-check("the identity step is a simulation that asks for no real document", t.includes("Simulation: nothing is captured or sent") && t.includes("Never use a real identity document here."));
+check("identity step uses specimens only", t.includes("Use only the samples provided.") && t.includes("Never use a real identity document."));
 check("the national identity card is the default document", await page.getByRole("radio", { name: /^National identity card/ }).getAttribute("aria-checked") === "true");
 {
   /* Keyboard: arrow keys move the choice and leave the specimens open. */
@@ -241,7 +241,7 @@ await page.getByLabel("Phone").fill("12345");
 await page.getByRole("button", { name: "Continue" }).click();
 await page.waitForTimeout(200);
 check("a non-Algerian number is refused", page.url().includes("/contact") && (await body(page)).includes("This is not a valid Algerian number"));
-check("the contact step says the number is not verified and no SMS is sent", /no SMS is sent/.test(await body(page)));
+check("contact step omits the SMS notice", !/no SMS is sent/.test(await body(page)));
 await page.getByLabel("Phone").fill("0550 12 34 56");
 await page.getByRole("button", { name: "Continue" }).click();
 await page.waitForURL(/\/apply\/area/);
@@ -275,7 +275,7 @@ check("a sent application is not a public profile", (await text(page)).includes(
 await page.goto(`${BASE}/admin`);
 await page.waitForURL(/\/admin\/login/);
 t = await body(page);
-check("the admin area needs its own session and says it has no security", t.includes("A demo with no security") && t.includes("gives it no rights"));
+check("admin area needs a separate login without a demo banner", !t.includes("A demo with no security") && await page.getByRole("radio", { name: /Nadia K\./ }).isVisible());
 /* Keyboard only: the first identity, then the button. */
 await page.getByRole("radio", { name: /Nadia K\./ }).focus();
 await page.keyboard.press("Space");

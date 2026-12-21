@@ -90,7 +90,7 @@ check("OWNER: same sitter, profile and review", (await h1(page)) === "Amina B." 
 await page.getByRole("button", { name: "Envoyer ma demande" }).click();
 await booking.locator("[data-success]").waitFor();
 await shot(page, "demande-envoyee");
-check("OWNER: local demo explicitly stated", /démo/i.test(await booking.innerText()) && /aucun pet-sitter/i.test(await booking.innerText()));
+check("OWNER: saved request without local disclaimer", /Demande enregistrée/.test(await booking.innerText()) && !/démo|aucun pet-sitter/i.test(await booking.innerText()));
 await page.getByRole("link", { name: "Voir ma demande" }).click();
 await page.waitForURL(/\/owner\/requests\/req-/);
 check("OWNER: request detail shows « En attente »", (await main(page)).includes("En attente"));
@@ -178,7 +178,7 @@ check("SITTER: accepting changes the status", st.requests.find((r) => r.id === s
 await toSpace(page, "owner");
 await page.goto(`${BASE}/owner/requests/${selfReq.id}`);
 await shot(page, "statut-proprietaire");
-check("OWNER: status coherent (« Acceptée ») and explained as not a booking", (await main(page)).includes("Acceptée") && /pas une réservation|ni réservation|ni une réservation/i.test(await main(page)));
+check("OWNER: accepted status without booking disclaimer", (await main(page)).includes("Acceptée") && !/pas une réservation|ni réservation|ni une réservation/i.test(await main(page)));
 await page.goto(`${BASE}/owner/requests?tab=sent`);
 check("OWNER: the request to Amina is still « En attente » (nobody answers examples)", /Milo\s*·\s*Amina B\.[\s\S]*?En attente/.test(await main(page)));
 check("no page errors across both journeys", page.errors.length === 0, page.errors.slice(0, 2).join(" | "));

@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { parseCriteria, petFit, reasonsFor } from "@/data/criteria";
 import { hasSession } from "@/data/navigation";
 import ConfirmAction from "@/components/shared/ConfirmAction";
+import { ENDING_ACTION } from "@/components/shared/link-styles";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import { useAction } from "@/hooks/use-action";
 import { compatibility } from "@/data/compatibility";
@@ -243,7 +244,7 @@ function PublicProfile({ sitter, search, isOwnProfile }: { sitter: Profile; sear
           the control names a destination only when the URL carries one. */}
       <BackButton
         fallback={hasCriteria ? `/search?${paramKey}` : "/search"}
-        label={hasCriteria ? t("profile.backToResults") : undefined}
+        label={!card?.fromRequestDraft && hasCriteria ? t("profile.backToResults") : undefined}
       />
 
       {/* ETHALA 1.5 (OWN-011): from 1024 px the profile and a sticky « Votre
@@ -346,8 +347,9 @@ function BlockControl({ sitterId, name }: { sitterId: string; name: string }) {
   return (
     <>
     <ConfirmAction
+      destructive
       variant="ghost"
-      className="-ms-3 text-muted-foreground"
+      className={ENDING_ACTION}
       trigger={
         <>
           <Ban aria-hidden="true" />

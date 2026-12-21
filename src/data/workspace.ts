@@ -77,7 +77,10 @@ export function hasBothCapabilities(capabilities: AccountCapabilities): boolean 
  * workspace, and hand a visiting owner the sitter's navigation.
  */
 export function workspaceForPath(pathname: string): Workspace | null {
-  const [first] = pathname.split("/").filter(Boolean);
+  const [first, second] = pathname.split("/").filter(Boolean);
+  /* The personal details are the account's, not the owner's: Compte opens
+     them from either space, so they keep the space the person is in. */
+  if (first === "owner" && second === "account") return null;
   switch (first) {
     case "sitter":
       return "sitter";

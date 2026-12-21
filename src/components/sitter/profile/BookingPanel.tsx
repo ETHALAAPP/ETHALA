@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Minus, Pencil, Plus } from "lucide-react";
+import { ArrowRight, Minus, Pencil, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -7,9 +7,9 @@ import { AnimalPortrait } from "@/components/illustrations/animals";
 import RequestFields from "@/components/request/RequestFields";
 import RequestSummary from "@/components/request/RequestSummary";
 import OptionGroup from "@/components/shared/OptionGroup";
+import { BackControl } from "@/components/shared/BackButton";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
 import SuccessMark from "@/components/shared/SuccessMark";
-import { DemoLine } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ProfileBooking } from "@/hooks/use-profile-booking";
@@ -92,7 +92,6 @@ export default function BookingPanel({ booking, summary }: { booking: ProfileBoo
               <h2 data-panel-heading="" tabIndex={-1} id="request-panel-title" className="mt-3 text-title font-semibold outline-none">
                 {t(receipt.duplicate ? "booking.duplicate" : "booking.saved")}
               </h2>
-              <p className="mt-2 text-sm text-muted-foreground">{t("booking.local")}</p>
             </div>
             <RequestSummary bare request={receipt.request} sitterName={sitter.publicName} headingLevel="h3" />
             <div className="grid gap-1">
@@ -124,7 +123,6 @@ export default function BookingPanel({ booking, summary }: { booking: ProfileBoo
                     onSubmit={event => { event.preventDefault(); booking.advance(); }}>
                     <DraftNotice save={when.draftState} />
                     <RequestFields when={when} />
-                    <DemoLine>{t("need.care.availabilityNote")}</DemoLine>
                   </form>
                 )}
                 {current === 1 && <AnimalStep booking={booking} />}
@@ -132,7 +130,6 @@ export default function BookingPanel({ booking, summary }: { booking: ProfileBoo
                   <>
                     <RequestSummary bare request={{ ...preview, id: "preview", createdAt: "" }}
                       sitterName={sitter.publicName} headingLevel="h4" />
-                    <DemoLine className="mt-3">{t("request.review.demoNote")}</DemoLine>
                     <SaveFeedback save={save} className="mt-4" onRetry={send} />
                   </>
                 )}
@@ -141,10 +138,8 @@ export default function BookingPanel({ booking, summary }: { booking: ProfileBoo
             {!booking.editing && (
               <div className="booking-actions flex items-center gap-2 bg-card px-5 pb-5 pt-2 sm:px-6">
                 {current > 0 && (
-                  <Button type="button" size="icon" variant="outline" aria-label={t("common.back")}
-                    onClick={() => go(current === 2 ? 1 : 0)}>
-                    <ArrowLeft aria-hidden="true" className="rtl:rotate-180" />
-                  </Button>
+                  <BackControl onClick={() => go(current === 2 ? 1 : 0)}
+                    className="shadow-[inset_0_0_0_1px_hsl(var(--input))]" />
                 )}
                 {showNext && (
                   <Button data-continue="" type={current === 0 ? "submit" : "button"} size="lg" className="min-w-0 flex-1"

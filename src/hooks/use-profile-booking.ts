@@ -16,16 +16,29 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
   const account = hasSession(state) && state.account?.accountComplete ? state.account : null;
   const navigate = useNavigate();
   const location = useLocation();
-  const params = new URLSearchParams(search);
   const resume = useRef(location.state?.resumeBooking);
+  const fromDraft = !!location.state?.fromRequestDraft && !location.state?.resumeBooking;
+  // On reload the bookmark may be further along than the original history entry.
+  const [initialSearch] = useState(() => {
+    const saved = state.requestDraft;
+    return fromDraft && saved?.sitterId === sitter.id && new URLSearchParams(saved.search).has("booking")
+      ? saved.search : search;
+  });
+  const params = new URLSearchParams(initialSearch);
   const entry = resume.current ? "pet" : params.get("booking");
   params.delete("booking");
-  const when = useRequestWhen(sitter, params.toString(), !!location.state?.fromRate);
-  const [petId, choosePet] = useDraftField<string | null>(when.draftScope, "pet", () => params.get("pet"));
+  const when = useRequestWhen(sitter, params.toString(), { fromRate: location.state?.fromRate, fromDraft });
+  const [petId, choosePet] = useDraftField<string | null>(when.draftScope, "pet", () => params.get("pet"), {
+    validate: fromDraft ? () => params.get("pet") : undefined,
+  });
   const pets = useRequestPets(sitter, { ...when.criteria, care: when.careType }, petId, true);
-  const [open, setOpen] = useState(!own && (entry === "when" || entry === "pet"));
+  const [open, setOpen] = useState(!own && (entry === "when" || entry === "pet" || entry === "review"));
   const [started, setStarted] = useState(open);
-  const [step, setStep] = useState<BookingStep>(entry === "pet" && when.ready && account ? 1 : 0);
+  const [step, setStep] = useState<BookingStep>(() => {
+    if (!when.ready || !account) return 0;
+    if (entry === "review") return pets.selected ? 2 : 1;
+    return entry === "pet" ? 1 : 0;
+  });
   const [direction, setDirection] = useState<"advance" | "retreat">("advance");
   const [editing, setEditing] = useState<string | null>(null);
   const [locked, setLocked] = useState<BookingStep | null>(null);
@@ -75,10 +88,12 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
   const accessible: BookingStep = !when.ready || !account ? 0 : preview && !editing ? 2 : 1;
   const current = Math.min(step, accessible) as BookingStep;
   const blockedReason = !when.ready ? "booking.needsDates" : !account ? "booking.login" : "booking.needsPet";
-  const draft = new URLSearchParams(when.search);
+  const draft = new URLSearchParams(when.draftSearch);
   if (account && pets.resolvedPetId) draft.set("pet", pets.resolvedPetId);
   else draft.delete("pet");
   const bookmark = draft.toString();
+  draft.set("booking", ["when", "pet", "review"][current]);
+  const savedSearch = draft.toString();
   const [draftFailed, setDraftFailed] = useState(false);
 
   function addAnimal() {
@@ -104,8 +119,8 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
 
   // A bookmark is written only after an explicit start, never on a profile view.
   useEffect(() => {
-    if (open && !receipt && !own) dispatch({ type: "touchRequestDraft", sitterId: sitter.id, search: bookmark });
-  }, [open, receipt, own, sitter.id, bookmark, dispatch]);
+    if (open && !receipt && !own) dispatch({ type: "touchRequestDraft", sitterId: sitter.id, search: savedSearch });
+  }, [open, receipt, own, sitter.id, savedSearch, dispatch]);
 
   function focusPanel() {
     const node = panel.current;

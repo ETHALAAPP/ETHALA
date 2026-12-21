@@ -18,10 +18,18 @@ export default function ExpandingButton({ icon, label, className, mouseOnly, onP
         onPointerLeave?.(event);
       }}
       className={cn("expanding-button min-h-11 max-w-full rounded-full text-sm font-semibold", className)}>
+      <ExpandingContent icon={icon} label={label} />
+    </button>
+  );
+}
+
+export function ExpandingContent({ icon, label }: { icon: ReactNode; label: string }) {
+  return (
+    <>
       <span className="grid size-11 place-items-center" aria-hidden="true">{icon}</span>
       <span className="overflow-hidden" aria-hidden="true">
         <span className="block pe-4">{label}</span>
       </span>
-    </button>
+    </>
   );
 }

@@ -340,7 +340,7 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
   check("sitter entrance: the path has four steps, application first", (await page.locator("[data-rail-step]").count()) === 4 && (await page.locator('[data-rail-step][aria-current="step"]').innerText()).includes("Your application"));
   check("sitter entrance: no money figure, no demand promise", !/\d[\d\s]*(DA|DZD|€)|per month|owners are waiting|guaranteed/i.test(main));
   check("sitter entrance: one primary action, which says it starts the application", (await page.getByRole("button", { name: "Start my application" }).count()) === 1);
-  check("sitter entrance: the demonstration says nothing is published or paid", await page.getByText("This demonstration puts no profile online and pays nobody.").isVisible());
+  check("sitter entrance omits the demonstration banner", !(await page.getByText("This demonstration puts no profile online and pays nobody.").count()));
   await context.close();
 }
 
@@ -596,8 +596,10 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
     await page.waitForTimeout(300);
     const rail = page.locator('main nav[aria-label="Settings"] a');
     check("settings wide: /settings stays /settings (no redirect)", new URL(page.url()).pathname === "/settings");
-    check("settings wide: the rail lists seven sections", (await rail.count()) === 7);
-    check("settings wide: the first section is open in place and current", (await page.locator('main nav a[aria-current="page"]').innerText()).includes("Security and privacy") && (await page.getByRole("heading", { level: 2, name: "Security and privacy" }).count()) === 1);
+    /* Updated in ETHALA 1.6: eight sections in three categories; the first is
+       « Account security ». */
+    check("settings wide: the rail lists eight sections", (await rail.count()) === 8);
+    check("settings wide: the first section is open in place and current", (await page.locator('main nav a[aria-current="page"]').innerText()).includes("Account security") && (await page.getByRole("heading", { level: 2, name: "Account security" }).count()) === 1);
     await rail.filter({ hasText: "Notifications" }).click();
     await page.waitForURL(/\/settings\/notifications$/);
     await page.waitForTimeout(200);
@@ -607,11 +609,17 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
     await page.waitForURL(/\/account$/);
     check("settings wide: Back leaves Paramètres for where it came from (no loop)", new URL(page.url()).pathname === "/account");
     await page.goto(`${BASE}/settings/legal`);
+    /* Updated in ETHALA 1.6: the licences are folded (progressive disclosure). */
+    await page.getByRole("button", { name: "See the licences" }).click();
+    await page.waitForTimeout(350);
     const legal = clean(await page.locator("main").innerText());
     check("legal: the version is the 1.5 milestone, never « 1.0 »", legal.includes("ETHALA 1.5") && !/ETHALA 1\.0\b/.test(legal));
     check("legal: the build identifier is its own row (dev server: a development copy)", legal.includes("Build") && legal.includes("development copy"));
     check("legal: MapLibre GL JS and OpenStreetMap are listed with their licences", legal.includes("MapLibre GL JS") && legal.includes("BSD-3-Clause") && legal.includes("OpenStreetMap") && legal.includes("ODbL 1.0"));
-    await page.goto(`${BASE}/settings/security`);
+    /* Updated in ETHALA 1.6: in « Privacy and data », folded under « How your data is kept ». */
+    await page.goto(`${BASE}/settings/privacy`);
+    await page.getByRole("button", { name: "How your data is kept" }).click();
+    await page.waitForTimeout(350);
     const security = clean(await page.locator("main").innerText());
     check("security: « What leaves your device » names the tile service", security.includes("What leaves your device") && security.includes("OpenFreeMap") && security.includes("IP address"));
     check("settings wide: no page errors", page.errors.length === 0, page.errors.join(" | "));
@@ -627,13 +635,13 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
   {
     const { page, context } = await open({ state: owner() });
     await page.goto(`${BASE}/settings`);
-    check("settings phone: the index (seven rows, no section open)", (await page.locator("main nav a").count()) === 7 && (await page.getByRole("heading", { level: 2 }).count()) === 0);
-    await page.getByRole("link", { name: /Security and privacy/ }).click();
+    check("settings phone: the index (eight rows, no section open)", (await page.locator("main nav a").count()) === 8 && (await page.getByRole("heading", { level: 2 }).count()) === 0);
+    await page.getByRole("link", { name: /Account security/ }).click();
     await page.waitForURL(/\/settings\/security$/);
-    check("settings phone: a section is its own screen", (await page.getByRole("heading", { level: 1, name: "Security and privacy" }).count()) === 1);
+    check("settings phone: a section is its own screen", (await page.getByRole("heading", { level: 1, name: "Account security" }).count()) === 1);
     await page.goBack();
     await page.waitForURL(/\/settings$/);
-    check("settings phone: Back returns to the index", (await page.locator("main nav a").count()) === 7);
+    check("settings phone: Back returns to the index", (await page.locator("main nav a").count()) === 8);
     await context.close();
   }
 

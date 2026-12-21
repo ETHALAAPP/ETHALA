@@ -1,6 +1,6 @@
 import { BASE, check, done, open } from "./lib.mjs";
 
-for (const [lang, width, next] of [["fr", 1440, "/owner/need/pet"], ["ar", 1280, "/sitter/start"], ["fr", 390, "/sitter/start"]]) {
+for (const [lang, width, next] of [["fr", 1440, "/"], ["ar", 1280, "/sitter/start"], ["fr", 390, "/sitter/start"]]) {
   const { page, context } = await open({ viewport: { width, height: 844 }, lang });
   await page.goto(BASE + "/register?next=" + encodeURIComponent(next));
   await page.getByRole("button", { name: /Google/ }).click();

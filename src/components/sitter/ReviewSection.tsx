@@ -115,11 +115,6 @@ export default function ReviewSection({
                   </p>
                 </div>
                 <Stars value={review.rating} className="mt-1.5" />
-                {review.isLocal && (
-                  /* ETHALA 1.2: a review written on this device after a care
-                     its owner confirmed — real in the demo, local to it. */
-                  <p className="mt-1.5 text-caption font-medium text-muted-foreground">{t("reviews.localTag")}</p>
-                )}
                 {review.commentHidden ? (
                   <p className="mt-2 text-sm italic text-muted-foreground">{t("reviews.commentHidden")}</p>
                 ) : (
@@ -174,8 +169,8 @@ function Stars({
           key={star}
           aria-hidden="true"
           className={cn(
-            "size-4",
-            star <= value ? "fill-primary text-primary" : "text-track",
+            "rating-star size-4",
+            star <= value && "fill-current",
           )}
         />
       ))}

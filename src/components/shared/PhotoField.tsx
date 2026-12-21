@@ -93,7 +93,7 @@ export default function PhotoField({
         </div>
         <div className="flex min-w-0 flex-col items-start gap-1.5">
           {!value && <span className="text-sm text-muted-foreground">{t("photo.none")}</span>}
-          <Button type="button" variant="surface" onClick={pick} disabled={busy} aria-describedby={`${id}-help`}>
+          <Button type="button" variant="surface" onClick={pick} disabled={busy} aria-describedby={help ? `${id}-help` : undefined}>
             {busy ? (
               <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
             ) : value ? (
@@ -104,7 +104,7 @@ export default function PhotoField({
             {busy ? t("photo.preparing") : value ? t("photo.replace") : t("photo.add")}
           </Button>
           {value && !busy && (
-            <Button type="button" variant="ghost" className="-ms-2 text-muted-foreground" onClick={() => onChange(null)}>
+            <Button type="button" variant="destructiveGhost" className="-ms-2" onClick={() => onChange(null)}>
               <Trash2 aria-hidden="true" />
               {t("photo.remove")}
             </Button>
@@ -124,9 +124,7 @@ export default function PhotoField({
           e.target.value = "";
         }}
       />
-      <p id={`${id}-help`} className="mt-2 text-sm text-muted-foreground">
-        {help ?? t("photo.localNote")}
-      </p>
+      {help && <p id={`${id}-help`} className="mt-2 text-sm text-muted-foreground">{help}</p>}
       <FeedbackReveal>
         {error && (
           <p role="alert" className="mt-1 text-sm font-medium text-destructive">

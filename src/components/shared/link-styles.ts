@@ -19,8 +19,6 @@ export const ACTION_LINK_END = `-me-2 shrink-0 ${ACTION_LINK_BASE}`;
 export const INLINE_LINK =
   "font-medium text-primary underline underline-offset-4 hover:decoration-2 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring";
 
-/** ETHALA 1.0 §5.3 — the secondary action that ENDS something (withdraw a
-    request, cancel a care): terracotta text on a ghost pill, confirmed by a
-    terracotta dialog action. Warm, not alarming: an ending is an outcome,
-    not a destruction, so it is never the destructive red. */
-export const ENDING_ACTION = "-ms-3 text-brand hover:bg-brand-soft hover:text-brand";
+/** Standalone block, withdrawal and cancellation triggers below a column. */
+export const ENDING_ACTION =
+  "mx-auto flex w-fit text-destructive hover:bg-destructive/10 hover:text-destructive";

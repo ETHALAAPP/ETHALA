@@ -8,7 +8,6 @@ import DraftCards from "@/components/requests/DraftCards";
 import { useDrafts } from "@/components/requests/use-drafts";
 import { DirectRequestRow, PostRow, ProposalRow, RowGroup } from "@/components/requests/rows";
 import Segmented, { SegmentPanel } from "@/components/shared/Segmented";
-import { DemoLine } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { REQUEST_TABS, WELCOME_PATH, hasSession, postPath, requestsTabFrom, type RequestsTab } from "@/data/navigation";
 import { findPost, postsPublished, proposalsReceived, requestsSent } from "@/data/repository";
@@ -155,7 +154,6 @@ export default function OwnerRequests() {
           )}
         </SegmentPanel>
 
-        <DemoLine className="mt-8">{t("ownerRequests.demoNote")}</DemoLine>
       </div>
     </div>
   );

@@ -10,7 +10,6 @@ import FlowScreen from "@/components/shared/FlowScreen";
 import { FieldShell } from "@/components/shared/fields";
 import AreaFields from "@/components/explore/AreaFields";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
-import { DemoLine } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { checkLocation } from "@/data/algeria";
@@ -207,7 +206,6 @@ export default function OwnerAccount() {
             {state.account ? t("ownerAccount.save") : t("ownerAccount.cta")}
           </Button>
         }
-        footNote={<DemoLine>{t("ownerAccount.storageNote")}</DemoLine>}
       >
         <form
           id={FORM_ID}

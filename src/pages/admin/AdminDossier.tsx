@@ -3,7 +3,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Check, ChevronDown, Circle, Info, X } from "lucide-react";
+import { Check, ChevronDown, Circle, Info, X } from "lucide-react";
+import { BackControl } from "@/components/shared/BackButton";
 
 import Specimen from "@/components/admission/Specimen";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
@@ -194,10 +195,7 @@ export default function AdminDossier() {
     return (
       <>
         <h1 className="text-h1 font-semibold text-foreground">{t("admin.dossier.notFound")}</h1>
-        <Link to={ADMIN.applications} className="mt-4 inline-flex items-center gap-2 text-primary underline-offset-4 hover:underline">
-          <ArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden="true" />
-          {t("admin.dossier.back")}
-        </Link>
+        <BackControl to={ADMIN.applications} label={t("admin.dossier.back")} className="mt-4" />
       </>
     );
   }
@@ -289,10 +287,7 @@ export default function AdminDossier() {
           {t("common.appName")} — {name || app.id}
         </title>
       </Helmet>
-      <Link to={ADMIN.applications} className="mb-3 inline-flex min-h-11 items-center gap-2 text-sm text-primary underline-offset-4 hover:underline">
-        <ArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden="true" />
-        {t("admin.dossier.back")}
-      </Link>
+      <BackControl to={ADMIN.applications} label={t("admin.dossier.back")} className="mb-3" />
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-h1 font-semibold text-foreground md:text-h1-lg">
           <bdi>{name || app.id}</bdi>
@@ -566,7 +561,7 @@ export default function AdminDossier() {
                 )}
 
                 {mode && (
-                  <Button variant={mode === "reject" ? "ending" : "default"} className="w-full" onClick={review}>
+                  <Button variant={mode === "reject" ? "destructive" : "default"} className="w-full" onClick={review}>
                     {t(`admin.decision.confirm.${mode}`)}
                   </Button>
                 )}

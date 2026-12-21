@@ -52,7 +52,7 @@ const state = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter:
   check("no « (s) » anywhere", !/\(s\)/.test(t));
   check("one primary action: continue the application", (await page.getByRole("link", { name: "Continue my application" }).count()) === 1);
   check("no send action while requirements are missing", (await page.getByRole("link", { name: "Review and send" }).count()) === 0);
-  check("the review is announced as simulated, with no guaranteed time", /review is simulated/i.test(t) && /no timeframe is guaranteed/i.test(t));
+check("application omits the simulation banner", !/review is simulated/i.test(t));
 
   /* The preview publishes nothing and says so. */
   await page.goto(`${BASE}/sitter/preview`);

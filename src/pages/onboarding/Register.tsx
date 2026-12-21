@@ -11,7 +11,6 @@ import LanguageSwitcher from "@/components/shared/LanguageSwitcher";
 import PhotoField from "@/components/shared/PhotoField";
 import { FieldShell } from "@/components/shared/fields";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
-import { DemoNotice } from "@/components/shared/trust";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,7 +25,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
-import { LOGIN_PATH, REGISTER_PATH, afterSignInPath, hasSession, workspaceHome } from "@/data/navigation";
+import { LOGIN_PATH, REGISTER_PATH, JOURNEY_START, afterSignInPath, hasSession, workspaceHome } from "@/data/navigation";
 import { publicNameOf } from "@/data/publications";
 import { PHONE_PREFIX } from "@/data/types";
 import { clearDraft, clearFormDrafts, useFormDraft } from "@/hooks/use-form-draft";
@@ -174,7 +173,7 @@ export function RegisterStart() {
               </Button>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button type="button" variant="ghost" className="text-muted-foreground">
+                  <Button type="button" variant="destructiveGhost">
                     {t("register.existing.erase")}
                   </Button>
                 </AlertDialogTrigger>
@@ -185,7 +184,7 @@ export function RegisterStart() {
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-                    <AlertDialogAction onClick={eraseAll}>{t("register.existing.eraseConfirm")}</AlertDialogAction>
+                    <AlertDialogAction destructive onClick={eraseAll}>{t("register.existing.eraseConfirm")}</AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
@@ -227,8 +226,6 @@ export function RegisterStart() {
             </Button>
           </div>
         )}
-
-        <DemoNotice className="mt-8" title={t("register.demoTitle")} body={t("register.demoBody")} />
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
           {t("register.haveAccount")}{" "}
@@ -316,41 +313,54 @@ export function RegisterStepScreen() {
      the draft state it was written to is not read back until the next
      render, and would still hold the photo that was skipped. */
   const finish = ({ photo = draft.photo }: { photo?: string } = {}) => {
-    const digits = draft.phone.replace(/\s+/g, "");
-    const saved = save.save({
-      type: "setAccount",
-      account: {
-        firstName: draft.firstName.trim(),
-        lastName: draft.lastName.trim(),
-        dateOfBirth: null,
-        wilayaId: null,
-        communeId: null,
-        ownedSpecies: [],
-        phoneNumber: digits,
-        accountComplete: true,
-        createdAt: new Date().toISOString(),
-        signInMethod: method,
-        photoUrl: photo || undefined,
-      },
-    });
-    if (!saved) return;
-    clearRegistration();
-    clearDraft(SCOPE);
-    /* Opening an account always lands on the owner's Accueil (Mes animaux),
-       whether the photo was added (« Terminer ») or skipped (« Passer »). */
-    const destination = workspaceHome(state, "owner");
-    /* Leave no finished step behind the destination (register-history). */
-    const back = stepsBackToStart(historyIndex());
-    welcomeTransition(destination, () => {
+    /* One finish per tap: a second tap during the push does nothing. */
+    if (finishing.current) return;
+    finishing.current = true;
+    /* Opening an account lands on the owner's Accueil (Mes animaux), whether
+       the photo was added (« Terminer ») or skipped (« Passer ») — except for
+       someone who chose to become a pet-sitter: their journey goes on. */
+    const sitterJourney = next === JOURNEY_START.sitter;
+    const destination = sitterJourney ? JOURNEY_START.sitter : workspaceHome(state, "owner");
+    const complete = (): boolean => {
+      const digits = draft.phone.replace(/\s+/g, "");
+      const saved = save.save({
+        type: "setAccount",
+        account: {
+          firstName: draft.firstName.trim(),
+          lastName: draft.lastName.trim(),
+          dateOfBirth: null,
+          wilayaId: null,
+          communeId: null,
+          ownedSpecies: [],
+          phoneNumber: digits,
+          accountComplete: true,
+          createdAt: new Date().toISOString(),
+          signInMethod: method,
+          photoUrl: photo || undefined,
+        },
+      });
+      if (!saved) {
+        finishing.current = false;
+        return false;
+      }
+      clearRegistration();
+      clearDraft(SCOPE);
+      /* Leave no finished step behind the destination (register-history). */
+      const back = stepsBackToStart(historyIndex());
       if (back) {
-        finishing.current = true;
         setAfterJourney(destination);
         navigate(-back);
       } else {
         endJourney();
         navigate(destination, { replace: true });
       }
-    });
+      return true;
+    };
+    /* Saving and leaving happen together, inside the welcome push: the step
+       is captured as it is, never signed in and half redirected. The sitter's
+       next step is a journey screen with its own entrance (ProfileRouter). */
+    if (sitterJourney) complete();
+    else welcomeTransition(destination, complete);
   };
 
   const progress = { current: index + 1, total: steps.length, label: t("register.progress", { current: index + 1, total: steps.length }) };
@@ -442,9 +452,6 @@ export function RegisterStepScreen() {
         >
           {step === "name" && (
             <>
-              {method !== "phone" && (
-                <DemoNotice title={t("register.name.providerTitle", { provider: t(`register.provider.${method}`) })} body={t("register.name.providerBody", { provider: t(`register.provider.${method}`) })} />
-              )}
               <FieldShell label={t("request.name.firstLabel")} error={error}>
                 {({ id, describedBy, invalid }) => (
                   <Input
@@ -530,7 +537,6 @@ export function RegisterStepScreen() {
 
           {step === "code" && (
             <>
-              <DemoNotice title={t("register.code.demoTitle")} body={t("register.code.demoBody")} />
               <div>
                 <p id="register-code-label" className="text-ui font-medium text-foreground">
                   {t("register.code.label", { phone: `${PHONE_PREFIX} ${draft.phone.replace(/\s+/g, "")}` })}
@@ -679,7 +685,6 @@ export function Login() {
             {t("save.failedTitle")}
           </p>
         )}
-        <DemoNotice className="mt-8" title={t("login.demoTitle")} body={t("login.demoBody")} />
       </FlowScreen>
     </>
   );

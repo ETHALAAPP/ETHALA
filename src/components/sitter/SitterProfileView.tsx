@@ -155,7 +155,7 @@ export default function SitterProfileView({
             )}
             <p className="mt-2 flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
               {rating && <>
-                <Star aria-hidden="true" className="size-4 fill-[#F2A624] text-[#F2A624]" />
+                <Star aria-hidden="true" className="rating-star size-4 fill-current" />
                 <strong className="text-foreground" aria-label={t("reviews.ratingLabel", { value: rating.average })}>
                   {rating.average.toLocaleString(lng, { minimumFractionDigits: 1 })}
                 </strong>
@@ -249,7 +249,6 @@ export default function SitterProfileView({
                     {localized(sitter.professional.detail, lng)}
                   </p>
                 )}
-                <p className="mt-1.5 max-w-[64ch] text-sm text-muted-foreground">{t("profile.professionalUnverified")}</p>
               </div>
             )}
             {experienceFacts.length > 0 && (

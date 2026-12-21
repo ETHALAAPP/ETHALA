@@ -12,7 +12,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 /** A button that asks before doing something that cannot be taken back —
     withdrawing, cancelling, signing out, deleting. The consequence is the
@@ -25,7 +26,6 @@ export default function ConfirmAction({
   onConfirm,
   variant = "surface",
   destructive = false,
-  tone,
   className,
   focusAfter,
 }: {
@@ -36,9 +36,6 @@ export default function ConfirmAction({
   onConfirm: () => void;
   variant?: "default" | "surface" | "ghost" | "outline";
   destructive?: boolean;
-  /** « brand »: a terracotta confirmation for ending something that is not
-      destroyed — cancelling a care, withdrawing a request (ETHALA 1.0 §5.3). */
-  tone?: "brand";
   className?: string;
   /** Where focus goes once confirmed, when the trigger itself disappears
       with what it did (the owner's « Garde effectuée » makes the review
@@ -50,7 +47,7 @@ export default function ConfirmAction({
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button type="button" variant={variant} className={className}>
+        <Button type="button" variant={variant} className={cn(destructive && "text-destructive hover:text-destructive", className)}>
           {trigger}
         </Button>
       </AlertDialogTrigger>
@@ -75,13 +72,7 @@ export default function ConfirmAction({
               confirmed.current = true;
               onConfirm();
             }}
-            className={
-              destructive
-                ? buttonVariants({ variant: "destructive" })
-                : tone === "brand"
-                  ? buttonVariants({ variant: "ending" })
-                  : undefined
-            }
+            destructive={destructive}
           >
             {confirm}
           </AlertDialogAction>

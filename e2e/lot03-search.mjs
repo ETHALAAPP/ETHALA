@@ -149,38 +149,9 @@ const mainText = async (page) => clean(await page.locator("main").innerText());
 
 /* 6. Need flow: the breed reaches the results.
    Retired in Nidz 1.7: « a large dog reaches the results as size=large »,
-   and 6b (a new dog starts with no size; size-based « good fit for Rex »). */
-{
-  const { page, context } = await open({ state: seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false } }) });
-  await page.goto(`${BASE}/owner/need/pet`);
-  await page.getByRole("button", { name: "Parrot", exact: true }).click();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.waitForURL(/need\/breed/);
-  await page.locator('input[type="search"]').fill("macaw");
-  await page.getByRole("radio", { name: "Macaw" }).click();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.waitForURL(/need\/about/);
-  await page.getByLabel("What is your animal called?").fill("Kiwi");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.waitForURL(/need\/needs/);
-  await page.getByRole("button", { name: "Nothing to report" }).click();
-  await page.waitForURL(/need\/location/);
-  await pickCombobox(page, "Wilaya", "Algiers");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.waitForURL(/need\/care/);
-  await page.getByRole("radio", { name: /Boarding/ }).click();
-  const d = new Date();
-  d.setDate(d.getDate() + 3);
-  const iso = d.toISOString().slice(0, 10);
-  await page.getByLabel("Start date").fill(iso);
-  await page.getByLabel("End date").fill(iso);
-  await page.getByRole("button", { name: "See the sitters" }).click();
-  await page.waitForURL(/\/search\?/);
-  check("need flow → search carries the breed", page.url().includes("kind=parrot.macaw"));
-  check("need flow → Mehdi not offered for Kiwi", !(await names(page)).includes("Mehdi S."));
-  check("no page errors", page.errors.length === 0, page.errors.join(" | "));
-  await context.close();
-}
+   and 6b (a new dog starts with no size; size-based « good fit for Rex »).
+   Retired with the « Votre animal » page (/owner/need/pet), removed: this
+   journey started there; an animal is now added from Mes animaux. */
 
 /* 7. French and Arabic: the new copy resolves. */
 for (const lang of ["fr", "ar"]) {

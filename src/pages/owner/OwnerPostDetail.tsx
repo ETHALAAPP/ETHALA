@@ -1,3 +1,4 @@
+import { RequestSheet, SHEET_SECTION } from "@/components/requests/RequestDetail";
 import Disclosure from "@/components/shared/Disclosure";
 import { useRef, useState, type ReactNode } from "react";
 import { Helmet } from "react-helmet-async";
@@ -13,7 +14,6 @@ import ConfirmAction from "@/components/shared/ConfirmAction";
 import { ENDING_ACTION } from "@/components/shared/link-styles";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import StatusBadge from "@/components/shared/StatusBadge";
-import { DemoNotice } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { placeName } from "@/data/algeria";
 import { canCancelArrangement, canConfirmCompletion, careEnded, trackingOf } from "@/data/care-completion";
@@ -51,7 +51,7 @@ import { formatDZD, initialsOf, isolate } from "@/utils/format";
  *     a booking or a payment.
  *   - After it, the chosen sitter's card, the timeline and the owner's
  *     confirmation and review lead; the other proposals fold away.
- *   - Withdrawing and cancelling are terracotta secondary actions, confirmed.
+ *   - Withdrawing and cancelling are red secondary actions, confirmed.
  *
  * TEST TOOL, SEPARATED. On one device nobody else can propose. « Simuler une
  * proposition » writes one on behalf of an EXAMPLE sitter whose declarations
@@ -190,34 +190,6 @@ export default function OwnerPostDetail() {
     </ul>
   );
 
-  const timeline = (
-    <CareTimeline
-      steps={tracking.steps}
-      ending={tracking.ending}
-      kind="post"
-      hints={{
-        accepted:
-          post.status === "open"
-            ? pending.length > 0
-              ? t("tracking.hint.proposals", { count: pending.length })
-              : t("ownerPost.noProposalsYet")
-            : post.status === "accepted"
-              ? t("tracking.hint.agreement")
-              : null,
-        organising: post.status === "accepted" && !post.completion ? t("tracking.hint.organising", { name }) : null,
-        done: doneHint,
-      }}
-      endingBody={
-        tracking.ending &&
-        (tracking.ending.key === "cancelled"
-          ? accepted?.cancelledBy === "sitter"
-            ? t("tracking.endingBody.cancelledBySitter", { name })
-            : t("tracking.endingBody.cancelledByYou")
-          : t(`tracking.endingBody.${tracking.ending.key}Post`))
-      }
-    />
-  );
-
   const facts = (
     <CareFacts pet={post.pet} careType={post.careType} dates={post.dates} area={area} needs={needs.text}>
       {editable && (
@@ -229,15 +201,16 @@ export default function OwnerPostDetail() {
   );
 
   return (
-    <div className="container pb-10 pt-4 md:pb-16 md:pt-8">
+    <div className="container pb-16 pt-2 md:pt-6">
       <Helmet>
         <title>
           {t("common.appName")} — {t("ownerPost.title", { name: post.pet.name })}
         </title>
         <meta name="robots" content="noindex" />
       </Helmet>
-      <div className="mx-auto max-w-[720px]">
+      <div className="booking-layout">
         <BackButton fallback={requestsPath("owner", "sent")} />
+        <RequestSheet id={post.id}>
         {params.get("published") === "1" && post.status === "open" && (
           <div role="status" className="mb-5 flex items-start gap-3 rounded-2xl bg-card p-4 shadow-card">
             <CircleCheck className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
@@ -248,21 +221,17 @@ export default function OwnerPostDetail() {
           </div>
         )}
 
-        <div className="mt-2">
+        <div className="mt-2 pb-7 md:pb-8">
           <TrackingHeader pet={post.pet} status={postStatusKey(post)} kind="post" />
         </div>
-        <DemoNotice compact className="mt-5" title={t("tracking.demoTitle")} body={t("ownerPost.demoBody")} />
 
         {arranged && accepted ? (
           <>
-            <div className="mt-6">
-              <ChosenSitter sitterId={accepted.sitterId} title={t("tracking.sitterChosen")} rate={accepted.displayedRate}>
-                {accepted.simulated && <SimulatedTag className="mt-3" />}
-              </ChosenSitter>
-            </div>
-            <div className="mt-8">{timeline}</div>
+            <ChosenSitter sitterId={accepted.sitterId} title={t("tracking.sitterChosen")} rate={accepted.displayedRate}>
+              {accepted.simulated && <SimulatedTag className="mt-3" />}
+            </ChosenSitter>
             {post.completion && (
-              <div className="mt-6">
+              <div className={SHEET_SECTION}>
                 <CareReview
                   draftScope={`review-post-${post.id}`}
                   headingRef={reviewHeading}
@@ -280,9 +249,9 @@ export default function OwnerPostDetail() {
                 />
               </div>
             )}
-            <div className="mt-10 border-t border-border/70 pt-8">{facts}</div>
+            {facts}
             {others.length > 0 && (
-              <div className="mt-8 border-t border-border/70 pt-6">
+              <div className={SHEET_SECTION}>
                 <button
                   type="button"
                   aria-expanded={showOthers}
@@ -303,7 +272,7 @@ export default function OwnerPostDetail() {
           <>
             {/* Before an acceptance the proposals lead: they are what the
                 owner came back for. */}
-            <section aria-labelledby="post-proposals" className="mt-8">
+            <section aria-labelledby="post-proposals" className={SHEET_SECTION}>
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <h2 id="post-proposals" className="text-title font-semibold text-foreground">
                   {t("ownerPost.proposalsTitle", { count: proposals.length })}
@@ -316,18 +285,16 @@ export default function OwnerPostDetail() {
                 proposalCards([...pending, ...others])
               )}
             </section>
-            <div className="mt-10">{timeline}</div>
-            <div className="mt-10 border-t border-border/70 pt-8">{facts}</div>
+            {facts}
             {/* The demonstration tool comes last: it is not part of the
                 request, and must not sit between the proposals and their
                 follow-up. */}
             {open && (
-              <section aria-labelledby="post-sim" className="mt-10 rounded-2xl border border-dashed border-input p-4">
+              <section aria-labelledby="post-sim" className="mt-2 rounded-2xl border border-dashed border-input p-4">
                 <h2 id="post-sim" className="flex items-center gap-2 text-sm font-semibold text-foreground">
                   <FlaskConical className="size-4" aria-hidden="true" />
                   {t("ownerPost.simTitle")}
                 </h2>
-                <p className="mt-1 text-sm text-muted-foreground">{t("ownerPost.simBody")}</p>
                 <Button type="button" variant="surface" className="mt-3" disabled={!simulatable} onClick={simulate}>
                   {t("ownerPost.simAction")}
                 </Button>
@@ -337,6 +304,33 @@ export default function OwnerPostDetail() {
           </>
         )}
 
+        </RequestSheet>
+        <CareTimeline
+      steps={tracking.steps}
+      ending={tracking.ending}
+      kind="post"
+      focus={confirmable ? "done" : null}
+      hints={{
+        accepted:
+          post.status === "open"
+            ? pending.length > 0
+              ? t("tracking.hint.proposals", { count: pending.length })
+              : t("ownerPost.noProposalsYet")
+            : post.status === "accepted"
+              ? t("tracking.hint.agreement")
+              : null,
+        organising: post.status === "accepted" && !post.completion ? t("tracking.hint.organising", { name }) : null,
+        done: doneHint,
+      }}
+      endingBody={
+        tracking.ending &&
+        (tracking.ending.key === "cancelled"
+          ? accepted?.cancelledBy === "sitter"
+            ? t("tracking.endingBody.cancelledBySitter", { name })
+            : t("tracking.endingBody.cancelledByYou")
+          : t(`tracking.endingBody.${tracking.ending.key}Post`))
+      }
+    >
         <SaveFeedback className="mt-6" save={action.save} onRetry={action.retry} />
         {/* Withdraw while it can still be answered; cancel before the care
             begins — the reducer applies the same two rules. A past request
@@ -346,7 +340,7 @@ export default function OwnerPostDetail() {
             {open ? (
               <ConfirmAction
                 variant="ghost"
-                tone="brand"
+                destructive
                 className={ENDING_ACTION}
                 trigger={t("ownerPost.withdraw")}
                 title={t("ownerPost.withdrawTitle")}
@@ -357,7 +351,7 @@ export default function OwnerPostDetail() {
             ) : (
               <ConfirmAction
                 variant="ghost"
-                tone="brand"
+                destructive
                 className={ENDING_ACTION}
                 trigger={t("arrangement.cancel")}
                 title={t("arrangement.cancelTitle")}
@@ -368,6 +362,7 @@ export default function OwnerPostDetail() {
             )}
           </div>
         )}
+        </CareTimeline>
       </div>
     </div>
   );
@@ -462,7 +457,7 @@ function ProposalCard({
               confirm={t("ownerPost.acceptConfirm")}
               onConfirm={() => onDecide("accepted")}
             />
-            <Button type="button" variant="outline" onClick={() => onDecide("declined")}>
+            <Button type="button" variant="outline" className="text-destructive" onClick={() => onDecide("declined")}>
               {t("ownerPost.decline")}
             </Button>
           </>

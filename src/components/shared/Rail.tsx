@@ -39,6 +39,7 @@ export function Knot({ state, className }: { state: KnotState; className?: strin
 }
 
 export type RailStep = {
+  targetId?: string;
   key: string;
   state: KnotState;
   /** The step's words, always visible. */
@@ -52,6 +53,7 @@ export type RailStep = {
 /** The ending that replaced the steps that will never come (cancelled,
     withdrawn, expired…): neutral, an outcome and not an error. */
 export type RailEnding = {
+  targetId?: string;
   icon: ReactNode;
   label: ReactNode;
   stateText?: ReactNode;
@@ -66,6 +68,8 @@ export function Rail({ steps, ending, className }: { steps: RailStep[]; ending?:
         return (
           <li
             key={step.key}
+            id={step.targetId}
+            tabIndex={step.targetId ? -1 : undefined}
             data-rail-step={step.state}
             aria-current={current ? "step" : undefined}
             className={cn(
@@ -92,7 +96,7 @@ export function Rail({ steps, ending, className }: { steps: RailStep[]; ending?:
         );
       })}
       {ending && (
-        <li data-rail-step="ending" className="relative grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 pb-1 pe-3.5 pt-2.5">
+        <li id={ending.targetId} tabIndex={ending.targetId ? -1 : undefined} data-rail-step="ending" className="relative grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 pb-1 pe-3.5 pt-2.5">
           <span
             aria-hidden="true"
             className="relative z-[1] flex size-7 items-center justify-center justify-self-center rounded-full bg-secondary text-muted-foreground shadow-[inset_0_0_0_1px_hsl(var(--input-edge))] [&_svg]:size-[0.9375rem]"

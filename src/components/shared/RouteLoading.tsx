@@ -79,7 +79,7 @@ export default function RouteLoading() {
     return () => window.clearTimeout(timer);
   }, []);
   return (
-    <div aria-busy="true" data-loading-shape={booking || undefined}
+    <div aria-busy="true" data-route-loading="" data-loading-shape={booking || undefined}
       className={booking ? "min-h-dvh" : "container flex min-h-[50dvh] items-center justify-center py-10"}>
       <p role="status" aria-live="polite" className={booking ? "sr-only" : "text-sm text-muted-foreground"}>
         {visible ? t("common.loading") : null}

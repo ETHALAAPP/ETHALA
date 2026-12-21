@@ -8,7 +8,6 @@ import { categoryText } from "@/components/request/pet-facts";
 import FlowScreen from "@/components/shared/FlowScreen";
 import { FieldShell } from "@/components/shared/fields";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
-import { DemoNotice } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { compatibility } from "@/data/compatibility";
@@ -126,14 +125,8 @@ export default function SitterPropose() {
           <p className="mt-1 text-foreground">
             {rate ? `${formatDZD(rate.amount, locale)} / ${t(CARE_UNIT_KEY[rate.careType])}` : t("propose.noRate")}
           </p>
-          <p className="mt-1 text-muted-foreground">{t("propose.noPayment")}</p>
         </div>
 
-        <DemoNotice
-          className="mt-6"
-          title={post.isDemoFixture ? t("postDetail.exampleTitle") : t("postDetail.ownTitle")}
-          body={post.isDemoFixture ? t("propose.exampleBody") : t("postDetail.ownBody")}
-        />
         <SaveFeedback save={save} onRetry={submit} />
       </FlowScreen>
     </>

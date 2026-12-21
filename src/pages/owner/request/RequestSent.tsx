@@ -5,7 +5,6 @@ import SuccessMark from "@/components/shared/SuccessMark";
 
 import RequestSummary from "@/components/request/RequestSummary";
 import FlowScreen from "@/components/shared/FlowScreen";
-import { DemoNotice } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { findRequest, sitterNameFor } from "@/data/repository";
 import { requestSentPath } from "@/data/navigation";
@@ -64,11 +63,6 @@ export default function RequestSent() {
           </Button>
         }
       >
-        <DemoNotice
-          className="mb-3"
-          title={t("request.sent.demoTitle")}
-          body={t("request.sent.demoBody")}
-        />
         <RequestSummary request={request} sitterName={sitterName} showStatus />
       </FlowScreen>
     </>

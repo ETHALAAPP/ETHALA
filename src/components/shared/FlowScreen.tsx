@@ -1,4 +1,3 @@
-import { ArrowLeft } from "lucide-react";
 import { PanelFlow } from "./panel-flow";
 import { useContext, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -6,7 +5,7 @@ import type { ReactNode } from "react";
 
 import { useStepMotion } from "@/hooks/use-step-motion";
 import { useLocation } from "react-router-dom";
-import BackButton from "@/components/shared/BackButton";
+import BackButton, { BackControl } from "@/components/shared/BackButton";
 import { TOP_BAR, TOP_BAR_ROW } from "@/components/shared/top-bar";
 import { cn } from "@/lib/utils";
 
@@ -33,7 +32,6 @@ import { cn } from "@/lib/utils";
 export default function FlowScreen({
   backTo,
   backLabel,
-  expandBack,
   progress,
   title,
   intro,
@@ -71,7 +69,6 @@ export default function FlowScreen({
       now. */
   backTo?: string;
   backLabel?: string;
-  expandBack?: boolean;
   /** Discreet completion indicator, for the multi-step sitter profile builder.
       Deliberately no "Étape 4 sur 7" text (Audit p.363) — the position is
       exposed to assistive technology, not printed on the screen. */
@@ -155,11 +152,8 @@ export default function FlowScreen({
   if (panel) return (
     <div data-panel-flow="" className={progress ? "flow-steps" : undefined}>
       <div className="mb-4 flex min-h-11 items-center gap-4 pe-14">
-        <button type="button" className="grid size-11 shrink-0 place-items-center rounded-full transition-colors hover:bg-secondary"
-          aria-label={t("common.back")} onClick={panel.back}>
-          <ArrowLeft className="size-5 rtl:rotate-180" aria-hidden="true" />
-        </button>
-        {panel.label && <span className="min-w-0 shrink-0 max-w-[calc(100%-3.75rem)] truncate text-sm font-medium text-primary animate-fade-in">{panel.label}</span>}
+        <BackControl onClick={panel.back} className="shadow-none" />
+        {panel.label && <span className="min-w-0 truncate text-sm font-medium text-primary animate-fade-in">{panel.label}</span>}
         {track}
       </div>
       <div ref={content} key={stepKey ?? title} className="page-in">
@@ -186,7 +180,7 @@ export default function FlowScreen({
         <div className={TOP_BAR}>
           <div className={cn(TOP_BAR_ROW, guided && "step-row")}>
             {backTo ? (
-              <BackButton fallback={backTo} label={backLabel} expand={expandBack} />
+              <BackButton fallback={backTo} label={backLabel} />
             ) : (
               <span className="size-11 shrink-0" aria-hidden="true" />
             )}

@@ -5,7 +5,10 @@ for (const sitter of [false, true]) {
     account: ACCOUNT, capabilities:{owner:true,sitter}, activeWorkspace:sitter?"sitter":"owner",
     sitter:sitter?publishedSitter():null,
   })});
-  await page.goto(BASE + (sitter?"/sitter/profile/animals":"/owner/need/pet"));
+  // The owner's grid is the Accueil's « Ajouter un animal » panel (the
+  // « Votre animal » page was removed).
+  await page.goto(BASE + (sitter?"/sitter/profile/animals":"/"));
+  if (!sitter) await page.getByRole("link", { name: "Ajouter un animal" }).click();
   const cards=page.locator("button[data-cell]");
   await cards.first().waitFor();
   const role=sitter?"aria-checked":"aria-pressed";

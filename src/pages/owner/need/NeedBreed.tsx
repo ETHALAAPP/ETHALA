@@ -100,7 +100,7 @@ export default function NeedBreed() {
         </title>
       </Helmet>
       <FlowScreen
-        backTo={stepPath("pet", flow.search)}
+        backTo={flow.next ?? "/"}
         title={title}
         intro={t(`needFlow.breed.question.${classification}`)}
         introId="need-breed-question"

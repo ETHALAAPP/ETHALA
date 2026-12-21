@@ -5,7 +5,6 @@ import { CARE_ICON } from "@/components/icons/domain-icons";
 import { AnimalPortrait } from "@/components/illustrations/animals";
 import { petFacts } from "@/components/request/pet-facts";
 import StatusBadge from "@/components/shared/StatusBadge";
-import { ProvenanceLabel } from "@/components/shared/trust";
 import { communeWithWilaya } from "@/data/algeria";
 import { kindLabel } from "@/data/pets";
 import { CARE_UNIT_KEY, type CareRequest, type SharedPet } from "@/data/types";
@@ -180,12 +179,6 @@ export default function RequestSummary({
         </div>
       )}
 
-      {request.displayedRate && (
-        /* Whose number this is, and what it is not. */
-        <ProvenanceLabel className={cn(bare ? "pb-1" : "px-5 pb-5")}>
-          {` · ${t("profile.noPayment")}`}
-        </ProvenanceLabel>
-      )}
     </div>
   );
 }

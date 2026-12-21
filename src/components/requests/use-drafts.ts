@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
 
 import { findSitter } from "@/data/repository";
-import { requestPath } from "@/data/request-draft";
 import { clearDraft, hasDraft } from "@/hooks/use-form-draft";
 import { useDemo } from "@/state/demo/context";
 import { isolate } from "@/utils/format";
@@ -51,7 +50,8 @@ export function useDrafts(): Draft[] {
   const resumeAnimal = () => {
     if (animal.name.trim()) return "/owner/need/needs";
     if (categoryAnswered(animal)) return hasKindStep(animal) ? "/owner/need/breed" : "/owner/need/about";
-    return "/owner/need/pet";
+    /* Nothing chosen yet: animals are added from Mes animaux. */
+    return "/";
   };
 
   const draft = state.requestDraft;
@@ -76,11 +76,19 @@ export function useDrafts(): Draft[] {
     });
   }
   if (draft && draftSitter) {
+    const params = new URLSearchParams(draft.search);
+    if (draft.petHandoff) params.set("pet", draft.petHandoff);
+    // Older bookmarks carried the answers but not the last open step.
+    const saved = params.get("booking");
+    const step = saved === "when" || saved === "pet" || saved === "review" ? saved
+      : !params.get("care") || !params.get("from") || !params.get("to") ? "when"
+      : params.get("pet") ? "review" : "pet";
+    params.set("booking", step);
     drafts.push({
       key: "request",
-      to: requestPath(draft.sitterId, draft.search),
+      to: `/sitters/${encodeURIComponent(draft.sitterId)}?${params}`,
       title: t("request.review.titleFor", { sitter: isolate(draftSitter.publicName) }),
-      body: t("drafts.step.review"),
+      body: t(step === "when" ? "request.steps.when" : step === "pet" ? "request.steps.pet" : "request.steps.send"),
       discardLabel: t("home.draft.discard", { sitter: isolate(draftSitter.publicName) }),
       onDiscard: () => dispatch({ type: "discardRequestDraft" }),
     });

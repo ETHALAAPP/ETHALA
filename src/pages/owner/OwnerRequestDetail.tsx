@@ -1,3 +1,4 @@
+import { RequestSheet, SHEET_SECTION } from "@/components/requests/RequestDetail";
 import { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
@@ -11,7 +12,6 @@ import ConfirmAction from "@/components/shared/ConfirmAction";
 import EmptyState from "@/components/shared/EmptyState";
 import { ENDING_ACTION } from "@/components/shared/link-styles";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
-import { DemoNotice } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { communeWithWilaya } from "@/data/algeria";
 import { canCancelArrangement, canConfirmCompletion, careEnded, trackingOf } from "@/data/care-completion";
@@ -100,8 +100,6 @@ export default function OwnerRequestDetail() {
   const name = isolate(sitterName);
   const confirmable = canConfirmCompletion(request, todayISO);
   const awaiting = requestAwaitsSitter(request, todayISO);
-  const explain =
-    request.status === "pending" ? "pending" : request.status === "accepted" || request.status === "declined" ? "decidedHere" : "local";
 
   const doneHint = request.completion ? (
     t("tracking.hint.doneDeclared")
@@ -126,65 +124,35 @@ export default function OwnerRequestDetail() {
   ) : null;
 
   return (
-    <div className="container pb-10 pt-4 md:pb-16 md:pt-8">
+    <div className="container pb-16 pt-2 md:pt-6">
       <Helmet>
         <title>
           {t("common.appName")} — {request.pet.name}
         </title>
       </Helmet>
 
-      <div className="mx-auto max-w-[720px]">
+      <div className="booking-layout">
         <BackButton fallback="/owner/requests" label={t("common.backToRequests")} />
+        <RequestSheet id={request.id}>
         {again && (
           <p role="status" className="mb-4 text-sm font-medium text-foreground">
             {t("ownerRequests.alreadySent")}
           </p>
         )}
 
-        <div className="mt-2">
+        <div className="mt-2 pb-7 md:pb-8">
           <TrackingHeader pet={request.pet} status={requestStatusKey(request)} kind="direct" />
         </div>
         {/* ONE honesty statement, fitted to the status: short, visible, first. */}
-        <DemoNotice compact className="mt-5" title={t("tracking.demoTitle")} body={t(`ownerRequests.explain.${explain}`)} />
 
-        <div className="mt-6">
-          <ChosenSitter
-            sitterId={request.sitterId}
-            title={request.status === "accepted" ? t("tracking.sitterChosen") : t("tracking.sitterAddressed")}
-            rate={request.displayedRate}
-          />
-        </div>
-
-        <div className="mt-8">
-          <CareTimeline
-            steps={tracking.steps}
-            ending={tracking.ending}
-            kind="direct"
-            hints={{
-              accepted:
-                request.status === "pending"
-                  ? sitterCanRead
-                    ? t("tracking.hint.waitingOwn")
-                    : t("tracking.hint.waitingExample")
-                  : request.status === "accepted"
-                    ? t("tracking.hint.agreement")
-                    : null,
-              organising: request.status === "accepted" && !request.completion ? t("tracking.hint.organising", { name }) : null,
-              done: doneHint,
-            }}
-            endingBody={
-              tracking.ending &&
-              (tracking.ending.key === "cancelled"
-                ? request.cancelledBy === "sitter"
-                  ? t("tracking.endingBody.cancelledBySitter", { name })
-                  : t("tracking.endingBody.cancelledByYou")
-                : t(`tracking.endingBody.${tracking.ending.key}`))
-            }
-          />
-        </div>
+        <ChosenSitter
+          sitterId={request.sitterId}
+          title={request.status === "accepted" ? t("tracking.sitterChosen") : t("tracking.sitterAddressed")}
+          rate={request.displayedRate}
+        />
 
         {request.completion && (
-          <div className="mt-6">
+          <div className={SHEET_SECTION}>
             <CareReview
               draftScope={`review-request-${request.id}`}
               headingRef={reviewHeading}
@@ -224,16 +192,41 @@ export default function OwnerRequestDetail() {
           </div>
         )}
 
-        <div className="mt-10 border-t border-border/70 pt-8">
-          <CareFacts
-            pet={request.pet}
-            careType={request.careType}
-            dates={request.dates}
-            area={communeWithWilaya(request.communeCode, lng)}
-            needs={needs.text}
-          />
-        </div>
+        <CareFacts
+          pet={request.pet}
+          careType={request.careType}
+          dates={request.dates}
+          area={communeWithWilaya(request.communeCode, lng)}
+          needs={needs.text}
+        />
 
+        </RequestSheet>
+        <CareTimeline
+            steps={tracking.steps}
+            ending={tracking.ending}
+            kind="direct"
+            focus={confirmable ? "done" : null}
+            hints={{
+              accepted:
+                request.status === "pending"
+                  ? sitterCanRead
+                    ? t("tracking.hint.waitingOwn")
+                    : t("tracking.hint.waitingExample")
+                  : request.status === "accepted"
+                    ? t("tracking.hint.agreement")
+                    : null,
+              organising: request.status === "accepted" && !request.completion ? t("tracking.hint.organising", { name }) : null,
+              done: doneHint,
+            }}
+            endingBody={
+              tracking.ending &&
+              (tracking.ending.key === "cancelled"
+                ? request.cancelledBy === "sitter"
+                  ? t("tracking.endingBody.cancelledBySitter", { name })
+                  : t("tracking.endingBody.cancelledByYou")
+                : t(`tracking.endingBody.${tracking.ending.key}`))
+            }
+          >
         <SaveFeedback className="mt-6" save={action.save} onRetry={action.retry} />
         {/* Withdraw while the sitter can still answer; cancel before the
             care begins — the reducer applies the same two rules. */}
@@ -242,7 +235,7 @@ export default function OwnerRequestDetail() {
             {awaiting ? (
               <ConfirmAction
                 variant="ghost"
-                tone="brand"
+                destructive
                 className={ENDING_ACTION}
                 trigger={t("ownerRequests.withdraw")}
                 title={t("ownerRequests.withdrawTitle")}
@@ -253,7 +246,7 @@ export default function OwnerRequestDetail() {
             ) : (
               <ConfirmAction
                 variant="ghost"
-                tone="brand"
+                destructive
                 className={ENDING_ACTION}
                 trigger={t("arrangement.cancel")}
                 title={t("arrangement.cancelTitle")}
@@ -264,6 +257,7 @@ export default function OwnerRequestDetail() {
             )}
           </div>
         )}
+        </CareTimeline>
       </div>
     </div>
   );

@@ -2,13 +2,13 @@ import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { HandHeart, Megaphone, ShieldCheck, UserCheck } from "lucide-react";
+import { HandHeart, Megaphone, UserCheck } from "lucide-react";
 
 import { AnimalPortrait } from "@/components/illustrations/animals";
 import FlowScreen from "@/components/shared/FlowScreen";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
-import { DemoNotice } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
+import { BackControl } from "@/components/shared/BackButton";
 import { placeName } from "@/data/algeria";
 import { postPath } from "@/data/navigation";
 import { forSharing, kindLabel } from "@/data/pets";
@@ -100,7 +100,6 @@ export default function NeedPublish() {
     { icon: Megaphone, key: "feed" },
     { icon: HandHeart, key: "propose" },
     { icon: UserCheck, key: "choose" },
-    { icon: ShieldCheck, key: "noBooking" },
   ] as const;
 
   return (
@@ -119,11 +118,7 @@ export default function NeedPublish() {
           </Button>
         }
         secondaryAction={!flow.panel && (
-          <Button asChild size="lg" variant="surface">
-            <Link to={stepPath("care", flow.search)} replace>
-              {t("publish.back")}
-            </Link>
-          </Button>
+          <BackControl to={stepPath("care", flow.search)} replace label={t("publish.back")} />
         )}
       >
         <ul role="list" className="grid gap-4">
@@ -174,7 +169,6 @@ export default function NeedPublish() {
           </div>
         )}
 
-        <DemoNotice className="mt-8" title={t("publish.demoTitle")} body={t("publish.demoBody")} />
         <SaveFeedback save={save} onRetry={publish} />
       </FlowScreen>
     </>

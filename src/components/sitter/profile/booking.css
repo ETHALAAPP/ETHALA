@@ -19,6 +19,8 @@
 }
 .booking-scroll > * { flex: none; }
 .booking-scroll .page-in[data-step-motion] { animation: screen-arrival var(--panel-motion) backwards; }
+.booking-scroll .page-in[data-step-motion="advance"] { --arrival-y: 16px; }
+.booking-scroll .page-in[data-step-motion="retreat"] { --arrival-y: -16px; }
 .booking-actions {
   margin-block-start: auto;
   position: sticky;
@@ -162,6 +164,19 @@
   .booking-knot[aria-current] > span:first-child { box-shadow: inset 0 0 0 2px hsl(var(--thread)); }
   .booking-scroll { min-height: 23rem; }
   .booking-panel { min-height: calc(100dvh - 6rem); }
+}
+
+/* A request's tracking panel: the booking panel's grammar, one step at a
+   time, its height following the step shown (never pinned like the form). */
+@media (min-width: 1024px) {
+  .booking-panel.request-tracking[data-booking] .booking-scroll:has(> [data-stack-group]) {
+    height: min(var(--stack-height, 100dvh), 100dvh - 7rem);
+    min-height: 20rem;
+  }
+}
+@media (max-width: 1023px) {
+  .request-tracking, .request-tracking .booking-scroll { min-height: 0; }
+  .request-tracking .booking-steps ol { grid-template-columns: repeat(var(--steps-count, 3), minmax(0, 1fr)); }
 }
 
 /* Supporting information folds independently. The layers move only on the

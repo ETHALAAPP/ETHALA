@@ -101,7 +101,6 @@ const screens = [
   ["welcome", "/welcome", null],
   ["home", "/", seedState()],
   ["home-owner", "/", owner],
-  ["need-pet", "/owner/need/pet", seedState()],
   ["need-location", "/owner/need/location", owner],
   ["need-care", "/owner/need/care", owner],
   ["search", "/search?species=dog", owner],

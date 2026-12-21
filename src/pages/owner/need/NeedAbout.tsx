@@ -63,7 +63,7 @@ export default function NeedAbout() {
         </title>
       </Helmet>
       <FlowScreen
-        backTo={stepPath(hasKindStep(draft) ? "breed" : "pet", flow.search)}
+        backTo={hasKindStep(draft) ? stepPath("breed", flow.search) : flow.next ?? "/"}
         title={t("needFlow.about.title")}
         headerExtra={<DraftNotice save={save} />}
         action={

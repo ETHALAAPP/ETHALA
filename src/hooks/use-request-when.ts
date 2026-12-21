@@ -23,7 +23,7 @@ function restorePeriod(raw: unknown) {
   return dateRangeOrNull(raw);
 }
 
-export function useRequestWhen(sitter: SitterProfile, search: string, fromRate = false) {
+export function useRequestWhen(sitter: SitterProfile, search: string, { fromRate = false, fromDraft = false } = {}) {
   const { t } = useTranslation();
   const { state } = useDemo();
   const criteria = useMemo(() => parseCriteria(new URLSearchParams(search)), [search]);
@@ -36,6 +36,13 @@ export function useRequestWhen(sitter: SitterProfile, search: string, fromRate =
      a hidden end date against the sitter's declarations would refuse a day
      the owner never chose. */
   const [initial] = useState(() => {
+    // A bookmark can have just a start date. Never fill its gaps from another search.
+    if (fromDraft) {
+      const params = new URLSearchParams(search);
+      const dates = restorePeriod({ start: params.get("from"), end: params.get("to") ?? "" });
+      const care = criteria.care && offers.includes(criteria.care) ? criteria.care : null;
+      return { care, dates };
+    }
     const care: CareType | null =
       criteria.care && offers.includes(criteria.care)
         ? criteria.care
@@ -58,10 +65,10 @@ export function useRequestWhen(sitter: SitterProfile, search: string, fromRate =
      draft is still announced, and can still be thrown away. */
   const draftState = useSave({ scope: draftScope });
   const [careType, setCareType] = useDraftField<CareType | null>(draftScope, "careType", () => initial.care, {
-    validate: fromRate && criteria.care ? () => initial.care : oneOf(offers),
+    validate: fromDraft || (fromRate && criteria.care) ? () => initial.care : oneOf(offers),
   });
   const [dates, setDates] = useDraftField<DateRange | null>(draftScope, "dates", () => initial.dates, {
-    validate: fromRate && criteria.care === "walk" ? () => initial.dates : restorePeriod,
+    validate: fromDraft || (fromRate && criteria.care === "walk") ? () => initial.dates : restorePeriod,
   });
   const careRef = useRef<HTMLDivElement>(null);
   const datesRef = useRef<HTMLInputElement>(null);
@@ -119,9 +126,14 @@ export function useRequestWhen(sitter: SitterProfile, search: string, fromRate =
     params.delete("from");
     params.delete("to");
   }
+  const confirmedSearch = params.toString();
+  if (!ready && period?.start) {
+    params.set("from", period.start);
+    if (period.end) params.set("to", period.end);
+  }
   return {
     sitter, sitterName, careType, period, offers, upcoming, choose, setDates,
     feedback, ready, focusInvalid, careRef, datesRef, endRef, draftState,
-    draftScope, search: params.toString(), criteria, dates,
+    draftScope, search: confirmedSearch, draftSearch: params.toString(), criteria, dates,
   };
 }

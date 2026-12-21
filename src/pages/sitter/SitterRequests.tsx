@@ -7,12 +7,12 @@ import ClarificationThread from "@/components/request/ClarificationThread";
 import RequestSummary from "@/components/request/RequestSummary";
 import EmptyState from "@/components/shared/EmptyState";
 import StatusBadge from "@/components/shared/StatusBadge";
-import { DemoNotice } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { awaitingReplyFrom } from "@/data/clarification";
 import { requestsReceived, sitterNameFor } from "@/data/repository";
 import type { CareRequest } from "@/data/types";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
+import { ENDING_ACTION } from "@/components/shared/link-styles";
 import { useSave } from "@/hooks/use-save";
 import { useDemo } from "@/state/demo/context";
 import { sitterResumePath, sitterVisibility } from "@/data/navigation";
@@ -121,20 +121,6 @@ export default function SitterRequests() {
         <SegmentPanel idPrefix="sitter-requests" activeKey={tab}>
           {tab === "received" && (
             <>
-        {/* Above the branch: the first thing a new sitter reads must not be an
-            unqualified promise that owners will write to them. Not shown while
-            the profile is not visible and nothing has arrived — there are no
-            requests for it to qualify, and the card below already says no
-            owner can write yet. */}
-        {(visibility === "listed" || requests.length > 0) && (
-          <DemoNotice
-            compact
-            className="mt-6"
-            title={t("sitterRequests.demoTitle")}
-            body={t("sitterRequests.demoBody")}
-          />
-        )}
-
         {/* A profile owners cannot find receives nothing new, whatever this
             list holds. Said first, with the way to fix it — which RESUMES the
             profile (NAV-01): 1.5 offered "Créer mon profil" here, back to the
@@ -311,6 +297,7 @@ function IncomingRequest({
             <Button
               type="button"
               variant="outline"
+              className="text-destructive"
               onClick={() => {
                 lastDecision.current = "declined";
                 decide("declined");
@@ -319,7 +306,6 @@ function IncomingRequest({
               {t("sitterRequests.decline")}
             </Button>
           </div>
-          <p className="max-w-[64ch] px-1 text-sm text-muted-foreground">{t("sitterRequests.acceptNote")}</p>
           <SaveFeedback save={save} onRetry={() => decide(lastDecision.current)} />
         </>
       ) : (
@@ -342,7 +328,7 @@ function IncomingRequest({
       {canCancelArrangement(request, toISODate(today())) && (
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button type="button" variant="surface">
+            <Button type="button" variant="ghost" className={ENDING_ACTION}>
               {t("arrangement.cancel")}
             </Button>
           </AlertDialogTrigger>
@@ -353,7 +339,7 @@ function IncomingRequest({
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-              <AlertDialogAction onClick={cancelArrangement}>{t("arrangement.cancelConfirm")}</AlertDialogAction>
+              <AlertDialogAction destructive onClick={cancelArrangement}>{t("arrangement.cancelConfirm")}</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>

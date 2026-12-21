@@ -303,7 +303,6 @@ export function ApplyContact() {
       formId="apply-contact"
       save={save}
       onSubmit={submit}
-      footNote={<DemoLine>{t("admission.general.phoneNotVerified")}</DemoLine>}
     >
       {askPhone && <FieldShell label={t("admission.general.phone")} help={t("admission.general.phoneHelp")} error={errors.phone}>
         {({ id, describedBy, invalid }) => (

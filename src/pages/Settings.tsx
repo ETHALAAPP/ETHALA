@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
@@ -14,20 +14,26 @@ import { useDemo } from "@/state/demo/context";
 
 import { SectionBody, VersionLines } from "./SettingsSection";
 import {
-  SETTINGS_SECTIONS,
+  SETTINGS_GROUPS,
   firstReadableSection,
   isSettingsSection,
+  sectionIndex,
   sectionReadable,
   type SettingsSectionId,
 } from "./settings-sections";
+import "./settings.css";
 
 /**
  * PARAMÈTRES (Nidz 1.7 §23) — behind the gear of Compte, shared by both
- * spaces. Seven categories:
+ * spaces. Eight sections in three categories (ETHALA 1.6):
  *
- *   Sécurité et confidentialité · Notifications · Préférences ·
- *   Localisation · Aide et assistance · Informations légales · Gestion du
- *   compte.
+ *   Compte et confidentialité — Sécurité du compte · Confidentialité et
+ *   données · Gestion du compte
+ *   Préférences de l'application — Notifications · Langue et accessibilité ·
+ *   Localisation
+ *   Assistance et informations — Aide et assistance · Informations légales
+ *
+ * The rail names sections only; what each holds is said once, beside it.
  *
  * ONE page for `/settings` and `/settings/:section` (ETHALA 1.5, D06), so the
  * rail stays mounted while the section beside it changes:
@@ -94,14 +100,7 @@ export default function Settings() {
               <SectionRail current={shown} />
               <VersionLines className="mt-5 px-3" />
             </div>
-            {shown && (
-              <section key={shown} aria-labelledby="settings-section-title" className="min-w-0 animate-in fade-in-0 duration-150">
-                <SectionHead id={shown} level={2} />
-                <div className="mt-6">
-                  <SectionBody id={shown} nested />
-                </div>
-              </section>
-            )}
+            {shown && <SectionPane shown={shown} />}
           </div>
         </div>
       ) : shown ? (
@@ -141,61 +140,191 @@ function SectionHead({ id, level }: { id: SettingsSectionId; level: 1 | 2 }) {
   );
 }
 
-/** A phone's index: the grouped list, each row its own screen. */
+/** The categories' names, said above their sections in both menus. */
+function GroupLabel({ id, children }: { id: string; children: string }) {
+  return (
+    <p id={id} className="px-3 text-caption font-semibold uppercase tracking-wide text-muted-foreground">
+      {children}
+    </p>
+  );
+}
+
+/**
+ * The open section beside the rail. A change of section slides on the block
+ * axis, in the rail's direction: a section further down rises from below
+ * while the one it replaces leaves upward, and the reverse going up (the
+ * booking panel's step motion — same distance, duration and curve). Only
+ * this column moves; the rail and the page stay put.
+ *
+ * The leaving section is a still copy of what was on screen (no ids, inert,
+ * hidden from assistive technology), so the new one is live at once and a
+ * further choice simply replaces the copy — interruptible at any point.
+ */
+function SectionPane({ shown }: { shown: SettingsSectionId }) {
+  const pane = useRef<HTMLElement>(null);
+  const ghostHost = useRef<HTMLDivElement>(null);
+  const last = useRef(shown);
+  const direction = useRef<"advance" | "retreat" | null>(null);
+  const snapshot = useRef<{ node: HTMLElement; opacity: string; transform: string } | null>(null);
+
+  if (last.current !== shown) {
+    direction.current = sectionIndex(shown) > sectionIndex(last.current) ? "advance" : "retreat";
+    last.current = shown;
+    const node = pane.current;
+    if (node) {
+      /* Start the copy where the outgoing section actually is, even mid-arrival. */
+      const style = getComputedStyle(node);
+      snapshot.current = { node: node.cloneNode(true) as HTMLElement, opacity: style.opacity, transform: style.transform };
+    }
+  }
+
+  useLayoutEffect(() => {
+    const host = ghostHost.current;
+    const taken = snapshot.current;
+    snapshot.current = null;
+    if (!host || !taken) return;
+    host.replaceChildren();
+    const reduced =
+      document.documentElement.classList.contains("reduce-motion") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+    const ghost = taken.node;
+    for (const el of [ghost, ...ghost.querySelectorAll<HTMLElement>("[id]")]) el.removeAttribute("id");
+    ghost.removeAttribute("aria-labelledby");
+    ghost.classList.remove("page-in");
+    ghost.inert = true;
+    host.append(ghost);
+    const leave = ghost.animate(
+      [
+        { opacity: taken.opacity, transform: taken.transform === "none" ? "none" : taken.transform },
+        { opacity: 0, transform: `translateY(${direction.current === "advance" ? -16 : 16}px)` },
+      ],
+      { duration: 200, easing: "cubic-bezier(.22,.78,.25,1)", fill: "forwards" },
+    );
+    leave.finished.then(() => ghost.remove(), () => ghost.remove());
+  }, [shown]);
+
+  return (
+    <div className="settings-panes relative min-w-0">
+      <div ref={ghostHost} aria-hidden="true" className="settings-ghost" />
+      <section
+        ref={pane}
+        key={shown}
+        aria-labelledby="settings-section-title"
+        /* No slide on arrival: the page's own entrance already plays. */
+        className={cn("settings-pane min-w-0", direction.current && "page-in")}
+        data-step-motion={direction.current ?? undefined}
+      >
+        <SectionHead id={shown} level={2} />
+        <div className="mt-6">
+          <SectionBody id={shown} nested />
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/** A phone's index: the categories, each row its own screen. */
 function SectionIndex() {
   const { t } = useTranslation();
   return (
-    <nav aria-label={t("settings.title")} className={cn("mt-6", LIST_GROUP)}>
-      {SETTINGS_SECTIONS.map(({ id, icon: Icon }) => (
-        <Link key={id} to={`${SETTINGS_PATH}/${id}`} className={REGISTER_ROW}>
-          <span aria-hidden="true" className={ROW_ICON}>
-            <Icon className="size-5" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-medium text-foreground">{t(`settings.sections.${id}.title`)}</span>
-            <span className="mt-0.5 block text-sm text-muted-foreground">{t(`settings.sections.${id}.line`)}</span>
-          </span>
-          <ArrowRight className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
-        </Link>
+    <nav aria-label={t("settings.title")} className="mt-6 space-y-6">
+      {SETTINGS_GROUPS.map((group) => (
+        <section key={group.id} aria-labelledby={`settings-index-${group.id}`}>
+          <GroupLabel id={`settings-index-${group.id}`}>{t(`settings.groups.${group.id}`)}</GroupLabel>
+          <div className={cn("mt-2", LIST_GROUP)}>
+            {group.sections.map(({ id, icon: Icon }) => (
+              <Link key={id} to={`${SETTINGS_PATH}/${id}`} className={REGISTER_ROW}>
+                <span aria-hidden="true" className={ROW_ICON}>
+                  <Icon className="size-5" />
+                </span>
+                <span className="min-w-0 flex-1 font-medium text-foreground">{t(`settings.sections.${id}.title`)}</span>
+                <ArrowRight className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        </section>
       ))}
     </nav>
   );
 }
 
-/** The wide screen's rail: the open section is outlined in ink and named
-    `aria-current` — never colour alone. A choice replaces the entry and is
-    marked in place (`inPlace`), so the page keeps focus on the rail. */
+/** The wide screen's rail, by category. ONE outlined capsule slides to the
+    open section — the header bar's indicator, on the block axis, with its
+    duration and curve — and `aria-current` names it, never colour alone. A
+    choice replaces the entry and is marked in place (`inPlace`), so the page
+    keeps focus on the rail. */
 function SectionRail({ current }: { current: SettingsSectionId | null }) {
   const { t } = useTranslation();
+  const root = useRef<HTMLDivElement>(null);
+  const [capsule, setCapsule] = useState<{ y: number; height: number; instant: boolean; hidden: boolean } | null>(null);
+
+  useLayoutEffect(() => {
+    const box = root.current;
+    if (!box) return;
+    const measure = (instant: boolean) => {
+      const active = box.querySelector<HTMLElement>('a[aria-current="page"]');
+      if (!active) return setCapsule((c) => (c ? { ...c, hidden: true } : c));
+      const y = active.getBoundingClientRect().top - box.getBoundingClientRect().top;
+      const height = active.offsetHeight;
+      setCapsule((c) =>
+        c && !c.hidden && Math.abs(c.y - y) < 0.5 && c.height === height
+          ? c
+          : { y, height, hidden: false, instant: instant || !c || c.hidden },
+      );
+    };
+    measure(false);
+    const observer = new ResizeObserver(() => measure(true));
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [current]);
+
   return (
     <nav aria-label={t("settings.title")}>
-      <ul role="list" className="grid gap-1">
-        {SETTINGS_SECTIONS.map(({ id, icon: Icon }) => {
-          const active = id === current;
-          return (
-            <li key={id}>
-              <Link
-                to={`${SETTINGS_PATH}/${id}`}
-                replace
-                state={{ inPlace: true }}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex min-h-16 items-center gap-3.5 rounded-2xl px-3 py-2.5 text-start transition-colors duration-150 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
-                  active ? "bg-card shadow-[inset_0_0_0_1.5px_hsl(var(--select-outline))]" : "hover:bg-card/60",
-                )}
-              >
-                <span aria-hidden="true" className={ROW_ICON}>
-                  <Icon className="size-5" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-ui font-medium text-foreground">{t(`settings.sections.${id}.title`)}</span>
-                  <span className="mt-0.5 block text-caption text-muted-foreground">{t(`settings.sections.${id}.line`)}</span>
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      <div ref={root} className="relative isolate space-y-5">
+        {capsule && (
+          <span
+            aria-hidden="true"
+            className={cn(
+              "absolute inset-x-0 top-0 -z-10 rounded-2xl bg-card shadow-[inset_0_0_0_1.5px_hsl(var(--select-outline))]",
+              capsule.instant
+                ? "transition-[opacity] duration-200"
+                : "transition-[transform,height,opacity] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none",
+              capsule.hidden && "opacity-0",
+            )}
+            style={{ height: capsule.height, transform: `translateY(${capsule.y}px)` }}
+          />
+        )}
+        {SETTINGS_GROUPS.map((group) => (
+          <section key={group.id} aria-labelledby={`settings-rail-${group.id}`}>
+            <GroupLabel id={`settings-rail-${group.id}`}>{t(`settings.groups.${group.id}`)}</GroupLabel>
+            <ul role="list" className="mt-1.5 grid gap-0.5">
+              {group.sections.map(({ id, icon: Icon }) => {
+                const active = id === current;
+                return (
+                  <li key={id}>
+                    <Link
+                      to={`${SETTINGS_PATH}/${id}`}
+                      replace
+                      state={{ inPlace: true }}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "flex min-h-14 items-center gap-3.5 rounded-2xl px-3 py-2 text-start transition-colors duration-150 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+                        !active && "hover:bg-card/60",
+                        active && !capsule && "bg-card shadow-[inset_0_0_0_1.5px_hsl(var(--select-outline))]",
+                      )}
+                    >
+                      <span aria-hidden="true" className={ROW_ICON}>
+                        <Icon className="size-5" />
+                      </span>
+                      <span className="min-w-0 flex-1 text-ui font-medium text-foreground">{t(`settings.sections.${id}.title`)}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
     </nav>
   );
 }

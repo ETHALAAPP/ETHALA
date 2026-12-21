@@ -58,6 +58,7 @@ function DraftRow({ to, title, body, discardLabel, onDiscard }: Omit<Draft, "key
     <li className="flex items-center gap-1 rounded-[1.375rem] border-[1.5px] border-dashed border-[hsl(var(--input-edge))] p-1.5">
       <Link
         to={to}
+        state={to.startsWith("/sitters/") ? { fromRequestDraft: true } : undefined}
         className="flex min-w-0 flex-1 items-center gap-3.5 rounded-lg p-2.5 transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
       >
         {/* Neutral, never a status colour: nothing has been sent. */}
@@ -74,7 +75,7 @@ function DraftRow({ to, title, body, discardLabel, onDiscard }: Omit<Draft, "key
       </Link>
       <AlertDialog>
         <AlertDialogTrigger asChild>
-          <Button type="button" variant="ghost" size="icon" className="shrink-0 text-muted-foreground">
+          <Button type="button" variant="destructiveGhost" size="icon" className="shrink-0">
             <X className="size-5" aria-hidden="true" />
             <span className="sr-only">{discardLabel}</span>
           </Button>
@@ -86,7 +87,7 @@ function DraftRow({ to, title, body, discardLabel, onDiscard }: Omit<Draft, "key
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-            <AlertDialogAction onClick={onDiscard}>{t("drafts.discardConfirm")}</AlertDialogAction>
+            <AlertDialogAction destructive onClick={onDiscard}>{t("drafts.discardConfirm")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

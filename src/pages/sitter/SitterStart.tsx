@@ -6,7 +6,6 @@ import sitterArt1200 from "@/assets/illustrations/journeys/sitter-1200.webp";
 import FlowScreen from "@/components/shared/FlowScreen";
 import { Rail, type RailStep } from "@/components/shared/Rail";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
-import { DemoLine } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { useSave } from "@/hooks/use-save";
 import { guidedNextPath } from "@/data/admission";
@@ -75,7 +74,6 @@ export default function SitterStart() {
             {resuming ? t("workspace.continueSitter") : t("sitterFlow.start.cta")}
           </Button>
         }
-        footNote={<DemoLine>{t("sitterFlow.start.demoNote")}</DemoLine>}
       >
         <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_15rem] md:items-start md:gap-10">
           <img

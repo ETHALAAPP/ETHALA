@@ -126,7 +126,6 @@ export default function ClarificationThread({
       </Heading>
       {/* Always stated where the questions are shown: these stay in this
           browser and nobody was notified. */}
-      <p className="mt-1 max-w-[64ch] text-sm text-muted-foreground">{t("clarify.localNote")}</p>
 
       {thread.length > 0 && (
         <ol className="mt-4 space-y-3">
@@ -189,7 +188,7 @@ export default function ClarificationThread({
             maxLength={CLARIFICATION_MAX_LENGTH}
             value={text}
             aria-invalid={error ? true : undefined}
-            aria-describedby={error ? `${ids}-error` : `${ids}-note`}
+            aria-describedby={error ? `${ids}-error` : undefined}
             className="mt-2"
             onChange={(e) => {
               setText(e.target.value);
@@ -214,9 +213,6 @@ export default function ClarificationThread({
               {t("clarify.cancel")}
             </Button>
           </div>
-          <p id={`${ids}-note`} className="mt-2 max-w-[64ch] text-sm text-foreground">
-            {t("clarify.notSent")}
-          </p>
           <SaveFeedback className="mt-4" save={save} onRetry={submit} />
         </form>
       </Disclosure>

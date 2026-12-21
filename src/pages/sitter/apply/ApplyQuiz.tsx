@@ -8,8 +8,8 @@ import { CircleAlert, Lock } from "lucide-react";
 import FlowScreen from "@/components/shared/FlowScreen";
 import OptionGroup from "@/components/shared/OptionGroup";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
-import { DemoLine } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
+import { BackControl } from "@/components/shared/BackButton";
 import { APPLY, admissionRequirements, canStartAssessment, latestAttemptDate, openReassessment } from "@/data/admission";
 import { getQuestion, type QuizQuestion } from "@/data/quiz-bank";
 import { QUIZ_LENGTH, makeAttempt, questionsForAttempt } from "@/data/quiz";
@@ -195,7 +195,6 @@ export default function ApplyQuiz() {
               </Button>
             )
           }
-          footNote={<DemoLine>{t("admission.quiz.notProof")}</DemoLine>}
         >
           <h2 ref={headingRef} tabIndex={-1} className="sr-only">
             {sentNow ? t("admission.quiz.doneTitle") : t("admission.quiz.lockedTitle")}
@@ -228,7 +227,6 @@ export default function ApplyQuiz() {
               {t("admission.quiz.start")}
             </Button>
           }
-          footNote={<DemoLine>{t("admission.quiz.notProof")}</DemoLine>}
         >
           {reassessment && (
             <div className="mb-6 rounded-2xl bg-secondary p-4">
@@ -272,18 +270,13 @@ export default function ApplyQuiz() {
               {confirming ? t("admission.quiz.confirmSend") : t("admission.quiz.submit")}
             </Button>
           }
-          secondaryAction={
-            <Button
-              variant="ghost"
-              size="lg"
-              onClick={() => {
-                if (confirming) return setConfirming(false);
-                setPhase("question");
-              }}
-            >
-              {confirming ? t("admission.quiz.notYet") : t("common.back")}
+          secondaryAction={confirming ? (
+            <Button variant="ghost" size="lg" onClick={() => setConfirming(false)}>
+              {t("admission.quiz.notYet")}
             </Button>
-          }
+          ) : (
+            <BackControl onClick={() => setPhase("question")} />
+          )}
         >
           <ol className="divide-y divide-border">
             {questions.map((q, i) => (

@@ -1,0 +1,123 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { VerticalStepper } from "@/components/sitter/profile/BookingSteps";
+import type { KnotState } from "@/components/shared/Rail";
+import { useAnimatedStack } from "@/hooks/use-animated-stack";
+import { cn } from "@/lib/utils";
+import "@/components/sitter/profile/booking.css";
+
+/** The request itself, on the left: the same open sheet as a sitter's
+ *  profile, its sections separated by hairlines. */
+export function RequestSheet({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <article data-request-detail={id} className="min-w-0 -mx-4 rounded-[2rem] bg-background px-5 pb-8 pt-7 shadow-raised sm:mx-0 md:px-10 md:pt-10">
+      {children}
+    </article>
+  );
+}
+
+/** One section of the sheet, typed like a profile section. */
+export const SHEET_SECTION = "border-t border-border/70 py-7 last:pb-0 md:py-8";
+
+export function SheetSection({ id, title, aside, children, className }: {
+  id: string;
+  title: ReactNode;
+  aside?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section aria-labelledby={id} className={cn(SHEET_SECTION, className)}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 id={id} className="text-title font-semibold text-foreground">{title}</h2>
+        {aside}
+      </div>
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
+
+export type PanelStep = {
+  key: string;
+  label: string;
+  /** The step's real state: looking at an earlier step never changes it. */
+  state: KnotState;
+  /** Said after the label to assistive technology (« étape franchie »). */
+  hint?: string;
+  /** A step not reached yet cannot be opened. */
+  locked?: boolean;
+  body: ReactNode;
+};
+
+/**
+ * The right-hand panel of a request: the booking panel's grammar — one step
+ * at a time, the vertical stepper beside it, the same vertical slide and
+ * height animation — opened on the step the request is at. Earlier steps can
+ * be looked at again from the stepper; that is reading, never a change of
+ * status. `footer` (withdraw, cancel, a save error) belongs to the request,
+ * so it stays under whichever step is shown.
+ */
+export function TrackingPanel({ title, steps, initial, footer }: {
+  title: string;
+  steps: PanelStep[];
+  initial: number;
+  footer?: ReactNode;
+}) {
+  const stack = useAnimatedStack();
+  const panel = useRef<HTMLElement>(null);
+  const [viewed, setViewed] = useState(initial);
+  const [direction, setDirection] = useState<"advance" | "retreat">("advance");
+  const moved = useRef(false);
+
+  /* When the request itself moves on (accepted, withdrawn…), open the
+     step it is now at. */
+  const signature = steps.map(step => step.key + ":" + step.state).join("|");
+  const lastSignature = useRef(signature);
+  useEffect(() => {
+    if (lastSignature.current === signature) return;
+    lastSignature.current = signature;
+    setDirection(initial < viewed ? "retreat" : "advance");
+    setViewed(initial);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signature, initial]);
+
+  const index = Math.max(0, Math.min(viewed, steps.length - 1));
+  const step = steps[index];
+
+  /* As on the booking form, the new step's heading takes focus. */
+  useEffect(() => {
+    if (!moved.current) return;
+    panel.current?.querySelector<HTMLElement>("[data-panel-heading]")?.focus({ preventScroll: true });
+  }, [index]);
+
+  const go = (next: number) => {
+    if (next === index || steps[next]?.locked) return;
+    moved.current = true;
+    setDirection(next < index ? "retreat" : "advance");
+    setViewed(next);
+  };
+
+  return (
+    <aside ref={panel} data-booking="" aria-labelledby="request-panel-title" className="booking-panel request-tracking">
+      <VerticalStepper open active={index} steps={steps.map((item, i) => ({
+        label: item.label, state: item.state, hint: item.hint, locked: item.locked, select: () => go(i),
+      }))} />
+      <div ref={stack} data-panel-scroll="" className="booking-scroll rounded-[1.75rem] bg-card shadow-raised">
+        <div className="px-5 pt-4 sm:px-6">
+          <h2 id="request-panel-title" className="flex min-h-11 items-center text-title font-semibold">{title}</h2>
+        </div>
+        <div data-stack-group="" className="relative mx-5 border-t border-border pb-6 pt-4 sm:mx-6">
+          <div key={step.key} className="page-in" data-step-motion={direction} data-tracking-step={step.key}>
+            <h3 data-panel-heading="" tabIndex={-1} className="mb-4 flex flex-wrap items-center gap-2 text-lg font-semibold outline-none">
+              <span dir="ltr" className="text-sm font-medium tabular-nums text-muted-foreground">
+                {index + 1} / {steps.length}
+              </span>
+              {step.label}
+            </h3>
+            {step.body}
+          </div>
+          {footer && <div>{footer}</div>}
+        </div>
+      </div>
+    </aside>
+  );
+}

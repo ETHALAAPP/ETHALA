@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import * as maplibregl from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
@@ -43,8 +43,36 @@ export type MapLibreMapProps = {
   /** ETHALA 1.5 (owner Explorer): sitters drawn as cartouches instead of
       zone markers. `zones` still frame the map and draw privacy areas. */
   cartouches?: MapCartouchesConfig;
+  /** ETHALA 1.6: keep this map alive when its screen is left, so a return
+      shows it as it was — tiles, camera — instead of loading it again. One
+      map per key; never for the picker. */
+  persistKey?: string;
   className?: string;
 };
+
+/* ---- Kept maps --------------------------------------------------------
+   A loaded explorer map is parked (its MapLibre container detached, the
+   instance alive) when its screen unmounts, and put back by the next mount
+   with the same key, direction and language. Its handlers read the mounted
+   component through `bind`; a parked map has none and stays silent. */
+type Binding = {
+  onFailure: (reason: MapFailure) => void;
+  setReady: (ready: boolean) => void;
+  setMoved: (moved: boolean) => void;
+};
+type Parked = { signature: string; map: maplibregl.Map; el: HTMLDivElement; bind: { current: Binding | null }; frame: string | null };
+const PARKED = new Map<string, Parked>();
+const parkSignature = (key: string, language: string) => `${key}|${document.dir}|${language}`;
+function parkedFor(key: string | undefined, language: string): Parked | null {
+  if (!key) return null;
+  const parked = PARKED.get(key);
+  if (!parked) return null;
+  if (parked.signature === parkSignature(key, language)) return parked;
+  // Built for another direction or language: its controls would be wrong.
+  parked.map.remove();
+  PARKED.delete(key);
+  return null;
+}
 
 function pointsBounds(points: readonly (readonly [number, number])[]): maplibregl.LngLatBounds | null {
   if (points.length === 0) return null;
@@ -82,14 +110,22 @@ export default function MapLibreMap({
   picker,
   label,
   cartouches,
+  persistKey,
   className,
 }: MapLibreMapProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const keep = picker ? undefined : persistKey;
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markers = useRef(new Map<string, { marker: maplibregl.Marker; el: HTMLButtonElement }>());
   const userMarker = useRef<maplibregl.Marker | null>(null);
+  /* A kept map turns ready in the layout effect that puts it back: React
+     redraws before paint, so it shows no loading message, no gap. */
   const [ready, setReady] = useState(false);
+  /* The frame it was left with: a return with the same results keeps the
+     camera where the person left it. */
+  const keptFrame = useRef<string | null>(null);
+  const lastFrame = useRef<string | null>(null);
   const [moved, setMoved] = useState(false);
   const wantRecenter = useRef(false);
   const zonesById = useMemo(() => new Map(zones.map((zone) => [zone.id, zone])), [zones]);
@@ -99,20 +135,61 @@ export default function MapLibreMap({
   latest.current = { onSelect, onFailure, picker, cartouches: Boolean(cartouches) };
 
   /* ------------------------------------------------------------- create */
-  useEffect(() => {
-    if (!container.current) return;
+  /* Before paint, so a kept map is back in place in the very frame (and in
+     the screen transition's picture of the arriving page). */
+  useLayoutEffect(() => {
+    const host = container.current;
+    if (!host) return;
     const selection = latest.current.picker;
+    const binding: Binding = {
+      onFailure: (reason) => latest.current.onFailure(reason),
+      setReady,
+      setMoved,
+    };
+    const markerMap = markers.current;
+    const releaseMarkers = () => {
+      markerMap.forEach(({ marker }) => marker.remove());
+      markerMap.clear();
+      userMarker.current?.remove();
+      userMarker.current = null;
+    };
+
+    const parked = parkedFor(keep, i18n.language);
+    if (parked && keep) {
+      PARKED.delete(keep);
+      host.append(parked.el);
+      parked.bind.current = binding;
+      mapRef.current = parked.map;
+      keptFrame.current = parked.frame;
+      parked.map.getCanvas().setAttribute("aria-label", label);
+      parked.map.resize();
+      setReady(true);
+      return () => {
+        releaseMarkers();
+        parked.bind.current = null;
+        parked.el.remove();
+        parked.frame = lastFrame.current;
+        mapRef.current = null;
+        PARKED.get(keep)?.map.remove();
+        PARKED.set(keep, parked);
+      };
+    }
+
+    const el = document.createElement("div");
+    el.className = "size-full";
+    host.append(el);
+    const bind: { current: Binding | null } = { current: binding };
     let failed = false;
     const fail = (reason: MapFailure) => {
       if (failed) return;
       failed = true;
-      latest.current.onFailure(reason);
+      bind.current?.onFailure(reason);
     };
 
     let map: maplibregl.Map;
     try {
       map = new maplibregl.Map({
-        container: container.current,
+        container: el,
         style: MAP_STYLE_URL,
         center: selection ? [selection.point[1], selection.point[0]] : START.center,
         zoom: selection ? 12 : START.zoom,
@@ -132,6 +209,7 @@ export default function MapLibreMap({
       });
     } catch {
       fail(classifyMapError());
+      el.remove();
       return;
     }
     mapRef.current = map;
@@ -153,7 +231,7 @@ export default function MapLibreMap({
       loaded = true;
       window.clearTimeout(timer);
       if (selection) {
-        setReady(true);
+        bind.current?.setReady(true);
         latest.current.picker?.onReady(true);
         return;
       }
@@ -172,7 +250,7 @@ export default function MapLibreMap({
       });
       /* Invisible: it only makes the source's features queryable. */
       map.addLayer({ id: "zones-hit", type: "circle", source: "zones", paint: { "circle-radius": 0, "circle-opacity": 0 } });
-      setReady(true);
+      bind.current?.setReady(true);
     });
 
     /* « Rechercher dans cette zone » appears after the PERSON moved the map
@@ -185,18 +263,21 @@ export default function MapLibreMap({
         latest.current.picker?.onMoving(false);
         return;
       }
-      if ((event as { originalEvent?: Event }).originalEvent) setMoved(true);
+      if ((event as { originalEvent?: Event }).originalEvent) bind.current?.setMoved(true);
     });
 
-    const markerMap = markers.current;
     return () => {
       window.clearTimeout(timer);
-      markerMap.forEach(({ marker }) => marker.remove());
-      markerMap.clear();
-      userMarker.current?.remove();
-      userMarker.current = null;
-      map.remove();
+      releaseMarkers();
       mapRef.current = null;
+      bind.current = null;
+      el.remove();
+      if (keep && loaded && !failed) {
+        PARKED.get(keep)?.map.remove();
+        PARKED.set(keep, { signature: parkSignature(keep, i18n.language), map, el, bind, frame: lastFrame.current });
+      } else {
+        map.remove();
+      }
     };
     /* Created once per mount, on purpose (see the header). */
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -344,6 +425,13 @@ export default function MapLibreMap({
     const map = mapRef.current;
     if (!map || !ready) return;
     const bounds = pointsBounds(zones.map((z) => z.position));
+    lastFrame.current = frameKey;
+    /* Back on a kept map showing the same set: keep its camera. */
+    if (keptFrame.current !== null) {
+      const same = keptFrame.current === frameKey;
+      keptFrame.current = null;
+      if (same) return;
+    }
     if (!bounds) return;
     /* The controls (zoom, « Ma position ») stand in a column on the inline
        end — left in Arabic — so that side keeps a wider margin and no

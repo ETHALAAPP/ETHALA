@@ -37,7 +37,10 @@ export type CartoucheSitter = {
   /** The asked rate in dinars, only when a service is chosen (no single
       price across units otherwise). */
   rate: number | null;
-  food: FoodOffer;
+  /** The sitter's food offer; a published request has none. */
+  food?: FoodOffer;
+  /** A picture in place of the initials (a published request's animal). */
+  art?: string | null;
   /** Accessible name: every fact the cartouche shows, in words. */
   label: string;
   /** [lat, lng] of the sitter's public (administrative) place. */
@@ -62,6 +65,8 @@ export type MapCartouchesConfig = {
   priceRange: (min: string, max: string) => string;
   /** Accessible name of a group: how many, which places, the span if any. */
   groupLabel: (count: number, places: string, span: string | null) => string;
+  /** What a group counts, shown on it (« 3 pet-sitters » by default). */
+  countLabel?: (count: number) => string;
 };
 
 type Group = { key: string; members: string[]; anchor: [number, number]; dx: number; dy: number; w: number; h: number };
@@ -81,7 +86,7 @@ export default function MapCartouches({
   controlsKey: string;
 }) {
   const { t } = useTranslation();
-  const { sitters, selectedId, hoverId, onSelect, onHover, revealToken, wide, formatRate, priceRange, groupLabel } = config;
+  const { sitters, selectedId, hoverId, onSelect, onHover, revealToken, wide, formatRate, priceRange, groupLabel, countLabel } = config;
   const layer = useRef<HTMLDivElement>(null);
   const nodes = useRef(new Map<string, HTMLDivElement>());
   const sizes = useRef(new Map<string, { w: number; h: number }>());
@@ -278,7 +283,7 @@ export default function MapCartouches({
                 <Users className="size-[1.125rem]" />
               </span>
               <span className="grid min-w-0 leading-tight">
-                <span className="text-sm font-semibold">{t("explore.count", { count: members.length })}</span>
+                <span className="text-sm font-semibold">{countLabel ? countLabel(members.length) : t("explore.count", { count: members.length })}</span>
                 <span className="truncate text-caption text-muted-foreground">{places.join(" · ")}</span>
               </span>
               {span && <span className="self-stretch border-s border-border ps-2.5 text-sm font-semibold tabular-nums leading-[2rem]">{span}</span>}
@@ -395,9 +400,13 @@ function Cartouche({
       }}
       className={cartoucheClass(selected, hot, inStack)}
     >
-      <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-brand">
-        {sitter.initials}
-      </span>
+      {sitter.art ? (
+        <img src={sitter.art} alt="" aria-hidden="true" draggable={false} className="size-8 shrink-0 rounded-full bg-brand-soft object-cover" />
+      ) : (
+        <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-brand">
+          {sitter.initials}
+        </span>
+      )}
       <span className="grid leading-tight">
         <span className="text-sm font-semibold">
           <bdi>{sitter.name}</bdi>
@@ -406,10 +415,12 @@ function Cartouche({
           <bdi>{sitter.place}</bdi>
         </span>
       </span>
-      <span className="flex items-center gap-1.5 self-stretch border-s border-border ps-2.5">
-        {sitter.rate !== null && <span className="text-sm font-semibold tabular-nums">{formatRate(sitter.rate)}</span>}
-        <FoodIcon offer={sitter.food} className="size-[1.125rem] text-muted-foreground" />
-      </span>
+      {(sitter.rate !== null || sitter.food) && (
+        <span className="flex items-center gap-1.5 self-stretch border-s border-border ps-2.5">
+          {sitter.rate !== null && <span className="text-sm font-semibold tabular-nums">{formatRate(sitter.rate)}</span>}
+          {sitter.food && <FoodIcon offer={sitter.food} className="size-[1.125rem] text-muted-foreground" />}
+        </span>
+      )}
     </button>
   );
 }

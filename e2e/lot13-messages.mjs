@@ -29,7 +29,7 @@ await page.goto(`${BASE}/settings/account`);
 await page.getByRole("link", { name: "M'écrire un message d'essai" }).click();
 await page.waitForURL(/\/messages\/to\/sitter-local/);
 let text = clean(await page.locator("body").innerText());
-check("own profile: the notice says only your sitter space can answer, on this device", text.includes("votre propre profil de pet-sitter") && text.includes("Rien n'en sort"));
+check("own profile: no local notice", !text.includes("votre propre profil de pet-sitter") && !text.includes("Sur cet appareil uniquement"));
 await page.getByLabel(/Votre message/).fill("Bonjour, peut-on se voir avant ?");
 await page.getByRole("button", { name: "Ajouter le message" }).click();
 await page.waitForURL(/\/messages\/conv-/);
@@ -55,7 +55,7 @@ await page.waitForURL(/\/messages$/);
 check("the list says it is unread in words", (await page.locator("main").innerText()).includes("1 non lu"));
 await page.getByRole("link", { name: /Lina K\./ }).first().click();
 await page.waitForURL(/\/messages\/conv-/);
-check("sitter side: the notice says the reply stays here", clean(await page.locator("body").innerText()).includes("personne ne la reçoit"));
+check("sitter side: no device notice", !clean(await page.locator("body").innerText()).includes("personne ne la reçoit"));
 await page.getByLabel(/Votre message/).fill("Oui, samedi matin.");
 await page.getByRole("button", { name: "Ajouter le message" }).click();
 await page.waitForTimeout(300);
@@ -70,12 +70,16 @@ await page.goto(`${BASE}/messages`);
 await page.getByRole("tab", { name: /Notifications/ }).click();
 text = clean(await page.locator("main").innerText());
 check("owner notification derived from the reply", /a écrit 1 nouveau message/.test(text));
-check("notifications say nothing is pushed", text.includes("ni SMS, ni e-mail"));
+check("notification settings link without a delivery disclaimer", !text.includes("ni SMS, ni e-mail") && await page.locator('main a[href="/settings/notifications"]').isVisible());
 check("no fake delivery wording anywhere", !FAKE.test(text));
 
 /* 5. An example profile: nobody will read it. */
 await page.goto(`${BASE}/messages/to/amina-b`);
-check("example profile: nobody will read this conversation", clean(await page.locator("body").innerText()).includes("personne ne lira cette conversation"));
+const profile = page.locator('a[href="/sitters/amina-b"]');
+await profile.waitFor();
+check("conversation keeps the profile link without a booking shortcut",
+  await profile.isVisible() && await page.locator('a[href^="/owner/request/"], a[href*="booking="]').count() === 0);
+check("example profile: no local warning", !clean(await page.locator("body").innerText()).includes("personne ne lira cette conversation"));
 
 check("no page errors", page.errors.length === 0, page.errors.join(" | "));
 await context.close();

@@ -2,12 +2,11 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { ClipboardList, Flag, LayoutDashboard, LogOut, Settings2, ShieldAlert, Users } from "lucide-react";
+import { ClipboardList, Flag, LayoutDashboard, LogOut, Settings2, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import BrandMark from "@/components/shared/BrandMark";
 import OptionGroup from "@/components/shared/OptionGroup";
-import { DemoNotice } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { adminSignIn, adminSignOut, useAdminSession } from "@/data/admin-session";
 import { DEMO_ADMINS } from "@/data/admins";
@@ -151,10 +150,6 @@ function AdminFrame({ name }: { name: string }) {
       </aside>
       <main id="admin-main" className="min-w-0 px-4 pb-16 pt-5 md:px-8 md:pt-8 lg:px-8 lg:pt-8 xl:px-10">
         <div className="mx-auto max-w-6xl">
-          <p role="note" className="mb-6 flex items-start gap-2.5 rounded-2xl bg-card px-4 py-2.5 text-sm text-foreground shadow-[inset_0_0_0_1px_hsl(var(--border))]">
-            <ShieldAlert className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <span>{t("admin.banner")}</span>
-          </p>
           <div key={location.pathname} className="page-in">
             <Outlet />
           </div>
@@ -195,7 +190,6 @@ export function AdminLogin() {
         <BrandMark size="lg" />
         <h1 className="mt-8 text-h1 font-semibold text-foreground">{t("admin.login.title")}</h1>
         <p className="mt-2 text-base leading-relaxed text-muted-foreground">{t("admin.login.intro")}</p>
-        <DemoNotice className="mt-6" compact title={t("admin.login.demoTitle")} body={t("admin.login.demoBody")} />
         <form
           className="mt-6 space-y-5"
           onSubmit={(e) => {

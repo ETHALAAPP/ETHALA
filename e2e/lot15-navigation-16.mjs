@@ -66,15 +66,18 @@ const current = async (page) =>
   await page.getByRole("link", { name: "Compte" }).click();
   await page.waitForURL(/\/account$/);
   check("Compte: the person first", (await page.locator("main").innerText()).includes("Lina Kaci"));
-  check("Compte: a way to the animals", (await page.getByRole("link", { name: /Mes animaux/ }).count()) === 1);
-  await page.getByRole("link", { name: /Mes animaux/ }).click();
+  check("Compte: no duplicate Mes animaux link", (await page.getByRole("link", { name: /Mes animaux/ }).count()) === 0);
+  await page.getByRole("link", { name: "Accueil", exact: true }).click();
   await page.waitForURL((u) => u.pathname === "/");
+  await page.getByRole("tab", { name: "Mes animaux" }).click();
   check("Mes animaux is the owner's Accueil", (await current(page)) === "Accueil" && (await page.getByRole("tab", { name: "Mes animaux" }).getAttribute("aria-selected")) === "true");
-  await page.goBack();
+  await page.getByRole("link", { name: "Compte" }).click();
   await page.getByRole("link", { name: "Paramètres" }).click();
   await page.waitForURL(/\/settings$/);
   const settings = clean(await page.locator("main").innerText());
-  check("Paramètres: categories, security & privacy and account management among them", settings.includes("Sécurité et confidentialité") && settings.includes("Préférences") && settings.includes("Gestion du compte"));
+  /* Updated in ETHALA 1.6: Paramètres is grouped in three categories; security
+     and privacy are two sections. */
+  check("Paramètres: categories, security, privacy and account management among them", settings.toLowerCase().includes("compte et confidentialité") && settings.includes("Sécurité du compte") && settings.includes("Confidentialité et données") && settings.includes("Langue et accessibilité") && settings.includes("Gestion du compte"));
   check("Paramètres sits under Compte", (await current(page)) === "Compte");
   await page.getByRole("button", { name: "Retour", exact: true }).click();
   await page.waitForURL(/\/account$/);

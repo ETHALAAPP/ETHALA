@@ -5,7 +5,6 @@ import { Link, Navigate } from "react-router-dom";
 
 import FlowScreen from "@/components/shared/FlowScreen";
 import { ACTION_LINK } from "@/components/shared/link-styles";
-import { DemoNotice } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { sitterResumePath, sitterVisibility } from "@/data/navigation";
 import { FROM_DASHBOARD, SITTER_DASHBOARD, missingRequired } from "@/data/sitter-sections";
@@ -105,7 +104,6 @@ export default function SitterPublished() {
           </Button>
         }
       >
-        <DemoNotice title={t("sitterFlow.published.demoTitle")} body={t("sitterFlow.published.demoBody")} />
       </FlowScreen>
     </>
   );

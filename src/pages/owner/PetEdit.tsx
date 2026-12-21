@@ -212,7 +212,7 @@ export function PetEditScreen({ id, inline, onProfileRemoved }: {
        and because the row that opens it sits beside the save button. */
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button type="button" variant="outline">
+        <Button type="button" variant="outline" className="text-destructive">
           {t("pets.delete")}
         </Button>
       </AlertDialogTrigger>
@@ -227,7 +227,7 @@ export function PetEditScreen({ id, inline, onProfileRemoved }: {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{t("pets.deleteCancel")}</AlertDialogCancel>
-          <AlertDialogAction onClick={remove}>{t("pets.deleteConfirm")}</AlertDialogAction>
+          <AlertDialogAction destructive onClick={remove}>{t("pets.deleteConfirm")}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

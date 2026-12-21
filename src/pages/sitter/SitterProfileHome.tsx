@@ -10,7 +10,6 @@ import { ACTION_LINK } from "@/components/shared/link-styles";
 import { LIST_GROUP, REGISTER_ROW } from "@/components/shared/register";
 import { Rail, type RailStep } from "@/components/shared/Rail";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
-import { DemoNotice } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import {
   ADMISSION_STEPS,
@@ -56,7 +55,6 @@ import type { AppLocale } from "@/i18n";
  */
 
 type Sub = { id: string; path: string; done: boolean };
-
 
 export default function SitterProfileHome() {
   const { t } = useTranslation();
@@ -278,7 +276,6 @@ export default function SitterProfileHome() {
 
         {app.history.length > 0 && <History events={app.history} locale={lng} />}
 
-        <DemoNotice compact className="mt-8" title={t("admission.hub.demoTitle")} body={t("admission.hub.demoBody")} />
       </div>
     </div>
   );

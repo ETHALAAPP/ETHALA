@@ -16,7 +16,6 @@ const ROUTES = [
   "/settings",
   "/messages?tab=notifications",
   "/help",
-  "/owner/need/pet",
   `/owner/request/amina-b?care=boarding&from=${isoIn(3)}&to=${isoIn(5)}`,
   "/sitter/profile",
   "/sitter/requests",

@@ -42,7 +42,8 @@ for (const [width, lang, reducedMotion] of [[1308,"fr","no-preference"],[1024,"e
     const changing = await getMotion();
     await page.waitForTimeout(320);
     const compact = await getMotion();
-    check("Date rows resize progressively", original.h > changing.h && changing.h > compact.h);
+    check("Desktop panel stays steady when switching to walks",
+      await panel.locator("[role=radio][value=walk]").isChecked() && original.h === changing.h && changing.h === compact.h);
     await panel.locator("[role=radio][value=boarding]").evaluate(el=>el.click());
     await page.waitForTimeout(350);
   }
@@ -55,8 +56,10 @@ for (const [width, lang, reducedMotion] of [[1308,"fr","no-preference"],[1024,"e
   const back=await getMotion();
   await page.waitForTimeout(400);
   const final=await getMotion();
-  check(width+" vertical direction and reversal",reducedMotion==="reduce"?moving.y===0&&back.y===0:moving.y<0&&back.y>0, JSON.stringify({before,moving,back,final}));
-  if (reducedMotion !== "reduce") {
+  check(width+" next moves up, back moves down",reducedMotion==="reduce"?moving.y===0&&back.y===0:moving.y>0&&back.y<0&&final.y===0, JSON.stringify({before,moving,back,final}));
+  if (width >= 1024) {
+    check(width+" desktop panel stays steady through reversal",before.h === moving.h && moving.h === back.h && back.h === final.h);
+  } else if (reducedMotion !== "reduce") {
     check(width+" interrupted height returns smoothly",moving.h < before.h && back.h > moving.h && back.h < final.h);
   }
   check(width+" restored values",await next.isEnabled() && Math.abs(final.h-before.h)<1);

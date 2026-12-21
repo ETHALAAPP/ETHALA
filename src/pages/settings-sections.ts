@@ -1,18 +1,49 @@
-import { Bell, FileText, LifeBuoy, MapPin, ShieldCheck, SlidersHorizontal, UserCog } from "lucide-react";
+import { Bell, FileText, Languages, LifeBuoy, LockKeyhole, MapPin, ShieldCheck, UserCog } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
-export type SettingsSectionId = "security" | "notifications" | "preferences" | "location" | "help" | "legal" | "account";
+export type SettingsSectionId =
+  | "security"
+  | "privacy"
+  | "account"
+  | "notifications"
+  | "preferences"
+  | "location"
+  | "help"
+  | "legal";
 
-/** The categories of Paramètres, in order (Nidz 1.7 §23). */
-export const SETTINGS_SECTIONS: readonly { id: SettingsSectionId; icon: LucideIcon }[] = [
-  { id: "security", icon: ShieldCheck },
-  { id: "notifications", icon: Bell },
-  { id: "preferences", icon: SlidersHorizontal },
-  { id: "location", icon: MapPin },
-  { id: "help", icon: LifeBuoy },
-  { id: "legal", icon: FileText },
-  { id: "account", icon: UserCog },
+export type SettingsGroupId = "account" | "app" | "support";
+
+/** Paramètres in three categories (ETHALA 1.6 settings reorganisation): fewer
+    choices at a time (Hick's law), each section named for what it holds. */
+export const SETTINGS_GROUPS: readonly { id: SettingsGroupId; sections: readonly { id: SettingsSectionId; icon: LucideIcon }[] }[] = [
+  {
+    id: "account",
+    sections: [
+      { id: "security", icon: ShieldCheck },
+      { id: "privacy", icon: LockKeyhole },
+      { id: "account", icon: UserCog },
+    ],
+  },
+  {
+    id: "app",
+    sections: [
+      { id: "notifications", icon: Bell },
+      { id: "preferences", icon: Languages },
+      { id: "location", icon: MapPin },
+    ],
+  },
+  {
+    id: "support",
+    sections: [
+      { id: "help", icon: LifeBuoy },
+      { id: "legal", icon: FileText },
+    ],
+  },
 ];
+
+/** Every section, in the order the rail draws them — the order a section
+    change reads as « further down » or « further up ». */
+export const SETTINGS_SECTIONS: readonly { id: SettingsSectionId; icon: LucideIcon }[] = SETTINGS_GROUPS.flatMap((g) => g.sections);
 
 /** Help and legal information are readable without an account; the rest is
     about an account. */
@@ -24,6 +55,10 @@ export function isSettingsSection(id: string | undefined): id is SettingsSection
 
 export function sectionReadable(id: SettingsSectionId, session: boolean): boolean {
   return session || OPEN_SECTIONS.has(id);
+}
+
+export function sectionIndex(id: SettingsSectionId): number {
+  return SETTINGS_SECTIONS.findIndex((s) => s.id === id);
 }
 
 /** ETHALA 1.5 (D06): the section `/settings` shows in place beside the rail on

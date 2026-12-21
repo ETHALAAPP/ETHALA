@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowUp, CalendarDays, Info, MapPin, UserRound } from "lucide-react";
+import { ArrowUp, CalendarDays, MapPin, UserRound } from "lucide-react";
 
 import { CARE_ICON } from "@/components/icons/domain-icons";
 import { AnimalPortrait } from "@/components/illustrations/animals";
@@ -26,8 +26,7 @@ import {
   type ConversationSide,
 } from "@/data/conversations";
 import { forSharing, kindLabel } from "@/data/pets";
-import { conversationWith, findConversation, findSitter, sitterCanAnswer } from "@/data/repository";
-import { requestPath } from "@/data/request-draft";
+import { conversationWith, findConversation, findSitter } from "@/data/repository";
 import { useDraftField } from "@/hooks/use-form-draft";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useIsWide } from "@/hooks/use-mobile";
@@ -51,9 +50,7 @@ import { initialsOf } from "@/utils/format";
  *                             the brief (animal, care, dates) as its context.
  *
  * What a message is: a note kept in this browser ("Ajouter le message", never
- * "Envoyer"). The notice under the context says who, if anyone, could ever
- * read it — nobody for an example profile; the visitor's own sitter space for
- * their own profile. There is no "sent", "delivered", "seen" or typing
+ * "Envoyer"). There is no "sent", "delivered", "seen" or typing
  * indicator anywhere: nothing here could know (design system §0.1).
  */
 export default function MessageThread() {
@@ -82,7 +79,6 @@ function useConversation() {
 
   const sitter = sitterId ? findSitter(state, sitterId).sitter : null;
   const otherName = side === "owner" ? (sitter?.publicName ?? "") : (existing?.ownerName ?? "");
-  const answerable = sitterId ? sitterCanAnswer(state, sitterId) : false;
 
   const scope = `message-${existing?.id ?? `to-${sitterId ?? "none"}`}`;
   const [text, setText] = useDraftField<string>(scope, "text", () => "");
@@ -115,12 +111,6 @@ function useConversation() {
   /* The care being discussed: the conversation's own copy, or — before the
      first message — the brief the owner arrived with. */
   const context: ConversationContext = existing?.context ?? contextFromBrief(state, searchParams);
-  const notice =
-    side === "sitter"
-      ? t("messages.thread.noticeSitter")
-      : answerable
-        ? t("messages.thread.noticeOwn")
-        : t("messages.thread.noticeExample", { name: otherName });
 
   const add = () => {
     const body = text.trim();
@@ -172,7 +162,6 @@ function useConversation() {
     side,
     otherName,
     context,
-    notice,
     messageCount,
     text,
     setText,
@@ -220,7 +209,7 @@ function ConversationScreen() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
+    <div data-thread-screen="" className="flex min-h-dvh flex-col bg-background">
       <ConversationTitle model={model} />
       <header className={TOP_BAR}>
         <div className={TOP_BAR_ROW}>
@@ -237,6 +226,7 @@ function ConversationScreen() {
       </main>
 
       <div
+        data-thread-composer=""
         className="sticky bottom-0 z-30 bg-background shadow-chrome-t"
         style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
       >
@@ -342,9 +332,8 @@ function ConversationHead({ model, level }: { model: ConversationModel; level: 1
 function ConversationBody({ model }: { model: ConversationModel }) {
   const { t } = useTranslation();
   const lng = useAppLocale();
-  const { context, existing, side, sitter, notice, otherName } = model;
+  const { context, existing, side, sitter, otherName } = model;
   if (!sitter) return null;
-  const requestHref = requestPath(sitter.id, briefSearch(context));
   const CareIcon = context.careType ? CARE_ICON[context.careType] : null;
   const zone = context.communeCode ? communeWithWilaya(context.communeCode, lng) : null;
 
@@ -394,19 +383,7 @@ function ConversationBody({ model }: { model: ConversationModel }) {
             {existing && <p className="mt-0.5 text-caption text-muted-foreground">{t("messages.thread.contextNote")}</p>}
           </div>
         </div>
-        {/* The way from a question to a request, with the same context. */}
-        {side === "owner" && (
-          <Button asChild className="mt-3 w-full sm:w-auto">
-            <Link to={requestHref}>{t("messages.thread.request")}</Link>
-          </Button>
-        )}
       </section>
-
-      {/* Who, if anyone, could ever read this — at full weight. */}
-      <p className="flex items-start gap-2.5 rounded-xl bg-card p-3.5 text-sm leading-relaxed text-foreground shadow-card">
-        <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        <span>{notice}</span>
-      </p>
 
       <ol aria-live="polite" className="space-y-3 pt-2">
         {existing?.messages.map((m) => (
@@ -499,16 +476,4 @@ function contextFromBrief(
     dates: criteria.dates ?? state.need.dates,
     communeCode: criteria.commune ?? state.account?.communeId ?? null,
   };
-}
-
-/** Back into the request flow with the same context. */
-function briefSearch(context: ConversationContext): string {
-  const params = new URLSearchParams();
-  if (context.careType) params.set("care", context.careType);
-  if (context.dates) {
-    params.set("from", context.dates.start);
-    params.set("to", context.dates.end);
-  }
-  if (context.pet) params.set("pet", context.pet.id);
-  return params.toString();
 }
