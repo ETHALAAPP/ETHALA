@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { LockKeyhole } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import ExpandingButton from "@/components/shared/ExpandingButton";
@@ -10,7 +11,7 @@ export default function BookingSteps({ booking }: { booking: ProfileBooking }) {
   const labels = [t("request.steps.when"), t("request.steps.pet"), t("request.steps.send")];
   return (
     <nav aria-label={t("request.steps.label")} className="booking-steps">
-      <ol>
+      <ol style={{ "--steps-done": current / 2 } as CSSProperties}>
         {([0, 1, 2] as const).map(i => {
           const locked = i > accessible;
           const state: KnotState = i === current ? "current" : i < current ? "done" : "upcoming";

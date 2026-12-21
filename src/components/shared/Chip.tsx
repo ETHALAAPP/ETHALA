@@ -19,28 +19,48 @@ const chipClass = (selected: boolean) =>
       : "bg-card text-foreground shadow-[inset_0_0_0_1px_hsl(var(--input)),0_1px_2px_hsl(var(--shadow)/0.05)] hover:bg-secondary",
   );
 
+/* A glyph slot that opens and closes in width (0fr ↔ 1fr), so the label
+   beside it glides instead of jumping. The gap lives inside the slot. */
+const slot = (open: boolean) =>
+  cn(
+    "grid transition-[grid-template-columns,opacity] duration-200 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none",
+    open ? "grid-cols-[1fr] opacity-100" : "grid-cols-[0fr] opacity-0",
+  );
+
 /**
- * Both states of the label, stacked in one grid cell; only the current one
- * is visible. The chip is always as wide as its widest state (check + bold
- * label), so choosing never reflows the row under the finger — and, unlike a
- * reserved empty glyph slot, an unchosen label stays optically centred.
+ * One label, with the check sliding in before it. An invisible copy of the
+ * widest state (check + bold label) shares the grid cell, so the chip keeps
+ * its width and choosing never reflows the row under the finger; the visible
+ * label stays centred in that width and moves smoothly between the states.
  */
-function ChipContent({ selected, icon: Icon, children }: { selected: boolean; icon?: LucideIcon; children: React.ReactNode }) {
+export function ChipContent({ selected, icon: Icon, children, start }: { selected: boolean; icon?: LucideIcon; children: React.ReactNode; start?: boolean }) {
+  const align = start ? "justify-start text-start" : "justify-center";
   return (
-    <span className="grid">
-      <span
-        aria-hidden={!selected}
-        className={cn("col-start-1 row-start-1 flex items-center justify-center gap-1.5 font-semibold", !selected && "invisible")}
-      >
-        <Check className={cn("size-[1.125rem] shrink-0", selected && "animate-pop")} strokeWidth={2.5} aria-hidden="true" />
+    <span className={cn("grid", start && "w-full")}>
+      <span aria-hidden="true" className={cn("invisible col-start-1 row-start-1 flex items-center gap-1.5 font-semibold", align)}>
+        <span className="size-[1.125rem] shrink-0" />
         {children}
       </span>
-      <span
-        aria-hidden={selected}
-        className={cn("col-start-1 row-start-1 flex items-center justify-center gap-1.5", selected && "invisible")}
-      >
-        {Icon && <Icon className="size-[1.125rem] shrink-0 text-muted-foreground" aria-hidden="true" />}
-        {children}
+      <span className={cn("col-start-1 row-start-1 flex items-center", align)}>
+        <span aria-hidden="true" className={slot(selected)}>
+          <span className="min-w-0 overflow-hidden">
+            <span className="flex pe-1.5">
+              <Check className={cn("size-[1.125rem] shrink-0", selected && "animate-pop")} strokeWidth={2.5} />
+            </span>
+          </span>
+        </span>
+        {Icon && (
+          <span aria-hidden="true" className={slot(!selected)}>
+            <span className="min-w-0 overflow-hidden">
+              <span className="flex pe-1.5">
+                <Icon className="size-[1.125rem] shrink-0 text-muted-foreground" />
+              </span>
+            </span>
+          </span>
+        )}
+        <span className={cn("transition-[font-weight] duration-200 ease-out motion-reduce:transition-none", selected ? "font-semibold" : "font-normal")}>
+          {children}
+        </span>
       </span>
     </span>
   );
@@ -101,7 +121,12 @@ export function ChipGroup<T extends string>({
   onChange,
   options,
   className,
+  layout = "wrap",
 }: {
+  /** `grid`: two equal columns of equal tiles, softly rounded, text at the
+      start — for long lists of names (breeds) where pills of every width
+      read as noise. */
+  layout?: "wrap" | "grid";
   /** Use when there is no visible label. When there IS one, pass its id as
       `labelledBy` instead — naming the group twice makes screen readers
       announce the question twice. */
@@ -124,15 +149,16 @@ export function ChipGroup<T extends string>({
       aria-describedby={describedBy}
       value={value ?? ""}
       onValueChange={(v) => onChange(v as T)}
-      className={cn("flex flex-wrap gap-2", className)}
+      className={cn(layout === "grid" ? "grid auto-rows-fr grid-cols-2 gap-2" : "flex flex-wrap gap-2", className)}
     >
       {options.map((option) => (
         <RadioGroupPrimitive.Item
           key={option.value}
           value={option.value}
-          className={chipClass(value === option.value)}
+          className={cn(chipClass(value === option.value),
+            layout === "grid" && "min-h-14 w-full rounded-xl px-4 py-2 leading-snug active:scale-[0.98]")}
         >
-          <ChipContent selected={value === option.value} icon={option.icon}>
+          <ChipContent selected={value === option.value} icon={option.icon} start={layout === "grid"}>
             {option.label}
           </ChipContent>
         </RadioGroupPrimitive.Item>

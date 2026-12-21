@@ -28,6 +28,12 @@ html[data-profile-motion]::view-transition-old(*) { animation-name: profile-out;
 html[data-profile-motion]::view-transition-new(*) { animation-name: profile-in; }
 @keyframes profile-out { 0% { opacity: 1; } 45%, 100% { opacity: 0; } }
 @keyframes profile-in { 0%, 25% { opacity: 0; } 85%, 100% { opacity: 1; } }
+/* Back to the stack: the list is already there under the closing sheet, so the
+   page never goes blank between the two. */
+html[data-profile-motion=collapse]::view-transition-old(sitter-page) { animation: profile-page-out 220ms ease-out both; }
+html[data-profile-motion=collapse]::view-transition-new(sitter-page) { animation: profile-page-in 300ms ease-out both; }
+@keyframes profile-page-out { to { opacity: 0; } }
+@keyframes profile-page-in { from { opacity: 0; } }
 html[data-profile-motion]::view-transition-old(sitter-portrait),
 html[data-profile-motion]::view-transition-old(sitter-name) { animation-name: profile-hold; }
 html[data-profile-motion]::view-transition-new(sitter-portrait),
@@ -80,3 +86,72 @@ html[data-profile-motion]::view-transition-new(sitter-portrait) {
 [data-morph=""] [data-shared="name"] { view-transition-name: sitter-name; width: fit-content; }
 [data-morph=""] [data-shared="location"] { view-transition-name: sitter-location; width: fit-content; }
 [data-morph=""] [data-shared="headline"] { view-transition-name: sitter-headline; }
+
+/* Direction-aware horizontal slide between tabs (ProfileRouter `tabMove`).
+   --tab-dir is 1 when the chosen tab sits to the right of the old one: the
+   old content leaves to the left while the new one enters from the right;
+   -1 mirrors it. Both halves share one curve and one duration, so the two
+   read as one push.
+   Only the page content is captured (main, and the footer under it). The
+   document root is not: the header and the phone bar are never snapshotted,
+   so they stay the live, mounted elements, fixed and drawn throughout. The
+   layer is clipped under them (--tab-bar) for a page scrolled up beneath. */
+html[data-tab-motion] { view-transition-name: none; }
+html[data-tab-motion] main { view-transition-name: tab-page; }
+html[data-tab-motion] .workspace-shell > footer { view-transition-name: tab-foot; }
+html[data-tab-motion]::view-transition {
+  pointer-events: none;
+  clip-path: inset(var(--tab-bar, 0px) 0 0);
+}
+/* The old and new pages have independent scroll offsets: each image is
+   pinned where its page stood, and only slides sideways. */
+html[data-tab-motion]::view-transition-group(tab-page),
+html[data-tab-motion]::view-transition-group(tab-foot) {
+  animation: none;
+  transform: none;
+  height: 100%;
+}
+html[data-tab-motion]::view-transition-old(tab-page) { top: var(--tab-from); }
+html[data-tab-motion]::view-transition-new(tab-page) { top: var(--tab-to); }
+html[data-tab-motion]::view-transition-old(tab-foot) { top: var(--tab-foot-from); }
+html[data-tab-motion]::view-transition-new(tab-foot) { top: var(--tab-foot-to); }
+html[data-tab-motion]::view-transition-old(tab-page),
+html[data-tab-motion]::view-transition-new(tab-page),
+html[data-tab-motion]::view-transition-old(tab-foot),
+html[data-tab-motion]::view-transition-new(tab-foot) {
+  animation-duration: 360ms;
+  animation-timing-function: cubic-bezier(.22,.8,.24,1);
+  animation-fill-mode: both;
+  mix-blend-mode: normal;
+}
+html[data-tab-motion]::view-transition-old(tab-page),
+html[data-tab-motion]::view-transition-old(tab-foot) { animation-name: tab-slide-out; }
+html[data-tab-motion]::view-transition-new(tab-page),
+html[data-tab-motion]::view-transition-new(tab-foot) { animation-name: tab-slide-in; }
+/* The views bar under the header (Mes animaux / Explorer, Reçues / Envoyées
+   / Validées…) is lifted out of the sliding page: it stays where it is. The
+   same bar (a view change) shows its live self, capsule sliding; another
+   page's bar, at the same place, takes over in place without moving. */
+[data-tab-subnav] { view-transition-name: tab-subnav; }
+html[data-tab-motion]::view-transition-group(tab-subnav) {
+  z-index: 1;
+  animation: none;
+}
+/* Its labels swap in a short crossfade: the pill itself never dims (the
+   default plus-lighter blend keeps identical pixels whole). */
+html[data-tab-motion=page]::view-transition-old(tab-subnav),
+html[data-tab-motion=page]::view-transition-new(tab-subnav) {
+  animation-duration: 220ms;
+  animation-timing-function: ease-in-out;
+}
+html[data-tab-motion=view]::view-transition-new(tab-subnav) { animation: none; }
+html[data-tab-motion=view]::view-transition-old(tab-subnav) { animation: none; opacity: 0; }
+@keyframes tab-slide-out {
+  to { transform: translateX(calc(-32% * var(--tab-dir, 1))); opacity: 0; }
+}
+@keyframes tab-slide-in {
+  from { transform: translateX(calc(32% * var(--tab-dir, 1))); opacity: 0; }
+}
+/* The slide replaces the screen's own entrance and the views' fallback:
+   switched off inline on the arriving element (Layout, SegmentPanel), not
+   here — a rule removed at the end would replay the entrance. */

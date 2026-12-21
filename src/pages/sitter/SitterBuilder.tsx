@@ -1,3 +1,4 @@
+import { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
@@ -148,11 +149,13 @@ function BuilderStep({
           }}
         >
           {children}
-          {error && (
-            <p role="alert" className="text-sm font-medium text-destructive">
-              {error}
-            </p>
-          )}
+          <FeedbackReveal>
+            {error && (
+              <p role="alert" className="text-sm font-medium text-destructive">
+                {error}
+              </p>
+            )}
+          </FeedbackReveal>
           <SaveFeedback save={save} onRetry={() => run()} onKeepMine={() => run(true)} />
         </form>
       </FlowScreen>
@@ -625,7 +628,7 @@ export function StepAnimals() {
               const isLifted = lifted.includes(species);
               return (
                 <li key={species} id={`recorded-${species}`} tabIndex={-1} className="flex items-center gap-3 rounded-xl bg-card p-3 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
-                  <AnimalPortrait species={species} className="size-11 shrink-0 rounded-lg" sizes="44px" />
+                  <AnimalPortrait species={species} className="size-11 shrink-0 rounded-[16%]" sizes="44px" />
                   <p className="min-w-0 flex-1 text-sm text-foreground">
                     {isLifted
                       ? t("sitterFlow.animals.legacyLifted", { animals: t(`speciesPlural.${species}`) })

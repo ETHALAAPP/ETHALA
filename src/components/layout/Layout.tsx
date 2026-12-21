@@ -36,7 +36,7 @@ import { isNavigable, workspaceDestinations, type NavContext } from "./workspace
 function RouteReady({ onReady }: { onReady: (ready: true) => void }) {
   useLayoutEffect(() => {
     onReady(true);
-    if (document.documentElement.hasAttribute("data-profile-motion")) {
+    if (document.documentElement.matches("[data-profile-motion], [data-tab-motion]")) {
       document.dispatchEvent(new Event("profile-route-ready"));
     }
   }, [onReady]);
@@ -152,7 +152,7 @@ export default function Layout() {
             so each arrival plays the one entrance (`page-in`: 6px rise, 220ms
             ease-out, from an almost-visible first frame). */}
         <div key={pageKey} className="page-in" ref={el => {
-          if (el && document.documentElement.hasAttribute("data-profile-motion")) el.style.animation = "none";
+          if (el && (document.documentElement.hasAttribute("data-profile-motion") || document.documentElement.hasAttribute("data-tab-motion"))) el.style.animation = "none";
         }}>
           <BackSlotContext.Provider value={backSlot}>
             <Suspense fallback={<RouteLoading />}>

@@ -55,7 +55,7 @@ export function PostCard({
         className="surface surface-press flex h-full flex-col gap-3 p-4 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-[3px] focus-visible:ring-offset-background"
       >
         <div className="flex items-start gap-3.5">
-          <AnimalPortrait species={post.pet.species} className="size-20 shrink-0 rounded-2xl" sizes="80px" />
+          <AnimalPortrait species={post.pet.species} className="size-20 shrink-0 rounded-[16%]" sizes="80px" />
           <div className="min-w-0 flex-1">
             <p className="break-words text-name font-semibold text-foreground">
               <bdi>{post.pet.name}</bdi>

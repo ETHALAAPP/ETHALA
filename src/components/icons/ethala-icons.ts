@@ -63,13 +63,14 @@ export const InfoMark = createLucideIcon("InfoMark", [
   ["path", { d: "M12 16.5h.01", key: "dot" }],
 ]);
 
-/** The owner's journey: a travel suitcase — leaving with peace of mind
-    (ETHALA 1.0 space indicator and split screen). */
-export const Suitcase = createLucideIcon("Suitcase", [
-  ["rect", { x: "4.5", y: "7", width: "15", height: "12", rx: "2.5", key: "body" }],
-  ["path", { d: "M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7", key: "handle" }],
-  ["path", { d: "M9.25 10.5v5M14.75 10.5v5", key: "straps" }],
-  ["path", { d: "M7.5 19v2M16.5 19v2", key: "wheels" }],
+/** The owner's space: an outlined paw — four oval toes over a rounded pad
+    (supplied reference). Replaces the suitcase. */
+export const PawOutline = createLucideIcon("PawOutline", [
+  ["ellipse", { cx: "4.6", cy: "11.4", rx: "2", ry: "2.9", transform: "rotate(-22 4.6 11.4)", key: "toe-1" }],
+  ["ellipse", { cx: "9", cy: "6.6", rx: "2.1", ry: "3.2", transform: "rotate(-14 9 6.6)", key: "toe-2" }],
+  ["ellipse", { cx: "15", cy: "6.6", rx: "2.1", ry: "3.2", transform: "rotate(14 15 6.6)", key: "toe-3" }],
+  ["ellipse", { cx: "19.4", cy: "11.4", rx: "2", ry: "2.9", transform: "rotate(22 19.4 11.4)", key: "toe-4" }],
+  ["path", { d: "M12 11.3c-2.3 0-3.6 1.5-5 3.6-.7 1-1.4 1.6-2 2.1-1.4 1-2 2.3-2 3.3 0 1.9 1.8 3.3 3.8 2.6 1.6-.6 3.4-1 5.2-1s3.6.4 5.2 1c2 .7 3.8-.7 3.8-2.6 0-1-.6-2.3-2-3.3-.6-.5-1.3-1.1-2-2.1-1.4-2.1-2.7-3.6-5-3.6Z", transform: "translate(0 -1.6)", key: "pad" }],
 ]);
 
 /** Supplied ETHALA dog-walker artwork, scaled from its 48px viewBox. */

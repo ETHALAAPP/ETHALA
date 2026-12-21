@@ -74,7 +74,7 @@ export function AcceptedAnimals({ sitter, heading }: { sitter: SitterProfile; he
       >
         {sitter.acceptedSpecies.map((sp) => (
           <li key={sp} className="w-[5.5rem] shrink-0 snap-start text-center">
-            <AnimalPortrait species={sp} sizes="88px" className="size-[5.5rem] rounded-2xl" />
+            <AnimalPortrait species={sp} sizes="88px" className="size-[5.5rem] rounded-[16%]" />
             <span className="mt-2 block text-caption font-medium leading-tight text-foreground">{t(`species.${sp}`)}</span>
           </li>
         ))}

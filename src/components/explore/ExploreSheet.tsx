@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { useLayoutGlide } from "@/hooks/use-layout-glide";
 import { useMediaQuery } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
@@ -49,6 +50,9 @@ export default function ExploreSheet({
   // send the focus back to on close — it fell to <body>. Keep what held the
   // focus when it opened (the « Filtres » or place chip) and return there.
   const opener = useRef<HTMLElement | null>(null);
+  // Every choice that adds, removes or moves a field glides into place.
+  const content = useRef<HTMLDivElement>(null);
+  useLayoutGlide(content);
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       {/* Focus lands on the sheet itself, not on its first field: a date
@@ -83,7 +87,7 @@ export default function ExploreSheet({
           </div>
         </SheetHeader>
         <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4 md:px-6">
-          <div className="mx-auto max-w-[640px] space-y-7">{children}</div>
+          <div ref={content} className="mx-auto max-w-[640px] space-y-7">{children}</div>
         </div>
         <div className="shrink-0 px-5 pt-3 shadow-chrome-t md:px-6" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
           <div className="mx-auto flex max-w-[640px] items-center gap-2">

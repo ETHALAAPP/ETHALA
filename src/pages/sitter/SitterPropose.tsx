@@ -94,7 +94,7 @@ export default function SitterPropose() {
         }
       >
         <div className="surface flex items-center gap-3.5 p-3.5">
-          <AnimalPortrait species={post.pet.species} className="size-14 shrink-0 rounded-lg" sizes="56px" />
+          <AnimalPortrait species={post.pet.species} className="size-14 shrink-0 rounded-[16%]" sizes="56px" />
           <div className="min-w-0 text-sm">
             <p className="font-semibold text-foreground">
               <bdi>{post.pet.name}</bdi> · {categoryText(post.pet, t)}

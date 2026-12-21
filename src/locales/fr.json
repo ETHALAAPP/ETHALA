@@ -98,6 +98,13 @@
       "find": "Trouver un pet-sitter",
       "publish": "Publier une demande",
       "seeInfo": "Voir et modifier ses informations",
+      "viewProfile": "Consulter le profil",
+      "closeProfile": "Fermer le profil",
+      "editProfile": "Modifier le profil",
+      "editField": "Modifier · {{field}}",
+      "missingField": "À compléter",
+      "noDescription": "Description à compléter",
+      "unknownSex": "Sexe inconnu",
       "toComplete_one": "{{count}} élément à compléter",
       "toComplete_many": "{{count}} éléments à compléter",
       "toComplete_other": "{{count}} éléments à compléter"

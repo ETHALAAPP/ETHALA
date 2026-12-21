@@ -102,8 +102,8 @@ export default function ReviewSection({
           </ul>
 
           <ul role="list" className="mt-5 divide-y divide-border">
-            {shown.map((review) => (
-              <li key={review.id} className="py-4">
+            {shown.map((review, index) => (
+              <li key={review.id} className={index >= VISIBLE ? "animate-fade-in py-4" : "py-4"}>
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                   <p className="font-medium text-foreground">
                     <bdi>{review.authorName}</bdi>

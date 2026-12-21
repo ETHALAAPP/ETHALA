@@ -107,13 +107,14 @@ export default function NeedCare() {
     const saved = save.save({ type: "setNeed", patch: { careType: chosen, dates, step: "care" } });
     if (!saved) return;
     if (method === "publish") {
-      navigate(stepPath("publish", flow.search));
+      const params = new URLSearchParams(flow.search);
+      if (flow.panel) params.set("intent", "publish");
+      navigate(stepPath("publish", params.size ? `?${params}` : ""));
       return;
     }
-    navigate({
-      pathname: "/search",
-      search: new URLSearchParams(criteriaToParams(criteriaFromNeed(saved.need))).toString(),
-    });
+    const query = new URLSearchParams(criteriaToParams(criteriaFromNeed(saved.need)));
+    if (flow.panel?.results) return flow.panel.results(query);
+    navigate({ pathname: "/search", search: query.toString() });
   };
 
   const saveEdit = () => {

@@ -1,3 +1,4 @@
+import Disclosure from "@/components/shared/Disclosure";
 import { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
@@ -129,37 +130,33 @@ export default function NeedBreed() {
           </div>
         }
       >
-        <div id="need-breed-other" hidden={!otherOpen}>
-          {otherOpen && (
-            <div className="mb-6 animate-fade-in">
-              <FieldShell label={t(`needFlow.breed.otherLabel.${classification}`)} error={otherError}>
-                {({ id, describedBy, invalid }) => (
-                  <Input
-                    id={id}
-                    ref={otherRef}
-                    value={draft.kindOther}
-                    maxLength={KIND_OTHER_MAX}
-                    autoComplete="off"
-                    placeholder={t(`needFlow.breed.otherPlaceholder.${classification}`)}
-                    aria-describedby={describedBy}
-                    aria-invalid={invalid || undefined}
-                    onChange={(e) => {
-                      const value = e.target.value;
-                      setDraft((d) => ({ ...d, kindMode: "other", kindOther: value }));
-                      setOtherError(undefined);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        submit();
-                      }
-                    }}
-                  />
-                )}
-              </FieldShell>
-            </div>
-          )}
-        </div>
+        <Disclosure id="need-breed-other" open={otherOpen} className="pb-6 px-1">
+          <FieldShell label={t(`needFlow.breed.otherLabel.${classification}`)} error={otherError}>
+            {({ id, describedBy, invalid }) => (
+              <Input
+                id={id}
+                ref={otherRef}
+                value={draft.kindOther}
+                maxLength={KIND_OTHER_MAX}
+                autoComplete="off"
+                placeholder={t(`needFlow.breed.otherPlaceholder.${classification}`)}
+                aria-describedby={describedBy}
+                aria-invalid={invalid || undefined}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setDraft((d) => ({ ...d, kindMode: "other", kindOther: value }));
+                  setOtherError(undefined);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    submit();
+                  }
+                }}
+              />
+            )}
+          </FieldShell>
+        </Disclosure>
 
         <KindList
           mode="single"

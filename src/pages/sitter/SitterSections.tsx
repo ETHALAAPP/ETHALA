@@ -1,3 +1,4 @@
+import { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
@@ -127,11 +128,13 @@ function Section({
           }}
         >
           {children}
-          {error && (
-            <p role="alert" className="text-sm font-medium text-destructive">
-              {error}
-            </p>
-          )}
+          <FeedbackReveal>
+            {error && (
+              <p role="alert" className="text-sm font-medium text-destructive">
+                {error}
+              </p>
+            )}
+          </FeedbackReveal>
           <SaveFeedback save={save} onRetry={() => run()} onKeepMine={() => run(true)} />
         </form>
       </FlowScreen>

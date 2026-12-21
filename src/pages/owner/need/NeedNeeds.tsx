@@ -54,7 +54,7 @@ export default function NeedNeeds() {
   const flow = useNeedFlow();
   const { state } = useDemo();
   const [draft, setDraft] = useAnimalDraft();
-  const save = useSave({ scope: ANIMAL_DRAFT_SCOPE });
+  const save = useSave({ scope: flow.panel && flow.petId ? null : ANIMAL_DRAFT_SCOPE });
   const existing = flow.petId ? (state.pets.find((p) => p.id === flow.petId) ?? null) : null;
   const [existingNotes, setExistingNotes] = useState(existing?.notes ?? "");
 

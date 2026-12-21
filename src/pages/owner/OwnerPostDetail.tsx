@@ -1,3 +1,4 @@
+import Disclosure from "@/components/shared/Disclosure";
 import { useRef, useState, type ReactNode } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
@@ -292,9 +293,9 @@ export default function OwnerPostDetail() {
                   {t("ownerPost.otherProposals", { count: others.length })}
                   <ChevronDown className={cn("size-4 transition-transform duration-200 ease-out", showOthers && "rotate-180")} aria-hidden="true" />
                 </button>
-                <div id="post-other-proposals" hidden={!showOthers}>
+                <Disclosure id="post-other-proposals" open={showOthers}>
                   {proposalCards(others)}
-                </div>
+                </Disclosure>
               </div>
             )}
           </>

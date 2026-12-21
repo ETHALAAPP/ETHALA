@@ -1,7 +1,7 @@
 import { UserRound } from "lucide-react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
@@ -57,6 +57,30 @@ export default function Header({
   const destinations = navigable ? all : [];
   const signedIn = hasSession(state);
 
+  const bar = useRef<HTMLUListElement>(null);
+  const [capsule, setCapsule] = useState<{ x: number; width: number; instant: boolean; hidden: boolean } | null>(null);
+  const activeKey = destinations.find((d) => isDestinationActive(d, pathname))?.to ?? null;
+  useLayoutEffect(() => {
+    const root = bar.current;
+    if (!root) return;
+    const measure = (instant: boolean) => {
+      const active = root.querySelector<HTMLElement>('a[aria-current="page"]');
+      if (!active) return setCapsule((c) => (c ? { ...c, hidden: true } : c));
+      const x = active.getBoundingClientRect().left - root.getBoundingClientRect().left - root.clientLeft;
+      const width = active.offsetWidth;
+      /* The observer's first call follows every choice: unchanged, it must
+         not turn a slide in flight into a jump. Read the layout target, not
+         the in-flight transform: links don't move, only the capsule does. */
+      setCapsule((c) => (c && !c.hidden && Math.abs(c.x - x) < 0.5 && c.width === width
+        ? c
+        : { x, width, hidden: false, instant: instant || !c || c.hidden }));
+    };
+    measure(false);
+    const observer = new ResizeObserver(() => measure(true));
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [activeKey, destinations.length]);
+
   return (
     /* A size container, so the lockup can respond to the bar's width in
        units of its own text size (below). */
@@ -86,7 +110,20 @@ export default function Header({
             aria-label={t(workspace === "sitter" ? "nav.sitterLabel" : "nav.ownerLabel")}
             className="hidden md:block md:justify-self-center"
           >
-            <ul role="list" className="flex items-center gap-1 rounded-full bg-card p-1 shadow-pill">
+            <ul ref={bar} role="list" className="relative isolate flex items-center gap-1 rounded-full bg-card p-1 shadow-pill">
+              {/* One capsule slides to the current destination (like
+                  `Segmented`), instead of each tab switching its own ground. */}
+              {capsule && (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute inset-y-1 left-0 -z-10 rounded-full bg-primary-soft",
+                    capsule.instant ? "transition-[opacity] duration-200" : "transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none",
+                    capsule.hidden && "opacity-0",
+                  )}
+                  style={{ width: capsule.width, transform: `translateX(${capsule.x}px)` }}
+                />
+              )}
               {destinations.map((destination) => {
                 const { to, labelKey, badgeLabelKey, icon: Icon } = destination;
                 const isActive = isDestinationActive(destination, pathname);
@@ -102,7 +139,7 @@ export default function Header({
                         "inline-flex h-11 items-center gap-1.5 rounded-full px-2 lg:gap-2 lg:px-4 text-sm transition-colors duration-150",
                         "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
                         isActive
-                          ? "bg-primary-soft font-semibold text-primary"
+                          ? cn("font-semibold text-primary", !capsule && "bg-primary-soft")
                           : "font-normal text-muted-foreground hover:bg-secondary hover:text-foreground",
                       )}
                     >

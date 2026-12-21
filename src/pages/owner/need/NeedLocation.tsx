@@ -4,8 +4,8 @@ import { Megaphone, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate } from "react-router-dom";
 
-import PointLocationSheet from "@/components/explore/PointLocationSheet";
-import LocationMethods from "@/components/explore/LocationMethods";
+import PointPicker from "@/components/explore/PointPicker";
+import LocationMethods, { type LocationMode } from "@/components/explore/LocationMethods";
 import FlowScreen from "@/components/shared/FlowScreen";
 import InfoTip from "@/components/shared/InfoTip";
 import { LocationFields } from "@/components/shared/fields";
@@ -34,7 +34,7 @@ export default function NeedLocation() {
   const save = useSave({ scope: SCOPE });
   const [manual, setManual] = useState(false);
   const [choice, setChoice] = useState<OwnerLocation>(state.need.publicLocation ?? { mode: "administrative" });
-  const [sheet, setSheet] = useState<"map" | "gps" | null>(null);
+  const [open, setOpen] = useState<LocationMode | null>(null);
   const [location, setLocation] = useDraftField<{ wilayaCode: string | null; communeCode: string | null }>(
     SCOPE,
     "location",
@@ -59,6 +59,19 @@ export default function NeedLocation() {
   const lastAction = useRef<Destination>("continue");
   const selectedPoint = choice.mode === "administrative" ? null : publicPoint({ publicLocation: choice });
   const selectedWilaya = selectedPoint ? pointWilaya(selectedPoint.point) : null;
+  const point = (method: "map" | "gps") => (
+    <PointPicker
+      mode={method}
+      hidePreview={!!flow.panel && method === "map"}
+      purpose="owner"
+      initial={selectedPoint?.point ?? wilayaPosition(location.wilayaCode)}
+      onCancel={() => { setOpen("administrative"); setManual(true); setChoice({ mode: "administrative" }); }}
+      onConfirm={(picked) => {
+        const safe = ownerLocation(picked, method);
+        if (safe) { setManual(false); setChoice(safe); setOpen(null); }
+      }}
+    />
+  );
 
   const petId = flow.petId ?? state.need.petId;
   const pet = petId ? state.pets.find((p) => p.id === petId) : null;
@@ -70,7 +83,9 @@ export default function NeedLocation() {
     lastAction.current = destination;
     if (problem) {
       setError(problem === "wilayaRequired" ? t("need.location.wilayaRequired") : t("location.invalid"));
-      wilayaRef.current?.focus();
+      // The fields unfold first, then take the focus.
+      if (choice.mode === "administrative") { setManual(true); setOpen("administrative"); }
+      requestAnimationFrame(() => wilayaRef.current?.focus());
       return;
     }
     const saved = save.save({
@@ -88,12 +103,14 @@ export default function NeedLocation() {
     if (!saved) return;
     if (destination === "search") {
       const criteria = criteriaFromNeed({ ...saved.need, careType: null, dates: null, minPrice: null, maxPrice: null });
-      navigate({ pathname: "/search", search: new URLSearchParams(criteriaToParams(criteria)).toString() });
+      const query = new URLSearchParams(criteriaToParams(criteria));
+      if (flow.panel?.results) return flow.panel.results(query);
+      navigate({ pathname: "/search", search: query.toString() });
       return;
     }
     const params = new URLSearchParams(flow.search);
     if (destination === "publish") params.set("intent", "publish");
-    else params.delete("intent");
+    else if (!flow.panel) params.delete("intent");
     navigate(stepPath("care", params.size ? `?${params}` : ""));
   };
 
@@ -114,54 +131,47 @@ export default function NeedLocation() {
           <Button type="button" variant="surface" size="lg" onClick={() => submit("publish")}><Megaphone aria-hidden="true" />{t("needFlow.care.publish")}</Button>
         </>}
         /* OWN-006: locating, publishing and exploring say what they do. */
-        footNote={t("needFlow.care.publishNote")}
+        footNote={!flow.panel && t("needFlow.care.publishNote")}
       >
         <form id={FORM_ID} noValidate className="space-y-6" onSubmit={(event) => { event.preventDefault(); submit("continue"); }}>
           <LocationMethods
+            expandMap={!!flow.panel}
             value={choice.mode === "administrative" && !manual ? null : choice.mode}
-            onChange={(mode) => {
+            open={open}
+            onToggle={(mode) => {
               setError(undefined);
+              if (open === mode) return setOpen(null);
+              setOpen(mode);
               if (mode === "administrative") { setManual(true); setChoice({ mode }); }
-              else setSheet(mode);
+            }}
+            panels={{
+              gps: point("gps"),
+              map: point("map"),
+              administrative: (
+                <LocationFields
+                  locale={locale}
+                  wilayaCode={location.wilayaCode}
+                  communeCode={location.communeCode}
+                  wilayaRef={wilayaRef}
+                  onChange={(next) => { setLocation(next); setError(undefined); }}
+                  wilayaLabel={t("need.location.wilayaLabel")}
+                  wilayaPlaceholder={t("need.location.wilayaPlaceholder")}
+                  communeLabel={t("need.location.communeLabel")}
+                  anyCommuneLabel={t("need.location.anyCommune")}
+                  help={t("need.location.privacy")}
+                  error={error}
+                />
+              ),
             }}
           />
-          {choice.mode === "administrative" ? manual ? (
-              <LocationFields
-                locale={locale}
-                wilayaCode={location.wilayaCode}
-                communeCode={location.communeCode}
-                wilayaRef={wilayaRef}
-                onChange={(next) => { setLocation(next); setError(undefined); }}
-                wilayaLabel={t("need.location.wilayaLabel")}
-                wilayaPlaceholder={t("need.location.wilayaPlaceholder")}
-                communeLabel={t("need.location.communeLabel")}
-                anyCommuneLabel={t("need.location.anyCommune")}
-                help={t("need.location.privacy")}
-                error={error}
-              />
-          ) : (
+          {open === null && (choice.mode === "administrative" ? (
             <p className="empty:hidden text-sm" role="status">{error ?? placeName(location, locale)}</p>
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-card p-3 text-sm">
-              <p>{t("locationPicker.precision.area")} · <bdi>{wilayaName(selectedWilaya, locale)}</bdi></p>
-              <Button type="button" variant="surface" onClick={() => setSheet(choice.mode)}>{t("locationPicker.change")}</Button>
-            </div>
-          )}
+            <p className="rounded-xl bg-card p-3 text-sm">{t("locationPicker.precision.area")} · <bdi>{wilayaName(selectedWilaya, locale)}</bdi></p>
+          ))}
           <SaveFeedback save={save} onRetry={() => submit(lastAction.current)} />
         </form>
       </FlowScreen>
-      {sheet && (
-        <PointLocationSheet
-          mode={sheet}
-          purpose="owner"
-          initial={selectedPoint?.point ?? wilayaPosition(location.wilayaCode)}
-          onClose={() => setSheet(null)}
-          onConfirm={(point) => {
-            const safe = ownerLocation(point, sheet);
-            if (safe) { setManual(false); setChoice(safe); }
-          }}
-        />
-      )}
     </>
   );
 }

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, Loader2, Map, MapPin, Navigation } from "lucide-react";
+import { Check, ChevronDown, Loader2, Map, MapPin, Navigation } from "lucide-react";
 
+import Disclosure from "@/components/shared/Disclosure";
 import { LocationFields } from "@/components/shared/fields";
 import { wilayaPosition } from "@/data/algeria";
 import type { LocationPoint } from "@/data/location";
@@ -10,7 +11,7 @@ import { useAppLocale } from "@/hooks/use-locale";
 import { cn } from "@/lib/utils";
 
 import ExploreSheet from "./ExploreSheet";
-import PointLocationSheet from "./PointLocationSheet";
+import PointPicker from "./PointPicker";
 
 export type Place = { near: boolean; wilaya: string | null; commune: string | null; point?: LocationPoint | null };
 
@@ -45,12 +46,14 @@ export default function LocationSheet({
   const locale = useAppLocale();
   const position = useDevicePosition();
   const [draft, setDraft] = useState<Place>(value);
-  const [manual, setManual] = useState(false);
-  const [mapOpen, setMapOpen] = useState(false);
+  /* The one option unfolded under its row; a second tap folds it back. */
+  const [expanded, setExpanded] = useState<"near" | "map" | "manual" | null>(null);
 
-  /* Each opening starts from what the page shows. */
+  /* Each opening starts from what the page shows, every option folded (reset
+     on closing, so reopening never plays a fold). */
   useEffect(() => {
-    if (open) { setDraft(value); setManual(false); }
+    if (open) setDraft(value);
+    else setExpanded(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
@@ -61,7 +64,7 @@ export default function LocationSheet({
   }, [found, draft.near]);
 
   const chooseNear = () => {
-    setManual(false);
+    setExpanded("near");
     setDraft({ near: true, wilaya: found?.point.wilayaId ?? null, commune: null });
     if (!found) position.locate();
   };
@@ -70,18 +73,14 @@ export default function LocationSheet({
   const row =
     "flex w-full min-h-14 items-center gap-3 rounded-2xl border-2 px-4 py-3 text-start transition-colors duration-150 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring";
 
-  return mapOpen && open ? (
-    <PointLocationSheet
-      mode="map"
-      purpose="search"
-      initial={draft.point ?? wilayaPosition(draft.wilaya)}
-      onClose={() => setMapOpen(false)}
-      onConfirm={(point) => {
-        onApply({ near: false, wilaya: null, commune: null, point });
-        onOpenChange(false);
-      }}
+  const chevron = (unfolded: boolean) => (
+    <ChevronDown
+      aria-hidden="true"
+      className={cn("size-5 shrink-0 text-muted-foreground transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none", unfolded && "rotate-180")}
     />
-  ) : (
+  );
+
+  return (
     <ExploreSheet
       open={open}
       onOpenChange={onOpenChange}
@@ -92,7 +91,7 @@ export default function LocationSheet({
         onApply(draft.near && found ? { near: true, wilaya: found.point.wilayaId, commune: null } : { ...draft, near: false });
         onOpenChange(false);
       }}
-      onReset={() => { setManual(false); setDraft({ near: false, wilaya: null, commune: null }); }}
+      onReset={() => { setExpanded(null); setDraft({ near: false, wilaya: null, commune: null }); }}
       resetDisabled={!draft.near && !draft.wilaya && !draft.point}
       applyDisabled={!canApply}
     >
@@ -100,7 +99,9 @@ export default function LocationSheet({
         <button
           type="button"
           aria-pressed={draft.near}
-          onClick={chooseNear}
+          aria-expanded={expanded === "near"}
+          aria-controls="place-near"
+          onClick={() => (expanded === "near" ? setExpanded(null) : chooseNear())}
           className={cn(row, draft.near ? "border-primary bg-primary-soft/50" : "border-transparent bg-secondary")}
         >
           <Navigation className="size-5 shrink-0 text-primary" aria-hidden="true" />
@@ -109,24 +110,25 @@ export default function LocationSheet({
             <span className="block text-sm text-muted-foreground">{t("explore.place.nearHint")}</span>
           </span>
           {draft.near && found && <Check className="size-5 shrink-0 text-primary" aria-hidden="true" />}
+          {chevron(expanded === "near")}
         </button>
-        {draft.near && (
-          <div aria-live="polite" className="px-1 text-sm">
+        <Disclosure id="place-near" open={expanded === "near"} className="px-1 pb-1 pt-1">
+          <div aria-live="polite" className="text-sm">
             {position.state.status === "locating" && (
-              <p className="flex items-center gap-2 text-foreground">
+              <p className="flex animate-fade-in items-center gap-2 text-foreground motion-reduce:animate-none">
                 <Loader2 className="size-4 animate-spin text-primary motion-reduce:animate-none" aria-hidden="true" />
                 {t("needFlow.location.locating")}
               </p>
             )}
             {found && (
-              <p className="text-muted-foreground">
+              <p className="animate-fade-in text-muted-foreground motion-reduce:animate-none">
                 {found.imprecise
                   ? t("needFlow.location.imprecise", { km: Math.round(found.point.accuracyM / 1000) })
                   : t("needFlow.location.notStored")}
               </p>
             )}
             {(POSITION_ERRORS as readonly string[]).includes(position.state.status) && (
-              <div role="alert" className="space-y-2">
+              <div role="alert" className="animate-fade-in space-y-2 motion-reduce:animate-none">
                 <p className="font-medium text-foreground">{t(`needFlow.location.error.${position.state.status}`)}</p>
                 {position.state.status !== "unsupported" && (
                   <button type="button" onClick={position.locate} className="min-h-11 font-semibold text-primary underline underline-offset-4">
@@ -136,45 +138,65 @@ export default function LocationSheet({
               </div>
             )}
           </div>
-        )}
+        </Disclosure>
         <button
           type="button"
-          aria-haspopup="dialog"
           aria-pressed={Boolean(draft.point)}
-          onClick={() => setMapOpen(true)}
-          className={cn(row, draft.point ? "border-primary bg-primary-soft/50" : "border-transparent bg-secondary")}
+          aria-expanded={expanded === "map"}
+          aria-controls="place-map"
+          onClick={() => setExpanded(expanded === "map" ? null : "map")}
+          className={cn(row, draft.point || expanded === "map" ? "border-primary bg-primary-soft/50" : "border-transparent bg-secondary")}
         >
           <Map className="size-5 shrink-0 text-primary" aria-hidden="true" />
-          <span className="font-semibold">{t("locationPicker.map")}</span>
+          <span className="min-w-0 flex-1 font-semibold">{t("locationPicker.map")}</span>
+          {draft.point && <Check className="size-5 shrink-0 text-primary" aria-hidden="true" />}
+          {chevron(expanded === "map")}
         </button>
+        <Disclosure id="place-map" open={expanded === "map"} className="px-1 pb-1 pt-1">
+          <PointPicker
+            mode="map"
+            purpose="search"
+            initial={draft.point ?? wilayaPosition(draft.wilaya)}
+            onCancel={() => setExpanded(null)}
+            onConfirm={(point) => {
+              onApply({ near: false, wilaya: null, commune: null, point });
+              onOpenChange(false);
+            }}
+          />
+        </Disclosure>
         <button
           type="button"
-          aria-expanded={manual}
-          aria-pressed={manual}
-          onClick={() => { setManual(true); setDraft((d) => ({ ...d, near: false, point: null })); }}
-          className={cn(row, manual ? "border-primary bg-primary-soft/50" : "border-transparent bg-secondary")}
+          aria-expanded={expanded === "manual"}
+          aria-controls="place-manual"
+          aria-pressed={expanded === "manual"}
+          onClick={() => {
+            if (expanded === "manual") return setExpanded(null);
+            setExpanded("manual");
+            setDraft((d) => ({ ...d, near: false, point: null }));
+          }}
+          className={cn(row, expanded === "manual" ? "border-primary bg-primary-soft/50" : "border-transparent bg-secondary")}
         >
           <MapPin className="size-5 shrink-0 text-primary" aria-hidden="true" />
           <span className="min-w-0 flex-1">
             <span className="block text-ui font-semibold text-foreground">{t("locationPicker.administrative")}</span>
             <span className="block text-sm text-muted-foreground">{t(withCommune ? "needFlow.location.manualHint" : "explore.place.manualWilaya")}</span>
           </span>
+          {chevron(expanded === "manual")}
         </button>
+        <Disclosure id="place-manual" open={expanded === "manual"} className="px-1 pb-1 pt-2">
+          <LocationFields
+            locale={locale}
+            wilayaCode={draft.wilaya}
+            communeCode={draft.commune}
+            onChange={(next) => setDraft({ near: false, wilaya: next.wilayaCode, commune: next.communeCode })}
+            wilayaLabel={t("need.location.wilayaLabel")}
+            communeLabel={t("need.location.communeLabel")}
+            anyWilayaLabel={anyWilayaLabel ?? t("search.brief.anyZone")}
+            anyCommuneLabel={t("need.location.anyCommune")}
+            wilayaOnly={!withCommune}
+          />
+        </Disclosure>
       </div>
-
-      {manual && (
-        <LocationFields
-          locale={locale}
-          wilayaCode={draft.wilaya}
-          communeCode={draft.commune}
-          onChange={(next) => setDraft({ near: false, wilaya: next.wilayaCode, commune: next.communeCode })}
-          wilayaLabel={t("need.location.wilayaLabel")}
-          communeLabel={t("need.location.communeLabel")}
-          anyWilayaLabel={anyWilayaLabel ?? t("search.brief.anyZone")}
-          anyCommuneLabel={t("need.location.anyCommune")}
-          wilayaOnly={!withCommune}
-        />
-      )}
       {!canApply && <p className="text-sm text-muted-foreground">{t("explore.place.needPosition")}</p>}
     </ExploreSheet>
   );

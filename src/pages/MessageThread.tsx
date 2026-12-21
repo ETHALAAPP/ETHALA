@@ -1,3 +1,4 @@
+import { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
@@ -353,9 +354,9 @@ function ConversationBody({ model }: { model: ConversationModel }) {
       <section aria-label={t("messages.thread.contextTitle")} className="surface p-3.5">
         <div className="flex items-center gap-3.5">
           {context.pet ? (
-            <AnimalPortrait species={context.pet.species} className="size-12 shrink-0 rounded-full" />
+            <AnimalPortrait species={context.pet.species} className="size-12 shrink-0 rounded-[16%]" />
           ) : (
-            <span aria-hidden="true" className="size-12 shrink-0 rounded-full bg-secondary" />
+            <span aria-hidden="true" className="size-12 shrink-0 rounded-[16%] bg-secondary" />
           )}
           <div className="min-w-0 flex-1">
             <p className="break-words text-ui font-semibold text-foreground">
@@ -470,11 +471,13 @@ function Composer({ model }: { model: ConversationModel }) {
           <ArrowUp className="!size-5" aria-hidden="true" strokeWidth={2.5} />
         </Button>
       </div>
-      {error && (
-        <p id="message-error" role="alert" className="mt-2 px-1 text-sm font-medium text-destructive">
-          {error}
-        </p>
-      )}
+      <FeedbackReveal>
+        {error && (
+          <p id="message-error" role="alert" className="mt-2 px-1 text-sm font-medium text-destructive">
+            {error}
+          </p>
+        )}
+      </FeedbackReveal>
     </form>
   );
 }

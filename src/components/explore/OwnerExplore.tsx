@@ -76,9 +76,11 @@ export default function OwnerExplore({
   baseParams = {},
   syncNeed = false,
   heading,
+  embedded = false,
   startWithFilters = false,
 }: {
   /** Parameters kept beside the criteria (Accueil's `view=explore`). */
+  embedded?: boolean;
   baseParams?: Record<string, string>;
   /** Mirror the criteria into the owner's need, so a request later quotes
       what they last asked for (`/search`). */
@@ -92,7 +94,7 @@ export default function OwnerExplore({
   const { state, dispatch } = useDemo();
   const [params, setParams] = useSearchParams();
   const paramKey = params.toString();
-  const wide = useIsWide();
+  const wide = useIsWide() && !embedded;
 
   const criteria = useMemo(() => parseCriteria(new URLSearchParams(paramKey)), [paramKey]);
   const display: ExploreDisplay = params.get("display") === "map" ? "map" : "list";
@@ -111,6 +113,11 @@ export default function OwnerExplore({
       // On desktop the column sticks while scrolling. Measure its original row.
       const top = wide ? grid.getBoundingClientRect().top + 8 : column.getBoundingClientRect().top;
       const bottom = window.matchMedia("(min-width: 768px)").matches ? 16 : TAB_BAR_PX;
+      const panel = column.closest("[data-animal-profile]");
+      if (panel) {
+        column.style.height = Math.max(300, panel.clientHeight - column.offsetTop - 12) + "px";
+        return;
+      }
       column.style.height = Math.max(260, Math.floor(window.innerHeight - top - window.scrollY - bottom)) + "px";
     };
     measure();
@@ -186,8 +193,8 @@ export default function OwnerExplore({
      never on a fresh arrival. */
   const navigationType = useNavigationType();
   const { pathname } = useLocation();
-  const viewKey = `${pathname}?${new URLSearchParams({ ...criteriaToParams(criteria), ...(area ? { area: bboxToParam(area) } : {}) }).toString()}`;
-  const [restored] = useState(() => (navigationType === "POP" ? readExploreView(viewKey) : null));
+  const viewKey = `${pathname}${embedded ? "animal-panel" : ""}?${new URLSearchParams({ ...criteriaToParams(criteria), ...(area ? { area: bboxToParam(area) } : {}) }).toString()}`;
+  const [restored] = useState(() => (!embedded && navigationType === "POP" ? readExploreView(viewKey) : null));
 
   const resultIds = useMemo(() => new Set(results.map((r) => r.sitter.id)), [results]);
   const [picked, setPicked] = useState<string | null>(() => restored?.selected ?? null);
@@ -264,6 +271,18 @@ export default function OwnerExplore({
       save();
     };
   }, [active]);
+  /* From « no result » back to a stack (clearing criteria): the stack rises in
+     instead of replacing the message in one frame. Never on arrival. */
+  const wasEmpty = useRef(results.length === 0);
+  const [stackEntering, setStackEntering] = useState(false);
+  const [emptyEntering, setEmptyEntering] = useState(false);
+  useLayoutEffect(() => {
+    const empty = results.length === 0;
+    if (wasEmpty.current && !empty) setStackEntering(true);
+    if (!wasEmpty.current && empty) setEmptyEntering(true);
+    wasEmpty.current = empty;
+  }, [results.length]);
+
   /* Following « Voir le profil »: that sitter is the selection to come back to. */
   const leave = (id: string) => {
     active.current = id;
@@ -421,9 +440,9 @@ export default function OwnerExplore({
       {/* From 1024 px the bar heads the list column and the map stands beside
           it from the controls' row down — no empty band above the map
           (ETHALA 1.5 finish review). */}
-      <div className="lg:grid lg:grid-cols-12 lg:gap-x-8">
+      <div className={embedded ? undefined : "lg:grid lg:grid-cols-12 lg:gap-x-8"}>
       <div className="lg:col-span-5">
-      <div ref={bar} className="sticky top-[var(--explore-top,3.5rem)] z-20 -mx-4 bg-background/95 px-4 pb-3 pt-2 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:top-[var(--explore-top,4.5rem)] md:mx-0 md:px-0">
+      <div ref={bar} className={embedded ? "relative z-20 bg-card pb-3" : "sticky top-[var(--explore-top,3.5rem)] z-20 -mx-4 bg-background/95 px-4 pb-3 pt-2 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:top-[var(--explore-top,4.5rem)] md:mx-0 md:px-0"}>
         <ExploreBar
           placeLabel={placeLabel}
           nearMe={criteria.near}
@@ -434,9 +453,9 @@ export default function OwnerExplore({
           onDisplay={(next) => {
             write(criteria, { display: next });
             /* The map is a whole view: it starts at the top, under the bar. */
-            if (next === "map") window.scrollTo({ top: 0 });
+            if (next === "map" && !embedded) window.scrollTo({ top: 0 });
           }}
-          toggleClassName="lg:hidden"
+          toggleClassName={embedded ? "" : "lg:hidden"}
           countText={countText}
           /* On the phone's map the order means nothing. */
           areaActive={Boolean(area)}
@@ -471,7 +490,10 @@ export default function OwnerExplore({
               </p>
             )}
             {results.length === 0 ? (
+              <div className="empty-results" data-entering={emptyEntering || undefined}
+                onAnimationEnd={(e) => { if (e.target === e.currentTarget) setEmptyEntering(false); }}>
               <EmptyState
+                className="bg-transparent shadow-none"
                 icon={SearchX}
                 title={t("search.results.emptyTitle")}
                 body={t(area ? "explore.emptyArea" : "explore.emptyBody")}
@@ -494,9 +516,12 @@ export default function OwnerExplore({
                   </div>
                 }
               />
+              </div>
             ) : (
               <>
-                <ul role="list" aria-label={countText} tabIndex={0} ref={list} className="sitter-list">
+                <ul role="list" aria-label={countText} tabIndex={0} ref={list} className="sitter-list"
+                  data-entering={stackEntering || undefined}
+                  onAnimationEnd={(e) => { if (e.target === e.currentTarget) setStackEntering(false); }}>
                   {results.map(row)}
                 </ul>
                 <span className="sr-only" aria-live="polite" aria-atomic="true" />

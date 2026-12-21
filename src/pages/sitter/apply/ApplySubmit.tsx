@@ -1,3 +1,4 @@
+import { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
@@ -248,16 +249,20 @@ export default function ApplySubmit() {
             </fieldset>
           )}
 
-          {confirmWithdraw && (
-            <p role="status" className="text-base text-foreground">
-              {t("admission.submit.withdrawWarning")}
-            </p>
-          )}
-          {error && (
-            <p role="alert" className="text-sm font-medium text-destructive">
-              {error}
-            </p>
-          )}
+          <FeedbackReveal>
+            {confirmWithdraw && (
+              <p role="status" className="text-base text-foreground">
+                {t("admission.submit.withdrawWarning")}
+              </p>
+            )}
+          </FeedbackReveal>
+          <FeedbackReveal>
+            {error && (
+              <p role="alert" className="text-sm font-medium text-destructive">
+                {error}
+              </p>
+            )}
+          </FeedbackReveal>
           <SaveFeedback save={action.save} onRetry={action.retry} />
           <DemoNotice compact title={t("admission.submit.demoTitle")} body={t("admission.submit.demoBody")} />
         </div>

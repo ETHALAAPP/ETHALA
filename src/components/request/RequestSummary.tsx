@@ -89,9 +89,9 @@ export default function RequestSummary({
       {/* The animal, first: it is what the request is about. */}
       <div className={cn("flex items-center gap-3.5", bare ? "pb-4" : "p-5 pb-4")}>
         {pet ? (
-          <AnimalPortrait species={pet.species} className="size-14 shrink-0 rounded-full" />
+          <AnimalPortrait species={pet.species} className="size-14 shrink-0 rounded-[16%]" />
         ) : (
-          <span aria-hidden="true" className="size-14 shrink-0 rounded-full bg-secondary" />
+          <span aria-hidden="true" className="size-14 shrink-0 rounded-[16%] bg-secondary" />
         )}
         <div className="min-w-0 flex-1">
           {pet ? (

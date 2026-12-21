@@ -1,3 +1,4 @@
+import { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
@@ -552,11 +553,13 @@ export function RegisterStepScreen() {
                     </InputOTPGroup>
                   </InputOTP>
                 </div>
-                {error && (
-                  <p id="register-code-error" role="alert" className="mt-2 text-sm font-medium text-destructive">
-                    {error}
-                  </p>
-                )}
+                <FeedbackReveal>
+                  {error && (
+                    <p id="register-code-error" role="alert" className="mt-2 text-sm font-medium text-destructive">
+                      {error}
+                    </p>
+                  )}
+                </FeedbackReveal>
                 <Link
                   to={`${REGISTER_PATH}/phone${nextQuery(next)}`}
                   className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4"

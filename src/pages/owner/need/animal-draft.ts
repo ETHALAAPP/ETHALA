@@ -18,6 +18,8 @@
                      to that request with the new animal selected.
    ------------------------------------------------------------------------ */
 
+import { useContext } from "react";
+import { PanelFlow } from "@/components/shared/panel-flow";
 import { useLocation } from "react-router-dom";
 
 import { classificationOf, validOtherCategory } from "@/data/animal-catalogue";
@@ -37,6 +39,8 @@ export type AnimalDraft = {
   kindId: string;
   kindOther: string;
   name: string;
+  sex: string;
+  panelStep: number;
   /** "" not answered · "known" · "estimated" · "unknown" */
   ageMode: string;
   ageYears: number;
@@ -54,6 +58,8 @@ export const EMPTY_ANIMAL_DRAFT: AnimalDraft = {
   kindId: "",
   kindOther: "",
   name: "",
+  sex: "",
+  panelStep: 1,
   ageMode: "",
   ageYears: 0,
   ageMonths: 0,
@@ -99,6 +105,7 @@ export function petFromDraft(draft: AnimalDraft, id: string): Pet | null {
   const photo = restorePhoto(draft.photo);
   return {
     ...base,
+    sex: draft.sex === "female" || draft.sex === "male" ? draft.sex : "unknown",
     name: draft.name.trim().slice(0, 40),
     otherCategory: category === "other" ? draft.otherCategory.trim() : "",
     kindId: listed?.id ?? null,
@@ -126,11 +133,14 @@ export type NeedFlow = {
   search: string;
 };
 
-export function useNeedFlow(): NeedFlow {
-  const { search } = useLocation();
+export function useNeedFlow(): NeedFlow & { panel: React.ContextType<typeof PanelFlow> } {
+  const panel = useContext(PanelFlow);
+  const location = useLocation();
+  const search = panel?.search ?? location.search;
   const params = new URLSearchParams(search);
   const intent = params.get("intent");
   return {
+    panel,
     then: params.get("then") === "pets" ? "pets" : null,
     next: sameOriginPath(params.get("next")),
     petId: params.get("pet"),
@@ -141,5 +151,10 @@ export function useNeedFlow(): NeedFlow {
 
 /** A step of the journey, carrying its query. */
 export function stepPath(step: string, search: string): string {
+  const params = new URLSearchParams(search);
+  if (params.has("panel") && params.get("animal") && params.get("animal") === params.get("pet")) {
+    params.set("panel", step);
+    return `/?${params}`;
+  }
   return `/owner/need/${step}${search}`;
 }

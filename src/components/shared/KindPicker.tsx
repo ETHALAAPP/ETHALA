@@ -1,5 +1,7 @@
-import { useId, useMemo, useState } from "react";
+import Disclosure, { FeedbackReveal } from "@/components/shared/Disclosure";
+import { useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useLayoutGlide } from "@/hooks/use-layout-glide";
 import { Plus, Search } from "lucide-react";
 
 import { ChipGroup } from "@/components/shared/Chip";
@@ -14,6 +16,8 @@ import { useAppLocale } from "@/hooks/use-locale";
 const FIRST_SCREEN = 6;
 const OTHER = "__other__";
 const UNSET = "";
+const UNKNOWN = "__unknown__";
+export type KindMode = "listed" | "other" | "unknown";
 
 /**
  * Breed (dog, cat) or species (bird), after the category is chosen (Nidz 1.4,
@@ -32,22 +36,30 @@ export default function KindPicker({
   kindId,
   kindOther,
   onChange,
+  required = false,
+  unknown = false,
 }: {
   species: Species;
   kindId: string | null;
   kindOther: string;
-  onChange: (next: { kindId: string | null; kindOther: string }) => void;
+  onChange: (next: { kindId: string | null; kindOther: string; mode: KindMode | null }) => void;
+  /** An answer is expected: no « facultatif », the tiles grid, and
+      « Je ne sais pas » is a choice of its own (`unknown`), not the blank. */
+  required?: boolean;
+  unknown?: boolean;
 }) {
   const { t } = useTranslation();
   const lng = useAppLocale();
   const id = useId();
+  const choices = useRef<HTMLDivElement>(null);
+  useLayoutGlide(choices);
   const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState(false);
   /* "Other" is a state of its own: an owner can pick it before typing. */
   const [otherOpen, setOtherOpen] = useState(() => !kindId && kindOther.trim().length > 0);
 
   const selected = getKind(kindId, species);
-  const value = selected ? selected.id : otherOpen ? OTHER : UNSET;
+  const value = selected ? selected.id : otherOpen ? OTHER : required && unknown ? UNKNOWN : UNSET;
 
   const visible = useMemo(() => {
     const matches = searchKinds(species, query);
@@ -64,10 +76,10 @@ export default function KindPicker({
   const label = t(`catalogue.label.${classification}`);
 
   return (
-    <div>
+    <div ref={choices}>
       <div className="mb-2 flex items-center gap-2">
         <p id={`${id}-label`} className="text-ui font-medium text-foreground">
-          {label} <span className="font-normal text-muted-foreground">· {t("common.optional")}</span>
+          {label}{!required && <span className="font-normal text-muted-foreground"> · {t("common.optional")}</span>}
         </p>
         <InfoTip topic={label}>{t("needFlow.breed.note")}</InfoTip>
       </div>
@@ -92,44 +104,46 @@ export default function KindPicker({
 
       <ChipGroup
         className="mt-3"
+        layout={required ? "grid" : "wrap"}
         labelledBy={`${id}-label`}
         value={value === UNSET ? null : value}
         onChange={(next) => {
           if (next === OTHER) {
             setOtherOpen(true);
-            onChange({ kindId: null, kindOther });
-          } else if (next === UNSET) {
+            onChange({ kindId: null, kindOther, mode: "other" });
+          } else if (next === UNSET || next === UNKNOWN) {
             setOtherOpen(false);
-            onChange({ kindId: null, kindOther: "" });
+            onChange({ kindId: null, kindOther: "", mode: required ? "unknown" : null });
           } else {
             setOtherOpen(false);
-            onChange({ kindId: next, kindOther: "" });
+            onChange({ kindId: next, kindOther: "", mode: "listed" });
           }
         }}
         options={[
           ...visible.map((kind) => ({ value: kind.id, label: kind.name[lng] })),
           { value: OTHER, label: t("needFlow.breed.other"), icon: Plus },
-          { value: UNSET, label: t("needFlow.breed.unknown") },
+          { value: required ? UNKNOWN : UNSET, label: t("needFlow.breed.unknown") },
         ]}
       />
 
-      {noMatch && (
-        <p role="status" className="mt-2 text-sm text-muted-foreground">
-          {t("pets.kind.noMatch", { query: query.trim() })}
-        </p>
-      )}
+      <FeedbackReveal>
+        {noMatch && (
+          <p role="status" className="mt-2 text-sm text-muted-foreground">
+            {t("pets.kind.noMatch", { query: query.trim() })}
+          </p>
+        )}
+      </FeedbackReveal>
       {hidden && (
         <button
           type="button"
           onClick={() => setExpanded(true)}
-          className="-ms-2 mt-1 inline-flex min-h-11 items-center rounded-full px-2 text-sm font-semibold text-primary hover:bg-secondary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+          className="mx-auto mt-2 flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-primary underline decoration-1 underline-offset-4 transition-colors hover:bg-secondary hover:decoration-2 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
         >
           {t("pets.kind.showAll")}
         </button>
       )}
 
-      {otherOpen && (
-        <div className="mt-3 animate-fade-in">
+      <Disclosure open={otherOpen} className="px-1 pb-1 pt-3">
           <label htmlFor={`${id}-other`} className="mb-2 block text-ui font-medium text-foreground">
             {t(`needFlow.breed.otherLabel.${classification}`)}
           </label>
@@ -138,10 +152,9 @@ export default function KindPicker({
             value={kindOther}
             autoComplete="off"
             placeholder={t(`needFlow.breed.otherPlaceholder.${classification}`)}
-            onChange={(e) => onChange({ kindId: null, kindOther: e.target.value })}
+            onChange={(e) => onChange({ kindId: null, kindOther: e.target.value, mode: "other" })}
           />
-        </div>
-      )}
+      </Disclosure>
     </div>
   );
 }

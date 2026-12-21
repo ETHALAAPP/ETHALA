@@ -6,6 +6,17 @@
   margin-inline: -16px;
   outline: none;
 }
+/* Back from « no result »: the whole stack rises in as one. `backwards` leaves
+   no transform behind once it has arrived. */
+.sitter-list[data-entering],
+.empty-results[data-entering] { animation: stack-in 420ms cubic-bezier(.2,.8,.2,1) backwards; }
+.empty-results[data-entering] { animation-delay: 60ms; }
+@keyframes stack-in { from { opacity: 0; transform: translateY(18px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) {
+  :is(.sitter-list, .empty-results)[data-entering] { animation-name: stack-fade; animation-duration: 200ms; }
+}
+.reduce-motion :is(.sitter-list, .empty-results)[data-entering] { animation-name: stack-fade; animation-duration: 200ms; }
+@keyframes stack-fade { from { opacity: 0; } }
 .sitter-list:focus-visible {
   outline: 2px solid var(--snap-accent);
   outline-offset: -3px;

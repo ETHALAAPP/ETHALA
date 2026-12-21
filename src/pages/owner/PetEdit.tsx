@@ -1,3 +1,7 @@
+import { PetEditor } from "@/components/owner/pet-editor-context";
+import { petFacts } from "@/components/request/pet-facts";
+import { useAppLocale } from "@/hooks/use-locale";
+import Disclosure from "@/components/shared/Disclosure";
 import { useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
@@ -67,7 +71,15 @@ type InlineEdit = {
 };
 
 /** The same saved-pet editor, either a full route or inside a request. */
-export function PetEditScreen({ id, inline }: { id?: string; inline?: InlineEdit }) {
+export function PetEditScreen({ id, inline, onProfileRemoved }: {
+  id?: string;
+  inline?: InlineEdit;
+  onProfileRemoved?: () => void;
+}) {
+  const locale = useAppLocale();
+  const [editing, setEditing] = useState<string | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
@@ -116,8 +128,7 @@ export function PetEditScreen({ id, inline }: { id?: string; inline?: InlineEdit
     {
       restore: (raw, fallback) => {
         const restored = restorePet(raw);
-        if (!restored) return null;
-        if (existing && restored.id !== existing.id) return null;
+        if (!restored || (existing && (restored.id !== existing.id || restored.species !== existing.species))) return null;
         return { ...restored, photoUrl: fallback.photoUrl } as Draft;
       },
       transient: ["photoUrl"],
@@ -164,17 +175,32 @@ export function PetEditScreen({ id, inline }: { id?: string; inline?: InlineEdit
     navigate(next ?? "/owner/pets", { replace: true });
   };
 
+  const finishEdit = () => {
+    const trigger = profileRef.current?.querySelector<HTMLButtonElement>('[data-edit-pet][aria-expanded="true"]');
+    setNameError(undefined);
+    setEditing(null);
+    setDirty(false);
+    trigger?.focus({ preventScroll: true });
+  };
+  const cancel = () => {
+    save.discard();
+    finishEdit();
+  };
   const submit = (force = false) => {
     lastAttempt.current = "save";
     if (!pet.name.trim()) {
       setNameError(t("need.pet.nameRequired"));
-      nameRef.current?.focus();
+      if (onProfileRemoved) {
+        setEditing("name");
+        requestAnimationFrame(() => nameRef.current?.focus());
+      } else nameRef.current?.focus();
       return;
     }
     /* Leaves ONLY once the animal is on disk (A-02); otherwise the form
        stays filled in, with the reason and a retry. */
     if (!save.save({ type: "savePet", pet: { ...pet, name: pet.name.trim() } }, { force })) return;
     clearDraft();
+    if (onProfileRemoved) return finishEdit();
     leave(pet.id);
   };
 
@@ -185,6 +211,7 @@ export function PetEditScreen({ id, inline }: { id?: string; inline?: InlineEdit
        but still only reported done once storage agrees. */
     if (!save.save({ type: "removePet", id: existing.id }, { force: true })) return;
     clearDraft();
+    if (onProfileRemoved) return onProfileRemoved();
     leave(null);
   };
   const retry = () => (lastAttempt.current === "remove" ? remove() : submit());
@@ -195,8 +222,35 @@ export function PetEditScreen({ id, inline }: { id?: string; inline?: InlineEdit
       clearDraft();
       if (inline) inline.onDone(null);
       else navigate(next ?? "/owner/pets", { replace: true });
-    } else save.discard();
+    } else if (onProfileRemoved) cancel();
+    else save.discard();
   };
+
+  const deleteAction = existing ? (
+    /* Confirmed, because it removes the animal and cannot be undone —
+       and because the row that opens it sits beside the save button. */
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button type="button" variant="outline">
+          {t("pets.delete")}
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          {/* The SAVED name, not the draft. Renaming and then deleting
+              asked "Delete Mimi?" about a record stored as "Rex". */}
+          <AlertDialogTitle>
+            {t("pets.deleteConfirmTitle", { name: existing.name })}
+          </AlertDialogTitle>
+          <AlertDialogDescription>{t("pets.deleteConfirmBody")}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{t("pets.deleteCancel")}</AlertDialogCancel>
+          <AlertDialogAction onClick={remove}>{t("pets.deleteConfirm")}</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  ) : undefined;
 
   const form = (
     <form
@@ -210,6 +264,7 @@ export function PetEditScreen({ id, inline }: { id?: string; inline?: InlineEdit
       <PetForm
         pet={pet}
         onChange={(next) => {
+          if (onProfileRemoved) setDirty(true);
           setPet(next);
           setNameError(undefined);
         }}
@@ -236,6 +291,43 @@ export function PetEditScreen({ id, inline }: { id?: string; inline?: InlineEdit
       />
     </form>
   );
+
+  if (onProfileRemoved) {
+    const values: Record<string, string | undefined> = {
+      ...Object.fromEntries(petFacts(pet, t, locale).map(fact => [fact.key, fact.value])),
+      name: pet.name,
+      other: pet.otherCategory,
+      photo: pet.photoUrl ? t("photo.previewAlt") : t("photo.none"),
+      notes: pet.notes || (pet.needsStatus === "nothing" ? t("needFlow.needs.nothing") : undefined),
+      feeding: pet.care.feeding,
+      medication: pet.care.medication,
+      vet: pet.care.vet,
+      emergency: pet.care.emergencyContact,
+    };
+    const toggle = (field: string) => setEditing(active => active === field ? null : field);
+    return (
+      <div ref={profileRef} onKeyDown={event => {
+        if (event.key === "Escape" && editing && !event.defaultPrevented) {
+          event.stopPropagation();
+          setEditing(null);
+        }
+      }}>
+        <DraftNotice save={{ restored: save.restored, discard: cancel }} />
+        <PetEditor.Provider value={{ active: editing, values, toggle }}>
+          {form}
+        </PetEditor.Provider>
+        <div className="py-6">{deleteAction}</div>
+        <div className="sticky bottom-0 z-10 bg-card">
+          <Disclosure open={!!editing || dirty || save.restored} className="flex flex-wrap gap-2 border-t border-border px-1 py-3">
+            {/* Needs, like at creation: written needs or « Rien à signaler ». */}
+            <Button type="submit" form={FORM_ID}
+              disabled={editing === "notes" && !pet.notes.trim() && pet.needsStatus !== "nothing"}>{t("pets.save")}</Button>
+            <Button type="button" variant="ghost" onClick={cancel}>{t("common.cancel")}</Button>
+          </Disclosure>
+        </div>
+      </div>
+    );
+  }
 
   if (inline) return (
     <div>
@@ -267,33 +359,7 @@ export function PetEditScreen({ id, inline }: { id?: string; inline?: InlineEdit
             {t("pets.save")}
           </Button>
         }
-        secondaryAction={
-          existing ? (
-            /* Confirmed, because it removes the animal and cannot be undone —
-               and because the row that opens it sits beside the save button. */
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button type="button" variant="outline">
-                  {t("pets.delete")}
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  {/* The SAVED name, not the draft. Renaming and then deleting
-                      asked "Delete Mimi?" about a record stored as "Rex". */}
-                  <AlertDialogTitle>
-                    {t("pets.deleteConfirmTitle", { name: existing.name })}
-                  </AlertDialogTitle>
-                  <AlertDialogDescription>{t("pets.deleteConfirmBody")}</AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>{t("pets.deleteCancel")}</AlertDialogCancel>
-                  <AlertDialogAction onClick={remove}>{t("pets.deleteConfirm")}</AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          ) : undefined
-        }
+        secondaryAction={deleteAction}
       >
         {form}
       </FlowScreen>

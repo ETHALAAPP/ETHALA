@@ -1,0 +1,159 @@
+.animal-master { transition: filter 230ms ease; }
+/* Removing an animal: a frozen copy of each column leaves while the new
+   state (other animals, or the invitation to add one) settles in. */
+.animal-ghost {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.animal-ghost:empty { display: none; }
+/* « Aucun animal » takes an animal card's place: its height, ground and shadow. */
+.animal-empty { min-height: 333px; align-content: center; }
+.animal-ghost * { animation: none !important; transition: none !important; }
+.animal-ghost[data-leaving] {
+  transform-origin: 50% 30%;
+  animation: animal-ghost-out 380ms cubic-bezier(.32,.72,0,1) forwards;
+}
+@keyframes animal-ghost-out {
+  to { opacity: 0; transform: scale(.94); filter: blur(6px); }
+}
+.animal-workspace[data-swap] .animal-master > :not(.animal-ghost) {
+  animation: animal-arrive 520ms cubic-bezier(.32,.72,0,1) 220ms both;
+}
+@keyframes animal-arrive {
+  from { opacity: 0; transform: translateY(14px) scale(.98); }
+}
+/* Keep the trigger in its original slot while the picker opens over the form. */
+[data-panel-flow]:has([data-map-slot]) {
+  --map-motion: 420ms cubic-bezier(.32,.72,0,1);
+}
+[data-map-slot] { position: relative; }
+[data-map-slot] > button {
+  transition: translate var(--map-motion), border-color 200ms ease;
+}
+[data-map-slot] > #location-map {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  transition: translate var(--map-motion), grid-template-rows var(--map-motion), opacity var(--map-motion);
+}
+[data-map-slot="open"] { z-index: 12; }
+[data-map-slot="open"] > button, [data-map-slot="open"] > #location-map {
+  translate: 0 var(--map-rise);
+}
+/* --map-space is what lies under the risen bar; the disclosure's own
+   12px + 8px padding comes out of it. */
+[data-map-slot] .map-picker-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: max(18rem, calc(var(--map-space) - 20px));
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-map-slot] > button, [data-map-slot] > #location-map { transition: none; }
+}
+.map-picker-body > :empty[role="status"] { display: none; }
+[data-panel-flow]:has([data-map-slot]) :is(.page-in > :not(:has([data-map-slot])), .sticky, [data-map-slot] ~ div),
+[data-panel-flow] form:has([data-map-slot]) :is([role="group"] > div:not([data-map-slot]), form > p) {
+  transition: opacity 200ms ease, visibility 200ms;
+}
+[data-panel-flow]:has([data-map-slot="open"], .map-picker-body) > .page-in { overflow: visible; }
+[data-panel-flow]:has([data-map-slot="open"]) { height: 100%; display: grid; }
+[data-panel-flow]:has([data-map-slot="open"]) :is(.page-in > :not(:has([data-map-slot])), .sticky),
+[data-panel-flow] form:has([data-map-slot="open"]) > :not(:has([data-map-slot])),
+[data-panel-flow] [role="group"]:has(> [data-map-slot="open"]) > :not([data-map-slot]) {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.animal-workspace[data-creating] .animal-master { filter: blur(1.5px); }
+/* Keep the meter and the primary action in place, even for the long species picker. */
+[data-animal-profile]:has(> [data-panel-flow]) { padding-block-start: 1rem; }
+[data-animal-profile][role="dialog"][data-flow] { height: 90dvh; }
+[data-panel-flow] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+}
+[data-panel-flow] > .page-in {
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin-inline: -8px;
+  padding: 4px 8px;
+}
+[data-panel-flow].flow-steps .step-actions { margin-inline-end: 0; flex-wrap: wrap; }
+[data-panel-flow] [role="progressbar"] { max-width: var(--form-width); }
+@media (max-height: 560px) {
+  [data-panel-flow] { display: block; height: auto; }
+  [data-panel-flow] > .page-in { overflow: visible; }
+  [data-panel-flow] > .sticky { position: static; }
+}
+[data-panel-flow] .step-actions > * { max-width: 100%; }
+[data-panel-flow] .animal-grid { padding: 4px; max-width: 38rem; margin-inline: auto; }
+[data-animal-profile] { overflow-x: hidden; scroll-padding-block: 1rem 6rem; }
+/* Mirror ExploreBar's filter row, 12px gap and count/toggle row. */
+.animal-toolbar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-block: 8px 80px;
+}
+@media (min-width: 768px) {
+  .animal-toolbar { padding-block: 10px calc(2rem + 1.375 * .875rem + 2px); }
+}
+@media (min-width: 1024px) {
+  .animal-toolbar { padding-block: 8px calc(2rem + 1.375 * .875rem); }
+  .animal-workspace {
+    --split-motion: 460ms cubic-bezier(.65,0,.35,1);
+    --center-offset: calc(70% + 22.4px);
+  }
+  .animal-workspace:dir(rtl) { --center-offset: calc(-70% - 22.4px); }
+  /* Half the remaining seven tracks is 7/10 of five tracks plus a gutter. */
+  .animal-master {
+    transform: translateX(var(--center-offset));
+    transition: transform var(--split-motion), filter 230ms ease;
+    position: relative;
+    z-index: 1;
+    align-self: start;
+  }
+  .animal-workspace[data-open] .animal-master { transform: translateX(0); }
+  .animal-detail {
+    height: max(260px, calc(100dvh - var(--explore-top) - 24px));
+    opacity: 0;
+    visibility: hidden;
+    clip-path: inset(0 0 0 100% round 24px);
+    transition: opacity var(--split-motion), clip-path var(--split-motion), visibility 460ms;
+  }
+  .animal-detail:dir(rtl) { clip-path: inset(0 100% 0 0 round 24px); }
+  .animal-workspace[data-open] .animal-detail {
+    visibility: visible;
+    clip-path: inset(0 round 24px);
+    opacity: 1;
+  }
+}
+/* The loop's centre sits 58px above the midpoint. On short screens let
+   the top of the card use the space below the add action. */
+@media (max-height: 780px) {
+  .animal-master .sitter-list { overflow: visible; clip-path: inset(-52px 0 0); }
+}
+.animal-card .sitter-portrait { border-radius: 16%; width: min(152px, 46%); }
+.animal-card .sitter-rate { text-align: center; font-weight: 600; }
+.animal-card .animal-care {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 8px;
+}
+@container (max-width: 505px) {
+  .animal-card .sitter-portrait { width: min(112px, 36%); }
+  .animal-card .sitter-prices { grid-auto-rows: minmax(40px,auto); }
+  .animal-card .sitter-actions { grid-column: 1 / -1; grid-row: 3; }
+  .animal-card .animal-care a { padding-inline: 6px; font-size: .8125rem; }
+}
+@container (max-width: 360px) {
+  .animal-card .animal-care svg { display: none; }
+  .animal-card .sitter-actions { gap: 6px; }
+  .animal-card .sitter-actions button { padding-inline: 10px; max-width: 138px; }
+}

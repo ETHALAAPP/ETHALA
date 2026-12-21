@@ -1,3 +1,6 @@
+import { useContext } from "react";
+import { PetField } from "./PetField";
+import { PetEditor } from "./pet-editor-context";
 import { useTranslation } from "react-i18next";
 import { Lock } from "lucide-react";
 
@@ -49,6 +52,7 @@ const ageFrom = (v: { mode: string; years: number; months: number }): PetAge | n
       : null;
 
 type DeclaredRenderer = (
+  field: string,
   labelKey: string,
   value: Declared,
   apply: (next: Declared) => void,
@@ -109,19 +113,20 @@ export default function PetForm({
   const setCare = (patch: Partial<Pet["care"]>) => onChange({ ...pet, care: { ...pet.care, ...patch } });
 
   /** A yes / no / not-answered question, rendered the same way everywhere. */
-  const declaredField: DeclaredRenderer = (labelKey, value, apply) => (
-    <ChipField
-      key={labelKey}
-      label={t(labelKey)}
-      value={value === "unknown" ? null : value}
-      onChange={apply}
-      options={DECLARED.map((option) => ({ value: option, label: t(`pets.declared.${option}`) }))}
-    />
+  const declaredField: DeclaredRenderer = (field, labelKey, value, apply) => (
+    <PetField field={field} label={t(labelKey)}>
+      <ChipField
+        label={t(labelKey)}
+        value={value === "unknown" ? null : value}
+        onChange={apply}
+        options={DECLARED.map((option) => ({ value: option, label: t(`pets.declared.${option}`) }))}
+      />
+    </PetField>
   );
 
   /* Three cards, one idea each (1.4): what the animal is, what a sitter
      needs to judge, and what stays private. */
-  const card = "surface space-y-6 p-5 md:p-6";
+  const card = useContext(PetEditor) ? "pt-3 [&>h2]:mb-2 [&>div:first-child]:mb-2" : "surface space-y-6 p-5 md:p-6";
 
   return (
     <div className="space-y-4">
@@ -148,66 +153,78 @@ export default function PetForm({
         )}
 
         {pet.species === "other" && (
-          <FieldShell label={t("needFlow.pet.otherLabel")} help={t("needFlow.pet.otherHelp")}>
-            {({ id, describedBy }) => (
-              <Input
-                id={id}
-                value={pet.otherCategory}
-                maxLength={OTHER_CATEGORY_MAX}
-                aria-describedby={describedBy}
-                onChange={(e) => set({ otherCategory: e.target.value })}
-              />
-            )}
-          </FieldShell>
+          <PetField field="other" label={t("needFlow.pet.otherLabel")}>
+            <FieldShell label={t("needFlow.pet.otherLabel")} help={t("needFlow.pet.otherHelp")}>
+              {({ id, describedBy }) => (
+                <Input
+                  id={id}
+                  value={pet.otherCategory}
+                  maxLength={OTHER_CATEGORY_MAX}
+                  aria-describedby={describedBy}
+                  onChange={(e) => set({ otherCategory: e.target.value })}
+                />
+              )}
+            </FieldShell>
+          </PetField>
         )}
 
         {classificationOf(pet.species) && pet.species !== "other" && (
-          <KindPicker
-            key={pet.species}
-            species={pet.species}
-            kindId={pet.kindId}
-            kindOther={pet.kindOther}
-            onChange={(next) => set(next)}
-          />
-        )}
-
-        <FieldShell label={t("needFlow.about.nameQuestion")} error={nameError}>
-          {({ id, describedBy, invalid }) => (
-            <Input
-              id={id}
-              ref={nameRef}
-              value={pet.name}
-              maxLength={40}
-              autoComplete="off"
-              aria-describedby={describedBy}
-              aria-invalid={invalid || undefined}
-              onChange={(e) => set({ name: e.target.value })}
+          <PetField field="kind" label={t(`catalogue.label.${classificationOf(pet.species) ?? "breed"}`)}>
+            <KindPicker
+              key={pet.species}
+              species={pet.species}
+              kindId={pet.kindId}
+              kindOther={pet.kindOther}
+              onChange={(next) => set(next)}
             />
-          )}
-        </FieldShell>
-
-        <AgeField
-          label={t("needFlow.about.ageQuestion")}
-          value={ageValue(pet.ageInfo)}
-          onChange={(next) => set({ ageInfo: ageFrom(next) })}
-        />
-        {!pet.ageInfo && pet.age.trim() && (
-          <p className="-mt-3 text-sm text-muted-foreground">{t("pets.ageLegacy", { age: pet.age })}</p>
+          </PetField>
         )}
 
-        <ChipField
-          label={t("pets.sexLabel")}
-          value={pet.sex}
-          onChange={(next) => set({ sex: next })}
-          options={SEXES.map((value) => ({ value, label: t(`pets.sex.${value}`) }))}
-        />
+        <PetField field="name" label={t("needFlow.about.nameTitle")}>
+          <FieldShell label={t("needFlow.about.nameQuestion")} error={nameError}>
+            {({ id, describedBy, invalid }) => (
+              <Input
+                id={id}
+                ref={nameRef}
+                value={pet.name}
+                maxLength={40}
+                autoComplete="off"
+                aria-describedby={describedBy}
+                aria-invalid={invalid || undefined}
+                onChange={(e) => set({ name: e.target.value })}
+              />
+            )}
+          </FieldShell>
+        </PetField>
 
-        <PhotoField
-          label={t("needFlow.about.photoLabel")}
-          value={pet.photoUrl ?? null}
-          onChange={(photoUrl) => set({ photoUrl: photoUrl ?? undefined })}
-          placeholder={<AnimalPortrait species={pet.species} className="size-full opacity-70 grayscale-[30%]" />}
-        />
+        <PetField field="age" label={t("needFlow.about.ageTitle")}>
+          <AgeField
+            label={t("needFlow.about.ageQuestion")}
+            value={ageValue(pet.ageInfo)}
+            onChange={(next) => set({ ageInfo: ageFrom(next) })}
+          />
+          {!pet.ageInfo && pet.age.trim() && (
+            <p className="-mt-3 text-sm text-muted-foreground">{t("pets.ageLegacy", { age: pet.age })}</p>
+          )}
+        </PetField>
+
+        <PetField field="sex" label={t("pets.sexLabel")}>
+          <ChipField
+            label={t("pets.sexLabel")}
+            value={pet.sex}
+            onChange={(next) => set({ sex: next })}
+            options={SEXES.map((value) => ({ value, label: t(`pets.sex.${value}`) }))}
+          />
+        </PetField>
+
+        <PetField field="photo" label={t("needFlow.about.photoTitle")}>
+          <PhotoField
+            label={t("needFlow.about.photoLabel")}
+            value={pet.photoUrl ?? null}
+            onChange={(photoUrl) => set({ photoUrl: photoUrl ?? undefined })}
+            placeholder={<AnimalPortrait species={pet.species} className="size-full opacity-70 grayscale-[30%]" />}
+          />
+        </PetField>
       </section>
 
       <section aria-labelledby="pet-needs" className={card}>
@@ -217,29 +234,31 @@ export default function PetForm({
           </h2>
           <InfoTip topic={t("needFlow.needs.title")}>{t("needFlow.needs.info")}</InfoTip>
         </div>
-        <Textarea
-          aria-labelledby="pet-needs"
-          aria-describedby="pet-needs-privacy"
-          rows={4}
-          maxLength={1000}
-          value={pet.notes}
-          disabled={pet.needsStatus === "nothing" && !pet.notes}
-          placeholder={t("needFlow.needs.placeholder")}
-          onChange={(e) => set({ notes: e.target.value, needsStatus: null })}
-        />
-        <div className="-mt-3 flex flex-wrap gap-2">
-          <Chip
-            selected={pet.needsStatus === "nothing" && !pet.notes.trim()}
-            onClick={() =>
-              set(pet.needsStatus === "nothing" ? { needsStatus: null } : { needsStatus: "nothing", notes: "" })
-            }
-          >
-            {t("needFlow.needs.nothing")}
-          </Chip>
-        </div>
-        <p id="pet-needs-privacy" className="-mt-3 text-sm text-muted-foreground">
-          {t("needFlow.needs.privacy")}
-        </p>
+        <PetField field="notes" label={t("needFlow.needs.question")}>
+          <Textarea
+            aria-labelledby="pet-needs"
+            aria-describedby="pet-needs-privacy"
+            rows={4}
+            maxLength={1000}
+            value={pet.notes}
+            disabled={pet.needsStatus === "nothing" && !pet.notes}
+            placeholder={t("needFlow.needs.placeholder")}
+            onChange={(e) => set({ notes: e.target.value, needsStatus: null })}
+          />
+          <div className="-mt-3 flex flex-wrap gap-2">
+            <Chip
+              selected={pet.needsStatus === "nothing" && !pet.notes.trim()}
+              onClick={() =>
+                set(pet.needsStatus === "nothing" ? { needsStatus: null } : { needsStatus: "nothing", notes: "" })
+              }
+            >
+              {t("needFlow.needs.nothing")}
+            </Chip>
+          </div>
+          <p id="pet-needs-privacy" className="-mt-3 text-sm text-muted-foreground">
+            {t("needFlow.needs.privacy")}
+          </p>
+        </PetField>
       </section>
 
       <section aria-labelledby="pet-details" className={card}>
@@ -280,41 +299,49 @@ export default function PetForm({
           </p>
         </div>
 
-        <FieldShell label={t("pets.care.feeding")}>
-          {({ id }) => (
-            <Textarea
-              id={id}
-              rows={2}
-              value={pet.care.feeding}
-              onChange={(e) => setCare({ feeding: e.target.value })}
-            />
-          )}
-        </FieldShell>
+        <PetField field="feeding" label={t("pets.care.feeding")}>
+          <FieldShell label={t("pets.care.feeding")}>
+            {({ id }) => (
+              <Textarea
+                id={id}
+                rows={2}
+                value={pet.care.feeding}
+                onChange={(e) => setCare({ feeding: e.target.value })}
+              />
+            )}
+          </FieldShell>
+        </PetField>
 
-        <FieldShell label={t("pets.care.medication")}>
-          {({ id }) => (
-            <Textarea
-              id={id}
-              rows={2}
-              value={pet.care.medication}
-              onChange={(e) => setCare({ medication: e.target.value })}
-            />
-          )}
-        </FieldShell>
+        <PetField field="medication" label={t("pets.care.medication")}>
+          <FieldShell label={t("pets.care.medication")}>
+            {({ id }) => (
+              <Textarea
+                id={id}
+                rows={2}
+                value={pet.care.medication}
+                onChange={(e) => setCare({ medication: e.target.value })}
+              />
+            )}
+          </FieldShell>
+        </PetField>
 
-        <FieldShell label={t("pets.care.vet")}>
-          {({ id }) => <Input id={id} value={pet.care.vet} onChange={(e) => setCare({ vet: e.target.value })} />}
-        </FieldShell>
+        <PetField field="vet" label={t("pets.care.vet")}>
+          <FieldShell label={t("pets.care.vet")}>
+            {({ id }) => <Input id={id} value={pet.care.vet} onChange={(e) => setCare({ vet: e.target.value })} />}
+          </FieldShell>
+        </PetField>
 
-        <FieldShell label={t("pets.care.emergency")}>
-          {({ id }) => (
-            <Input
-              id={id}
-              value={pet.care.emergencyContact}
-              onChange={(e) => setCare({ emergencyContact: e.target.value })}
-            />
-          )}
-        </FieldShell>
+        <PetField field="emergency" label={t("pets.care.emergency")}>
+          <FieldShell label={t("pets.care.emergency")}>
+            {({ id }) => (
+              <Input
+                id={id}
+                value={pet.care.emergencyContact}
+                onChange={(e) => setCare({ emergencyContact: e.target.value })}
+              />
+            )}
+          </FieldShell>
+        </PetField>
       </section>
     </div>
   );
@@ -338,59 +365,65 @@ function DogFields({
           answer given before is the owner's and is not deleted behind their
           back: it is shown, and they can remove it. */}
       {details.size && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-secondary px-3 py-2 text-sm">
-          <span className="text-foreground">{t("pets.dog.sizeLegacyLine", { size: t(`dogSize.${details.size}`) })}</span>
-          <Button type="button" variant="ghost" className="min-h-11" onClick={() => setDetail({ size: null })}>
-            {t("pets.dog.sizeLegacyRemove")}
-          </Button>
-        </div>
+        <PetField field="size" label={t("pets.dog.sizeLegacy")}>
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-secondary px-3 py-2 text-sm">
+            <span className="text-foreground">{t("pets.dog.sizeLegacyLine", { size: t(`dogSize.${details.size}`) })}</span>
+            <Button type="button" variant="ghost" className="min-h-11" onClick={() => setDetail({ size: null })}>
+              {t("pets.dog.sizeLegacyRemove")}
+            </Button>
+          </div>
+        </PetField>
       )}
 
-      {declaredField("pets.dog.neutered", details.neutered, (v) => setDetail({ neutered: v }))}
-      {declaredField("pets.dog.goodWithDogs", details.goodWithDogs, (v) => setDetail({ goodWithDogs: v }))}
-      {declaredField("pets.dog.goodWithCats", details.goodWithCats, (v) => setDetail({ goodWithCats: v }))}
-      {declaredField("pets.dog.goodWithChildren", details.goodWithChildren, (v) =>
+      {declaredField("neutered", "pets.dog.neutered", details.neutered, (v) => setDetail({ neutered: v }))}
+      {declaredField("withDogs", "pets.dog.goodWithDogs", details.goodWithDogs, (v) => setDetail({ goodWithDogs: v }))}
+      {declaredField("withCats", "pets.dog.goodWithCats", details.goodWithCats, (v) => setDetail({ goodWithCats: v }))}
+      {declaredField("withChildren", "pets.dog.goodWithChildren", details.goodWithChildren, (v) =>
         setDetail({ goodWithChildren: v }),
       )}
 
-      <FieldShell label={t("pets.dog.walksPerDay")} info={t("pets.dog.walksPerDayHelp")}>
-        {({ id, describedBy }) => (
-          <Input
-            id={id}
-            type="number"
-            min={0}
-            max={12}
-            inputMode="numeric"
-            placeholder={t("pets.placeholder.walks")}
-            value={details.walksPerDay ?? ""}
-            aria-describedby={describedBy}
-            /* Empty stays null rather than becoming 0: "not answered" and
-               "never walked" are very different facts about a dog. Anything
-               that is not a plausible whole count — a typed minus sign, a
-               pasted "1e9", the NaN an empty parse produces — is treated as
-               not answered, because the form is `noValidate` so the min/max
-               attributes never run. */
-            onChange={(e) => {
-              const n = Number(e.target.value);
-              const valid = e.target.value !== "" && Number.isInteger(n) && n >= 0 && n <= 24;
-              setDetail({ walksPerDay: valid ? n : null });
-            }}
-          />
-        )}
-      </FieldShell>
+      <PetField field="walks" label={t("pets.dog.walksPerDay")}>
+        <FieldShell label={t("pets.dog.walksPerDay")} info={t("pets.dog.walksPerDayHelp")}>
+          {({ id, describedBy }) => (
+            <Input
+              id={id}
+              type="number"
+              min={0}
+              max={12}
+              inputMode="numeric"
+              placeholder={t("pets.placeholder.walks")}
+              value={details.walksPerDay ?? ""}
+              aria-describedby={describedBy}
+              /* Empty stays null rather than becoming 0: "not answered" and
+                 "never walked" are very different facts about a dog. Anything
+                 that is not a plausible whole count — a typed minus sign, a
+                 pasted "1e9", the NaN an empty parse produces — is treated as
+                 not answered, because the form is `noValidate` so the min/max
+                 attributes never run. */
+              onChange={(e) => {
+                const n = Number(e.target.value);
+                const valid = e.target.value !== "" && Number.isInteger(n) && n >= 0 && n <= 24;
+                setDetail({ walksPerDay: valid ? n : null });
+              }}
+            />
+          )}
+        </FieldShell>
+      </PetField>
 
-      <FieldShell label={t("pets.dog.leashNotes")}>
-        {({ id, describedBy }) => (
-          <Textarea
-            id={id}
-            rows={2}
-            placeholder={t("pets.placeholder.leash")}
-            value={details.leashNotes}
-            aria-describedby={describedBy}
-            onChange={(e) => setDetail({ leashNotes: e.target.value })}
-          />
-        )}
-      </FieldShell>
+      <PetField field="leash" label={t("pets.dog.leashNotes")}>
+        <FieldShell label={t("pets.dog.leashNotes")}>
+          {({ id, describedBy }) => (
+            <Textarea
+              id={id}
+              rows={2}
+              placeholder={t("pets.placeholder.leash")}
+              value={details.leashNotes}
+              aria-describedby={describedBy}
+              onChange={(e) => setDetail({ leashNotes: e.target.value })}
+            />
+          )}
+        </FieldShell>
+      </PetField>
     </>
   );
 }
@@ -407,36 +440,40 @@ function CatFields({
   const { t } = useTranslation();
   return (
     <>
-      <ChipField
-        label={t("pets.cat.living")}
-        value={details.living ?? ""}
-        onChange={(next) => setDetail({ living: next || null })}
-        options={[
-            ...(["indoor", "outdoor", "both"] as const).map((value) => ({
-              value: value as string,
-              label: t(`pets.cat.livingOption.${value}`),
-            })),
-            { value: UNSET, label: t("pets.notSure") },
-          ]}
-      />
+      <PetField field="living" label={t("pets.cat.living")}>
+        <ChipField
+          label={t("pets.cat.living")}
+          value={details.living ?? ""}
+          onChange={(next) => setDetail({ living: next || null })}
+          options={[
+              ...(["indoor", "outdoor", "both"] as const).map((value) => ({
+                value: value as string,
+                label: t(`pets.cat.livingOption.${value}`),
+              })),
+              { value: UNSET, label: t("pets.notSure") },
+            ]}
+        />
+      </PetField>
 
-      {declaredField("pets.cat.neutered", details.neutered, (v) => setDetail({ neutered: v }))}
-      {declaredField("pets.cat.goodWithCats", details.goodWithCats, (v) => setDetail({ goodWithCats: v }))}
-      {declaredField("pets.cat.goodWithDogs", details.goodWithDogs, (v) => setDetail({ goodWithDogs: v }))}
-      {declaredField("pets.cat.escapeRisk", details.escapeRisk, (v) => setDetail({ escapeRisk: v }))}
+      {declaredField("neutered", "pets.cat.neutered", details.neutered, (v) => setDetail({ neutered: v }))}
+      {declaredField("withCats", "pets.cat.goodWithCats", details.goodWithCats, (v) => setDetail({ goodWithCats: v }))}
+      {declaredField("withDogs", "pets.cat.goodWithDogs", details.goodWithDogs, (v) => setDetail({ goodWithDogs: v }))}
+      {declaredField("escape", "pets.cat.escapeRisk", details.escapeRisk, (v) => setDetail({ escapeRisk: v }))}
 
-      <FieldShell label={t("pets.cat.litterNotes")}>
-        {({ id, describedBy }) => (
-          <Textarea
-            id={id}
-            rows={2}
-            placeholder={t("pets.placeholder.litter")}
-            value={details.litterNotes}
-            aria-describedby={describedBy}
-            onChange={(e) => setDetail({ litterNotes: e.target.value })}
-          />
-        )}
-      </FieldShell>
+      <PetField field="litter" label={t("pets.cat.litterNotes")}>
+        <FieldShell label={t("pets.cat.litterNotes")}>
+          {({ id, describedBy }) => (
+            <Textarea
+              id={id}
+              rows={2}
+              placeholder={t("pets.placeholder.litter")}
+              value={details.litterNotes}
+              aria-describedby={describedBy}
+              onChange={(e) => setDetail({ litterNotes: e.target.value })}
+            />
+          )}
+        </FieldShell>
+      </PetField>
     </>
   );
 }
@@ -453,59 +490,67 @@ function BirdFields({
   const { t } = useTranslation();
   return (
     <>
-      <ChipField
-        label={t("pets.bird.housing")}
-        value={details.housing ?? ""}
-        onChange={(next) => setDetail({ housing: next || null })}
-        options={[
-            ...(["cage", "aviary"] as const).map((value) => ({
-              value: value as string,
-              label: t(`pets.bird.housingOption.${value}`),
-            })),
-            { value: UNSET, label: t("pets.notSure") },
-          ]}
-      />
+      <PetField field="housing" label={t("pets.bird.housing")}>
+        <ChipField
+          label={t("pets.bird.housing")}
+          value={details.housing ?? ""}
+          onChange={(next) => setDetail({ housing: next || null })}
+          options={[
+              ...(["cage", "aviary"] as const).map((value) => ({
+                value: value as string,
+                label: t(`pets.bird.housingOption.${value}`),
+              })),
+              { value: UNSET, label: t("pets.notSure") },
+            ]}
+        />
+      </PetField>
 
-      <ChipField
-        label={t("pets.bird.handling")}
-        value={details.handling ?? ""}
-        onChange={(next) => setDetail({ handling: next || null })}
-        options={[
-            ...(["handleable", "limited", "none"] as const).map((value) => ({
-              value: value as string,
-              label: t(`pets.bird.handlingOption.${value}`),
-            })),
-            { value: UNSET, label: t("pets.notSure") },
-          ]}
-      />
+      <PetField field="handling" label={t("pets.bird.handling")}>
+        <ChipField
+          label={t("pets.bird.handling")}
+          value={details.handling ?? ""}
+          onChange={(next) => setDetail({ handling: next || null })}
+          options={[
+              ...(["handleable", "limited", "none"] as const).map((value) => ({
+                value: value as string,
+                label: t(`pets.bird.handlingOption.${value}`),
+              })),
+              { value: UNSET, label: t("pets.notSure") },
+            ]}
+        />
+      </PetField>
 
-      {declaredField("pets.bird.escapeRisk", details.escapeRisk, (v) => setDetail({ escapeRisk: v }))}
+      {declaredField("escape", "pets.bird.escapeRisk", details.escapeRisk, (v) => setDetail({ escapeRisk: v }))}
 
-      <FieldShell label={t("pets.bird.outOfCageNotes")}>
-        {({ id, describedBy }) => (
-          <Textarea
-            id={id}
-            rows={2}
-            placeholder={t("pets.placeholder.outOfCage")}
-            value={details.outOfCageNotes}
-            aria-describedby={describedBy}
-            onChange={(e) => setDetail({ outOfCageNotes: e.target.value })}
-          />
-        )}
-      </FieldShell>
+      <PetField field="outOfCage" label={t("pets.bird.outOfCageNotes")}>
+        <FieldShell label={t("pets.bird.outOfCageNotes")}>
+          {({ id, describedBy }) => (
+            <Textarea
+              id={id}
+              rows={2}
+              placeholder={t("pets.placeholder.outOfCage")}
+              value={details.outOfCageNotes}
+              aria-describedby={describedBy}
+              onChange={(e) => setDetail({ outOfCageNotes: e.target.value })}
+            />
+          )}
+        </FieldShell>
+      </PetField>
 
-      <FieldShell label={t("pets.bird.socialNotes")}>
-        {({ id, describedBy }) => (
-          <Textarea
-            id={id}
-            rows={2}
-            placeholder={t("pets.placeholder.social")}
-            value={details.socialNotes}
-            aria-describedby={describedBy}
-            onChange={(e) => setDetail({ socialNotes: e.target.value })}
-          />
-        )}
-      </FieldShell>
+      <PetField field="social" label={t("pets.bird.socialNotes")}>
+        <FieldShell label={t("pets.bird.socialNotes")}>
+          {({ id, describedBy }) => (
+            <Textarea
+              id={id}
+              rows={2}
+              placeholder={t("pets.placeholder.social")}
+              value={details.socialNotes}
+              aria-describedby={describedBy}
+              onChange={(e) => setDetail({ socialNotes: e.target.value })}
+            />
+          )}
+        </FieldShell>
+      </PetField>
     </>
   );
 }
@@ -513,17 +558,19 @@ function BirdFields({
 function HabitatFields({ details, setDetail }: { details: HabitatDetails; setDetail: (patch: Record<string, unknown>) => void }) {
   const { t } = useTranslation();
   return (
-    <FieldShell label={t("pets.habitat.label")} help={t("pets.habitat.help")}>
-      {({ id, describedBy }) => (
-        <Textarea
-          id={id}
-          rows={3}
-          value={details.habitat}
-          placeholder={t("pets.habitat.placeholder")}
-          aria-describedby={describedBy}
-          onChange={(e) => setDetail({ habitat: e.target.value })}
-        />
-      )}
-    </FieldShell>
+    <PetField field="habitat" label={t("pets.habitat.label")}>
+      <FieldShell label={t("pets.habitat.label")} help={t("pets.habitat.help")}>
+        {({ id, describedBy }) => (
+          <Textarea
+            id={id}
+            rows={3}
+            value={details.habitat}
+            placeholder={t("pets.habitat.placeholder")}
+            aria-describedby={describedBy}
+            onChange={(e) => setDetail({ habitat: e.target.value })}
+          />
+        )}
+      </FieldShell>
+    </PetField>
   );
 }

@@ -1,3 +1,4 @@
+import { FeedbackReveal } from "@/components/shared/Disclosure";
 import { Camera, ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -32,6 +33,7 @@ export default function PhotoField({
   shape = "rounded",
   help,
   required = false,
+  onBusyChange,
 }: {
   label: string;
   value: string | null;
@@ -40,6 +42,7 @@ export default function PhotoField({
   shape?: "rounded" | "circle";
   help?: string;
   required?: boolean;
+  onBusyChange?: (busy: boolean) => void;
 }) {
   const { t } = useTranslation();
   const id = useId();
@@ -52,16 +55,21 @@ export default function PhotoField({
   const onFile = async (file: File | undefined) => {
     if (!file) return;
     setBusy(true);
+    onBusyChange?.(true);
     setError(null);
     const result = await photoToDataUrl(file);
+    // A cancelled inline editor may have closed while decoding the image.
+    if (!input.current) return;
     setBusy(false);
+    onBusyChange?.(false);
+    if (input.current.closest("[inert]")) return;
     if ("dataUrl" in result) onChange(result.dataUrl);
     else setError(t(result.reason === "type" ? "photo.errorType" : "photo.errorRead"));
   };
 
   const frame = cn(
     "relative size-24 shrink-0 overflow-hidden bg-secondary shadow-card",
-    shape === "circle" ? "rounded-full" : "rounded-2xl",
+    shape === "circle" ? "rounded-full" : "rounded-[16%]",
   );
 
   return (
@@ -119,11 +127,13 @@ export default function PhotoField({
       <p id={`${id}-help`} className="mt-2 text-sm text-muted-foreground">
         {help ?? t("photo.localNote")}
       </p>
-      {error && (
-        <p role="alert" className="mt-1 text-sm font-medium text-destructive">
-          {error}
-        </p>
-      )}
+      <FeedbackReveal>
+        {error && (
+          <p role="alert" className="mt-1 text-sm font-medium text-destructive">
+            {error}
+          </p>
+        )}
+      </FeedbackReveal>
     </div>
   );
 }

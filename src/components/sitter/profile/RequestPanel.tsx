@@ -59,7 +59,7 @@ export default function RequestPanel({
       <dl className="mt-3 text-ui">
         {animalLabel && (
           <Row label={t("request.summary.pet")}>
-            {criteria.species && <AnimalPortrait species={criteria.species} sizes="28px" className="size-7 shrink-0 rounded-full" />}
+            {criteria.species && <AnimalPortrait species={criteria.species} sizes="28px" className="size-7 shrink-0 rounded-[16%]" />}
             <bdi className="min-w-0 truncate">{animalLabel}</bdi>
           </Row>
         )}

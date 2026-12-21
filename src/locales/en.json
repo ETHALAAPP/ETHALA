@@ -96,6 +96,13 @@
       "find": "Find a sitter",
       "publish": "Publish a request",
       "seeInfo": "See and edit its information",
+      "viewProfile": "View profile",
+      "closeProfile": "Close profile",
+      "editProfile": "Edit profile",
+      "editField": "Edit · {{field}}",
+      "missingField": "Not provided",
+      "noDescription": "No description yet",
+      "unknownSex": "Sex unknown",
       "toComplete_one": "{{count}} item to complete",
       "toComplete_other": "{{count}} items to complete"
     }

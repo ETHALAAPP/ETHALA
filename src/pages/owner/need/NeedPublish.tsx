@@ -88,6 +88,7 @@ export default function NeedPublish() {
     const kept = saved.posts.some((p) => p.id === post.id)
       ? post.id
       : duplicateOpenPost(saved.posts, { petId: post.petId, petName: post.pet.name, careType: post.careType, dates: post.dates })?.id;
+    if (kept && flow.panel?.published) return flow.panel.published(kept, kept === post.id);
     if (kept) navigate(`${postPath("owner", kept)}${kept === post.id ? "?published=1" : ""}`, { replace: true });
   };
 
@@ -141,7 +142,7 @@ export default function NeedPublish() {
             {t("publish.previewTitle")}
           </h2>
           <div className="surface mt-3 flex gap-3.5 p-3.5">
-            <AnimalPortrait species={pet.species} className="size-16 shrink-0 rounded-lg" sizes="64px" />
+            <AnimalPortrait species={pet.species} className="size-16 shrink-0 rounded-[16%]" sizes="64px" />
             <div className="min-w-0 text-sm">
               <p className="text-ui font-semibold text-foreground">
                 <bdi>{pet.name}</bdi> · {animal}

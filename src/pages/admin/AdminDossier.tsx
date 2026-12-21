@@ -1,3 +1,4 @@
+import Disclosure, { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
@@ -479,7 +480,7 @@ export default function AdminDossier() {
                   ))}
                 </div>
 
-                {mode === "requestCorrection" && (
+                <Disclosure compact open={mode === "requestCorrection"}>
                   <fieldset>
                     <legend className="text-sm font-medium text-foreground">{t("admin.decision.sections")}</legend>
                     <ul className="mt-2 grid gap-x-3 gap-y-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
@@ -499,9 +500,9 @@ export default function AdminDossier() {
                       ))}
                     </ul>
                   </fieldset>
-                )}
+                </Disclosure>
 
-                {(mode === "requestCorrection" || mode === "reject") && (
+                <Disclosure compact open={(mode === "requestCorrection" || mode === "reject")}>
                   <label className="block">
                     <span className="text-sm font-medium text-foreground">{t("admin.decision.reasonForSitter")}</span>
                     <Textarea
@@ -515,9 +516,9 @@ export default function AdminDossier() {
                       }}
                     />
                   </label>
-                )}
+                </Disclosure>
 
-                {mode === "approve" && needsJustification && (
+                <Disclosure compact open={mode === "approve" && needsJustification}>
                   <label className="block">
                     <span className="text-sm font-medium text-foreground">{t("admin.decision.justification")}</span>
                     <span className="mt-0.5 block text-sm text-muted-foreground">{t("admin.decision.justificationHelp")}</span>
@@ -532,7 +533,7 @@ export default function AdminDossier() {
                       }}
                     />
                   </label>
-                )}
+                </Disclosure>
 
                 {mode && (
                   <div>
@@ -589,11 +590,13 @@ export default function AdminDossier() {
               <p className="text-sm text-muted-foreground">{t(`admin.dossier.waiting.${app.status}`)}</p>
             )}
 
-            {error && (
-              <p role="alert" className="text-sm font-medium text-destructive">
-                {error}
-              </p>
-            )}
+            <FeedbackReveal>
+              {error && (
+                <p role="alert" className="text-sm font-medium text-destructive">
+                  {error}
+                </p>
+              )}
+            </FeedbackReveal>
             {!confirming && <SaveFeedback save={action.save} onRetry={action.retry} />}
           </div>
         </aside>

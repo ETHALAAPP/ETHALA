@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -178,9 +178,26 @@ export function SegmentPanel({
   children: ReactNode;
   className?: string;
 }) {
+  /* Changing view slides the new content in from the side of the tab chosen
+     (right of the old one: from the right), never a cut. The direction is read
+     from where the two tabs sit, so it is right in Arabic too. First draw and
+     reduced motion: no movement. */
+  const shown = useRef({ key: activeKey, from: 0, swapped: false });
+  if (shown.current.key !== activeKey) {
+    const at = (key: string) => document.getElementById(`${idPrefix}-tab-${key}`)?.getBoundingClientRect().left ?? 0;
+    // Under the page-level slide (ProfileRouter), the panel adds nothing.
+    const sliding = document.documentElement.hasAttribute("data-tab-motion");
+    shown.current = { key: activeKey, from: Math.sign(at(activeKey) - at(shown.current.key)) * 28, swapped: !sliding };
+  }
   return (
     <div role="tabpanel" id={`${idPrefix}-panel`} aria-labelledby={`${idPrefix}-tab-${activeKey}`} className={className}>
-      {children}
+      <div
+        key={activeKey}
+        className={shown.current.swapped ? "segment-panel-in" : undefined}
+        style={{ "--panel-from": `${shown.current.from}px` } as CSSProperties}
+      >
+        {children}
+      </div>
     </div>
   );
 }

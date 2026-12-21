@@ -1,3 +1,4 @@
+import { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -133,11 +134,13 @@ export default function AdminConfirm({
                 setError(false);
               }}
             />
-            {error && (
-              <p id={`${id}-error`} role="alert" className="text-sm font-medium text-destructive">
-                {t("admin.decision.reasonRequired")}
-              </p>
-            )}
+            <FeedbackReveal>
+              {error && (
+                <p id={`${id}-error`} role="alert" className="text-sm font-medium text-destructive">
+                  {t("admin.decision.reasonRequired")}
+                </p>
+              )}
+            </FeedbackReveal>
           </div>
         )}
         {save && onRetry && <SaveFeedback save={save} onRetry={onRetry} />}

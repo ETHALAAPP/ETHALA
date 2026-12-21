@@ -96,7 +96,7 @@ export default function OptionGroup<T extends string>({
             )}
           >
             {option.art ? (
-              <span aria-hidden="true" className="size-11 shrink-0 overflow-hidden rounded-full">
+              <span aria-hidden="true" className="size-11 shrink-0 overflow-hidden rounded-[16%]">
                 {option.art}
               </span>
             ) : Icon && (

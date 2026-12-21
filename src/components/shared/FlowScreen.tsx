@@ -1,4 +1,6 @@
-import { useEffect, useRef } from "react";
+import { ArrowLeft } from "lucide-react";
+import { PanelFlow } from "./panel-flow";
+import { useContext, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
 
@@ -89,18 +91,21 @@ export default function FlowScreen({
   stepKey?: string;
 }) {
   const { t } = useTranslation();
+  const panel = useContext(PanelFlow);
+  const embedded = !!panel;
   const heading = useRef<HTMLHeadingElement>(null);
   const { fill, content } = useStepMotion(progress?.current, progress?.total);
   const { pathname, state } = useLocation();
   const guided = Boolean(progress) || /^\/(register|owner\/need|sitter\/apply)(\/|$)/.test(pathname);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "auto" });
+    if (embedded) heading.current?.closest("[data-animal-profile]")?.scrollTo({ top: 0 });
+    else window.scrollTo({ top: 0, behavior: "auto" });
     /* No visible ring: `:focus-visible` also matches programmatic focus, so a
        ring would box the heading on every arrival including mouse ones — the
        same trade-off a skip link makes. */
     heading.current?.focus({ preventScroll: true });
-  }, [stepKey, title]);
+  }, [stepKey, title, embedded]);
 
   const measure = wide ? "max-w-[720px]" : "max-w-[560px]";
   const hasTopBar = Boolean(backTo || progress || topEnd);
@@ -125,6 +130,51 @@ export default function FlowScreen({
     </>
   );
 
+  const track = progress ? (
+    <div
+      role="progressbar"
+      aria-label={t("common.progress")}
+      aria-valuemin={0}
+      aria-valuemax={progress.total}
+      aria-valuenow={progress.current}
+      aria-valuetext={progress.label}
+      /* `--track` exists for exactly this (see src/index.css): a
+         light neutral would vanish against the mist ground. */
+      className="mx-auto h-1.5 w-full flex-1 overflow-hidden rounded-full bg-track/60"
+    >
+      <div
+        ref={fill} data-step-fill=""
+        className="h-full origin-left rounded-full bg-primary rtl:origin-right"
+        style={{ transform: `scaleX(${progress.current / progress.total})` }}
+      />
+    </div>
+  ) : (
+    <span className="flex-1" />
+  );
+
+  if (panel) return (
+    <div data-panel-flow="" className={progress ? "flow-steps" : undefined}>
+      <div className="mb-4 flex min-h-11 items-center gap-4 pe-14">
+        <button type="button" className="grid size-11 shrink-0 place-items-center rounded-full transition-colors hover:bg-secondary"
+          aria-label={t("common.back")} onClick={panel.back}>
+          <ArrowLeft className="size-5 rtl:rotate-180" aria-hidden="true" />
+        </button>
+        {panel.label && <span className="min-w-0 shrink-0 max-w-[calc(100%-3.75rem)] truncate text-sm font-medium text-primary animate-fade-in">{panel.label}</span>}
+        {track}
+      </div>
+      <div ref={content} key={stepKey ?? title} className="page-in">
+        <div className="flex items-center gap-2">
+          <h2 ref={heading} tabIndex={-1} className="text-2xl font-bold tracking-tight outline-none">{title}</h2>
+          {titleAdornment}
+        </div>
+        {intro && <p id={introId} className="mt-2 text-muted-foreground">{intro}</p>}
+        {headerExtra}
+        <div className="mt-5 pb-3">{children}</div>
+      </div>
+      {hasActions && <div className="sticky bottom-0 z-10 bg-card py-4">{actions}</div>}
+    </div>
+  );
+
   return (
     /* `has-pinned-action` is what src/index.css keys the bottom scroll padding
        on — the document is the scroll container, but only a screen with a
@@ -141,27 +191,7 @@ export default function FlowScreen({
               <span className="size-11 shrink-0" aria-hidden="true" />
             )}
 
-            {progress ? (
-              <div
-                role="progressbar"
-                aria-label={t("common.progress")}
-                aria-valuemin={0}
-                aria-valuemax={progress.total}
-                aria-valuenow={progress.current}
-                aria-valuetext={progress.label}
-                /* `--track` exists for exactly this (see src/index.css): a
-                   light neutral would vanish against the mist ground. */
-                className="mx-auto h-1.5 w-full flex-1 overflow-hidden rounded-full bg-track/60"
-              >
-                <div
-                  ref={fill} data-step-fill=""
-                  className="h-full origin-left rounded-full bg-primary rtl:origin-right"
-                  style={{ transform: `scaleX(${progress.current / progress.total})` }}
-                />
-              </div>
-            ) : (
-              <span className="flex-1" />
-            )}
+            {track}
 
             {/* Nidz 1.7 §22.4: no settings gear on journey steps any more — a
                 focused step keeps to its question. Paramètres lives behind

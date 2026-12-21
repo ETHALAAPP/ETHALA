@@ -1,3 +1,4 @@
+import { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
@@ -603,11 +604,13 @@ function ReviewRow({ id, sitter, author, rating, body }: { id: string; sitter: s
             setError(undefined);
           }}
         />
-        {error && (
-          <p id={`${field}-error`} role="alert" className="text-sm font-medium text-destructive">
-            {error}
-          </p>
-        )}
+        <FeedbackReveal>
+          {error && (
+            <p id={`${field}-error`} role="alert" className="text-sm font-medium text-destructive">
+              {error}
+            </p>
+          )}
+        </FeedbackReveal>
         <div className="flex flex-wrap gap-2 pt-1">
           <Button size="sm" variant="outline" className="text-brand hover:bg-brand-soft hover:text-brand" onClick={() => decide(true)}>
             {t("admin.reviews.hide")}

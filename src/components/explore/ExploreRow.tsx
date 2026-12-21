@@ -109,7 +109,20 @@ const ExploreRow = forwardRef<HTMLLIElement, {
           {unknown && <p className="mt-2 text-sm font-semibold">{unknown}</p>}
           <MatchReasonList className="mt-2" reasons={reasons} />
         </div>
-        <div className="sitter-prices cursor-default">
+        <div className="sitter-prices cursor-default" onClickCapture={event => {
+            // Same shared-element opening as « Voir le profil », landing on the booking step.
+            const link = (event.target as HTMLElement).closest<HTMLAnchorElement>("a.sitter-rate");
+            if (!link || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+            event.preventDefault();
+            const card = link.closest("article");
+            const portrait = card?.querySelector<HTMLElement>(".sitter-portrait");
+            const rate = card?.querySelector<HTMLElement>(".sitter-rate");
+            const url = new URL(link.href);
+            onLeave(sitter.id);
+            navigate({ pathname: url.pathname, search: url.search }, {
+              state: { resultsKey, fromRate: true, portraitSize: portrait?.offsetWidth, rateWidth: rate?.offsetWidth, rateHeight: rate?.offsetHeight, rateLayout: rate && getComputedStyle(rate).flexDirection },
+            });
+          }}>
           <ServiceBadges sitter={sitter} care={care} search={search} />
         </div>
       </article>

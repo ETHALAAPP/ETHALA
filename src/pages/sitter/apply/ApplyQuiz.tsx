@@ -1,3 +1,4 @@
+import { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
@@ -319,12 +320,14 @@ export default function ApplyQuiz() {
               /* Announced here; shown beside the buttons (the footnote). */
               <p className="sr-only">{t("admission.quiz.confirmWarning")}</p>
             )}
-            {error && (
-              <p role="alert" className="flex items-center gap-2 text-sm font-medium text-destructive">
-                <CircleAlert className="size-4" aria-hidden="true" />
-                {error}
-              </p>
-            )}
+            <FeedbackReveal>
+              {error && (
+                <p role="alert" className="flex items-center gap-2 text-sm font-medium text-destructive">
+                  <CircleAlert className="size-4" aria-hidden="true" />
+                  {error}
+                </p>
+              )}
+            </FeedbackReveal>
           </div>
           <SaveFeedback className="mt-6" save={save} onRetry={() => send()} />
         </FlowScreen>

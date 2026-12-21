@@ -87,7 +87,7 @@ export default function SitterPublished() {
         headerExtra={
           <div aria-hidden="true" className="relative mt-6 inline-flex -space-x-4 motion-safe:animate-scale-in rtl:space-x-reverse">
             {profile.acceptedSpecies.map((sp) => (
-              <AnimalPortrait key={sp} species={sp} className="size-16 rounded-full ring-4 ring-background" />
+              <AnimalPortrait key={sp} species={sp} className="size-16 rounded-[16%] ring-4 ring-background" />
             ))}
             <span className="absolute -bottom-1 -end-1 flex size-8 items-center justify-center rounded-full bg-primary text-primary-foreground ring-4 ring-background">
               <Check className="size-4" strokeWidth={3} />

@@ -1,3 +1,4 @@
+import Disclosure from "@/components/shared/Disclosure";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -36,7 +37,7 @@ export function DirectRequestRow({ request, to, who }: { request: CareRequest; t
   return (
     <li>
       <Link to={to} className={ROW}>
-        <AnimalPortrait species={request.pet.species} className="size-12 shrink-0 rounded-full" sizes="48px" />
+        <AnimalPortrait species={request.pet.species} className="size-12 shrink-0 rounded-[16%]" sizes="48px" />
         <span className="min-w-0 flex-1">
           <span className="block break-words text-name font-semibold text-foreground">
             <bdi>{request.pet.name}</bdi>
@@ -78,7 +79,7 @@ export function PostRow({ post, to }: { post: CarePost; to: string }) {
   return (
     <li>
       <Link to={to} className={ROW}>
-        <AnimalPortrait species={post.pet.species} className="size-12 shrink-0 rounded-full" sizes="48px" />
+        <AnimalPortrait species={post.pet.species} className="size-12 shrink-0 rounded-[16%]" sizes="48px" />
         <span className="min-w-0 flex-1">
           <span className="block break-words text-name font-semibold text-foreground">
             <bdi>{post.pet.name}</bdi>
@@ -126,7 +127,7 @@ export function ProposalRow({
   return (
     <li>
       <Link to={to} className={ROW}>
-        {post && <AnimalPortrait species={post.pet.species} className="size-12 shrink-0 rounded-full" sizes="48px" />}
+        {post && <AnimalPortrait species={post.pet.species} className="size-12 shrink-0 rounded-[16%]" sizes="48px" />}
         <span className="min-w-0 flex-1">
           <span className="block break-words text-name font-semibold text-foreground">
             <bdi>{name}</bdi>
@@ -192,7 +193,9 @@ export function RowGroup({
             {t("requestsHub.history", { count: history.length })}
             <ChevronDown className={cn("size-4 transition-transform duration-200 ease-out", open && "rotate-180")} aria-hidden="true" />
           </button>
-          {open && <ul role="list" className="mt-2 grid gap-3 animate-fade-in">{history}</ul>}
+          <Disclosure open={open}>
+            <ul role="list" className="grid gap-3 pt-2">{history}</ul>
+          </Disclosure>
         </div>
       )}
     </section>

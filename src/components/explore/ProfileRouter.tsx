@@ -36,6 +36,47 @@ function mark(sheet: HTMLElement, edge: "from" | "to") {
   sheet.dataset.morph = cropped ? "scrolled" : "";
 }
 
+/* ---- Direction-aware horizontal slide between tabs --------------------
+   A navigation between two destinations of the bar (Accueil → Demandes →
+   Messages → Compte, top bar or phone bar) or between two views of a
+   Segmented control (Mes animaux / Explorer, Reçues / Envoyées / Validées…)
+   pushes the old content out on one side while the new one enters from the
+   other. The side is read from where the two tabs sit on screen, so it
+   follows the bar in Arabic too. The snapshot layer is clipped under the
+   bars: they stay live and fixed, their capsule sliding. */
+type TabMove = { kind: "page"; dir: number } | { kind: "view"; from: DOMRect };
+
+const visible = (el: Element) => el.getClientRects().length > 0;
+function tabMove(from: Location, to: Location): TabMove | null {
+  if (from.pathname !== to.pathname) {
+    const links = [...document.querySelectorAll<HTMLAnchorElement>("header nav a[href], nav.fixed a[href]")].filter(visible);
+    const current = links.find((a) => a.getAttribute("aria-current") === "page");
+    const target = links.find((a) => new URL(a.href).pathname === to.pathname);
+    if (!current || !target || current === target) return null;
+    const dir = Math.sign(target.getBoundingClientRect().left - current.getBoundingClientRect().left);
+    return dir ? { kind: "page", dir } : null;
+  }
+  const a = new URLSearchParams(from.search), b = new URLSearchParams(to.search);
+  if (a.get("view") === b.get("view") && a.get("tab") === b.get("tab")) return null;
+  const selected = [...document.querySelectorAll("main [role=tab][aria-selected=true]")].find(visible);
+  return selected ? { kind: "view", from: selected.getBoundingClientRect() } : null;
+}
+/** Bottom of the fixed bars: the slide happens below it. */
+function barBottom() {
+  return Math.max(0, ...[...document.querySelectorAll(".workspace-shell > :is(header, nav.fixed)")].filter(visible).map((el) => el.getBoundingClientRect().bottom));
+}
+/** Where the page and its footer stand on screen in one state, and which
+    views bar stays out of the slide (profile-motion.css). */
+function markTab(edge: "from" | "to") {
+  const root = document.documentElement;
+  const main = document.querySelector("main");
+  if (main) root.style.setProperty(`--tab-${edge}`, main.getBoundingClientRect().top + "px");
+  const foot = document.querySelector(".workspace-shell > footer");
+  if (foot) root.style.setProperty(`--tab-foot-${edge}`, foot.getBoundingClientRect().top + "px");
+  document.querySelectorAll("[data-tab-subnav]").forEach((el) => el.removeAttribute("data-tab-subnav"));
+  [...document.querySelectorAll(".workspace-tabs")].find(visible)?.setAttribute("data-tab-subnav", "");
+}
+
 // A real history entry is still committed on every navigation. Wrapping the
 // history notification also covers browser Back and Forward, not just clicks.
 export default function ProfileRouter({ children }: { children: ReactNode }) {
@@ -52,8 +93,10 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
       resolveReady = undefined;
       running = undefined;
       delete root.dataset.profileMotion;
+      delete root.dataset.tabMotion;
       document.dispatchEvent(new Event("profile-motion-end"));
-      for (const key of ["--profile-from", "--profile-to", "--profile-bar"]) root.style.removeProperty(key);
+      for (const key of ["--profile-from", "--profile-to", "--profile-bar", "--tab-bar", "--tab-dir", "--tab-from", "--tab-to", "--tab-foot-from", "--tab-foot-to"]) root.style.removeProperty(key);
+      document.querySelectorAll("[data-tab-subnav]").forEach((el) => el.removeAttribute("data-tab-subnav"));
       document.querySelectorAll<HTMLElement>("[data-morph]").forEach(el => {
         delete el.dataset.morph;
         if (el.hasAttribute("data-profile-id")) {
@@ -64,6 +107,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
     };
 
     const listen = history.listen(next => {
+      const from = previous;
       const pair = profilePair(previous, next.location);
       previous = next.location;
       const enabled = pair && document.startViewTransition && !root.classList.contains("reduce-motion")
@@ -85,6 +129,42 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
         }
         active.transition.skipTransition();
         clear();
+      }
+      const motionAllowed = document.startViewTransition && !root.classList.contains("reduce-motion")
+        && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const move = !pair && motionAllowed ? tabMove(from, next.location) : null;
+      if (move) {
+        root.dataset.tabMotion = move.kind;
+        root.style.setProperty("--tab-bar", barBottom() + "px");
+        if (move.kind === "page") root.style.setProperty("--tab-dir", String(move.dir));
+        markTab("from");
+        const transition = document.startViewTransition(async () => {
+          if (running?.transition !== transition) return;
+          const ready = new Promise<void>(resolve => { resolveReady = resolve; });
+          flushSync(() => setRoute(next));
+          if (document.querySelector("main .page-in > [aria-busy=true]")) await ready;
+          if (running?.transition !== transition) return;
+          markTab("to");
+          if (move.kind === "view") {
+            const selected = [...document.querySelectorAll("main [role=tab][aria-selected=true]")].find(visible);
+            const dir = selected ? Math.sign(selected.getBoundingClientRect().left - move.from.left) : 0;
+            if (!dir) return transition.skipTransition();
+            root.style.setProperty("--tab-dir", String(dir));
+          }
+        });
+        running = { transition, id: "", opening: false };
+        transition.ready.catch(() => { /* Skipped in hidden tabs, or no direction. */ });
+        // A page that is not being painted never runs the slide: end it.
+        // (A frozen document never settles `finished` either, so clear here.)
+        const guard = window.setTimeout(() => {
+          transition.skipTransition();
+          if (running?.transition === transition) clear();
+        }, 1500);
+        transition.finished.finally(() => {
+          clearTimeout(guard);
+          if (running?.transition === transition) clear();
+        });
+        return;
       }
       const source = enabled && document.querySelector<HTMLElement>(pair.opening ? pair.card : pair.sheet);
       if (!source || !pair || !source.getClientRects().length) {

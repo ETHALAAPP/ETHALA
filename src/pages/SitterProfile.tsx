@@ -260,7 +260,7 @@ function PublicProfile({ sitter, search, isOwnProfile }: { sitter: Profile; sear
             "--portrait-size": card?.portraitSize ? card.portraitSize + "px" : undefined,
             "--rate-width": card?.rateWidth ? card.rateWidth + "px" : undefined,
             "--rate-height": card?.rateHeight ? card.rateHeight + "px" : undefined,
-          } as React.CSSProperties} className="-mx-4 rounded-[2rem] bg-card px-5 pb-4 pt-7 shadow-raised sm:mx-0 md:px-10 md:pt-10">
+          } as React.CSSProperties} className="-mx-4 rounded-[2rem] bg-background px-5 pb-4 pt-7 shadow-raised sm:mx-0 md:px-10 md:pt-10">
             <SitterProfileView
               allowReport
               care={selectedCare}

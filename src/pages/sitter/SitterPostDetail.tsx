@@ -113,7 +113,7 @@ export default function SitterPostDetail() {
         )}
 
         <div className="flex items-start gap-4">
-          <AnimalPortrait species={post.pet.species} className="size-20 shrink-0 rounded-xl" sizes="80px" eager />
+          <AnimalPortrait species={post.pet.species} className="size-20 shrink-0 rounded-[16%]" sizes="80px" eager />
           <div className="min-w-0 flex-1">
             <h1 className="text-h1 font-semibold text-foreground">
               <bdi>{post.pet.name}</bdi>

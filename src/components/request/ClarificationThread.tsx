@@ -1,3 +1,4 @@
+import Disclosure, { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -88,7 +89,7 @@ export default function ClarificationThread({
 
   const thread = threadOf(request);
   const open = canClarify(request);
-  if (thread.length === 0 && !(open && composerOpen)) return null;
+  const visible = thread.length > 0 || (open && composerOpen);
 
   const submit = () => {
     if (!text.trim()) {
@@ -112,6 +113,7 @@ export default function ClarificationThread({
         : t("clarify.fromOwner");
 
   return (
+    <Disclosure compact open={visible}>
     <section aria-labelledby={`${ids}-title`} className="surface mt-3 p-5">
       <Heading
         id={`${ids}-title`}
@@ -142,7 +144,7 @@ export default function ClarificationThread({
         </ol>
       )}
 
-      {open && composerOpen && (
+      <Disclosure open={open && composerOpen}>
         <form
           noValidate
           className="mt-4"
@@ -194,11 +196,13 @@ export default function ClarificationThread({
               setError(undefined);
             }}
           />
-          {error && (
-            <p id={`${ids}-error`} role="alert" className="mt-2 text-sm font-medium text-destructive">
-              {error}
-            </p>
-          )}
+          <FeedbackReveal>
+            {error && (
+              <p id={`${ids}-error`} role="alert" className="mt-2 text-sm font-medium text-destructive">
+                {error}
+              </p>
+            )}
+          </FeedbackReveal>
           <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
             {/* Secondary, not filled: on the sitter's side "Accepter la
                 demande" is the one dominant action in view, and adding a
@@ -215,7 +219,8 @@ export default function ClarificationThread({
           </p>
           <SaveFeedback className="mt-4" save={save} onRetry={submit} />
         </form>
-      )}
+      </Disclosure>
     </section>
+    </Disclosure>
   );
 }

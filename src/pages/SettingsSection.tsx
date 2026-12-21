@@ -1,3 +1,4 @@
+import { FeedbackReveal } from "@/components/shared/Disclosure";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -269,11 +270,13 @@ function Security() {
             <Download aria-hidden="true" />
             {t("settings.security.export")}
           </Button>
-          {exported && (
-            <p role="status" className="mt-2 text-sm text-muted-foreground">
-              {t("settings.security.exported")}
-            </p>
-          )}
+          <FeedbackReveal>
+            {exported && (
+              <p role="status" className="mt-2 text-sm text-muted-foreground">
+                {t("settings.security.exported")}
+              </p>
+            )}
+          </FeedbackReveal>
         </div>
         <div className={cn("mt-3", LIST_GROUP)}>
           <LinkRow to="/policies#privacy" label={t("settings.security.privacyPolicy")} />
@@ -421,11 +424,13 @@ function LocationPrefs() {
           <Button type="button" onClick={() => submit()}>
             {t("ownerAccount.save")}
           </Button>
-          {saved && (
-            <p role="status" className="text-sm text-muted-foreground">
-              {t("settings.location.saved")}
-            </p>
-          )}
+          <FeedbackReveal>
+            {saved && (
+              <p role="status" className="text-sm text-muted-foreground">
+                {t("settings.location.saved")}
+              </p>
+            )}
+          </FeedbackReveal>
           <SaveFeedback save={save} onRetry={() => submit()} onKeepMine={() => submit(true)} />
         </div>
       </Block>
@@ -497,11 +502,13 @@ function HelpSection() {
             <Copy aria-hidden="true" />
             {t("settings.help.copy")}
           </Button>
-          {copied && (
-            <p role="status" className="text-sm text-muted-foreground">
-              {t("settings.help.copied")}
-            </p>
-          )}
+          <FeedbackReveal>
+            {copied && (
+              <p role="status" className="text-sm text-muted-foreground">
+                {t("settings.help.copied")}
+              </p>
+            )}
+          </FeedbackReveal>
         </div>
       </Block>
     </>

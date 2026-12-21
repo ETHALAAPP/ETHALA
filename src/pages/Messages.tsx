@@ -248,7 +248,7 @@ function ConversationList({
                 {c.context.pet && (
                   <AnimalPortrait
                     species={c.context.pet.species}
-                    className="absolute -bottom-1 -end-1 size-6 rounded-full ring-2 ring-card"
+                    className="absolute -bottom-1 -end-1 size-6 rounded-[16%] ring-2 ring-card"
                   />
                 )}
               </span>

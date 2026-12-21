@@ -53,6 +53,9 @@ export default function AgeField({
             {t("age.years")}
           </label>
           <NativeSelect
+            /* A fresh select on every unknown toggle: the browser must not
+               bring back the age that « Je ne connais pas son âge » erased. */
+            key={unknown ? "years-unknown" : "years"}
             id={`${id}-years`}
             disabled={unknown}
             value={unknown || !value.mode ? "" : String(value.years)}
@@ -73,6 +76,7 @@ export default function AgeField({
             {t("age.months")}
           </label>
           <NativeSelect
+            key={unknown ? "months-unknown" : "months"}
             id={`${id}-months`}
             disabled={unknown}
             value={unknown || !value.mode ? "" : String(value.months)}
@@ -99,7 +103,8 @@ export default function AgeField({
         </Chip>
         <Chip
           selected={unknown}
-          onClick={() => onChange(unknown ? { mode: "", years: 0, months: 0 } : { mode: "unknown", years: 0, months: 0 })}
+          /* Erases the chosen age for good: unticking starts again from « Choisir ». */
+          onClick={() => onChange({ mode: unknown ? "" : "unknown", years: 0, months: 0 })}
         >
           {t("age.unknown")}
         </Chip>

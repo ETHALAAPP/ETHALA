@@ -445,7 +445,7 @@ function PostMini({ entry, undeclared }: { entry: FeedEntry; undeclared: boolean
         to={postPath("sitter", post.id)}
         className="surface-press flex h-full items-center gap-3 rounded-2xl bg-background p-3 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
       >
-        <AnimalPortrait species={post.pet.species} className="size-14 shrink-0 rounded-xl" sizes="56px" />
+        <AnimalPortrait species={post.pet.species} className="size-14 shrink-0 rounded-[16%]" sizes="56px" />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-ui font-semibold text-foreground">
             <bdi>{post.pet.name}</bdi>

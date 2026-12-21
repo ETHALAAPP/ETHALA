@@ -263,6 +263,13 @@
     }
   }
 
+  /* A view of one place replacing another (Segmented): slides in from the
+     chosen tab's side. `backwards` leaves no transform once it has arrived. */
+  .segment-panel-in { animation: segment-panel-in 300ms cubic-bezier(.2,.8,.2,1) backwards; }
+  @keyframes segment-panel-in { from { opacity: 0; transform: translateX(var(--panel-from, 0px)); } }
+  @media (prefers-reduced-motion: reduce) { .segment-panel-in { animation: none; } }
+  .reduce-motion .segment-panel-in { animation: none; }
+
   /* Only the incoming content moves. Navigation stays live throughout. */
   .page-in, .entry-stage > main, .welcome-paper > main {
     animation: screen-arrival 260ms cubic-bezier(.22,.78,.25,1) backwards;
@@ -360,14 +367,25 @@
   @media (min-width: 768px) {
     .workspace-shell { --header-height: 4.5rem; }
   }
-  html:has(.workspace-shell) { scrollbar-gutter: stable; scroll-padding-top: 4.5rem; }
+  html:has(.workspace-shell) { scroll-padding-top: 4.5rem; }
+  /* A sheet, drawer or dialog never moves the page under it. The scrollbar's
+     room is always reserved, so the scroll lock must not compensate for it a
+     second time (it adds a body margin the width of the scrollbar). */
+  html { scrollbar-gutter: stable; }
+  html body[data-scroll-locked] { margin-right: 0 !important; margin-left: 0 !important; }
   html:has(.workspace-tabs) { scroll-padding-top: 9.625rem; }
   @media (max-width: 767.98px) {
     html:has(.has-workspace-nav) { scroll-padding-top: 7.75rem; }
     html:has(.has-workspace-nav .workspace-tabs) { scroll-padding-top: 12.5rem; }
   }
+  /* Reserve the 52px control and its insets. A transformed page would
+     otherwise become the containing block for the fixed bar on arrival. */
+  .page-in:has(.workspace-tabs) {
+    @apply pt-[4.75rem] md:pt-[5.125rem];
+    animation: none;
+  }
   .workspace-tabs {
-    @apply sticky z-30 -mx-4 bg-background px-4 pb-2 pt-4 md:pb-4 md:pt-3.5;
+    @apply fixed inset-x-0 z-30 bg-background px-4 pb-2 pt-4 md:pb-4 md:pt-3.5;
     top: var(--header-height);
   }
   .workspace-tabs > :is([role="tablist"], a) {
@@ -444,8 +462,8 @@
   box-shadow: inset 0 0 0 2px hsl(var(--primary)), 0 1px 2px hsl(var(--shadow) / 0.12), 0 6px 14px -4px hsl(var(--shadow) / 0.28);
 }
 .ethala-pin[data-variant="art"] { width: 3rem; height: 3rem; padding: 0; }
-.ethala-pin[data-variant="art"]::before { inset: 0; border-radius: 1rem; }
-.ethala-pin[data-variant="art"] img { width: 2.5rem; height: 2.5rem; border-radius: 0.75rem; object-fit: cover; }
+.ethala-pin[data-variant="art"]::before { inset: 0; border-radius: 0.65rem; }
+.ethala-pin[data-variant="art"] img { width: 2.5rem; height: 2.5rem; border-radius: 16%; object-fit: cover; }
 .ethala-pin__badge {
   position: absolute;
   inset-block-start: -0.25rem;
@@ -485,7 +503,7 @@
 .maplibregl-ctrl-group { border-radius: 9999px !important; box-shadow: 0 1px 2px hsl(var(--shadow) / 0.06), 0 4px 12px -3px hsl(var(--shadow) / 0.10) !important; overflow: hidden; }
 .maplibregl-ctrl-group button { width: 2.75rem !important; height: 2.75rem !important; }
 .ethala-pin[data-approximate="true"] { border-radius: 9999px; outline: 1px dashed hsl(var(--primary)); }
-.ethala-pin[data-approximate="true"][data-variant="art"] { border-radius: 1rem; outline-offset: 2px; }
+.ethala-pin[data-approximate="true"][data-variant="art"] { border-radius: 0.65rem; outline-offset: 2px; }
 .ethala-pin[data-approximate="true"]:focus-visible { outline: none; }
 
 /* ETHALA 1.0 — a day the sitter DECLARED unavailable: terracotta hatching
@@ -500,6 +518,21 @@
 
 /* Reversing the state retargets the running transition without timers.
    Grid tracks follow intrinsic content size, including translated copy. */
+@starting-style {
+  .feedback-reveal.grid { grid-template-rows: 0fr; opacity: 0; }
+}
+
+/* Native accordions on the application and assessment screens. */
+@supports (interpolate-size: allow-keywords) {
+  details::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    block-size: 0;
+    opacity: 0;
+    transition: block-size 230ms cubic-bezier(.22,.78,.25,1), opacity 180ms ease-out, content-visibility 230ms allow-discrete;
+  }
+  details[open]::details-content { block-size: auto; opacity: 1; }
+}
 .detail-reveal {
   display: grid;
   grid-template-rows: 1fr;

@@ -1,3 +1,4 @@
+import { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useId, useRef } from "react";
 import { CircleAlert, CircleCheck, CircleDashed, Paperclip } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -109,14 +110,16 @@ export function FieldShell({
         </p>
       )}
       {/* The error carries text, not just a colour (§25). */}
-      {errorId && (
-        /* Announced as it appears: a validation message the user only finds by
-           reading the screen is not an accessible error (§25). */
-        <p id={errorId} role="alert" className="mt-2 flex items-start gap-1.5 text-sm font-medium text-destructive">
-          <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <span>{error}</span>
-        </p>
-      )}
+      <FeedbackReveal>
+        {errorId && (
+          /* Announced as it appears: a validation message the user only finds by
+             reading the screen is not an accessible error (§25). */
+          <p id={errorId} role="alert" className="mt-2 flex items-start gap-1.5 text-sm font-medium text-destructive">
+            <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span>{error}</span>
+          </p>
+        )}
+      </FeedbackReveal>
     </div>
   );
 }

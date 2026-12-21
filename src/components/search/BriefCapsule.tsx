@@ -57,9 +57,9 @@ export default function BriefCapsule({
   const body = (
     <>
       {species ? (
-        <AnimalPortrait species={species} className="size-11 shrink-0 rounded-full" />
+        <AnimalPortrait species={species} className="size-11 shrink-0 rounded-[16%]" />
       ) : (
-        <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
+        <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-[16%] bg-brand-soft text-brand">
           <PawPrint className="size-5" />
         </span>
       )}
