@@ -9,7 +9,7 @@
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduce-motion) .success-mark path {
     stroke-dasharray: 1;
-    animation: check-stroke 460ms cubic-bezier(.22,.78,.25,1) backwards;
+    animation: check-stroke 460ms var(--ease-move) backwards;
   }
   html:not(.reduce-motion) .success-mark::after {
     content: "";
@@ -19,7 +19,7 @@
     pointer-events: none;
     opacity: 0;
     box-shadow: 0 0 0 2px #8BCFC9, 0 0 8px #0B4B46, 0 0 14px #041D1B33, 0 0 18px #F2A62466;
-    animation: check-ring 680ms 140ms cubic-bezier(.22,.78,.25,1);
+    animation: check-ring 680ms 140ms var(--ease-move);
   }
 }
 @keyframes check-stroke { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }

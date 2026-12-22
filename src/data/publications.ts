@@ -32,7 +32,7 @@
    ------------------------------------------------------------------------ */
 
 import type { CareCompletion } from "./care-completion";
-import type { OwnerLocation } from "./location";
+import type { PublicLocation } from "./location";
 import { CARE_TYPES, type CareType, type DateRange, type SharedPet } from "./types";
 import { servicesFor } from "./animal-catalogue";
 import { isISODate } from "@/utils/dates";
@@ -63,7 +63,7 @@ export type CarePost = {
   /** The approximate area: a wilaya, always; a commune only if given. */
   wilayaCode: string;
   communeCode: string | null;
-  publicLocation?: OwnerLocation | null;
+  publicLocation?: PublicLocation | null;
   /** Public identity: first name and initial. */
   ownerName: string;
   status: PostStatus;

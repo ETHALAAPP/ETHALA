@@ -80,6 +80,7 @@ export function NameStep({
           dateOfBirth: base.account?.dateOfBirth ?? null,
           wilayaId: base.account?.wilayaId ?? null,
           communeId: base.account?.communeId ?? null,
+          location: base.account?.location ?? null,
           ownedSpecies: base.account?.ownedSpecies ?? [],
           phoneNumber: base.account?.phoneNumber ?? "",
           /* Preserved: correcting a typo in a surname does not undo the

@@ -23,12 +23,12 @@ export default function ExpandingButton({ icon, label, className, mouseOnly, onP
   );
 }
 
-export function ExpandingContent({ icon, label }: { icon: ReactNode; label: string }) {
+export function ExpandingContent({ icon, label, labelClassName = "block pe-4" }: { icon: ReactNode; label: ReactNode; labelClassName?: string }) {
   return (
     <>
       <span className="grid size-11 place-items-center" aria-hidden="true">{icon}</span>
       <span className="overflow-hidden" aria-hidden="true">
-        <span className="block pe-4">{label}</span>
+        <span className={labelClassName}>{label}</span>
       </span>
     </>
   );

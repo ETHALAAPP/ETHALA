@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+import { EASE_MOVE, motionReduced } from "@/lib/motion";
+
 /** Observe the list's stable boxes, leaving scrolling and hit testing native.
  * Only an item previously outside the viewport earns an entrance. */
 export function useScrollReveal() {
@@ -28,14 +30,14 @@ export function useScrollReveal() {
         const direction = outside.get(el);
         outside.delete(el);
         const root = document.documentElement;
-        if (!direction || reduced.matches || root.classList.contains("reduce-motion") ||
+        if (!direction || motionReduced() ||
             root.hasAttribute("data-profile-motion") || el.matches(":focus-within") ||
             entry.time - (last.get(el) ?? -Infinity) < 1600) continue;
         last.set(el, entry.time);
         const animation = el.animate([
           { opacity: 0, transform: `translateY(${direction * 14}px) scale(.992)` },
           { opacity: 1, transform: "none" },
-        ], { duration: 240, delay: Math.min(order++, 3) * 32, fill: "backwards", easing: "cubic-bezier(.22,.78,.25,1)" });
+        ], { duration: 240, delay: Math.min(order++, 3) * 32, fill: "backwards", easing: EASE_MOVE });
         playing.set(el, animation);
         animation.onfinish = animation.oncancel = () => {
           if (playing.get(el) === animation) playing.delete(el);

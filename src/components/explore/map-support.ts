@@ -1,5 +1,3 @@
-export const MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
-export const ALGERIA_MAP_BOUNDS: [[number, number], [number, number]] = [[-14, 14], [18, 44]];
 export type MapFailure = "webgl" | "offline" | "network";
 
 let webgl: boolean | null = null;

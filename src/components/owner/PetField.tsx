@@ -5,6 +5,7 @@ import Disclosure from "@/components/shared/Disclosure";
 import { Button } from "@/components/ui/button";
 
 import { PetEditor } from "./pet-editor-context";
+import { motionReduced } from "@/lib/motion";
 
 /** In a standalone form leave the original field and its layout untouched. */
 export function PetField({ field, label, children }: { field: string; label: string; children: ReactNode }) {
@@ -18,10 +19,9 @@ export function PetField({ field, label, children }: { field: string; label: str
     const el = row.current;
     const panel = el.closest<HTMLElement>("[data-animal-profile]");
     if (!panel) return;
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("reduce-motion");
     const offset = el.getBoundingClientRect().top - panel.getBoundingClientRect().top;
     if (offset < 0 || offset > panel.clientHeight - 280) {
-      panel.scrollBy({ top: offset - 16, behavior: reduced ? "instant" : "smooth" });
+      panel.scrollBy({ top: offset - 16, behavior: motionReduced() ? "instant" : "smooth" });
     }
   }, [open]);
   if (!editor) return children;

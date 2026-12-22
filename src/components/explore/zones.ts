@@ -2,20 +2,6 @@ import { publicPoint, type Placed, type PublicPoint } from "@/data/location";
 
 import { inBbox, type Bbox } from "./map-support";
 
-export type MapZone = {
-  id: string;
-  position: readonly [number, number];
-  approximate: boolean;
-  radiusM?: number;
-  count: number;
-  /** A price, on a one-result zone, when prices are comparable. */
-  label: string | null;
-  /** An illustration, on a published-request zone (its animal). */
-  art: string | null;
-  /** Accessible name of the marker. */
-  name: string;
-};
-
 /** Group records that share an administrative reference or a privacy area. */
 export function groupByZone<T>(items: readonly T[], placeOf: (item: T) => Placed & { id: string }) {
   const zones = new Map<string, { location: PublicPoint; items: T[] }>();

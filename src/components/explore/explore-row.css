@@ -9,7 +9,7 @@
 /* Back from « no result »: the whole stack rises in as one. `backwards` leaves
    no transform behind once it has arrived. */
 .sitter-list[data-entering],
-.empty-results[data-entering] { animation: stack-in 420ms cubic-bezier(.2,.8,.2,1) backwards; }
+.empty-results[data-entering] { animation: stack-in 420ms var(--ease-move) backwards; }
 .empty-results[data-entering] { animation-delay: 60ms; }
 @keyframes stack-in { from { opacity: 0; transform: translateY(18px) scale(.98); } }
 @media (prefers-reduced-motion: reduce) {
@@ -32,7 +32,7 @@
 .sitter-list img { -webkit-user-drag: none; }
 .sitter-list .sitter-result {
   position: absolute;
-  top: calc(50% - 58px);
+  top: var(--loop-center, 50%);
   inset-inline: 16px;
   transform-origin: center;
 }
@@ -48,7 +48,7 @@
   border-radius: 24px;
   background: hsl(var(--background));
   box-shadow: 0 2px 7px rgb(4 29 27 / .06), 0 8px 24px rgb(4 29 27 / .055);
-  transition: transform 430ms cubic-bezier(.2,.8,.2,1), background-color 200ms ease;
+  transition: transform 430ms var(--ease-move), background-color 200ms ease;
   overflow-wrap: anywhere;
 }
 .sitter-sheet[data-selected] { box-shadow: 0 3px 12px rgb(11 75 70 / .18), 0 10px 30px rgb(11 75 70 / .12); }

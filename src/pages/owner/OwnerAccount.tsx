@@ -8,16 +8,16 @@ import { SPECIES_ICON } from "@/components/shared/species";
 import { ACCOUNT_PATH } from "@/components/layout/workspace-nav";
 import FlowScreen from "@/components/shared/FlowScreen";
 import { FieldShell } from "@/components/shared/fields";
-import AreaFields from "@/components/explore/AreaFields";
+import PlaceField from "@/components/explore/PlaceField";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { checkLocation } from "@/data/algeria";
+import { accountPlace, restoreGivenPlace, type PublicLocation } from "@/data/location";
 import { REGISTER_PATH } from "@/data/navigation";
 import { PHONE_PREFIX, SPECIES, type Species } from "@/data/types";
 import { useFormDraft } from "@/hooks/use-form-draft";
 import { useSave } from "@/hooks/use-save";
-import { useAppLocale } from "@/hooks/use-locale";
 import { useDemo } from "@/state/demo/context";
 import { sameOriginPath } from "@/utils/safe-path";
 
@@ -69,7 +69,6 @@ const DIGITS = /^\d{9}$/;
  */
 export default function OwnerAccount() {
   const { t } = useTranslation();
-  const locale = useAppLocale();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { state } = useDemo();
@@ -83,6 +82,7 @@ export default function OwnerAccount() {
         lastName: s.account.lastName,
         wilayaId: s.account.wilayaId,
         communeId: s.account.communeId,
+        location: s.account.location ?? null,
         ownedSpecies: s.account.ownedSpecies,
         phoneNumber: s.account.phoneNumber,
       },
@@ -92,10 +92,13 @@ export default function OwnerAccount() {
     lastName: account?.lastName ?? "",
     wilayaId: (account?.wilayaId ?? null) as string | null,
     communeId: (account?.communeId ?? null) as string | null,
+    location: (account?.location ?? null) as PublicLocation | null,
     species: (account?.ownedSpecies ?? []) as Species[],
     phone: account?.phoneNumber ?? "",
   }));
-  const { firstName, lastName, wilayaId, communeId, phone } = form;
+  const { firstName, lastName, phone } = form;
+  /* The draft came out of storage: a place is taken whole, or as saved. */
+  const place = restoreGivenPlace({ wilayaCode: form.wilayaId, communeCode: form.communeId, publicLocation: form.location }) ?? accountPlace(account);
   /* Narrowed to species this build knows: the draft came out of storage. */
   const species = form.species.filter((s): s is Species => (SPECIES as readonly string[]).includes(s));
   const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }));
@@ -142,7 +145,7 @@ export default function OwnerAccount() {
     if (!lastName.trim()) nextErrors.lastName = t("request.name.lastRequired");
     /* The area stays optional here (LOT 08) — but what IS given follows the
        same rule as every location form: a commune only within its wilaya. */
-    if (checkLocation({ wilayaCode: wilayaId, communeCode: communeId }, { wilayaRequired: false })) {
+    if (checkLocation(place, { wilayaRequired: false })) {
       nextErrors.location = t("location.invalid");
     }
 
@@ -165,8 +168,9 @@ export default function OwnerAccount() {
           lastName: lastName.trim(),
           /* Kept if an earlier build collected it; never asked any more. */
           dateOfBirth: base.account?.dateOfBirth ?? null,
-          wilayaId,
-          communeId,
+          wilayaId: place.wilayaCode,
+          communeId: place.communeCode,
+          location: place.publicLocation,
           ownedSpecies: species,
           phoneNumber: digits,
           accountComplete: true,
@@ -254,22 +258,22 @@ export default function OwnerAccount() {
             )}
           </FieldShell>
 
-          <AreaFields
-            locale={locale}
-            wilayaCode={wilayaId}
-            communeCode={communeId}
-            wilayaRef={wilayaRef}
-            onChange={(nextLocation) => {
-              set({ wilayaId: nextLocation.wilayaCode, communeId: nextLocation.communeCode });
-              setErrors((prev) => ({ ...prev, location: undefined }));
-            }}
-            wilayaLabel={t("ownerAccount.wilayaLabel")}
-            wilayaPlaceholder={t("need.location.wilayaPlaceholder")}
-            communeLabel={t("need.location.communeLabel")}
-            anyCommuneLabel={t("ownerAccount.communeUnspecified")}
-            help={t("ownerAccount.locationHelp")}
-            error={errors.location}
-          />
+          <fieldset>
+            <legend className="mb-1 text-sm font-medium text-foreground">{t("ownerAccount.wilayaLabel")}</legend>
+            <p className="mb-3 text-sm text-muted-foreground">{t("ownerAccount.locationHelp")}</p>
+            <PlaceField
+              value={place}
+              onChange={(next) => {
+                set({ wilayaId: next.wilayaCode, communeId: next.communeCode, location: next.publicLocation });
+                setErrors((prev) => ({ ...prev, location: undefined }));
+              }}
+              purpose="account"
+              wilayaRef={wilayaRef}
+              anyWilayaLabel={t("settings.location.noArea")}
+              anyCommuneLabel={t("ownerAccount.communeUnspecified")}
+              error={errors.location}
+            />
+          </fieldset>
 
           <div>
             <p id="owner-species-label" className="text-sm font-medium text-foreground">

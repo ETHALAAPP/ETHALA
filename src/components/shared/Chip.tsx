@@ -23,7 +23,7 @@ const chipClass = (selected: boolean) =>
    beside it glides instead of jumping. The gap lives inside the slot. */
 const slot = (open: boolean) =>
   cn(
-    "grid transition-[grid-template-columns,opacity] duration-200 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none",
+    "grid transition-[grid-template-columns,opacity] duration-200 ease-move motion-reduce:transition-none",
     open ? "grid-cols-[1fr] opacity-100" : "grid-cols-[0fr] opacity-0",
   );
 

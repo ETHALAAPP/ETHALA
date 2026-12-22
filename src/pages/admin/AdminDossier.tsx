@@ -34,6 +34,7 @@ import { QUIZ_LENGTH, type QuizAttempt } from "@/data/quiz";
 import { getQuestion } from "@/data/quiz-bank";
 import { localized } from "@/data/types";
 import type { AppLocale } from "@/i18n";
+import { motionReduced } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { applicationProfile, findApplication } from "@/data/repository";
 import { useAction } from "@/hooks/use-action";
@@ -72,7 +73,6 @@ type Mode = "approve" | "requestCorrection" | "reject" | null;
     sticky column and needs no entry. */
 type IndexEntry = { id: string; label: string; rail?: boolean };
 
-const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ETHALA 1.5 (ADM-R05): a sticky index of the dossier. The current section
    — the last one whose heading has passed under the index — carries
@@ -125,7 +125,7 @@ function DossierIndex({ entries }: { entries: IndexEntry[] }) {
     const heading = document.getElementById(id);
     if (!heading) return;
     event.preventDefault();
-    heading.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+    heading.scrollIntoView({ behavior: motionReduced() ? "auto" : "smooth", block: "start" });
     heading.focus({ preventScroll: true });
     setCurrent(id);
   };

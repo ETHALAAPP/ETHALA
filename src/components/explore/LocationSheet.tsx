@@ -5,9 +5,10 @@ import { Check, ChevronDown, Loader2, Map, MapPin, Navigation } from "lucide-rea
 import Disclosure from "@/components/shared/Disclosure";
 import { LocationFields } from "@/components/shared/fields";
 import { wilayaPosition } from "@/data/algeria";
-import type { LocationPoint } from "@/data/location";
+import type { GivenPlace, LocationPoint } from "@/data/location";
 import { POSITION_ERRORS, useDevicePosition } from "@/hooks/use-device-position";
 import { useAppLocale } from "@/hooks/use-locale";
+import { placeAround } from "@/hooks/use-own-place";
 import { cn } from "@/lib/utils";
 
 import ExploreSheet from "./ExploreSheet";
@@ -18,26 +19,26 @@ export type Place = { near: boolean; wilaya: string | null; commune: string | nu
 /**
  * Where to look (ETHALA 1.0 §3.4, §4) — the place chip's sheet.
  *
- *   À proximité de moi   the device position, asked on THIS tap only, kept
- *                        in memory for the visit; nothing to confirm.
- *   Choisir une zone     a wilaya (or all of Algeria) and, where offered, a
- *                        commune.
+ *   Position GPS            the device position, asked on THIS tap only;
+ *                           nothing to confirm.
+ *   Choisir sur la carte    a point; its area is what is kept.
+ *   Wilaya et commune       or all of Algeria, which is a search and not a
+ *                           place: nothing is kept from it.
  *
- * A refused or failed position says why and leaves the manual choice open.
+ * The place given is also handed over as the settings keep it (`given`). A
+ * refused or failed position says why and leaves the other ways open.
  */
 export default function LocationSheet({
   open,
   onOpenChange,
   value,
   onApply,
-  withCommune = true,
   anyWilayaLabel,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   value: Place;
-  onApply: (next: Place) => void;
-  withCommune?: boolean;
+  onApply: (next: Place, given: GivenPlace | null) => void;
   /** What « no wilaya » means here — all of Algeria for an owner, the
       profile's own zone for a sitter's feed. */
   anyWilayaLabel?: string;
@@ -76,7 +77,7 @@ export default function LocationSheet({
   const chevron = (unfolded: boolean) => (
     <ChevronDown
       aria-hidden="true"
-      className={cn("size-5 shrink-0 text-muted-foreground transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none", unfolded && "rotate-180")}
+      className={cn("size-5 shrink-0 text-muted-foreground transition-transform duration-300 ease-move motion-reduce:transition-none", unfolded && "rotate-180")}
     />
   );
 
@@ -88,7 +89,11 @@ export default function LocationSheet({
       description={t("explore.place.description")}
       onApply={() => {
         if (!canApply) return;
-        onApply(draft.near && found ? { near: true, wilaya: found.point.wilayaId, commune: null } : { ...draft, near: false });
+        if (draft.near && found) {
+          onApply({ near: true, wilaya: found.point.wilayaId, commune: null }, placeAround([found.point.lat, found.point.lng], "gps"));
+        } else {
+          onApply({ ...draft, near: false }, draft.wilaya ? { wilayaCode: draft.wilaya, communeCode: draft.commune, publicLocation: { mode: "administrative" } } : null);
+        }
         onOpenChange(false);
       }}
       onReset={() => { setExpanded(null); setDraft({ near: false, wilaya: null, commune: null }); }}
@@ -125,7 +130,7 @@ export default function LocationSheet({
               <p className="animate-fade-in text-muted-foreground motion-reduce:animate-none">
                 {found.imprecise
                   ? t("needFlow.location.imprecise", { km: Math.round(found.point.accuracyM / 1000) })
-                  : t("needFlow.location.notStored")}
+                  : t("explore.place.kept")}
               </p>
             )}
             {(POSITION_ERRORS as readonly string[]).includes(position.state.status) && (
@@ -159,8 +164,8 @@ export default function LocationSheet({
             purpose="search"
             initial={draft.point ?? wilayaPosition(draft.wilaya)}
             onCancel={() => setExpanded(null)}
-            onConfirm={(point) => {
-              onApply({ near: false, wilaya: null, commune: null, point });
+            onConfirm={({ point }) => {
+              onApply({ near: false, wilaya: null, commune: null, point }, placeAround(point, "map"));
               onOpenChange(false);
             }}
           />
@@ -180,7 +185,7 @@ export default function LocationSheet({
           <MapPin className="size-5 shrink-0 text-primary" aria-hidden="true" />
           <span className="min-w-0 flex-1">
             <span className="block text-ui font-semibold text-foreground">{t("locationPicker.administrative")}</span>
-            <span className="block text-sm text-muted-foreground">{t(withCommune ? "needFlow.location.manualHint" : "explore.place.manualWilaya")}</span>
+            <span className="block text-sm text-muted-foreground">{t("needFlow.location.manualHint")}</span>
           </span>
           {chevron(expanded === "manual")}
         </button>
@@ -194,7 +199,6 @@ export default function LocationSheet({
             communeLabel={t("need.location.communeLabel")}
             anyWilayaLabel={anyWilayaLabel ?? t("search.brief.anyZone")}
             anyCommuneLabel={t("need.location.anyCommune")}
-            wilayaOnly={!withCommune}
           />
         </Disclosure>
         </div>

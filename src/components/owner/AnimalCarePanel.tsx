@@ -58,7 +58,7 @@ export function AnimalCarePanel({ pet, query, profile }: {
       {step === "publish" && <NeedPublish />}
       {step === "results" && (
         <div className="animate-fade-in">
-          <OwnerExplore embedded syncNeed heading={heading} baseParams={{ ...base, via: query.get("via") ?? "location" }} />
+          <OwnerExplore context="animal" embedded syncNeed heading={heading} baseParams={{ ...base, via: query.get("via") ?? "location" }} />
         </div>
       )}
       {step === "done" && receipt && (

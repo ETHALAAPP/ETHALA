@@ -14,6 +14,7 @@ import type { CareRequest } from "@/data/types";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import { ENDING_ACTION } from "@/components/shared/link-styles";
 import { useSave } from "@/hooks/use-save";
+import { useScreenView } from "@/hooks/use-screen-view";
 import { useDemo } from "@/state/demo/context";
 import { sitterResumePath, sitterVisibility } from "@/data/navigation";
 import { Inbox } from "lucide-react";
@@ -70,9 +71,10 @@ export default function SitterRequests() {
      Accept and Decline on somebody else's behalf. */
   const requests = requestsReceived(state);
   const visibility = sitterVisibility(state);
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
+  const showView = useScreenView();
   const tab = requestsTabFrom(params, "received");
-  const setTab = (next: RequestsTab) => setParams({ tab: next }, { replace: true, preventScrollReset: true });
+  const setTab = (next: RequestsTab) => showView(next, `?tab=${next}`);
   const sent = proposalsSent(state);
   const waiting = requests.filter((r) => requestAwaitsSitter(r, toISODate(today())) && awaitingReplyFrom(r) !== "owner").length;
 

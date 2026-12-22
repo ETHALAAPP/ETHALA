@@ -1,6 +1,8 @@
 import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 
+import { RETURN, lastAddress } from "@/lib/view-memory";
+
 /**
  * Back, for any screen that can also be arrived at directly.
  *
@@ -11,7 +13,7 @@ import { useNavigate } from "react-router-dom";
  * ETHALA instead.
  *
  * So: pop only when this app actually put something behind us, otherwise walk
- * to the screen that logically precedes this one.
+ * to the screen that logically precedes this one, as it was left.
  *
  * `fallback` is passed per screen rather than looked up in a central route
  * table on purpose. The logical parent of a screen is a property OF that
@@ -29,6 +31,6 @@ export function useBack(fallback: string) {
   return useCallback(() => {
     const index = (window.history.state as { idx?: number } | null)?.idx ?? 0;
     if (index > 0) navigate(-1);
-    else navigate(fallback, { replace: true, state: { backward: true } });
+    else navigate(lastAddress(fallback), { replace: true, state: { backward: true, ...RETURN } });
   }, [navigate, fallback]);
 }

@@ -27,6 +27,7 @@ import { conversationsOf, findConversation, sitterNameFor } from "@/data/reposit
 import { useAppLocale } from "@/hooks/use-locale";
 import { useIsWide } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
+import { useScreenView } from "@/hooks/use-screen-view";
 import { useDemo } from "@/state/demo/context";
 import { initialsOf, isolate } from "@/utils/format";
 import { formatDate, formatRelativeTime } from "@/utils/dates";
@@ -63,13 +64,15 @@ export default function Messages() {
   const wide = useIsWide();
   const navigate = useNavigate();
   const side: ConversationSide = state.activeWorkspace;
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
+  const showView = useScreenView();
   const open = Boolean(id || sitterId);
   /* An open conversation is a Conversations view; its address carries no tab. */
   const tab: MessagesTab = open ? "conversations" : messagesTabFrom(params);
   const setTab = (next: MessagesTab) => {
     if (open) navigate(messagesPath(next), { replace: true, state: { inPlace: true } });
-    else setParams(next === "notifications" ? { tab: next } : {}, { replace: true, preventScrollReset: true });
+    else if (next === "notifications") showView(next, `?tab=${next}`);
+    else showView("", "");
   };
 
   /* Below 1024 px a conversation is a screen of its own (D05). */

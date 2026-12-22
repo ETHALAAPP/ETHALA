@@ -11,6 +11,7 @@ import Segmented, { SegmentPanel } from "@/components/shared/Segmented";
 import { Button } from "@/components/ui/button";
 import { HOME_VIEWS, WELCOME_PATH, hasSession, homeViewFrom, workspaceHome, type HomeView } from "@/data/navigation";
 import { type Pet } from "@/data/pets";
+import { useScreenView } from "@/hooks/use-screen-view";
 import { useDemo } from "@/state/demo/context";
 
 /**
@@ -34,7 +35,8 @@ import { useDemo } from "@/state/demo/context";
 export default function Index() {
   const { t } = useTranslation();
   const { state } = useDemo();
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
+  const showView = useScreenView();
   const view = homeViewFrom(params);
   const fromNeed = params.get("source") === "need";
   const origin = bookingOrigin(useLocation());
@@ -44,8 +46,7 @@ export default function Index() {
     return <Navigate to={workspaceHome(state, "sitter")} replace />;
   }
 
-  const setView = (next: HomeView) =>
-    setParams(next === "explore" ? { view: "explore" } : {}, { replace: true, preventScrollReset: true });
+  const setView = (next: HomeView) => (next === "explore" ? showView("explore", "?view=explore") : showView("", ""));
 
   return (
     <div className="container pb-10 md:pb-16 [--explore-top:calc(var(--header-height)+4.75rem)] md:[--explore-top:9.625rem]">
@@ -74,7 +75,7 @@ export default function Index() {
         </div>
         <SegmentPanel idPrefix="home" activeKey={view}>
           {view === "animals" ? <MyAnimals pets={state.pets} /> : (
-            <OwnerExplore syncNeed={fromNeed} baseParams={fromNeed ? { view: "explore", source: "need" } : { view: "explore" }} />
+            <OwnerExplore context="owner" syncNeed={fromNeed} baseParams={fromNeed ? { view: "explore", source: "need" } : { view: "explore" }} />
           )}
         </SegmentPanel>
       </div>

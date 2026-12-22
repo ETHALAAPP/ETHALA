@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
+import { EASE_MOVE, MOTION, motionReduced } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 /**
@@ -64,9 +65,9 @@ export default function Disclosure({ open, children, className, id, compact, mea
       height = next;
       // The fold itself (a CSS transition) already animates the height.
       if (Math.abs(next - from) < 1 || box.getAnimations().some((a) => a instanceof CSSTransition)) return;
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("reduce-motion")) return;
+      if (motionReduced()) return;
       box.getAnimations().forEach((a) => a.cancel());
-      box.animate([{ height: `${from}px` }, { height: `${next}px` }], { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)", id: "fold-resize" });
+      box.animate([{ height: `${from}px` }, { height: `${next}px` }], { duration: MOTION.panel, easing: EASE_MOVE, id: "fold-resize" });
     });
     observer.observe(content);
     return () => observer.disconnect();
@@ -85,7 +86,7 @@ export default function Disclosure({ open, children, className, id, compact, mea
       )}
       style={{
         height: measured ? (open ? "var(--fold-height, 0px)" : 0) : undefined,
-        transitionTimingFunction: "cubic-bezier(.2,.8,.2,1)",
+        transitionTimingFunction: "var(--ease-move)",
       }}
     >
       <div className="min-h-0 overflow-hidden">

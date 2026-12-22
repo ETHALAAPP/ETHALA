@@ -1,0 +1,188 @@
+/* ---------------------------------------------------------------------------
+   THE MAP PINS — one shell for both spaces (`MapPins.tsx`).
+
+   A teal location pin holding, at its centre, the predefined illustration of
+   the animal (sitter's feed) or the pet-sitter mark (owner's Explorer). A
+   selected pin opens on its name and place with the Back button's own
+   movement: it IS an `.expanding-button`, opened by `data-open`.
+
+   Both words that move are transitions, so a rapid change of mind always
+   continues from what is on screen. The tip never moves off the place.
+   ------------------------------------------------------------------------ */
+.map-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 1;
+}
+.map-pin[data-hot] { z-index: 2; }
+.map-pin[data-open] { z-index: 3; }
+.map-pin[data-listing] { z-index: 4; }
+
+.map-pin-body {
+  position: absolute;
+  /* Its parent is a point: the words decide the width, not the room. */
+  width: max-content;
+  bottom: .5rem;
+  inset-inline-start: -1.375rem;
+  transform-origin: 1.375rem calc(100% + .5rem);
+  transition: transform var(--motion-reveal) var(--ease-move), opacity var(--motion-press) ease-out, visibility 0s;
+}
+[dir="rtl"] .map-pin-body { transform-origin: calc(100% - 1.375rem) calc(100% + .5rem); }
+.map-pin[data-hot]:not([data-open]) .map-pin-body { transform: scale(1.1); }
+/* Under another pin: it folds into the one that stands for it. */
+.map-pin[data-under] .map-pin-body {
+  transform: scale(.8);
+  opacity: 0;
+  visibility: hidden;
+  transition-delay: 0s, 0s, var(--motion-reveal);
+}
+.map-pin-shell {
+  position: relative;
+  max-width: none;
+  border-radius: 9999px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  box-shadow: 0 0 0 2px hsl(0 0% 100% / .92), 0 3px 10px hsl(var(--shadow) / .34);
+  text-align: start;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.map-pin-shell:active { transform: scale(.97); }
+.map-pin-shell:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 4px; }
+/* The tip, under the icon's own cell whichever way the pin opens. */
+.map-pin-tip {
+  position: absolute;
+  z-index: -1;
+  bottom: -.375rem;
+  inset-inline-start: .875rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 0 0 .1875rem 0;
+  background: hsl(var(--primary));
+  box-shadow: 2px 2px 0 0 hsl(0 0% 100% / .92);
+  transform: rotate(45deg);
+}
+.map-pin-art {
+  display: grid;
+  place-items: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: hsl(var(--sand));
+  color: hsl(var(--primary));
+}
+.map-pin-art img { width: 100%; height: 100%; object-fit: cover; }
+.map-pin-art svg { width: 1.375rem; height: 1.375rem; }
+.map-pin-words {
+  display: grid;
+  /* Set at full width from the start: opening uncovers them. */
+  width: max-content;
+  max-width: min(13rem, 52vw);
+  padding-block: .3125rem;
+  padding-inline-end: 1rem;
+  line-height: 1.2;
+}
+.map-pin-words > * { overflow: hidden; text-overflow: ellipsis; }
+.map-pin-count {
+  position: absolute;
+  top: -.4375rem;
+  inset-inline-start: 1.8125rem;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding-inline: .3125rem;
+  border-radius: 9999px;
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+  box-shadow: 0 0 0 2px white;
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The people who gave the very same place, listed under their shared pin. */
+.map-pin-list {
+  position: absolute;
+  inset-inline-start: -1.375rem;
+  display: grid;
+  gap: .125rem;
+  width: max-content;
+  max-width: min(17rem, 72vw);
+  max-height: 14rem;
+  padding: .375rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 1.5rem;
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  box-shadow: 0 0 0 1px hsl(var(--border)), 0 10px 28px hsl(var(--shadow) / .24);
+  pointer-events: auto;
+  transform-origin: 1.375rem 0;
+  transition: opacity var(--motion-press) ease-out, transform var(--motion-reveal) var(--ease-move);
+}
+.map-pin-list[data-side="below"] { top: .5rem; }
+.map-pin-list[data-side="above"] { bottom: 4rem; transform-origin: 1.375rem 100%; }
+@starting-style {
+  .map-pin-list { opacity: 0; transform: scale(.96); }
+}
+.map-pin-row {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: .3125rem .875rem .3125rem .3125rem;
+  border-radius: 9999px;
+  text-align: start;
+  transition: background-color var(--motion-press) ease-out;
+}
+[dir="rtl"] .map-pin-row { padding: .3125rem .3125rem .3125rem .875rem; }
+.map-pin-row:is([data-hot], [aria-pressed="true"]) { background: hsl(var(--primary-soft)); }
+.map-pin-row:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: -3px; }
+@media (hover: hover) and (pointer: fine) {
+  .map-pin-row:hover { background: hsl(var(--secondary)); }
+}
+
+/* Where the person is: a dot, never a pin — pins are other people. */
+.map-me {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+.map-me::before {
+  content: "";
+  position: absolute;
+  inset: -.6875rem;
+  border: 3px solid white;
+  border-radius: 9999px;
+  background: hsl(var(--info));
+  box-shadow: 0 0 0 6px hsl(var(--info) / .2), 0 2px 6px hsl(var(--shadow) / .3);
+}
+
+/* The column the map stands in: what the screen leaves below where it starts
+   (`--map-top`, measured by `useMapColumn`), above the phone's navigation. */
+.explore-map-column {
+  height: max(17rem, calc(100dvh - var(--map-top, 12rem) - var(--nav-space, 0px) - .5rem));
+}
+@media (min-width: 768px) {
+  .explore-map-column { height: max(20rem, calc(100dvh - var(--map-top, 12rem) - 1.5rem)); }
+}
+
+/* The map's own controls and credit, in the app's type. */
+.map-frame .maplibregl-ctrl-bottom-right { right: .875rem; bottom: .625rem; }
+.map-frame .maplibregl-ctrl-attrib {
+  margin: 0;
+  padding: .125rem .625rem;
+  border-radius: 9999px;
+  background: hsl(0 0% 100% / .86);
+  font: 400 .75rem/1.4 "Readex Pro Variable", ui-sans-serif, system-ui, sans-serif;
+  color: hsl(var(--foreground));
+}
+.map-frame .maplibregl-ctrl-attrib a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }

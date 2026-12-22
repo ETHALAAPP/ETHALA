@@ -1,4 +1,4 @@
-:root { --navigation-duration: 360ms; }
+:root { --navigation-duration: var(--motion-page); }
 
 /* Keep the live navigation accessible through the browser's snapshot layer. */
 html[data-profile-motion] { view-transition-name: none; }
@@ -9,7 +9,7 @@ html[data-profile-motion]::view-transition {
 }
 html[data-profile-motion]::view-transition-group(*) {
   animation-duration: var(--navigation-duration);
-  animation-timing-function: cubic-bezier(.26,.68,.24,1);
+  animation-timing-function: var(--ease-move);
 }
 /* The two pages have independent scroll offsets. Crossfade them in place. */
 html[data-profile-motion]::view-transition-group(sitter-page) {
@@ -83,6 +83,16 @@ html[data-profile-motion]::view-transition-new(sitter-portrait) {
   object-fit: cover;
 }
 
+/* The phone's bottom navigation floats over the page: in any motion it is a
+   picture of its own above it. On both screens, it is its live self, capsule
+   sliding; on one only, it fades with the page. */
+html:is([data-profile-motion], [data-tab-motion]:not([data-tab-motion=animal])) .workspace-bar { view-transition-name: tab-bar; }
+html:is([data-profile-motion], [data-tab-motion])::view-transition-group(tab-bar) { z-index: 4; animation: none; }
+html:is([data-profile-motion], [data-tab-motion])::view-transition-old(tab-bar) { animation: none; opacity: 0; }
+html:is([data-profile-motion], [data-tab-motion])::view-transition-new(tab-bar) { animation: none; opacity: 1; mix-blend-mode: normal; }
+html:is([data-profile-motion], [data-tab-motion])::view-transition-old(tab-bar):only-child { opacity: 1; animation: profile-page-out var(--navigation-duration) var(--ease-move) both; }
+html:is([data-profile-motion], [data-tab-motion])::view-transition-new(tab-bar):only-child { animation: profile-page-in var(--navigation-duration) var(--ease-move) both; }
+
 [data-morph] { view-transition-name: sitter-sheet; box-shadow: none; }
 [data-morph=""] [data-shared="portrait"] { view-transition-name: sitter-portrait; }
 [data-morph=""] [data-shared="name"] { view-transition-name: sitter-name; width: fit-content; }
@@ -95,9 +105,10 @@ html[data-profile-motion]::view-transition-new(sitter-portrait) {
    -1 mirrors it. Both halves share one curve and one duration, so the two
    read as one push.
    Only the page content is captured (main, and the footer under it). The
-   document root is not: the header and the phone bar are never snapshotted,
-   so they stay the live, mounted elements, fixed and drawn throughout. The
-   layer is clipped under them (--tab-bar) for a page scrolled up beneath. */
+   document root is not: the header is never snapshotted, so it stays the
+   live, mounted element, fixed and drawn throughout; the layer is clipped
+   under it (--tab-bar) for a page scrolled up beneath. The phone's bottom
+   bar is `tab-bar`, above. */
 html[data-tab-motion] { view-transition-name: none; }
 html[data-tab-motion] main { view-transition-name: tab-page; }
 html[data-tab-motion] .workspace-shell > footer { view-transition-name: tab-foot; }
@@ -122,7 +133,7 @@ html[data-tab-motion]::view-transition-new(tab-page),
 html[data-tab-motion]::view-transition-old(tab-foot),
 html[data-tab-motion]::view-transition-new(tab-foot) {
   animation-duration: var(--navigation-duration);
-  animation-timing-function: cubic-bezier(.22,.8,.24,1);
+  animation-timing-function: var(--ease-move);
   animation-fill-mode: both;
   mix-blend-mode: normal;
 }
@@ -153,7 +164,7 @@ html[data-tab-motion=page]::view-transition-new(tab-subnav) {
 html[data-tab-motion=page]::view-transition-old(tab-subnav):only-child,
 html[data-tab-motion=page]::view-transition-new(tab-subnav):only-child {
   animation-duration: var(--navigation-duration);
-  animation-timing-function: cubic-bezier(.22,.8,.24,1);
+  animation-timing-function: var(--ease-move);
   animation-fill-mode: both;
   mix-blend-mode: normal;
 }
@@ -170,7 +181,7 @@ html[data-tab-motion=conversation] :is(.workspace-shell, [data-thread-screen]) >
 html[data-tab-motion=conversation] [data-thread-composer] { view-transition-name: thread-composer; }
 /* The booking detour shares the tab slide. Both navigation bars fade in place. */
 html[data-tab-motion=animal] .workspace-shell > header nav,
-html[data-tab-motion=animal] .workspace-shell > nav.fixed { view-transition-name: animal-nav; }
+html[data-tab-motion=animal] .workspace-shell > .workspace-bar { view-transition-name: animal-nav; }
 html[data-tab-motion=conversation]::view-transition-group(thread-header),
 html[data-tab-motion=conversation]::view-transition-group(thread-composer),
 html[data-tab-motion=conversation]::view-transition-group(tab-subnav),
@@ -199,10 +210,10 @@ html[data-tab-motion=animal] [data-animal-profile][role=dialog] {
 }
 html[data-tab-motion=animal]::view-transition-group(animal-sheet) { z-index: 3; animation: none; }
 html[data-tab-motion=animal]::view-transition-old(animal-sheet) {
-  animation: tab-slide-out var(--navigation-duration) cubic-bezier(.22,.8,.24,1) both;
+  animation: tab-slide-out var(--navigation-duration) var(--ease-move) both;
 }
 html[data-tab-motion=animal]::view-transition-new(animal-sheet) {
-  animation: tab-slide-in var(--navigation-duration) cubic-bezier(.22,.8,.24,1) both;
+  animation: tab-slide-in var(--navigation-duration) var(--ease-move) both;
 }
 @keyframes tab-slide-out {
   to { transform: translateX(calc(-32% * var(--tab-dir, 1))); opacity: 0; }
@@ -230,14 +241,14 @@ html[data-welcome-motion] [data-welcome-flow] > :not(main):last-child { view-tra
 html[data-welcome-motion] .workspace-shell > main { view-transition-name: welcome-page; }
 html[data-welcome-motion] .workspace-shell > footer { view-transition-name: welcome-foot; }
 html[data-welcome-motion] .workspace-shell > header { view-transition-name: welcome-header; }
-html[data-welcome-motion] .workspace-shell > nav.fixed { view-transition-name: welcome-bar; }
+html[data-welcome-motion] .workspace-shell > .workspace-bar { view-transition-name: welcome-bar; }
 html[data-welcome-motion] .workspace-shell .workspace-tabs { view-transition-name: welcome-views; }
 html[data-welcome-motion]::view-transition { pointer-events: none; }
 html[data-welcome-motion]::view-transition-group(*) { animation: none; }
 html[data-welcome-motion]::view-transition-old(*),
 html[data-welcome-motion]::view-transition-new(*) {
   animation-duration: var(--navigation-duration);
-  animation-timing-function: cubic-bezier(.22,.8,.24,1);
+  animation-timing-function: var(--ease-move);
   animation-fill-mode: both;
   mix-blend-mode: normal;
 }
@@ -281,17 +292,17 @@ html[data-screen-motion="in"] .workspace-shell > footer { view-transition-name: 
 html[data-screen-motion] [data-screen-flow] > :not(main):first-child { view-transition-name: screen-top; }
 html[data-screen-motion] [data-screen-flow] > :not(main):last-child { view-transition-name: screen-actions; }
 html[data-screen-motion] .workspace-shell > header { view-transition-name: screen-header; }
-html[data-screen-motion] .workspace-shell > nav.fixed { view-transition-name: screen-bar; }
+html[data-screen-motion] .workspace-shell > .workspace-bar { view-transition-name: screen-bar; }
 html[data-screen-motion] .workspace-shell .workspace-tabs { view-transition-name: screen-views; }
 html[data-screen-motion]::view-transition { pointer-events: none; }
 html[data-screen-motion]::view-transition-group(*) {
   animation-duration: var(--navigation-duration);
-  animation-timing-function: cubic-bezier(.22,.8,.24,1);
+  animation-timing-function: var(--ease-move);
 }
 html[data-screen-motion]::view-transition-old(*),
 html[data-screen-motion]::view-transition-new(*) {
   animation-duration: var(--navigation-duration);
-  animation-timing-function: cubic-bezier(.22,.8,.24,1);
+  animation-timing-function: var(--ease-move);
   animation-fill-mode: both;
 }
 html[data-screen-motion]::view-transition-group(screen-ground-out) { z-index: 0; animation: none; }
@@ -326,13 +337,13 @@ html[data-screen-motion]::view-transition-new(screen-views):only-child { animati
    bar; other screens keep their `page-in`. The bars the screen left did not
    have fade in: the shell's after a journey step, a step's after the shell. */
 html[data-screen-enter] .workspace-shell .workspace-tabs ~ * {
-  animation: screen-enter var(--navigation-duration) cubic-bezier(.22,.8,.24,1) backwards;
+  animation: screen-enter var(--navigation-duration) var(--ease-move) backwards;
 }
 html[data-screen-enter="from-screen"] .workspace-shell > header,
-html[data-screen-enter="from-screen"] .workspace-shell > nav.fixed,
+html[data-screen-enter="from-screen"] .workspace-shell > .workspace-bar,
 html[data-screen-enter="from-screen"] .workspace-shell .workspace-tabs,
 html[data-screen-enter="from-shell"] .has-pinned-action:has(> main) > :not(main) {
-  animation: profile-page-in var(--navigation-duration) cubic-bezier(.22,.8,.24,1) backwards;
+  animation: profile-page-in var(--navigation-duration) var(--ease-move) backwards;
 }
 @keyframes screen-enter {
   from { transform: translateX(calc(32% * var(--enter-dir, 1))); opacity: 0; }

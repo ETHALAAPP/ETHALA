@@ -70,7 +70,7 @@ export default function LocationMethods({ value, open, onToggle, panels, expandM
             {panels[mode] && (
               <ChevronDown
                 aria-hidden="true"
-                className={cn("size-5 shrink-0 text-muted-foreground transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none", open === mode && "rotate-180")}
+                className={cn("size-5 shrink-0 text-muted-foreground transition-transform duration-300 ease-move motion-reduce:transition-none", open === mode && "rotate-180")}
               />
             )}
           </button>

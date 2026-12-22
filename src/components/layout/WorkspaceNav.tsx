@@ -15,12 +15,12 @@ import { isDestinationActive, isNavigable, workspaceDestinations, type NavContex
  * whether a second bar appears beside the first. Drawing the bar never changes
  * the workspace; only an explicit switch (or using this bar's tabs) does.
  *
- * 1.4 shape: a floating pill, inset from the screen edges, on its own raised
- * shadow — the one thing in the shell that genuinely floats. The current tab
- * sits on a soft teal capsule that SLIDES between tabs (transform only,
- * 250ms, a strong ease-in-out because it moves ON screen), so moving between
- * places reads as one control changing state rather than four links
- * repainting. Three cues mark the current tab, never colour alone (§12.2):
+ * A floating pill at the BOTTOM of the screen, in reach of the thumb, inset
+ * from the edges on its own raised shadow; the page fades into the ground
+ * under it (`.workspace-bar`). The current tab sits on a soft teal capsule
+ * that SLIDES between tabs — the movement of the desktop pill and of every
+ * `Segmented` — so moving between places reads as one control changing state
+ * rather than four links repainting. Three cues mark the current tab, never colour alone (§12.2):
  * the capsule, a heavier label, and `aria-current`.
  *
  * 1.6: a tab stays current on the screens under it (results under Accueil,
@@ -41,7 +41,7 @@ export default function WorkspaceNav({
   const { pathname } = useLocation();
   const { state } = useDemo();
   const destinations = workspaceDestinations(workspace, context);
-  const choose = useWorkspaceTab(workspace);
+  const tab = useWorkspaceTab(workspace);
 
   /* One destination is a link, not a bar. See `isNavigable`. */
   if (!isNavigable(destinations)) return null;
@@ -54,7 +54,7 @@ export default function WorkspaceNav({
       /* Named per workspace so two navigations stay distinguishable in a
          screen reader's landmark list. */
       aria-label={t(workspace === "sitter" ? "nav.sitterLabel" : "nav.ownerLabel")}
-      className="fixed inset-x-0 top-14 z-40 bg-background px-3 md:hidden"
+      className="workspace-bar pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 md:hidden"
     >
       <ul
         role="list"
@@ -63,7 +63,7 @@ export default function WorkspaceNav({
         {active >= 0 && (
           <span
             aria-hidden="true"
-            className="absolute inset-y-1.5 start-1.5 rounded-full bg-primary-soft transition-transform duration-200 ease-out"
+            className="absolute inset-y-1.5 start-1.5 rounded-full bg-primary-soft transition-transform duration-300 ease-move motion-reduce:transition-none"
             style={{
               width: `calc((100% - 0.75rem) / ${count})`,
               /* Logical direction: in Arabic the bar runs right to left, so the
@@ -79,9 +79,7 @@ export default function WorkspaceNav({
           return (
             <li key={to} className="relative min-w-0 flex-1">
               <Link
-                to={to === "/" ? "/?view=explore" : to}
-                onClick={choose}
-                aria-current={isActive ? "page" : undefined}
+                {...tab(destination)}
                 aria-label={badge > 0 && badgeLabelKey ? t(badgeLabelKey, { count: badge }) : undefined}
                 className={cn(
                   /* min-h-14 keeps every tab above the ~44px ETHALA floor (§17)

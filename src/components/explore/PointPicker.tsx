@@ -1,36 +1,43 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Loader2, LocateFixed, ShieldCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { ChipGroup } from "@/components/shared/Chip";
 import { Button } from "@/components/ui/button";
 import { wilayaName } from "@/data/algeria";
-import { isInAlgeria, ownerLocation, pointWilaya, publicPoint, type LocationPoint } from "@/data/location";
+import { approximateLocation, isInAlgeria, pointWilaya, preciseLocation, publicPoint, type LocationPoint, type PublicLocation } from "@/data/location";
 import type { PositionError } from "@/hooks/use-device-position";
 import { useAppLocale } from "@/hooks/use-locale";
 import { isolate } from "@/utils/format";
 
 import ExploreMap from "./ExploreMap";
-import type { MapZone } from "./zones";
 
 type Fix = { status: "idle" | "locating" | "inaccurate" | PositionError } | { status: "found"; point: LocationPoint; accuracy: number };
-const EMPTY_ZONES: MapZone[] = [];
 const DEFAULT_POINT = [36.75, 3.06] as const;
-const noAction = () => {};
+
+/** What the place is for, which decides what the person is told — and
+    whether « exact » is offered at all: a search only orders results. */
+export type PlacePurpose = "owner" | "sitter" | "account" | "search";
+
+export type PickedPlace = { point: LocationPoint; location: PublicLocation };
 
 /**
- * A place from the map or from the device position, chosen in place — it
- * unfolds under its option (see `Disclosure`) instead of opening a sheet.
- * Only what the purpose allows is kept: an owner's point becomes a privacy
- * area, an account form keeps the wilaya only.
+ * A place from the map or from the device, chosen in place — it unfolds under
+ * its option (see `Disclosure`) instead of opening a sheet. It becomes the
+ * AREA it falls in; the exact point is kept only when the person chooses to
+ * share exactly that, on the screen that says who will see it.
  */
 export default function PointPicker({
-  mode, purpose, initial, onConfirm, onCancel, hidePreview = false,
+  mode, purpose, initial, precise: preciseBefore = false, onConfirm, onCancel, fill = false,
 }: {
-  hidePreview?: boolean;
+  /** The map takes the height its container gives (the animal panel). */
+  fill?: boolean;
   mode: "gps" | "map";
-  purpose: "owner" | "sitter" | "search" | "area";
+  purpose: PlacePurpose;
   initial?: LocationPoint | null;
-  onConfirm: (point: LocationPoint) => void;
+  /** The place being edited was an exact one. */
+  precise?: boolean;
+  onConfirm: (picked: PickedPlace) => void;
   /** Leave this method (« choose manually » after a failed position). */
   onCancel: () => void;
 }) {
@@ -40,15 +47,18 @@ export default function PointPicker({
   const [ready, setReady] = useState(false);
   const [moving, setMoving] = useState(false);
   const [fix, setFix] = useState<Fix>({ status: "idle" });
-  const [confirmed, setConfirmed] = useState(false);
+  const [precise, setPrecise] = useState(preciseBefore);
   const gone = useRef(false);
+  useEffect(() => {
+    gone.current = false;
+    return () => { gone.current = true; };
+  }, []);
   const locate = () => {
     if (fix.status === "locating") return;
     if (!navigator.geolocation || !window.isSecureContext) {
       setFix({ status: "unsupported" });
       return;
     }
-    setConfirmed(false);
     setFix({ status: "locating" });
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
@@ -64,42 +74,34 @@ export default function PointPicker({
       { enableHighAccuracy: true, maximumAge: 0, timeout: 12_000 },
     );
   };
-  const cancel = () => {
-    gone.current = true;
-    onCancel();
-  };
 
-  const point = mode === "map" ? (ready && !moving ? center : null) : fix.status === "found" ? fix.point : null;
-  const ownerArea = point && purpose === "owner" ? ownerLocation(point, mode) : null;
-  const ownerPreview = ownerArea ? publicPoint({ publicLocation: ownerArea }) : null;
-  const wilaya = point && (purpose !== "owner" || ownerPreview) ? pointWilaya(ownerPreview?.point ?? point) : null;
-  const valid = Boolean(wilaya && (purpose !== "sitter" || mode !== "gps" || confirmed));
-  const title = mode === "map" ? t("locationPicker.map") : t("locationPicker.gps");
-  const disclosure = t(`locationPicker.disclosure.${purpose}`);
+  const point = mode === "map" ? (ready ? center : null) : fix.status === "found" ? fix.point : null;
+  const exact = precise && purpose !== "search";
+  const location = point && (exact ? preciseLocation(point, mode, true) : approximateLocation(point, mode));
+  const shown = location && publicPoint({ publicLocation: location });
+  const wilaya = shown ? pointWilaya(shown.point) : null;
+  const outcome = !point ? null
+    : !shown || !wilaya ? t(isInAlgeria(point) ? "locationPicker.unavailableArea" : "needFlow.location.error.outside")
+      : shown.radiusM
+        ? t("locationPicker.areaPreview", { wilaya: isolate(wilayaName(wilaya, locale) ?? ""), km: new Intl.NumberFormat(locale).format(shown.radiusM * 2 / 1000) })
+        : t("locationPicker.pointPreview", { wilaya: isolate(wilayaName(wilaya, locale) ?? ""), point: isolate(shown.point.map((coordinate) => coordinate.toFixed(5)).join(", ")) });
+  const chosen = mode === "map" || point;
   return (
-    <div className={hidePreview ? "map-picker-body" : "space-y-3"}>
+    <div className={fill ? "map-picker-body" : "space-y-3"}>
       {mode === "map" ? (
         <>
           <p className="text-sm text-muted-foreground">{t("locationPicker.mapInstruction")}</p>
           <ExploreMap
-            className={hidePreview ? "h-auto min-h-0 flex-1 rounded-2xl" : "h-[clamp(13rem,38dvh,22rem)] rounded-2xl"}
+            context="picker"
+            className={fill ? "min-h-0 flex-1 rounded-2xl" : "h-[clamp(13rem,38dvh,22rem)] rounded-2xl"}
             picker={{ point: initial ?? DEFAULT_POINT, onMove: setCenter, onReady: setReady, onMoving: setMoving }}
-            zones={EMPTY_ZONES}
-            selectedId={null}
-            onSelect={noAction}
-            frameKey=""
-            userPoint={null}
-            onLocate={noAction}
-            locating={false}
-            locateError={null}
-            onAreaSearch={noAction}
-            label={title}
-            onShowList={cancel}
+            label={t("locationPicker.map")}
+            onShowList={onCancel}
           />
         </>
       ) : (
         <div className="space-y-2">
-          <Button type="button" variant="surface" onClick={locate} disabled={fix.status === "locating"}>
+          <Button type="button" variant="surface" onClick={locate} aria-busy={fix.status === "locating" || undefined}>
             {fix.status === "locating" ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <LocateFixed aria-hidden="true" />}
             {t(fix.status === "locating" ? "needFlow.location.locating" : fix.status === "idle" ? "needFlow.location.useMyPosition" : "needFlow.location.retry")}
           </Button>
@@ -110,35 +112,31 @@ export default function PointPicker({
           )}
         </div>
       )}
-      {hidePreview ? (
-        <p role="status" className="text-sm text-destructive">
-          {point && !wilaya && t(isInAlgeria(point) ? "locationPicker.unavailableArea" : "needFlow.location.error.outside")}
-        </p>
-      ) : (mode === "map" || point) && (
-      <div className="flex gap-2 rounded-xl bg-secondary p-3 text-sm text-foreground">
-        <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-        <div className="space-y-1">
-          {mode === "map" && <p>{disclosure}</p>}
-          <p role="status" className="text-muted-foreground">
-            {point && (wilaya ? (
-              ownerPreview?.radiusM
-                ? t("locationPicker.areaPreview", { wilaya: isolate(wilayaName(wilaya, locale) ?? ""), km: new Intl.NumberFormat(locale).format(ownerPreview.radiusM * 2 / 1000) })
-                : purpose === "sitter"
-                  ? t("locationPicker.pointPreview", { wilaya: isolate(wilayaName(wilaya, locale) ?? ""), point: isolate(point.map((coordinate) => coordinate.toFixed(5)).join(", ")) })
-                  : wilayaName(wilaya, locale)
-            ) : t(isInAlgeria(point) ? "locationPicker.unavailableArea" : "needFlow.location.error.outside"))}
-          </p>
+      {chosen && purpose !== "search" && (
+        <ChipGroup
+          label={t("locationPicker.sharing")}
+          value={exact ? "precise" : "area"}
+          onChange={(next) => setPrecise(next === "precise")}
+          options={[
+            { value: "area", label: t("locationPicker.precision.area") },
+            { value: "precise", label: t("locationPicker.precision.precise") },
+          ]}
+        />
+      )}
+      {chosen && (
+        <div className="flex gap-2 rounded-xl bg-secondary p-3 text-sm text-foreground">
+          <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+          <div className="space-y-1">
+            <p>{t(`locationPicker.disclosure.${purpose}${exact ? "Precise" : ""}`)}</p>
+            {/* One line kept for the outcome, so dragging the map moves nothing. */}
+            <p role="status" className="min-h-5 text-muted-foreground">{outcome}</p>
+          </div>
         </div>
-      </div>
       )}
-      {purpose === "sitter" && mode === "gps" && fix.status === "found" && (
-        <label className="flex min-h-11 items-center gap-3 text-sm font-medium text-foreground">
-          <input className="size-5 shrink-0 accent-primary" type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} />
-          {t("locationPicker.gpsConsent")}
-        </label>
-      )}
-      <Button type="button" className="w-full" disabled={!valid} onClick={() => { if (valid && point) onConfirm(point); }}>
-        {t(purpose === "sitter" ? "locationPicker.confirmSitter" : "locationPicker.confirm")}
+      <Button type="button" className="w-full" disabled={!wilaya || moving} onClick={() => {
+        if (point && location && wilaya) onConfirm({ point, location });
+      }}>
+        {t(exact ? "locationPicker.confirmPrecise" : "locationPicker.confirm")}
       </Button>
     </div>
   );

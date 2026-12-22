@@ -1,6 +1,8 @@
 import { createContext, useContext, useLayoutEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 
+import { EASE_MOVE, MOTION, motionReduced } from "@/lib/motion";
+
 export type Meter = { total: number; current: number; fraction: number; path: string };
 export const MeterContext = createContext<{ current: Meter | null }>({ current: null });
 
@@ -19,12 +21,10 @@ export function useStepMotion(current = 0, total = 0) {
     if (previous?.path === pathname && previous.current !== current) {
       content.current?.style.setProperty("--screen-direction", current < previous.current ? "-1" : "1");
     }
-    const reduced = document.documentElement.classList.contains("reduce-motion") ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches;
     const start = previous?.total === total ? previous.fraction : fraction;
-    const animation = !reduced && start !== fraction
+    const animation = !motionReduced() && start !== fraction
       ? el.animate([{ transform: `scaleX(${start})` }, { transform: `scaleX(${fraction})` }],
-          { duration: 360, easing: "cubic-bezier(.22,.72,.28,1)" })
+          { duration: MOTION.page, easing: EASE_MOVE })
       : null;
     return () => {
       // Sample the in-flight fill before the next step replaces its track.

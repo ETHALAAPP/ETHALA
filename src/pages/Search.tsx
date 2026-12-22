@@ -47,10 +47,11 @@ export default function Search() {
           from a shared link. */}
       <BackButton fallback="/" />
 
-      <div className="container pb-10 pt-3 md:pb-16 md:pt-6">
+      <div className="container [--explore-top:var(--header-height)] pb-10 pt-3 md:pb-16 md:pt-6">
         {/* From 1024px the list and the map share the container's width. */}
         <div className="mx-auto max-w-[1120px] lg:max-w-none">
           <OwnerExplore
+            context="search"
             syncNeed
             startWithFilters={startWithFilters}
             heading={

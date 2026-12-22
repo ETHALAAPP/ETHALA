@@ -1,16 +1,34 @@
 import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 
+import { MOTION, motionReduced, settle } from "@/lib/motion";
+
 // Enrichr Infinite Snap Cards · https://enrichr.dev/elements/infinite-snap-cards.json
 // The five presentation slots wrap over the full result set, never a sliced search.
-const options = { count: 5, spread: 0.4, scale: 0.8, fade: 0.5, sensitivity: 1 };
+// The front card is drawn at its real size — its words at the size they are
+// set, its buttons at their full target — and gives way only on a short
+// screen, never below `least`.
+const options = { count: 5, spread: 0.4, least: 0.86, fade: 0.5, sensitivity: 1 };
+
+/** What the window leaves for a stage starting at `node`: down to the phone's
+    navigation, or to the bottom edge. */
+export function roomBelow(node: HTMLElement): number {
+  const nav = document.querySelector(".workspace-bar")?.getBoundingClientRect().height ?? 0;
+  return innerHeight - node.getBoundingClientRect().top - scrollY - Math.max(12, nav);
+}
 
 export function useSitterLoop(
   ids: Set<string>,
   bar: RefObject<HTMLDivElement>,
   visible: boolean,
-  reduced: boolean,
   restoredCard?: string,
+  /** `onSettle`: the person moved another card to the front (wheel, drag,
+      arrows). `onPick`: they pressed a card showing behind the front one. */
+  events: { onSettle?: (id: string) => void; onPick?: (id: string) => void } = {},
 ) {
+  const heard = useRef(events);
+  useLayoutEffect(() => {
+    heard.current = events;
+  });
   const list = useRef<HTMLUListElement>(null);
   const active = useRef(restoredCard);
   const navigate = useRef<(row: HTMLElement, focus: boolean) => void>();
@@ -21,8 +39,6 @@ export function useSitterLoop(
     if (!visible || !node || !ids.size) return;
     const cards = Array.from(node.children) as HTMLElement[];
     const n = cards.length;
-    const media = matchMedia("(prefers-reduced-motion: reduce)");
-    const still = () => reduced || media.matches;
     const wrap = (i: number) => ((i % n) + n) % n;
     let target = Math.max(0, cards.findIndex(el => el.dataset.rowId === active.current));
     let pos = target, frame = 0, step = 1, shown = -1, fit = 1;
@@ -57,13 +73,19 @@ export function useSitterLoop(
     };
     const measure = () => {
       const h = Math.max(...cards.map(el => el.offsetHeight));
-      const space = innerHeight - node.getBoundingClientRect().top - scrollY - 12;
-      fit = options.scale * Math.min(1, Math.max(.88, (space - 16) / h));
+      const space = roomBelow(node);
+      fit = Math.min(1, Math.max(options.least, (space - (n > 1 ? 40 : 8)) / h));
       step = Math.max(24, h * fit * options.spread);
-      node.style.height = Math.ceil(Math.max(h * fit + 16, space)) + "px";
+      const height = Math.ceil(Math.max(h * fit + (n > 1 ? 40 : 8), space));
+      node.style.height = height + "px";
+      /* The front card starts the column, below just what shows of the card
+         before it: nothing for one or two, a third of a card in a longer
+         loop — less when the window is short. */
+      const above = n > 2 ? h * fit * (options.spread - .065) : 4;
+      node.style.setProperty("--loop-center", `${Math.round(h * fit / 2 + Math.min(4 + above, Math.max(4, (height - h * fit) * .36)))}px`);
       render();
     };
-    const go = (destination: number, focus = false) => {
+    const go = (destination: number, { focus = false, tell }: { focus?: boolean; tell?: "onSettle" | "onPick" } = {}) => {
       cancelAnimationFrame(frame);
       target = destination;
       active.current = cards[wrap(target)].dataset.rowId;
@@ -74,13 +96,16 @@ export function useSitterLoop(
         delete node.dataset.moving;
         render();
         if (focus) cards[target].querySelector<HTMLButtonElement>("h2 button")?.focus({ preventScroll: true });
+        /* Once it has landed: a quick run through the cards says one thing. */
+        if (tell === "onSettle") heard.current.onSettle?.(active.current!);
       };
-      if (still() || Math.abs(start - target) < .001) return finish();
+      if (tell === "onPick") heard.current.onPick?.(active.current!);
+      if (motionReduced() || Math.abs(start - target) < .001) return finish();
       node.dataset.moving = "";
       const tick = (now: number) => {
-        const t = Math.max(0, (now - began) / 335);
+        const t = Math.max(0, (now - began) / MOTION.cards);
         if (t >= 1) return finish();
-        pos = target + (start - target) * (1 - t) ** 3;
+        pos = start + (target - start) * settle(t);
         render();
         frame = requestAnimationFrame(tick);
       };
@@ -88,7 +113,7 @@ export function useSitterLoop(
     };
     navigate.current = (row, focus) => {
       const i = cards.indexOf(row);
-      if (i >= 0) go(i + n * Math.round((pos - i) / n), focus);
+      if (i >= 0) go(i + n * Math.round((pos - i) / n), { focus });
     };
 
     // No idle timer or animation lock. Ignore the momentum tail of one input.
@@ -107,7 +132,7 @@ export function useSitterLoop(
         (gap > 30 && Math.abs(dy) > Math.max(18, Math.abs(previous) * 3));
       previous = dy;
       last = e.timeStamp;
-      if (fresh) go(target + Math.sign(dy));
+      if (fresh) go(target + Math.sign(dy), { tell: "onSettle" });
     };
     const down = (e: PointerEvent) => {
       if (n < 2 || e.button !== 0 || !e.isPrimary) return;
@@ -130,7 +155,7 @@ export function useSitterLoop(
         cancelAnimationFrame(frame);
         frame = 0;
       }
-      if (still()) return;
+      if (motionReduced()) return;
       pos = drag.origin + Math.max(-1, Math.min(1, dy * options.sensitivity / step));
       if (!frame) frame = requestAnimationFrame(() => { frame = 0; render(); });
     };
@@ -144,21 +169,27 @@ export function useSitterLoop(
       suppressClick = true;
       delete node.dataset.dragging;
       const dy = gesture.y - e.clientY;
-      go(target + (e.type === "pointerup" && Math.abs(dy) >= 28 ? Math.sign(dy) : 0));
+      go(target + (e.type === "pointerup" && Math.abs(dy) >= 28 ? Math.sign(dy) : 0), { tell: "onSettle" });
     };
     const click = (e: MouseEvent) => {
       if (suppressClick && e.detail) {
         e.preventDefault();
         e.stopPropagation();
         suppressClick = false;
+        return;
       }
+      /* The cards behind are inert: a press on what shows of one lands on
+         the list, and brings that card to the front. */
+      if (e.target !== node || !e.detail || n < 2) return;
+      const front = cards[wrap(target)].getBoundingClientRect();
+      const side = e.clientY < front.top ? -1 : e.clientY > front.bottom ? 1 : 0;
+      if (side && e.clientX > front.left && e.clientX < front.right) go(target + side, { tell: "onPick" });
     };
     const key = (e: KeyboardEvent) => {
       if (n < 2 || !["ArrowDown", "ArrowUp"].includes(e.key)) return;
       e.preventDefault();
-      if (!e.repeat && !drag?.moved) go(target + (e.key === "ArrowDown" ? 1 : -1));
+      if (!e.repeat && !drag?.moved) go(target + (e.key === "ArrowDown" ? 1 : -1), { tell: "onSettle" });
     };
-    const preference = () => go(target);
     const controller = new AbortController();
     const { signal } = controller;
     node.addEventListener("wheel", wheel, { passive: false, signal });
@@ -171,7 +202,6 @@ export function useSitterLoop(
     node.addEventListener("dragstart", e => e.preventDefault(), { signal });
     node.addEventListener("keydown", key, { signal });
     window.addEventListener("resize", measure, { signal });
-    media.addEventListener("change", preference, { signal });
     const resize = new ResizeObserver(measure);
     if (bar.current) resize.observe(bar.current);
     cards.forEach(el => resize.observe(el));
@@ -184,7 +214,7 @@ export function useSitterLoop(
       delete node.dataset.moving;
       delete node.dataset.dragging;
     };
-  }, [bar, ids, reduced, visible]);
+  }, [bar, ids, visible]);
 
   return { list, align, active };
 }

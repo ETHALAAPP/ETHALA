@@ -1,15 +1,34 @@
-import { getCommune, wilayaOfPlace, wilayaPosition } from "./algeria";
+import { checkLocation, getCommune, normalizeCommuneId, normalizeWilayaId, wilayaOfPlace, wilayaPosition } from "./algeria";
 import { ALGERIA_BOUNDARY } from "./algeria/boundary";
 import { haversineKm, nearestWilaya } from "./algeria/positions";
 
 export type LocationPoint = readonly [lat: number, lng: number];
-type PointMode = "gps" | "map";
-export type OwnerLocation = { mode: "administrative" } | { mode: PointMode; cell: string };
-export type SitterLocation = { mode: "administrative" } | { mode: PointMode; point: LocationPoint; confirmed: true };
+export type PointMode = "gps" | "map";
+/* ---------------------------------------------------------------------------
+   ONE PLACE MODEL, for an owner, a sitter and the account's own settings.
+
+     administrative   the wilaya, and the commune when it was given
+     cell             a place given by GPS or on the map, kept as the ~1.4 km
+                      area it falls in — the DEFAULT: the point itself is
+                      dropped, so nothing downstream can reveal it
+     precise          the point, only because the person asked for exactly
+                      that (`shared: "precise"`)
+
+   `shared: "precise"` is a statement made on the screen that says who will
+   see it. The `confirmed: true` points of ETHALA 1.1 meant something else
+   and are never read as this one: they fall back to the administrative area.
+   ------------------------------------------------------------------------ */
+export type PublicLocation =
+  | { mode: "administrative" }
+  | { mode: PointMode; cell: string }
+  | { mode: PointMode; point: LocationPoint; shared: "precise" };
+/** A place as a form holds it: `publicLocation` null until a way of giving it
+    was chosen (a wilaya read from elsewhere, not yet confirmed here). */
+export type GivenPlace = { wilayaCode: string | null; communeCode: string | null; publicLocation: PublicLocation | null };
 export type Placed = {
   wilayaCode?: string | null;
   communeCode?: string | null;
-  publicLocation?: OwnerLocation | SitterLocation | null;
+  publicLocation?: PublicLocation | null;
 };
 export type PublicPoint = {
   point: LocationPoint;
@@ -80,7 +99,8 @@ function cellArea(cell: string): PublicPoint | null {
   return { point, radiusM, precision: "area" };
 }
 
-export function ownerLocation(point: LocationPoint, mode: PointMode): OwnerLocation | null {
+/** The area around a point: what a place becomes unless asked otherwise. */
+export function approximateLocation(point: LocationPoint, mode: PointMode): PublicLocation | null {
   if (!isInAlgeria(point)) return null;
   const band = point[0] >= GRID_ORIGIN ? "north" : "south";
   const [h, w] = GRID[band];
@@ -88,33 +108,49 @@ export function ownerLocation(point: LocationPoint, mode: PointMode): OwnerLocat
   return cellArea(cell) && { mode, cell };
 }
 
-export function sitterLocation(point: LocationPoint, mode: PointMode, confirmed: boolean): SitterLocation | null {
-  return confirmed && isInAlgeria(point) ? { mode, point: [point[0], point[1]], confirmed: true } : null;
+const metre = (deg: number) => Math.round(deg * 1e5) / 1e5;
+
+/** The exact point. `agreed` is the person's own choice on that screen. */
+export function preciseLocation(point: LocationPoint, mode: PointMode, agreed: boolean): PublicLocation | null {
+  return agreed && isInAlgeria(point) ? { mode, point: [metre(point[0]), metre(point[1])], shared: "precise" } : null;
 }
 
-function readLocation(value: unknown) {
+/** A place out of storage, or null when it is not one this build wrote. */
+export function restorePublicLocation(value: unknown): PublicLocation | null {
   if (!value || typeof value !== "object") return null;
-  const { mode, cell, point, confirmed } = value as Record<string, unknown>;
-  if (mode !== "administrative" && mode !== "gps" && mode !== "map") return null;
-  return { mode, cell, point, confirmed } as const;
-}
-
-export function restoreOwnerLocation(value: unknown): OwnerLocation | null {
-  const location = readLocation(value);
-  if (!location) return null;
-  if (location.mode === "administrative") return { mode: location.mode };
-  const { mode, cell } = location;
-  return typeof cell === "string" && cellArea(cell) ? { mode, cell } : null;
-}
-
-export function restoreSitterPoint(value: unknown): SitterLocation | null {
-  const location = readLocation(value);
-  if (!location) return null;
-  if (location.mode === "administrative") return { mode: location.mode };
-  const { mode, point, confirmed } = location;
+  const { mode, cell, point, shared } = value as Record<string, unknown>;
+  if (mode === "administrative") return { mode };
+  if (mode !== "gps" && mode !== "map") return null;
+  if (typeof cell === "string") return cellArea(cell) ? { mode, cell } : null;
   return Array.isArray(point) && point.length === 2 && typeof point[0] === "number" && typeof point[1] === "number"
-    ? sitterLocation([point[0], point[1]], mode, confirmed === true)
+    ? preciseLocation([point[0], point[1]], mode, shared === "precise")
     : null;
+}
+
+/** A form's place out of a draft: whole and coherent, or null. */
+export function restoreGivenPlace(value: unknown): GivenPlace | null {
+  if (!value || typeof value !== "object") return null;
+  const { wilayaCode, communeCode, publicLocation } = value as Record<string, unknown>;
+  const place = {
+    wilayaCode: normalizeWilayaId(typeof wilayaCode === "string" ? wilayaCode : null),
+    communeCode: normalizeCommuneId(typeof communeCode === "string" ? communeCode : null),
+  };
+  return checkLocation(place, { wilayaRequired: false }) ? null : { ...place, publicLocation: restorePublicLocation(publicLocation) };
+}
+
+/** The account's own place, the one Paramètres › Localisation shows. */
+export const accountPlace = (account: { wilayaId: string | null; communeId: string | null; location?: PublicLocation | null } | null): GivenPlace => ({
+  wilayaCode: account?.wilayaId ?? null,
+  communeCode: account?.communeId ?? null,
+  publicLocation: account?.location ?? null,
+});
+
+/** The same place, offered as the start of a form that will show it to other
+    people: « exact » was agreed for the settings, never for them. */
+export function suggestedPlace(account: Parameters<typeof accountPlace>[0]): GivenPlace {
+  const place = accountPlace(account);
+  const exact = place.publicLocation;
+  return exact && "point" in exact ? { ...place, publicLocation: approximateLocation(exact.point, exact.mode) } : place;
 }
 
 export function publicPoint(place: Placed): PublicPoint | null {
@@ -123,7 +159,7 @@ export function publicPoint(place: Placed): PublicPoint | null {
     if ("cell" in value) {
       const area = cellArea(value.cell);
       if (area) return area;
-    } else if (value.confirmed === true && isInAlgeria(value.point)) {
+    } else if (value.shared === "precise" && isInAlgeria(value.point)) {
       return { point: value.point, precision: "precise" };
     }
   }
@@ -135,6 +171,12 @@ export function publicPoint(place: Placed): PublicPoint | null {
   // Older records keep their original wilaya map reference and commune label.
   const point = wilayaPosition(wilaya);
   return point && isInAlgeria(point) ? { point, precision: "wilaya" } : null;
+}
+
+/** The point the person gave themselves, precise or approximate. A place given
+    as a wilaya and a commune already says its precision in its own words. */
+export function sharedPoint(place: Placed): PublicPoint | null {
+  return place.publicLocation && place.publicLocation.mode !== "administrative" ? publicPoint(place) : null;
 }
 
 export function pointWilaya(point: LocationPoint): string | null {

@@ -7,6 +7,7 @@ import { clearDraft, saveDraftFields, useDraftField } from "./use-form-draft";
 import { useRequestWhen } from "./use-request-when";
 import { useRequestPets } from "./use-request-pets";
 import { requestPreview, useRequestDelivery } from "./use-request-delivery";
+import { EASE_MOVE, MOTION, motionReduced } from "@/lib/motion";
 
 export type BookingStep = 0 | 1 | 2;
 export type ProfileBooking = ReturnType<typeof useProfileBooking>;
@@ -48,12 +49,15 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
   const panel = useRef<HTMLElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
   const leaving = useRef<Animation[]>([]);
+  /* The last panel asked for: a second tap mid-fade turns back, never waits. */
+  const wanted = useRef(open);
 
   // Fade only the rows. The card and the step rail keep their own geometry.
   function switchPanel(next: boolean) {
+    wanted.current = next;
     const stack = panel.current?.querySelector<HTMLElement>("[data-panel-scroll]");
     if (!stack || !matchMedia("(min-width: 1024px)").matches ||
-      state.preferences.reduceMotion || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      motionReduced()) {
       setOpen(next);
       return;
     }
@@ -67,7 +71,12 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
     leaving.current = animations;
     // The document timeline can pause in a background preview.
     window.setTimeout(() => {
-      if (stack.isConnected && leaving.current === animations) setOpen(next);
+      if (!stack.isConnected || leaving.current !== animations) return;
+      if (wanted.current === open) {
+        leaving.current = [];
+        animations.forEach(animation => animation.reverse());
+        animations.forEach(animation => animation.finished.then(() => animation.cancel(), () => {}));
+      } else setOpen(wanted.current);
     }, fadeDuration);
   }
 
@@ -78,7 +87,7 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
     const rows = panel.current?.querySelectorAll("[data-panel-scroll] > *");
     rows?.forEach(row => row.animate(
       [{ opacity: 0, translate: open ? "0 8px" : "0 -8px" }, { opacity: 1, translate: "0 0" }],
-      { duration: 280, easing: "cubic-bezier(.22,.78,.25,1)" },
+      { duration: MOTION.panel, easing: EASE_MOVE },
     ));
   }, [open]);
 

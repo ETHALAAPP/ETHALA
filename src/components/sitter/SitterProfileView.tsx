@@ -13,6 +13,7 @@ import { AcceptedAnimals, HostingConditions, ProfileSection, Restrictions, Servi
 import { sitterPortfolio, sitterReviews } from "@/data/repository";
 import { isAbsenceReason, type MatchReason } from "@/data/criteria";
 import { placeName } from "@/data/algeria";
+import { sharedPoint } from "@/data/location";
 import { CARE_UNIT_KEY, localized, type DateRange, type SitterProfile } from "@/data/types";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useAction } from "@/hooks/use-action";
@@ -103,6 +104,7 @@ export default function SitterProfileView({
         const name = placeName(sitter, lng);
         return name ? t("location.wilayaOnly", { name }) : null;
       })();
+  const given = sharedPoint(sitter);
   const headline = localized(sitter.headline, lng);
   const about = localized(sitter.about, lng);
   /* Two shapes, because "surtout avec : ." is not a sentence. */
@@ -145,12 +147,12 @@ export default function SitterProfileView({
               <bdi>{sitter.publicName}</bdi>
             </Heading>
             {location && (
-              <p data-shared="location" className="mt-1 flex items-center gap-1.5 text-base text-muted-foreground">
-                <MapPin className="size-4 shrink-0" aria-hidden="true" />
-                <bdi>{location}</bdi>
-                {sitter.publicLocation && sitter.publicLocation.mode !== "administrative" && sitter.publicLocation.confirmed && (
-                  <span>· {t("locationPicker.precision.precise")}</span>
-                )}
+              <p data-shared="location" className="mt-1 flex items-start gap-1.5 text-base text-muted-foreground">
+                <MapPin className="mt-1 size-4 shrink-0" aria-hidden="true" />
+                <span className="min-w-0">
+                  <bdi>{location}</bdi>
+                  {given && <span className="block text-sm">{t(`locationPicker.precision.${given.precision}`)}</span>}
+                </span>
               </p>
             )}
             <p className="mt-2 flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">

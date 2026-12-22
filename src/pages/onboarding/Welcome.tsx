@@ -17,6 +17,7 @@ import { LOGIN_PATH, afterSignInPath, entryChoicePath, hasSession } from "@/data
 import { useDemo } from "@/state/demo/context";
 import "@/components/entry/welcome.css";
 import "@/components/entry/welcome-motion.css";
+import { motionReduced } from "@/lib/motion";
 
 export default function Welcome() {
   const { t } = useTranslation();
@@ -39,11 +40,10 @@ export default function Welcome() {
   function showJourneys() {
     const section = document.getElementById("journeys");
     if (!section) return;
-    const reduce = state.preferences.reduceMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // Align the full section without the app's sticky-header scroll padding.
     const top = window.scrollY + section.getBoundingClientRect().top;
     section.focus({ preventScroll: true });
-    window.scrollTo({ top, behavior: reduce ? "instant" : "smooth" });
+    window.scrollTo({ top, behavior: motionReduced() ? "instant" : "smooth" });
   }
 
   return (

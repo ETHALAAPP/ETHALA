@@ -221,7 +221,7 @@
   border-radius: inherit;
   background: var(--surface);
   box-shadow: 0 2px 4px rgb(11 75 70 / .025), 0 9px 22px -12px rgb(11 75 70 / .16);
-  transition: transform var(--reveal-duration, 430ms) cubic-bezier(.2,.8,.2,1);
+  transition: transform var(--reveal-duration, 430ms) var(--ease-move);
 }
 .journey-sitter { --surface: #e0eee7; --hover-surface: #c7dfd3; }
 .journey-panel h3 {

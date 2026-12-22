@@ -8,12 +8,13 @@ import ConfirmAction from "@/components/shared/ConfirmAction";
 import OptionGroup from "@/components/shared/OptionGroup";
 import { LIST_GROUP, REGISTER_ROW } from "@/components/shared/register";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
-import AreaFields from "@/components/explore/AreaFields";
+import PlaceField from "@/components/explore/PlaceField";
 import { DemoNotice } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { checkLocation, placeName } from "@/data/algeria";
+import { accountPlace, sharedPoint, type GivenPlace } from "@/data/location";
 import { APP_BUILD, APP_STAGE, APP_VERSION, LICENSES } from "@/data/app-info";
 import { WELCOME_PATH, sitterVisibility } from "@/data/navigation";
 import { ESSENTIAL_TOPICS, OPTIONAL_TOPICS, topicEnabled, type NotificationTopic } from "@/data/preferences";
@@ -21,6 +22,7 @@ import { isPubliclyListed, sitterNameFor } from "@/data/repository";
 import { PHONE_PREFIX } from "@/data/types";
 import { SUPPORTED_LOCALES, hasExplicitLocale, setLocale, type AppLocale } from "@/i18n";
 import { clearFormDrafts } from "@/hooks/use-form-draft";
+import { forgetViews } from "@/lib/view-memory";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useAction } from "@/hooks/use-action";
 import { useSave } from "@/hooks/use-save";
@@ -151,7 +153,7 @@ function Expandable({ label, line, children, defaultOpen = false }: {
         </span>
         <ChevronDown
           aria-hidden="true"
-          className={cn("size-5 shrink-0 text-muted-foreground transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none", open && "rotate-180")}
+          className={cn("size-5 shrink-0 text-muted-foreground transition-transform duration-300 ease-move motion-reduce:transition-none", open && "rotate-180")}
         />
       </button>
       <Disclosure measured id={id} open={open} className="px-1 pb-1 pt-3">
@@ -431,17 +433,17 @@ function LocationPrefs() {
   const locale = useAppLocale();
   const { state } = useDemo();
   const account = state.account;
+  const given = accountPlace(account);
   const geo = usePermission("geolocation");
-  const save = useSave({ watch: (s) => s.account && { wilayaId: s.account.wilayaId, communeId: s.account.communeId } });
-  const [place, setPlace] = useState({ wilayaCode: account?.wilayaId ?? null, communeCode: account?.communeId ?? null });
+  const save = useSave({ watch: (s) => s.account && { wilayaId: s.account.wilayaId, communeId: s.account.communeId, location: s.account.location ?? null } });
+  const [place, setPlace] = useState<GivenPlace>(given);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string>();
   /* The fields open on demand, as on the animal's profile: the saved area is
      what the section shows first. */
   const [editing, setEditing] = useState(false);
-  const current = account?.wilayaId
-    ? placeName({ wilayaCode: account.wilayaId, communeCode: account.communeId ?? null }, locale)
-    : null;
+  const current = placeName(given, locale);
+  const shown = sharedPoint(given);
 
   const submit = (force = false) => {
     if (checkLocation(place, { wilayaRequired: false })) {
@@ -451,7 +453,7 @@ function LocationPrefs() {
     const result = save.save(
       (base) =>
         base.account
-          ? { type: "setAccount", account: { ...base.account, wilayaId: place.wilayaCode, communeId: place.communeCode } }
+          ? { type: "setAccount", account: { ...base.account, wilayaId: place.wilayaCode, communeId: place.communeCode, location: place.publicLocation } }
           : null,
       { force },
     );
@@ -468,9 +470,11 @@ function LocationPrefs() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="min-w-0 text-ui font-medium text-foreground">
               <bdi>{current ?? t("settings.location.noArea")}</bdi>
+              {shown && <span className="block text-sm font-normal text-muted-foreground">{t(`locationPicker.precision.${shown.precision}`)}</span>}
             </p>
             <Button type="button" variant="surface" aria-expanded={editing} aria-controls="loc-area-fields" onClick={() => {
               setEditing((v) => !v);
+              setPlace(given);
               setSaved(false);
             }}>
               <Pencil aria-hidden="true" />
@@ -485,18 +489,14 @@ function LocationPrefs() {
             )}
           </FeedbackReveal>
           <Disclosure measured id="loc-area-fields" open={editing} className="space-y-4 pt-4">
-          <AreaFields
-            locale={locale}
-            wilayaCode={place.wilayaCode}
-            communeCode={place.communeCode}
+          <PlaceField
+            value={place}
             onChange={(next) => {
               setPlace(next);
               setSaved(false);
               setError(undefined);
             }}
-            wilayaLabel={t("ownerAccount.wilayaLabel")}
-            wilayaPlaceholder={t("need.location.wilayaPlaceholder")}
-            communeLabel={t("need.location.communeLabel")}
+            purpose="account"
             anyCommuneLabel={t("ownerAccount.communeUnspecified")}
             anyWilayaLabel={t("settings.location.noArea")}
             error={error}
@@ -508,7 +508,7 @@ function LocationPrefs() {
             <Button type="button" variant="ghost" onClick={() => {
               setEditing(false);
               setError(undefined);
-              setPlace({ wilayaCode: account?.wilayaId ?? null, communeCode: account?.communeId ?? null });
+              setPlace(given);
             }}>
               {t("common.cancel")}
             </Button>
@@ -657,7 +657,9 @@ function AccountManagement() {
   }, [hash]);
 
   const signOut = () => {
-    if (commit({ type: "signOut" }).ok) navigate(WELCOME_PATH, { replace: true });
+    if (!commit({ type: "signOut" }).ok) return;
+    navigate(WELCOME_PATH, { replace: true });
+    forgetViews();
   };
   /* Everything this browser holds, gone — and confirmed gone before saying
      so (A-02). There is no server copy to delete, and the dialog says so. */
@@ -665,6 +667,7 @@ function AccountManagement() {
     if (!erase.save({ type: "reset" })) return;
     clearFormDrafts();
     navigate(WELCOME_PATH, { replace: true });
+    forgetViews();
   };
 
   return (

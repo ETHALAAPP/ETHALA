@@ -84,12 +84,12 @@ export default function BriefCapsule({
       </span>
       <span
         aria-hidden="true"
-        className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-colors group-hover:bg-primary-hover"
+        className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-secondary px-3.5 text-sm font-semibold text-secondary-foreground transition-colors group-hover:bg-secondary-hover"
       >
         <SlidersHorizontal className="size-4" />
         <span className="hidden min-[360px]:inline">{actionText}</span>
         {count > 0 && (
-          <span className="flex size-5 items-center justify-center rounded-full bg-primary-foreground text-xs font-bold text-primary">
+          <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
             {count}
           </span>
         )}

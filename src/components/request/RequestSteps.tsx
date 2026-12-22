@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
-import { useSitterPlace } from "@/components/explore/explore-format";
+import { usePlaceLabel } from "@/components/explore/explore-format";
 import { Rail, type KnotState } from "@/components/shared/Rail";
 import { ACTION_LINK } from "@/components/shared/link-styles";
 import type { CareType, DateRange, SitterProfile } from "@/data/types";
@@ -40,7 +40,7 @@ export default function RequestSteps({
 }) {
   const { t } = useTranslation();
   const lng = useAppLocale();
-  const place = useSitterPlace()(sitter);
+  const place = usePlaceLabel()(sitter);
 
   const whenState: KnotState = stage === "when" ? "current" : "done";
   const petState: KnotState = stage === "when" ? "upcoming" : petName ? "done" : "current";

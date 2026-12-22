@@ -23,20 +23,20 @@
 .animal-ghost * { animation: none !important; transition: none !important; }
 .animal-ghost[data-leaving] {
   transform-origin: 50% 30%;
-  animation: animal-ghost-out 380ms cubic-bezier(.32,.72,0,1) forwards;
+  animation: animal-ghost-out 380ms var(--ease-drawer) forwards;
 }
 @keyframes animal-ghost-out {
   to { opacity: 0; transform: scale(.94); filter: blur(6px); }
 }
 .animal-workspace[data-swap] .animal-master > :not(.animal-ghost) {
-  animation: animal-arrive 520ms cubic-bezier(.32,.72,0,1) 220ms both;
+  animation: animal-arrive 520ms var(--ease-drawer) 220ms both;
 }
 @keyframes animal-arrive {
   from { opacity: 0; transform: translateY(14px) scale(.98); }
 }
 /* Keep the trigger in its original slot while the picker opens over the form. */
 [data-panel-flow]:has([data-map-slot]) {
-  --map-motion: 420ms cubic-bezier(.32,.72,0,1);
+  --map-motion: 420ms var(--ease-drawer);
 }
 [data-map-slot] { position: relative; }
 [data-map-slot] > button {
@@ -116,7 +116,7 @@
 @media (min-width: 1024px) {
   .animal-toolbar { padding-block: 8px calc(2rem + 1.375 * .875rem); }
   .animal-workspace {
-    --split-motion: var(--navigation-duration) cubic-bezier(.65,0,.35,1);
+    --split-motion: var(--navigation-duration) var(--ease-draw);
     --center-offset: calc(70% + 22.4px);
   }
   .animal-workspace:dir(rtl) { --center-offset: calc(-70% - 22.4px); }
@@ -142,11 +142,6 @@
     clip-path: inset(0 round 24px);
     opacity: 1;
   }
-}
-/* The loop's centre sits 58px above the midpoint. On short screens let
-   the top of the card use the space below the add action. */
-@media (max-height: 780px) {
-  .animal-master .sitter-list { overflow: visible; clip-path: inset(-52px 0 0); }
 }
 .animal-card .sitter-portrait { border-radius: 16%; width: min(152px, 46%); }
 .animal-card .sitter-rate { text-align: center; font-weight: 600; }

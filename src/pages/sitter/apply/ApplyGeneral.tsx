@@ -5,7 +5,7 @@ import { Navigate, useLocation, useNavigate } from "react-router-dom";
 
 import FlowScreen from "@/components/shared/FlowScreen";
 import { FieldShell } from "@/components/shared/fields";
-import AreaFields from "@/components/explore/AreaFields";
+import PlaceField from "@/components/explore/PlaceField";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
 import { DemoLine } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
@@ -19,7 +19,8 @@ import {
   oldEnough,
   type GeneralInfo,
 } from "@/data/admission";
-import { checkLocation, normalizeCommuneId, normalizeWilayaId, wilayaOfPlace } from "@/data/algeria";
+import { checkLocation, wilayaOfPlace } from "@/data/algeria";
+import { suggestedPlace, restoreGivenPlace, type GivenPlace } from "@/data/location";
 import { cameFromDashboard } from "@/data/sitter-sections";
 import { useDraftField } from "@/hooks/use-form-draft";
 import { useAppLocale } from "@/hooks/use-locale";
@@ -34,7 +35,7 @@ import { toISODate, today } from "@/utils/dates";
 
      1. missing legal name or date of birth (private)
      2. missing phone or corrections to stored contact information (private)
-     3. wilaya and optional commune (public once activated)
+     3. the area served, as precise as they choose (public once activated)
 
    What stays private is said on the screen that asks for it, every time. The
    public name is derived (first name and initial) and never typed twice.
@@ -347,18 +348,15 @@ export function ApplyContact() {
 const AREA_SCOPE = "sitter-location";
 
 /**
- * Where the sitter offers their services — the wilaya, and the commune when
- * they want to give it.
+ * Where the sitter offers their services, given as every place in ETHALA is
+ * (`PlaceField`): GPS, the map, or the wilaya and commune.
  *
- * ETHALA 1.2: ADMINISTRATIVE ONLY. The application never asks for an address
- * or a device position (the brief: « no exact address/GPS »); what becomes
- * public after approval is the wilaya and, if chosen, the commune. A precise
- * point saved under 1.1 is replaced by the administrative area on the next
- * save here. `checkLocation` is the rule, shared with every location form.
+ * What becomes public after approval is what they chose here: the wilaya and
+ * commune, the approximate area around a point (the default), or the exact
+ * point when they ask for exactly that. An address is never asked.
  */
 export function ApplyArea() {
   const { t } = useTranslation();
-  const locale = useAppLocale();
   const { state } = useDemo();
   const profile = state.sitter?.profile;
   const save = useSave({
@@ -369,24 +367,14 @@ export function ApplyArea() {
     },
   });
   const next = useNext(null);
-  const [location, setLocation] = useDraftField<{ wilayaCode: string | null; communeCode: string | null }>(
+  /* The profile's own area, else the place already in the settings. */
+  const [place, setPlace] = useDraftField<GivenPlace>(
     AREA_SCOPE,
     "location",
-    () => ({
-      wilayaCode: profile ? wilayaOfPlace(profile) : null,
-      communeCode: profile?.communeCode || null,
-    }),
-    {
-      validate: (raw) => {
-        if (typeof raw !== "object" || raw === null) return null;
-        const r = raw as { wilayaCode?: unknown; communeCode?: unknown };
-        const value = {
-          wilayaCode: normalizeWilayaId(typeof r.wilayaCode === "string" ? r.wilayaCode : null),
-          communeCode: normalizeCommuneId(typeof r.communeCode === "string" ? r.communeCode : null),
-        };
-        return checkLocation(value, { wilayaRequired: false }) ? null : value;
-      },
-    },
+    () => (profile && wilayaOfPlace(profile)
+      ? { wilayaCode: wilayaOfPlace(profile), communeCode: profile.communeCode || null, publicLocation: profile.publicLocation ?? null }
+      : suggestedPlace(state.account)),
+    { validate: restoreGivenPlace },
   );
   const [error, setError] = useState<string>();
   const wilayaRef = useRef<HTMLButtonElement>(null);
@@ -396,19 +384,20 @@ export function ApplyArea() {
   if (admission) return <Navigate to={admission} replace state={{ guided: true }} />;
 
   const submit = (force: boolean) => {
-    const problem = checkLocation(location, { wilayaRequired: true });
+    const problem = checkLocation(place, { wilayaRequired: true });
     if (problem) {
       setError(t(problem === "wilayaRequired" ? "sitterFlow.location.wilayaRequired" : "location.invalid"));
-      wilayaRef.current?.focus();
+      // `PlaceField` unfolds the wilaya on an error; then it takes the focus.
+      requestAnimationFrame(() => wilayaRef.current?.focus());
       return;
     }
     const done = save.save(
       {
         type: "patchSitterProfile",
         patch: {
-          wilayaCode: location.wilayaCode!,
-          communeCode: location.communeCode ?? "",
-          publicLocation: { mode: "administrative" },
+          wilayaCode: place.wilayaCode!,
+          communeCode: place.communeCode ?? "",
+          publicLocation: place.publicLocation ?? { mode: "administrative" },
         },
       },
       { force },
@@ -419,7 +408,7 @@ export function ApplyArea() {
   return (
     <GeneralStep
       step={3}
-      ready={!checkLocation(location, { wilayaRequired: true })}
+      ready={!checkLocation(place, { wilayaRequired: true })}
       title={t("sitterFlow.location.title")}
       intro={t("admission.general.areaIntro")}
       backTo="/sitter/profile"
@@ -427,18 +416,14 @@ export function ApplyArea() {
       save={save}
       onSubmit={submit}
     >
-      <AreaFields
-        locale={locale}
-        wilayaCode={location.wilayaCode}
-        communeCode={location.communeCode}
-        wilayaRef={wilayaRef}
+      <PlaceField
+        value={place}
         onChange={(value) => {
-          setLocation(value);
+          setPlace(value);
           setError(undefined);
         }}
-        wilayaLabel={t("need.location.wilayaLabel")}
-        wilayaPlaceholder={t("need.location.wilayaPlaceholder")}
-        communeLabel={t("need.location.communeLabel")}
+        purpose="sitter"
+        wilayaRef={wilayaRef}
         anyCommuneLabel={t("sitterFlow.location.noCommune")}
         help={t("admission.general.areaPrivacy")}
         error={error}

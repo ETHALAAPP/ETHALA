@@ -66,22 +66,17 @@ export default function Layout() {
   const [backSlot, setBackSlot] = useState<HTMLElement | null>(null);
   const [routeReady, setRouteReady] = useState(false);
 
-  /* A new screen starts at its top. React Router resets nothing, so a tab
-     tapped from far down a long list opened its destination part-way down
-     (Audit 1.3 LOT 04 review). Back and Forward (POP) keep the browser's own
-     scroll restoration.
-     ETHALA 1.5: only a NEW screen. A screen that rewrites its own address
-     (filters, List/Map — a replace on the same path) right after a Back or a
-     reload changed `navigationType` alone, and that jumped the page to its
-     top and pulled focus to the heading mid-task. */
+  /* Where a screen stands on arrival — its top, or where it was left — is
+     the router's (`placeScreen`). Here: the focus. Only for a NEW screen: one
+     that rewrites its own address (filters, List/Map) right after a Back or a
+     reload changes `navigationType` alone, mid-task. */
   /* Null until the first run: arriving in the shell from a flow screen is a new screen too. */
   const shownPath = useRef<string | null>(null);
   useEffect(() => {
     if (shownPath.current === pathname) return;
     shownPath.current = pathname;
     if (navigationType === "POP" || inPlace) return;
-    window.scrollTo({ top: 0, behavior: "auto" });
-    /* …and focus moves to its heading, as FlowScreen does for every step: a
+    /* The focus moves to its heading, as FlowScreen does for every step: a
        screen-reader user hears where they arrived instead of nothing, and a
        keyboard user's next Tab starts in the new screen. Screens load on
        demand now, so the heading may need a few frames to exist. No visible
@@ -147,7 +142,7 @@ export default function Layout() {
         navContext={navContext}
         backSlot={setBackSlot}
       />
-      <main className="flex-1">
+      <main className="flex-1 pb-[var(--nav-space)]">
         {/* Inside the shell, so the header and the bar stay put while a
             screen's code loads — only the page area waits. Keyed on the path
             so each arrival plays the one entrance (`page-in`: 6px rise, 220ms

@@ -14,7 +14,7 @@ import { useAppLocale } from "@/hooks/use-locale";
 import { cn } from "@/lib/utils";
 
 import { FoodBadge, ServiceBadges } from "./SitterBadges";
-import { initialsOf, useSitterPlace } from "./explore-format";
+import { initialsOf, usePlaceLabel } from "./explore-format";
 
 
 
@@ -32,7 +32,7 @@ const ExploreRow = forwardRef<HTMLLIElement, {
 }>(function ExploreRow({ result, care, reasons, search, selected, hot, onSelect, onHover, onLeave }, ref) {
   const { t } = useTranslation();
   const lng = useAppLocale();
-  const placeOf = useSitterPlace("card");
+  const placeOf = usePlaceLabel("card");
   const navigate = useNavigate();
   const { key: resultsKey } = useLocation();
   const { sitter, compat } = result;

@@ -50,7 +50,7 @@ export default function Header({
   const { pathname } = useLocation();
   const { state } = useDemo();
   const all = workspaceDestinations(workspace, navContext);
-  const choose = useWorkspaceTab(workspace);
+  const tab = useWorkspaceTab(workspace);
   const navigable = isNavigable(all);
   const destinations = navigable ? all : [];
   const signedIn = hasSession(state);
@@ -116,7 +116,7 @@ export default function Header({
                   aria-hidden="true"
                   className={cn(
                     "absolute inset-y-1 left-0 -z-10 rounded-full bg-primary-soft",
-                    capsule.instant ? "transition-[opacity] duration-200" : "transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none",
+                    capsule.instant ? "transition-[opacity] duration-200" : "transition-[transform,width,opacity] duration-300 ease-move motion-reduce:transition-none",
                     capsule.hidden && "opacity-0",
                   )}
                   style={{ width: capsule.width, transform: `translateX(${capsule.x}px)` }}
@@ -129,9 +129,7 @@ export default function Header({
                 return (
                   <li key={to}>
                     <Link
-                      to={to === "/" ? "/?view=explore" : to}
-                      onClick={choose}
-                      aria-current={isActive ? "page" : undefined}
+                      {...tab(destination)}
                       aria-label={badge > 0 && badgeLabelKey ? t(badgeLabelKey, { count: badge }) : undefined}
                       className={cn(
                         "inline-flex h-11 items-center gap-1.5 rounded-full px-2 lg:gap-2 lg:px-4 text-sm transition-colors duration-150",

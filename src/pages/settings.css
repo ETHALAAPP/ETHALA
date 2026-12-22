@@ -2,7 +2,7 @@
    (the booking panel's step motion: 16px, 300ms, same curve). Further down:
    the new section rises from below; further up: it comes from above. */
 .settings-pane.page-in[data-step-motion] {
-  animation: screen-arrival 300ms cubic-bezier(.22,.78,.25,1) backwards;
+  animation: screen-arrival 300ms var(--ease-move) backwards;
 }
 .settings-pane.page-in[data-step-motion="advance"] { --arrival-y: 16px; --arrival-x: 0px; }
 .settings-pane.page-in[data-step-motion="retreat"] { --arrival-y: -16px; --arrival-x: 0px; }

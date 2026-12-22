@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { REQUEST_TABS, WELCOME_PATH, hasSession, postPath, requestsTabFrom, type RequestsTab } from "@/data/navigation";
 import { findPost, postsPublished, proposalsReceived, requestsSent } from "@/data/repository";
 import { proposalAwaitsOwner } from "@/data/publications";
+import { useScreenView } from "@/hooks/use-screen-view";
 import { useDemo } from "@/state/demo/context";
 import { toISODate, today } from "@/utils/dates";
 
@@ -35,7 +36,8 @@ const LIVE = new Set(["pending", "open", "accepted"]);
 export default function OwnerRequests() {
   const { t } = useTranslation();
   const { state } = useDemo();
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
+  const showView = useScreenView();
   const drafts = useDrafts();
 
   if (!hasSession(state)) return <Navigate to={WELCOME_PATH} replace />;
@@ -48,7 +50,7 @@ export default function OwnerRequests() {
   const pendingProposals = proposals.filter((p) => proposalAwaitsOwner(p, findPost(state, p.postId), toISODate(today()))).length;
   const fallback: RequestsTab = pendingProposals > 0 || (direct.length === 0 && posts.length === 0) ? "received" : "sent";
   const tab = requestsTabFrom(params, fallback);
-  const setTab = (next: RequestsTab) => setParams({ tab: next }, { replace: true, preventScrollReset: true });
+  const setTab = (next: RequestsTab) => showView(next, `?tab=${next}`);
 
   const directRow = (r: (typeof direct)[number]) => <DirectRequestRow key={r.id} request={r} to={`/owner/requests/${r.id}`} who="sitter" />;
   const postRow = (p: (typeof posts)[number]) => <PostRow key={p.id} post={p} to={postPath("owner", p.id)} />;

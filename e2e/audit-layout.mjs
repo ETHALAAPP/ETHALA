@@ -27,7 +27,7 @@
 
    Exit code is non-zero when anything other than `truncated` is found.
    ------------------------------------------------------------------------ */
-import { ACCOUNT, BASE, isoIn, launch, mockOpenFreeMap, publishedSitter, seedState } from "./lib.mjs";
+import { ACCOUNT, BASE, isoIn, launch, mockMapTiles, publishedSitter, seedState } from "./lib.mjs";
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
@@ -412,7 +412,7 @@ async function worker() {
     const { lang, width, screen } = jobs[next++];
     const [name, path, state, openFolds, drafts, entries] = screen;
     const context = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
-    await mockOpenFreeMap(context);
+    await mockMapTiles(context);
     await context.addInitScript(
       ({ lang, state, drafts, entries }) => {
         if (sessionStorage.getItem("__seeded")) return;

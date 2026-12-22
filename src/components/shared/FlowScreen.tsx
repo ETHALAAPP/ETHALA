@@ -92,16 +92,23 @@ export default function FlowScreen({
   const embedded = !!panel;
   const heading = useRef<HTMLHeadingElement>(null);
   const { fill, content } = useStepMotion(progress?.current, progress?.total);
-  const { pathname, state } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
+  const shown = useRef<string | null>(null);
   const guided = Boolean(progress) || /^\/(register|owner\/need|sitter\/apply)(\/|$)/.test(pathname);
 
   useEffect(() => {
     if (embedded) heading.current?.closest("[data-animal-profile]")?.scrollTo({ top: 0 });
-    else window.scrollTo({ top: 0, behavior: "auto" });
+    /* The next question of this same screen starts at its top. Arriving on
+       a screen is the router's (`placeScreen`). */
+    else if (shown.current === pathname) window.scrollTo({ top: 0, behavior: "instant" });
+    shown.current = pathname;
     /* No visible ring: `:focus-visible` also matches programmatic focus, so a
        ring would box the heading on every arrival including mouse ones — the
        same trade-off a skip link makes. */
     heading.current?.focus({ preventScroll: true });
+    // Only a new question moves the page, not the address on its own.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stepKey, title, embedded]);
 
   const measure = wide ? "max-w-[720px]" : "max-w-[560px]";
@@ -204,7 +211,7 @@ export default function FlowScreen({
                 "lg:mx-auto lg:grid lg:max-w-[1040px] lg:grid-cols-[17rem_minmax(0,40rem)] lg:items-start lg:justify-between lg:gap-x-12",
             )}
           >
-          <div ref={content} data-step-motion={state?.stepMotion} key={stepKey ?? title} className={cn("page-in mx-auto", measure, aside && "lg:col-start-2 lg:row-start-1 lg:mx-0 lg:max-w-none")}>
+          <div ref={content} data-step-motion={location.state?.stepMotion} key={stepKey ?? title} className={cn("page-in mx-auto", measure, aside && "lg:col-start-2 lg:row-start-1 lg:mx-0 lg:max-w-none")}>
             <div className="flex items-start gap-1.5">
               <h1
                 ref={heading}

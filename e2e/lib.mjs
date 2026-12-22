@@ -68,7 +68,7 @@ export async function open({ viewport = { width: 390, height: 844 }, lang = "en"
   const b = await launch();
   const context = await b.newContext({ viewport, deviceScaleFactor: 1, reducedMotion, serviceWorkers: "block" });
   /* Routine tests render a local style. Only the dedicated smoke uses live tiles. */
-  if (map === "mock") await mockOpenFreeMap(context);
+  if (map === "mock") await mockMapTiles(context);
   else if (typeof map === "function") await map(context);
   await context.addInitScript(
     ({ lang, state }) => {
@@ -105,23 +105,16 @@ export async function open({ viewport = { width: 390, height: 844 }, lang = "en"
   return { context, page };
 }
 
-/** A blank but valid style: the map initialises, draws its markers
-    (they are HTML, not tiles) and fires every event, with nothing fetched. */
-export const MOCK_STYLE = {
-  version: 8,
-  name: "ethala-test",
-  sources: {},
-  layers: [{ id: "background", type: "background", paint: { "background-color": "#E8EFEB" } }],
-};
+/** One 256 px tile standing for every OpenStreetMap tile: nothing is asked of
+    the real servers by a test (their policy forbids automated loads). */
+const MOCK_TILE = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAMAAABrrFhUAAAACVBMVEXy7+nZ08eq09+Pw8krAAAEt0lEQVR42uXdC3bCMAxEUUb7X3RLSymBfPyRbY0mG/C57xQIjotuEL9uuC29sHr9xQGwvj/E/UsDRPCvDBDCvzBADP+6AEH8ywJE8a8KEMa/KEAc/5oAgfxLAkTyrwgQyr8gQCz//ADB/NMDRPPPDhDOPzlAPP/cAAH9UwNE9M8MENI/MUBM/7wAQf3TAkT1zwoQ1j8pQFz/nACB/VMCRPbPCBDaPyFAbP/4AMH9wwNE948OEN4/OEB8/9gABP6hARj8IwNQ+AcG4PCPC0DiHxaAxT8qAI1/UAAe/5gARP4hAZj8IwJQ+QcE4PL7ByDzuwdg83sHoPM7B+Dz+wYg9LsGYPR7BqD0Owbg9PsFIPW7BWD1ewWg9TsF4PX7BCD2uwRg9nsEoPY7BOD29wcg93cHYPf3BqD3dwbg9/cFSODvCpDB3xMghb8jQA5/e4Ak/uYAWfytAdL4GwPk8bcFSORvCpDJ3xIglb8hQC5/fYBk/uoA2fy1AdL5KwPk89cFSOivCpDRXxMgpb8iQE5/eYCk/uIAWf2lAdL6CwPk9ZcFSOwvCpDZXxIgtb8gQG7/dYDk/ssA2f1XAdL7LwLk958HEPCfBlDwnwWQ8J8E0PAfBxDxHwZQ8R8FkPEfBNDx7wcQ8u8GUPLvBZDy7wTQ8n8GEPN/BFDzvweQ878F0PNvAwj6NwEU/a8BJP0vATT9/wFE/c8Aqv6/ALL+RwBd/28AYf9PAGX/PYC0/z59XHv+OqA+f158/Zt6/xvU//6g/vqDuH9lgBjvvxD3rwsQ5fMX4v5VAeLcf0HcvyZApPtviPtXBIj1/Qvi/vkBon3/hrh/doB4+y8Q988NEHH/DeL+mQFi7r9C3D8vQNT9d4j7ZwWI+/wF4v45ASI/f4O4f0aA2M9fIe4fHyD683eI+9sC2PZi9jcEsL2L1l8bwI4vTn9lALOaAhTnj+DF/0zAcf4Kjv5tAZLzZ3DkbxKwnL+Dr/9ZgOb8IZz9jwI85y/h7f8pQHT+FO7+7wJM529HBKA6fwxxf0mAav/p16No+w/uAe5+4/EXBGjwLyxQ/frDEP+yAvXvP74Bnn5j8fsG+Pcbi/8yQKN/SYGmz1/HABu/kfgdA2z9RuK/CtDsn16g9f7TK8CH3zj8XgE+/cbhdwqw4zcOv0+APb9x+F0C7PqNw+8RYN9vHH6HAAd+4/D3BzjyG4e/O8Ch3zj8vQGO/cbh7wxw4jcOf1+AM79x+LsCnPqNw98T4NxvHP6O/YAc/vYAF34j8TcHuPIbib91VziNvzHApd9Y/G0Brv3G4m96NpjJ3/J0OJW/IUCB33j89SdEkvmrzwhl89cGKPEbk7/ynGA+f91J0YT+qrPCGf01p8VT+iv+XyDd+39lgO/1M/qLA/yun+X+tz7A3/rp/IUBXtfn3v9oC/C+Pun+Z3OA1L8/DnF/QYDkvz8Pcf9lgPTzByDuvwggMH8C4v7TABLzRyDuPwkgMn8G4v7DADLzhyDuPwggNH8K4v7dAFLzxyDu3wkgNn8O4v6PAHLzByHufwsgOH8S4v5NAMn5oxD3vwQQnT8Lcf8zgOz8YYj7HwGE509D3P8TQHr+ONTnr0N9/jzE/V8lohtFVjiimgAAAABJRU5ErkJggg==", "base64");
 
-/** Exercise provider and network failures without live infrastructure. */
-export async function mockOpenFreeMap(context, { status = 200, abort = false } = {}) {
-  await context.route(/^https:\/\/tiles\.openfreemap\.org\//, (route) => {
+/** The basemap without its servers, and their failures. */
+export async function mockMapTiles(context, { status = 200, abort = false } = {}) {
+  await context.route(/^https:\/\/tile\.openstreetmap\.org\//, (route) => {
     if (abort) return route.abort("internetdisconnected");
-    const url = route.request().url();
-    if (status !== 200) return route.fulfill({ status, contentType: "application/json", body: JSON.stringify({ message: "mock" }) });
-    if (url.endsWith("/styles/positron")) return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(MOCK_STYLE) });
-    return route.fulfill({ status: 204, body: "" });
+    if (status !== 200) return route.fulfill({ status, contentType: "text/plain", body: "mock" });
+    return route.fulfill({ status: 200, contentType: "image/png", headers: { "access-control-allow-origin": "*" }, body: MOCK_TILE });
   });
 }
 

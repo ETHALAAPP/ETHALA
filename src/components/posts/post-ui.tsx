@@ -3,11 +3,12 @@ import { useTranslation } from "react-i18next";
 import RequestCardLink from "@/components/requests/RequestCardLink";
 
 import { CARE_ICON } from "@/components/icons/domain-icons";
-import { AnimalPortrait } from "@/components/illustrations/animals";
+import AnimalPicture from "@/components/illustrations/AnimalPicture";
 import { ageText, categoryText } from "@/components/request/pet-facts";
 import { useNeedsText } from "./post-status";
 import { placeName } from "@/data/algeria";
 import type { Compatibility } from "@/data/compatibility";
+import { sharedPoint } from "@/data/location";
 import { kindLabel } from "@/data/pets";
 import type { CarePost } from "@/data/publications";
 import { localized } from "@/data/types";
@@ -47,6 +48,7 @@ export function PostCard({
   const needs = useNeedsText(post);
   const CareIcon = CARE_ICON[post.careType];
   const area = placeName({ wilayaCode: post.wilayaCode, communeCode: post.communeCode }, locale);
+  const given = sharedPoint(post);
 
   return (
     <li className={cn("list-none", className)}>
@@ -56,7 +58,7 @@ export function PostCard({
         className="surface surface-press flex h-full flex-col gap-3 p-4 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-[3px] focus-visible:ring-offset-background"
       >
         <div className="flex items-start gap-3.5">
-          <AnimalPortrait species={post.pet.species} className="size-20 shrink-0 rounded-[16%]" sizes="80px" />
+          <AnimalPicture species={post.pet.species} photoUrl={post.pet.photoUrl} petId={post.petId} className="size-20 shrink-0 rounded-[16%]" sizes="80px" />
           <div className="min-w-0 flex-1">
             <p className="break-words text-name font-semibold text-foreground">
               <bdi>{post.pet.name}</bdi>
@@ -84,7 +86,7 @@ export function PostCard({
           {area && (
             <p className="flex items-start gap-2">
               <MapPin className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-              <span className="min-w-0 break-words">{isolate(area)}{post.publicLocation && post.publicLocation.mode !== "administrative" ? ` · ${t("locationPicker.precision.area")}` : ""}</span>
+              <span className="min-w-0 break-words">{isolate(area)}{given ? ` · ${t(`locationPicker.precision.${given.precision}`)}` : ""}</span>
             </p>
           )}
         </div>

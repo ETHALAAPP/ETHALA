@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode, type Ref }
 import { AnimalPortrait } from "@/components/illustrations/animals";
 import seatedMouse from "../../../design/asset-library/animals/white-rat-alternative-transparent.webp";
 import { PET_CATEGORIES, SPECIES, type PetCategory, type Species } from "@/data/types";
+import { motionReduced } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { useCardHover } from "@/hooks/use-card-hover";
 import "./animal-categories.css";
@@ -46,8 +47,7 @@ function AnimalCard({ category, label, selected, eager, multi = false, onClick }
   useLayoutEffect(() => {
     if (previous.current === selected) return;
     previous.current = selected;
-    if (document.documentElement.classList.contains("reduce-motion") ||
-        matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (motionReduced()) return;
     const pulse = face.current?.animate(
       [{ scale: "1" }, { scale: "1.025" }, { scale: "1" }],
       { duration: 290, easing: "ease-in-out", direction: selected ? "normal" : "reverse" },

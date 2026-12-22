@@ -176,12 +176,12 @@ export default {
 				'chrome-t': '0 -10px 24px -14px hsl(var(--shadow) / 0.18)'
 			},
 			transitionTimingFunction: {
-				/* Emil Kowalski's ease-out family: fast start, long settle. */
-				out: 'cubic-bezier(0.23, 1, 0.32, 1)',
+				/* The motion system's curves (src/index.css, src/lib/motion.ts). */
+				out: 'var(--ease-out)',
 				'in-out': 'cubic-bezier(0.77, 0, 0.175, 1)',
-				drawer: 'cubic-bezier(0.32, 0.72, 0, 1)',
-				/* « Passer le fil »: the entry thread only, never a UI transition. */
-				draw: 'cubic-bezier(0.65, 0, 0.35, 1)'
+				move: 'var(--ease-move)',
+				drawer: 'var(--ease-drawer)',
+				draw: 'var(--ease-draw)'
 			},
 			keyframes: {
 				'accordion-down': {

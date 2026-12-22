@@ -1,10 +1,13 @@
-import { useLayoutEffect, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Router } from "react-router-dom";
 import { createBrowserHistory, type Location } from "@remix-run/router";
 import { bookingOrigin } from "@/data/booking-animal";
 import { isConversationPath, splitPageKey } from "@/data/navigation";
+import { motionReduced } from "@/lib/motion";
 import { routeSettled } from "@/lib/route-settled";
+import { restoreScroll, settleScroll } from "@/lib/scroll";
+import { isReturn, lastScroll, rememberScreen, viewIn } from "@/lib/view-memory";
 import { stateChangedThisTask } from "@/state/demo/store";
 import "./profile-motion.css";
 
@@ -82,7 +85,7 @@ function tabMove(from: Location, to: Location): TabMove | null {
     if (origin && (profile === "/sitters/" + origin.sitterId || profile === "/owner/request/" + origin.sitterId)) {
       return { kind: "animal", dir: entering ? -1 : 1 };
     }
-    const links = [...document.querySelectorAll<HTMLAnchorElement>("header nav a[href], nav.fixed a[href]")].filter(visible);
+    const links = [...document.querySelectorAll<HTMLAnchorElement>("header nav a[href], .workspace-bar a[href]")].filter(visible);
     const current = links.find((a) => a.getAttribute("aria-current") === "page");
     const target = links.find((a) => new URL(a.href).pathname === to.pathname);
     if (!current || !target || current === target) return null;
@@ -94,9 +97,11 @@ function tabMove(from: Location, to: Location): TabMove | null {
   const selected = [...document.querySelectorAll("main [role=tab][aria-selected=true]")].find(visible);
   return selected ? { kind: "view", from: selected.getBoundingClientRect() } : null;
 }
-/** Bottom of the fixed bars: the slide happens below it. */
+/** Bottom of the top bar: the slide happens below it. The phone's bottom bar
+    stays over the slide as a live picture of its own (`tab-bar`). */
 function barBottom() {
-  return Math.max(0, ...[...document.querySelectorAll(".workspace-shell > :is(header, nav.fixed)")].filter(visible).map((el) => el.getBoundingClientRect().bottom));
+  const bar = document.querySelector(".workspace-shell > header");
+  return bar && visible(bar) ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
 }
 /** Where the page and its footer stand on screen in one state, and which
     views bar stays out of the slide (profile-motion.css). */
@@ -149,14 +154,66 @@ function standaloneScreen(): HTMLElement | null {
   return parent;
 }
 
+/* ---- Where each screen was left -----------------------------------------
+   The browser's own restoration runs before a screen's code has arrived, so
+   the page keeps the positions itself, for every screen: Back, Forward, a
+   reload and a tab of the bar come back to where the person was; anything
+   else starts at the top. A second view of one screen (`?view=`, `?tab=`)
+   has a position of its own. Filters, panels and `inPlace` move nothing. */
+function placeScreen(from: Location | null, to: Location, action: string) {
+  if (!from) {
+    const [entry] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+    if (entry && entry.type !== "navigate") restoreScroll(lastScroll(to));
+    return;
+  }
+  if (from.pathname === to.pathname) {
+    if (viewIn(from.search) !== viewIn(to.search)) restoreScroll(lastScroll(to));
+    return;
+  }
+  if (sameScreen(from.pathname, to)) return;
+  restoreScroll(action === "POP" || isReturn(to.state) ? lastScroll(to) : 0);
+}
+
+/* Back gives the focus to the link that led away, as a page would. */
+const FOCUSABLE = "a[href], button";
+const openers = new Map<string, { kind: string; at: number }>();
+const openerKind = (el: Element) => el.tagName + (el.getAttribute("href") ?? el.textContent ?? "");
+function rememberOpener(key: string) {
+  const el = document.activeElement;
+  if (!el?.matches(FOCUSABLE) || !el.closest("main")) return openers.delete(key);
+  const kind = openerKind(el);
+  openers.set(key, { kind, at: [...document.querySelectorAll(FOCUSABLE)].filter((other) => openerKind(other) === kind).indexOf(el) });
+}
+async function focusOpener(key: string) {
+  const opener = openers.get(key);
+  if (!opener) return;
+  openers.delete(key);
+  await routeSettled();
+  if (document.activeElement && document.activeElement !== document.body) return;
+  const same = [...document.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => openerKind(el) === opener.kind && visible(el));
+  (same[opener.at] ?? same[0])?.focus({ preventScroll: true });
+}
+
 // A real history entry is still committed on every navigation. Wrapping the
 // history notification also covers browser Back and Forward, not just clicks.
 export default function ProfileRouter({ children }: { children: ReactNode }) {
   const [history] = useState(() => createBrowserHistory({ v5Compat: true }));
   const [route, setRoute] = useState(() => ({ action: history.action, location: history.location }));
 
+  const shown = useRef<Location | null>(null);
+  useLayoutEffect(() => {
+    const from = shown.current;
+    shown.current = route.location;
+    if (from === route.location) return;
+    placeScreen(from, route.location, route.action);
+    if (route.action === "POP" && from && from.pathname !== route.location.pathname) void focusOpener(route.location.key);
+  }, [route]);
+
   useLayoutEffect(() => {
     const root = document.documentElement;
+    window.history.scrollRestoration = "manual";
+    const remember = () => rememberScreen(history.location, window.scrollY);
+    window.addEventListener("pagehide", remember);
     let previous = history.location;
     let lastIdx = historyIdx();
     let running: { transition: ViewTransition; id: string; opening: boolean; pending?: boolean; finish?: () => void } | undefined;
@@ -206,6 +263,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
         await routeSettled();
         if (running?.transition !== transition) return;
         running.pending = false;
+        settleScroll();
         const shellTo = inShell();
         const screenTo = shellTo ? null : standaloneScreen();
         const ownEntrance = shellFrom && shellTo
@@ -250,6 +308,8 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
 
     const listen = history.listen(next => {
       const from = previous;
+      rememberScreen(from, window.scrollY);
+      if (next.action === "PUSH") rememberOpener(from.key);
       const pair = profilePair(previous, next.location);
       previous = next.location;
       const idx = historyIdx();
@@ -260,8 +320,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
         setRoute(next);
         return;
       }
-      const motionAllowed = document.startViewTransition && !root.classList.contains("reduce-motion")
-        && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const motionAllowed = document.startViewTransition && !motionReduced();
       const enabled = pair && motionAllowed;
       const move = !pair && motionAllowed ? tabMove(from, next.location) : null;
 
@@ -305,6 +364,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
           if (move.kind === "conversation") await routeSettled();
           else if (document.querySelector("main .page-in > [aria-busy=true]")) await ready;
           if (running?.transition !== transition) return;
+          settleScroll();
           if (move.kind === "animal") {
             if (bookingOrigin(next.location)) window.scrollTo({ top: 0, behavior: "instant" });
             // Only suppress this arrival. Subsequent steps get their normal entrance.
@@ -358,7 +418,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
         flushSync(() => setRoute(next));
         if (document.querySelector("main .page-in > [aria-busy=true]")) await ready;
         if (running?.transition !== transition) return;
-        if (pair.opening) window.scrollTo({ top: 0, behavior: "instant" });
+        settleScroll();
         const target = document.querySelector<HTMLElement>(pair.opening ? pair.sheet : pair.card);
         if (!target) return transition.skipTransition();
         if (target.hasAttribute("data-request-card")) {
@@ -379,6 +439,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
     return () => {
       listen();
       document.removeEventListener("profile-route-ready", ready);
+      window.removeEventListener("pagehide", remember);
       running?.transition.skipTransition();
       clear();
     };

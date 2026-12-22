@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 
+import { EASE_MOVE, MOTION, motionReduced } from "@/lib/motion";
+
 /**
  * Size a vertical stack from its non-shrinking rows. Measure the rows, never
  * the animated viewport, so a change in target doesn't create a resize loop.
@@ -30,13 +32,12 @@ export function useAnimatedStack() {
       if (height) stack.style.setProperty("--stack-height", height + "px");
       else stack.style.removeProperty("--stack-height");
       if (!moves.length) return;
-      const reduced = document.documentElement.classList.contains("reduce-motion") ||
-        matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reduced = motionReduced();
       for (const { node, top, delta } of moves) {
         positions.current.get(node)?.slide?.cancel();
         const slide = reduced ? undefined : node.animate(
           [{ transform: `translateY(${delta}px)` }, { transform: "none" }],
-          { duration: 300, easing: "cubic-bezier(.22,.78,.25,1)" },
+          { duration: MOTION.panel, easing: EASE_MOVE },
         );
         positions.current.set(node, { top, slide });
       }

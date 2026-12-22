@@ -4,6 +4,21 @@
 
 :root { --service-rate-color: #087443; }
 
+/* THE MOTION SYSTEM — the CSS half of `src/lib/motion.ts`, which explains what
+   each step is for. Every movement in ETHALA reads these: no component writes
+   its own curve or invents a duration for an interaction that already exists. */
+:root {
+  --ease-out: cubic-bezier(.23, 1, .32, 1);      /* press, hover, small fades */
+  --ease-move: cubic-bezier(.22, .8, .24, 1);    /* anything that travels or unfolds */
+  --ease-drawer: cubic-bezier(.32, .72, 0, 1);   /* sheets */
+  --ease-draw: cubic-bezier(.65, 0, .35, 1);     /* a line being drawn, two halves splitting */
+  --motion-press: 150ms;
+  --motion-reveal: 190ms;
+  --motion-panel: 300ms;
+  --motion-page: 360ms;
+  --motion-sheet: 430ms;
+}
+
 /* Shared geometry for the profile and its lazy-loading placeholder. */
 .booking-layout { margin-inline: auto; max-width: 47.5rem; }
 @media (min-width: 1024px) {
@@ -267,7 +282,7 @@
 
   /* A view of one place replacing another (Segmented): slides in from the
      chosen tab's side. `backwards` leaves no transform once it has arrived. */
-  .segment-panel-in { animation: segment-panel-in 300ms cubic-bezier(.2,.8,.2,1) backwards; }
+  .segment-panel-in { animation: segment-panel-in 300ms var(--ease-move) backwards; }
   #home-panel > .segment-panel-in { animation-duration: var(--navigation-duration); }
   @keyframes segment-panel-in { from { opacity: 0; transform: translateX(var(--panel-from, 0px)); } }
   @media (prefers-reduced-motion: reduce) { .segment-panel-in { animation: none; } }
@@ -275,7 +290,7 @@
 
   /* Only the incoming content moves. Navigation stays live throughout. */
   .page-in, .entry-stage > main, .welcome-paper > main {
-    animation: screen-arrival 260ms cubic-bezier(.22,.78,.25,1) backwards;
+    animation: screen-arrival 260ms var(--ease-move) backwards;
   }
   /* Start the entrance when the lazy content actually replaces its placeholder. */
   .page-in:has(> [data-loading-shape]) { animation: none; }
@@ -365,10 +380,22 @@
   /* Same rule for a bar that is pinned only below a breakpoint. `:has()`
      matches the document tree rather than the render tree, so a hidden bar
      would otherwise keep reserving room it no longer occupies. */
-  .workspace-shell { --header-height: 3.5rem; padding-top: var(--header-height); }
-  .has-workspace-nav { --header-height: 7.75rem; }
+  .workspace-shell { --header-height: 3.5rem; --nav-space: 0px; padding-top: var(--header-height); }
   @media (min-width: 768px) {
     .workspace-shell { --header-height: 4.5rem; }
+  }
+  /* The phone's bottom navigation: what it covers, kept free under the page. */
+  @media (max-width: 767.98px) {
+    .has-workspace-nav { --nav-space: calc(5.75rem + env(safe-area-inset-bottom)); }
+    html:has(.has-workspace-nav) { scroll-padding-bottom: calc(6.25rem + env(safe-area-inset-bottom)); }
+  }
+  .workspace-bar { padding-bottom: calc(.625rem + env(safe-area-inset-bottom)); }
+  .workspace-bar::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -1rem 0 0;
+    background: linear-gradient(to top, hsl(var(--background)) 45%, hsl(var(--background) / 0));
   }
   html:has(.workspace-shell) { scroll-padding-top: 4.5rem; }
   /* A sheet, drawer or dialog never moves the page under it. The scrollbar's
@@ -377,10 +404,6 @@
   html { scrollbar-gutter: stable; }
   html body[data-scroll-locked] { margin-right: 0 !important; margin-left: 0 !important; }
   html:has(.workspace-tabs) { scroll-padding-top: 9.625rem; }
-  @media (max-width: 767.98px) {
-    html:has(.has-workspace-nav) { scroll-padding-top: 7.75rem; }
-    html:has(.has-workspace-nav .workspace-tabs) { scroll-padding-top: 12.5rem; }
-  }
   /* Reserve the 52px control and its insets. A transformed page would
      otherwise become the containing block for the fixed bar on arrival. */
   .page-in:has(.workspace-tabs) {
@@ -392,7 +415,7 @@
     top: var(--header-height);
   }
   .workspace-tabs > :is([role="tablist"], a) {
-    width: min(100%, 19.875rem);
+    width: min(100%, 22rem);
     margin-inline: auto;
   }
 
@@ -409,105 +432,6 @@
 /* ETHALA 1.0 — the welcome screen's one authored moment: the scene settles
    (a slow 4% scale toward rest) while the promise rises into place. Seen
    once per device; reduced motion collapses both to their end state. */
-/* ---------------------------------------------------------------------------
-   MAP MARKERS. Drawn by MapLibre outside React, so they are
-   styled here. Every marker is a real button: focus ring, 44px hit area
-   (the visible pill can be smaller), pressed state for the selected zone.
-   ------------------------------------------------------------------------ */
-.ethala-pin {
-  /* No position here: `maplibregl-marker` places it absolutely, and that
-     also anchors the ::before pill. */
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 2.75rem;
-  height: 2.75rem;
-  padding: 0 0.25rem;
-  border: 0;
-  background: transparent;
-  font: 600 0.8125rem/1 "Readex Pro Variable", ui-sans-serif, system-ui, sans-serif;
-  font-variant-numeric: tabular-nums;
-  color: hsl(var(--foreground));
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.ethala-pin::before {
-  content: "";
-  position: absolute;
-  inset: 0.375rem 0;
-  border-radius: 9999px;
-  background: hsl(var(--card));
-  box-shadow: 0 1px 2px hsl(var(--shadow) / 0.12), 0 6px 14px -4px hsl(var(--shadow) / 0.28);
-  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease;
-  z-index: -1;
-}
-.ethala-pin[data-variant="price"] { padding: 0 0.75rem; }
-.ethala-pin[data-variant="count"]::before, .ethala-pin[data-variant="dot"]::before { inset: 0.25rem; }
-/* One sitter, no comparable price: a neutral paw, not a bare dot. */
-.ethala-pin[data-variant="dot"]::after {
-  content: "";
-  position: relative;
-  width: 1.125rem;
-  height: 1.125rem;
-  background: hsl(var(--primary));
-  -webkit-mask: var(--paw) center / contain no-repeat;
-  mask: var(--paw) center / contain no-repeat;
-}
-.ethala-pin {
-  --paw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cellipse cx='5.2' cy='10.2' rx='2.3' ry='2.7'/%3E%3Cellipse cx='9.4' cy='5.6' rx='2.4' ry='2.9'/%3E%3Cellipse cx='14.6' cy='5.6' rx='2.4' ry='2.9'/%3E%3Cellipse cx='18.8' cy='10.2' rx='2.3' ry='2.7'/%3E%3Cpath d='M12 11.2c-3.4 0-6.4 4.1-6.4 6.9 0 2 1.5 3 3.2 3 1.3 0 2.1-.7 3.2-.7s1.9.7 3.2.7c1.7 0 3.2-1 3.2-3 0-2.8-3-6.9-6.4-6.9Z'/%3E%3C/svg%3E");
-}
-/* A cluster is a group, not a choice: a surface with a teal ring and teal
-   figures, so a filled teal marker always means « selected ». */
-.ethala-pin[data-variant="cluster"] { color: hsl(var(--primary)); }
-.ethala-pin[data-variant="cluster"]::before {
-  inset: 0.25rem;
-  background: hsl(var(--card));
-  box-shadow: inset 0 0 0 2px hsl(var(--primary)), 0 1px 2px hsl(var(--shadow) / 0.12), 0 6px 14px -4px hsl(var(--shadow) / 0.28);
-}
-.ethala-pin[data-variant="art"] { width: 3rem; height: 3rem; padding: 0; }
-.ethala-pin[data-variant="art"]::before { inset: 0; border-radius: 0.65rem; }
-.ethala-pin[data-variant="art"] img { width: 2.5rem; height: 2.5rem; border-radius: 16%; object-fit: cover; }
-.ethala-pin__badge {
-  position: absolute;
-  inset-block-start: -0.25rem;
-  inset-inline-end: -0.25rem;
-  min-width: 1.25rem;
-  height: 1.25rem;
-  padding: 0 0.3rem;
-  border-radius: 9999px;
-  background: hsl(var(--primary));
-  color: hsl(var(--primary-foreground));
-  font-size: 0.6875rem;
-  line-height: 1.25rem;
-}
-.ethala-pin[aria-pressed="true"] { color: hsl(var(--primary-foreground)); z-index: 2; }
-.ethala-pin[aria-pressed="true"]::before { background: hsl(var(--primary)); transform: scale(1.08); }
-.ethala-pin[aria-pressed="true"][data-variant="dot"]::after { background: hsl(var(--primary-foreground)); }
-.ethala-pin[aria-pressed="true"][data-variant="art"]::before { box-shadow: 0 0 0 3px hsl(var(--primary)), 0 6px 14px -4px hsl(var(--shadow) / 0.28); background: hsl(var(--card)); }
-.ethala-pin:active::before { transform: scale(0.95); }
-.ethala-pin:focus-visible { outline: none; }
-/* Offset from the marker by a surface ring, so it reads on a teal fill and
-   on the map alike; written to outrank every selected rule above. */
-.ethala-pin:focus-visible::before,
-.ethala-pin[aria-pressed="true"]:focus-visible::before,
-.ethala-pin[aria-pressed="true"][data-variant="art"]:focus-visible::before,
-.ethala-pin[data-variant="cluster"]:focus-visible::before {
-  box-shadow: 0 0 0 2px hsl(var(--card)), 0 0 0 5px hsl(var(--ring));
-}
-.ethala-me {
-  width: 1.125rem;
-  height: 1.125rem;
-  border-radius: 9999px;
-  background: hsl(var(--info, 212 70% 45%));
-  border: 3px solid white;
-  box-shadow: 0 0 0 6px hsl(var(--info, 212 70% 45%) / 0.2);
-  pointer-events: none;
-}
-.maplibregl-ctrl-group { border-radius: 9999px !important; box-shadow: 0 1px 2px hsl(var(--shadow) / 0.06), 0 4px 12px -3px hsl(var(--shadow) / 0.10) !important; overflow: hidden; }
-.maplibregl-ctrl-group button { width: 2.75rem !important; height: 2.75rem !important; }
-.ethala-pin[data-approximate="true"] { border-radius: 9999px; outline: 1px dashed hsl(var(--primary)); }
-.ethala-pin[data-approximate="true"][data-variant="art"] { border-radius: 0.65rem; outline-offset: 2px; }
-.ethala-pin[data-approximate="true"]:focus-visible { outline: none; }
 
 /* ETHALA 1.0 — a day the sitter DECLARED unavailable: terracotta hatching
    on its soft ground (with a strike-through and a name in the markup — never
@@ -532,14 +456,14 @@
     overflow: clip;
     block-size: 0;
     opacity: 0;
-    transition: block-size 230ms cubic-bezier(.22,.78,.25,1), opacity 180ms ease-out, content-visibility 230ms allow-discrete;
+    transition: block-size 230ms var(--ease-move), opacity 180ms ease-out, content-visibility 230ms allow-discrete;
   }
   details[open]::details-content { block-size: auto; opacity: 1; }
 }
 .detail-reveal {
   display: grid;
   grid-template-rows: 1fr;
-  transition: grid-template-rows 230ms cubic-bezier(.22,.78,.25,1), opacity 180ms ease-out, visibility 0s;
+  transition: grid-template-rows 230ms var(--ease-move), opacity 180ms ease-out, visibility 0s;
 }
 .detail-reveal[aria-hidden="true"] {
   grid-template-rows: 0fr;
@@ -554,12 +478,16 @@
   display: inline-grid;
   align-items: center;
   grid-template-columns: auto 1fr;
-  transition: grid-template-columns 190ms cubic-bezier(.22,.78,.25,1), background-color 150ms ease-out, transform 150ms ease-out;
+  transition: grid-template-columns var(--motion-reveal) var(--ease-move), background-color var(--motion-press) ease-out, transform var(--motion-press) ease-out;
 }
 @media (hover: hover) and (pointer: fine) {
-  .expanding-button:not([data-mouse-only]):not(:hover, :focus-visible, :active) {
+  .expanding-button:not([data-mouse-only], [data-open]):not(:hover, :focus-visible, :active) {
     grid-template-columns: auto 0fr;
   }
+}
+/* Opened by what it stands for rather than by the pointer (a map pin). */
+.expanding-button[data-open="false"] {
+  grid-template-columns: auto 0fr;
 }
 .expanding-button[data-mouse-only] {
   grid-template-columns: 2.75rem 0fr;

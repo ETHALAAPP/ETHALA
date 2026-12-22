@@ -8,8 +8,8 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router-do
 import { bookingOrigin } from "@/data/booking-animal";
 import { requestPath } from "@/data/request-draft";
 import { CalendarDays, Dna, Megaphone, Plus, Search, X } from "lucide-react";
-import { useSitterLoop } from "@/components/explore/use-sitter-loop";
-import { AnimalPortrait } from "@/components/illustrations/animals";
+import { roomBelow, useSitterLoop } from "@/components/explore/use-sitter-loop";
+import AnimalPicture from "@/components/illustrations/AnimalPicture";
 import { ageText, categoryText } from "@/components/request/pet-facts";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -20,18 +20,11 @@ import { useIsWide } from "@/hooks/use-mobile";
 import { useDemo } from "@/state/demo/context";
 import "@/components/explore/explore-row.css";
 import "./animal-stack.css";
+import { motionReduced } from "@/lib/motion";
 
 function careStart(pet: Pet, intent: "search" | "publish") {
   const panel = needsAnswered(pet) ? "location" : "needs";
   return "/?" + new URLSearchParams({ pet: pet.id, intent, animal: pet.id, panel });
-}
-
-function Portrait({ pet, className }: { pet: Pet; className: string }) {
-  return pet.photoUrl ? (
-    <img src={pet.photoUrl} alt="" className={className} />
-  ) : (
-    <AnimalPortrait species={pet.species} className={className} sizes="168px" />
-  );
 }
 
 function useAnimalInfo(pet: Pet) {
@@ -63,7 +56,7 @@ function AnimalCard({ pet, expanded, toggle }: { pet: Pet; expanded: boolean; to
       <article className="sitter-sheet animal-card card-face" data-selected={expanded || undefined}>
         <span className="card-shine" aria-hidden="true"><span><i /></span></span>
         <div className="sitter-identity">
-          <Portrait pet={pet} className="sitter-portrait" />
+          <AnimalPicture species={pet.species} photoUrl={pet.photoUrl} className="sitter-portrait" sizes="168px" />
           <div className="min-w-0">
             <h2 className="text-[1.375rem] font-bold leading-tight tracking-tight">
               <button type="button" aria-expanded={expanded} onClick={toggle}
@@ -86,7 +79,8 @@ function AnimalCard({ pet, expanded, toggle }: { pet: Pet; expanded: boolean; to
               </svg>
               {progress}
             </span>
-            <Button type="button" onClick={toggle} aria-expanded={expanded} className="grid text-sm">
+            {/* One main action on a card: finding care. */}
+            <Button type="button" variant="surface" onClick={toggle} aria-expanded={expanded} className="grid text-sm">
               <span className="col-start-1 row-start-1" style={{ visibility: expanded ? "hidden" : "visible" }}>{t("home.animals.viewProfile")}</span>
               <span className="col-start-1 row-start-1" style={{ visibility: expanded ? "visible" : "hidden" }}>{t("home.animals.closeProfile")}</span>
               <span className="sr-only"> — {pet.name}</span>
@@ -119,7 +113,7 @@ function AnimalProfile({ pet, onRemoved }: { pet: Pet; onRemoved: () => void }) 
   return (
     <div className="animate-fade-in space-y-4 [overflow-wrap:anywhere]">
       <div className="flex items-center gap-5 pe-9">
-        <Portrait pet={pet} className="aspect-square w-1/3 max-w-28 shrink-0 rounded-[16%] object-cover" />
+        <AnimalPicture species={pet.species} photoUrl={pet.photoUrl} className="aspect-square w-1/3 max-w-28 shrink-0 rounded-[16%] object-cover" sizes="168px" />
         <div className="min-w-0">
           <h2 className="text-2xl font-bold"><bdi>{pet.name}</bdi></h2>
           <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
@@ -186,15 +180,15 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
     if (master.current) master.current.inert = creating;
     if (panel.current) panel.current.inert = !open;
     if (open) setLast(params);
-    else if (state.preferences.reduceMotion || matchMedia("(prefers-reduced-motion: reduce)").matches) setLast(null);
-  }, [params, open, creating, state.preferences.reduceMotion]);
+    else if (motionReduced()) setLast(null);
+  }, [params, open, creating]);
   useLayoutEffect(() => {
     if (panel.current) panel.current.scrollTop = 0;
   }, [detail?.id, view, intent]);
   const wasEmpty = useRef(!pets.length);
   const bar = useRef<HTMLDivElement>(null);
   const ids = useMemo(() => new Set(pets.map(pet => pet.id)), [pets]);
-  const { list, align } = useSitterLoop(ids, bar, true, state.preferences.reduceMotion, selected?.id);
+  const { list, align } = useSitterLoop(ids, bar, true, selected?.id);
   useLayoutEffect(() => {
     if (wasEmpty.current && pets.length && list.current) list.current.dataset.entering = "";
     wasEmpty.current = !pets.length;
@@ -209,9 +203,10 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
     const node = emptyStage.current;
     if (!node) return;
     const fit = () => {
-      const space = innerHeight - node.getBoundingClientRect().top - scrollY - 12;
       const card = node.firstElementChild?.firstElementChild as HTMLElement | null;
-      node.style.height = Math.ceil(Math.max((card?.offsetHeight ?? 0) * .8 + 16, space)) + "px";
+      const height = card?.offsetHeight ?? 0;
+      node.style.height = Math.ceil(Math.max(height + 8, roomBelow(node))) + "px";
+      node.style.setProperty("--loop-center", `${height / 2 + 4}px`);
     };
     fit();
     addEventListener("resize", fit);
@@ -240,8 +235,7 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
      one) settles in. */
   const removed = () => {
     const lastOne = pets.length <= 1;
-    const reduce = state.preferences.reduceMotion || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reduce && workspace.current) {
+    if (!motionReduced() && workspace.current) {
       const root = workspace.current;
       root.dataset.swap = "";
       freeze(master.current, masterGhost.current, () => { delete root.dataset.swap; });
@@ -268,10 +262,10 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
       <div ref={master} className="animal-master relative lg:col-span-5">
         {!pets.length ? <>
           {/* The empty state sits exactly where an animal card would: same
-              toolbar row above, same stage height, same centre and scale. */}
+              toolbar row above, same stage height, same centre. */}
           <div className="animal-toolbar" aria-hidden="true"><span className="block min-h-11" /></div>
           <div ref={emptyStage} className="sitter-list">
-            <div className="sitter-result" style={{ transform: "translate3d(0, -50%, 0) scale(.8)" }}>
+            <div className="sitter-result" style={{ transform: "translate3d(0, -50%, 0)" }}>
               <div className="sitter-sheet animal-card animal-empty">{children}</div>
             </div>
           </div>

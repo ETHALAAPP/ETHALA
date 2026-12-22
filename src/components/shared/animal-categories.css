@@ -30,7 +30,7 @@
   width: 100%;
   flex: 1;
   border-radius: inherit;
-  transition: transform 430ms cubic-bezier(.2,.8,.2,1), opacity 230ms ease, filter 230ms ease;
+  transition: transform 430ms var(--ease-move), opacity 230ms ease, filter 230ms ease;
 }
 .animal-content {
   flex: 1;

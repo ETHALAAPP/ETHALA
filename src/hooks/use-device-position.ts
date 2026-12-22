@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import {
   IMPRECISE_ACCURACY_M,
@@ -48,7 +48,12 @@ const foundState = (point: DevicePoint): PositionState => ({
   imprecise: point.accuracyM > IMPRECISE_ACCURACY_M,
 });
 
-export function useDevicePosition() {
+/** `onFound` hears each new fix (never the one already known on arrival). */
+export function useDevicePosition(onFound?: (point: DevicePoint) => void) {
+  const found = useRef(onFound);
+  useEffect(() => {
+    found.current = onFound;
+  });
   /* A point already asked for during this visit is reused, not asked again. */
   const [state, setState] = useState<PositionState>(() => {
     const known = getDevicePoint();
@@ -69,6 +74,7 @@ export function useDevicePosition() {
         asking.current = false;
         const point = rememberDevicePoint(position.coords.latitude, position.coords.longitude, position.coords.accuracy);
         setState(point ? foundState(point) : { status: "outside" });
+        if (point) found.current?.(point);
       },
       (error) => {
         asking.current = false;

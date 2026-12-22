@@ -4,13 +4,13 @@ import { pointWilaya } from "./location";
    THE DEVICE POSITION — in memory, for this visit only (ETHALA 1.0 §3.4).
 
    « À proximité de moi » orders results from where the person is. The
-   position the browser gives is kept HERE and nowhere else: not in the demo
-   state, not in localStorage, not in a URL, not in a request or a published
-   post, and ETHALA sends it to nobody. A reload forgets it; the person taps
-   again. When the map flies to the person's dot, OpenFreeMap serves tiles
-   for that area, so the provider learns roughly which area is on
-   screen — as it does for any area the person pans to. The point itself is
-   never in a request.
+   position the browser gives is kept HERE and nowhere else: not in a URL,
+   not in a request or a published post, and ETHALA sends it to nobody. What
+   the settings keep of it is the approximate area it falls in
+   (`approximateLocation`), never the point. A reload forgets the point; the
+   person taps again. When the map goes to that area, the tile server serves
+   it, so the provider learns roughly which area is on screen — as it does
+   for any area the person pans to. The point itself is never in a request.
 
    It is coarsened on arrival (two decimals, about a kilometre), because
    nothing ETHALA does needs more: proximity is ordered between wilaya

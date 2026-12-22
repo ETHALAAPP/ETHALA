@@ -9,6 +9,7 @@ import { LIST_GROUP, REGISTER_ROW, ROW_ICON } from "@/components/shared/register
 import { ACCOUNT_PATH, SETTINGS_PATH } from "@/components/layout/workspace-nav";
 import { WELCOME_PATH, hasSession } from "@/data/navigation";
 import { useIsWide } from "@/hooks/use-mobile";
+import { EASE_MOVE, motionReduced } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
 
@@ -184,9 +185,7 @@ function SectionPane({ shown }: { shown: SettingsSectionId }) {
     snapshot.current = null;
     if (!host || !taken) return;
     host.replaceChildren();
-    const reduced =
-      document.documentElement.classList.contains("reduce-motion") || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
+    if (motionReduced()) return;
     const ghost = taken.node;
     for (const el of [ghost, ...ghost.querySelectorAll<HTMLElement>("[id]")]) el.removeAttribute("id");
     ghost.removeAttribute("aria-labelledby");
@@ -198,7 +197,7 @@ function SectionPane({ shown }: { shown: SettingsSectionId }) {
         { opacity: taken.opacity, transform: taken.transform === "none" ? "none" : taken.transform },
         { opacity: 0, transform: `translateY(${direction.current === "advance" ? -16 : 16}px)` },
       ],
-      { duration: 200, easing: "cubic-bezier(.22,.78,.25,1)", fill: "forwards" },
+      { duration: 200, easing: EASE_MOVE, fill: "forwards" },
     );
     leave.finished.then(() => ghost.remove(), () => ghost.remove());
   }, [shown]);
@@ -288,7 +287,7 @@ function SectionRail({ current }: { current: SettingsSectionId | null }) {
               "absolute inset-x-0 top-0 -z-10 rounded-2xl bg-card shadow-[inset_0_0_0_1.5px_hsl(var(--select-outline))]",
               capsule.instant
                 ? "transition-[opacity] duration-200"
-                : "transition-[transform,height,opacity] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none",
+                : "transition-[transform,height,opacity] duration-300 ease-move motion-reduce:transition-none",
               capsule.hidden && "opacity-0",
             )}
             style={{ height: capsule.height, transform: `translateY(${capsule.y}px)` }}

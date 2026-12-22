@@ -1,4 +1,4 @@
-import { restoreOwnerLocation, restoreSitterPoint } from "@/data/location";
+import { restorePublicLocation, type GivenPlace, type Placed, type PublicLocation } from "@/data/location";
 
 /* ---------------------------------------------------------------------------
    DEMO STATE — the whole application's mutable state, in one reducer.
@@ -99,7 +99,7 @@ import {
   type ConversationSide,
 } from "@/data/conversations";
 import { isISODate, toISODate, today } from "@/utils/dates";
-import { getWilayaOfCommune, normalizeCommuneId, normalizeWilayaId } from "@/data/algeria";
+import { getWilayaOfCommune, normalizeCommuneId, normalizeWilayaId, wilayaOfPlace } from "@/data/algeria";
 import {
   NO_CAPABILITIES,
   isWorkspace,
@@ -166,10 +166,13 @@ export type DemoAccount = {
       eligibility rule — there is no age rule today, and no code reads this
       field for anything. Never rendered on any surface (§95). */
   dateOfBirth: string | null;
-  /** Where this person is, at administrative granularity. ETHALA holds no exact
-      address for anyone, so there is nothing more precise to leak (§29). */
+  /** Where this person is. The last place they gave, in either space and by
+      any of the three ways (GPS, a point on the map, the wilaya and commune):
+      `rememberPlace` keeps it here, Paramètres › Localisation shows it, and
+      both maps mark it. An area unless they chose the exact point. */
   wilayaId: string | null;
   communeId: string | null;
+  location?: PublicLocation | null;
   /** Which animals they have. Multi-select — one household is often not one
       species. Used to make the first search relevant, never as a claim about
       the animals themselves. */
@@ -359,6 +362,7 @@ export type DemoAction =
   | { type: "savePet"; pet: Pet }
   | { type: "removePet"; id: string }
   | { type: "setAccount"; account: DemoAccount }
+  | { type: "setAccountPlace"; place: GivenPlace }
   | { type: "completeAccount" }
   | { type: "addRequest"; request: CareRequest }
   | { type: "touchRequestDraft"; sitterId: string; search: string }
@@ -428,20 +432,24 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
       const changedPlace = (action.patch.wilayaCode !== undefined && action.patch.wilayaCode !== wilayaCode)
         || (action.patch.communeCode !== undefined && action.patch.communeCode !== communeCode)
         || (action.patch.nearMe !== undefined && action.patch.nearMe !== nearMe);
-      return {
+      const next: DemoState = {
         ...state,
         need: {
           ...state.need,
           ...action.patch,
           publicLocation: action.patch.publicLocation !== undefined
-            ? restoreOwnerLocation(action.patch.publicLocation)
+            ? restorePublicLocation(action.patch.publicLocation)
             : changedPlace ? null : state.need.publicLocation,
           /* A step reached is the journey being touched: it is what lets the
              draft card say « en cours » truthfully. */
           updatedAt: action.patch.step ? new Date().toISOString() : (action.patch.updatedAt ?? state.need.updatedAt),
         },
       };
+      return action.patch.publicLocation ? rememberPlace(next, next.need) : next;
     }
+
+    case "setAccountPlace":
+      return rememberPlace(state, action.place);
 
     case "clearNeed":
       return state.need === EMPTY_NEED ? state : { ...state, need: EMPTY_NEED };
@@ -660,7 +668,7 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
         return state;
       return {
         ...state,
-        posts: [{ ...action.post, publicLocation: restoreOwnerLocation(action.post.publicLocation) }, ...state.posts],
+        posts: [{ ...action.post, publicLocation: restorePublicLocation(action.post.publicLocation) }, ...state.posts],
         need: { ...state.need, step: null, updatedAt: null },
       };
 
@@ -872,7 +880,7 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
       if (!sitter) return state;
       const profile = { ...sitter.profile, ...action.patch };
       const feeding = feedingForOffer(profile.care.feeding, profile.foodProvided);
-      return {
+      const next: DemoState = {
         ...state,
         sitter: {
           ...sitter,
@@ -881,10 +889,11 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
             care: feeding === profile.care.feeding ? profile.care : { ...profile.care, feeding },
             publicLocation: action.patch.publicLocation === undefined
               ? sitter.profile.publicLocation
-              : sitterPublicArea(action.patch.publicLocation),
+              : restoreSitterPlace(action.patch.publicLocation),
           },
         },
       };
+      return action.patch.publicLocation ? rememberPlace(next, next.sitter!.profile) : next;
     }
 
     case "publishSitterProfile": {
@@ -1181,12 +1190,28 @@ function restoreAcceptedKinds(value: unknown, accepted: readonly Species[]): Par
   return out;
 }
 
-/** ETHALA 1.2 (brief §2): a sitter's public place is the wilaya and the
-    commune — never an exact point. A precise point stored by 1.1 (GPS or
-    map) is read as the administrative area and its coordinates are dropped
-    from the record at the next write; a patch can no longer set one. */
-function sitterPublicArea(value: unknown): SitterProfile["publicLocation"] {
-  return restoreSitterPoint(value) ? { mode: "administrative" } : null;
+/** A sitter's place as they chose to show it. A point stored by ETHALA 1.1
+    was never chosen that way: it is read as the administrative area, and its
+    coordinates leave the record at the next write. */
+function restoreSitterPlace(value: unknown): SitterProfile["publicLocation"] {
+  return restorePublicLocation(value) ?? (isObject(value) && "point" in value ? { mode: "administrative" } : null);
+}
+
+/** Every place given is kept in the account's settings, whichever screen it
+    was given on: the only writer of `account.location`. « All of Algeria »
+    is a search, not a place, and erases nothing. */
+function rememberPlace(state: DemoState, place: Placed): DemoState {
+  const wilayaId = wilayaOfPlace(place);
+  if (!state.account || !wilayaId) return state;
+  return {
+    ...state,
+    account: {
+      ...state.account,
+      wilayaId,
+      communeId: place.communeCode || null,
+      location: restorePublicLocation(place.publicLocation) ?? { mode: "administrative" },
+    },
+  };
 }
 
 function restoreSitter(value: unknown): SitterWorkspace | null {
@@ -1227,7 +1252,7 @@ function restoreSitter(value: unknown): SitterWorkspace | null {
        `.trim()`: a stored null or a pre-Localized string here took the
        results page down. */
     ...restoreSitterLocation(profile.wilayaCode, profile.communeCode),
-    publicLocation: sitterPublicArea(profile.publicLocation),
+    publicLocation: restoreSitterPlace(profile.publicLocation),
     headline: normaliseLocalized(profile.headline, empty.headline),
     about: normaliseLocalized(profile.about, empty.about),
     limits: [
@@ -1352,6 +1377,7 @@ function restoreAccount(value: unknown): DemoAccount | null {
     dateOfBirth: nullableStr(value.dateOfBirth),
     wilayaId: nullableStr(value.wilayaId),
     communeId: nullableStr(value.communeId),
+    location: restorePublicLocation(value.location),
     /* Narrowed to species this build knows. A stored "rabbit" would otherwise
        reach a `Record<Species, ...>` lookup and render undefined. */
     ownedSpecies: Array.isArray(value.ownedSpecies) ? value.ownedSpecies.filter(isSpecies) : [],
@@ -1388,7 +1414,7 @@ function restorePost(raw: Record<string, unknown>): CarePost[] {
       dates: { start: dates.start, end: dates.end },
       wilayaCode,
       communeCode: communeCode && getWilayaOfCommune(communeCode)?.id === wilayaCode ? communeCode : null,
-      publicLocation: restoreOwnerLocation(raw.publicLocation),
+      publicLocation: restorePublicLocation(raw.publicLocation),
       ownerName: typeof raw.ownerName === "string" ? raw.ownerName : "",
       status: raw.status as CarePost["status"],
       acceptedProposalId: typeof raw.acceptedProposalId === "string" ? raw.acceptedProposalId : null,
@@ -1420,7 +1446,7 @@ function restoreNeed(value: unknown): OwnerNeed {
     petId: typeof value.petId === "string" ? value.petId : null,
     wilayaCode: normalizeWilayaId(typeof value.wilayaCode === "string" ? value.wilayaCode : null),
     communeCode: normalizeCommuneId(typeof value.communeCode === "string" ? value.communeCode : null),
-    publicLocation: restoreOwnerLocation(value.publicLocation),
+    publicLocation: restorePublicLocation(value.publicLocation),
     nearMe: value.nearMe === true,
     dates: isObject(dates) && isISODate(dates.start) && isISODate(dates.end) && dates.start <= dates.end ? { start: dates.start, end: dates.end } : null,
     careType,

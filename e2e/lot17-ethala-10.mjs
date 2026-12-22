@@ -1,6 +1,6 @@
 /* Shared explorer and feed regression checks. Map resources are mocked here.
    The separate OpenFreeMap smoke exercises the live service. */
-import { ACCOUNT, BASE, check, clean, done, isoIn, mockOpenFreeMap, open, publishedSitter, seedState } from "./lib.mjs";
+import { ACCOUNT, BASE, check, clean, done, isoIn, mockMapTiles, open, publishedSitter, seedState } from "./lib.mjs";
 
 const owner = () => seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false } });
 const names = async (page) => (await page.locator("main ul[role=list] > li h2").allInnerTexts()).map((s) => clean(s).trim());
@@ -15,7 +15,7 @@ const carts = (page) => page.locator("[data-cartouche], [data-cartouche-group]")
   const { page, context } = await open({ state: owner() });
   const providerRequests = [];
   page.on("request", (r) => {
-    if (/openfreemap|MapLibreMap/.test(r.url())) providerRequests.push(r.url());
+    if (/openstreetmap|MapLibreMap/.test(r.url())) providerRequests.push(r.url());
   });
   await page.goto(`${BASE}/?view=explore`);
   const main = clean(await page.locator("main").innerText());
@@ -143,13 +143,13 @@ const carts = (page) => page.locator("[data-cartouche], [data-cartouche-group]")
 
 /* 5. Fallbacks: the map says why it is missing and hands back to the list. */
 for (const [label, setup, text] of [
-  ["provider unavailable", (c) => mockOpenFreeMap(c, { status: 503 }), /could not load/],
-  ["provider rate limit", (c) => mockOpenFreeMap(c, { status: 429 }), /could not load/],
-  ["network", (c) => mockOpenFreeMap(c, { abort: true }), /could not load|No connection/],
+  ["provider unavailable", (c) => mockMapTiles(c, { status: 503 }), /could not load/],
+  ["provider rate limit", (c) => mockMapTiles(c, { status: 429 }), /could not load/],
+  ["network", (c) => mockMapTiles(c, { abort: true }), /could not load|No connection/],
   [
     "no WebGL",
     async (c) => {
-      await mockOpenFreeMap(c);
+      await mockMapTiles(c);
       await c.addInitScript(() => {
         const original = HTMLCanvasElement.prototype.getContext;
         HTMLCanvasElement.prototype.getContext = function (type, ...rest) {

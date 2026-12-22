@@ -18,6 +18,7 @@
    stands aside while this runs.
    ------------------------------------------------------------------------ */
 
+import { motionReduced } from "@/lib/motion";
 import { routeSettled } from "@/lib/route-settled";
 
 /**
@@ -29,8 +30,7 @@ export function welcomeTransition(destination: string, finish: () => boolean) {
   const root = document.documentElement;
   const allowed =
     typeof document.startViewTransition === "function" &&
-    !root.classList.contains("reduce-motion") &&
-    !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    !motionReduced();
   /* The step's screen: the element around its <main> (FlowScreen). */
   const flow = document.querySelector("main")?.parentElement;
   if (!allowed || !flow || flow.classList.contains("workspace-shell")) {

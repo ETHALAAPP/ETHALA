@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { CalendarDays, CircleSlash, MapPin } from "lucide-react";
 
 import { CARE_ICON } from "@/components/icons/domain-icons";
-import { AnimalPortrait } from "@/components/illustrations/animals";
+import AnimalPicture from "@/components/illustrations/AnimalPicture";
 import { ageText, categoryText } from "@/components/request/pet-facts";
 import RequestCardLink from "@/components/requests/RequestCardLink";
 import { placeName } from "@/data/algeria";
@@ -25,7 +25,7 @@ import "@/components/owner/animal-stack.css";
  * Explorer's snap card, read for an animal: its picture and who it is, the
  * owner's words about its needs, what fits the sitter's profile, and the
  * service and dates where a sitter card carries its rates. The name selects
- * the card (and its cartouche on the map); « Voir la demande » opens it.
+ * the card (and its pin on the map); « Voir la demande » opens it.
  */
 const PostSnapCard = forwardRef<HTMLLIElement, {
   entry: FeedEntry;
@@ -68,7 +68,7 @@ const PostSnapCard = forwardRef<HTMLLIElement, {
       <article className="sitter-sheet animal-card card-face" data-selected={selected || undefined}>
         <span className="card-shine" aria-hidden="true"><span><i /></span></span>
         <div className="sitter-identity">
-          <AnimalPortrait species={post.pet.species} className="sitter-portrait" sizes="168px" />
+          <AnimalPicture species={post.pet.species} photoUrl={post.pet.photoUrl} petId={post.petId} className="sitter-portrait" sizes="168px" />
           <div className="min-w-0">
             <h2 className="text-[1.375rem] font-bold leading-tight tracking-tight">
               <button type="button" aria-pressed={selected} onClick={() => onSelect(post.id)}
