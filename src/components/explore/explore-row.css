@@ -120,7 +120,8 @@
   .sitter-identity { grid-column: 1 / -1; }
   .sitter-portrait { width: min(168px, 42%); }
   .sitter-sheet .sitter-details { display: contents; }
-  .sitter-details > :first-child { grid-column: 1; grid-row: 2; align-self: start; }
+  /* Beside the two pills there is height for five lines. */
+  .sitter-details > :first-child { grid-column: 1; grid-row: 2; align-self: start; -webkit-line-clamp: 5; }
   .sitter-details > :not(:first-child) { grid-column: 1 / -1; margin-top: 0; }
   .sitter-prices { grid-row: 2; align-self: start; }
 }

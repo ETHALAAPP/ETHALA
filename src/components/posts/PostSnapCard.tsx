@@ -77,7 +77,7 @@ const PostSnapCard = forwardRef<HTMLLIElement, {
               </button>
             </h2>
             <p className="mt-1 flex items-start gap-1 text-sm text-muted-foreground">
-              <PawOutline className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><bdi className="line-clamp-2">{who}</bdi>
+              <PawOutline className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><bdi className="line-clamp-3">{who}</bdi>
             </p>
             {area && (
               <p className="mt-1 flex items-start gap-1 text-sm text-muted-foreground">

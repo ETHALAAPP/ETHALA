@@ -60,9 +60,11 @@ export function formatFullDate(iso: string, locale: AppLocale): string {
     is how a walk is stored (`start === end`). */
 export function formatDateRange(range: DateRange, locale: AppLocale): string {
   if (range.start === range.end) return formatDate(range.start, locale);
-  /* Within a month its name is said once. */
+  /* Within a month its name is said once, and « 27–29 » never breaks. */
   if (range.start.slice(0, 7) === range.end.slice(0, 7)) {
-    return (DATE_FORMATS[locale] ?? DATE_FORMATS.en).formatRange(fromISODate(range.start), fromISODate(range.end));
+    return (DATE_FORMATS[locale] ?? DATE_FORMATS.en)
+      .formatRange(fromISODate(range.start), fromISODate(range.end))
+      .replace(/(\d)–(\d)/, "$1\u2060–\u2060$2");
   }
   return `${formatDate(range.start, locale)} – ${formatDate(range.end, locale)}`;
 }

@@ -14,8 +14,10 @@ for (const intent of ["search", "publish"]) {
     const actions = panel.locator(".step-actions");
     await actions.waitFor();
     const labels = await actions.innerText();
+    /* Updated in the UX harmonisation: on the location step « Publier ma
+       demande » did what « Continuer » does, so only « Continuer » is left. */
     check(intent + step, labels.includes("Voir les pet-sitters") === (intent === "search")
-      && labels.includes("Publier ma demande") === (intent === "publish"));
+      && labels.includes("Publier ma demande") === (intent === "publish" && step === "care"));
     if (step === "location") {
       check("right aligned", await next.evaluate(b => Math.abs(b.parentElement.getBoundingClientRect().right - b.getBoundingClientRect().right) < 1));
       await next.click();

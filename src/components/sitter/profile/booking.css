@@ -91,7 +91,7 @@
   }
   .booking-steps {
     position: absolute;
-    transition: opacity 260ms ease-out 65ms, translate var(--motion-page) var(--ease-move), visibility 0s;
+    transition: opacity var(--motion-panel) var(--ease-out) 65ms, translate var(--motion-page) var(--ease-move), visibility 0s;
     z-index: 2;
     inset-inline-end: calc(100% + var(--rail-gap));
     /* The rail stays aligned with the open form. */
@@ -104,7 +104,7 @@
     opacity: 0;
     visibility: hidden;
     translate: 0 -8px;
-    transition: opacity 240ms ease-in, translate 300ms ease-in, visibility 0s 240ms;
+    transition: opacity var(--motion-fade) var(--ease-out), translate var(--motion-panel) var(--ease-move), visibility 0s var(--motion-fade);
   }
   .booking-steps ol {
     position: relative;

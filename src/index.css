@@ -318,10 +318,12 @@
     align-items: center;
     justify-content: flex-start;
   }
-  .flow-steps .step-actions > :first-child:is(button,a) {
-    width: min(190px, 100%);
+  .flow-steps .step-actions > :is(button,a) { width: auto; flex-shrink: 0; max-width: 100%; }
+  .flow-steps .step-actions > :first-child:is(button,a) { min-width: min(190px, 100%); }
+  @media (max-width: 639px) {
+    /* Two actions share the row, or take one each: never a ragged column. */
+    .flow-steps .step-actions:has(> :nth-child(2)) > :is(button,a) { min-width: 0; flex: 1 1 auto; }
   }
-  .flow-steps .step-actions > :not(:first-child) { width: auto; }
   @media (min-width: 1024px) {
     .flow-steps:not(.flow-wide) .step-actions { margin-inline-end: -206px; }
   }
@@ -537,7 +539,8 @@ html.reduce-motion *::after {
 .step-actions button:is([data-ready="false"], :disabled, [aria-disabled="true"]) {
   background: hsl(var(--background));
   color: hsl(var(--muted-foreground));
-  box-shadow: none;
+  /* Still the step's main action: its outline stays while it waits. */
+  box-shadow: inset 0 0 0 1.5px hsl(var(--border));
   opacity: 1;
 }
 #register-step input[data-valid="true"]:not(:focus) {

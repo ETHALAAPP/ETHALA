@@ -65,10 +65,10 @@ export default function RequestSummary({
   /* 1.4: the request as a PASS — the animal on top, then labelled
      segments, like a ticket you could hand over. It states what was ASKED;
      nothing on it reads as confirmed (no stamp, no seat, no booking). */
-  const segments: { key: string; label: string; value: string; icon: typeof CalendarDays; wide?: boolean }[] = [
+  const segments: { key: string; label: string; value: string; icon: typeof CalendarDays }[] = [
     { key: "sitter", label: t("request.summary.sitter"), value: sitterName, icon: UserRound },
     { key: "care", label: t("request.summary.care"), value: t(`care.${request.careType}`), icon: CARE_ICON[request.careType] },
-    { key: "dates", label: t("request.summary.dates"), value: formatDateRange(request.dates, lng), icon: CalendarDays, wide: true },
+    { key: "dates", label: t("request.summary.dates"), value: formatDateRange(request.dates, lng), icon: CalendarDays },
     ...(ownerZone ? [{ key: "zone", label: t("request.summary.ownerZone"), value: ownerZone, icon: MapPin }] : []),
     ...(request.displayedRate
       ? [
@@ -133,8 +133,8 @@ export default function RequestSummary({
       </div>
 
       <dl className={cn("grid grid-cols-2 gap-x-4 gap-y-4", bare ? "py-4" : "p-5")}>
-        {segments.map(({ key, label, value, icon: Icon, wide }) => (
-          <div key={key} className={cn("min-w-0", wide && "col-span-2")}>
+        {segments.map(({ key, label, value, icon: Icon }) => (
+          <div key={key} className="min-w-0">
             <dt className="flex items-center gap-1.5 text-caption text-muted-foreground">
               <Icon className="size-3.5 shrink-0" aria-hidden="true" />
               {label}

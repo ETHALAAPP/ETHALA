@@ -240,14 +240,18 @@ function ConversationList({
               {/* The person, with the animal the conversation is about tucked
                   against their initial. */}
               <span aria-hidden="true" className="relative shrink-0">
-                <span className="flex size-12 items-center justify-center rounded-full bg-brand-soft text-lg font-semibold text-brand">
+                <span className={cn(
+                  "flex size-12 items-center justify-center rounded-full bg-brand-soft font-semibold text-brand",
+                  // The initials keep clear of the animal's corner.
+                  c.context.pet ? "pb-2 pe-2 text-base" : "text-lg",
+                )}>
                   {initialsOf(name)}
                 </span>
                 {c.context.pet && (
                   <AnimalPicture
                     species={c.context.pet.species}
                     petId={c.context.pet.id}
-                    className="absolute -bottom-1 -end-1 size-6 rounded-[16%] ring-2 ring-card"
+                    className="absolute -bottom-1.5 -end-1.5 size-6 rounded-[16%] ring-2 ring-card"
                   />
                 )}
               </span>

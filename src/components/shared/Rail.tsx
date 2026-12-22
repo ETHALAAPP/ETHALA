@@ -90,7 +90,7 @@ export function Rail({ steps, ending, className }: { steps: RailStep[]; ending?:
                 {step.label}
               </p>
               {step.stateText && <p className="text-sm text-muted-foreground first-letter:uppercase">{step.stateText}</p>}
-              {step.hint && <div className="mt-1.5 max-w-[60ch] text-ui leading-relaxed text-foreground">{step.hint}</div>}
+              {step.hint && <div className={cn("mt-1.5 text-ui leading-relaxed text-foreground", typeof step.hint === "string" && "max-w-[60ch]")}>{step.hint}</div>}
             </div>
           </li>
         );

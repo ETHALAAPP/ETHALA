@@ -8,9 +8,12 @@ const button = (page, name) => page.getByRole("button", { name, exact: true });
 {
   const { page, context } = await open({ state: { ...ownerState, need: { careType: "boarding", dates: { start: isoIn(1), end: isoIn(5) } } } });
   await page.goto(location);
-  for (const name of ["See the sitters", "Publish my request", "Continue"]) {
+  /* Updated in the UX harmonisation: publishing is offered by the next step,
+     so the location step keeps one main action and one shortcut. */
+  for (const name of ["See the sitters", "Continue"]) {
     check(`location step offers ${name}`, await button(page, name).isVisible());
   }
+  check("location step no longer repeats « Continue » under another name", (await button(page, "Publish my request").count()) === 0);
   await button(page, "See the sitters").click();
   await page.waitForURL(/\/search\?/);
   const params = new URL(page.url()).searchParams;
@@ -33,8 +36,9 @@ const button = (page, name) => page.getByRole("button", { name, exact: true });
   await button(page, "Continue").click();
   await page.waitForURL(/\/need\/care/);
   check("Continue opens the guided care step", !new URL(page.url()).searchParams.has("intent"));
-  await page.goto(location);
-  await button(page, "Publish my request").click();
+  check("the care step offers to look and to publish", await button(page, "See the sitters").isVisible() && await button(page, "Publish my request").isVisible());
+  await page.goto(`${location}&intent=publish`);
+  await button(page, "Continue").click();
   await page.waitForURL(/\/need\/care.*intent=publish/);
   await button(page, "Publish my request").click();
   check("publishing requires a care choice", await page.getByText("Choose a kind of care.", { exact: true }).isVisible());
@@ -47,7 +51,7 @@ const button = (page, name) => page.getByRole("button", { name, exact: true });
   await button(page, "Publish my request").click();
   await page.waitForURL(/\/need\/publish/);
   check("complete care details lead to confirmation before publication", (await storedState(page)).posts.length === 0);
-  await button(page, "Continue").click();
+  await button(page, "Publish my request").click();
   await page.waitForURL(/published=1/);
   check("the published request carries the selected care and dates", (await storedState(page)).posts.some((post) => post.careType === "boarding" && post.dates.start === isoIn(3) && post.dates.end === isoIn(5)));
   await context.close();

@@ -241,7 +241,10 @@ const pressedCarts = (page) => page.locator("[data-pin]:not([aria-hidden])[aria-
   const pet = { id: "pet-1", name: "Mimi", species: "cat", details: {}, care: {} };
   const { page, context } = await open({ lang: "en", state: seedState({ account: ACCOUNT, pets: [pet] }), viewport: { width: 390, height: 844 } });
   await page.goto(`${BASE}/owner/need/location?pet=pet-1`);
-  check("location step: says that nothing is published without confirmation", await page.getByText(/Nothing is published without your confirmation/).isVisible());
+  /* Updated in the UX harmonisation: the note stands where publishing is offered. */
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.waitForURL(/need\/care/);
+  check("care step: says that nothing is published without confirmation", await page.getByText(/Nothing is published without your confirmation/).isVisible());
   await context.close();
 }
 

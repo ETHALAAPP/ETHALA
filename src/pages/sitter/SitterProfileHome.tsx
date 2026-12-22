@@ -82,6 +82,8 @@ export default function SitterProfileHome() {
   const changes = criticalChanges(app, profile);
   const visibility = sitterVisibility(state);
   const approved = app.status === "approved";
+  /* An application until it is approved, then the profile Compte names. */
+  const title = t(approved ? "account.sitterProfile.title" : "admission.hub.title");
   const editable = stage === "preparing" || stage === "correction" || stage === "rejected";
   const correctionSections = app.status === "correction" ? (app.correction?.sections ?? []) : [];
 
@@ -129,7 +131,7 @@ export default function SitterProfileHome() {
     <section aria-labelledby="pub-steps" className="mt-8">
       <h2 id="pub-steps" className="text-title font-semibold text-foreground">{t("admission.hub.publicProfile")}</h2>
       <p className="mt-1.5 max-w-[64ch] text-sm text-muted-foreground">
-        {stage === "pending" ? t("ethala14.profilePendingHint") : t("admission.hub.publicProfileHint")}
+        {t(stage === "pending" ? "ethala14.profilePendingHint" : stage === "active" ? "admission.hub.publicProfileActiveHint" : "admission.hub.publicProfileHint")}
       </p>
       <div className="mt-3">
         <StepList steps={PUBLICATION_STEPS} subs={publicationSubs} requirements={publication} flagged={flagged} />
@@ -159,14 +161,14 @@ export default function SitterProfileHome() {
     <div className="container pb-10 pt-4 md:pb-16 md:pt-8">
       <Helmet>
         <title>
-          {t("common.appName")} — {t("admission.hub.title")}
+          {t("common.appName")} — {title}
         </title>
         <meta name="robots" content="noindex" />
       </Helmet>
       <div className="mx-auto max-w-[720px]">
         <BackButton fallback={ACCOUNT_PATH} />
         <h1 ref={heading} tabIndex={-1} className="text-h1 font-semibold text-foreground focus:outline-none md:text-h1-lg">
-          {t("admission.hub.title")}
+          {title}
         </h1>
 
         {stage === "pending" && profileSteps}

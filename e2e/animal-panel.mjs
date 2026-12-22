@@ -125,9 +125,9 @@ try {
           const dates = panel.locator('input[type="date"]');
           for (const i of [0,1]) await dates.nth(i).fill(new Date(Date.now()+86400000*(i+4)).toISOString().slice(0,10));
           await panel.getByRole("button", {name:"Publier ma demande"}).click();
-          await panel.getByRole("button", {name:"Continuer"}).waitFor();
-          assert.equal(new URL(page.url()).searchParams.get("panel"), "publish");
-          await go();
+          await page.waitForURL("**panel=publish**");
+          /* Updated in the UX harmonisation: the step that publishes says so. */
+          await panel.getByRole("button", {name:"Publier ma demande"}).click();
           await page.waitForURL("**/owner/requests?tab=sent**");
           assert.equal((await storedState(page)).posts.filter(post => post.petId === saved.find(p=>p.name === "Louna").id).length,1);
         }

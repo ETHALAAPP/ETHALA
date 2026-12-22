@@ -517,17 +517,15 @@ function LocationPrefs() {
           <SaveFeedback save={save} onRetry={() => submit()} onKeepMine={() => submit(true)} />
         </div>
       </Block>
-      <Block id="loc-permission" title={t("settings.location.permissionTitle")}>
+      <div>
         <div className={LIST_GROUP}>
           <InfoRow label={t("settings.security.location")} line={t(`settings.security.locationLine.${geo}`)} />
+          {state.sitter && (
+            <LinkRow to="/sitter/apply/area" label={t("settings.location.sitterArea")} line={t("settings.location.sitterAreaLine")} />
+          )}
         </div>
-        <p className="mt-3 px-1 text-sm text-muted-foreground">{t("settings.location.radiusNote")}</p>
-      </Block>
-      {state.sitter && (
-        <div className={LIST_GROUP}>
-          <LinkRow to="/sitter/apply/area" label={t("settings.location.sitterArea")} line={t("settings.location.sitterAreaLine")} />
-        </div>
-      )}
+        <p className="mt-3 max-w-[64ch] text-sm text-muted-foreground">{t("settings.location.radiusNote")}</p>
+      </div>
     </>
   );
 }
