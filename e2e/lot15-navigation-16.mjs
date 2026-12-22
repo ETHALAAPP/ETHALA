@@ -128,11 +128,8 @@ const current = async (page) =>
   /* Updated in ETHALA 1.3: the stage card titles a draft « Votre candidature »
      and continues it, instead of the 1.2 status line. */
   check("…and says the application is in preparation", (await page.locator("main").innerText()).includes("Votre candidature") && (await page.getByRole("link", { name: "Continuer ma candidature" }).count()) === 1);
-  /* Nidz 1.7: the wordmark is « Accueil » and goes where that tab goes —
-     the feed, which offers to resume the profile (never the sign-up start). */
-  await page.getByRole("link", { name: /^ETHALA/ }).click();
-  await page.waitForURL(/\/sitter\/feed/);
-  check("NAV-01 the logo leads to Accueil, as its name says", page.url().includes("/sitter/feed"));
+  /* Retired: « the logo leads to Accueil » — the wordmark is no longer a
+     link; Accueil is the tab beside it. */
   /* §17: the sitter's Accueil (the feed) offers to finish the profile. */
   await page.getByRole("link", { name: "Accueil", exact: true }).click();
   await page.waitForURL(/\/sitter\/feed/);

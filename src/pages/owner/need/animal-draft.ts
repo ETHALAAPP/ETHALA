@@ -1,33 +1,22 @@
 /* ---------------------------------------------------------------------------
-   THE ANIMAL BEING DESCRIBED (Nidz 1.7 §6–§10) — one draft for four steps.
+   THE ANIMAL BEING DESCRIBED — one draft for the six steps of Accueil's
+   panel (`AnimalCreation`), and the address the care journey carries.
 
-   « Votre animal » → « Race » → « Nom, âge, photo » → « Besoins et
-   contraintes » are four screens about ONE animal that does not exist yet.
-   Their answers are one unsaved draft in this browser (`nidz.draft.need-animal`,
+   The answers are one unsaved draft in this browser (`nidz.draft.need-animal`,
    like every form since Audit 1.3.1): going Back, reloading, closing the app
-   or leaving to change the language keeps every answer, and nothing becomes
-   an animal until the last step saves it.
-
-   The journey can be entered three ways, carried in the address so a reload
-   keeps them:
-
-     (none)          « Trouver une garde » — the animal, then where and when;
-     ?then=pets      « Ajouter un animal » from Mes animaux — save and return
-                     there, nothing about care is asked;
-     ?next=<path>    a detour from a request to one sitter — save and go back
-                     to that request with the new animal selected.
+   or leaving to change the language keeps every answer and the step, and
+   nothing becomes an animal until the last step saves it.
    ------------------------------------------------------------------------ */
 
 import { useContext } from "react";
 import { PanelFlow } from "@/components/shared/panel-flow";
 import { useLocation } from "react-router-dom";
 
-import { classificationOf, validOtherCategory } from "@/data/animal-catalogue";
+import { validOtherCategory } from "@/data/animal-catalogue";
 import { getKind } from "@/data/animal-kinds";
 import { clampAge, emptyPet, restorePhoto, type Pet, type PetAge } from "@/data/pets";
 import { isPetCategory, type PetCategory } from "@/data/types";
 import { useFormDraft } from "@/hooks/use-form-draft";
-import { sameOriginPath } from "@/utils/safe-path";
 
 export const ANIMAL_DRAFT_SCOPE = "need-animal";
 
@@ -85,11 +74,6 @@ export function categoryAnswered(draft: AnimalDraft): boolean {
   return category !== "other" || validOtherCategory(draft.otherCategory);
 }
 
-/** Whether this animal gets a breed / species step at all. */
-export function hasKindStep(draft: AnimalDraft): boolean {
-  return classificationOf(draftCategory(draft)) !== null;
-}
-
 export function draftAge(draft: AnimalDraft): PetAge | null {
   if (draft.ageMode === "unknown") return { status: "unknown" };
   if (draft.ageMode !== "known" && draft.ageMode !== "estimated") return null;
@@ -122,10 +106,6 @@ export function petFromDraft(draft: AnimalDraft, id: string): Pet | null {
 /* ------------------------------------------------------------ the journey */
 
 export type NeedFlow = {
-  /** `pets`: adding an animal only, from Mes animaux. */
-  then: "pets" | null;
-  /** A request to one sitter this detour returns to. */
-  next: string | null;
   /** An existing animal the care journey is for (Mes animaux › « Trouver un
       pet-sitter » / « Publier une demande »). */
   petId: string | null;
@@ -143,8 +123,6 @@ export function useNeedFlow(): NeedFlow & { panel: React.ContextType<typeof Pane
   const intent = params.get("intent");
   return {
     panel,
-    then: params.get("then") === "pets" ? "pets" : null,
-    next: sameOriginPath(params.get("next")),
     petId: params.get("pet"),
     intent: intent === "search" || intent === "publish" ? intent : null,
     search,

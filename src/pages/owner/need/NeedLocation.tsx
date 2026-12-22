@@ -83,7 +83,7 @@ export default function NeedLocation() {
         <title>{t("common.appName")} — {t("need.location.title")}</title>
       </Helmet>
       <FlowScreen
-        backTo={flow.petId ? "/" : stepPath("needs", flow.search)}
+        backTo="/"
         title={t("need.location.title")}
         intro={t("needFlow.location.intro")}
         titleAdornment={<InfoTip topic={t("need.location.title")}>{t("need.location.privacy")}</InfoTip>}

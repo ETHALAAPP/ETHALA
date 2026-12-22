@@ -103,7 +103,7 @@
 [data-panel-flow] .step-actions > * { max-width: 100%; }
 [data-panel-flow] .animal-grid { padding: 4px; max-width: 38rem; margin-inline: auto; }
 [data-animal-profile] { overflow-x: hidden; scroll-padding-block: 1rem 6rem; }
-/* Mirror ExploreBar's filter row, 12px gap and count/toggle row. */
+/* Mirror ExploreBar's filter row, 12px gap and count/toggle row (`e2e/animal-stack.mjs`). */
 .animal-toolbar {
   display: flex;
   justify-content: center;
@@ -130,7 +130,8 @@
   }
   .animal-workspace[data-open] .animal-master { transform: translateX(0); }
   .animal-detail {
-    height: max(260px, calc(100dvh - var(--explore-top) - 24px));
+    /* The explorer's map, to the pixel: one frame for the two views. */
+    height: max(20rem, calc(100dvh - var(--explore-top) - 2rem));
     opacity: 0;
     visibility: hidden;
     clip-path: inset(0 0 0 100% round 24px);

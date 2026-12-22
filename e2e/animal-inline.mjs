@@ -58,7 +58,7 @@ try {
       assert.equal((await storedState(page)).pets.length, 1);
       await remove.click();
       await dialog.getByRole("button", { name: "Supprimer" }).click();
-      await page.locator(".animal-master .sitter-list").waitFor({ state: "detached" });
+      await page.locator(".animal-empty").waitFor();
       await page.getByRole("link", { name: "Ajouter un animal" }).waitFor();
       assert.equal((await storedState(page)).pets.length, 0);
     }

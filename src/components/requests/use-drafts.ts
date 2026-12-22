@@ -4,13 +4,7 @@ import { findSitter } from "@/data/repository";
 import { clearDraft, hasDraft } from "@/hooks/use-form-draft";
 import { useDemo } from "@/state/demo/context";
 import { isolate } from "@/utils/format";
-import {
-  ANIMAL_DRAFT_SCOPE,
-  categoryAnswered,
-  draftCategory,
-  hasKindStep,
-  useAnimalDraft,
-} from "@/pages/owner/need/animal-draft";
+import { ANIMAL_DRAFT_SCOPE, draftCategory, useAnimalDraft } from "@/pages/owner/need/animal-draft";
 
 /* The unfinished care requests on this device (Nidz 1.7 §20.3), read once for
    Demandes: drawn by `DraftCards` under Envoyées, and named by an empty
@@ -39,19 +33,14 @@ export function useDrafts(): Draft[] {
   const pet = need.petId ? state.pets.find((p) => p.id === need.petId) : null;
   /* The journey after the animal was saved. */
   const careJourney = Boolean(need.step && pet);
-  /* The animal steps, before anything was saved. */
+  /* The animal steps, before anything was saved: the panel of Mes animaux
+     holds this draft and opens on the step it was left at. */
   const describing = !careJourney && hasDraft(ANIMAL_DRAFT_SCOPE) && Boolean(draftCategory(animal));
 
   const resumeCare = () => {
     const q = pet ? `?pet=${encodeURIComponent(pet.id)}` : "";
     if (need.step === "care" && need.wilayaCode) return `/owner/need/care${q}`;
     return `/owner/need/location${q}`;
-  };
-  const resumeAnimal = () => {
-    if (animal.name.trim()) return "/owner/need/needs";
-    if (categoryAnswered(animal)) return hasKindStep(animal) ? "/owner/need/breed" : "/owner/need/about";
-    /* Nothing chosen yet: animals are added from Mes animaux. */
-    return "/";
   };
 
   const draft = state.requestDraft;
@@ -63,7 +52,7 @@ export function useDrafts(): Draft[] {
     const category = careJourney ? pet!.species : draftCategory(animal);
     drafts.push({
       key: "journey",
-      to: careJourney ? resumeCare() : resumeAnimal(),
+      to: careJourney ? resumeCare() : "/?panel=add",
       title: animalName
         ? t("drafts.journeyFor", { name: isolate(animalName) })
         : t("drafts.journeyAnimal", { animal: category && category !== "other" ? t(`species.${category}`) : t("catalogue.other") }),

@@ -252,6 +252,17 @@ export async function createAnimal(page, { name, species = "Dog", until = null }
   await next.click();
 }
 
+/** Brings one card of the stack to the front, as the keyboard does. */
+export async function frontCard(page, name) {
+  const list = page.locator(".sitter-list");
+  const front = list.locator("[data-current]").filter({ hasText: name });
+  for (let i = 0; i < 12 && !(await front.count()); i++) {
+    await list.press("ArrowDown");
+    await page.waitForTimeout(350);
+  }
+  return front;
+}
+
 /** A local sitter profile, approved and activated (ETHALA 1.2) — the smallest
     record the app restores as discoverable. `application: null` gives the
     pre-1.2 shape: a self-published record that migrates to review. */

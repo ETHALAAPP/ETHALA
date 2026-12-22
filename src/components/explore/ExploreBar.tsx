@@ -4,6 +4,9 @@ import { ChevronDown, List, Map as MapIcon, MapPin, Navigation, SlidersHorizonta
 import { cn } from "@/lib/utils";
 
 export type ExploreDisplay = "list" | "map";
+/** What the results are ordered by: a place (yours, the one chosen, your
+    area), the price, or the alphabet. */
+export type ResultOrder = "me" | "zone" | "home" | "alpha" | "price" | "priceNear";
 
 /**
  * The explore bar (ETHALA 1.0 §4), the same in both spaces:
@@ -26,7 +29,7 @@ export default function ExploreBar({
   display,
   onDisplay,
   countText,
-  orderText,
+  order,
   areaActive,
   onClearArea,
   toggleClassName,
@@ -41,7 +44,7 @@ export default function ExploreBar({
   onDisplay: (display: ExploreDisplay) => void;
   countText: string;
   /** How the results are ordered, said as what it is — never « best ». */
-  orderText?: string | null;
+  order?: ResultOrder | null;
   areaActive: boolean;
   onClearArea: () => void;
   /** ETHALA 1.5: the toggle is hidden where list and map stand side by side. */
@@ -91,13 +94,19 @@ export default function ExploreBar({
         <div className="flex min-w-0 grow basis-24 flex-wrap items-center gap-x-2 gap-y-1 md:col-span-4 md:row-start-2">
           <p className="min-w-0 text-sm leading-snug" role="status" aria-live="polite">
             <span className="block font-semibold text-foreground md:inline">{countText}</span>
-            {orderText && (
-              <span className="block text-caption text-muted-foreground md:inline">
-                <span className="hidden md:inline" aria-hidden="true">
-                  {" · "}
+            {order && (
+              <>
+                <span className="hidden text-caption text-muted-foreground md:inline">
+                  <span aria-hidden="true">{" · "}</span>
+                  {t(`explore.sortedBy.${order}`)}
                 </span>
-                {orderText}
-              </span>
+                {/* One line beside the toggle; a map has no order to state. */}
+                {display === "list" && (
+                  <span className="block text-caption text-muted-foreground md:hidden">
+                    {t(`explore.sortedShort.${order === "me" || order === "zone" || order === "home" ? "near" : order}`)}
+                  </span>
+                )}
+              </>
             )}
           </p>
           {areaActive && (
@@ -128,7 +137,7 @@ export default function ExploreBar({
                 )}
               >
                 <Icon className="size-4 shrink-0" aria-hidden="true" />
-                <span className="truncate">{t(`explore.display.${key}`)}</span>
+                <span className="truncate max-[359px]:sr-only">{t(`explore.display.${key}`)}</span>
               </button>
             );
           })}

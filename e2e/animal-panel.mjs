@@ -37,17 +37,18 @@ try {
       const other = panel.locator("input");
       await other.fill("A");
       assert.ok(await panel.getByRole("button", {name:"Continuer",exact:true}).isDisabled());
+      // Something was typed: leaving asks what becomes of it.
       await panel.getByRole("button", {name:"Annuler",exact:true}).click();
+      await page.getByRole("alertdialog").getByRole("button", {name:"Quitter sans enregistrer"}).click();
       await page.getByRole("link", {name:"Ajouter un animal"}).click();
       await step(1);
       assert.equal((await storedState(page)).pets.length, pets.length);
     }
     await panel.locator('[data-animal="cat"]').click();
-    if (width === 1318) {
-      await panel.getByRole("button", {name:/Race/}).click();
-      await step(1);
-      await panel.getByRole("radio").first().click();
-    }
+    // The breed is the second half of the same step, « je ne sais pas » included.
+    await go();
+    await step(1);
+    await panel.getByRole("radio", width === 1318 ? {name:"Siamois"} : {name:"Je ne sais pas"}).click();
     await go();
     await step(2);
     await panel.locator("input").fill("Louna");
@@ -58,6 +59,8 @@ try {
     assert.equal(await panel.locator("input").inputValue(), "Louna");
     await go();
     await step(3);
+    // The age is asked, and « je ne connais pas » is an answer.
+    await panel.getByRole("checkbox", {name:/Je ne connais pas/}).click();
     await go();
     await step(4);
     if (width === 1318) {
@@ -71,8 +74,8 @@ try {
       const buffer = await page.screenshot({ clip:{x:0,y:0,width:120,height:120} });
       await panel.locator('input[type="file"]').setInputFiles({ name:"test.png",mimeType:"image/png",buffer });
       await panel.getByRole("button", {name:/Remplacer|Changer/}).first().waitFor();
-    }
-    await go();
+      await go();
+    } else await panel.getByRole("button", {name:"Ignorer", exact:true}).click();
     await step(6);
     await panel.locator("textarea").fill("Deux repas par jour");
     await master.evaluate(el => {
@@ -108,9 +111,14 @@ try {
         assert.equal(new URL(page.url()).searchParams.get("intent"),intent);
         assert.ok(await master.isVisible());
         if (intent === "search") {
+          // The results are the shared explorer, on this animal's criteria.
           await panel.getByRole("button", { name: "Voir les pet-sitters" }).click();
-          await panel.getByRole("button", { name: /Filtres/ }).waitFor();
+          await page.waitForURL("**view=explore**");
+          await page.getByRole("button", { name: /Filtres/ }).waitFor();
           assert.equal(new URL(page.url()).pathname, "/");
+          assert.equal(new URL(page.url()).searchParams.get("species"), "cat");
+          await page.goBack();
+          await panel.getByRole("button", {name:"Annuler", exact:true}).click();
         } else {
           await go();
           await panel.getByText("Garde chez le pet-sitter", {exact:true}).first().click();
@@ -120,8 +128,7 @@ try {
           await panel.getByRole("button", {name:"Continuer"}).waitFor();
           assert.equal(new URL(page.url()).searchParams.get("panel"), "publish");
           await go();
-          await panel.getByText("Votre demande est publiée").waitFor();
-          assert.equal(new URL(page.url()).pathname, "/");
+          await page.waitForURL("**/owner/requests?tab=sent**");
           assert.equal((await storedState(page)).posts.filter(post => post.petId === saved.find(p=>p.name === "Louna").id).length,1);
         }
       }

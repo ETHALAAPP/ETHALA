@@ -49,7 +49,8 @@ const owner = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter:
   await page.goto(`${BASE}/sitters/amina-b`);
   const back = page.getByRole("button", { name: "Retour" });
   check("profile: exactly one Back control", (await back.count()) === 1);
-  check("…inside the sticky top bar", await back.evaluate((el) => Boolean(el.closest("header")) && getComputedStyle(el.closest("header")).position === "sticky"));
+  /* Updated: the bar is fixed (the page passes under it), sticky before. */
+  check("…inside the top bar that stays in view", await back.evaluate((el) => ["sticky", "fixed"].includes(getComputedStyle(el.closest("header") ?? el).position)));
   const look = await back.evaluate((el) => {
     const s = getComputedStyle(el);
     const svg = getComputedStyle(el.querySelector("svg"));
@@ -71,7 +72,7 @@ const owner = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter:
   check("…on an opaque bar", !barBg.includes("rgba") || barBg.endsWith(", 1)"), barBg);
 
   /* Same place on a flow step. */
-  await page.goto(`${BASE}/owner/need/location`);
+  await page.goto(`${BASE}/sitter/start`);
   const flowBack = await page.getByRole("button", { name: "Retour" }).boundingBox();
   check("flow step: Back in the same place and size as on the profile", flowBack && flowBack.x === before.x && flowBack.y === before.y && flowBack.width === before.width, `${JSON.stringify(flowBack)} vs ${JSON.stringify(before)}`);
 

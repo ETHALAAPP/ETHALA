@@ -52,7 +52,7 @@ const placed = (item: Item) => item.sitter;
 
 /**
  * THE OWNER'S EXPLORER — what « Explorer les pet-sitters » on Accueil, the
- * results of a need (`/search`) and the animal's panel ask, in one place:
+ * results of a need (`/search`) ask, in one place:
  * which sitters, in which order. Everything on screen is `Explorer`, shared
  * with the sitter's feed.
  *
@@ -65,12 +65,10 @@ export default function OwnerExplore({
   baseParams = {},
   syncNeed = false,
   heading,
-  embedded = false,
   startWithFilters = false,
 }: {
   /** Whose map and memory this is (see `Explorer`). */
   context: string;
-  embedded?: boolean;
   /** Parameters kept beside the criteria (Accueil's `view=explore`). */
   baseParams?: Record<string, string>;
   /** Mirror the criteria into the owner's need, so a request later quotes
@@ -158,8 +156,7 @@ export default function OwnerExplore({
      the pet-sitter's space. */
   const orderFrom = manualPoint || criteria.commune || criteria.wilaya || (needPoint && !criteria.near) ? "zone" : criteria.near && point ? "me" : home ? "home" : null;
   const byPrice = criteria.sort === "price" && criteria.care !== null;
-  const orderText = results.length < 2 ? null
-    : t(`explore.sortedBy.${byPrice ? (orderFrom ? "priceNear" : "price") : orderFrom ?? "alpha"}`);
+  const order = results.length < 2 ? null : byPrice ? (orderFrom ? "priceNear" : "price") : orderFrom ?? "alpha";
 
   const placeOf = usePlaceLabel();
   const describe = useCallback(({ sitter }: Item) => {
@@ -228,7 +225,6 @@ export default function OwnerExplore({
         placed={placed}
         describe={describe}
         icon={DogWalker}
-        embedded={embedded}
         bar={{
           placeLabel,
           nearMe: criteria.near,
@@ -236,7 +232,7 @@ export default function OwnerExplore({
           filterCount: filterCount(criteria),
           onFilters: openFilters,
           countText: t("explore.count", { count: results.length }),
-          orderText,
+          order,
         }}
         display={display}
         area={area}

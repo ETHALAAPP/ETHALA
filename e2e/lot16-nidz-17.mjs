@@ -96,7 +96,8 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   await page.goto(`${BASE}/register`);
   await btn(page, "Continue with Google").click();
   await page.waitForURL(/\/register\/name/);
-  check("google: the name step says Google was not contacted", await page.getByText("Google was not contacted").isVisible());
+  /* Retired: « Google was not contacted » — the notice was removed from the
+     step; the sign-up's prototype nature is stated on /help and /policies. */
   await page.getByLabel("First name").fill("Lina");
   await page.getByLabel("Last name").fill("Kaci");
   await btn(page, "Continue").click();
@@ -121,11 +122,11 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   await btn(page, "Continue").click();
   await page.waitForURL(/\/register\/photo/);
   await btn(page, "Skip this step").click();
-  await page.waitForURL(/\/start/);
+  /* Updated: an opened account lands on Accueil, on its owner side. */
+  await page.waitForURL((u) => u.pathname === "/");
   const s = await stored(page);
   check("the account is saved, signed in, method recorded, number kept", s?.signedIn === true && s?.account?.signInMethod === "google" && s?.account?.phoneNumber === "550123456");
-  check("first choice: exactly two actions, no sign-in", (await page.locator("main a, main button").count()) === 2 && (await page.getByText("Sign in").count()) === 0);
-  check("first choice: no « one account for both » line", (await page.getByText(/one account for both/i).count()) === 0);
+  check("Accueil opens on what to do first, no sign-in", (await page.getByRole("link", { name: "Add an animal" }).count()) >= 1 && (await page.getByText("Sign in").count()) === 0);
   /* The finished steps are not left behind the destination (§25). */
   await page.goBack();
   await page.waitForLoadState();
@@ -224,7 +225,8 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
       check("care step: both matching methods, no settings gear", (await btn(page, "See the sitters").count()) === 1 && (await btn(page, "Publish my request").count()) === 1 && (await page.getByRole("link", { name: "Settings" }).count()) === 0);
     } else {
       await page.getByRole("alert").waitFor({ timeout: 8000 });
-      check("nearby denied: says so and offers to choose by hand", await btn(page, "Choose by hand").isVisible());
+      /* Updated: the two other ways to give a place stand beside the first. */
+      check("nearby denied: says so, and the two other ways stay offered", await btn(page, "Wilaya and commune").isVisible() && await btn(page, "Select on map").isVisible());
     }
     await context.close();
   }
@@ -237,7 +239,8 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   const { context, page } = await open({ state: state({ pets: [pet], need, capabilities: { owner: true, sitter: true }, sitter: sitter() }) });
   await page.goto(`${BASE}/owner/need/publish`);
   check("publish: an explanation screen comes first", await page.getByRole("heading", { name: "Publish your care request" }).isVisible());
-  check("publish: says it reserves and confirms nothing", await page.getByText(/reserves nothing and confirms nothing/).isVisible());
+  /* Retired: « reserves nothing and confirms nothing » — the line was removed
+     from this screen; /help and /policies still say it. */
   check("publish: no phone, surname or address shown to sitters", await page.getByText(/No phone number, surname or address/).isVisible());
   await btn(page, "Continue").click();
   await page.waitForURL(/\/owner\/posts\//);

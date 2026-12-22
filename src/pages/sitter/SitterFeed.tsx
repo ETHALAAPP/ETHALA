@@ -156,7 +156,7 @@ export default function SitterFeed() {
     ? t("needFlow.location.nearby")
     : (placeName({ wilayaCode: criteria.wilaya, communeCode: criteria.commune }, lng) ?? profilePlace ?? t("explore.anyWilaya"));
   const orderFrom = criteria.near && point ? "me" : manualPoint || criteria.wilaya || criteria.commune ? "zone" : profilePlace ? "home" : null;
-  const orderText = shown.length < 2 || !orderFrom ? null : t(`explore.sortedBy.${orderFrom}`);
+  const order = shown.length < 2 ? null : orderFrom;
   const widened = criteria.distance !== null || Boolean(area);
 
   const openFilters = () => {
@@ -258,7 +258,7 @@ export default function SitterFeed() {
             filterCount: filtersSet(criteria),
             onFilters: openFilters,
             countText: t("feed.count", { count: shown.length }),
-            orderText,
+            order,
           }}
           display={display}
           area={area}

@@ -26,8 +26,7 @@ export type KindMode = "listed" | "other" | "unknown";
  * words. Optional, and says so; "Je ne sais pas" is a way back out of a
  * mis-tap.
  *
- * Used on the animal's own sheet (Nidz 1.7). The guided journey has its own
- * full-screen step (`NeedBreed`). The "!" says what a breed does since 1.7:
+ * Used on the animal's own sheet and in the panel that adds one. The "!" says what a breed does since 1.7:
  * it can decide whether a sitter who takes only some breeds can be asked —
  * and it predicts nothing about behaviour.
  */

@@ -1,28 +1,17 @@
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate } from "react-router-dom";
-import { useState } from "react";
 
 import FlowScreen from "@/components/shared/FlowScreen";
 import InfoTip from "@/components/shared/InfoTip";
-import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
+import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import type { Pet } from "@/data/pets";
-import { sitterIdFromRequestPath, withPet } from "@/data/request-draft";
-import type { DemoAction } from "@/state/demo/reducer";
 import { useDemo } from "@/state/demo/context";
+import { useDraftField } from "@/hooks/use-form-draft";
 import { useSave } from "@/hooks/use-save";
-import { clearDraft } from "@/hooks/use-form-draft";
 
-import {
-  ANIMAL_DRAFT_SCOPE,
-  categoryAnswered,
-  petFromDraft,
-  stepPath,
-  useAnimalDraft,
-  useNeedFlow,
-} from "./animal-draft";
+import { stepPath, useNeedFlow } from "./animal-draft";
 
 const NOTES_MAX = 1000;
 
@@ -37,12 +26,9 @@ const NOTES_MAX = 1000;
  *                     sitter reads as such — different from a skipped
  *                     question, which they read as « non renseigné ».
  *
- * This is the step that SAVES the animal (all four steps' answers, in one
- * confirmed write), then continues to where and when — or back to Mes
- * animaux when the owner was only adding an animal.
- *
  * Arrived at with `?pet=<id>` from an animal card whose needs were never
- * answered, it updates that animal and continues the care journey.
+ * answered: it updates that animal and continues to where and when. (A new
+ * animal is asked the same in its own panel, `AnimalCreation`.)
  *
  * Who sees it: the sitters a request or a published request is shown to,
  * before they accept. Never a public profile — the line under the field says
@@ -53,49 +39,29 @@ export default function NeedNeeds() {
   const navigate = useNavigate();
   const flow = useNeedFlow();
   const { state } = useDemo();
-  const [draft, setDraft] = useAnimalDraft();
-  const save = useSave({ scope: flow.panel && flow.petId ? null : ANIMAL_DRAFT_SCOPE });
-  const existing = flow.petId ? (state.pets.find((p) => p.id === flow.petId) ?? null) : null;
-  const [existingNotes, setExistingNotes] = useState(existing?.notes ?? "");
+  const pet = state.pets.find((p) => p.id === flow.petId);
+  const scope = pet ? `pet-needs-${pet.id}` : null;
+  const save = useSave({ scope });
+  const [notes, setNotes] = useDraftField(scope, "notes", () => pet?.notes ?? "");
 
-  if (!existing && !categoryAnswered(draft)) return <Navigate to={stepPath("pet", flow.search)} replace />;
-  if (!existing && !draft.name.trim()) return <Navigate to={stepPath("about", flow.search)} replace />;
-
-  const notes = existing ? existingNotes : draft.notes;
-  const setNotes = (value: string) => (existing ? setExistingNotes(value) : setDraft((d) => ({ ...d, notes: value })));
+  if (!pet) return <Navigate to={stepPath("pet", "")} replace />;
 
   const finish = (answer: "declared" | "nothing") => {
-    const text = answer === "nothing" ? "" : notes.trim();
-    let pet: Pet | null;
-    if (existing) {
-      pet = { ...existing, notes: text, needsStatus: answer === "nothing" ? "nothing" : existing.needsStatus };
-    } else {
-      pet = petFromDraft({ ...draft, notes: text, needs: answer === "nothing" ? "nothing" : text ? "declared" : "" }, `pet-${Date.now().toString(36)}`);
-    }
-    if (!pet) return;
-    const careJourney = flow.then !== "pets" && !flow.next;
-    const actions: DemoAction[] = [{ type: "savePet", pet }];
-    if (careJourney) {
-      actions.push({
+    const saved = save.save([
+      {
+        type: "savePet",
+        pet: {
+          ...pet,
+          notes: answer === "nothing" ? "" : notes.trim(),
+          needsStatus: answer === "nothing" ? "nothing" : pet.needsStatus,
+        },
+      },
+      {
         type: "setNeed",
         patch: { species: pet.species, kindId: pet.kindId, petId: pet.id, step: "location" },
-      });
-    }
-    const saved = save.save(actions);
-    if (!saved) return;
-    if (!existing) clearDraft(ANIMAL_DRAFT_SCOPE);
-
-    if (flow.then === "pets") {
-      navigate("/", { replace: true });
-      return;
-    }
-    if (flow.next && sitterIdFromRequestPath(flow.next)) {
-      navigate(withPet(flow.next, pet.id), { replace: true });
-      return;
-    }
-    const carry = new URLSearchParams(flow.search);
-    carry.set("pet", pet.id);
-    navigate(stepPath("location", `?${carry.toString()}`));
+      },
+    ]);
+    if (saved) navigate(stepPath("location", flow.search));
   };
 
   return (
@@ -106,12 +72,11 @@ export default function NeedNeeds() {
         </title>
       </Helmet>
       <FlowScreen
-        backTo={existing ? "/" : stepPath("about", flow.search)}
+        backTo="/"
         title={t("needFlow.needs.title")}
-        intro={existing ? t("needFlow.needs.questionFor", { name: existing.name }) : t("needFlow.needs.question")}
+        intro={t("needFlow.needs.questionFor", { name: pet.name })}
         introId="needs-question"
         titleAdornment={<InfoTip topic={t("needFlow.needs.title")}>{t("needFlow.needs.info")}</InfoTip>}
-        headerExtra={<DraftNotice save={save} />}
         action={
           <Button type="button" size="lg" onClick={() => finish("declared")}>
             {t("common.continue")}

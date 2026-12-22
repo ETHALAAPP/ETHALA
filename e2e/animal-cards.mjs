@@ -13,7 +13,8 @@ for (const sitter of [false, true]) {
   await cards.first().waitFor();
   const role=sitter?"aria-checked":"aria-pressed";
   const cat=cards.nth(1), bird=cards.nth(2);
-  const dims=()=>cards.evaluateAll(els=>els.map(el=>[el.offsetWidth,el.offsetHeight,el.offsetLeft,el.offsetTop]));
+  // From the first card: the panel's own arrival changes what offsets count from.
+  const dims=()=>cards.evaluateAll(els=>els.map(el=>[el.offsetWidth,el.offsetHeight,el.offsetLeft-els[0].offsetLeft,el.offsetTop-els[0].offsetTop]));
   const before=await dims();
   await cat.click();
   await page.waitForTimeout(360);
@@ -29,7 +30,8 @@ for (const sitter of [false, true]) {
   check(role+" selection rules",await bird.getAttribute(role)==="true" && (await cat.getAttribute(role))===String(sitter));
   await bird.click();
   check(role+" deselection",await bird.getAttribute(role)==="false");
-  check(role+" grid unchanged",JSON.stringify(before)===JSON.stringify(await dims()));
+  const after=await dims();
+  check(role+" grid unchanged",JSON.stringify(before)===JSON.stringify(after),JSON.stringify([before.slice(0,3),after.slice(0,3)]));
   await context.close();
 }
 await done();

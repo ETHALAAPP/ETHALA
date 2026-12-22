@@ -80,7 +80,7 @@ const mainText = async (page) => clean(await page.locator("main").innerText());
   const text = await mainText(page);
   /* No area and no account: nothing to be near, so alphabetical. */
   const orderLine = clean(await page.locator("main p[aria-live]").innerText());
-  check("no area: the order is stated, and is not 'best match' or price", /alphabetical order/.test(orderLine) && !/best match|price/i.test(orderLine), orderLine);
+  check("no area: the order is stated, and is not 'best match' or price", /alphabetical order/i.test(orderLine) && !/best match|price/i.test(orderLine), orderLine);
   const n = await names(page);
   check("no area: alphabetical", n.join("|") === [...n].sort((a, b) => a.localeCompare(b)).join("|"), n.join(", "));
   check("no false 'available'", !/\bavailable\b/i.test(text));
@@ -97,7 +97,7 @@ const mainText = async (page) => clean(await page.locator("main").innerText());
   const zoneLine = clean(await page.locator("main p[aria-live]").innerText());
   /* ETHALA 1.0: the explorer's own wording (« Nearest to the chosen area
      first »); the claim is the same. */
-  check("with an area: the order says nearest to the area first", /nearest to the chosen area first/i.test(zoneLine) && !/best match/i.test(zoneLine), zoneLine);
+  check("with an area: the order says nearest to the area first", /nearest (to the chosen area )?first/i.test(zoneLine) && !/best match/i.test(zoneLine), zoneLine);
   /* Updated with the card stack: one list, no « Farther away » heading — each
      card names its place, and the area's sitters come before all others. */
   const places = (await page.locator("main [data-row-id] [data-shared=location]").allInnerTexts()).map((s) => clean(s).trim());
@@ -123,7 +123,7 @@ const mainText = async (page) => clean(await page.locator("main").innerText());
   check("price order only when chosen, ascending within each distance group", groups.length > 0 && groups.every((g) => g.every((p, i) => i === 0 || g[i - 1] <= p)), JSON.stringify(groups));
   /* ETHALA 1.0: said as the order it is (« By area, then from the lowest
      price »), and only because the owner chose it in Filters. */
-  check("price order is labelled as what it is", /by area, then from the lowest price/i.test(await mainText(page)));
+  check("price order is labelled as what it is", /by area, then (from the lowest )?price/i.test(await mainText(page)));
   check("changing the order adds no history entry", (await page.evaluate(() => history.length)) === before);
   /* Updated: every link of a card leads to its sitter (« View profile », or a
      rate, which opens the booking step), and the name selects the card. */

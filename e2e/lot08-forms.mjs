@@ -60,30 +60,43 @@ import { ACCOUNT, BASE, check, clean, done, open, seedState, storedState } from 
   await context.close();
 }
 
-/* 4. An animal form keeps its input; validation keeps the rest; a bird gets
-   bird questions only. (Nidz 1.7: the species is a card of the shared grid,
-   the age is years / months / unknown, and saving returns to My animals.) */
+/* 4. An animal form keeps its input, step by step; a bird gets bird questions
+   only. (Updated: « Votre animal » is the step panel of Accueil. A missing
+   answer no longer ends in an error: « Continue » waits for it.) */
 {
   const { page, context } = await open({ state: seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false } }) });
-  await page.goto(`${BASE}/owner/pets/new`);
-  await page.waitForSelector("h1");
-  await page.getByRole("button", { name: "Bird", exact: true }).click();
-  const birdText = clean(await page.locator("main").innerText());
-  check("bird form asks bird questions, not dog ones", birdText.includes("European goldfinch") && !/Walks a day|Size\b|dogs$/m.test(birdText));
-  await page.getByLabel("Years").selectOption({ label: "2 years" });
-  await page.getByRole("button", { name: "Save" }).click();
-  check("missing name is reported", await page.getByText("Enter your animal's name.").isVisible());
-  check("…and the age chosen is kept", (await page.getByLabel("Years").inputValue()) === "2");
+  await page.goto(`${BASE}/?panel=add`);
+  const form = page.locator("#create-animal");
+  const next = page.locator('button[form="create-animal"]');
+  check("nothing chosen: no way on yet", await next.isDisabled());
+  await form.getByText("Bird", { exact: true }).click();
+  await next.click();
+  await form.getByRole("radio", { name: /European goldfinch/ }).waitFor();
+  const birdText = clean(await page.locator("[data-animal-profile]").innerText());
+  check("bird form asks bird questions, not dog ones", !/Walks a day|Size\b|dogs$/m.test(birdText));
+  await form.getByRole("radio", { name: /European goldfinch/ }).click();
+  await next.click();
+  await form.getByRole("textbox").waitFor();
+  check("a missing name holds the step", await next.isDisabled());
+  await form.getByRole("textbox").fill("Kiwi");
+  await next.click();
+  await form.getByLabel("Years").selectOption({ label: "2 years" });
   await page.reload();
-  await page.waitForSelector("h1");
-  check("the unsaved animal survives a reload", (await page.getByLabel("Years").inputValue()) === "2" && (await page.getByRole("button", { name: "Bird", exact: true }).getAttribute("aria-pressed")) === "true");
-  await page.getByLabel("What is your animal called?").fill("Kiwi");
-  await page.getByRole("button", { name: "Save" }).click();
-  await page.waitForURL((u) => u.pathname === "/");
+  await form.getByLabel("Years").waitFor();
+  check("the unsaved animal survives a reload, at the same step", (await form.getByLabel("Years").inputValue()) === "2");
+  await form.getByLabel("Months").selectOption({ index: 1 });
+  await next.click();
+  await form.getByRole("radio").last().click();
+  await next.click();
+  await page.getByRole("button", { name: "Skip", exact: true }).click();
+  await page.getByRole("button", { name: "Nothing to report" }).click();
+  await next.click();
+  await page.waitForURL((u) => u.pathname === "/" && !u.searchParams.has("panel"));
   const st = await storedState(page);
   check("saved once, as a bird", st.pets.length === 1 && st.pets[0].species === "bird" && st.pets[0].name === "Kiwi" && st.pets[0].ageInfo?.years === 2);
-  await page.goto(`${BASE}/owner/pets/new`);
-  check("a new form starts empty after a save", (await page.getByLabel("What is your animal called?").inputValue()) === "");
+  await page.goto(`${BASE}/?panel=add`);
+  await form.waitFor();
+  check("a new form starts empty after a save", (await form.locator('[aria-pressed="true"], [aria-checked="true"]').count()) === 0 && await next.isDisabled());
   check("no page errors", page.errors.length === 0, page.errors.join(" | "));
   await context.close();
 }

@@ -498,7 +498,10 @@
 
 /* Motion must never block an action (§24). Use `animation-duration: 0.01ms`
    rather than `animation: none` so Radix still receives `animationend` and
-   exit transitions do not strand elements in the DOM. */
+   exit transitions do not strand elements in the DOM. Only opacity and
+   visibility keep a transition: giving a duration to the default
+   `transition-property: all` would make every layout change pass through its
+   old value for a frame, and anything measuring the page read it. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -506,6 +509,7 @@
     animation-duration: 0.01ms !important;
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
+    transition-property: opacity, visibility !important;
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
@@ -521,6 +525,7 @@ html.reduce-motion *::after {
   animation-duration: 0.01ms !important;
   animation-delay: 0s !important;
   animation-iteration-count: 1 !important;
+  transition-property: opacity, visibility !important;
   transition-duration: 0.01ms !important;
   transition-delay: 0s !important;
   scroll-behavior: auto !important;

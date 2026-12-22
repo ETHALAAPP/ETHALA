@@ -2287,6 +2287,12 @@
       "alpha": "In alphabetical order",
       "price": "From the lowest price",
       "priceNear": "By area, then from the lowest price"
+    },
+    "sortedShort": {
+      "near": "Nearest first",
+      "alpha": "Alphabetical order",
+      "price": "Lowest price first",
+      "priceNear": "By area, then price"
     }
   },
   "compat": {

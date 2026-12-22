@@ -2325,6 +2325,12 @@
       "alpha": "Par ordre alphabétique",
       "price": "Du prix le plus bas au plus élevé",
       "priceNear": "Par zone, puis du prix le plus bas"
+    },
+    "sortedShort": {
+      "near": "Les plus proches d'abord",
+      "alpha": "Par ordre alphabétique",
+      "price": "Prix croissant",
+      "priceNear": "Par zone, puis par prix"
     }
   },
   "compat": {

@@ -38,8 +38,6 @@ const registerScreen = (name: "RegisterStart" | "RegisterStepScreen" | "Login") 
 const RegisterStart = registerScreen("RegisterStart");
 const RegisterStepScreen = registerScreen("RegisterStepScreen");
 const Login = registerScreen("Login");
-const NeedBreed = lazy(() => import("@/pages/owner/need/NeedBreed"));
-const NeedAbout = lazy(() => import("@/pages/owner/need/NeedAbout"));
 const NeedNeeds = lazy(() => import("@/pages/owner/need/NeedNeeds"));
 const NeedLocation = lazy(() => import("@/pages/owner/need/NeedLocation"));
 const NeedCare = lazy(() => import("@/pages/owner/need/NeedCare"));
@@ -115,8 +113,6 @@ function prefetchScreens() {
     void import("@/pages/owner/OwnerRequests");
     void import("@/pages/owner/OwnerRequestDetail");
     void import("@/pages/sitter/SitterFeed");
-    void import("@/pages/owner/need/NeedBreed");
-    void import("@/pages/owner/need/NeedAbout");
     void import("@/pages/owner/PetEdit");
     void import("@/pages/sitter/SitterRequests");
     void import("@/pages/sitter/SitterProfileHome");
@@ -206,8 +202,9 @@ const App = () => {
             {/* « Votre animal » is gone: an animal is added from Mes animaux.
                 The address stays so old links, drafts and Back land there. */}
             <Route path="/owner/need/pet" element={<Navigate to="/" replace />} />
-            <Route path="/owner/need/breed" element={<NeedBreed />} />
-            <Route path="/owner/need/about" element={<NeedAbout />} />
+            {/* An animal is described in Accueil's step panel; these were its pages. */}
+            <Route path="/owner/need/breed" element={<Navigate to="/?panel=add" replace />} />
+            <Route path="/owner/need/about" element={<Navigate to="/?panel=add" replace />} />
             <Route path="/owner/need/needs" element={<NeedNeeds />} />
             <Route path="/owner/need/location" element={<NeedLocation />} />
             <Route path="/owner/need/care" element={<NeedCare />} />

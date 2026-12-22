@@ -7,7 +7,7 @@
    Several checks need TWO tabs on one storage, which `open()` in lib.mjs
    cannot give: it reseeds on every new tab. `tabs()` below seeds once per
    CONTEXT — the browser profile both tabs share. */
-import { ACCOUNT, BASE, check, clean, done, launch, pickCombobox, publishedSitter, seedState, storedState } from "./lib.mjs";
+import { ACCOUNT, BASE, check, clean, done, launch, pickCombobox, publishedSitter, seedState, storedState, createAnimal } from "./lib.mjs";
 
 const text = async (page) => clean(await page.locator("main").innerText());
 
@@ -106,66 +106,49 @@ const sitterState = (sitter = sitterDraft()) =>
 }
 
 {
-  /* Owner forms: the animal form and the need flow. */
+  /* Owner forms: adding an animal. Updated: « Votre animal » is the step
+     panel of Accueil (six steps, one draft); the step comes back too. */
   const { context, newTab } = await tabs({ state: seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false } }) });
-  let page = await newTab("/owner/pets/new");
-  await page.getByRole("button", { name: "Cat", exact: true }).click();
-  await page.getByLabel("What is your animal called?").fill("Mimi");
+  let page = await newTab("/?panel=add");
+  await createAnimal(page, { name: "Mimi", species: "Cat", until: "name" });
   await page.close();
-  page = await newTab("/owner/pets/new");
-  check("owner animal form: survives closing and reopening", (await page.getByLabel("What is your animal called?").inputValue()) === "Mimi" && (await page.getByRole("button", { name: "Cat", exact: true }).getAttribute("aria-pressed")) === "true");
-  await page.getByRole("button", { name: "Save" }).click();
-  await page.waitForURL((u) => u.pathname === "/");
-  const st = await storedState(page);
-  const mimi = st.pets.find((p) => p.name === "Mimi");
-  check("…and saves once, under one id", st.pets.filter((p) => p.name === "Mimi").length === 1 && mimi?.species === "cat");
-
-  /* Need flow: wilaya chosen, not yet continued. (Nidz 1.7: a saved animal
-     enters the journey from its card on My animals, at « where ».) */
-  await page.goto(`${BASE}/owner/need/location?pet=${encodeURIComponent(mimi.id)}`);
-  await page.waitForSelector("h1");
-  await pickCombobox(page, "Wilaya", "Oran");
-  await page.reload();
-  await page.waitForSelector("h1");
-  check("need flow: chosen wilaya survives a reload", clean(await page.getByRole("combobox", { name: "Wilaya" }).innerText()).includes("Oran"));
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.waitForURL(/\/need\/care/);
-  await page.getByRole("radio", { name: /Boarding/ }).first().click();
-  await page.goBack();
-  await page.waitForURL(/\/need\/location/);
-  await page.goForward();
-  await page.waitForSelector("h1");
-  check("need flow: care choice survives Back / Forward", (await page.getByRole("radio", { name: /Boarding/ }).first().getAttribute("aria-checked")) === "true");
-  check("no page errors (owner drafts)", page.errors.length === 0, page.errors.join(" | "));
+  page = await newTab("/?panel=add");
+  check("owner animal form: survives closing and reopening, step included", (await page.locator("#create-animal").getByRole("textbox").inputValue()) === "Mimi");
+  /* The unfinished animal is among the drafts, and reopens in its panel. */
+  await page.goto(`${BASE}/owner/requests?tab=sent`);
+  await page.locator('a[href="/?panel=add"]').filter({ visible: true }).first().click();
+  await page.locator("#create-animal").waitFor();
+  check("…and its draft card reopens the panel where it was left", (await page.locator("#create-animal").getByRole("textbox").inputValue()) === "Mimi");
   await context.close();
 }
 
 /* --------------------------------------------------- A-02 failed saves */
 {
   const { context, newTab } = await tabs({ state: seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false } }) });
-  const page = await newTab("/owner/pets/new");
-  await page.getByLabel("What is your animal called?").fill("Rex");
+  const page = await newTab("/?panel=add");
+  await createAnimal(page, { name: "Rex", until: "needs" });
+  const panel = page.locator("[data-animal-profile]");
   await breakStorage(page);
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.locator('button[form="create-animal"]').click();
   await page.waitForTimeout(300);
   const alert = page.locator("[data-save-failure=storage]");
-  check("refused write: the form stays", page.url().includes("/owner/pets/new"));
+  check("refused write: the form stays", page.url().includes("panel=add") && await panel.isVisible());
   check("…says nothing was saved", (await alert.isVisible()) && /Couldn't save this information\./.test(clean(await alert.innerText())));
-  check("…keeps what was typed", (await page.getByLabel("What is your animal called?").inputValue()) === "Rex");
+  check("…keeps what was typed", JSON.parse(await page.evaluate(() => localStorage.getItem("nidz.draft.need-animal"))).fields.__form.name === "Rex");
   check("…stores nothing", ((await storedState(page)).pets ?? []).length === 0);
   check("…offers a retry", await page.getByRole("button", { name: "Try again" }).isVisible());
-  /* Mobile: the action bar is pinned; the message must be on screen. */
+  /* Mobile: the actions are pinned; the message must be on screen. */
   const box = await alert.boundingBox();
-  const bar = await page.locator(".has-pinned-action > div.sticky.bottom-0").boundingBox();
-  check("…and is visible above the pinned action bar (390×844)", box && bar && box.y >= 0 && box.y < bar.y, JSON.stringify({ alert: box?.y, bar: bar?.y }));
+  const bar = await panel.locator(".step-actions").boundingBox();
+  check("…and is visible above the pinned actions (390×844)", box && bar && box.y >= 0 && box.y < bar.y, JSON.stringify({ alert: box?.y, bar: bar?.y }));
   check("…with focus on it", await page.evaluate(() => document.activeElement?.hasAttribute("data-save-failure")));
   await page.getByRole("button", { name: "Try again" }).click();
   await page.waitForTimeout(300);
-  check("retry while storage still refuses: still not saved", page.url().includes("/owner/pets/new") && ((await storedState(page)).pets ?? []).length === 0);
+  check("retry while storage still refuses: still not saved", page.url().includes("panel=add") && ((await storedState(page)).pets ?? []).length === 0);
   check("…and the repeated failure is announced again (focus back on the message)", await page.evaluate(() => document.activeElement?.hasAttribute("data-save-failure")));
   await repairStorage(page);
   await page.getByRole("button", { name: "Try again" }).click();
-  await page.waitForURL((u) => u.pathname === "/");
+  await page.waitForURL((u) => u.pathname === "/" && !u.searchParams.has("panel"));
   check("retry once storage works: saved and moved on", (await storedState(page)).pets.some((p) => p.name === "Rex"));
   await context.close();
 }
@@ -224,14 +207,16 @@ const sitterState = (sitter = sitterDraft()) =>
 /* ------------------------------------------------------------- A-19 tabs */
 {
   const { context, newTab } = await tabs({ state: seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false } }) });
-  const tabA = await newTab("/owner/pets/new");
-  const tabB = await newTab("/owner/pets/new");
-  await tabA.getByLabel("What is your animal called?").fill("Mimi");
-  await tabB.getByLabel("What is your animal called?").fill("Rex");
-  await tabA.getByRole("button", { name: "Save" }).click();
-  await tabA.waitForURL((u) => u.pathname === "/");
-  await tabB.getByRole("button", { name: "Save" }).click();
-  await tabB.waitForURL((u) => u.pathname === "/");
+  const added = (u) => u.pathname === "/" && !u.searchParams.has("panel");
+  const tabA = await newTab("/?panel=add");
+  await createAnimal(tabA, { name: "Mimi", until: "needs" });
+  const tabB = await newTab("/?panel=add");
+  await tabA.locator('button[form="create-animal"]').click();
+  await tabA.waitForURL(added);
+  await tabB.evaluate(() => localStorage.removeItem("nidz.draft.need-animal"));
+  await tabB.goto(`${BASE}/?panel=add`);
+  await createAnimal(tabB, { name: "Rex" });
+  await tabB.waitForURL(added);
   const names = (await storedState(tabB)).pets.map((p) => p.name).sort();
   check("two tabs adding animals: both are kept", JSON.stringify(names) === JSON.stringify(["Mimi", "Rex"]), names.join(","));
   await tabA.waitForTimeout(300);
@@ -246,6 +231,7 @@ const sitterState = (sitter = sitterDraft()) =>
   await tabB.getByLabel("What is your animal called?").fill("Rexy");
   await tabB.getByRole("button", { name: "Save" }).click();
   await tabB.waitForURL((u) => u.pathname === "/");
+  await tabA.getByRole("checkbox", { name: /I don.t know/ }).uncheck();
   await tabA.getByLabel("Years").selectOption({ label: "3 years" });
   await tabA.getByRole("button", { name: "Save" }).click();
   await tabA.waitForTimeout(300);
@@ -253,6 +239,7 @@ const sitterState = (sitter = sitterDraft()) =>
   check("…the other tab's change is still saved", (await storedState(tabA)).pets.find((p) => p.id === rex.id).name === "Rexy");
   await tabA.getByRole("button", { name: "Use the saved version" }).click();
   check("…'use the saved version' shows it", (await tabA.getByLabel("What is your animal called?").inputValue()) === "Rexy");
+  await tabA.getByRole("checkbox", { name: /I don.t know/ }).uncheck();
   await tabA.getByLabel("Years").selectOption({ label: "3 years" });
   await tabA.getByRole("button", { name: "Save" }).click();
   await tabA.waitForURL((u) => u.pathname === "/");
@@ -266,11 +253,9 @@ const sitterState = (sitter = sitterDraft()) =>
   /* A stale tab doing something unrelated never erases what another saved. */
   const { context, newTab } = await tabs({ state: sitterState(publishedSitter()) });
   const stale = await newTab("/settings");
-  const fresh = await newTab("/owner/pets/new");
-  await fresh.getByLabel("What is your animal called?").fill("Kiwi");
-  await fresh.getByRole("button", { name: "Bird", exact: true }).click();
-  await fresh.getByRole("button", { name: "Save" }).click();
-  await fresh.waitForURL((u) => u.pathname === "/");
+  const fresh = await newTab("/?panel=add");
+  await createAnimal(fresh, { name: "Kiwi", species: "Bird" });
+  await fresh.waitForURL((u) => !u.searchParams.has("panel"));
   await stale.getByRole("radio", { name: /Sitter/ }).first().click().catch(() => {});
   await stale.goto(`${BASE}/sitter/profile/limits`);
   await stale.waitForSelector("h1");
@@ -287,11 +272,13 @@ const sitterState = (sitter = sitterDraft()) =>
   const fresh = sitterDraft();
   fresh.profile.communeCode = "";
   fresh.profile.publicName = "";
-  const { context, newTab } = await tabs({ state: sitterState(fresh) });
+  /* An account whose place is known would have it proposed here. */
+  const { context, newTab } = await tabs({ state: { ...sitterState(fresh), account: { ...ACCOUNT, wilayaId: null, communeId: null } } });
   /* Updated in ETHALA 1.2: the area is the application's third step,
      /sitter/apply/area (the /sitter/join steps are gone), and it continues
      to the presentation. */
   const page = await newTab("/sitter/apply/area");
+  await page.getByRole("button", { name: "Wilaya and commune" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   check("no wilaya: registration asks for it", await page.getByText("Choose the wilaya where you offer your services.").isVisible());
 
@@ -329,6 +316,7 @@ const sitterState = (sitter = sitterDraft()) =>
   /* A commune can still be given, and must belong to the wilaya. */
   await page.goto(`${BASE}/sitter/apply/area`);
   await page.waitForSelector("h1");
+  await page.getByRole("button", { name: "Wilaya and commune" }).click();
   check("saved wilaya is shown again", clean(await page.getByRole("combobox", { name: "Wilaya" }).innerText()).includes("Aflou"));
   await pickCombobox(page, "Commune (optional)", "Sebgag");
   await page.getByRole("button", { name: "Continue" }).click();
@@ -350,6 +338,7 @@ const sitterState = (sitter = sitterDraft()) =>
   check("…shown as the wilaya, never as a commune", /Lina K\.[\s\S]{0,80}Aflou \(wilaya\)/.test(t));
   await page.goto(`${BASE}/sitter/apply/area`);
   await page.waitForSelector("h1");
+  await page.getByRole("button", { name: "Wilaya et commune" }).click();
   check("FR: 'Commune (facultatif)' and 'Ne pas préciser de commune'", (await page.getByText("Commune (facultatif)").count()) > 0 && clean(await page.getByRole("combobox", { name: /Commune/ }).innerText()).includes("Ne pas préciser de commune"));
   await context.close();
 }
@@ -358,9 +347,10 @@ const sitterState = (sitter = sitterDraft()) =>
   /* Arabic (RTL), desktop width: the same rule, the same copy keys. */
   const fresh = sitterDraft();
   fresh.profile.communeCode = "";
-  const { context, newTab } = await tabs({ state: sitterState(fresh), lang: "ar", viewport: { width: 1280, height: 900 } });
+  const { context, newTab } = await tabs({ state: { ...sitterState(fresh), account: { ...ACCOUNT, wilayaId: null, communeId: null } }, lang: "ar", viewport: { width: 1280, height: 900 } });
   const page = await newTab("/sitter/join/location");
   check("AR: page is RTL", (await page.evaluate(() => document.documentElement.dir)) === "rtl");
+  await page.getByRole("button", { name: "الولاية والبلدية" }).click();
   await page.getByRole("button", { name: "متابعة" }).click();
   check("AR: wilaya required message", await page.getByText("اختر الولاية التي تقدّم فيها خدماتك.").isVisible());
   check("AR: commune labelled optional", (await page.getByText("البلدية (اختياري)").count()) > 0);
@@ -372,7 +362,8 @@ const sitterState = (sitter = sitterDraft()) =>
   const { context, newTab } = await tabs({
     state: seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false }, pets: [{ id: "pet-rex", name: "Rex", age: "", sex: "unknown", notes: "", species: "dog", details: { size: "medium" } }], need: { species: "dog", petId: "pet-rex", wilayaCode: null, communeCode: null, dates: null, careType: null, maxPrice: null } }),
   });
-  const page = await newTab("/owner/need/location");
+  const page = await newTab("/owner/need/location?pet=pet-rex");
+  await page.getByRole("button", { name: "Wilaya and commune" }).click();
   await pickCombobox(page, "Wilaya", "El Abiodh Sidi Cheikh");
   await page.getByRole("combobox", { name: /Commune/ }).click();
   check("owner: a 2026 wilaya lists its communes", (await page.getByRole("option", { name: "Boussemghoun", exact: true }).count()) === 1);

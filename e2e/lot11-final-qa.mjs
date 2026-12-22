@@ -8,7 +8,7 @@
    search to sent request; a question changes no status; a decision does. */
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { BASE, check, clean, done, isoIn, open, pickCombobox, publishedSitter, storedState } from "./lib.mjs";
+import { BASE, check, clean, createAnimal, done, frontCard, isoIn, open, pickCombobox, publishedSitter, storedState } from "./lib.mjs";
 
 const SHOTS = process.env.QA_SHOTS ?? null;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
@@ -51,32 +51,30 @@ check("ACCOUNT: a missing last name is named and the first name kept", (await pa
 await page.getByLabel("Nom", { exact: true }).fill("Kaci");
 await continuer(page).click();
 await page.getByRole("button", { name: "Passer cette étape" }).click();
+/* Updated: an opened account lands on Accueil; the animal is added in its
+   step panel, and its card carries the two ways to find care. */
+await page.waitForURL((u) => u.pathname === "/");
 check("ACCOUNT: opened and signed in", (await storedState(page)).signedIn === true);
-await page.waitForURL(/\/owner\/need\/pet/);
-await page.getByRole("button", { name: "Chien", exact: true }).click();
-await continuer(page).click();
-await page.waitForURL(/need\/breed/);
-await page.getByRole("button", { name: "Je ne sais pas" }).click();
-await page.waitForURL(/need\/about/);
-await page.getByLabel("Comment s'appelle votre animal ?").fill("Milo");
-await continuer(page).click();
-await page.waitForURL(/need\/needs/);
-await page.getByRole("button", { name: "Rien à signaler" }).click();
-await page.waitForURL(/need\/location/);
+await page.getByRole("link", { name: "Ajouter un animal" }).filter({ visible: true }).first().click();
+await createAnimal(page, { name: "Milo", species: "Chien" });
+await page.waitForURL((u) => !u.searchParams.has("panel"));
+await page.keyboard.press("Escape");
+await page.getByRole("link", { name: /Trouver un pet-sitter/ }).filter({ visible: true }).first().click();
+await page.getByRole("button", { name: "Wilaya et commune" }).click();
 await pickCombobox(page, "Wilaya", "Alger");
 await continuer(page).click();
-await page.waitForURL(/need\/care/);
+await page.waitForURL(/panel=care/);
 await page.getByRole("radio", { name: /Garde chez le pet-sitter/ }).click();
 await page.getByLabel("Date de début").fill(isoIn(4));
 await page.getByLabel("Date de fin").fill(isoIn(7));
 await page.getByRole("button", { name: "Voir les pet-sitters" }).click();
-await page.waitForURL(/\/search\?/);
+await page.waitForURL(/view=explore/);
 await shot(page, "resultats-chien");
 const results = (await page.locator("main ul[role=list] > li h2").allInnerTexts()).map(clean);
-check("OWNER: a dog in Algiers, boarding → Amina among the results, nearest first", results.includes("Amina B.") && /proches de la zone|zone recherchée/i.test(await main(page)), results.join(", "));
+check("OWNER: a dog in Algiers, boarding → Amina among the results, nearest first", results.includes("Amina B.") && /les plus proches d.abord/i.test(await main(page)), results.join(", "));
 check("OWNER: no dog size anywhere in the results", !/(petits|moyens|grands) chiens/i.test(await main(page)));
 
-await page.getByRole("link", { name: /Voir le profil.*Amina B\./ }).click();
+await (await frontCard(page, "Amina B.")).getByRole("link", { name: /Voir le profil/ }).click();
 await page.waitForURL(/\/sitters\/amina-b/);
 await shot(page, "profil-amina");
 check("OWNER: Amina's profile explains the fit for Milo", (await main(page)).includes("Bien adapté à Milo"));
@@ -94,6 +92,9 @@ check("OWNER: saved request without local disclaimer", /Demande enregistrée/.te
 await page.getByRole("link", { name: "Voir ma demande" }).click();
 await page.waitForURL(/\/owner\/requests\/req-/);
 check("OWNER: request detail shows « En attente »", (await main(page)).includes("En attente"));
+/* Updated: one request's sheet is a focus screen — Back, and no bar. */
+check("OWNER: the request's sheet draws no main navigation", (await tab(page, "Demandes").count()) === 0);
+await page.goto(`${BASE}/`);
 await tab(page, "Demandes").click();
 await page.waitForURL(/\/owner\/requests/);
 await page.getByRole("tab", { name: /Envoyées/ }).click();

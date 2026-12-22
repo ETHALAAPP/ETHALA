@@ -49,7 +49,7 @@ export type CardProps = {
  */
 export default function Explorer<T extends { id: string }>({
   context, viewKey, items, placed, describe, renderCard, icon, bar, display, area, onView, frameKey,
-  own, before, empty, embedded = false, mapLabel, openLabel, groupLabel,
+  own, before, empty, mapLabel, openLabel, groupLabel,
 }: {
   /** Whose map and whose memory: « owner », « search », « feed »… */
   context: string;
@@ -60,7 +60,7 @@ export default function Explorer<T extends { id: string }>({
   describe: (item: T) => Described;
   renderCard: (item: T, card: CardProps) => ReactNode;
   icon: MapPinsConfig["icon"];
-  bar: Pick<ComponentProps<typeof ExploreBar>, "placeLabel" | "nearMe" | "onPlace" | "filterCount" | "onFilters" | "countText" | "orderText">;
+  bar: Pick<ComponentProps<typeof ExploreBar>, "placeLabel" | "nearMe" | "onPlace" | "filterCount" | "onFilters" | "countText" | "order">;
   display: ExploreDisplay;
   area: Bbox | null;
   onView: (view: { display?: ExploreDisplay; area?: Bbox | null }) => void;
@@ -69,22 +69,20 @@ export default function Explorer<T extends { id: string }>({
   /** Said once, above the cards. */
   before?: ReactNode;
   empty: ReactNode;
-  /** Inside the animal's panel: its scroll and its width, not the page's. */
-  embedded?: boolean;
   mapLabel: string;
   /** « Voir le profil », « Voir la demande ». */
   openLabel: string;
   groupLabel: MapPinsConfig["groupLabel"];
 }) {
   const { t } = useTranslation();
-  const wide = useIsWide() && !embedded;
+  const wide = useIsWide();
   const showList = wide || display === "list";
   const showMap = wide || display === "map";
   const barRef = useRef<HTMLDivElement>(null);
-  const mapColumn = useMapColumn(showMap, embedded);
+  const mapColumn = useMapColumn(showMap);
 
   /* ---------------------------------------------------------- selection */
-  const [restored] = useState(() => (embedded ? null : readExploreView(context, viewKey)));
+  const [restored] = useState(() => readExploreView(context, viewKey));
   const ids = useMemo(() => new Set(items.map((item) => item.id)), [items]);
   const [picked, setPicked] = useState<string | null>(() => restored?.selected ?? null);
   /* Kept while it is still a result; let go when the criteria drop it. */
@@ -124,8 +122,8 @@ export default function Explorer<T extends { id: string }>({
   /* ------------------------------------------------- leaving, returning */
   const view = useRef({ key: viewKey, selected });
   const keep = useCallback(() => {
-    if (!embedded) writeExploreView(context, { ...view.current, card: active.current ?? null });
-  }, [context, embedded, active]);
+    writeExploreView(context, { ...view.current, card: active.current ?? null });
+  }, [context, active]);
   useLayoutEffect(() => {
     view.current = { key: viewKey, selected };
   }, [viewKey, selected]);
@@ -183,20 +181,18 @@ export default function Explorer<T extends { id: string }>({
   return (
     /* The bar heads the list column and the map stands beside it from the
        bar's row down — no empty band above the map. */
-    <div className={embedded ? undefined : "lg:grid lg:grid-cols-12 lg:gap-x-8"}>
+    <div className="lg:grid lg:grid-cols-12 lg:gap-x-8">
       <div className="min-w-0 lg:col-span-5">
-        <div ref={barRef} className={embedded
-          ? "relative z-20 bg-card pb-3"
-          : "sticky top-[var(--explore-top)] z-20 -mx-4 bg-background px-4 pb-3 pt-2 md:mx-0 md:px-0"}>
+        <div ref={barRef} className="sticky top-[var(--explore-top)] z-20 -mx-4 bg-background px-4 pb-3 pt-2 md:mx-0 md:px-0">
           <ExploreBar
             {...bar}
             display={display}
             onDisplay={(next) => {
               onView({ display: next });
               /* The map is a whole view: it starts at the top, under the bar. */
-              if (next === "map" && !embedded) window.scrollTo({ top: 0 });
+              if (next === "map") window.scrollTo({ top: 0 });
             }}
-            toggleClassName={embedded ? undefined : "lg:hidden"}
+            toggleClassName="lg:hidden"
             areaActive={Boolean(area)}
             onClearArea={() => onView({ area: null })}
           />
@@ -225,7 +221,7 @@ export default function Explorer<T extends { id: string }>({
       </div>
 
       {mapOpened && (
-        <div ref={mapColumn} className={cn("explore-map-column mt-1 flex-col gap-2.5 lg:col-span-7 lg:mt-2", !embedded && "lg:sticky lg:top-[calc(var(--explore-top)+0.5rem)]", showMap ? "flex" : "hidden")}>
+        <div ref={mapColumn} className={cn("explore-map-column mt-1 flex-col gap-2.5 lg:sticky lg:top-[calc(var(--explore-top)+0.5rem)] lg:col-span-7 lg:mt-2", showMap ? "flex" : "hidden")}>
           {/* The map is many buttons long: a keyboard can step over it. */}
           <a
             href={`#${afterMap}`}
@@ -299,19 +295,13 @@ const STRIP =
 /** The map takes what the screen leaves below where it starts (`--map-top`);
     the arithmetic is CSS (`.explore-map-column`), so a phone's toolbar
     sliding away or a turned tablet needs no measuring. */
-function useMapColumn(shown: boolean, embedded: boolean) {
+function useMapColumn(shown: boolean) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const column = ref.current;
     const row = column?.parentElement;
     if (!shown || !column || !row) return;
-    const panel = embedded ? column.closest<HTMLElement>("[data-animal-profile]") : null;
     const measure = () => {
-      if (panel) {
-        const top = column.getBoundingClientRect().top - panel.getBoundingClientRect().top + panel.scrollTop;
-        column.style.height = `${Math.max(300, panel.clientHeight - top - 12)}px`;
-        return;
-      }
       /* Side by side the column sticks: its row says where it starts. */
       const beside = getComputedStyle(column).position === "sticky";
       const top = (beside ? row.getBoundingClientRect().top + 8 : column.getBoundingClientRect().top) + window.scrollY;
@@ -319,13 +309,13 @@ function useMapColumn(shown: boolean, embedded: boolean) {
     };
     measure();
     const observer = new ResizeObserver(measure);
-    observer.observe(panel ?? row);
+    observer.observe(row);
     if (row.firstElementChild) observer.observe(row.firstElementChild);
     window.addEventListener("resize", measure);
     return () => {
       observer.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, [shown, embedded]);
+  }, [shown]);
   return ref;
 }
