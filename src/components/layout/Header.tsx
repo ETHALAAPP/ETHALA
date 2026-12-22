@@ -99,7 +99,7 @@ export default function Header({
             className="shrink-0 select-none"
             nameClassName="[@container_(max-width:15rem)]:hidden [@container_(max-width:18rem)]:[span:not(:empty)+span_&]:hidden"
           />
-          {signedIn && <SpaceBadge workspace={workspace} className="[@container_(max-width:11rem)]:hidden [@container_(max-width:14rem)]:[span:not(:empty)~&]:hidden" />}
+          {signedIn && <SpaceBadge workspace={workspace} className="[@container_(max-width:11rem)]:hidden [@container_(max-width:14rem)]:[span:not(:empty)~&]:hidden [@container_(max-width:21.9em)]:[span:not(:empty)~&_.space-word]:hidden" />}
         </div>
 
         {destinations.length > 0 && (

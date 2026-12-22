@@ -84,7 +84,7 @@ export default function WorkspaceNav({
                 className={cn(
                   /* min-h-14 keeps every tab above the ~44px ETHALA floor (§17)
                      even with the label under the icon. */
-                  "relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-center text-xs transition-colors duration-150",
+                  "relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-full px-0.5 text-center text-xs max-[359.98px]:tracking-[-0.02em] transition-colors duration-150",
                   "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring",
                   isActive ? "font-semibold text-primary" : "font-normal text-muted-foreground active:text-foreground",
                 )}

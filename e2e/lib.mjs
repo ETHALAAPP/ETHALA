@@ -51,11 +51,14 @@ export const ACCOUNT = {
 };
 
 let browser;
+let launching;
 const results = [];
 
 export async function launch() {
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
-  browser ??= await chromium.launch(executablePath ? { executablePath } : {});
+  /* One browser even when two checks open a page at the same moment. */
+  launching ??= chromium.launch(executablePath ? { executablePath } : {});
+  browser = await launching;
   return browser;
 }
 

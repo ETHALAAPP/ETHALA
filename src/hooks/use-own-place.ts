@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import type { OwnPlace } from "@/components/explore/MapPins";
 import { placeName } from "@/data/algeria";
-import { accountPlace, approximateLocation, pointWilaya, publicPoint, type GivenPlace, type LocationPoint, type PointMode } from "@/data/location";
+import { accountPlace, approximateLocation, pointWilaya, publicPoint, type GivenPlace, type LocationPoint, type Placed, type PointMode } from "@/data/location";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useDevicePosition } from "@/hooks/use-device-position";
 import { useDemo } from "@/state/demo/context";
@@ -36,8 +36,14 @@ export function useOwnPlace() {
   }, [commit, signedIn]);
   const position = useDevicePosition(useCallback((point) => keep(placeAround([point.lat, point.lng], "gps")), [keep]));
 
-  const { account } = state;
-  const place = useMemo(() => unsaved ?? accountPlace(account), [unsaved, account]);
+  const { account, sitter, need } = state;
+  /* Every form that asks for a place keeps it in the settings. A record from
+     before that still has it where it was given: the sitter's area, else the
+     request being prepared. */
+  const place = useMemo((): Placed => {
+    if (unsaved) return unsaved;
+    return [accountPlace(account), sitter?.profile, need].find((given) => given?.wilayaCode) ?? accountPlace(null);
+  }, [unsaved, account, sitter?.profile, need]);
   const me = useMemo((): OwnPlace | null => {
     const shown = publicPoint({ ...place, publicLocation: place.publicLocation ?? { mode: "administrative" } });
     return shown && {

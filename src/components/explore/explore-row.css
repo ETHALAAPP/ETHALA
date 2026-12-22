@@ -9,13 +9,13 @@
 /* Back from « no result »: the whole stack rises in as one. `backwards` leaves
    no transform behind once it has arrived. */
 .sitter-list[data-entering],
-.empty-results[data-entering] { animation: stack-in 420ms var(--ease-move) backwards; }
+.empty-results[data-entering] { animation: stack-in var(--motion-sheet) var(--ease-move) backwards; }
 .empty-results[data-entering] { animation-delay: 60ms; }
 @keyframes stack-in { from { opacity: 0; transform: translateY(18px) scale(.98); } }
 @media (prefers-reduced-motion: reduce) {
-  :is(.sitter-list, .empty-results)[data-entering] { animation-name: stack-fade; animation-duration: 200ms; }
+  :is(.sitter-list, .empty-results)[data-entering] { animation-name: stack-fade; animation-duration: var(--motion-fade); }
 }
-.reduce-motion :is(.sitter-list, .empty-results)[data-entering] { animation-name: stack-fade; animation-duration: 200ms; }
+.reduce-motion :is(.sitter-list, .empty-results)[data-entering] { animation-name: stack-fade; animation-duration: var(--motion-fade); }
 @keyframes stack-fade { from { opacity: 0; } }
 .sitter-list:focus-visible {
   outline: 2px solid var(--snap-accent);
@@ -52,7 +52,7 @@
   border-radius: 24px;
   background: hsl(var(--background));
   box-shadow: 0 2px 7px rgb(4 29 27 / .06), 0 8px 24px rgb(4 29 27 / .055);
-  transition: transform 430ms var(--ease-move), background-color 200ms ease;
+  transition: transform var(--motion-sheet) var(--ease-move), background-color var(--motion-fade) ease;
   overflow-wrap: anywhere;
 }
 .sitter-sheet[data-selected] { box-shadow: 0 3px 12px rgb(11 75 70 / .18), 0 10px 30px rgb(11 75 70 / .12); }

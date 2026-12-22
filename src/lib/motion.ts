@@ -9,6 +9,7 @@
      press    150 ms  ease-out   a control answering a press or a hover
      reveal   190 ms  move       a control opening on its own name
                                  (the Back button, a map pin)
+     fade     200 ms  ease-out   a colour, an outline, an opacity in place
      panel    300 ms  move       something unfolding or sliding in place
                                  (disclosures, tabs' capsule, rows)
      cards    335 ms  cubic out  the infinite card loop
@@ -22,7 +23,7 @@
 
 export const EASE_MOVE = "cubic-bezier(.22,.8,.24,1)";
 
-export const MOTION = { press: 150, reveal: 190, panel: 300, cards: 335, page: 360, sheet: 430 } as const;
+export const MOTION = { press: 150, reveal: 190, fade: 200, panel: 300, cards: 335, page: 360, sheet: 430 } as const;
 
 const QUERY = "(prefers-reduced-motion: reduce)";
 

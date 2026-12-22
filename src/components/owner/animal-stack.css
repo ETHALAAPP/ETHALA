@@ -1,4 +1,4 @@
-.animal-master { transition: filter 230ms ease; }
+.animal-master { transition: filter var(--motion-fade) ease; }
 /* Keep the keyboard cue on the current animal, not around the entire list. */
 .animal-master .sitter-list:focus-visible {
   outline: none;
@@ -23,24 +23,24 @@
 .animal-ghost * { animation: none !important; transition: none !important; }
 .animal-ghost[data-leaving] {
   transform-origin: 50% 30%;
-  animation: animal-ghost-out 380ms var(--ease-drawer) forwards;
+  animation: animal-ghost-out var(--motion-page) var(--ease-drawer) forwards;
 }
 @keyframes animal-ghost-out {
   to { opacity: 0; transform: scale(.94); filter: blur(6px); }
 }
 .animal-workspace[data-swap] .animal-master > :not(.animal-ghost) {
-  animation: animal-arrive 520ms var(--ease-drawer) 220ms both;
+  animation: animal-arrive var(--motion-sheet) var(--ease-drawer) 220ms both;
 }
 @keyframes animal-arrive {
   from { opacity: 0; transform: translateY(14px) scale(.98); }
 }
 /* Keep the trigger in its original slot while the picker opens over the form. */
 [data-panel-flow]:has([data-map-slot]) {
-  --map-motion: 420ms var(--ease-drawer);
+  --map-motion: var(--motion-sheet) var(--ease-drawer);
 }
 [data-map-slot] { position: relative; }
 [data-map-slot] > button {
-  transition: translate var(--map-motion), border-color 200ms ease;
+  transition: translate var(--map-motion), border-color var(--motion-fade) ease;
 }
 [data-map-slot] > #location-map {
   position: absolute;
@@ -66,7 +66,7 @@
 .map-picker-body > :empty[role="status"] { display: none; }
 [data-panel-flow]:has([data-map-slot]) :is(.page-in > :not(:has([data-map-slot])), .sticky, [data-map-slot] ~ div),
 [data-panel-flow] form:has([data-map-slot]) :is([role="group"] > div:not([data-map-slot]), form > p) {
-  transition: opacity 200ms ease, visibility 200ms;
+  transition: opacity var(--motion-fade) ease, visibility var(--motion-fade);
 }
 [data-panel-flow]:has([data-map-slot="open"], .map-picker-body) > .page-in { overflow: visible; }
 [data-panel-flow]:has([data-map-slot="open"]) { height: 100%; display: grid; }

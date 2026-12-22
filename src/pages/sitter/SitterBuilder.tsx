@@ -625,9 +625,9 @@ export function StepAnimals() {
               ];
               const isLifted = lifted.includes(species);
               return (
-                <li key={species} id={`recorded-${species}`} tabIndex={-1} className="flex items-center gap-3 rounded-xl bg-card p-3 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
+                <li key={species} id={`recorded-${species}`} tabIndex={-1} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-card p-3 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
                   <AnimalPortrait species={species} className="size-11 shrink-0 rounded-[16%]" sizes="44px" />
-                  <p className="min-w-0 flex-1 text-sm text-foreground">
+                  <p className="min-w-36 flex-1 break-words text-sm text-foreground">
                     {isLifted
                       ? t("sitterFlow.animals.legacyLifted", { animals: t(`speciesPlural.${species}`) })
                       : names.length > 0
@@ -638,7 +638,7 @@ export function StepAnimals() {
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="shrink-0 text-brand"
+                    className="ms-auto shrink-0 text-brand"
                     onClick={() => {
                       setLifted(isLifted ? lifted.filter((x) => x !== species) : [...lifted, species]);
                       setError(undefined);

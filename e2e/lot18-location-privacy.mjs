@@ -79,7 +79,9 @@ const place = page => ({
   await page.waitForURL(/need\/care/);
   await button(page, "Publish my request").click();
   await page.waitForURL(/need\/publish/);
-  await button(page, "Continue").click();
+  /* Updated: the step that publishes says so, and says the area is approximate. */
+  check("the preview says the place is approximate", await page.getByText(/Approximate area/).isVisible() && await page.getByText(/approximate area only/i).isVisible());
+  await button(page, "Publish my request").last().click();
   await page.waitForURL(/owner\/posts\//);
   const state = await storedState(page);
   const published = state.posts[0]?.publicLocation;

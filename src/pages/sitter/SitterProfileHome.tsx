@@ -253,7 +253,7 @@ export default function SitterProfileHome() {
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl text-title font-semibold text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
                 {t("admission.hub.approvedApplication")}
                 <ChevronDown
-                  className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 ease-out group-open/app:rotate-180 motion-reduce:transition-none"
+                  className="size-5 shrink-0 text-muted-foreground transition-transform duration-300 ease-move group-open/app:rotate-180 motion-reduce:transition-none"
                   aria-hidden="true"
                 />
               </summary>

@@ -2,7 +2,7 @@
    (the booking panel's step motion: 16px, 300ms, same curve). Further down:
    the new section rises from below; further up: it comes from above. */
 .settings-pane.page-in[data-step-motion] {
-  animation: screen-arrival 300ms var(--ease-move) backwards;
+  animation: screen-arrival var(--motion-panel) var(--ease-move) backwards;
 }
 /* The leaving copy lies over the same place, under the arriving section. */
 .settings-ghost { position: absolute; inset: 0 0 auto; pointer-events: none; }

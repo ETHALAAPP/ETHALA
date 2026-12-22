@@ -783,6 +783,7 @@ Choose by what the interaction is, never by taste.
 | --- | --- | --- |
 | `--motion-press` | 150ms, `--ease-out` | a control answering a press or a hover |
 | `--motion-reveal` | 190ms, `--ease-move` | a control opening on its own name: Back, a map pin |
+| `--motion-fade` | 200ms, `ease` | a colour, an outline or an opacity changing in place |
 | `--motion-panel` | 300ms, `--ease-move` | something unfolding or sliding in place: a disclosure, a tab's capsule, a step |
 | card loop | 335ms, cubic out | the infinite stack |
 | `--motion-page` | 360ms, `--ease-move` | one screen replacing another |

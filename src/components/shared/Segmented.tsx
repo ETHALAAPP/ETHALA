@@ -105,7 +105,7 @@ export default function Segmented<K extends string>({
           aria-hidden="true"
           className={cn(
             "absolute inset-y-1 -z-10 rounded-full bg-primary-soft",
-            indicator.instant ? "transition-none" : "transition-[transform,width] duration-200 ease-out motion-reduce:transition-none",
+            indicator.instant ? "transition-none" : "transition-[transform,width] duration-300 ease-move motion-reduce:transition-none",
           )}
           style={{
             width: indicator.width,

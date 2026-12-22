@@ -14,6 +14,7 @@
   --ease-draw: cubic-bezier(.65, 0, .35, 1);     /* a line being drawn, two halves splitting */
   --motion-press: 150ms;
   --motion-reveal: 190ms;
+  --motion-fade: 200ms;    /* a colour, an outline or an opacity changing in place */
   --motion-panel: 300ms;
   --motion-page: 360ms;
   --motion-sheet: 430ms;
@@ -212,7 +213,7 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
     /* Switching space repaints the ground: let it settle rather than flash. */
-    transition: background-color 280ms ease;
+    transition: background-color var(--motion-panel) ease;
     /* Readex Pro's figures are proportional by default; prices and dates in
        lists line up only when asked to (see `tabular-nums` at call sites). */
     text-rendering: optimizeLegibility;
@@ -274,7 +275,7 @@
 
   /* A view of one place replacing another (Segmented): slides in from the
      chosen tab's side. `backwards` leaves no transform once it has arrived. */
-  .segment-panel-in { animation: segment-panel-in 300ms var(--ease-move) backwards; }
+  .segment-panel-in { animation: segment-panel-in var(--motion-panel) var(--ease-move) backwards; }
   #home-panel > .segment-panel-in { animation-duration: var(--navigation-duration); }
   @keyframes segment-panel-in { from { opacity: 0; transform: translateX(var(--panel-from, 0px)); } }
   @media (prefers-reduced-motion: reduce) { .segment-panel-in { animation: none; } }
@@ -282,7 +283,7 @@
 
   /* Only the incoming content moves. Navigation stays live throughout. */
   .page-in, .entry-stage > main, .welcome-paper > main {
-    animation: screen-arrival 260ms var(--ease-move) backwards;
+    animation: screen-arrival var(--motion-panel) var(--ease-move) backwards;
   }
   /* Start the entrance when the lazy content actually replaces its placeholder. */
   .page-in:has(> [data-loading-shape]) { animation: none; }
@@ -391,7 +392,7 @@
   html body[data-scroll-locked] { margin-right: 0 !important; margin-left: 0 !important; }
   /* That room is the page's own ground: it darkens with the veil beside it. */
   body { min-height: 100dvh; }
-  html:has([data-scrim]) { transition: background-color 150ms ease; }
+  html:has([data-scrim]) { transition: background-color var(--motion-press) ease; }
   html:has([data-scrim][data-state="open"]) {
     background-color: color-mix(in srgb, hsl(var(--foreground)) 40%, hsl(var(--background)));
   }
@@ -445,22 +446,22 @@
     overflow: clip;
     block-size: 0;
     opacity: 0;
-    transition: block-size 230ms var(--ease-move), opacity 180ms ease-out, content-visibility 230ms allow-discrete;
+    transition: block-size var(--motion-panel) var(--ease-move), opacity var(--motion-fade) ease-out, content-visibility var(--motion-panel) allow-discrete;
   }
   details[open]::details-content { block-size: auto; opacity: 1; }
 }
 .detail-reveal {
   display: grid;
   grid-template-rows: 1fr;
-  transition: grid-template-rows 230ms var(--ease-move), opacity 180ms ease-out, visibility 0s;
+  transition: grid-template-rows var(--motion-panel) var(--ease-move), opacity var(--motion-fade) ease-out, visibility 0s;
 }
 .detail-reveal[aria-hidden="true"] {
   grid-template-rows: 0fr;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition-duration: 180ms, 130ms, 0s;
-  transition-delay: 0s, 0s, 180ms;
+  transition-duration: var(--motion-fade), var(--motion-press), 0s;
+  transition-delay: 0s, 0s, var(--motion-fade);
 }
 
 .expanding-button {

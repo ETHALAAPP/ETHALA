@@ -8,7 +8,7 @@
   overflow-wrap: anywhere;
 }
 .booking-scroll {
-  --panel-motion: 300ms var(--ease-move);
+  --panel-motion: var(--motion-panel) var(--ease-move);
   display: flex;
   flex-direction: column;
   height: var(--stack-height, auto);
@@ -74,7 +74,7 @@
   .booking-scroll {
     overflow-y: auto;
     height: min(var(--stack-height, 100dvh), 100dvh - 7rem);
-    transition: height 380ms var(--ease-move);
+    transition: height var(--motion-page) var(--ease-move);
     scrollbar-gutter: stable;
     scroll-padding-block: 1rem 6rem;
   }
@@ -91,7 +91,7 @@
   }
   .booking-steps {
     position: absolute;
-    transition: opacity 260ms ease-out 65ms, translate 380ms var(--ease-move), visibility 0s;
+    transition: opacity 260ms ease-out 65ms, translate var(--motion-page) var(--ease-move), visibility 0s;
     z-index: 2;
     inset-inline-end: calc(100% + var(--rail-gap));
     /* The rail stays aligned with the open form. */
@@ -134,7 +134,7 @@
     width: 2px;
     height: calc((100% - 2.75rem) * var(--steps-done, 0));
     background: hsl(var(--rail-locked) / .45);
-    transition: height 300ms var(--ease-move);
+    transition: height var(--motion-panel) var(--ease-move);
     pointer-events: none;
   }
   @media (prefers-reduced-motion: reduce) { .booking-steps ol::after { transition: none; } }
@@ -189,7 +189,7 @@
   isolation: isolate;
   margin: .35rem .25rem 1.25rem;
   transform: translateY(0);
-  transition: transform 220ms var(--ease-move);
+  transition: transform var(--motion-reveal) var(--ease-move);
 }
 .profile-layers::before, .profile-layers::after {
   position: absolute;
@@ -200,7 +200,7 @@
   background: hsl(var(--background));
   box-shadow: 0 2px 5px hsl(var(--shadow) / .09);
   transform: translateY(10px);
-  transition: transform 220ms var(--ease-move);
+  transition: transform var(--motion-reveal) var(--ease-move);
 }
 .profile-layers::after {
   inset-inline: .625rem;

@@ -124,9 +124,6 @@ export default function ClarificationThread({
         <MessageCircleQuestion className="size-5 shrink-0 text-primary" aria-hidden="true" />
         {t("clarify.title")}
       </Heading>
-      {/* Always stated where the questions are shown: these stay in this
-          browser and nobody was notified. */}
-
       {thread.length > 0 && (
         <ol className="mt-4 space-y-3">
           {thread.map((message) => (

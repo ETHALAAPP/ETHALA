@@ -260,7 +260,7 @@ export default function OwnerPostDetail() {
                   className="-ms-3 inline-flex min-h-11 items-center gap-2 rounded-full px-3 font-semibold text-foreground transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
                 >
                   {t("ownerPost.otherProposals", { count: others.length })}
-                  <ChevronDown className={cn("size-4 transition-transform duration-200 ease-out", showOthers && "rotate-180")} aria-hidden="true" />
+                  <ChevronDown className={cn("size-4 transition-transform duration-300 ease-move motion-reduce:transition-none", showOthers && "rotate-180")} aria-hidden="true" />
                 </button>
                 <Disclosure id="post-other-proposals" open={showOthers}>
                   {proposalCards(others)}

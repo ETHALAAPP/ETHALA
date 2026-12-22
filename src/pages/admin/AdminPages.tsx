@@ -464,16 +464,19 @@ function SitterRow({ row, lng }: { row: Row; lng: ReturnType<typeof useAppLocale
           <span className="text-muted-foreground">{t("admin.sitters.visibilityLabel")} </span>
           {t(`admin.sitters.visibility.${visibility}`)}
         </p>
-        <span className="max-md:col-start-1 max-md:row-start-2">
-          <StatusPill app={app} />
-        </span>
-        <span className="max-md:col-start-2 max-md:row-start-2 max-md:justify-self-end">
-          {(!suspended || eligible) && (
-            <Button variant="outline" size="sm" className={suspended ? undefined : "text-destructive"} onClick={() => setOpen(true)}>
-              {suspended ? t("admin.sitters.reinstate") : t("admin.sitters.suspend")}
-            </Button>
-          )}
-        </span>
+        {/* Side by side while they fit, one under the other when they do not. */}
+        <div className="flex flex-wrap items-center justify-between gap-2 max-md:col-span-2 max-md:row-start-2 md:contents">
+          <span>
+            <StatusPill app={app} />
+          </span>
+          <span>
+            {(!suspended || eligible) && (
+              <Button variant="outline" size="sm" className={suspended ? undefined : "text-destructive"} onClick={() => setOpen(true)}>
+                {suspended ? t("admin.sitters.reinstate") : t("admin.sitters.suspend")}
+              </Button>
+            )}
+          </span>
+        </div>
       </div>
       {suspended && app.suspension && (
         <p className="mt-2 text-sm text-foreground">

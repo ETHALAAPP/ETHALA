@@ -162,9 +162,14 @@ const SCREENS = [
   ["start", "/start", owner],
   ["home-explore", "/?view=explore", owner],
   ["map-owner", "/?view=explore&display=map", owner],
-  ["need-breed", "/owner/need/breed", owner, false, { "need-animal": draft(animal({})) }],
-  ["need-about", "/owner/need/about", owner, false, { "need-animal": draft(animal({ kindMode: "unknown" })) }],
-  ["need-needs", "/owner/need/needs", owner, false, { "need-animal": draft(animal({ kindMode: "unknown", name: "Coco", ageMode: "unknown" })) }],
+  /* Updated in the UX harmonisation: an animal is described in Accueil's own
+     panel, which replaced the breed, about and new-animal pages; the steps of
+     a request open there too. */
+  ["animal-profile", "/?animal=pet-rex", owner],
+  ["animal-add", "/?panel=add", owner],
+  ["animal-add-named", "/?panel=add", owner, false, { "need-animal": draft(animal({ kindMode: "unknown", name: "Coco", ageMode: "unknown" })) }],
+  ...["needs", "location", "care", "publish"].map((panel) => [`animal-${panel}`, `/?animal=pet-rex&pet=pet-rex&panel=${panel}`, { ...owner, need: { ...owner.need, dates: { start: isoIn(20), end: isoIn(24) } } }]),
+  ["need-needs", "/owner/need/needs?pet=pet-rex", owner],
   ["need-publish", "/owner/need/publish", { ...owner, need: { ...owner.need, dates: { start: isoIn(20), end: isoIn(24) } } }],
   ["owner-requests-received", "/owner/requests?tab=received", both],
   ["owner-post", "/owner/posts/post-own", both],
@@ -189,7 +194,6 @@ const SCREENS = [
   ["request-sent", "/owner/request/sitter-local/sent?id=req-1", both],
   ["owner-requests", "/owner/requests", both],
   ["owner-request", "/owner/requests/req-1", both],
-    ["pet-new", "/owner/pets/new", owner],
   ["pet-edit", "/owner/pets/pet-rex", owner],
   ["auth", "/auth", fresh],
   ["owner-account", "/owner/account", fresh],
@@ -265,8 +269,11 @@ function measure() {
     }
     return true;
   };
-  /* The layer an element is drawn in: the nearest fixed or sticky ancestor. */
+  /* The layer an element is drawn in: the nearest fixed or sticky ancestor,
+     or its own card in a loop, where opaque cards cover the ones behind. */
   const layerOf = (el) => {
+    const card = el.closest(".sitter-list > li");
+    if (card) return card;
     for (let e = el; e; e = e.parentElement) {
       const p = getComputedStyle(e).position;
       if (p === "fixed" || p === "sticky") return e;
@@ -411,7 +418,7 @@ async function worker() {
   while (next < jobs.length) {
     const { lang, width, screen } = jobs[next++];
     const [name, path, state, openFolds, drafts, entries] = screen;
-    const context = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
+    const context = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 1, reducedMotion: "reduce", serviceWorkers: "block" });
     await mockMapTiles(context);
     await context.addInitScript(
       ({ lang, state, drafts, entries }) => {
@@ -433,7 +440,7 @@ async function worker() {
         const mapLabel = { en: "Select on map", fr: "Choisir sur la carte", ar: "اختيار نقطة على الخريطة" }[lang];
         await page.getByRole("button", { name: mapLabel, exact: true }).click({ timeout: 5000 });
       }
-      if (name.startsWith("map-")) await page.locator(".maplibregl-ctrl-zoom-in").waitFor({ timeout: 15000 });
+      if (name.startsWith("map-")) await page.locator(".maplibregl-canvas").first().waitFor({ timeout: 15000 });
       await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
       await page.evaluate(() => document.fonts.ready);
       if (openFolds) {

@@ -54,7 +54,7 @@ export function useLayoutGlide(ref: RefObject<HTMLElement>) {
       if (!from) {
         el.animate(
           [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }],
-          { duration: 240, delay: 60, easing: EASE_MOVE, fill: "backwards", id: "glide" },
+          { duration: MOTION.fade, delay: 60, easing: EASE_MOVE, fill: "backwards", id: "glide" },
         );
         continue;
       }

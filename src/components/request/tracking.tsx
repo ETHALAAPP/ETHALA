@@ -190,7 +190,8 @@ export function CareFacts({
         <h2 id="tracking-facts" className="text-title font-semibold text-foreground">
           {t("tracking.careTitle")}
         </h2>
-        <dl className="mt-4 grid gap-x-4 gap-y-4 sm:grid-cols-3">
+        {/* As many columns as hold a date and a place whole, not a count per width. */}
+        <dl className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,12.5rem),1fr))] gap-4">
           {rows.map(({ key, icon: Icon, label, value }) => (
             <div key={key} className="flex min-w-0 items-start gap-3">
               <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">

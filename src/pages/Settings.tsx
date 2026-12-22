@@ -9,7 +9,7 @@ import { LIST_GROUP, REGISTER_ROW, ROW_ICON } from "@/components/shared/register
 import { ACCOUNT_PATH, SETTINGS_PATH } from "@/components/layout/workspace-nav";
 import { WELCOME_PATH, hasSession } from "@/data/navigation";
 import { useIsWide } from "@/hooks/use-mobile";
-import { EASE_MOVE, motionReduced } from "@/lib/motion";
+import { EASE_MOVE, MOTION, motionReduced } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
 
@@ -197,7 +197,7 @@ function SectionPane({ shown }: { shown: SettingsSectionId }) {
         { opacity: taken.opacity, transform: taken.transform === "none" ? "none" : taken.transform },
         { opacity: 0, transform: `translateY(${direction.current === "advance" ? -16 : 16}px)` },
       ],
-      { duration: 200, easing: EASE_MOVE, fill: "forwards" },
+      { duration: MOTION.fade, easing: EASE_MOVE, fill: "forwards" },
     );
     leave.finished.then(() => ghost.remove(), () => ghost.remove());
   }, [shown]);

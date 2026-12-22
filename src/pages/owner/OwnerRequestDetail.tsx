@@ -15,7 +15,7 @@ import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import { Button } from "@/components/ui/button";
 import { communeWithWilaya } from "@/data/algeria";
 import { canCancelArrangement, canConfirmCompletion, careEnded, trackingOf } from "@/data/care-completion";
-import { awaitingReplyFrom, canClarify } from "@/data/clarification";
+import { awaitingReplyFrom, canClarify, threadOf } from "@/data/clarification";
 import { requestAwaitsSitter } from "@/data/publications";
 import { findRequest, sitterNameFor } from "@/data/repository";
 import { reviewEligibility } from "@/data/eligibility";
@@ -143,8 +143,6 @@ export default function OwnerRequestDetail() {
         <div className="mt-2 pb-7 md:pb-8">
           <TrackingHeader pet={request.pet} status={requestStatusKey(request)} kind="direct" />
         </div>
-        {/* ONE honesty statement, fitted to the status: short, visible, first. */}
-
         <ChosenSitter
           sitterId={request.sitterId}
           title={request.status === "accepted" ? t("tracking.sitterChosen") : t("tracking.sitterAddressed")}
@@ -171,8 +169,11 @@ export default function OwnerRequestDetail() {
           </div>
         )}
 
-        {/* Questions on this request, before a decision. */}
-        {questionForYou && !asking && <p className="mt-8 text-base font-medium text-foreground">{t("clarify.questionForYou")}</p>}
+        {/* Questions on this request, before a decision: they follow the
+            sitter they are for, with the sheet's own room under them. */}
+        {(questionForYou || threadOf(request).length > 0 || (canClarify(request) && sitterCanRead)) && (
+        <div className="space-y-4 pb-7 md:pb-8">
+        {questionForYou && !asking && <p className="text-base font-medium text-foreground">{t("clarify.questionForYou")}</p>}
         <ClarificationThread
           key={request.id}
           request={request}
@@ -185,11 +186,11 @@ export default function OwnerRequestDetail() {
           headingLevel="h2"
         />
         {canClarify(request) && !asking && sitterCanRead && (
-          <div className="mt-4">
             <Button ref={askRef} type="button" variant="outline" onClick={() => setAsking(true)}>
               {questionForYou ? t("clarify.reply") : t("clarify.ask")}
             </Button>
-          </div>
+        )}
+        </div>
         )}
 
         <CareFacts

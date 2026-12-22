@@ -206,7 +206,7 @@ export function RowGroup({
             className="-ms-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-sm font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
           >
             {t("requestsHub.history", { count: history.length })}
-            <ChevronDown className={cn("size-4 transition-transform duration-200 ease-out", open && "rotate-180")} aria-hidden="true" />
+            <ChevronDown className={cn("size-4 transition-transform duration-300 ease-move motion-reduce:transition-none", open && "rotate-180")} aria-hidden="true" />
           </button>
           <Disclosure open={open}>
             <ul role="list" className="grid gap-3 pt-2">{history}</ul>
