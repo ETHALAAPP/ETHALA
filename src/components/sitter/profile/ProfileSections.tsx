@@ -1,6 +1,7 @@
+import { PawOutline } from "@/components/icons/ethala-icons";
 import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { BedDouble, Ban, Clock, DoorOpen, Heart, Home, Layers, PawPrint, Trees } from "lucide-react";
+import { BedDouble, Ban, Clock, DoorOpen, Heart, Home, Layers, Trees } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import ProfileDetails from "./ProfileDetails";
@@ -121,7 +122,7 @@ export function HostingConditions({ sitter, heading }: { sitter: SitterProfile; 
   const tiles: Tile[] = [
     { key: "housing", icon: housing.type ? HOUSING_ICON[housing.type] : Home, label: t("profile.facts.housing"), value: housing.type ? t(`housing.type.${housing.type}`) : null },
     { key: "outdoor", icon: housing.outdoor ? OUTDOOR_ICON[housing.outdoor] : Trees, label: t("profile.facts.outdoor"), value: housing.outdoor ? t(`housing.outdoor.${housing.outdoor}`) : null },
-    { key: "max", icon: PawPrint, label: t("profile.facts.max"), value: t("profile.facts.maxValue", { count: sitter.maxAnimals }) },
+    { key: "max", icon: PawOutline, label: t("profile.facts.max"), value: t("profile.facts.maxValue", { count: sitter.maxAnimals }) },
     { key: "pets", icon: Heart, label: t("profile.facts.residentPets"), value: residentPets },
     {
       key: "separate",

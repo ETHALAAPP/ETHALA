@@ -1,3 +1,4 @@
+import { PawOutline } from "@/components/icons/ethala-icons";
 import { AnimalCarePanel } from "./AnimalCarePanel";
 import AnimalCreation from "./AnimalCreation";
 import { PetEditScreen } from "@/pages/owner/PetEdit";
@@ -6,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { bookingOrigin } from "@/data/booking-animal";
 import { requestPath } from "@/data/request-draft";
-import { CalendarDays, Dna, Megaphone, PawPrint, Plus, Search, X } from "lucide-react";
+import { CalendarDays, Dna, Megaphone, Plus, Search, X } from "lucide-react";
 import { useSitterLoop } from "@/components/explore/use-sitter-loop";
 import { AnimalPortrait } from "@/components/illustrations/animals";
 import { ageText, categoryText } from "@/components/request/pet-facts";
@@ -71,7 +72,7 @@ function AnimalCard({ pet, expanded, toggle }: { pet: Pet; expanded: boolean; to
               </button>
             </h2>
             <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
-              <PawPrint className="size-4 shrink-0" aria-hidden="true" /><bdi className="line-clamp-3">{subtitle}</bdi>
+              <PawOutline className="size-4 shrink-0" aria-hidden="true" /><bdi className="line-clamp-3">{subtitle}</bdi>
             </p>
           </div>
         </div>

@@ -1,8 +1,9 @@
+import { PawOutline } from "@/components/icons/ethala-icons";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useLocation, useNavigationType, useSearchParams } from "react-router-dom";
-import { ArrowRight, Megaphone, PawPrint } from "lucide-react";
+import { ArrowRight, Megaphone } from "lucide-react";
 
 import ExploreBar, { type ExploreDisplay } from "@/components/explore/ExploreBar";
 import ExploreMap from "@/components/explore/ExploreMap";
@@ -319,7 +320,7 @@ export default function SitterFeed() {
     criteria.tab === "forYou" && undeclared ? (
       <EmptyState
         className="bg-transparent shadow-none"
-        icon={PawPrint}
+        icon={PawOutline}
         title={t("feed.empty.undeclaredTitle")}
         body={t("feed.empty.undeclaredBody")}
         action={

@@ -1,4 +1,5 @@
-import { PawPrint, SlidersHorizontal } from "lucide-react";
+import { PawOutline } from "@/components/icons/ethala-icons";
+import { SlidersHorizontal } from "lucide-react";
 import { Link, type To } from "react-router-dom";
 import { useId } from "react";
 
@@ -60,7 +61,7 @@ export default function BriefCapsule({
         <AnimalPortrait species={species} className="size-11 shrink-0 rounded-[16%]" />
       ) : (
         <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-[16%] bg-brand-soft text-brand">
-          <PawPrint className="size-5" />
+          <PawOutline className="size-5" />
         </span>
       )}
       <span id={`${id}-summary`} className="min-w-0 flex-1 text-start">

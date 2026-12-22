@@ -1,4 +1,5 @@
-import { Bird, Cat, Dog, Fish, PawPrint, Rabbit, Rat, Turtle, Worm, createLucideIcon } from "lucide-react";
+import { PawOutline } from "@/components/icons/ethala-icons";
+import { Bird, Cat, Dog, Fish, Rabbit, Rat, Turtle, Worm, createLucideIcon } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import type { PetCategory } from "@/data/types";
@@ -21,13 +22,13 @@ export const SPECIES_ICON: Record<PetCategory, LucideIcon> = {
   bird: Bird,
   parrot: Bird,
   rabbit: Rabbit,
-  guineaPig: PawPrint,
-  hamster: PawPrint,
+  guineaPig: PawOutline,
+  hamster: PawOutline,
   mouse: Rat,
-  ferret: PawPrint,
+  ferret: PawOutline,
   fish: Fish,
   turtle: Turtle,
   snake: Worm,
-  chameleon: PawPrint,
+  chameleon: PawOutline,
   other: OtherAnimal,
 };
