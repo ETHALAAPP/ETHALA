@@ -51,7 +51,7 @@ const mainText = async (page) => clean(await page.locator("main").innerText());
      FACTS Nidz states on the row must not. */
   let facts = await mainText(page);
   /* Updated in ETHALA 1.5: the cards became list rows (`data-row-id`), the headline clamps at two lines. */
-  for (const h of await page.locator("main [data-row-id] p.line-clamp-2").allInnerTexts()) facts = facts.replace(clean(h), "");
+  for (const h of await page.locator("main [data-row-id] p.line-clamp-3").allInnerTexts()) facts = facts.replace(clean(h), "");
   check("dog search: no stated fact about cats on any card", !/\bcats?\b/i.test(facts));
   /* Retired in Nidz 1.7: « the screen says the size is missing ». */
   check("dog search: no size is claimed or asked", !/(small|medium|large) dogs|size is not given/i.test(facts));
@@ -76,7 +76,7 @@ const mainText = async (page) => clean(await page.locator("main").innerText());
   await page.waitForSelector("h1");
   /* Updated in ETHALA 1.5: the asked rate of a list row (`data-row-rate`). */
   const priceBlocks = await page.locator("main [data-row-id] [data-row-rate]").allInnerTexts();
-  check("every price carries its unit", priceBlocks.length > 0 && priceBlocks.every((b) => /per (night|visit|walk)/.test(b)), `${priceBlocks.length} rows`);
+  check("every price carries its unit", priceBlocks.length > 0 && priceBlocks.every((b) => /\/\s*(night|visit|walk|\d+ min)/.test(clean(b))), `${priceBlocks.length} rows`);
   const text = await mainText(page);
   /* No area and no account: nothing to be near, so alphabetical. */
   const orderLine = clean(await page.locator("main p[aria-live]").innerText());
@@ -98,9 +98,11 @@ const mainText = async (page) => clean(await page.locator("main").innerText());
   /* ETHALA 1.0: the explorer's own wording (« Nearest to the chosen area
      first »); the claim is the same. */
   check("with an area: the order says nearest to the area first", /nearest to the chosen area first/i.test(zoneLine) && !/best match/i.test(zoneLine), zoneLine);
-  const near = (await page.locator("main > div ul[role=list]").first().locator("> li h2").allInnerTexts()).map((s) => clean(s).trim());
-  check("with an area: the wilaya's sitters come first, alphabetically", near.length > 0 && near.join("|") === [...near].sort((a, b) => a.localeCompare(b)).join("|"), near.join(", "));
-  check("farther sitters are a separate, labelled group", await page.getByRole("heading", { name: "Farther away" }).isVisible());
+  /* Updated with the card stack: one list, no « Farther away » heading — each
+     card names its place, and the area's sitters come before all others. */
+  const places = (await page.locator("main [data-row-id] [data-shared=location]").allInnerTexts()).map((s) => clean(s).trim());
+  const inArea = places.map((p) => /Algiers/.test(p));
+  check("with an area: its sitters come first, the others after them", inArea[0] && inArea.lastIndexOf(true) < (inArea.indexOf(false) < 0 ? Infinity : inArea.indexOf(false)), places.join(" | "));
 
   await page.goto(`${BASE}/search?species=dog&care=walk&wilaya=alger`);
   await page.waitForSelector("h1");
@@ -111,25 +113,24 @@ const mainText = async (page) => clean(await page.locator("main").innerText());
   await page.getByRole("radio", { name: "Lowest price" }).click();
   await page.getByRole("button", { name: "Show results" }).click();
   await page.waitForURL(/sort=price/);
-  /* Price within each distance group: the nearest group stays first. */
-  const groups = await page.locator("main ul[role=list]").evaluateAll((lists) =>
-    lists
-      /* Updated in ETHALA 1.5: rows carry their asked rate in `data-row-rate`. */
-      .map((ul) => [...ul.querySelectorAll(":scope > li [data-row-rate]")].map((p) => Number(p.getAttribute("data-row-rate"))))
-      .filter((g) => g.length > 0),
-  );
+  /* Price within each distance group: the area's sitters stay first (one
+     list since the card stack: the group is the wilaya a card names). */
+  const groups = Object.values(await page.locator("main [data-row-id]").evaluateAll((rows) => rows.reduce((by, row) => {
+    const near = /Algiers/.test(row.querySelector("[data-shared=location]").textContent) ? "near" : "far";
+    (by[near] ??= []).push(Number(row.querySelector("[data-row-rate]").getAttribute("data-row-rate")));
+    return by;
+  }, {})));
   check("price order only when chosen, ascending within each distance group", groups.length > 0 && groups.every((g) => g.every((p, i) => i === 0 || g[i - 1] <= p)), JSON.stringify(groups));
   /* ETHALA 1.0: said as the order it is (« By area, then from the lowest
      price »), and only because the owner chose it in Filters. */
   check("price order is labelled as what it is", /by area, then from the lowest price/i.test(await mainText(page)));
   check("changing the order adds no history entry", (await page.evaluate(() => history.length)) === before);
-  /* Updated in ETHALA 1.5: a row has ONE link (its profile) and its name is
-     the button that selects it with the map (`aria-pressed`) — two controls,
-     one way to leave. */
+  /* Updated: every link of a card leads to its sitter (« View profile », or a
+     rate, which opens the booking step), and the name selects the card. */
   const firstRow = page.locator("main [data-row-id]").first();
   check(
-    "each result has exactly one link, and its name selects it",
-    (await firstRow.locator("a").count()) === 1 && (await firstRow.locator("button").count()) === 1 && (await firstRow.locator("h2 button[aria-pressed]").count()) === 1,
+    "each result leads to its sitter only, and its name selects it",
+    (await firstRow.locator("a").evaluateAll((links, id) => links.every((a) => new URL(a.href).pathname === `/sitters/${id}`), await firstRow.getAttribute("data-row-id"))) && (await firstRow.locator("button").count()) === 1 && (await firstRow.locator("h2 button[aria-pressed]").count()) === 1,
   );
   await context.close();
 }

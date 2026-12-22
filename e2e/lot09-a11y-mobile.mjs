@@ -27,7 +27,7 @@ async function sweep(page) {
     for (const el of document.querySelectorAll("a, button, [role=radio], [role=checkbox], [role=combobox]")) {
       const b = el.getBoundingClientRect();
       const s = getComputedStyle(el);
-      if (!b.width || !b.height || s.visibility === "hidden" || el.closest("[aria-hidden=true]")) continue;
+      if (!b.width || !b.height || s.visibility === "hidden" || el.closest("[aria-hidden=true], [inert]")) continue;
       /* Updated in ETHALA 1.5: a visually hidden skip link (1 × 1 px until it
          is focused) is not a pointer target; lot22 measures it focused. */
       if (b.width <= 1 && b.height <= 1) continue;
@@ -36,7 +36,10 @@ async function sweep(page) {
          switch row) is reached through that label — the label's box is the
          target and its text the accessible name, as browsers compute them. */
       const label = el.labels?.length ? [...el.labels].find((l) => l.contains(el)) : null;
-      const height = Math.max(b.height, label ? label.getBoundingClientRect().height : 0);
+      /* Updated: a target can be taller than its box (`::after`, on the cards
+         a short window draws smaller): what is pressed there answers. */
+      const reach = Math.max(0, -parseFloat(getComputedStyle(el, "::after").top || "0")) * (b.height / (el.offsetHeight || b.height));
+      const height = Math.round(Math.max(b.height + 2 * (reach || 0), label ? label.getBoundingClientRect().height : 0));
       if (!inlineText && height < 44) out.small.push(`${(el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 24)}:${Math.round(height)}`);
       const name = (el.getAttribute("aria-label") || el.getAttribute("aria-labelledby") || el.textContent || (el.labels ? [...el.labels].map((l) => l.textContent).join(" ") : "") || "").trim();
       if (!name) out.unnamed += 1;
@@ -75,12 +78,12 @@ for (const [lang, width] of [["fr", 320], ["ar", 390], ["fr", 768], ["ar", 1280]
     .waitForFunction(() => document.activeElement?.tagName === "H1", null, { timeout: 5000 })
     .then(() => true, () => false);
   check("after a tab, focus is on the new screen's heading", focused);
-  /* One honesty statement on a request, not two. */
+  /* Retired since the Onlook pass: the request no longer carries the « nothing
+     was sent » notice (the local notices left the journeys). What stays: a
+     waiting request is never shown as answered. */
   await page.goto(`${BASE}/owner/requests/req-1`);
   const text = clean(await page.locator("main").innerText());
-  /* ETHALA 1.0: the statement reads « Nothing was sent » — still once. */
-  const honesty = text.match(/Nothing was sent|Rien n'a été envoyé/g) ?? [];
-  check("request detail states 'nothing was sent' once", honesty.length === 1, String(honesty.length));
+  check("request detail: waiting, never presented as accepted", /Waiting/.test(text) && !/Accepted/.test(text));
   await context.close();
 }
 

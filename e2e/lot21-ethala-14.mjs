@@ -17,12 +17,11 @@ const button = (page, name) => page.getByRole("button", { name, exact: true });
   check("direct browsing uses the pet and location without carrying stale care or dates", params.get("species") === "cat" && params.get("wilaya") === "alger" && ["care", "from", "to"].every((key) => !params.has(key)));
   check("the results list shows sitter food declarations", await page.getByText(/^(Food provided|Food not provided)$/).first().isVisible());
   await page.goto(`${page.url()}&display=map`);
-  /* Updated in ETHALA 1.5: there is no map result card; the cartouche itself
-     draws the food icon and says it in its name (the key under the map lists
-     every icon, so its words prove nothing). */
-  const cart = page.locator("[data-cartouche]").first();
-  await cart.waitFor();
-  check("the map cartouche shows and names a food declaration", /Food (provided|not provided)$/.test((await cart.getAttribute("aria-label")) ?? "") && (await cart.locator('svg[data-food="provided"], svg[data-food="notProvided"]').count()) === 1);
+  /* Updated with the shared map pins: a pin says who and where; the food
+     declaration is on the card it brings to the front. */
+  const pin = page.locator("[data-pin]:not([aria-hidden]):not([data-pin-group])").first();
+  await pin.waitFor();
+  check("the map pin names a sitter and a place", /, .*area/.test((await pin.getAttribute("aria-label")) ?? ""), await pin.getAttribute("aria-label"));
   await page.goto(`${BASE}/sitters/amina-b`);
   check("the public profile shows the food declaration", await page.getByText("Food not provided", { exact: true }).isVisible());
   await context.close();

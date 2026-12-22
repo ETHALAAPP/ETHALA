@@ -30,6 +30,8 @@ export default function SpaceTheme() {
     if (root.dataset.space !== space) root.dataset.space = space;
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     if (meta) meta.content = THEME_COLOR[space];
+    /* index.html paints a reload on this ground before the app has loaded. */
+    try { sessionStorage.setItem("ethala.space", space); } catch { /* The neutral ground, then. */ }
   }, [space]);
 
   return null;

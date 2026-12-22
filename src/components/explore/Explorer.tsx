@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode, type Ref } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigationType } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 import { publicPoint, type Placed } from "@/data/location";
 import type { useOwnPlace } from "@/hooks/use-own-place";
@@ -142,17 +142,6 @@ export default function Explorer<T extends { id: string }>({
     active.current = id;
     keep();
   };
-  const navigationType = useNavigationType();
-  const stripLink = useRef<HTMLAnchorElement>(null);
-  useLayoutEffect(() => {
-    const card = restored?.card;
-    if (navigationType !== "POP" || !card || !ids.has(card)) return;
-    const target = showList ? cards.current.get(card)?.querySelector<HTMLElement>("a[href], h2 button") : stripLink.current;
-    target?.focus({ preventScroll: true });
-    // Once, on arrival.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   /* From « no result » back to cards and the reverse: one rises in as the
      other goes. Never on arrival. */
   const wasEmpty = useRef(items.length === 0);
@@ -286,7 +275,7 @@ export default function Explorer<T extends { id: string }>({
                     >
                       <span className="truncate">{t("map.showInList")}</span>
                     </button>
-                    <Link ref={stripLink} to={chosenText.to} onClick={() => leave(chosen.id)} className={cn(STRIP, "bg-primary text-primary-foreground")}>
+                    <Link to={chosenText.to} onClick={() => leave(chosen.id)} className={cn(STRIP, "bg-primary text-primary-foreground")}>
                       <span className="truncate">{openLabel}</span>
                       <span className="sr-only"> — {chosenText.name}</span>
                     </Link>

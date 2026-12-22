@@ -389,11 +389,17 @@
 }
 @media (max-width: 719px) {
   .welcome-header { min-height: 64px; gap: 6px; }
-  .welcome .entry-hero { grid-template-columns: 100%; padding-block: 32px 38px; gap: 20px; }
-  .welcome-scroll { margin-top: -8px; }
+  /* The picture takes what the words leave of the screen, so the cue to the
+     two choices is in view whatever the language. */
+  .welcome .entry-hero {
+    grid-template: auto minmax(10rem, 1fr) auto / 100%;
+    min-height: calc(100svh - 64px);
+    padding-block: clamp(16px, 3.6svh, 32px) 12px;
+    gap: clamp(8px, 2svh, 20px);
+  }
   .welcome h1 { font-size: clamp(2.125rem, 10vw, 3.5rem); }
   .welcome .entry-hero p { font-size: 1.0625rem; margin-top: 16px; }
-  .welcome .entry-hero-art { width: calc(100% + var(--margin)); justify-self: center; max-width: 490px; }
+  .welcome .entry-hero-art { width: calc(100% + var(--margin)); height: 0; min-height: 100%; object-fit: contain; justify-self: center; max-width: 490px; }
   .welcome-choices ul { margin-top: 32px; gap: 16px; }
   .journey-link { border-radius: 22px; }
   .welcome-footer .welcome-wrap { font-size: .875rem; gap: 12px; grid-template-columns: 1fr 1.15fr; }

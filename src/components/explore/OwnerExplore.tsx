@@ -154,6 +154,13 @@ export default function OwnerExplore({
     ? t("needFlow.location.nearby")
     : (placeName({ wilayaCode: criteria.wilaya, communeCode: criteria.commune }, lng) ?? t("explore.anyWilaya"));
 
+  /* The order the results are in, said as what it is (never « best »), as in
+     the pet-sitter's space. */
+  const orderFrom = manualPoint || criteria.commune || criteria.wilaya || (needPoint && !criteria.near) ? "zone" : criteria.near && point ? "me" : home ? "home" : null;
+  const byPrice = criteria.sort === "price" && criteria.care !== null;
+  const orderText = results.length < 2 ? null
+    : t(`explore.sortedBy.${byPrice ? (orderFrom ? "priceNear" : "price") : orderFrom ?? "alpha"}`);
+
   const placeOf = usePlaceLabel();
   const describe = useCallback(({ sitter }: Item) => {
     const place = placeOf(sitter);
@@ -229,6 +236,7 @@ export default function OwnerExplore({
           filterCount: filterCount(criteria),
           onFilters: openFilters,
           countText: t("explore.count", { count: results.length }),
+          orderText,
         }}
         display={display}
         area={area}

@@ -104,8 +104,8 @@ function create(host: HTMLElement, context: string, view: Opening, attributionLa
     tileErrors += 1;
   });
   map.on("data", (event) => {
-    const { dataType, tile } = event as { dataType?: string; tile?: { state?: string } };
-    if (dataType === "source" && tile?.state === "loaded") tileSeen = true;
+    const { dataType, sourceId, tile } = event as { dataType?: string; sourceId?: string; tile?: { state?: string } };
+    if (dataType === "source" && sourceId === "basemap" && tile?.state === "loaded") tileSeen = true;
   });
   map.on("style.load", () => {
     instance.ready = true;

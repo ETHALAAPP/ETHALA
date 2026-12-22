@@ -20,6 +20,8 @@
     <meta name="twitter:card" content="summary" />
     <!-- Updated at runtime by SpaceTheme to the active space's ground. -->
     <meta name="theme-color" content="#F5F3EF" />
+    <!-- A reload keeps the ground it had, without a flash of the neutral one. -->
+    <script>try { document.documentElement.dataset.space = sessionStorage.getItem("ethala.space") || "neutral"; } catch (e) { /* neutral */ }</script>
   </head>
 
   <body>

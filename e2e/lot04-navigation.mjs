@@ -65,7 +65,8 @@ const owner = seedState({
   await page.waitForSelector("h1");
   const header = page.locator("header nav");
   const labels = (await header.locator("a").allInnerTexts()).map((s) => s.trim());
-  check("desktop header: Requests · Messages · Account (the logo is Home)", labels.join("|") === "Requests|Messages|Account", labels.join("|"));
+  /* Updated: Home is one of the tabs, as on a phone (one list for both bars). */
+  check("desktop header: Home · Requests · Messages · Account", labels.join("|") === "Home|Requests|Messages|Account", labels.join("|"));
   check("desktop: the mobile bar is hidden", !(await page.locator("nav.md\\:hidden").isVisible()));
   await context.close();
 }

@@ -12,7 +12,8 @@ const options = { count: 5, spread: 0.4, least: 0.86, fade: 0.5, sensitivity: 1 
 /** What the window leaves for a stage starting at `node`: down to the phone's
     navigation, or to the bottom edge. */
 export function roomBelow(node: HTMLElement): number {
-  const nav = document.querySelector(".workspace-bar")?.getBoundingClientRect().height ?? 0;
+  const main = node.closest("main");
+  const nav = main ? parseFloat(getComputedStyle(main).paddingBottom) : 0;
   return innerHeight - node.getBoundingClientRect().top - scrollY - Math.max(12, nav);
 }
 

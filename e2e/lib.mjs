@@ -80,7 +80,15 @@ export async function open({ viewport = { width: 390, height: 844 }, lang = "en"
     },
     { lang, state },
   );
+  /* `E2E_TIMEOUT=5000` fails fast while a lot is being worked on. */
+  if (process.env.E2E_TIMEOUT) context.setDefaultTimeout(Number(process.env.E2E_TIMEOUT));
   const page = await context.newPage();
+  /* `E2E_DEBUG=1`: when a lot stops on an action, say what was on screen. */
+  if (process.env.E2E_DEBUG) for (const event of ["unhandledRejection", "uncaughtException"]) process.removeAllListeners(event).once(event, async (error) => {
+    console.log("STOPPED", String(error).slice(0, 400), String(error?.stack).match(/e2e\/[a-z0-9-]+\.mjs:\d+/g)?.filter((at) => !at.includes("lib.mjs")).join(" "));
+    console.log("SCREEN", page.url(), await page.evaluate(() => document.body.innerText.replace(/\s+/g, " ").slice(0, 900)).catch(() => "closed"));
+    process.exit(1);
+  });
   /* Screens load on demand (React.lazy), so the URL changes before the screen
      exists. Every navigation helper waits for the new screen's heading, so a
      check never reads the loading placeholder or the previous screen. */
@@ -93,6 +101,10 @@ export async function open({ viewport = { width: 390, height: 844 }, lang = "en"
     page[method] = async (...args) => {
       const result = await original(...args);
       await settle();
+      /* The address changes before a screen push has drawn the new screen. */
+      if (method === "waitForURL") {
+        await page.waitForFunction(() => !document.documentElement.matches("[data-screen-motion], [data-tab-motion], [data-profile-motion]"), null, { timeout: 4000 }).catch(() => {});
+      }
       return result;
     };
   }
@@ -211,6 +223,33 @@ export function approvedApplication(profile, { status = "approved", suspension =
     migratedFromSelfPublication: false,
     isDemoFixture: false,
   };
+}
+
+/** « Ajouter un animal », one question per step, in the panel that is open.
+    `until` stops on a step (« name », « age », « sex », « photo », « needs »)
+    with its answer given and nothing continued; otherwise the animal is saved
+    without waiting for what follows. */
+export async function createAnimal(page, { name, species = "Dog", until = null }) {
+  const form = page.locator("#create-animal");
+  const next = page.locator('button[form="create-animal"]');
+  await form.getByText(species, { exact: true }).click();
+  await next.click();
+  await form.getByRole("radio", { name: /^(I don't know|Je ne sais pas)$/ }).click();
+  await next.click();
+  await form.getByRole("textbox").fill(name);
+  if (until === "name") return;
+  await next.click();
+  await form.getByRole("checkbox", { name: /(I don.t know|Je ne connais pas)/ }).click();
+  if (until === "age") return;
+  await next.click();
+  await form.getByRole("radio").last().click();
+  if (until === "sex") return;
+  await next.click();
+  if (until === "photo") return;
+  await page.locator("[data-animal-profile]").getByRole("button", { name: /^(Skip|Ignorer)$/ }).click();
+  await page.locator("[data-animal-profile]").getByRole("button", { name: /^(Nothing to report|Rien à signaler)$/ }).click();
+  if (until === "needs") return;
+  await next.click();
 }
 
 /** A local sitter profile, approved and activated (ETHALA 1.2) — the smallest

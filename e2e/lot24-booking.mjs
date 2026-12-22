@@ -1,4 +1,4 @@
-import { ACCOUNT, BASE, check, done, isoIn, open, seedState, storedState } from "./lib.mjs";
+import { createAnimal, ACCOUNT, BASE, check, done, isoIn, open, seedState, storedState } from "./lib.mjs";
 
 const dog = { id: "pet-1", name: "Milo", species: "dog", details: {}, care: {} };
 const owner = pets => seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false }, pets });
@@ -100,21 +100,7 @@ for (const [width, lang] of [[1440, "fr"], [1024, "en"], [390, "ar"], [320, "fr"
   await page.waitForURL(/\/sitters\/amina-b\?.*booking=pet/);
   const url = page.url();
   await panel.getByRole("button", { name: "Add an animal" }).click();
-  const form = page.locator("#create-animal");
-  const creation = page.locator("[data-animal-profile]");
-  const advance = () => creation.getByRole("button", { name: "Continue", exact: true }).click();
-  await form.getByText("Dog", { exact: true }).click();
-  await advance();
-  await form.getByRole("radio", { name: /know/i }).click();
-  await advance();
-  await form.locator("input").first().fill("Milo");
-  await advance();
-  await form.getByRole("checkbox", { name: /know its age/ }).click();
-  await advance();
-  await advance();
-  await creation.getByRole("button", { name: "Skip", exact: true }).click();
-  await form.locator("textarea").fill("Morning walk");
-  await creation.getByRole("button", { name: "Create and continue my request" }).click();
+  await createAnimal(page, { name: "Milo" });
   const name = panel.getByLabel("What is your animal called?");
   check("the new pet is selected", await panel.getByRole("radio", { name: /Milo/ }).isChecked());
   await panel.getByRole("button", { name: /Edit .*Milo/ }).click();

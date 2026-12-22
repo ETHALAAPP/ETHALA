@@ -306,9 +306,22 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
       }, 500);
     };
 
+    /* The second half of a double click belongs to the screen that was left:
+       it never acts on what the new one shows under the pointer. Going back
+       may be repeated. */
+    let arrived = -Infinity;
+    const guardDoubleClick = (event: MouseEvent) => {
+      if (event.detail < 2 || event.timeStamp - arrived > 500) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    window.addEventListener("click", guardDoubleClick, true);
+
     const listen = history.listen(next => {
       const from = previous;
       rememberScreen(from, window.scrollY);
+      const returning = next.action === "POP" || (next.location.state as { stepMotion?: string } | null)?.stepMotion === "retreat";
+      if (from.pathname !== next.location.pathname) arrived = returning ? -Infinity : performance.now();
       if (next.action === "PUSH") rememberOpener(from.key);
       const pair = profilePair(previous, next.location);
       previous = next.location;
@@ -440,6 +453,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
       listen();
       document.removeEventListener("profile-route-ready", ready);
       window.removeEventListener("pagehide", remember);
+      window.removeEventListener("click", guardDoubleClick, true);
       running?.transition.skipTransition();
       clear();
     };

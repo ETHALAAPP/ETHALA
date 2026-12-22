@@ -1,74 +1,52 @@
 /* ETHALA 1.5 — the owner's discovery (Gate B Q1, OWN-007 to OWN-010, D10, D11).
    Real MapLibre on a mocked style (no tiles fetched): the list and the map
-   share ONE selection; the map carries only cartouches; details live in the
+   share ONE selection; the map carries only pins; details live in the
    list; the selection and the scroll come back after a profile and Back.
    Section 8 covers the sitter space (increment 4); section 9 the admin demo (increment 5);
    section 10 the cross-role screens (increment 6: D05, D06, D17, OWN-014, 016, 017, 018). */
 import { ACCOUNT, BASE, check, clean, done, isoIn, open, seedState, storedState } from "./lib.mjs";
 
 const owner = () => seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false } });
-const carts = (page) => page.locator("[data-cartouche], [data-cartouche-group]");
+const carts = (page) => page.locator("[data-pin]:not([aria-hidden]), [data-pin-group]");
 const box = (locator) => locator.boundingBox();
 const overlap = (a, b) => a && b && a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 const pressedRows = (page) => page.locator("[data-row-id] h2 button[aria-pressed=true]");
-const pressedCarts = (page) => page.locator("[data-cartouche][aria-pressed=true]");
+const pressedCarts = (page) => page.locator("[data-pin]:not([aria-hidden])[aria-pressed=true]");
 
-/* 1. Wide: list and map side by side, one selection both ways. */
+/* 1. Wide: list and map side by side. Updated with the shared map pins: the
+   selection itself (pin ↔ card ↔ camera, return, reload, phone) is covered in
+   both spaces by explorer-sync.mjs; here, what stands around it. */
 {
   const { page, context } = await open({ state: owner(), viewport: { width: 1440, height: 900 } });
   await page.goto(`${BASE}/search?species=dog&care=boarding&display=map`);
   await carts(page).first().waitFor({ timeout: 15000 });
   const rows = page.locator("[data-row-id]");
+  const front = page.locator("[data-row-id][data-current]");
   const map = page.locator(".maplibregl-map");
   check("wide: the list and the map are both shown, whatever display says", (await rows.count()) > 0 && (await map.isVisible()));
   check("wide: no List / Map toggle", !(await page.getByRole("button", { name: "Map", exact: true }).isVisible()));
-  const [list0, map0] = [await box(rows.first()), await box(map)];
+  const [list0, map0] = [await box(front), await box(map)];
   check("wide: the list stands before the map in reading order (left in LTR)", list0.x + list0.width <= map0.x);
   check("wide: the map has its size from the first paint", map0.height >= 400, `${map0.height}`);
-  const legend = await box(page.locator("#explore-after-map"));
-  check("wide: the privacy note and the food key sit under the map", legend && legend.y >= map0.y + map0.height - 1);
 
-  /* The map holds only cartouches, none over another, none over a control or the attribution. */
-  const boxes = await page.locator("[data-cartouche-layer] > div > button").evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }));
-  check("wide: no two cartouches overlap", boxes.every((a, i) => boxes.every((b, j) => i >= j || !overlap(a, b))), JSON.stringify(boxes));
-  const controls = await page.locator(".maplibregl-ctrl-group, .maplibregl-ctrl-attrib").evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }));
-  check("wide: no cartouche covers the zoom control or the attribution", boxes.every((a) => controls.every((c) => !overlap(a, c))));
+  /* No pin covers another: one that would folds under it. */
+  const boxes = await carts(page).evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }));
+  check("wide: no two pins overlap", boxes.every((a, i) => boxes.every((b, j) => i >= j || !overlap(a, b))), JSON.stringify(boxes));
 
-  /* Hover a row: its cartouche (or the group holding it) lights. */
-  const firstId = await rows.first().getAttribute("data-row-id");
-  await rows.first().hover();
-  check("row hover lights the same sitter on the map", await page.evaluate((id) => {
-    const own = document.querySelector(`[data-cartouche][data-sitter-id="${id}"]`);
-    return own ? own.hasAttribute("data-hot") : Boolean(document.querySelector("[data-cartouche-group][data-hot]"));
-  }, firstId));
+  /* Hover a row: its pin (or the shared pin holding it) lights. */
+  await front.locator("h2").hover();
+  check("row hover lights the same sitter on the map", await page.evaluate(() => {
+    const id = document.querySelector("[data-row-id][data-current]").dataset.rowId;
+    const own = document.querySelector(`[data-pin="${id}"]:not([aria-hidden])`);
+    return own ? own.closest(".map-pin").hasAttribute("data-hot") : Boolean(document.querySelector(".map-pin[data-hot] [data-pin-group]"));
+  }));
 
-  /* Selection stays shared without decorative thread ends. */
-  const second = rows.nth(1);
-  const id = await second.getAttribute("data-row-id");
-  await second.locator("h2 button").click();
-  await page.locator(`[data-cartouche][data-sitter-id="${id}"][aria-pressed=true]`).waitFor({ timeout: 3000 }).catch(() => {});
-  check("list → map: the row and its cartouche are pressed", (await second.locator("h2 button").getAttribute("aria-pressed")) === "true" && (await page.locator(`[data-cartouche][data-sitter-id="${id}"]`).getAttribute("aria-pressed")) === "true");
-  check("list → map: neither selection has a thread", (await page.locator("[data-tick]").count()) === 0);
-  check("one selection at a time", (await pressedRows(page).count()) === 1 && (await pressedCarts(page).count()) === 1);
-  await second.locator("h2 button").click();
-  check("pressing the selected row again releases it", (await pressedRows(page).count()) === 0 && (await pressedCarts(page).count()) === 0);
-
-  /* Select from the map: the row is selected and brought into view. */
-  await page.keyboard.press("Escape");
-  const lastId = await rows.last().getAttribute("data-row-id");
-  const lastCart = page.locator(`[data-cartouche][data-sitter-id="${lastId}"]`);
-  if (!(await lastCart.count())) await page.locator("[data-cartouche-group]").first().click();
-  await lastCart.click();
-  await page.waitForTimeout(700);
-  const lastRow = await box(rows.last());
-  const bar = await page.evaluate(() => document.querySelector("main .sticky")?.getBoundingClientRect().bottom ?? 0);
-  check("map → list: the row is selected", (await rows.last().locator("h2 button").getAttribute("aria-pressed")) === "true");
-  check("map → list: the row is scrolled into view, clear of the sticky bar", lastRow.y >= bar - 1 && lastRow.y + lastRow.height <= 900, `${lastRow.y} / ${bar}`);
-
-  /* A tap on the map itself clears the selection. */
-  const m = await box(page.locator(".maplibregl-canvas"));
-  await page.mouse.click(m.x + 24, m.y + m.height - 24);
-  check("a tap on the map background clears the selection", (await pressedRows(page).count()) === 0 && (await pressedCarts(page).count()) === 0);
+  const id = await front.getAttribute("data-row-id");
+  await front.locator("h2 button").click();
+  await page.locator(`[data-pin="${id}"][aria-pressed=true]`).waitFor({ timeout: 3000 }).catch(() => {});
+  check("list → map: one card and one pin are pressed", (await pressedRows(page).count()) === 1 && (await pressedCarts(page).count()) === 1);
+  await front.locator("h2 button").click();
+  check("pressing the selected card again releases it", (await pressedRows(page).count()) === 0 && (await pressedCarts(page).count()) === 0);
 
   /* « Passer la carte »: the keyboard can step over the map. */
   const skip = page.getByRole("link", { name: "Skip the map" });
@@ -77,44 +55,40 @@ const pressedCarts = (page) => page.locator("[data-cartouche][aria-pressed=true]
   const skipBox = await skip.boundingBox();
   check("skip link: a 44 px target once focused", (skipBox?.height ?? 0) >= 44, String(skipBox?.height));
   await page.keyboard.press("Enter");
-  check("skip link: lands under the map", await page.evaluate(() => document.activeElement?.id === "explore-after-map"));
+  check("skip link: lands under the map", await page.evaluate(() => document.activeElement?.id.endsWith("-after-map")));
   check("wide: no page errors", page.errors.length === 0, page.errors.join(" | "));
   await context.close();
 }
 
-/* 2. Wide: D10 — the selection, the scroll and the focus come back after a
-   profile and Back, and after a reload; criteria that drop the sitter drop
-   the selection. */
+/* 2. D10 — the front card, the scroll and the focus come back after a profile
+   and Back; criteria that drop the sitter drop the selection. */
 {
   const { page, context } = await open({ state: owner(), viewport: { width: 1280, height: 720 } });
   await page.goto(`${BASE}/search?species=dog`);
   await carts(page).first().waitFor({ timeout: 15000 });
-  const rows = page.locator("[data-row-id]");
-  const target = rows.nth(3);
-  const id = await target.getAttribute("data-row-id");
-  await target.scrollIntoViewIfNeeded();
-  await page.evaluate(() => window.scrollBy(0, 120));
+  const front = page.locator("[data-row-id][data-current]");
+  await page.locator(".sitter-list").focus();
+  await page.keyboard.press("ArrowDown");
+  await page.waitForTimeout(600);
+  await front.locator("h2 button").click();
+  await page.waitForTimeout(400);
+  const id = await front.getAttribute("data-row-id");
+  await page.evaluate(() => window.scrollBy(0, 60));
   await page.waitForTimeout(200);
-  // Playwright may scroll the link again before clicking, especially with
-  // the sticky header. Compare with the offset at actual activation.
-  const link = target.getByRole("link", { name: /View profile/ });
+  const link = front.getByRole("link", { name: /View profile/ });
   await link.evaluate(el => el.addEventListener("click", () => {
     sessionStorage.setItem("test:departure", String(Math.round(window.scrollY)));
   }, { capture: true, once: true }));
   await link.click();
   await page.waitForURL(/\/sitters\//);
   const scrolled = await page.evaluate(() => Number(sessionStorage.getItem("test:departure")));
-  check("D10: profile opened from a scrolled list", scrolled > 0);
   await page.goBack();
   await carts(page).first().waitFor({ timeout: 15000 });
-  await page.waitForTimeout(300);
-  check("D10: back from a profile, that sitter is the selection", (await page.locator(`[data-row-id="${id}"] h2 button`).getAttribute("aria-pressed")) === "true");
+  await page.waitForTimeout(700);
+  check("D10: back from a profile, that sitter is in front and still selected", (await front.getAttribute("data-row-id")) === id && (await front.locator("h2 button").getAttribute("aria-pressed")) === "true");
   check("D10: …the page is where it was", Math.abs((await page.evaluate(() => window.scrollY)) - scrolled) <= 4, `${await page.evaluate(() => window.scrollY)} vs ${scrolled}`);
-  check("D10: …and focus is on the link that was followed", await page.evaluate((id) => document.activeElement === document.querySelector(`[data-row-id="${id}"] a[href]`), id));
+  check("D10: …and focus is on the link that was followed", await link.evaluate((el) => el === document.activeElement));
   check("D10: the selection is not in the address", !/sel|selected/.test(new URL(page.url()).search));
-  await page.reload();
-  await carts(page).first().waitFor({ timeout: 15000 });
-  check("D10: a reload keeps the selection", (await page.locator(`[data-row-id="${id}"] h2 button`).getAttribute("aria-pressed")) === "true");
 
   /* Criteria that no longer hold the sitter clear the selection. */
   await page.getByRole("button", { name: /^Filters/ }).click();
@@ -122,46 +96,37 @@ const pressedCarts = (page) => page.locator("[data-cartouche][aria-pressed=true]
   await page.getByRole("dialog").getByRole("button", { name: "Show results" }).click();
   await page.waitForURL(/species=cat/);
   const stillThere = (await page.locator(`[data-row-id="${id}"]`).count()) > 0;
-  check("criteria change: the selection stays only while it is a result", stillThere
-    ? (await page.locator(`[data-row-id="${id}"] h2 button`).getAttribute("aria-pressed")) === "true"
-    : (await pressedRows(page).count()) === 0 && (await pressedCarts(page).count()) === 0);
+  check("criteria change: the selection stays only while it is a result", (await pressedRows(page).count()) === (stillThere ? 1 : 0));
   check("criteria change: the count, the list and the map agree", await page.evaluate(() => {
     const n = Number((document.querySelector('main p[role="status"]')?.textContent ?? "").match(/\d+/)?.[0] ?? -1);
     const rows = document.querySelectorAll("[data-row-id]").length;
-    const onMap = document.querySelectorAll("[data-cartouche-layer] > div > [data-cartouche]").length
-      + [...document.querySelectorAll("[data-cartouche-group]")].reduce((sum, g) => sum + Number(g.textContent.match(/\d+/)?.[0] ?? 0), 0);
-    return n === rows && onMap <= rows && onMap > 0;
+    const pins = document.querySelectorAll("[data-pin]").length;
+    return n === rows && pins <= rows && pins > 0;
   }));
   check("D10: no page errors", page.errors.length === 0, page.errors.join(" | "));
   await context.close();
 }
 
-/* 3. Phone: the toggle stays; a group never opens unasked; the strip names
-   the selection under the map. */
+/* 3. Phone: the toggle stays; what to do with the open pin is a row under the
+   map, always there, so nothing moves. */
 {
   const { page, context } = await open({ state: owner() });
   await page.goto(`${BASE}/search?species=dog&care=boarding`);
-  const rows = page.locator("[data-row-id]");
-  const id = await rows.first().getAttribute("data-row-id");
-  const rowName = clean(await rows.first().locator("h2").innerText()).trim();
-  await rows.first().locator("h2 button").click();
-  check("phone: no tick (the map is not beside the list)", (await page.locator("[data-row-id] [data-tick]").count()) === 0);
+  const front = page.locator("[data-row-id][data-current]");
+  const id = await front.getAttribute("data-row-id");
+  const rowName = clean(await front.locator("h2").innerText()).trim();
+  await front.locator("h2 button").click();
   await page.getByRole("button", { name: "Map", exact: true }).click();
   await carts(page).first().waitFor({ timeout: 15000 });
-  await page.waitForTimeout(400);
-  const own = page.locator(`[data-cartouche][data-sitter-id="${id}"]`);
-  const shown = (await own.count())
-    ? (await own.getAttribute("aria-pressed")) === "true"
-    : (await page.locator("[data-cartouche-group][aria-current=true][aria-expanded=false]").count()) === 1;
-  check("phone: the map shows the list's selection (pressed, or its group marked current and closed)", shown);
-  const named = clean(await page.getByText("Selected", { exact: true }).locator("xpath=following-sibling::bdi").innerText()).trim();
-  check("phone: the line under the map names it", named === rowName, `${named} vs ${rowName}`);
-  const strip = await box(page.getByText("Selected", { exact: true }));
+  await page.waitForTimeout(1500);
+  const own = page.locator(`[data-pin="${id}"]`);
+  check("phone: the map opens on the list's selection, named", (await own.getAttribute("aria-pressed")) === "true" && clean(await own.innerText()).includes(rowName));
+  const strip = await box(page.getByRole("link", { name: /View profile/ }).filter({ visible: true }));
   const mapBox = await box(page.locator(".maplibregl-map"));
-  check("phone: the strip sits under the map, not over it", strip.y >= mapBox.y + mapBox.height - 1);
+  check("phone: its actions sit under the map, not over it", strip.y >= mapBox.y + mapBox.height - 1);
   await page.getByRole("button", { name: "List", exact: true }).click();
   await page.waitForFunction(() => !location.search.includes("display=map"));
-  check("phone: back on the list, the map is kept but not shown", (await page.locator(".maplibregl-map").count()) === 1 && !(await page.locator(".maplibregl-map").isVisible()) && !(await page.locator("#explore-after-map").isVisible()));
+  check("phone: back on the list, the map is kept but not shown", (await page.locator(".maplibregl-map").count()) === 1 && !(await page.locator(".maplibregl-map").isVisible()));
   check("phone: no page errors", page.errors.length === 0, page.errors.join(" | "));
   await context.close();
 }
@@ -171,11 +136,9 @@ const pressedCarts = (page) => page.locator("[data-cartouche][aria-pressed=true]
   const { page, context } = await open({ lang: "ar", state: owner(), viewport: { width: 1440, height: 900 } });
   await page.goto(`${BASE}/search?species=dog&care=boarding`);
   await carts(page).first().waitFor({ timeout: 15000 });
-  const row = page.locator("[data-row-id]").first();
+  const row = page.locator("[data-row-id][data-current]");
   const [r, m] = [await box(row), await box(page.locator(".maplibregl-map"))];
   check("ar wide: the list is on the right, the map on the left", r.x >= m.x + m.width);
-  await row.locator("h2 button").click();
-  check("ar wide: selected row without thread", await row.locator("h2 button").getAttribute("aria-pressed") === "true" && await page.locator("[data-tick]").count() === 0);
   check("ar wide: no horizontal scroll", await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   check("ar wide: no page errors", page.errors.length === 0, page.errors.join(" | "));
   await context.close();

@@ -6,9 +6,8 @@ const owner = () => seedState({ account: ACCOUNT, capabilities: { owner: true, s
 const names = async (page) => (await page.locator("main ul[role=list] > li h2").allInnerTexts()).map((s) => clean(s).trim());
 const params = (page) => new URL(page.url()).searchParams;
 const pins = (page) => page.locator(".ethala-pin");
-const cartouches = (page) => page.locator("[data-cartouche-layer] :is([data-cartouche], [data-cartouche-group])");
-/* ETHALA 1.5: the owner's map draws cartouches (one sitter) and groups. */
-const carts = (page) => page.locator("[data-cartouche], [data-cartouche-group]");
+const carts = (page) => page.locator("[data-pin]:not([aria-hidden])");
+const lone = (page) => page.locator("[data-pin]:not([aria-hidden]):not([data-pin-group])");
 
 /* 1. Accueil's explorer: the compact header and the shared bar. */
 {
@@ -80,24 +79,33 @@ const carts = (page) => page.locator("[data-cartouche], [data-cartouche-group]")
   await page.waitForFunction(() => location.search.includes("display=map"));
   await carts(page).first().waitFor({ timeout: 15000 });
   check("map: the toggle writes display=map and keeps the criteria", params(page).get("species") === "dog");
-  check("map: cartouches are buttons with a name", await carts(page).evaluateAll((els) => els.length > 0 && els.every((e) => e.tagName === "BUTTON" && (e.getAttribute("aria-label") ?? "").length > 3)));
-  const labels = await page.locator("[data-cartouche]").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
-  check("map: a cartouche says the sitter's place and the food, never an address", labels.length > 0 && labels.every((l) => /, Food (provided|not provided|provision not specified)$/.test(l) && !/\d+ (rue|street)/i.test(l)), labels.join(" | "));
-  check("map: its accessible name identifies approximate areas", await page.getByRole("region", { name: "Map of sitters (approximate areas)" }).first().isVisible());
-  check("map: nothing is written over the map but the cartouches", (await page.locator("[data-cartouche-layer] p, .maplibregl-map [role=status]").count()) === 0);
+  check("map: pins are buttons with a name", await carts(page).evaluateAll((els) => els.length > 0 && els.every((e) => e.tagName === "BUTTON" && (e.getAttribute("aria-label") ?? "").length > 3)));
+  const labels = await lone(page).evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
+  check("map: a pin says who and the area, never an address", labels.length > 0 && labels.every((l) => /, .+ area$/.test(clean(l)) && !/\d+ (rue|street)/i.test(l)), labels.join(" | "));
+  check("map: the region is named", await page.getByRole("region", { name: "Map of pet sitters" }).first().isVisible());
+  check("map: nothing is written over the map but the pins", (await page.locator("[data-pin-layer] p, .maplibregl-map [role=status]").count()) === 0);
 
-  /* A group opens as a stack and closes with Escape, back on the group. */
-  const group = page.locator("[data-cartouche-group]").first();
+  /* Pins at one place open as a list and close with Escape, back on the pin
+     (pins that a closer view would part zoom in instead). */
+  const group = page.locator("[data-pin-group]").first();
   if (await group.count()) {
     await group.click();
-    check("map: a group opens as a stack of the same cartouches", (await group.getAttribute("aria-expanded")) === "true" && (await page.locator("[data-cartouche-layer] ul [data-cartouche]").count()) >= 2);
-    await page.keyboard.press("Escape");
-    check("map: Escape closes the stack and returns to the group", (await group.getAttribute("aria-expanded")) === "false" && (await page.evaluate(() => document.activeElement?.hasAttribute("data-cartouche-group"))));
+    await page.waitForTimeout(1500);
+    if ((await group.count()) && (await group.getAttribute("aria-expanded")) === "true") {
+      check("map: a shared pin lists its people", (await page.locator("[data-pin-layer] ul [data-pin-member]").count()) >= 2);
+      await page.keyboard.press("Escape");
+      check("map: Escape closes the list and returns to the pin", (await page.locator("[data-pin-member]").count()) === 0 && (await page.evaluate(() => document.activeElement?.hasAttribute("data-pin"))));
+    }
   }
 
-  const cart = page.locator("[data-cartouche-layer] > div > [data-cartouche]").first();
-  const id = await cart.getAttribute("data-sitter-id");
+  /* Updated: on a phone the pin opens where it is; the row under the map
+     leads to the card or to the profile. */
+  const cart = lone(page).first();
+  const id = await cart.getAttribute("data-pin");
   await cart.click();
+  await page.waitForTimeout(1500);
+  check("map: the pin opens in place", (await page.locator(`[data-pin="${id}"]`).getAttribute("data-open")) === "true" && params(page).get("display") === "map");
+  await page.getByRole("button", { name: "Show in the list" }).click();
   await page.waitForFunction(() => !location.search.includes("display=map"));
   const picked = page.locator(`[data-row-id="${id}"]`);
   check("map: the selected row is focused", await picked.locator("h2 button").evaluate(el => el.matches(":focus") && el.getAttribute("aria-pressed") === "true"));
@@ -118,11 +126,10 @@ const carts = (page) => page.locator("[data-cartouche], [data-cartouche-group]")
 {
   const { page, context } = await open({ state: owner() });
   await page.goto(`${BASE}/?view=explore&display=map`);
-  /* Updated in ETHALA 1.5: cartouches, not markers. */
   await carts(page).first().waitFor({ timeout: 15000 });
   check("area: no « Search this area » before the map is moved", (await page.getByRole("button", { name: "Search this area" }).count()) === 0);
   const box = await page.locator(".maplibregl-canvas").boundingBox();
-  /* A drag that starts on a cartouche moves the map too (the layer sits in
+  /* A drag that starts on a pin moves the map too (the layer sits in
      the map's own container). */
   const start = await carts(page).first().boundingBox();
   await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
@@ -226,8 +233,8 @@ for (const width of [320, 390]) {
   check(`ar ${width}: no horizontal scroll on the list`, await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   check(`ar ${width}: no raw i18n key`, !/\b(explore|map|search)\.[a-zA-Z]+/.test(await page.locator("main").innerText()));
   await page.goto(`${BASE}/?view=explore&display=map`);
-  await carts(page).first().waitFor({ timeout: 15000 }); // Updated in ETHALA 1.5: cartouches.
-  const zoom = await page.locator(".maplibregl-ctrl-zoom-in").boundingBox();
+  await carts(page).first().waitFor({ timeout: 15000 });
+  const zoom = await page.getByRole("button", { name: "تكبير", exact: true }).boundingBox();
   check(`ar ${width}: the zoom control sits on the left`, zoom && zoom.x < width / 2);
   check(`ar ${width}: no horizontal scroll on the map`, await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   await context.close();
@@ -426,7 +433,7 @@ for (const width of [320, 390]) {
      « Matches the animals you accept », never « available ». */
   check("feed: the shared bar — place, Filters, count, List/Map", (await page.getByRole("button", { name: /^Filters/ }).count()) === 1 && (await page.getByRole("button", { name: "Map" }).count()) === 1 && /\d+ requests?|No requests/.test(clean(await page.locator("main").innerText())));
   /* Updated in ETHALA 1.6: a snap card — the name selects it (and its map
-     cartouche), « View request » is its one link. */
+     pin), « View request » is its one link. */
   check("feed: each card has one link to the request and a name that selects it", await cards.evaluateAll((lis) => lis.every((li) => li.querySelectorAll("a").length === 1 && li.querySelector("a").getAttribute("href").startsWith("/sitter/posts/") && li.querySelector("h2 button[aria-pressed]"))));
   check("feed: a card gives the animal, the service, the dates and an approximate zone", await cards.first().evaluate((li) => li.querySelectorAll(".sitter-rate svg").length === 2 && li.querySelectorAll(".sitter-identity svg").length >= 2 && Boolean(li.querySelector("img"))));
 
@@ -460,27 +467,28 @@ for (const width of [320, 390]) {
     `${filtered}`,
   );
   await page.getByRole("button", { name: "Map" }).click();
-  /* Updated in ETHALA 1.6: requests are cartouches, as the owner's sitters. */
-  await cartouches(page).first().waitFor({ timeout: 15000 });
-  const onMap = await cartouches(page).evaluateAll((els) => els.reduce((n, e) => n + (e.hasAttribute("data-cartouche-group") ? parseInt(e.textContent, 10) : 1), 0));
+  await carts(page).first().waitFor({ timeout: 15000 });
+  const onMap = await page.locator("[data-pin]").count();
   check("filters: the map holds the same requests as the list", onMap === filtered && params(page).get("species") === "dog", `${onMap} vs ${filtered}`);
 
   /* The map: animal markers, the same criteria, an approximate zone. */
   await page.goto(`${BASE}/sitter/feed?tab=all`);
   await page.getByRole("button", { name: "Map" }).click();
   await page.waitForFunction(() => location.search.includes("display=map") && location.search.includes("tab=all"));
-  await cartouches(page).first().waitFor({ timeout: 15000 });
-  check("map: cartouches carry the animal's illustration", await page.locator("[data-cartouche-layer] [data-cartouche] img").count() >= 1);
-  const zone = page.locator("[data-cartouche-layer] [data-cartouche][data-sitter-id]").first();
-  const label = (await zone.getAttribute("aria-label")) ?? "";
-  check("map: a cartouche names an area, never an address", / area$/.test(label), label);
-  const picked = await zone.getAttribute("data-sitter-id");
+  await carts(page).first().waitFor({ timeout: 15000 });
+  await page.waitForTimeout(500);
+  check("map: pins carry the animal's illustration", await page.locator("[data-pin]:not([aria-hidden]) img").count() >= 1);
+  const zone = lone(page).first();
+  const label = clean((await zone.getAttribute("aria-label")) ?? "");
+  check("map: a pin names an area, never an address", / area$/.test(label), label);
+  const picked = await zone.getAttribute("data-pin");
   await zone.click();
-  /* On a phone the selection brings the list back on that request's card. */
+  await page.waitForTimeout(1500);
+  await page.getByRole("button", { name: "Show in the list" }).click();
   await page.waitForFunction(() => !location.search.includes("display=map"));
   const current = page.locator("main ul[role=list] > li[data-current]");
   await current.waitFor();
-  check("map: the cartouche brings its card forward", (await current.getAttribute("data-row-id")) === picked && (await current.locator("h2 button").getAttribute("aria-pressed")) === "true");
+  check("map: the pin brings its card forward", (await current.getAttribute("data-row-id")) === picked && (await current.locator("h2 button").getAttribute("aria-pressed")) === "true");
   check("map: the card opens the request", (await current.locator("a").getAttribute("href")) === `/sitter/posts/${picked}`);
   check("map: no page errors", page.errors.length === 0, page.errors.join(" | "));
 

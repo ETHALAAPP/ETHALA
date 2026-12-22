@@ -6,7 +6,7 @@
    animal form has the 13-animal grid and no dog size, the unsent request is
    resumed from its Draft card in Requests, and compatibility is by category
    and breed (confirmed / to confirm / incompatible). */
-import { ACCOUNT, BASE, check, clean, done, isoIn, loose, open, seedState, storedState } from "./lib.mjs";
+import { createAnimal, ACCOUNT, BASE, check, clean, done, isoIn, loose, open, seedState, storedState } from "./lib.mjs";
 
 const FROM = isoIn(3);
 const TO = isoIn(6);
@@ -39,12 +39,12 @@ const h1 = async (page) => clean(await page.locator("h1").innerText());
 
   /* No animal yet: the one action is to add it. */
   await page.getByRole("link", { name: "Add my animal" }).click();
-  await page.waitForURL(/\/owner\/pets\/new/);
-  check("add-animal screen starts on dog (the request's species)", (await page.getByRole("button", { name: "Dog", exact: true }).getAttribute("aria-pressed")) === "true");
+  /* Updated: the animal is added from Accueil, one question per step (since
+     the Onlook pass). Retired: « add-animal screen starts on dog ». */
+  await page.locator("#create-animal").waitFor();
   /* Retired in Nidz 1.7: the dog-size question (§9). */
   check("no size question on the animal form", (await page.getByRole("radio", { name: /dogs$/ }).count()) === 0);
-  await page.getByLabel("What is your animal called?").fill("Milo");
-  await page.getByRole("button", { name: "Save" }).click();
+  await createAnimal(page, { name: "Milo" });
   await page.waitForURL(/\/owner\/request\/amina-b\?/);
   await page.waitForFunction(() => location.search.includes("pet="));
   check("after adding Milo: back on the request to Amina", (await h1(page)).includes(AMINA_TITLE));
@@ -184,8 +184,7 @@ const h1 = async (page) => clean(await page.locator("h1").innerText());
   await page.waitForSelector("h1");
   check("malformed next does not crash the gateway (now sign-up)", !(await page.getByText("Something went wrong").isVisible()));
   await page.goto(`${BASE}/owner/pets/new?next=%2F.%2F%2Fexample.org`);
-  await page.getByLabel("What is your animal called?").fill("Nox");
-  await page.getByRole("button", { name: "Save" }).click();
+  await createAnimal(page, { name: "Nox" });
   /* Nidz 1.7: My animals is the owner's Home (/owner/pets redirects there). */
   await page.waitForURL((u) => u.pathname === "/");
   check("'/.//host' next is ignored; save lands on My animals", new URL(page.url()).pathname === "/" && new URL(page.url()).host === new URL(BASE).host);
@@ -193,7 +192,7 @@ const h1 = async (page) => clean(await page.locator("h1").innerText());
   await page.getByRole("button", { name: "Save" }).click();
   await page.waitForURL((u) => u.pathname === "/");
   await page.goto(`${BASE}/owner/pets/new`);
-  check("'add an animal' never opens pre-filled with an existing one", (await page.getByLabel("What is your animal called?").inputValue()) === "");
+  check("'add an animal' never opens pre-filled with an existing one", await page.locator('button[form="create-animal"]').isDisabled() && (await page.locator("#create-animal [aria-pressed=true]").count()) === 0);
   check("no page errors", page.errors.length === 0, page.errors.join(" | "));
   await context.close();
 }

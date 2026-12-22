@@ -49,7 +49,7 @@ export default function Index() {
   const setView = (next: HomeView) => (next === "explore" ? showView("explore", "?view=explore") : showView("", ""));
 
   return (
-    <div className="container pb-10 md:pb-16 [--explore-top:calc(var(--header-height)+4.75rem)] md:[--explore-top:9.625rem]">
+    <div className="container md:pb-16 [--explore-top:calc(var(--header-height)+4.75rem)] md:[--explore-top:9.625rem]">
       <Helmet>
         <title>
           {t("common.appName")} — {t("nav.home")}

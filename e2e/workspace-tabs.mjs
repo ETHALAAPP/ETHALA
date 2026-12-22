@@ -16,8 +16,8 @@ try {
     await page.addStyleTag({ content: ".workspace-shell::after { content: ''; height: 120vh; flex: none }" });
     for (const path of ["/", "/messages", "/owner/requests", "/account", "/"]) {
       if (new URL(page.url()).pathname !== path) {
-        const href = path === "/" ? "/?view=explore" : path;
-        await page.locator(`nav a[href="${href}"]:visible`).first().click({ timeout: 4000 });
+        // A tab leads back to its screen as it was left (`/?view=…`).
+        await page.locator(path === "/" ? `nav a[href="/"]:visible, nav a[href^="/?"]:visible` : `nav a[href^="${path}"]:visible`).first().click({ timeout: 4000 });
         await page.waitForFunction(() => document.getAnimations().some(animation =>
           animation.effect?.pseudoElement === "::view-transition-new(tab-subnav)"
         ), null, { timeout: 3000 });

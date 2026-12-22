@@ -10,10 +10,16 @@ for (const width of [1308, 375]) {
   await rows.first().waitFor();
   await page.waitForTimeout(450);
   const ids = await rows.evaluateAll(nodes => nodes.map(n => n.dataset.rowId));
+  /* In front, still, whole inside its stage, and the page has not moved. */
   const aligned = async id => {
     await page.waitForTimeout(500);
-    return page.locator('[data-row-id="' + id + '"]').evaluate(el =>
-      window.scrollY === 0 && el.hasAttribute("data-current") && Math.abs(el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2 - el.parentElement.getBoundingClientRect().top - el.parentElement.clientHeight / 2) < 2);
+    return page.locator('[data-row-id="' + id + '"]').evaluate(async el => {
+      const [before, stage] = [el.getBoundingClientRect(), el.parentElement.getBoundingClientRect()];
+      await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+      const now = el.getBoundingClientRect();
+      return window.scrollY === 0 && el.hasAttribute("data-current") && Math.abs(now.top - before.top) < 1
+        && now.top >= stage.top - 1 && now.bottom <= stage.bottom + 1;
+    });
   };
   check("No decorative ticks " + width, await page.locator("[data-tick]").count() === 0);
   if (width > 1000) {
@@ -61,10 +67,12 @@ for (const width of [1308, 375]) {
     check("Reverse swipe snaps to the same origin", await aligned(ids[0]));
     await page.goto(BASE + "/?view=explore&display=map");
   }
-  const marker = page.locator("[data-cartouche][data-sitter-id]:visible").last();
+  /* The pin of a sitter who is not in front (one that stands alone). */
+  const marker = page.locator("[data-pin]:not([aria-hidden]):not([data-pin-group]):visible").last();
   await marker.waitFor({ timeout: 10000 });
-  const id = await marker.getAttribute("data-sitter-id");
+  const id = await marker.getAttribute("data-pin");
   await marker.click();
+  if (width < 1000) await page.getByRole("button", { name: "Voir dans la liste" }).click();
   check("Marker brings corresponding card into view " + width, await rows.first().isVisible() && await aligned(id));
   if (width > 1000) {
     await page.emulateMedia({ reducedMotion: "reduce" });

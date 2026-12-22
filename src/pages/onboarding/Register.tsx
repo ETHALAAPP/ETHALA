@@ -317,10 +317,11 @@ export function RegisterStepScreen() {
     if (finishing.current) return;
     finishing.current = true;
     /* Opening an account lands on the owner's Accueil (Mes animaux), whether
-       the photo was added (« Terminer ») or skipped (« Passer ») — except for
-       someone who chose to become a pet-sitter: their journey goes on. */
-    const sitterJourney = next === JOURNEY_START.sitter;
-    const destination = sitterJourney ? JOURNEY_START.sitter : workspaceHome(state, "owner");
+       the photo was added (« Terminer ») or skipped (« Passer »). A journey
+       the sign-up interrupted goes on instead, where it was: becoming a
+       pet-sitter, or a request to one, whose address carries what was asked. */
+    const interrupted = next === JOURNEY_START.owner ? null : next;
+    const destination = interrupted ?? workspaceHome(state, "owner");
     const complete = (): boolean => {
       const digits = draft.phone.replace(/\s+/g, "");
       const saved = save.save({
@@ -357,9 +358,9 @@ export function RegisterStepScreen() {
       return true;
     };
     /* Saving and leaving happen together, inside the welcome push: the step
-       is captured as it is, never signed in and half redirected. The sitter's
-       next step is a journey screen with its own entrance (ProfileRouter). */
-    if (sitterJourney) complete();
+       is captured as it is, never signed in and half redirected. An
+       interrupted journey has its own entrance (ProfileRouter). */
+    if (interrupted) complete();
     else welcomeTransition(destination, complete);
   };
 

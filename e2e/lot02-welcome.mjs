@@ -90,8 +90,9 @@ for (const c of CASES) {
   await page.goto(`${BASE}/start`);
   const t0 = Date.now();
   await page.getByRole("link", { name: "Get my pet looked after", exact: true }).click();
-  await page.waitForURL(/\/owner\/need\/pet/);
-  check("owner arrow → need flow, without a timed wait", Date.now() - t0 < 2000);
+  /* Updated: the journey starts at the owner's Accueil. */
+  await page.waitForURL((url) => url.pathname === "/");
+  check("owner arrow → the owner's Accueil, without a timed wait", Date.now() - t0 < 2000);
   await page.goto(`${BASE}/start`);
   /* ETHALA 1.2: a tap on the section's picture does nothing; the arrow goes. */
   /* Updated in ETHALA 1.5: the chapter is a list item of the shared chapters. */
@@ -148,7 +149,7 @@ for (const c of CASES) {
       const box = button.getBoundingClientRect();
       const icon = button.querySelector("svg.lucide-chevron-down");
       const style = getComputedStyle(button);
-      return box.width === 48 && box.height === 48 && Math.abs(box.left + 24 - innerWidth / 2) < 1 &&
+      return box.width === 48 && box.height === 48 && Math.abs(box.left + 24 - document.body.getBoundingClientRect().width / 2) < 1 &&
         style.backgroundColor === "rgba(0, 0, 0, 0)" && style.boxShadow === "none" &&
         parseFloat(style.borderWidth) === 0 && !!icon && icon.clientWidth === 44 &&
         getComputedStyle(icon).stroke === getComputedStyle(document.querySelector("mark")).color &&
@@ -179,6 +180,8 @@ for (const c of CASES) {
     check("Scroll passes through the hero before arriving", await page.evaluate(() => scrollY < innerHeight - 1));
     await page.waitForFunction(() => Math.abs(document.querySelector("#journeys").getBoundingClientRect().top) < 1);
     check("Profile selection receives focus", await page.locator("#journeys").evaluate(el => el === document.activeElement));
+    /* A reload comes back to where the page was: start from the top again. */
+    await page.evaluate(() => scrollTo(0, 0));
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload();
     check("The hidden heading never covers the mobile cue", await unmasked(cue));

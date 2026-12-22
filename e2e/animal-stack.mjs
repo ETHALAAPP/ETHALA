@@ -20,6 +20,7 @@ try {
     await page.goto(BASE + "/?view=explore");
     const current = page.locator(".sitter-list [data-current]");
     const reference = await current.boundingBox();
+    const stage = await page.locator(".sitter-list").boundingBox();
     const filter = await page.getByText("Filtres", { exact: true }).first().boundingBox();
     const map = width >= 1024 ? await page.locator(".lg\\:col-span-7").first().boundingBox() : null;
     await page.goto(BASE);
@@ -27,7 +28,8 @@ try {
     const x = center(await page.locator(".workspace-tabs > [role=tablist]").boundingBox());
     const initial = await current.boundingBox();
     near(center(initial), x);
-    near(middle(initial), middle(reference));
+    // The two views share one stage: switching between them moves nothing.
+    near((await page.locator(".sitter-list").boundingBox()).y, stage.y);
     near(center(await add.boundingBox()), x);
     near(middle(await add.boundingBox()), middle(filter));
     assert.match(await current.innerText(), /Mimi/);

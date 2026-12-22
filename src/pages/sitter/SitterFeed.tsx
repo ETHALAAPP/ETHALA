@@ -234,7 +234,7 @@ export default function SitterFeed() {
   );
 
   return (
-    <div className="container pb-10 md:pb-16 [--explore-top:var(--header-height)]">
+    <div className="container md:pb-16 [--explore-top:var(--header-height)]">
       <Helmet>
         <title>
           {t("common.appName")} — {t("feed.title")}
