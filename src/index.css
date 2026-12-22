@@ -294,9 +294,10 @@
   }
   /* Start the entrance when the lazy content actually replaces its placeholder. */
   .page-in:has(> [data-loading-shape]) { animation: none; }
-  /* Only horizontal navigation mirrors with the reading direction. */
-  .page-in[data-step-motion="advance"] { --arrival-y: -16px; --arrival-x: 0px; }
-  .page-in[data-step-motion="retreat"] { --arrival-y: 16px; --arrival-x: 0px; }
+  /* Steps are stacked: the next one rises from below, the one before comes
+     back down. Only horizontal navigation mirrors with the reading direction. */
+  .page-in[data-step-motion="advance"] { --arrival-y: 16px; --arrival-x: 0px; }
+  .page-in[data-step-motion="retreat"] { --arrival-y: -16px; --arrival-x: 0px; }
   @keyframes screen-arrival {
     from {
       opacity: .45;
@@ -403,6 +404,12 @@
      second time (it adds a body margin the width of the scrollbar). */
   html { scrollbar-gutter: stable; }
   html body[data-scroll-locked] { margin-right: 0 !important; margin-left: 0 !important; }
+  /* That room is the page's own ground: it darkens with the veil beside it. */
+  body { min-height: 100dvh; }
+  html:has([data-scrim]) { transition: background-color 150ms ease; }
+  html:has([data-scrim][data-state="open"]) {
+    background-color: color-mix(in srgb, hsl(var(--foreground)) 40%, hsl(var(--background)));
+  }
   html:has(.workspace-tabs) { scroll-padding-top: 9.625rem; }
   /* Reserve the 52px control and its insets. A transformed page would
      otherwise become the containing block for the fixed bar on arrival. */

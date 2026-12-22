@@ -226,7 +226,9 @@ check("the guided path ends on the hub, ready to activate", t.includes("Ready to
 await page.getByRole("button", { name: "Activate my profile" }).click();
 await page.waitForTimeout(400);
 t = await text(page);
-check("activated: active and visible, availability is a statement", t.includes("Profile active") && t.includes("Visible to owners") && t.includes("never a guaranteed booking"));
+/* Retired: « never a guaranteed booking » — the sentence was removed from
+   the hub; the calendar and /help still say it. */
+check("activated: active and visible to owners", t.includes("Profile active") && t.includes("Visible to owners") && !/guaranteed/i.test(t));
 await page.goto(`${BASE}/sitters/sitter-local`);
 check("the public profile is served once activated", (await text(page)).includes("Sami B."));
 check("no page errors in the English journey", page.errors.length === 0, page.errors.join(" | "));

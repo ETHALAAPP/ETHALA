@@ -19,8 +19,6 @@
 }
 .booking-scroll > * { flex: none; }
 .booking-scroll .page-in[data-step-motion] { animation: screen-arrival var(--panel-motion) backwards; }
-.booking-scroll .page-in[data-step-motion="advance"] { --arrival-y: 16px; }
-.booking-scroll .page-in[data-step-motion="retreat"] { --arrival-y: -16px; }
 .booking-actions {
   margin-block-start: auto;
   position: sticky;

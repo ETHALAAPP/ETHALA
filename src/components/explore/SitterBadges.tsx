@@ -80,7 +80,7 @@ export function RateBadge({ sitter, service, primary, search, onRate }: {
       <span className="sr-only">{t(`search.card.${service}`)} </span>
       <span className="tabular-nums">
         <strong className="font-medium">{formatDZD(amount, lng)}</strong>
-        <span className="text-xs">{service === "walk" && walkMinutes
+        <span className="inline-block whitespace-nowrap text-xs">{service === "walk" && walkMinutes
           ? `/${walkMinutes} ${t("admission.duration.minutes")}`
           : `/${t(`search.card.${service}Unit`)}`}</span>
       </span>

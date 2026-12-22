@@ -320,13 +320,17 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
     const listen = history.listen(next => {
       const from = previous;
       rememberScreen(from, window.scrollY);
-      const returning = next.action === "POP" || (next.location.state as { stepMotion?: string } | null)?.stepMotion === "retreat";
+      /* « Modifier » and a Back control without history go back by a link:
+         they say so, and the screen moves as Back does. */
+      const intent = next.location.state as { stepMotion?: string; backward?: boolean } | null;
+      const retreat = next.action !== "POP" && (intent?.stepMotion === "retreat" || Boolean(intent?.backward));
+      const returning = next.action === "POP" || retreat;
       if (from.pathname !== next.location.pathname) arrived = returning ? -Infinity : performance.now();
       if (next.action === "PUSH") rememberOpener(from.key);
       const pair = profilePair(previous, next.location);
       previous = next.location;
       const idx = historyIdx();
-      const backward = next.action === "POP" && idx !== null && lastIdx !== null && idx < lastIdx;
+      const backward = retreat || (next.action === "POP" && idx !== null && lastIdx !== null && idx < lastIdx);
       lastIdx = idx;
       // The welcome push (onboarding/welcome-motion.ts) owns its navigations.
       if (root.hasAttribute("data-welcome-motion")) {

@@ -4,8 +4,6 @@
 .settings-pane.page-in[data-step-motion] {
   animation: screen-arrival 300ms var(--ease-move) backwards;
 }
-.settings-pane.page-in[data-step-motion="advance"] { --arrival-y: 16px; --arrival-x: 0px; }
-.settings-pane.page-in[data-step-motion="retreat"] { --arrival-y: -16px; --arrival-x: 0px; }
 /* The leaving copy lies over the same place, under the arriving section. */
 .settings-ghost { position: absolute; inset: 0 0 auto; pointer-events: none; }
 .settings-ghost > * { position: absolute; inset: 0 0 auto; }

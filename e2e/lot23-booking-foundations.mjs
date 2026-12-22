@@ -66,22 +66,23 @@ const action = page => page.locator('button[form="request-when"]:visible');
   await dates.first().fill(isoIn(-1));
   check("A typed past date is refused on entry", await next.isDisabled() && await dates.first().getAttribute("aria-invalid") === "true");
   await dates.first().fill(isoIn(3));
+  /* Updated: two full screens push along the reading axis, like every other
+     screen; only the steps inside one panel are stacked. */
   await page.evaluate(() => {
     window.moves = [];
-    document.addEventListener("animationstart", e => {
-      if (!e.target.matches(".page-in")) return;
-      const frame = e.target.getAnimations()[0]?.effect?.getKeyframes()[0];
-      if (frame?.transform) window.moves.push(new DOMMatrix(frame.transform).m42);
-    });
+    const root = document.documentElement;
+    new MutationObserver(() => {
+      if (root.dataset.screenMotion === "in") window.moves.push(Number(root.style.getPropertyValue("--tab-dir")));
+    }).observe(root, { attributes: true, attributeFilter: ["data-screen-motion"] });
   });
   await next.click();
   await page.waitForURL(url => url.pathname === "/owner/request/amina-b");
   await page.waitForFunction(() => window.moves.length > 0, null, { timeout: 2000 }).catch(() => {});
-  check("Advancing enters from below", await page.evaluate(() => window.moves.at(-1) > 0));
+  check("Advancing pushes forward", await page.evaluate(() => window.moves.at(-1) === 1));
   await page.getByRole("link", { name: "Change the service or dates" }).first().click();
   await page.waitForURL(/\/when/);
   await page.waitForFunction(() => window.moves.length > 1, null, { timeout: 2000 }).catch(() => {});
-  check("Editing enters from above with the same dates", await page.evaluate(() => window.moves.at(-1) < 0) &&
+  check("Editing comes back the other way, with the same dates", await page.evaluate(() => window.moves.length === 2 && window.moves.at(-1) === -1) &&
     await dates.last().inputValue() === isoIn(5));
   check("No application errors", page.errors.length === 0, page.errors.join(" | "));
   await context.close();
@@ -122,10 +123,9 @@ for (const mode of ["normal", "reduce", "low-power"]) {
   await page.waitForTimeout(420);
   const up = await page.evaluate(() => window.entries);
   check("scroll preserves the list in " + mode, count === await rows.count() && count > 3 && !page.errors.length);
-  if (mode === "normal") {
-    check("new cards enter from below", down.length > 0 && down.every(x => x.includes("translateY(14px)")), down.join(", "));
-    check("returning cards enter from above", up.length > 0 && up.every(x => x.includes("translateY(-14px)")), up.join(", "));
-  } else {
+  /* Retired: « new cards enter from below, returning ones from above » — the
+     results are one stack whose front card moves (e2e/explore-loop.mjs). */
+  if (mode !== "normal") {
     check("cards stay still in " + mode, !down.length && !up.length);
   }
   await context.close();

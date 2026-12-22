@@ -169,7 +169,9 @@ await takeQuiz(page, bank, { failCritical: true });
 t = await body(page);
 check("a completed attempt with a critical mistake is finalised", t.includes("Assessment finalised"), t.slice(0, 300));
 check("no score, correction or critical verdict is shown to the applicant", !/9 \/ 10|Right answer|Wrong answer|Critical/.test(t));
-check("the assessment is never presented as a certification", t.includes("it is not a certification"));
+/* Updated: the sentence was removed from the screen; the claim must still
+   never be made. */
+check("the assessment is never presented as a certification", !/certif/i.test(t));
 await page.reload();
 t = await body(page);
 check("a reload keeps it locked, with no new attempt offered", t.includes("Your answers are locked") && (await page.getByRole("button", { name: "Start", exact: true }).count()) === 0);
@@ -223,7 +225,7 @@ check("the application is sent, as version 1", st.sitter.application.status === 
 check("the version sent carries the assessed attempt", st.sitter.application.snapshots[0].assessment?.id === st.sitter.application.quiz[0].id);
 await page.goto(`${BASE}/sitter/profile`);
 t = await text(page);
-check("the sitter sees Pending and no guaranteed time", t.includes("Pending") && /no timeframe is guaranteed/i.test(t));
+check("the sitter sees Pending and no promised time", t.includes("Pending") && !/within \d+|\d+ (hours|days)/i.test(t));
 
 /* Personal details can be completed while the submitted application is under review. */
 await page.goto(`${BASE}/sitter/apply/identity`);
@@ -246,7 +248,11 @@ await page.getByLabel("Phone").fill("0550 12 34 56");
 await page.getByRole("button", { name: "Continue" }).click();
 await page.waitForURL(/\/apply\/area/);
 
-check("the area step promises no address or precise position", (await body(page)).includes("Never an address or a precise position."));
+/* Updated: an address is never asked; a precise point is the sitter's own
+   choice, off until they take it, and the step says who would see it. */
+check("the area step says who sees the place, and asks for no address", /owners will see this place/.test(await body(page)) && !/street|address/i.test(await body(page)));
+/* Updated: one of three ways; the account's own place is proposed. */
+await page.getByRole("button", { name: "Wilaya and commune" }).click();
 await page.getByRole("combobox", { name: "Wilaya" }).click();
 await page.getByRole("option", { name: "Algiers", exact: true }).click();
 await page.getByRole("button", { name: "Continue" }).click();

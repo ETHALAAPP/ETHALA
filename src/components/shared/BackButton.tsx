@@ -72,7 +72,7 @@ export function BackControl(props: { label?: string; className?: string } & (
     props.className,
   );
   if ("to" in props) return (
-    <Link to={props.to} replace={props.replace} aria-label={name}
+    <Link to={props.to} replace={props.replace} state={{ backward: true }} aria-label={name}
       className={cn("expanding-button min-h-11 max-w-full text-sm font-semibold", appearance)}>
       <ExpandingContent icon={icon} label={name} />
     </Link>

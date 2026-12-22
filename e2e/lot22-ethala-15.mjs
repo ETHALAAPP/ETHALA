@@ -232,6 +232,8 @@ const pressedCarts = (page) => page.locator("[data-pin]:not([aria-hidden])[aria-
   check("dates: an end before the start is refused on the end field", (await end.getAttribute("aria-invalid")) === "true" && described && (await page.locator(`[id="${described}"]`).innerText()).includes("can't be before the start date"));
   check("dates: focus moves to the end field and nothing is carried on", (await end.evaluate((e) => e === document.activeElement)) && !page.url().includes("from="));
   await end.fill(isoIn(8));
+  /* The message folds away before it leaves. */
+  await page.locator("form [role=alert]").waitFor({ state: "detached" }).catch(() => {});
   check("dates: the message goes once the end is after the start", (await end.getAttribute("aria-invalid")) === "false" && !await page.locator("form [role=alert]").count());
   await context.close();
 }
@@ -659,7 +661,8 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
    Escape closes it and gives the focus back to the chip; « Réinitialiser » and
    « Voir les résultats » stay in view on a short phone. */
 {
-  const panelBox = (page) => page.getByRole("dialog").evaluate((d) => { const r = d.getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom), w: Math.round(r.width) }; });
+  /* The page's own width: the scrollbar keeps its room beside it. */
+  const panelBox = (page) => page.getByRole("dialog").evaluate((d) => { const r = d.getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom), w: Math.round(r.width), page: Math.round(document.body.getBoundingClientRect().width) }; });
   {
     const { page, context } = await open({ viewport: { width: 1440, height: 900 }, state: owner() });
     await page.goto(`${BASE}/?view=explore`);
@@ -669,7 +672,7 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
     await page.getByRole("dialog").waitFor();
     await page.waitForTimeout(400);
     const box = await panelBox(page);
-    check("filters wide: a side panel at the inline end, full height", box.r === 1440 && box.t === 0 && box.b === 900 && box.w < 520, JSON.stringify(box));
+    check("filters wide: a side panel at the inline end, full height", box.r === box.page && box.t === 0 && box.b === 900 && box.w < 520, JSON.stringify(box));
     let inside = true;
     for (let i = 0; i < 25; i++) {
       await page.keyboard.press("Tab");
@@ -702,7 +705,7 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
     const box = await panelBox(page);
     const dialog = page.getByRole("dialog");
     const inView = async (name) => { const r = await dialog.getByRole("button", { name }).boundingBox(); return !!r && r.y >= 0 && r.y + r.height <= 600; };
-    check("filters phone: a bottom sheet", box.b === 600 && box.l === 0 && box.r === 390, JSON.stringify(box));
+    check("filters phone: a bottom sheet", box.b === 600 && box.l === 0 && box.r === box.page, JSON.stringify(box));
     check("filters phone 390×600: Reset and Show results stay in view", (await inView("Reset")) && (await inView("Show results")));
     await page.keyboard.press("Escape");
     await page.waitForTimeout(400);

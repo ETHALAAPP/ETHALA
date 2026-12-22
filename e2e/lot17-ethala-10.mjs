@@ -186,8 +186,10 @@ for (const [label, setup, text] of [
   await context.setGeolocation({ latitude: 36.7525, longitude: 3.04197, accuracy: 900 });
   await page.goto(`${BASE}/?view=explore`);
   await page.getByRole("button", { name: /^Area:/ }).click();
-  await page.getByRole("dialog").getByRole("button", { name: /Near me/ }).click();
-  await page.getByRole("dialog").getByText(/Not stored, never shown to other members/).waitFor({ timeout: 8000 });
+  /* Updated: « GPS location », one of the three ways to give a place, and the
+     sheet says what is kept of it — the area, in the settings. */
+  await page.getByRole("dialog").getByRole("button", { name: /GPS location/ }).click();
+  await page.getByRole("dialog").getByText(/approximate area will be kept in Settings/).waitFor({ timeout: 8000 });
   await page.getByRole("dialog").getByRole("button", { name: "Apply" }).click();
   await page.waitForFunction(() => location.search.includes("near=me"));
   const url = page.url();
@@ -195,7 +197,7 @@ for (const [label, setup, text] of [
   /* Waits for the sheet to finish closing: while it is open, the page
      behind it is hidden from the accessibility tree. */
   check("near me: the place button says « Near me »", await page.getByRole("button", { name: /^Area: [\u2066-\u2069]*Near me/ }).waitFor({ timeout: 5000 }).then(() => true, () => false));
-  check("near me: the order is an estimate from the person", /Nearest to you first \(estimate\)/.test(clean(await page.locator('p[role="status"]').first().innerText())));
+  check("near me: the order is said, in one line on a phone", /Nearest first/.test(clean(await page.locator('p[role="status"]').first().innerText())));
   const stored = await page.evaluate(() => localStorage.getItem("nidz.demo") ?? "");
   check("near me: no coordinates in storage", !/36\.75|3\.04/.test(stored));
   await context.close();
@@ -204,11 +206,11 @@ for (const [label, setup, text] of [
   const { page, context } = await open({ state: owner() });
   await page.goto(`${BASE}/?view=explore`);
   await page.getByRole("button", { name: /^Area:/ }).click();
-  await page.getByRole("dialog").getByRole("button", { name: /Near me/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /GPS location/ }).click();
   await page.getByRole("dialog").getByText(/refused/).waitFor({ timeout: 8000 }).catch(() => {});
   check("near me refused: says so", (await page.getByRole("dialog").getByText(/refused/).count()) > 0);
   check("near me refused: Apply is disabled until a place is chosen", await page.getByRole("dialog").getByRole("button", { name: "Apply" }).isDisabled());
-  await page.getByRole("dialog").getByRole("button", { name: /Choose by hand/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /Wilaya and commune/ }).click();
   check("near me refused: choosing by hand enables Apply", await page.getByRole("dialog").getByRole("button", { name: "Apply" }).isEnabled());
   await context.close();
 }
@@ -269,7 +271,8 @@ for (const width of [320, 390]) {
   check("calendar: no day is ever called available", (await page.locator('[data-iso][aria-label*="available" i]:not([aria-label*="unavailable" i])').count()) === 0);
   const day = page.locator('[data-iso][tabindex="0"]');
   await day.click();
-  check("calendar: tapping a day says where it stands — nothing booked", /to confirm with the sitter — nothing is booked|marked unavailable/.test(clean(await page.locator("article").innerText())));
+  /* Updated: the shorter sentence says the same — the day is to confirm. */
+  check("calendar: tapping a day says where it stands, promising nothing", /Confirm .+ with the pet sitter|marked unavailable/.test(clean(await page.locator("article").innerText())));
   const iso = await day.getAttribute("data-iso");
   await page.keyboard.press("ArrowRight");
   /* The calendar moves the focus on the next frame: wait for it, briefly. */
@@ -356,7 +359,7 @@ for (const width of [320, 390]) {
   await page.getByRole("alertdialog").getByRole("button", { name: "Yes, it took place" }).click();
   await page.getByRole("button", { name: "Save my review" }).waitFor({ timeout: 5000 });
   s = await steps();
-  check("confirmed: every step reached, « Care completed » dated", s.length === 4 && /^Care completed Step completed/i.test(s[3]) && /Confirmed by you — a statement/.test(s[3]), s[3]);
+  check("confirmed: every step reached, « Care completed » dated", s.length === 4 && /^Care completed Step completed/i.test(s[3]) && /You confirmed the care/.test(s[3]), s[3]);
   check("confirmed: the header reads « Care completed »", (await page.locator("header").getByText("Care completed", { exact: true }).count()) === 1);
   check("confirmed: cancelling is no longer offered", (await page.getByRole("button", { name: "Cancel the arrangement" }).count()) === 0);
   check("confirmed: still « accepted » in storage, with the owner's statement", await stored().then((st) => {
@@ -522,17 +525,19 @@ for (const width of [320, 390]) {
   await ar.context.close();
 }
 
-/* 13. Messages (§7): the two views centred under the title, content-wide,
-   the same weight — in both spaces, phone and desktop. */
+/* 13. Messages (§7): the two views centred on the page, content-wide, the
+   same weight — in both spaces, phone and desktop. Updated: the title is for
+   assistive technology only (the tab already names the page), so the views
+   are centred on the column rather than under it. */
 for (const [space, width] of [["owner", 390], ["sitter", 320], ["owner", 1280]]) {
   const state = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: true }, activeWorkspace: space, sitter: publishedSitter() });
   const { page, context } = await open({ state, viewport: { width, height: 800 } });
   await page.goto(`${BASE}/messages`);
   const list = page.getByRole("tablist", { name: "Messages" });
   await list.waitFor();
-  const [box, main, tabs] = await Promise.all([list.boundingBox(), page.locator("h1").boundingBox(), page.getByRole("tab").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width))]);
+  const [box, main, tabs] = await Promise.all([list.boundingBox(), page.locator("main").boundingBox(), page.getByRole("tab").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width))]);
   const centre = (b) => b.x + b.width / 2;
-  check(`messages (${space}, ${width}px): centred under the title`, Math.abs(centre(box) - centre(main)) <= 2, `${centre(box)} vs ${centre(main)}`);
+  check(`messages (${space}, ${width}px): centred on the page`, Math.abs(centre(box) - centre(main)) <= 2, `${centre(box)} vs ${centre(main)}`);
   check(`messages (${space}, ${width}px): content-wide, not the full width`, width < 400 || box.width < 480, `${box.width}`);
   check(`messages (${space}, ${width}px): both views the same width`, tabs.length === 2 && Math.abs(tabs[0] - tabs[1]) <= 1, tabs.join(" / "));
   check(`messages (${space}, ${width}px): nothing wider than the screen`, await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));

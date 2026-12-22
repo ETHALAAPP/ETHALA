@@ -83,12 +83,16 @@ const h1 = async (page) => clean(await page.locator("h1").innerText());
   const resume = page.getByRole("link", { name: loose("Your request to Amina B.") });
   check("Requests offers to resume the request to Amina", await resume.isVisible());
   await resume.click();
-  await page.waitForURL(/\/owner\/request\/amina-b/);
-  check("resume → same sitter, same animal", (await h1(page)).includes(AMINA_TITLE) && (await page.getByRole("radio", { name: /Milo II/ }).isChecked()));
+  /* Updated: a request is prepared on the sitter's own profile, on the step
+     it was left at. */
+  await page.waitForURL(/\/sitters\/amina-b\?.*booking=/);
+  const panel = page.locator("[data-booking]");
+  await panel.getByRole("button", { name: "Send my request" }).waitFor();
+  check("resume → same sitter, same animal, same dates", (await h1(page)) === "Amina B." && /Milo II/.test(clean(await panel.innerText())) && page.url().includes(`from=${FROM}`));
 
   /* Send, and the draft is gone. */
-  await page.getByRole("button", { name: "Send my request" }).click();
-  await page.waitForURL(/\/sent\?id=/);
+  await panel.getByRole("button", { name: "Send my request" }).click();
+  await panel.locator("[data-success]").waitFor();
   const st = await storedState(page);
   check("request stored for Amina, not another sitter", st.requests.length === 1 && st.requests[0].sitterId === "amina-b");
   check("draft cleared once sent", st.requestDraft === null);
