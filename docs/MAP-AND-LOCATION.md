@@ -76,4 +76,4 @@ Browser tests answer tiles locally (`mockMapTiles` in `e2e/lib.mjs`), so they ne
 node e2e/osm-smoke.mjs /tmp/ethala-map-smoke
 ```
 
-It loads both spaces' maps from the real servers, checks the status of the tiles, the credit and its link, and saves a capture of each. `ETHALA_SMOKE_USE_NODE_PROXY=1 node --use-env-proxy e2e/osm-smoke.mjs` relays the tiles through Node, with TLS verification on, where Chromium cannot validate a managed proxy's certificate.
+It loads both spaces' maps from the real servers, checks the status of the tiles, the credit and its link, and saves a capture of each. Last run on 22 December 2026: 12 checks out of 12. `ETHALA_SMOKE_USE_NODE_PROXY=1 node --use-env-proxy e2e/osm-smoke.mjs` relays the tiles through Node, with TLS verification on, where Chromium cannot validate a managed proxy's certificate.
