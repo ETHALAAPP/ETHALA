@@ -14,6 +14,10 @@ colors:
   primary-hover: "#073833"
   primary-soft: "#D9EAE5"
   primary-on-deep: "#D1E5DF"
+  star: "#F2A624"
+  confirm-halo: "#8BCFC9"
+  card-ink: "#141918"
+  shadow-deep: "#041D1B"
   brand: "#A84F32"
   brand-foreground: "#FFFFFF"
   brand-hover: "#8A4129"
@@ -84,6 +88,12 @@ typography:
     lineHeight: 1.2
     letterSpacing: "-0.02em"
     fontFeature: "\"tnum\" 1"
+  card-name:
+    fontFamily: "Readex Pro Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.375rem"
+    fontWeight: 700
+    lineHeight: 1.25
+    letterSpacing: "-0.025em"
   name:
     fontFamily: "Readex Pro Variable, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.0625rem"
@@ -120,6 +130,7 @@ rounded:
   md: "14px"
   lg: "18px"
   xl: "22px"
+  loop-card: "24px"
   2xl: "28px"
   3xl: "36px"
   full: "9999px"
@@ -405,6 +416,12 @@ directly for the one surface that paints both: the entry's two chapters.
 - **Shadow tint** (`--shadow`): ink on neutral, a warm brown on owner, a deep
   green on sitter. Never black.
 
+### On the cards
+**Star** (`star`): a rating's star, always beside its figure. **Card Ink**
+(`card-ink`) and **Deep Shadow** (`shadow-deep`, at 5 to 7 %): the text and the
+shadow of the loop's cards. **Confirm Halo** (`confirm-halo`): the ring around
+a confirmation's tick.
+
 ### Status
 `success`, `warning`, `destructive` and `info` each pair with white text at
 5.6:1 or better. Destructive red is for danger, error and destruction only.
@@ -444,7 +461,7 @@ together, so both scripts share weight, x-height and rhythm. Self-hosted via
 700, OFL): no third-party font request, and the PWA has it offline.
 
 ### Hierarchy
-The Operate scale has eight steps; the entry alone adds the Persuade steps.
+The Operate scale has nine steps; the entry alone adds the Persuade steps.
 Each key is registered in `src/lib/utils.ts` so `cn()` treats it as a size,
 never a colour.
 - **Display Entry** (600 lead, 300 continuation; `display-entry` below lg,
@@ -458,6 +475,8 @@ never a colour.
 - **Title** (600, 20px, 1.25, -0.015em): section headings, empty-state titles.
 - **Price** (600, 20px, 1.2, -0.02em, tabular figures): rates, with the unit
   beneath.
+- **Card Name** (700, 22px, 1.25): the name on a card of the loop, the first
+  thing read on it.
 - **Name** (600, 17px, 1.3, -0.01em): a person's or an animal's name.
 - **Body** (`base`, 400, 16px, 1.625): prose, held to 56 to 70ch.
 - **UI** (15px, 1.4): the workhorse for controls, chips, option rows,
@@ -549,6 +568,7 @@ border so forced-colours mode, which drops shadows, still draws an edge.
 Soft and generous. The radius scale is built on `--radius` (14px): `sm` 10px,
 `md` 14px (inputs, selects, menu items), `lg` 18px (popovers, inset tiles,
 the entry copy block), `xl` 22px (cards, option rows, the full DemoNotice),
+`loop-card` 24px (the cards of the loop, the map beside them),
 `2xl` 28px (message bubbles, rail steps, compact notices, phone entry
 chapters), `3xl` 36px (desktop entry chapters, sheets, the composer, the
 admission stage card), and `full` for every button, chip, badge, tab,
@@ -616,14 +636,18 @@ pin open on the map. Hover is a lighter edition: a `secondary` fill, behind
 A screen or a step has one filled teal pill. What is secondary is an outline,
 a text action or a menu; what is rarely needed is revealed on request
 (a filter's detail, an animal's optional answers, a request's history). A card
-has one main action too: the rest of it opens the same thing.
+has one main action too: the rest of it opens the same thing. Two buttons
+that lead to the same place are one button: a choice is offered by the step
+that can act on it. While an answer is missing the main action keeps its place
+and its outline, without its fill. On a phone two actions share the row when
+they fit, and take a full row each when they do not, the main one first.
 
 ### Segmented views
 `Segmented.tsx`: the one control for two or three views of one place
 (Mes animaux / Explorer, Reçues / Envoyées / Validées, Conversations /
 Notifications). A card pill (`p-1`, `pill` shadow) with one `primary-soft`
-capsule that slides under the selected label (transform and width, 200ms
-ease-out; it moves without animation on a re-measure and jumps under
+capsule that slides under the selected label (transform and width,
+`--motion-panel` on `--ease-move`; it moves without animation on a re-measure and jumps under
 reduced motion). Selected label teal semibold. Equal segments never narrower
 than their label. Counts are ink pills. Tabs semantics, arrows mirrored in
 Arabic, the view kept in the address. Should the labels not fit (a large

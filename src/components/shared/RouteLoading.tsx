@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
 
+import BackButton from "@/components/shared/BackButton";
+import { BackSlotContext } from "@/components/shared/top-bar";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /* One placeholder per family of screens, each on the grid of the screen it
@@ -25,9 +27,9 @@ function BookingSkeleton({ profile }: { profile: boolean }) {
     </div>
   );
   return profile ? (
-    <div className="container pt-4 md:pt-6">
+    <div className="container pt-2 md:pt-6">
       <div className="booking-layout">
-        <div className="-mx-4 min-h-dvh space-y-8 rounded-[2rem] bg-card px-5 pt-7 shadow-raised sm:mx-0 md:px-10 md:pt-10">
+        <div className="-mx-4 min-h-dvh space-y-8 rounded-[2rem] bg-background px-5 pt-7 shadow-raised sm:mx-0 md:px-10 md:pt-10">
           {identity}
           <Skeleton className="h-5 w-5/6" />
           <div className="space-y-4 border-t border-border pt-8">
@@ -153,10 +155,15 @@ function shapeOf(pathname: string) {
   return <RowsSkeleton tabs={/^\/account/.test(pathname)} />;
 }
 
+/** The browsable screens behind a tab: their Back control is in the header
+    from the first frame, so the brand beside it does not move on arrival. */
+const SECONDARY = /^\/(search|sitters\/[^/]+|owner\/(requests|posts)\/[^/]+|sitter\/(profile|posts\/[^/]+)|settings(\/[^/]+)?|policies|help)\/?$/;
+
 export default function RouteLoading() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const shape = shapeOf(pathname);
+  const backSlot = useContext(BackSlotContext);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     const timer = window.setTimeout(() => setVisible(true), 300);
@@ -168,6 +175,7 @@ export default function RouteLoading() {
       <p role="status" aria-live="polite" className={shape ? "sr-only" : "text-sm text-muted-foreground"}>
         {visible ? t("common.loading") : null}
       </p>
+      {backSlot && SECONDARY.test(pathname) && <BackButton fallback="/" />}
       {shape && visible && <div aria-hidden="true" className="animate-fade-in">{shape}</div>}
     </div>
   );

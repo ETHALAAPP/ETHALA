@@ -24,7 +24,9 @@ for (const width of [1308, 375]) {
   check("No decorative ticks " + width, await page.locator("[data-tick]").count() === 0);
   if (width > 1000) {
     await page.mouse.move(245, 480);
-    for (const dy of [110, 98, 75, 51, 24, 9, 3]) await page.mouse.wheel(0, dy);
+    /* Sent together, as a wheel does: waiting for the page between two notches
+       would turn one gesture into several on a busy machine. */
+    await Promise.all([110, 98, 75, 51, 24, 9, 3].map(dy => page.mouse.wheel(0, dy)));
     check("Inertia advances one card", await aligned(ids[1]));
     await page.mouse.wheel(0, 100);
     await page.waitForTimeout(90);
