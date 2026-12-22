@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Navigate } from "react-router-dom";
-import { Cat, Dog, Plus, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { AnimalGridMulti } from "@/components/shared/AnimalCategories";

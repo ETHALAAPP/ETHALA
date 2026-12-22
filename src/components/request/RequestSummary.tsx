@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { CalendarDays, MapPin, UserRound, Wallet } from "lucide-react";
 
 import { CARE_ICON } from "@/components/icons/domain-icons";
-import { AnimalPortrait } from "@/components/illustrations/animals";
+import AnimalPicture from "@/components/illustrations/AnimalPicture";
 import { petFacts } from "@/components/request/pet-facts";
 import StatusBadge from "@/components/shared/StatusBadge";
 import { communeWithWilaya } from "@/data/algeria";
@@ -88,7 +88,7 @@ export default function RequestSummary({
       {/* The animal, first: it is what the request is about. */}
       <div className={cn("flex items-center gap-3.5", bare ? "pb-4" : "p-5 pb-4")}>
         {pet ? (
-          <AnimalPortrait species={pet.species} className="size-14 shrink-0 rounded-[16%]" />
+          <AnimalPicture species={pet.species} photoUrl={pet.photoUrl} petId={pet.id} className="size-14 shrink-0 rounded-[16%]" />
         ) : (
           <span aria-hidden="true" className="size-14 shrink-0 rounded-[16%] bg-secondary" />
         )}

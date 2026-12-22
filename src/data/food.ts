@@ -7,9 +7,6 @@ import type { SitterProfile } from "@/data/types";
     never drawn or worded as « non fournie ». */
 export type FoodOffer = "provided" | "notProvided" | "unspecified";
 
-/** In the order a key lists them. */
-export const FOOD_OFFERS: readonly FoodOffer[] = ["provided", "notProvided", "unspecified"];
-
 export const FOOD_LABEL_KEY: Readonly<Record<FoodOffer, string>> = {
   provided: "ethala14.food.provided",
   notProvided: "ethala14.food.notProvided",

@@ -23,7 +23,6 @@ import { checkLocation, wilayaOfPlace } from "@/data/algeria";
 import { suggestedPlace, restoreGivenPlace, type GivenPlace } from "@/data/location";
 import { cameFromDashboard } from "@/data/sitter-sections";
 import { useDraftField } from "@/hooks/use-form-draft";
-import { useAppLocale } from "@/hooks/use-locale";
 import { isGuided, useReturnToDashboard } from "@/hooks/use-return-to-dashboard";
 import { useSave, type SaveController } from "@/hooks/use-save";
 import { useDemo } from "@/state/demo/context";

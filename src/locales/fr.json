@@ -23,8 +23,6 @@
     "minimize": "Réduire la demande",
     "saved": "Demande enregistrée",
     "duplicate": "Cette demande existe déjà",
-    "local": "Vos informations restent dans ce navigateur. Aucun pet-sitter n’a été contacté.",
-    "profile": "Retour au profil",
     "login": "Connectez-vous pour choisir un animal et poursuivre votre demande."
   },
   "common": {
@@ -56,9 +54,7 @@
     "ownerLabel": "Navigation propriétaire",
     "sitterLabel": "Navigation pet-sitter",
     "settings": "Paramètres",
-    "pets": "Mes animaux",
     "account": "Compte",
-    "sitterProfile": "Mon profil",
     "messages": "Messages",
     "messagesUnread_zero": "Messages",
     "messagesUnread_one": "Messages, {{count}} conversation non lue",
@@ -74,19 +70,9 @@
     "sitterRequestsBadge_other": "Demandes, {{count}} demandes attendent votre décision"
   },
   "home": {
-    "title": "Trouver une garde pour votre animal",
-    "subtitle": "Décrivez votre animal et vos dates, puis regardez qui peut s'en occuper — ce que chaque personne propose, et ce qu'elle ne peut pas accepter.",
-    "greeting": "Bonjour {{name}}",
-    "nearby": {
-      "title": "Des pet-sitters à {{wilaya}}",
-      "titleSpecies": "Des pet-sitters à {{wilaya}} qui acceptent les {{species}}",
-      "seeAll": "Voir tout le monde"
-    },
     "draft": {
       "discard": "Abandonner la demande à {{sitter}}"
     },
-    "browseAll": "Voir tous les pet-sitters",
-    "hello": "Bonjour, {{name}}",
     "views": {
       "animals": "Mes animaux",
       "explore": "Explorer les pet-sitters"
@@ -97,17 +83,12 @@
       "emptyBody": "Ajoutez votre animal une fois : sa race, son âge, sa photo et ses besoins resservent à chaque demande.",
       "find": "Trouver un pet-sitter",
       "publish": "Publier une demande",
-      "seeInfo": "Voir et modifier ses informations",
       "viewProfile": "Consulter le profil",
       "closeProfile": "Fermer le profil",
-      "editProfile": "Modifier le profil",
       "editField": "Modifier · {{field}}",
       "missingField": "À compléter",
       "noDescription": "Description à compléter",
-      "unknownSex": "Sexe inconnu",
-      "toComplete_one": "{{count}} élément à compléter",
-      "toComplete_many": "{{count}} éléments à compléter",
-      "toComplete_other": "{{count}} éléments à compléter"
+      "unknownSex": "Sexe inconnu"
     }
   },
   "species": {
@@ -195,26 +176,14 @@
     }
   },
   "request": {
-    "status": {
-      "pending": "En attente",
-      "accepted": "Acceptée",
-      "declined": "Refusée"
-    },
     "name": {
-      "title": "Comment vous appelez-vous ?",
       "firstLabel": "Prénom",
       "lastLabel": "Nom",
-      "lastHelp": "Seuls votre prénom et l'initiale de votre nom seront visibles publiquement.",
       "firstRequired": "Indiquez votre prénom.",
-      "lastRequired": "Indiquez votre nom.",
-      "storageNote": "Cette démonstration n'a pas de serveur : votre nom reste dans ce navigateur et n'est envoyé nulle part."
+      "lastRequired": "Indiquez votre nom."
     },
     "phone": {
-      "title": "Votre numéro de téléphone",
-      "label": "Numéro",
-      "help": "9 chiffres après +213.",
-      "invalid": "Saisissez un numéro à 9 chiffres, par exemple 555 12 34 56.",
-      "demoNote": "Aucun SMS ne sera envoyé : votre numéro reste dans ce navigateur."
+      "invalid": "Saisissez un numéro à 9 chiffres, par exemple 555 12 34 56."
     },
     "steps": {
       "label": "Étapes de la demande",
@@ -229,7 +198,6 @@
     "review": {
       "title": "Votre demande",
       "send": "Envoyer ma demande",
-      "demoNote": "Envoyer n'effectue aucune réservation et aucun paiement. Rien ne quitte ce navigateur.",
       "titleFor": "Votre demande à {{sitter}}",
       "petTitle": "Pour quel animal ?",
       "petNone": "Ajoutez l'animal que vous souhaitez confier à {{sitter}}. Vous reviendrez directement à cette demande.",
@@ -250,8 +218,6 @@
     "sent": {
       "title": "Demande enregistrée",
       "intro": "Dans un vrai ETHALA, {{sitter}} pourrait maintenant consulter votre demande pour {{pet}}.",
-      "demoTitle": "Rien n'a été envoyé",
-      "demoBody": "Cette demande existe uniquement dans ce navigateur. Aucun pet-sitter n'a été prévenu, aucune réservation n'a été créée et aucun paiement n'a eu lieu. Vous pouvez la retrouver dans « Mes demandes ».",
       "viewRequest": "Voir ma demande",
       "home": "Retour à l'accueil"
     },
@@ -275,17 +241,7 @@
   },
   "sitterFlow": {
     "trust": {
-      "add": "Ajouter ma pièce d'identité",
-      "title": "Pièce d'identité",
-      "intro": "Si ETHALA met un jour en place une vérification d'identité, c'est ce document qui permettrait de confirmer que les personnes qui accueillent des animaux sont bien celles qu'elles disent être. Ce processus n'existe pas aujourd'hui.",
-      "docLabel": "Votre pièce d'identité",
-      "docHelp": "Facultatif dans cette démonstration.",
-      "pending": "Document ajouté — aucune vérification n'a lieu dans cette démonstration",
-      "explain": "Ajouter un document ne rend pas une identité vérifiée. Tant qu'un contrôle réel n'a pas eu lieu, aucun profil n'affiche « identité vérifiée » — et ETHALA n'a aujourd'hui aucun processus de vérification.",
-      "demoNote": "Aucun fichier n'est envoyé : seul le nom du fichier est retenu dans ce navigateur.",
-      "statesTitle": "Ce que ETHALA vérifierait, et ce qu’il vérifie aujourd’hui",
-      "statesIntro": "Une vraie place de marché vérifie quelques éléments précis, et chacun a son propre état : ce n’est pas un badge unique allumé ou éteint. Voici la liste complète, et où en est réellement la vôtre.",
-      "statesList": "Une vérification passerait par ces états : {{states}}. Chez ETHALA, rien ni personne n’a dépassé le premier, parce qu’aucun processus de vérification n’existe encore."
+      "add": "Ajouter ma pièce d'identité"
     },
     "start": {
       "title": "Faites de votre passion pour les animaux une activité rémunérée.",
@@ -309,21 +265,12 @@
           "hint": "Vous seul rendez votre profil visible, une fois la candidature acceptée et le profil complet."
         }
       },
-      "cta": "Commencer ma candidature",
-      "demoNote": "Cette démonstration ne met aucun profil en ligne et ne verse aucune rémunération."
-    },
-    "name": {
-      "intro": "Les propriétaires verront votre prénom et l'initiale de votre nom."
-    },
-    "phone": {
-      "intro": "C'est par téléphone qu'un propriétaire pourra vous joindre si vous acceptez sa demande."
+      "cta": "Commencer ma candidature"
     },
     "location": {
       "title": "Où proposez-vous vos services ?",
-      "intro": "Choisissez le lieu d’intervention que les propriétaires verront en recherchant une garde.",
       "noCommune": "Ne pas préciser de commune",
-      "wilayaRequired": "Choisissez la wilaya où vous proposez vos services.",
-      "privacy": "Une wilaya ou une commune s’affiche comme lieu approximatif sur votre profil public."
+      "wilayaRequired": "Choisissez la wilaya où vous proposez vos services."
     },
     "about": {
       "title": "Vous et votre expérience",
@@ -335,17 +282,13 @@
       "aboutHelp": "Comment se passe une journée avec un animal chez vous ? C'est ce qui aide le plus un propriétaire à se projeter.",
       "yearsLabel": "Depuis combien d'années gardez-vous des animaux ?",
       "speciesLabel": "Avec quels animaux avez-vous le plus d'expérience ?",
-      "professionalLabel": "Expérience professionnelle liée aux animaux (facultatif)",
-      "professionalHelp": "Bénévolat en refuge, formation, travail en clinique vétérinaire…",
-      "demoNote": "Ce que vous écrivez reste dans ce navigateur : rien n'est envoyé ni publié en ligne.",
       "headlinePlaceholder": "Ex. Je garde les chiens chez moi, maison avec cour clôturée."
     },
     "services": {
       "title": "Services et tarifs",
       "intro": "Chaque service a son propre tarif et sa propre unité.",
       "label": "Ce que vous proposez",
-      "required": "Choisissez au moins un service.",
-      "priceRequired": "Indiquez un tarif pour : {{service}}."
+      "required": "Choisissez au moins un service."
     },
     "animals": {
       "title": "Animaux acceptés",
@@ -388,23 +331,15 @@
       "title": "Vos indisponibilités",
       "intro": "Indiquez vos périodes d’indisponibilité.",
       "addLabel": "Ajouter une période",
-      "add": "Ajouter cette période",
-      "demoNote": "Ce n'est pas un calendrier de réservation : ETHALA n'enregistre aucune réservation."
+      "add": "Ajouter cette période"
     },
     "preview": {
       "title": "Voici ce que les propriétaires verront",
-      "intro": "C'est exactement la page qu'un propriétaire ouvre depuis les résultats.",
-      "provenanceTitle": "Tout ici vient de vous",
-      "provenanceBody": "Tout ce profil est déclaré par vous : rien n'est vérifié, et il n'y a aucun avis.",
-      "publish": "Publier mon profil",
-      "edit": "Modifier mon profil",
-      "liveNote": "Votre profil est déjà publié : chaque modification est visible immédiatement."
+      "edit": "Modifier mon profil"
     },
     "published": {
       "title": "Votre profil est publié",
       "intro": "Retrouvez les demandes qui vous sont adressées dans « Demandes reçues ».",
-      "demoTitle": "Publié, ici seulement",
-      "demoBody": "Votre profil n'est pas en ligne : il existe dans ce navigateur. Aucun propriétaire réel ne peut le voir, aucune vérification n'a eu lieu, et ETHALA ne promet ni demandes, ni revenus.",
       "requests": "Voir mes demandes",
       "viewProfile": "Voir mon profil",
       "hiddenTitle": "Votre profil n'est plus visible",
@@ -414,21 +349,13 @@
   },
   "search": {
     "context": {
-      "noCriteria": "Tous les exemples",
       "edit": "Modifier",
       "editLabel": "Modifier ma recherche",
-      "editLabelCount_one": "Modifier ma recherche · {{count}} critère actif",
-      "editLabelCount_other": "Modifier ma recherche · {{count}} critères actifs",
-      "editLabelCount_many": "Modifier ma recherche · {{count}} critères actifs",
       "refine": "Précisez la garde, les dates, la zone"
     },
     "filters": {
-      "maxPrice": "Prix maximum",
       "anyPrice": "Tous les prix",
-      "apply": "Voir les résultats",
       "clear": "Effacer tous les critères",
-      "close": "Fermer",
-      "description": "Choisissez l'animal, le type de garde, la commune et le prix maximum.",
       "datesHelp": "Les pet-sitters qui se sont déclarés indisponibles sur cette période sont retirés des résultats.",
       "clearDates": "Retirer les dates",
       "upToUnit": "{{price}} ou moins {{unit}}",
@@ -440,24 +367,14 @@
     },
     "results": {
       "title": "Pet-sitters correspondant à votre recherche",
-      "countLabel": "Résultats : {{count}}",
       "emptyTitle": "Aucun pet-sitter ne correspond à ces critères",
-      "emptyBody": "Essayez un autre type de garde, une autre commune, ou augmentez le prix maximum.",
       "titleAll": "Exemples de pet-sitters",
       "allOfThem": "Tous les résultats ci-dessous :",
-      "orderDefault": "Par ordre alphabétique — ETHALA ne classe pas les pet-sitters selon une note.",
-      "orderDefaultNear": "{{commune}} d'abord, puis par ordre alphabétique — ETHALA ne classe pas les pet-sitters selon une note.",
-      "orderPrice": "Du prix le plus bas au plus élevé, selon votre choix.",
-      "orderPriceNear": "{{commune}} d'abord, puis du prix le plus bas au plus élevé, selon votre choix.",
       "kindHint": "Certains pet-sitters n'acceptent que certaines races ou espèces.",
       "kindHintAction": {
         "breed": "Indiquer la race",
         "species": "Indiquer l'espèce"
-      },
-      "noneNear": "Aucun pet-sitter dans cette zone — voyez ceux plus loin ci-dessous.",
-      "orderNearZone": "les plus proches de la zone recherchée d'abord",
-      "orderNearHome": "les plus proches de votre zone d'abord",
-      "orderPriceNearest": "par zone, puis du prix le plus bas — votre choix"
+      }
     },
     "card": {
       "matchLabel": "Correspond à votre recherche : ",
@@ -476,19 +393,10 @@
       "limitsCount_other": "{{count}} limites déclarées — lisez-les sur le profil"
     },
     "demo": {
-      "title": "Exemples de démonstration",
       "body": "Recherchez un pet-sitter près de chez vous."
     },
     "brief": {
-      "title": "Votre recherche",
-      "species": "Animal",
-      "care": "Type de garde",
-      "zone": "Zone",
-      "budget": "Budget",
       "anySpecies": "Tous les animaux",
-      "anyCare": "Tous types de garde",
-      "dates": "Dates",
-      "anyDates": "Toutes les dates",
       "anyZone": "Toutes les zones"
     },
     "reason": {
@@ -503,27 +411,7 @@
   },
   "entry": {
     "title": "La garde de votre animal, en toute confiance.",
-    "intro": "ETHALA met en relation les propriétaires de chiens, de chats et d’oiseaux avec des pet-sitters près de chez eux, en expliquant clairement ce que chaque personne propose et ce qu’elle ne peut pas accepter.",
-    "browse": "Voir les pet-sitters",
-    "resume": "Reprendre ma recherche",
-    "findSitter": "Trouver un pet-sitter",
-    "switchToSitter": "Garder des animaux sur ETHALA",
-    "sitterPublished": "Votre profil est publié",
-    "sitterDraft": "Votre profil n'est pas encore publié",
-    "ownerPrompt": "Quel animal avez-vous à faire garder ?",
-    "sitterCta": "Voir ce que demande le profil de pet-sitter",
-    "sitterPreview": {
-      "home": "Votre logement et votre espace extérieur",
-      "animals": "Les animaux que vous acceptez",
-      "limits": "Comment vous vous en occupez, et vos limites",
-      "rates": "Vos tarifs, service par service"
-    },
-    "findCare": "Trouver une garde",
-    "becomeSitter": "Devenir pet-sitter",
     "subtitle": "Trouvez une personne adaptée à votre compagnon, près de chez vous.",
-    "animalsTitle": "Votre animal",
-    "sitterTitle": "Garder des animaux",
-    "sitterBody": "Décrivez comment vous gardez les animaux et recevez des demandes adaptées.",
     "titleLead": "La garde de votre animal,",
     "titleRest": "en toute confiance.",
     "highlight": "confiance",
@@ -543,7 +431,6 @@
     "faq": "FAQ",
     "privacy": "Politique de confidentialité",
     "terms": "Conditions générales",
-    "share": "Partager sur {{network}}",
     "howText": "Choisissez votre espace, puis créez votre compte ou connectez-vous. Décrivez les besoins de votre animal ou commencez votre candidature de pet-sitter.",
     "aboutText": "ETHALA facilite la recherche de pet-sitters en Algérie.",
     "contactText": "Consultez les questions fréquentes pour en savoir plus sur ETHALA.",
@@ -551,34 +438,12 @@
     "journeysBody": "Commencez par l'un ou l'autre ; le second reste à portée, dans votre compte.",
     "skipToJourneys": "Aller au choix du parcours"
   },
-  "intent": {
-    "owner": "Trouver quelqu'un pour mon animal",
-    "ownerDescription": "Décrivez votre animal et vos dates, puis voyez qui peut s'en occuper.",
-    "sitter": "Garder des animaux",
-    "sitterDescription": "Expliquez comment vous gardez les animaux et recevez des demandes adaptées.",
-    "bothSides": "Ce choix ne crée pas deux comptes différents : vous pourrez utiliser les deux côtés de ETHALA."
-  },
   "need": {
     "pet": {
-      "title": "Votre animal",
-      "intro": "Pour savoir qui peut vraiment accueillir votre animal.",
-      "speciesLabel": "Pour quel animal cherchez-vous une garde ?",
-      "speciesRequired": "Choisissez l’animal concerné.",
-      "nameLabel": "Son nom",
-      "nameRequired": "Indiquez le nom de votre animal.",
-      "ageLabel": "Son âge",
-      "notesLabel": "Besoins ou contraintes importantes",
-      "chooseLabel": "De quel animal s’agit-il ?",
-      "another": "Un autre animal",
-      "editElsewhere": "Vos animaux enregistrés se modifient dans Mes animaux, pas ici.",
-      "photoLabel": "Une photo (facultatif)",
-      "agePlaceholder": "Ex. 8 mois, 3 ans",
-      "notesPlaceholder": "Ex. traitement en cours, peur des autres chiens…",
-      "notesInfo": "Montré au pet-sitter avec votre demande, pour qu'il puisse juger avant d'accepter."
+      "nameRequired": "Indiquez le nom de votre animal."
     },
     "location": {
       "title": "Où cherchez-vous ?",
-      "intro": "ETHALA affiche d'abord les pet-sitters de votre zone.",
       "wilayaLabel": "Wilaya",
       "wilayaRequired": "Choisissez une wilaya.",
       "communeLabel": "Commune (facultatif)",
@@ -596,8 +461,6 @@
       "endLabel": "Date de fin",
       "datesRequired": "Indiquez la période qui vous intéresse.",
       "endBeforeStart": "La date de fin ne peut pas précéder la date de début.",
-      "submit": "Voir les pet-sitters",
-      "availabilityNote": "ETHALA ne réserve rien. Les pet-sitters indiquent eux-mêmes les périodes où ils ne sont pas disponibles.",
       "datesPast": "Choisissez une date à venir."
     }
   },
@@ -621,11 +484,7 @@
   "profile": {
     "section": {
       "fit": "Pourquoi ce pet-sitter correspond",
-      "fitNamed": "Bien adapté à {{name}}",
-      "about": "À propos",
-      "care": "Comment j'accueille les animaux",
-      "limits": "Ce que je ne peux pas accepter",
-      "unavailable": "Périodes indiquées comme indisponibles"
+      "fitNamed": "Bien adapté à {{name}}"
     },
     "mismatchTitle": "Ne correspond pas à ce que vous cherchez",
     "uncertainTitle": "À confirmer avec ce pet-sitter",
@@ -637,14 +496,7 @@
       "price": "Les tarifs de ce pet-sitter dépassent {{price}}.",
       "kind": "N'accepte pas : {{kind}}"
     },
-    "limitsIntro": "Ces limites sont indiquées par le pet-sitter pour éviter une garde qui ne conviendrait pas à votre animal.",
-    "moreLimits_one": "+ {{count}} autre limite",
-    "moreLimits_many": "+ {{count}} autres limites",
-    "moreLimits_other": "+ {{count}} autres limites",
-    "unavailableNone": "Ce pet-sitter n'a indiqué aucune période d'indisponibilité.",
-    "noPayment": "ETHALA ne gère aucun paiement.",
     "facts": {
-      "species": "Animaux acceptés",
       "max": "Nombre maximum",
       "housing": "Logement",
       "outdoor": "Espace extérieur",
@@ -667,9 +519,7 @@
     },
     "cta": "Demander une garde",
     "panel": {
-      "serviceToChoose": "À choisir",
-      "rateDepends": "Le tarif dépend du service, que vous choisirez à l'étape suivante.",
-      "note": "Vous pourrez relire la demande avant de l’envoyer."
+      "serviceToChoose": "À choisir"
     },
     "backToResults": "Retour aux résultats",
     "backToSearch": "Voir les pet-sitters",
@@ -681,12 +531,10 @@
     "experienceYears_other": "{{count}} ans d'expérience déclarée.",
     "professionalYears_one": "{{count}} an",
     "professionalYears_other": "{{count}} ans",
-    "professionalUnverified": "Déclaré par cette personne. ETHALA ne vérifie aucun diplôme.",
     "experienceLine_many": "{{count}} ans d'expérience déclarée, surtout avec : {{species}}.",
     "experienceYears_many": "{{count}} ans d'expérience déclarée.",
     "professionalYears_many": "{{count}} ans",
     "care": {
-      "declaredNote": "Décrit par cette personne à propos de son propre logement. ETHALA ne l’a pas vu et ne vérifie rien.",
       "movement": {
         "wholeHome": "L’animal accueilli peut aller partout dans le logement.",
         "someRooms": "L’animal accueilli a certaines pièces, pas tout le logement.",
@@ -748,19 +596,6 @@
       "transport": "Peut se déplacer : {{modes}}",
       "canReachVet": "Pourrait emmener un animal chez le vétérinaire : {{answer}}"
     },
-    "glance": {
-      "services": "Services et tarifs",
-      "someKinds": "{{animals}} ({{kinds}} uniquement)"
-    },
-    "demo": {
-      "title": "Un profil d'exemple",
-      "body": "Cette personne n'existe pas. Tout ce qui figure sur cette page, y compris les moments de garde et les avis plus bas, est un contenu d'exemple écrit pour cette démonstration. ETHALA n'a rien vérifié."
-    },
-    "rail": {
-      "fitTitle": "Adapté à votre animal ?",
-      "fitBody": "Décrivez votre animal et vos dates : ce profil dira ce qui correspond, et ce qui ne correspond pas.",
-      "fitAction": "Décrire mon besoin"
-    },
     "block": {
       "action": "Ne plus voir ce pet-sitter",
       "blocked": "Vous avez bloqué ce pet-sitter.",
@@ -779,11 +614,9 @@
       "services": "Services et tarifs",
       "hosting": "Conditions d'accueil",
       "restrictions": "Restrictions",
-      "restrictionsIntro": "Ce que ce pet-sitter dit ne pas pouvoir accepter.",
       "onlyKinds": "{{animals}} : uniquement {{kinds}}",
       "availability": "Disponibilités",
       "notDeclared": "Non précisé",
-      "notDeclaredNote": "« Non précisé » ne veut pas dire non : posez la question au pet-sitter.",
       "showDetails": "Voir le détail de l'accueil",
       "hideDetails": "Masquer le détail",
       "separate": "Séparer les animaux",
@@ -810,8 +643,7 @@
         "livingSpace": "Séjour",
         "ownQuietRoom": "Pièce calme à lui",
         "outdoorShelter": "Abri extérieur"
-      },
-      "actionBar": "Demander une garde à {{name}}"
+      }
     },
     "calendar": {
       "prev": "Mois précédent",
@@ -830,34 +662,20 @@
   },
   "ownerRequests": {
     "title": "Mes demandes",
-    "emptyTitle": "Aucune demande pour le moment",
-    "emptyBody": "Lorsque vous enverrez une demande à un pet-sitter, elle apparaîtra ici avec son statut.",
     "notFoundTitle": "Cette demande n'existe pas",
     "notFoundBody": "Revenez à vos demandes pour retrouver une autre garde.",
-    "count_one": "{{count}} demande",
-    "count_other": "{{count}} demandes",
-    "demoNote": "Ces demandes existent uniquement dans ce navigateur. Aucun pet-sitter n'a été prévenu.",
     "alreadySent": "Vous aviez déjà envoyé cette demande. La voici.",
-    "count_many": "{{count}} demandes",
     "withdraw": "Retirer la demande",
     "withdrawTitle": "Retirer cette demande ?",
     "withdrawBody": "Le pet-sitter ne pourra plus y répondre. Elle reste dans votre historique.",
-    "withdrawConfirm": "Retirer",
-    "explain": {
-      "pending": "Rien n'a été envoyé : cette demande n'existe que dans ce navigateur.",
-      "decidedHere": "La réponse a été donnée par vous, depuis l'espace pet-sitter de cet appareil.",
-      "local": "Cette demande n'existe que dans ce navigateur."
-    }
+    "withdrawConfirm": "Retirer"
   },
   "sitterRequests": {
     "title": "Demandes reçues",
     "emptyTitle": "Aucune demande pour le moment",
     "emptyBody": "Lorsqu'un propriétaire vous enverra une demande de garde correspondant à votre profil, elle apparaîtra ici avec tout ce qu'il faut pour décider.",
-    "demoTitle": "Demandes de démonstration",
-    "demoBody": "Ces demandes ont été créées par vous, depuis le côté propriétaire de cette démonstration. Aucun propriétaire réel ne vous a contacté.",
     "accept": "Accepter la demande",
     "decline": "Refuser",
-    "acceptNote": "Accepter signifie que vous êtes d'accord pour cette garde. Ce n'est pas une réservation : ETHALA ne gère ni réservation, ni paiement, ni assurance.",
     "answered": {
       "accepted": "Vous avez accepté cette demande. Le propriétaire voit ce statut de son côté. Les détails restent à convenir directement entre vous.",
       "declined": "Vous avez refusé cette demande. Le propriétaire voit ce statut de son côté.",
@@ -890,7 +708,7 @@
       },
       "data": {
         "q": "Où vont mes informations ?",
-        "a": "Nulle part. ETHALA n'a pas de serveur : tout ce que vous saisissez reste dans le stockage local de ce navigateur. Aucun SMS n'est envoyé, aucun fichier n'est téléversé, aucun compte n'est créé ailleurs. Seule la carte fait appel à un service extérieur : ses fonds viennent d'OpenFreeMap, qui reçoit votre adresse IP et les zones affichées."
+        "a": "Nulle part. ETHALA n'a pas de serveur : tout ce que vous saisissez reste dans le stockage local de ce navigateur. Aucun SMS n'est envoyé, aucun fichier n'est téléversé, aucun compte n'est créé ailleurs. Seule la carte fait appel à un service extérieur : ses fonds viennent des serveurs d'OpenStreetMap, qui reçoivent votre adresse IP et les zones affichées."
       },
       "verification": {
         "q": "Les pet-sitters sont-ils vérifiés ?",
@@ -920,7 +738,7 @@
     "intro": "Découvrez comment gérer vos informations personnelles et votre localisation.",
     "points": {
       "storage": "Ce que vous enregistrez est conservé dans le stockage local de ce navigateur, sous une seule clé ; un formulaire commencé mais pas encore enregistré y est gardé à part, comme brouillon, jusqu'à ce que vous l'enregistriez ou l'effaciez — ou qu'il ne serve plus (animal supprimé, demande tranchée). Rien n'est conservé ailleurs.",
-      "transmit": "L’affichage de la carte transmet votre adresse IP et les zones consultées à OpenFreeMap (données © OpenStreetMap).",
+      "transmit": "L’affichage de la carte transmet votre adresse IP et les zones consultées aux serveurs d’OpenStreetMap.",
       "location": "ETHALA ne demande jamais d'adresse : une wilaya, une commune ou une zone approximative suffit. La position de votre appareil n'est lue que lorsque vous la demandez vous-même, par exemple avec « Utiliser ma position », et ses coordonnées exactes ne sont jamais enregistrées.",
       "documents": "Une pièce d'identité n'est jamais téléversée : seul le nom du fichier est retenu, localement, et cela ne produit aucune vérification.",
       "photos": "Les photos que vous ajoutez restent sur votre appareil et disparaissent au rechargement de la page.",
@@ -935,21 +753,10 @@
       "chosen": "Vous avez choisi cette langue : ETHALA la conserve au lieu de suivre votre appareil."
     },
     "privacy": {
-      "dataLine": "Ce que deviennent les informations que vous saisissez.",
-      "title": "Sécurité et confidentialité",
-      "signInTitle": "Connexion",
-      "signInBody": "Ce prototype n'a pas de connexion : votre compte n'existe que dans ce navigateur, sans mot de passe ni code. La connexion avec Google, Microsoft ou un numéro de téléphone n'est pas disponible.",
       "dataTitle": "Vos informations",
       "howKept": "Comment vos données sont gardées"
     },
     "reset": {
-      "title": "Recommencer à zéro",
-      "body": "Efface tout ce que cette démonstration a retenu dans ce navigateur : votre nom, votre animal, vos demandes et votre profil de pet-sitter. Vous reviendrez à l'écran d'introduction.",
-      "cta": "Réinitialiser la démonstration",
-      "confirmTitle": "Effacer toutes vos données ?",
-      "confirmBody": "Votre nom, votre numéro, votre animal, vos demandes et votre profil de pet-sitter seront supprimés de ce navigateur. Cette action ne peut pas être annulée.",
-      "cancel": "Annuler",
-      "confirm": "Tout effacer",
       "failedTitle": "L'effacement n'a pas abouti.",
       "failedBody": "Ce navigateur a refusé de supprimer les données : rien n'a été effacé. Vous pouvez réessayer."
     },
@@ -1013,16 +820,14 @@
       "methodLocal": "Compte gardé dans ce navigateur",
       "session": "Session",
       "sessionLine": "Cet appareil uniquement. Il n'y a pas d'autre session : le compte n'est pas sur un serveur.",
-      "signOutLine": "Dans Gestion du compte",
       "unavailableTitle": "Fonctions indisponibles dans ce prototype",
       "notAvailable": "Indisponibles dans ce prototype, car ils demandent un serveur : modifier une adresse e-mail (aucune n'est collectée), la double authentification, les appareils connectés, les comptes Google ou Apple associés.",
-      "privacyTitle": "Confidentialité",
       "localBody": "Les demandes et les messages restent dans ce navigateur. Personne ne les reçoit. ETHALA ne gère ni les réservations ni les paiements. Les disponibilités et les tarifs sont indiqués par les pet-sitters.",
       "localTitle": "Demandes et messages",
       "personalInfo": "Vos informations personnelles",
       "personalInfoLine": "Votre nom de famille, votre téléphone et votre zone exacte ne sont jamais montrés aux autres membres. Public : votre prénom et votre initiale, et votre zone à l'échelle de la wilaya ou de la commune.",
       "leaves": "Ce qui quitte votre appareil",
-      "leavesLine": "Ce que vous saisissez n'est transmis à personne : ETHALA n'a ni serveur ni base de données dans ce prototype. Une seule exception, la carte : pour l'afficher, votre navigateur télécharge les fonds de carte auprès d'OpenFreeMap (données © OpenStreetMap), ce qui transmet à ce service votre adresse IP et les zones de carte affichées.",
+      "leavesLine": "Ce que vous saisissez n'est transmis à personne : ETHALA n'a ni serveur ni base de données dans ce prototype. Une seule exception, la carte : pour l'afficher, votre navigateur télécharge les fonds de carte auprès des serveurs d'OpenStreetMap, ce qui transmet à ce service votre adresse IP et les zones de carte affichées.",
       "profileVisible": "Profil pet-sitter visible",
       "profileVisibleLine": "Les propriétaires peuvent trouver votre profil.",
       "profileHiddenLine": "Masqué : les propriétaires ne le trouvent plus. Rien n'est supprimé.",
@@ -1123,7 +928,7 @@
       "licensesTitle": "Licences open source",
       "licensesNote": "ETHALA est construit avec ces composants, sous leurs licences.",
       "illustrations": "Illustrations des animaux et de l'accueil fournies pour ETHALA.",
-      "mapData": "Carte : données © les contributeurs OpenStreetMap, fonds de carte servis par OpenFreeMap. L'attribution reste affichée sur la carte.",
+      "mapData": "Carte : données et fonds de carte © les contributeurs OpenStreetMap. L'attribution reste affichée sur la carte.",
       "licensesOpen": "Voir les licences"
     },
     "account": {
@@ -1154,24 +959,6 @@
     "invalid": "Ce lieu n'existe pas dans la liste. Choisissez à nouveau la wilaya, puis la commune si vous le souhaitez.",
     "wilayaOnly": "{{name}} (wilaya)"
   },
-  "auth": {
-    "title": "Se connecter à ETHALA",
-    "intro": "Un compte n’est nécessaire que pour envoyer une demande, écrire un message ou garder vos animaux sur votre profil. Tout le reste fonctionne sans.",
-    "plannedTitle": "Méthodes de connexion prévues",
-    "provider": {
-      "google": "Continuer avec Google",
-      "microsoft": "Continuer avec Microsoft",
-      "phone": "Continuer avec un numéro de téléphone"
-    },
-    "noneConnected": "Aucune n’est encore connectée. Ce prototype n’a aucun service d’authentification derrière lui : ces boutons ne font donc rien, volontairement, plutôt que de faire semblant.",
-    "someUnavailable": "Certaines ne sont pas encore connectées.",
-    "demoNoticeTitle": "Rien ici ne vérifie votre identité",
-    "demoNoticeBody": "Créer un compte ci-dessous écrit un nom dans ce navigateur, et rien d’autre. Aucun mot de passe, aucun code, aucun fournisseur, aucune vérification. ETHALA ne peut pas vous distinguer de quiconque utilise cet appareil.",
-    "continueTitle": "Continuer dans ce navigateur",
-    "continueBody": "Donnez un nom à afficher sur vos demandes, ou continuez à regarder sans compte.",
-    "createAccount": "Créer un compte local",
-    "explore": "Continuer sans compte"
-  },
   "ownerAccount": {
     "title": "Votre compte",
     "intro": "Un pet-sitter qui décide d'accueillir votre animal doit savoir qui le demande. Seul votre nom est obligatoire.",
@@ -1184,19 +971,9 @@
     "phoneHelp": "Privé. ETHALA ne le communique jamais à un pet-sitter sans que vous le décidiez.",
     "cta": "Créer mon compte",
     "save": "Enregistrer",
-    "storageNote": "Tout ce que vous saisissez reste dans ce navigateur. Rien n’est envoyé nulle part et rien n’est vérifié.",
     "wilayaLabel": "Votre wilaya (facultatif)"
   },
   "pets": {
-    "title": "Mes animaux",
-    "intro": "Tout ce dont un pet-sitter a besoin pour juger s’il peut accueillir votre animal. Vous pouvez en ajouter autant que vous en avez.",
-    "empty": {
-      "title": "Aucun animal pour l’instant",
-      "body": "Décrivez un animal une fois et vous pourrez l’joindre à n’importe quelle demande, au lieu de tout retaper."
-    },
-    "add": "Ajouter un animal",
-    "addTitle": "Ajouter un animal",
-    "addIntro": "Un nom et une espèce suffisent pour commencer. Le reste peut attendre.",
     "editTitle": "Cet animal",
     "save": "Enregistrer",
     "delete": "Supprimer",
@@ -1210,7 +987,6 @@
       "details": "À propos de cet animal",
       "detailsHelp": "Rien n’est obligatoire. Cela aide un pet-sitter à juger honnêtement s’il peut accueillir votre animal — un profil plus complet ne rend pas l’animal meilleur, il le rend plus clair.",
       "care": "Détails de garde",
-      "careHelp": "Privé. Réservé à la personne qui s’occupe réellement de votre animal, jamais affiché sur une page publique.",
       "carePrivate": "Privé — jamais affiché sur une page publique."
     },
     "sexLabel": "Sexe",
@@ -1225,7 +1001,6 @@
       "unknown": "Ne pas répondre"
     },
     "dog": {
-      "size": "Taille",
       "neutered": "Stérilisé ou castré ?",
       "goodWithDogs": "À l’aise avec les autres chiens ?",
       "goodWithCats": "À l’aise avec les chats ?",
@@ -1282,7 +1057,6 @@
       "outOfCage": "Ex. une heure le soir, fenêtres fermées",
       "social": "Ex. chante le matin, aime la compagnie"
     },
-    "speciesLabel": "Quel animal ?",
     "ageLegacy": "Âge indiqué auparavant : {{age}}",
     "habitat": {
       "label": "Où il vit",
@@ -1295,14 +1069,12 @@
     }
   },
   "reviews": {
-    "title": "Avis",
     "count_one": "{{count}} avis",
     "count_other": "{{count}} avis",
     "none": {
       "title": "Nouveau sur ETHALA",
       "body": "Aucun avis pour le moment."
     },
-    "demoNote": "Ces avis font partie de l’exemple. Ce pet-sitter n’est pas une personne réelle et aucune garde n’a eu lieu.",
     "showAll_one": "Afficher l’avis",
     "showAll_other": "Afficher les {{count}} avis",
     "ratingLabel": "{{value}} sur 5",
@@ -1311,8 +1083,6 @@
     "count_many": "{{count}} avis",
     "showAll_many": "Afficher les {{count}} avis",
     "distributionRow_many": "{{count}} avis à {{star}} étoiles",
-    "titleExample": "Avis — exemples",
-    "localTag": "Avis laissé sur cet appareil (démo)",
     "commentHidden": "Commentaire masqué par l’équipe ETHALA après signalement. La note reste comptée.",
     "report": "Signaler",
     "reported": "Signalé"
@@ -1327,18 +1097,10 @@
       "feeding": "Repas",
       "play": "Jeu",
       "careSetup": "L’organisation"
-    },
-    "noPhotos": "Les photos ne font pas partie de ce prototype. Photographier l’animal de quelqu’un demande son accord, et ETHALA n’a pas encore de moyen de le demander.",
-    "noPhotosDemo": "Ceci est un contenu d’exemple, et il n’a pas de photos : la photo d’un animal demande l’accord de son propriétaire, et en inventer une viderait de son sens une section censée servir de preuve."
+    }
   },
   "sitterSections": {
-    "title": "Votre profil de pet-sitter",
-    "intro": "Répondez dans l'ordre que vous voulez et revenez quand vous voulez : rien ne se perd entre deux visites.",
     "save": "Enregistrer",
-    "preview": "Voir ce que verraient les propriétaires",
-    "missingTitle": "Avant de pouvoir publier, il manque encore :",
-    "demoTitle": "Rien ici ne va en ligne",
-    "demoBody": "Publier place votre profil dans les résultats de ce navigateur seulement. Rien de ce que vous saisissez n'est vérifié.",
     "about": {
       "label": "À propos de vous",
       "hint": "Une photo, une phrase sur ce que vous proposez, et depuis quand vous gardez des animaux."
@@ -1361,8 +1123,7 @@
     },
     "housing": {
       "label": "Votre logement",
-      "hint": "Appartement ou maison, espace extérieur, vos propres animaux.",
-      "requiredWhy": "Nécessaire parce que vous proposez la garde chez vous : l'animal y dormirait."
+      "hint": "Appartement ou maison, espace extérieur, vos propres animaux."
     },
     "limits": {
       "label": "Ce que vous ne pouvez pas accepter",
@@ -1376,44 +1137,18 @@
       "label": "Vérification",
       "hint": "Ce que ETHALA vérifierait un jour, et ce qu’il vérifie aujourd’hui."
     },
-    "done": "Retour à votre profil",
-    "answered_one": "{{count}} section sur {{total}} renseignée.",
-    "answered_other": "{{count}} sections sur {{total}} renseignées.",
-    "answered_many": "{{count}} sections sur {{total}} renseignées.",
     "care": {
       "label": "Comment vous vous occupez des animaux",
       "hint": "Où l’animal dort, combien de temps il reste seul, l’usage d’une caisse ou d’une cage, les sorties, les urgences."
-    },
-    "publish": {
-      "title": "Pour publier",
-      "body": "Ce dont un propriétaire a besoin pour juger votre offre. La publication vérifie ces informations, et seulement celles-ci.",
-      "count_one": "{{count}} sur {{total}} renseignée.",
-      "count_other": "{{count}} sur {{total}} renseignées.",
-      "count_many": "{{count}} sur {{total}} renseignées."
-    },
-    "enrich": {
-      "title": "Enrichir mon profil",
-      "body": "Ces informations facultatives aident les propriétaires à comprendre votre façon de garder les animaux.",
-      "count_one": "{{count}} sur {{total}} renseignée, si vous le souhaitez.",
-      "count_other": "{{count}} sur {{total}} renseignées, si vous le souhaitez.",
-      "count_many": "{{count}} sur {{total}} renseignées, si vous le souhaitez."
     },
     "identity": {
       "label": "Votre nom public et votre zone",
       "hint": "Prénom et initiale ; votre wilaya et, si vous le souhaitez, votre commune — jamais d'adresse."
     },
-    "answeredState": "renseignée",
-    "viewPublished": "Voir mon profil publié",
-    "missingPublished": "Votre profil est publié, mais il lui manque désormais ce qui suit ; il n'apparaît plus dans les résultats de recherche tant que ce n'est pas complété :",
-    "status": {
-      "listed": "Visible par les propriétaires",
-      "draft": "Pas encore publié",
-      "hidden": "Masqué des résultats jusqu'à ce qu'il soit complété"
-    }
+    "answeredState": "renseignée"
   },
   "sitterExperience": {
     "intro": "Des questions concrètes plutôt qu’un nombre d’années. Répondez à chacune par oui, non ou jamais rencontré : si vous n’avez jamais eu le cas, « jamais rencontré » est la réponse honnête, alors qu’un « non » se lit comme une limite ferme.",
-    "demoNote": "Ces réponses n’engagent que vous. Rien n’est vérifié et rien n’est noté.",
     "puppiesKittens": {
       "label": "Avez-vous gardé des chiots ou des chatons ?",
       "fact": "Chiots et chatons"
@@ -1447,13 +1182,11 @@
   },
   "sitterProfessional": {
     "intro": "Indiquez votre métier ou vos études en lien avec les animaux.",
-    "demoNote": "Déclarer une profession ne vérifie rien. ETHALA n’a aucun moyen de confirmer un diplôme, et votre profil le dira clairement.",
     "kindLabel": "Travaillez-vous ou étudiez-vous dans un domaine lié aux animaux ?",
     "detailLabel": "Que faites-vous ?",
     "detailHelp": "Votre rôle, où, et ce que cela implique. Les propriétaires le lisent : restez concret.",
     "yearsLabel": "Années dans ce domaine",
-    "evidenceLabel": "Pourriez-vous montrer un document si ETHALA le demandait un jour ?",
-    "evidenceHelp": "Répondre oui ne change rien aujourd’hui. Il n’existe aucun processus de vérification, et aucun document n’est demandé ni conservé."
+    "evidenceLabel": "Pourriez-vous montrer un document si ETHALA le demandait un jour ?"
   },
   "profession": {
     "veterinarian": "Vétérinaire",
@@ -1470,7 +1203,6 @@
   },
   "sitterCare": {
     "intro": "C’est la partie de vous qu’un propriétaire ne peut deviner ni d’une photo, ni d’un prix, ni d’une commune. Deux personnes peuvent être aussi douées l’une que l’autre et tenir des maisons complètement différentes. Répondez à ce qui vous concerne et laissez le reste.",
-    "demoNote": "Tout ici est votre propre description de votre propre logement. Rien n’est vérifié, rien n’est noté, et en remplir davantage ne vous fait pas remonter dans les résultats.",
     "containmentReasonRequired": "Dites pourquoi vous utilisez une caisse ou une cage. Seul, ce fait se lit mal, dans les deux sens.",
     "blocks": {
       "inTheHome": "Chez vous",
@@ -1556,25 +1288,8 @@
     "emergencyPlanHelp": "Qui vous appelleriez, dans quel ordre, et comment vous iriez.",
     "restrictedRoomsPlaceholder": "Ex. la chambre, le balcon"
   },
-  "verification": {
-    "domain": {
-      "phone": "Numéro de téléphone",
-      "email": "Adresse e-mail",
-      "identity": "Identité",
-      "credential": "Qualification professionnelle"
-    },
-    "state": {
-      "not_started": "Non commencé",
-      "submitted": "Transmis",
-      "pending": "En cours de vérification",
-      "verified": "Vérifié",
-      "rejected": "Refusé",
-      "expired": "Expiré"
-    }
-  },
   "clarify": {
     "title": "Questions avant de décider",
-    "localNote": "Conservées dans ce navigateur uniquement. Personne n'a été prévenu et aucun message n'a été envoyé.",
     "ask": "Poser une question",
     "reply": "Répondre à la question",
     "labelSitter": "Votre question au propriétaire",
@@ -1587,7 +1302,6 @@
     },
     "add": "Ajouter à la demande",
     "cancel": "Annuler",
-    "notSent": "Rien n'est envoyé : la question est ajoutée à cette demande dans ce navigateur, où l'autre côté de la démonstration peut la lire. La demande reste en attente.",
     "required": "Écrivez d'abord votre question.",
     "you": "Vous",
     "fromSitter": "Le pet-sitter",
@@ -1630,10 +1344,6 @@
       "notificationCount_many": "{{count}} notifications",
       "notificationCount_other": "{{count}} notifications"
     },
-    "local": {
-      "title": "Sur cet appareil uniquement",
-      "body": "Les messages restent dans ce navigateur : personne ne les reçoit, et ETHALA ne peut pas savoir si quelqu'un les a lus."
-    },
     "empty": {
       "owner": {
         "title": "Aucune conversation",
@@ -1646,7 +1356,6 @@
       }
     },
     "you": "Vous",
-    "youPrefix": "Vous : {{text}}",
     "noMessageYet": "Pas encore de message",
     "unread_zero": "",
     "unread_one": "{{count}} non lu",
@@ -1661,18 +1370,13 @@
       "viewProfile": "Voir le profil de {{name}}",
       "contextTitle": "À propos de",
       "contextNone": "Pas encore de garde précise",
-      "contextNote": "Tel qu'au début de la conversation.",
-      "request": "Demander une garde",
-      "noticeExample": "{{name}} est un profil d'exemple : personne ne lira cette conversation.",
-      "noticeOwn": "C'est votre propre profil de pet-sitter : vous pourrez répondre depuis votre espace pet-sitter, sur cet appareil. Rien n'en sort.",
-      "noticeSitter": "Écrit sur cet appareil, depuis l'espace propriétaire du même compte. Votre réponse reste ici aussi : personne ne la reçoit."
+      "contextNote": "Tel qu'au début de la conversation."
     },
     "composer": {
       "label": "Votre message",
       "placeholder": "Écrire à {{name}}…",
       "add": "Ajouter le message",
-      "required": "Écrivez d'abord quelque chose.",
-      "cannotReply": "Seul l'espace de {{name}} pourrait répondre ici — il n'existe pas sur cet appareil."
+      "required": "Écrivez d'abord quelque chose."
     },
     "ask": "Poser une question",
     "askName": "Poser une question à {{name}}",
@@ -1687,7 +1391,6 @@
     }
   },
   "notifications": {
-    "note": "Ce que ETHALA vous signalerait. Ici, rien n'est envoyé : ni SMS, ni e-mail, ni notification sur votre téléphone.",
     "empty": {
       "title": "Rien de nouveau",
       "body": "Les réponses, les questions et les décisions sur vos demandes s'afficheront ici."
@@ -1740,20 +1443,7 @@
     },
     "identity": {
       "title": "Qui vous êtes",
-      "edit": "Modifier",
-      "editLabel": "Modifier mes informations personnelles",
       "noPlace": "Lieu non renseigné"
-    },
-    "guest": {
-      "title": "Vous naviguez sans compte",
-      "body": "Parcourez les profils librement. Créez un compte pour rédiger une demande ou un message.",
-      "cta": "Créer mon compte"
-    },
-    "pets": {
-      "count_one": "{{count}} animal",
-      "count_many": "{{count}} animaux",
-      "count_other": "{{count}} animaux",
-      "empty": "Décrivez votre animal une fois : il sera prêt pour chaque demande."
     },
     "publicProfile": {
       "title": "Mon profil public",
@@ -1781,7 +1471,6 @@
   "catalogue": {
     "chosen": "Choisi",
     "other": "Autre",
-    "noMatch": "Rien dans la liste ne correspond à « {{query}} ». Utilisez « Autre » pour l'écrire.",
     "label": {
       "breed": "Race",
       "species": "Espèce"
@@ -1813,7 +1502,6 @@
     "signIn": "Se connecter"
   },
   "start": {
-    "title": "Bienvenue, {{name}}. Par quoi commencer ?",
     "choose": "Par quoi commencer ?",
     "hello": "Bienvenue, {{name}}",
     "owner": {
@@ -1833,13 +1521,6 @@
       "apple": "Continuer avec Apple",
       "phone": "Continuer avec un numéro de téléphone"
     },
-    "provider": {
-      "google": "Google",
-      "apple": "Apple",
-      "phone": "SMS"
-    },
-    "demoTitle": "Prototype : aucun service n'est connecté",
-    "demoBody": "Google, Apple et l'envoi de SMS ne sont pas reliés à cette version. Les écrans montrent le parcours prévu ; rien n'est envoyé à aucun service, aucune identité n'est vérifiée, et votre compte reste dans ce navigateur.",
     "haveAccount": "Vous avez déjà un compte ?",
     "resume": "Votre inscription ({{method}}) a été interrompue.",
     "resumeAction": "Reprendre",
@@ -1858,9 +1539,7 @@
       "title": "Votre nom",
       "intro": "Comment souhaitez-vous être identifié sur ETHALA ?",
       "publicPreview": "Aperçu public",
-      "previewPlaceholder": "Prénom N.",
-      "providerTitle": "{{provider}} n'a pas été contacté",
-      "providerBody": "Dans la version finale, {{provider}} remplirait votre nom ici. Dans ce prototype, saisissez-le vous-même — vous pourrez le modifier à tout moment."
+      "previewPlaceholder": "Prénom N."
     },
     "phone": {
       "title": "Votre numéro de téléphone",
@@ -1872,8 +1551,6 @@
       "title": "Code de confirmation",
       "intro": "Saisissez six chiffres de votre choix.",
       "label": "Code pour le {{phone}}",
-      "demoTitle": "Aucun SMS n'a été envoyé",
-      "demoBody": "Ce prototype n'est relié à aucun service d'envoi de SMS : aucun code n'a été envoyé. Pour poursuivre la démonstration, saisissez six chiffres de votre choix. Votre numéro sera enregistré comme non vérifié.",
       "invalid": "Saisissez les 6 chiffres.",
       "changeNumber": "Modifier le numéro"
     },
@@ -1894,9 +1571,7 @@
     },
     "viaLocal": "Compte enregistré",
     "noneTitle": "Aucun compte trouvé",
-    "noneBody": "Créez un compte pour continuer.",
-    "demoTitle": "Aucune vérification d'identité",
-    "demoBody": "Se connecter rouvre le compte gardé dans ce navigateur. Aucun mot de passe, service ou code n'est vérifié : il n'y a pas encore de serveur."
+    "noneBody": "Créez un compte pour continuer."
   },
   "age": {
     "years": "Ans",
@@ -1921,26 +1596,19 @@
     "none": "Aucune photo",
     "preparing": "Préparation…",
     "previewAlt": "Photo choisie",
-    "localNote": "Gardée sur cet appareil uniquement, réduite. Jamais envoyée.",
     "errorType": "Ce fichier n'est pas une image (JPEG, PNG, WebP ou HEIC).",
     "errorRead": "Cette image n'a pas pu être lue. Essayez-en une autre."
   },
   "needFlow": {
     "pet": {
-      "title": "Votre animal",
       "question": "Pour quel animal cherchez-vous une garde ?",
       "addTitle": "Ajouter un animal",
       "addQuestion": "Quel animal voulez-vous ajouter ?",
       "otherLabel": "De quel animal s'agit-il ?",
       "otherHelp": "Aucun pet-sitter n'est présumé accepter un animal hors de la liste : vous le confirmerez avec lui.",
-      "otherPlaceholder": "Ex. axolotl, hérisson…",
-      "otherRequired": "Indiquez de quel animal il s'agit (2 à 40 caractères)."
+      "otherPlaceholder": "Ex. axolotl, hérisson…"
     },
     "breed": {
-      "title": {
-        "breed": "Race",
-        "species": "Espèce"
-      },
       "question": {
         "breed": "Quelle est la race de votre animal ?",
         "species": "Quelle est l'espèce de votre animal ?"
@@ -1959,10 +1627,8 @@
       "note": "Facultatif. Certains pet-sitters n'acceptent que certaines races ou espèces : la connaître leur permet de répondre. Une race ne dit rien du comportement."
     },
     "about": {
-      "title": "Nom, âge et photo",
       "nameTitle": "Nom",
       "nameQuestion": "Comment s'appelle votre animal ?",
-      "nameRequired": "Indiquez le nom de votre animal.",
       "ageTitle": "Âge",
       "ageQuestion": "Quel âge a votre animal ?",
       "photoTitle": "Photo",
@@ -1981,16 +1647,11 @@
     },
     "location": {
       "intro": "ETHALA affiche d'abord les pet-sitters proches de la zone recherchée.",
-      "privacyInfo": "Si vous choisissez manuellement, ETHALA ne demande jamais votre position. Avec « À proximité de moi », la position de votre appareil sert à classer les pet-sitters pendant cette visite : elle n'est ni enregistrée ni envoyée, et seule une zone approximative (la wilaya) accompagne une demande.",
       "methodLabel": "Comment indiquer la zone ?",
-      "manual": "Sélectionner manuellement",
       "manualHint": "La wilaya, et la commune si vous le souhaitez.",
       "nearby": "À proximité de moi",
-      "nearbyHint": "Les pet-sitters les plus proches de vous d'abord.",
-      "askHint": "Votre navigateur va demander l'autorisation. Vous pouvez refuser et choisir manuellement.",
       "useMyPosition": "Utiliser ma position",
       "locating": "Localisation en cours…",
-      "found": "Position trouvée. Les pet-sitters seront classés du plus proche au plus loin de vous.",
       "retry": "Réessayer",
       "chooseManually": "Choisir manuellement",
       "error": {
@@ -2000,10 +1661,7 @@
         "unsupported": "Ce navigateur ne peut pas donner de position ici.",
         "outside": "Votre position semble hors d'Algérie. Choisissez la zone manuellement."
       },
-      "foundZone": "Zone approximative : {{wilaya}}",
-      "imprecise": "Position imprécise (± {{km}} km) : l'ordre restera approximatif.",
-      "notStored": "Non enregistrée, jamais montrée aux autres membres.",
-      "relocate": "Me relocaliser"
+      "imprecise": "Position imprécise (± {{km}} km) : l'ordre restera approximatif."
     },
     "care": {
       "see": "Voir les pet-sitters",
@@ -2014,31 +1672,28 @@
     }
   },
   "needs": {
-    "label": "Besoins",
     "labelInline": "Besoins :",
     "none": "Non renseigné par le propriétaire",
     "nothing": "Rien à signaler, selon le propriétaire"
   },
   "publish": {
     "title": "Publier votre demande de garde",
+    "submit": "Publier ma demande",
     "points": {
       "feed": "Votre demande apparaît dans le fil des pet-sitters proches.",
       "propose": "Les pet-sitters intéressés peuvent proposer leurs services.",
-      "choose": "Vous restez libre de choisir le pet-sitter qui vous convient — ou personne.",
-      "noBooking": "Publier ne réserve rien et ne confirme rien : ni réservation, ni paiement."
+      "choose": "Vous restez libre de choisir le pet-sitter qui vous convient — ou personne."
     },
     "previewTitle": "Ce que les pet-sitters verront",
     "needsShared": "Vos besoins et contraintes sont montrés.",
     "needsNothing": "« Rien à signaler » est indiqué.",
     "needsNone": "Aucun besoin renseigné.",
     "privacy": "Affiché comme {{name}}, avec la zone approximative seulement. Ni numéro, ni nom de famille, ni adresse.",
+    "privacyPrecise": "Affiché comme {{name}}, avec le point exact que vous avez choisi de partager. Ni numéro, ni nom de famille.",
     "back": "Retour",
     "duplicateTitle": "Vous avez déjà publié cette demande",
     "duplicateBody": "Le même animal, la même garde et les mêmes dates sont déjà ouverts aux propositions.",
-    "duplicateOpen": "Voir la demande publiée",
-    "demoTitle": "Publiée sur cet appareil uniquement",
-    "demoBody": "La demande rejoint le fil pet-sitter de ce navigateur — les exemples et votre propre espace pet-sitter. Personne d'autre ne la reçoit.",
-    "areaFromPosition": "{{area}} (zone approximative autour du lieu choisi)"
+    "duplicateOpen": "Voir la demande publiée"
   },
   "posts": {
     "example": "Exemple — aucun vrai propriétaire"
@@ -2070,8 +1725,6 @@
         "body": "Les propriétaires ne peuvent pas le trouver pour le moment. La page de votre candidature dit pourquoi et quoi faire avant de proposer."
       }
     },
-    "demoTitle": "Exemples et vos propres demandes",
-    "demoBody": "Exemples, plus vos propres demandes publiées sur cet appareil. Une demande compatible ne signifie pas que vous êtes disponible aux dates demandées.",
     "empty": {
       "title": "Aucune demande à afficher",
       "body": "Aucune demande publiée n'est ouverte pour le moment.",
@@ -2116,21 +1769,10 @@
     },
     "place": {
       "profile": "Ma zone ({{place}})"
-    },
-    "mini": {
-      "fits": "Correspond à votre profil",
-      "outside": {
-        "animal": "Animal hors de votre profil",
-        "service": "Garde que vous ne proposez pas",
-        "unavailable": "Dates déclarées indisponibles"
-      }
     }
   },
   "postDetail": {
-    "careTitle": "Garde et dates",
-    "area": "Zone : {{area}}",
     "by": "Publiée par {{name}}",
-    "factsTitle": "Ce que dit le propriétaire",
     "fitTitle": "Par rapport à votre profil",
     "serviceOk": "Vous proposez ce type de garde.",
     "notDeclaredBusy": "Vous n'avez pas déclaré ces dates indisponibles — ce n'est pas une confirmation de disponibilité.",
@@ -2146,10 +1788,6 @@
     "proposedTitle": "Proposition ajoutée",
     "proposedExample": "Proposition enregistrée.",
     "proposedOwn": "Elle apparaît dans votre espace propriétaire, dans Demandes › Reçues.",
-    "exampleTitle": "Demande d'exemple",
-    "exampleBody": "Aucun vrai propriétaire n'est derrière cette demande. Une proposition est gardée mais lue par personne.",
-    "ownTitle": "Votre propre demande",
-    "ownBody": "Publiée depuis votre espace propriétaire sur cet appareil : vous pouvez vous répondre pour essayer la boucle.",
     "cannot": {
       "notListed": "Votre profil doit être visible pour proposer.",
       "closed": "Cette demande n'accepte plus de propositions.",
@@ -2165,9 +1803,7 @@
     "messagePlaceholder": "Ex. J'ai déjà gardé un chien réactif ; pouvons-nous nous rencontrer avant ?",
     "rateTitle": "Votre tarif déclaré",
     "noRate": "Aucun tarif déclaré pour cette garde.",
-    "noPayment": "Proposer n'engage personne et ne demande aucun paiement.",
-    "submit": "Envoyer ma proposition",
-    "exampleBody": "C'est une demande d'exemple : votre proposition sera gardée, et aucun propriétaire ne la lira."
+    "submit": "Envoyer ma proposition"
   },
   "proposals": {
     "simulated": "Simulation — pet-sitter d'exemple"
@@ -2194,10 +1830,8 @@
     "withdrawBody_other": "Elle quitte le fil des pet-sitters. {{count}} propositions en attente seront closes.",
     "withdrawConfirm": "Retirer",
     "simTitle": "Outil de test — simulation",
-    "simBody": "Personne d'autre n'utilise cet appareil. Pour essayer d'accepter et de refuser, ajoutez une proposition écrite au nom d'un pet-sitter d'exemple dont le profil correspond. Elle est marquée comme simulation partout.",
     "simAction": "Simuler une proposition",
     "simNone": "Aucun pet-sitter d'exemple ne correspond à cette demande (animal, garde ou dates).",
-    "demoBody": "Cette demande et ses propositions n'existent que dans ce navigateur.",
     "rateRange": "Tarifs : de {{min}} à {{max}} {{unit}}",
     "otherProposals_one": "Autre proposition ({{count}})",
     "otherProposals_many": "Autres propositions ({{count}})",
@@ -2368,7 +2002,6 @@
     "administrative": "Wilaya et commune",
     "gps": "Position GPS",
     "map": "Choisir sur la carte",
-    "change": "Modifier le lieu",
     "confirm": "Confirmer le lieu",
     "mapInstruction": "Déplacez la carte pour placer le viseur sur le lieu souhaité. Utilisez le zoom pour affiner le choix.",
     "accuracy": "Précision GPS annoncée : {{meters}} m",
@@ -2433,14 +2066,11 @@
     "attribution": "Source de la carte"
   },
   "tracking": {
-    "title": "Suivi",
-    "demoTitle": "Démonstration locale.",
     "sitterChosen": "Votre pet-sitter",
     "sitterAddressed": "Demande adressée à",
     "profile": "Profil",
     "message": "Écrire",
     "rateNote": "Tarif affiché au moment de la demande.",
-    "factsTitle": "La demande",
     "careTitle": "Informations de garde",
     "petTitle": "Informations de l’animal",
     "step": {
@@ -2499,8 +2129,6 @@
     },
     "review": {
       "title": "Votre avis",
-      "simTitle": "Simulation.",
-      "simBody": "Cet avis reste dans ce navigateur et n’est envoyé à personne. Il apparaît sur le profil de {{name}} sur cet appareil uniquement, marqué comme avis laissé sur cet appareil.",
       "lead": "Comment s'est passée la garde avec {{name}} ?",
       "stars_one": "{{count}} étoile",
       "stars_many": "{{count}} étoiles",
@@ -2581,64 +2209,49 @@
     },
     "row": {
       "identity": {
-        "label": "Identité",
-        "hint": "Nom, prénom et date de naissance — privés"
+        "label": "Identité"
       },
       "contact": {
-        "label": "Contact",
-        "hint": "Téléphone et e-mail — privés"
+        "label": "Contact"
       },
       "area": {
-        "label": "Zone",
-        "hint": "Wilaya et commune — publiques après acceptation"
+        "label": "Zone"
       },
       "presentation": {
-        "label": "Présentation",
-        "hint": "Photo, phrase d’accroche et bio"
+        "label": "Présentation"
       },
       "services": {
-        "label": "Services et tarifs",
-        "hint": "Ce que vous proposez, le prix et la durée"
+        "label": "Services et tarifs"
       },
       "animals": {
-        "label": "Animaux acceptés",
-        "hint": "Catégories et nombre d’animaux"
+        "label": "Animaux acceptés"
       },
       "limits": {
-        "label": "Mes limites",
-        "hint": "Ce que vous ne pouvez pas accepter"
+        "label": "Mes limites"
       },
       "experience": {
-        "label": "Expérience",
-        "hint": "Ce que vous savez faire, en pratique"
+        "label": "Expérience"
       },
       "professional": {
-        "label": "Parcours professionnel",
-        "hint": "Déclaré, jamais vérifié"
+        "label": "Parcours professionnel"
       },
       "housing": {
-        "label": "Logement",
-        "hint": "Requis pour la garde chez vous"
+        "label": "Logement"
       },
       "care": {
-        "label": "Conditions de garde",
-        "hint": "Présence, alimentation, vétérinaire et urgence"
+        "label": "Conditions de garde"
       },
       "quiz": {
-        "label": "Évaluation",
-        "hint": "10 questions, en une seule fois"
+        "label": "Évaluation"
       },
       "documents": {
-        "label": "Pièce d’identité et selfie",
-        "hint": "Simulation avec des spécimens fictifs"
+        "label": "Pièce d’identité et selfie"
       },
       "rates": {
-        "label": "Tarifs et durées",
-        "hint": "Vos prix, dans les limites"
+        "label": "Tarifs et durées"
       },
       "availability": {
-        "label": "Disponibilités",
-        "hint": "Périodes que vous ne pouvez pas prendre"
+        "label": "Disponibilités"
       }
     },
     "next": {
@@ -2742,7 +2355,6 @@
       "phoneHelp": "Un numéro algérien, mobile ou fixe.",
       "email": "E-mail (facultatif)",
       "emailHelp": "Facultatif.",
-      "phoneNotVerified": "Prototype : votre numéro est enregistré sur cet appareil, il n’est pas vérifié et aucun SMS n’est envoyé.",
       "areaIntro": "Où vous proposez vos services. Après acceptation, les propriétaires verront ce lieu sur la carte et dans votre profil.",
       "areaPrivacy": "Une zone approximative suffit. La position précise n'est partagée que si vous la choisissez."
     },
@@ -2758,8 +2370,6 @@
       "history": "Historique",
       "byTeam": "par l’équipe ETHALA",
       "version": "version {{v}}",
-      "demoTitle": "Prototype : l’examen est simulé",
-      "demoBody": "Dans cette démonstration, l’examen se fait dans l’espace d’administration de démo, sur cet appareil. Aucune vérification réelle n’a lieu et aucun délai n’est garanti.",
       "publicProfile": "Mon profil public",
       "publicProfileHint": "Ce que verront les propriétaires une fois le profil activé. Une bio, une galerie et des préférences facultatives peuvent être ajoutées à tout moment.",
       "approvedApplication": "Ma candidature acceptée",
@@ -2794,7 +2404,6 @@
       "yourAnswer": "Votre réponse :",
       "rightAnswer": "La bonne réponse :",
       "backToApplication": "Revenir à ma candidature",
-      "notProof": "Cette évaluation aide l’équipe à comprendre comment vous réagiriez ; ce n’est pas une certification, et ETHALA ne la présente jamais comme telle.",
       "confirmSend": "Oui, valider",
       "notYet": "Pas encore",
       "confirmWarning": "Après cela, vos réponses ne pourront plus être modifiées.",
@@ -2812,7 +2421,6 @@
     "identity": {
       "title": "Pièce d’identité et selfie",
       "intro": "Une pièce d’identité et une photo de vous, séparée, que l’équipe compare à la main.",
-      "demoTitle": "Simulation : rien n’est capturé ni envoyé",
       "demoBody": "Utilisez uniquement les spécimens proposés. N’utilisez jamais une vraie pièce d’identité.",
       "typeLabel": "Quelle pièce d’identité ?",
       "type": {
@@ -2879,8 +2487,6 @@
       "withdraw": "Retirer ma candidature",
       "withdrawConfirm": "Confirmer le retrait",
       "withdrawWarning": "Retirer arrête l’examen. Vous pourrez renvoyer votre candidature plus tard.",
-      "demoTitle": "Prototype",
-      "demoBody": "L’envoi est simulé : rien ne quitte cet appareil. L’examen se fait dans l’espace d’administration de démo.",
       "afterTitle": "Pendant l’examen",
       "afterBody": "Vous pouvez compléter votre profil pendant l’examen de votre candidature. Vous pourrez l’activer une fois la candidature acceptée et le profil complet."
     },
@@ -2970,11 +2576,6 @@
       }
     },
     "saveContinue": "Enregistrer et continuer",
-    "servicesOnly": {
-      "title": "Les services que vous proposez",
-      "intro": "Choisissez ce que vous pouvez faire. L’équipe examine vos conditions de garde pour chaque service.",
-      "later": "Les prix et les durées se fixent après l’acceptation, avant d’activer votre profil."
-    },
     "experienceSpecies": {
       "required": "Choisissez au moins une espèce que vous connaissez."
     }
@@ -2983,7 +2584,6 @@
     "area": "Administration",
     "navLabel": "Administration",
     "skip": "Aller au contenu",
-    "banner": "Espace d’administration de démonstration : identités fictives, aucune authentification ni sécurité réelle. Les décisions ne s’appliquent qu’à cet appareil.",
     "signedInAs": "Connecté·e en tant que",
     "signOut": "Quitter la session admin",
     "nav": {
@@ -2997,8 +2597,6 @@
     "login": {
       "title": "Espace d’administration",
       "intro": "Examen des candidatures pet-sitter, gestion des profils acceptés et modération des avis.",
-      "demoTitle": "Démonstration sans sécurité",
-      "demoBody": "Il n’y a ni mot de passe ni authentification : choisissez une identité d’administrateur fictive. Cette session est séparée de votre compte et n’y donne aucun droit.",
       "choose": "Identité fictive",
       "fictional": "Administratrice ou administrateur fictif",
       "enter": "Ouvrir la session admin",

@@ -58,15 +58,6 @@ export type PortfolioActivity =
   | "play"
   | "careSetup";
 
-export const PORTFOLIO_ACTIVITIES: readonly PortfolioActivity[] = [
-  "walk",
-  "enrichment",
-  "homeStay",
-  "feeding",
-  "play",
-  "careSetup",
-];
-
 export type PortfolioItem = {
   id: string;
   sitterId: string;

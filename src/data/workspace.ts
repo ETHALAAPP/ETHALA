@@ -59,10 +59,6 @@ export function can(capabilities: AccountCapabilities, workspace: Workspace): bo
   return capabilities[workspace];
 }
 
-export function hasBothCapabilities(capabilities: AccountCapabilities): boolean {
-  return capabilities.owner && capabilities.sitter;
-}
-
 /**
  * The workspace a path belongs to, or `null` when the path is shared.
  *
@@ -100,11 +96,6 @@ export function workspaceForPath(pathname: string): Workspace | null {
 
 export function resolveWorkspace(pathname: string, active: Workspace): Workspace {
   return workspaceForPath(pathname) ?? active;
-}
-
-/** The other one. Used by the switch control, which must never be a no-op. */
-export function otherWorkspace(workspace: Workspace): Workspace {
-  return workspace === "owner" ? "sitter" : "owner";
 }
 
 /* Where each workspace BEGINS is not a constant: the sitter side begins at its

@@ -34,7 +34,8 @@ for (const intent of ["search", "publish"]) {
   await panel.locator(".step-actions button").click();
   if (intent === "publish") {
     await page.waitForURL("**panel=publish**");
-    await next.click();
+    /* Updated: the step that publishes says so. */
+    await panel.getByRole("button", { name: "Publier ma demande", exact: true }).click();
   }
   await page.waitForURL(url => !["care", "publish"].includes(url.searchParams.get("panel")));
   const url = new URL(page.url());

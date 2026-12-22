@@ -3,7 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 
-import { AnimalPortrait } from "@/components/illustrations/animals";
+import AnimalPicture from "@/components/illustrations/AnimalPicture";
 import { categoryText } from "@/components/request/pet-facts";
 import FlowScreen from "@/components/shared/FlowScreen";
 import { FieldShell } from "@/components/shared/fields";
@@ -93,7 +93,7 @@ export default function SitterPropose() {
         }
       >
         <div className="surface flex items-center gap-3.5 p-3.5">
-          <AnimalPortrait species={post.pet.species} className="size-14 shrink-0 rounded-[16%]" sizes="56px" />
+          <AnimalPicture species={post.pet.species} petId={post.petId} className="size-14 shrink-0 rounded-[16%]" sizes="56px" />
           <div className="min-w-0 text-sm">
             <p className="font-semibold text-foreground">
               <bdi>{post.pet.name}</bdi> · {categoryText(post.pet, t)}

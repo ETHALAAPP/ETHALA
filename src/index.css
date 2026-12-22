@@ -155,14 +155,6 @@
     --radius: 0.875rem;                 /* 14px — see the scale in tailwind.config.ts */
 
     /* The browser chrome colour (meta theme-color) follows --background. */
-    --sidebar-background: var(--background);
-    --sidebar-foreground: var(--foreground);
-    --sidebar-primary: var(--primary);
-    --sidebar-primary-foreground: var(--primary-foreground);
-    --sidebar-accent: var(--accent);
-    --sidebar-accent-foreground: var(--accent-foreground);
-    --sidebar-border: var(--border);
-    --sidebar-ring: var(--ring);
   }
 
   /* OWNER — warm beige ground, cream surfaces, warm hairlines and shadow. */
@@ -329,13 +321,6 @@
     width: min(190px, 100%);
   }
   .flow-steps .step-actions > :not(:first-child) { width: auto; }
-  .flow-steps .step-actions > .breed-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    width: 100%;
-  }
-  .breed-actions > button { width: min(190px, 100%); }
   @media (min-width: 1024px) {
     .flow-steps:not(.flow-wide) .step-actions { margin-inline-end: -206px; }
   }
@@ -436,9 +421,6 @@
 
 }
 
-/* ETHALA 1.0 — the welcome screen's one authored moment: the scene settles
-   (a slow 4% scale toward rest) while the promise rises into place. Seen
-   once per device; reduced motion collapses both to their end state. */
 
 /* ETHALA 1.0 — a day the sitter DECLARED unavailable: terracotta hatching
    on its soft ground (with a strike-through and a name in the markup — never

@@ -1,6 +1,6 @@
 ---
 name: ETHALA
-description: Pet-sitting marketplace for Algeria, mobile-first, in French, Arabic and English. One terracotta thread joins owner, animal and sitter.
+description: Pet-sitting marketplace for Algeria, mobile-first, in French, Arabic and English. One map, one marker, one card loop and one motion scale for both spaces.
 colors:
   paper: "#F5F3EF"
   ink: "#18211F"
@@ -236,14 +236,14 @@ components:
     typography: "{typography.label}"
     rounded: "{rounded.full}"
     height: "20px"
-  cartouche:
+  map-pin:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.card}"
+    rounded: "{rounded.full}"
+    height: "44px"
+  map-pin-open:
     backgroundColor: "{colors.card}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.full}"
-    padding: "6px 12px 6px 7px"
-    height: "48px"
-  cartouche-hot:
-    backgroundColor: "{colors.secondary}"
   rail-current:
     backgroundColor: "{colors.secondary}"
     rounded: "{rounded.2xl}"
@@ -276,10 +276,12 @@ components:
 
 # Design System: ETHALA
 
-This file documents the ETHALA 1.5 « Le Fil » system **as it exists in the
-code**. The technical sources are `src/index.css` (the `[data-space]` token
+This file documents the ETHALA system **as it exists in the code**: the 1.5
+system, then the harmonisation that followed the later visual changes (shared
+map and markers, card loop, view memory, motion scale). The technical sources are `src/index.css` (the `[data-space]` token
 blocks, the component layer, the map markers, the reduced-motion rules),
-`tailwind.config.ts` (`theme.extend`), `src/lib/utils.ts` (the `cn` merge
+`tailwind.config.ts` (`theme.extend`), `src/lib/motion.ts` (the motion scale),
+`src/lib/utils.ts` (the `cn` merge
 groups for the custom type sizes and shadows) and
 `src/components/entry/entry.css` (the entry surface).
 
@@ -295,16 +297,16 @@ the Gate B dossier, this file says what shipped and marks the difference.
 
 ## Overview
 
-**Creative North Star: "Le Fil"**
+**What replaced « Le Fil ».** Version 1.5 drew one terracotta thread on the
+entry. The entry now has its own picture and paw wallpaper, and the drawn
+thread and its tick are gone from the code. What stays of it is the **rail**,
+a line of knots that says where a sequence stands (the admission hub, request
+tracking, the sitter's start, the booking steps).
 
-One terracotta thread joins the owner, the animal and the sitter. It is drawn
-in full exactly once, on the entry, where it falls from a woman's hand,
-makes one loop, reaches the owner's bowl and ends in the sitter's scoop. On
-the screens where people work it survives only in two small forms: the
-**tick**, a short end of thread beside an ink-outlined selection (a list row,
-a map cartouche), and the **rail**, a vertical line of knots that says where
-a sequence stands (the admission hub, request tracking, the sitter's start).
-Everywhere else there is no thread.
+**What holds the app together now** is that the same thing always behaves the
+same way, in both spaces: one map (`docs/MAP-AND-LOCATION.md`), one marker,
+one loop of cards, one back control, one skeleton per screen shape, one motion
+scale, and a screen found again as it was left.
 
 Underneath, the 1.0 grammar holds. One design system, three grounds: the
 owner space on warm beige with cream surfaces, the sitter space on pastel
@@ -312,7 +314,7 @@ sage with near-white surfaces, and the door into both (welcome, sign-in,
 account opening, the admin demo) on neutral paper. Components read the same
 tokens; one attribute on `<html>` swaps them. Colour does a few precise jobs:
 deep teal `#0B4B46` is the only thing you press and it is always a pill;
-terracotta `#A84F32` is the thread, its knots and ticks, people, restrictions
+terracotta `#A84F32` is the rail's knots, people, restrictions
 and the action that ends something; counts are ink; a selection is an ink
 outline. One family, Readex Pro, carries Latin and Arabic.
 
@@ -325,15 +327,15 @@ actions carry a full-weight `DemoNotice`.
 **Key Characteristics:**
 - Three grounds by space: owner beige `#F5E7D6` / cream `#FFF9F2`, sitter sage `#E3EEE9` / `#F7FBF9`, neutral paper `#F5F3EF` on entry, sign-in and admin.
 - Deep teal `#0B4B46` is the only action colour and every action is a pill.
-- Terracotta `#A84F32` is the thread grammar (thread, knot, tick, rail progress) and the ending action; never a selection or a link on its own.
+- Terracotta `#A84F32` is the rail's grammar (knot, progress) and the ending action; never a selection or a link on its own.
 - Counts and badges are ink; selection is an ink outline plus `aria-current` / `aria-pressed`.
 - Readex Pro Variable, self-hosted, one family for both scripts; a bold/light split display on the entry only.
-- Persuade (entry) gets the drawn thread and editorial chapters; Operate screens get only the tick and the rail.
+- Persuade (entry) gets the picture, the paw wallpaper and editorial chapters; Operate screens get only the rail.
 - Provenance bylines instead of badges; demo notices at full weight; no read receipts.
 
 ## Colors
 
-One deep teal to press, terracotta for the thread and for endings, ink for
+One deep teal to press, terracotta for the rail and for endings, ink for
 counts and selections, and a ground that tells the person which space they
 are in. All values are HSL triplets in `src/index.css`; the frontmatter gives
 their hex.
@@ -352,14 +354,13 @@ their hex.
 - **On-Teal Text** (`primary-on-deep`): secondary text on a teal field (7.6:1).
   `primary-deep` is only an alias of `primary`.
 
-### Secondary: terracotta and the thread
+### Secondary: terracotta
 - **Terracotta** (`brand`, exact triplet `14.75 54.1% 42.7%`): 5.5:1 on white,
   4.5:1 on owner beige, 4.6:1 on sitter sage. Carries:
-  - **The thread** (`--thread`, an alias of `--brand`): the entry's drawn line
-    (3px, round caps), the rail's reached segments (3px) and its done and
-    current knots, and the **tick** (22 × 3px) beside a selection.
+  - **The rail** (`--thread`, an alias of `--brand`): its reached segments
+    (3px, round caps) and its done and current knots.
   - **People and restrictions**: monogram tiles (`brand-soft` ground,
-    terracotta initials, also on map cartouches), the profile's limits, the
+    terracotta initials), the profile's limits, the
     hatching of declared-unavailable days (`.calendar-unavailable`).
   - **The ending action**: the trigger is terracotta text on a ghost pill
     (`ENDING_ACTION`, `brand-soft` on hover); the commit inside its
@@ -392,13 +393,13 @@ directly for the one surface that paints both: the entry's two chapters.
   badge, and the selection outline (`--select-outline`, an alias of ink).
 - **Secondary Text** (`muted-foreground`): 5.5:1 or better on every ground.
 - **Quiet Fill** (`secondary` / `secondary-hover`): secondary and ghost hovers,
-  the List/Map track, the current rail step's tint, a hot cartouche, the
+  the List/Map track, the current rail step's tint, the
   ended statuses, drafts, the full DemoNotice's icon tile.
 - **Muted** (`muted`): inset tiles and the other person's bubble.
 - **Hairline** (`border`): decorative separation between open sections and
   inside cards; never the only edge of a control.
 - **Control Edge** (`--input-edge`, read by `--input`): the boundary of
-  inputs, unselected chips, outline pills, cartouches and the unreached rail
+  inputs, unselected chips, outline pills and the unreached rail
   segment; at least 3:1 on its own ground and surface in each space.
 - **Track** (`track`): progress, slider, switch-off, sheet handle.
 - **Shadow tint** (`--shadow`): ink on neutral, a warm brown on owner, a deep
@@ -412,8 +413,8 @@ directly for the one surface that paints both: the entry's two chapters.
 **The One Action Colour Rule.** Deep teal is the only colour that means "press
 this", and it is always a pill.
 
-**The Thread Is Not A Signal Rule.** Terracotta thread, knots and ticks are
-decorative (`aria-hidden`). A tick or knot is never the only cue: the
+**The Knot Is Not A Signal Rule.** Terracotta knots and segments are
+decorative (`aria-hidden`). A knot is never the only cue: the
 selection carries its ink outline and ARIA state, the step carries its words.
 Terracotta never marks a selection alone and is never a link.
 
@@ -461,9 +462,9 @@ never a colour.
 - **Body** (`base`, 400, 16px, 1.625): prose, held to 56 to 70ch.
 - **UI** (15px, 1.4): the workhorse for controls, chips, option rows,
   messages, rail hints.
-- **Meta** (`sm`, 14px): secondary lines, rail state words, cartouche names.
+- **Meta** (`sm`, 14px): secondary lines, rail state words, pin names.
 - **Caption** (13px, 1.4): provenance bylines, units, legends, compact
-  notices, cartouche communes.
+  notices, pin areas.
 - **Label** (`xs`, 12px, bold): graphic labels only (tab labels, counts,
   initials), never running text. 12px is the floor.
 - `display` / `display-lg` remain in the config with no call site.
@@ -499,8 +500,10 @@ Mobile-first, one column at 390px; content measures on Operate screens, a
   rises above its copy.
 - **Owner discovery** (`OwnerExplore`): from `lg` a 12-column grid with a 32px
   gap, the list in 5 columns and the map in 7, the map sticky under the top
-  bar at `calc(100dvh - 6.5rem)` (at least 28rem). Below `lg`, list or map
-  through the List/Map switch.
+  bar. The card loop, the map and an animal's panel share one frame
+  (`--explore-top`), so switching view never moves the stage. Below `lg`, list
+  or map through the List/Map switch, whose labels give way to their icons
+  under 360px.
 - **Measures:** flow steps 560px (720px wide); forms and the profile reading
   column 720px; message threads 640px; results and profile frames 1120px.
 - **Top bar:** sticky, 56px (72px from md), on the opaque ground of the space
@@ -519,8 +522,7 @@ is tinted from the space's `--shadow`. Resting surfaces carry `card`,
 card-coloured controls on the ground carry `pill`, only what floats carries
 `raised`. Structure is reached in order: spacing, type, open sections with a
 hairline, a surface on the ground, real elevation. On the entry, depth is
-layering: grounds, then the thread, then the pictures, then opaque copy
-blocks and controls, so the thread passes behind every word.
+layering: grounds, then the pictures, then opaque copy blocks and controls.
 
 ### Shadow Vocabulary
 - **Card** (`0 1px 2px hsl(var(--shadow) / 0.05), 0 8px 24px -6px hsl(var(--shadow) / 0.08)`): every resting `.surface`.
@@ -528,7 +530,8 @@ blocks and controls, so the thread passes behind every word.
 - **Raised** (`0 2px 6px hsl(var(--shadow) / 0.06), 0 18px 40px -10px hsl(var(--shadow) / 0.22)`): the mobile tab bar, popovers, sheets, the brief capsule; a pressable card on hover with a fine pointer.
 - **Chrome top** (`0 -10px 24px -14px hsl(var(--shadow) / 0.18)`): the top edge of a pinned bottom bar.
 - **Chrome bottom** (`0 1px 0 0 hsl(var(--border))`): a hairline under chrome.
-- Map cartouches carry their own edge-plus-shadow (`inset 0 0 0 1px` control edge, `0 2px 8px` ink at 12%) because they sit on a map, not a ground.
+- Map pins carry their own edge-plus-shadow because they sit on a map, not a ground.
+- **Veil:** a sheet or a dialog darkens the page by ink at 40%, including the strip kept for the scrollbar (`html:has([data-scrim])`), so no light edge stays beside it.
 
 ### Named Rules
 **The One Idea Per Card Rule.** Never a card inside a card. Inside a card, a
@@ -549,19 +552,17 @@ the entry copy block), `xl` 22px (cards, option rows, the full DemoNotice),
 `2xl` 28px (message bubbles, rail steps, compact notices, phone entry
 chapters), `3xl` 36px (desktop entry chapters, sheets, the composer, the
 admission stage card), and `full` for every button, chip, badge, tab,
-cartouche, capsule, avatar and icon tile.
+pin, capsule, avatar and icon tile.
 
-The thread's forms: a 3px round-capped line; a 16px knot (a 5-radius ring,
+The rail's forms: a 3px round-capped line; a 16px knot (a 5-radius ring,
 2px stroke) that is filled when done, half-filled from below when current,
-and an empty `rail-locked` ring when upcoming; a 22 × 3px tick that grows
-from its start edge. Message bubbles cut one logical corner to `md` on the
+and an empty `rail-locked` ring when upcoming. Message bubbles cut one logical corner to `md` on the
 writer's side.
 
 **The Pill Rule.** Every action is a capsule. One shape for everything
 pressable means the eye learns it once.
 
-**The Round Tile Rule.** Icons and portraits sit in circles: 32px in
-cartouches, 40px in list rows, 44px in option rows and explore rows, 64px
+**The Round Tile Rule.** Icons and portraits sit in circles: 40px in list rows, 44px in option rows and explore rows, 64px
 in empty states.
 
 ## Components
@@ -603,14 +604,19 @@ trigger of an ending.
   Selected: 2px inset teal ring, the tile turns teal, the radio fills with a
   check. Disabled options stay visible with a dashed edge and say why.
 
-### Selection on objects (Le Fil)
-A chosen **object** (an explore list row, a map cartouche, an animal card, a
-Messages conversation, a Paramètres section, an admin nav item) carries the
-**ink outline** (`--select-outline`, 1.5 to 2px inset) plus `aria-current`
-or `aria-pressed`; in the list↔map pair it also gets the terracotta **tick**
-(`Tick.tsx`, hidden in forced colours, where the outline already speaks).
-Hover is a lighter edition: a `secondary` fill and a 1.5px ink edge, no
-tick. Animal cards add an ink count pill with a check.
+### Selection on objects
+A chosen **object** (an animal card, a Messages conversation, a Paramètres
+section, an admin nav item) carries the **ink outline** (`--select-outline`,
+1.5 to 2px inset) plus `aria-current` or `aria-pressed`. In the card loop the
+front card is the selection: real size, full contrast, `aria-pressed`, and its
+pin open on the map. Hover is a lighter edition: a `secondary` fill, behind
+`(hover: hover) and (pointer: fine)`.
+
+### One main action
+A screen or a step has one filled teal pill. What is secondary is an outline,
+a text action or a menu; what is rarely needed is revealed on request
+(a filter's detail, an animal's optional answers, a request's history). A card
+has one main action too: the rest of it opens the same thing.
 
 ### Segmented views
 `Segmented.tsx`: the one control for two or three views of one place
@@ -678,32 +684,42 @@ column. Knot states:
   (teal-ringed outline). The signature picture (`welcome-woman-*`, the woman
   with her dog and cat) whole at the inline end above the fold. A skip link
   to the journeys.
-- **Journeys** (`JourneyChapters`, also the `/start` fallback without the
-  thread): « Par quoi commencer ? », then the owner chapter on beige and the
+- **Journeys** (`JourneyChapters`, also the `/start` fallback): « Par quoi commencer ? », then the owner chapter on beige and the
   sitter chapter on sage, `3xl` corners (`2xl` on phones), staggered. Each
   chapter's **only** control is the 56px teal arrow named by its title
   (hover nudges the arrow 3px; it mirrors in Arabic). Copy blocks are opaque
   in their chapter's ground, only as wide as their words. Pictures are
   decorative and never mirror.
-- **The thread** (`use-entry-thread.ts`, `thread-geometry.ts`): one SVG path,
-  `aria-hidden`, under the pictures and copy. Built from the pictures' real
-  positions (anchors: her hand, the bowl, the scoop) with one prolate-cycloid
-  loop; rebuilt on resize, font and image load without restarting a running
-  draw. Arabic mirrors the geometry, never the art. See Motion.
 
-### Map cartouches (owner discovery)
-`MapCartouches.tsx`, placed by `cartouche-layout.ts` in screen space at rest
-(at the point, one row above, one below, pulled inside, else grouped) and
-following the camera by projection. A cartouche is a 48px card pill: a 32px
-terracotta-tint monogram, name (14px semibold) over commune (13px muted), a
-hairline, then the asked rate (tabular) and the food icon. Its accessible
-name spells every fact. States: **hot** (hover from map or list) `secondary`
-fill and a 1.5px ink edge; **selected** a 2px ink edge, `aria-pressed` and
-the tick at its start side. A **group** shows an ink 32px tile with a people
-icon, « N pet-sitters », the communes and the price span; it opens as a
-stack (a `rounded-[1.75rem]` card of the same cartouches) by click, Enter or
-Space, Escape returns to the group; a phone never opens one unasked. No
-detail cards on the map: details stay in the list.
+### The map and its pins
+`Explorer.tsx`, `MapPins.tsx`, `map.css`. One basemap, OpenStreetMap Standard,
+for every map. One 44px teal pin with a point that marks the place exactly:
+the species' illustration in the sitter's space, the pet-sitter's role icon in
+the owner's. Selecting it, or its card, approaches the place, opens the pin on
+its name and area with the Back button's own expansion (`--motion-reveal`),
+and brings the card to the front of the loop. Pins that would cover each other
+become one, with their number, and open as a list. A place given
+approximately is drawn with its area. The person's own place is a small
+distinct marker, never a pin. On a phone a selection stays on the map, with a
+row under it to go to the card or the profile.
+
+### The card loop
+`use-sitter-loop.ts`. The infinite stack shared by the pet-sitters, the
+requests and the animals. Wheel, drag, arrows and a click move it with one
+deceleration (`settle`, 335ms), retargeted from where it stands. The card left
+in front is remembered.
+
+### Found as it was left
+`src/lib/view-memory.ts`, `ProfileRouter.tsx`. A tab of the bar, a space
+switch, Back and a reload bring a screen back with its address (filters, view,
+open panel), its scroll, its front card and its map camera. A plain link is a
+new visit and starts at the top. The current tab tapped again scrolls to the
+top. What was typed is a draft and outlives the browser tab.
+
+### Skeletons
+`RouteLoading.tsx`. Each screen shape has its own skeleton, on the space's own
+ground, shown only when the wait is felt; the content replaces it in place,
+with no white screen and no jump. A map shows its land colour under its tiles.
 
 ### Navigation
 - **Mobile tab bar** (`WorkspaceNav.tsx`): a floating card pill inset 12px,
@@ -715,20 +731,19 @@ detail cards on the map: details stay in the list.
   colour, « 9+ » above nine), spoken in the tab's name. Four equal shares
   whatever the text size: a label too long for its share ends in « … »;
   the tab's name is unchanged.
-- **Header** (`Header.tsx`), from md: **no Accueil tab**. From lg the
+- **Header** (`Header.tsx`), from md: the same four tabs. From lg the
   tabs sit at the true centre of the bar; between md and lg they are centred
   in the room the wordmark group leaves (a true centre left that group
   ~170px at 768, and a back control, the lockup and the space badge ran
-  under the tabs). The wordmark is
-  Accueil: it links where the Accueil tab goes and, when Accueil is the
-  current place, carries `aria-current="page"` and the `primary-soft` tint.
-  The other destinations sit in one centred card pill (`pill` shadow), 44px
+  under the tabs). The wordmark is not a
+  link: Accueil has its tab. The tabs sit in one centred card pill (`pill` shadow), 44px
   items, the current one on a `primary-soft` capsule with a teal semibold
   label; a count sits inline after its label as a 20px ink pill.
 - **Flow screens** (`FlowScreen.tsx`): no site chrome, a sticky bar with back
   and progress, the action bar pinned.
 - **Back button** (`BackButton.tsx`): one 44px card round pill with a
-  mirrored arrow at the inline start of the top bar.
+  mirrored arrow at the inline start of the top bar. With a mouse it opens on
+  its name (`ExpandingButton`, 190ms); map pins use the same expansion.
 - **Large text:** the top bar and the entry bar are size containers. Below
   16.5em of bar the space badge keeps its pictogram only; below 16em, on a
   screen with a back control, the wordmark gives way to the mark (named
@@ -761,38 +776,39 @@ read receipt. Conversations / Notifications is a stretched `Segmented`; the
 current conversation on desktop carries the ink outline.
 
 ### Motion
-- **Easing:** `ease-out` `cubic-bezier(0.23, 1, 0.32, 1)` for UI;
-  `ease-in-out` `cubic-bezier(0.77, 0, 0.175, 1)`; `ease-drawer`
-  `cubic-bezier(0.32, 0.72, 0, 1)` for sheets; `ease-draw`
-  `cubic-bezier(0.65, 0, 0.35, 1)` (`DRAW_EASING`) for the entry thread only,
-  never a UI transition; `FALL_EASING` = the `ease-out` curve, for the
-  thread's first fall.
-- **The thread draw:** stroke-dashoffset on a `pathLength=1` path via WAAPI.
-  On load, 160ms into the hero picture's rise (an animation `delay`, not a
-  timer), it falls decelerating to just above the fold; then it draws to the
-  end of the loop when the journeys heading arrives, to the bowl with the
-  owner chapter, into the scoop with the sitter chapter
-  (IntersectionObserver, -22% bottom margin). Each section takes 420 to
-  1100ms (`drawMs`: 1.5s for the whole thread, clamped), retargeted from
-  where it stands, never restarted. Once per session (`sessionStorage`
-  `ethala.entry.thread`). A reader who scrolls past the sitter chapter finds
-  it whole.
+One scale, in `src/index.css` for CSS and `src/lib/motion.ts` for scripts.
+Choose by what the interaction is, never by taste.
+
+| Token | Value | For |
+| --- | --- | --- |
+| `--motion-press` | 150ms, `--ease-out` | a control answering a press or a hover |
+| `--motion-reveal` | 190ms, `--ease-move` | a control opening on its own name: Back, a map pin |
+| `--motion-panel` | 300ms, `--ease-move` | something unfolding or sliding in place: a disclosure, a tab's capsule, a step |
+| card loop | 335ms, cubic out | the infinite stack |
+| `--motion-page` | 360ms, `--ease-move` | one screen replacing another |
+| `--motion-sheet` | 430ms, `--ease-move` | a large surface arriving over the screen |
+
+- **Direction:** screens push along the reading axis, forward from the inline
+  end and back from the inline start, whether Back is a button, the browser or
+  a link such as « Modifier ». Steps inside one panel are stacked: the next
+  rises from below, the previous comes back from above. Arabic mirrors the
+  horizontal axis only.
+- **Interruptible:** what can be triggered twice quickly is a transition, or a
+  script that starts from the state on screen. Keyframes are for arrivals.
+  The second half of a double click never acts on the screen just opened.
+- **Large surfaces** use `--ease-drawer`, a line being drawn `--ease-draw`.
 - **Picture rise:** the entry pictures start 12px low and rise over 560ms
   (opacity 0.55 → 1 for the chapter art, 420ms); they are never hidden.
-- **Press:** `scale(0.97)` for buttons, chips, cartouches and the journey
+- **Press:** `scale(0.97)` for buttons, chips, pins and the journey
   arrow; `0.98` for pressable cards; `0.99` for option rows and the brief
   capsule.
-- **Durations:** press 150ms; state changes 150 to 220ms; `page-in` (a 6px
-  rise from opacity 0.01, 220ms, fill `backwards` so no transform lingers on
-  the page); `scale-in` 180ms; `pop` 180ms for checks and counts; the tick
-  200ms; sheets 300ms in, 200 to 250ms out.
+- **Small arrivals:** `fade-in` 220ms, `scale-in` and `pop` 180ms, exits faster than entrances.
 - **Reduced motion:** the device setting and ETHALA's own preference
   (`html.reduce-motion`, Paramètres › Préférences) collapse every animation
-  and transition to 0.01ms (not `none`, so Radix still receives
-  `animationend`). WAAPI is outside that rule, so the thread hook reads both
-  settings itself and draws the thread at rest; it also rests without
-  IntersectionObserver or WAAPI. Pictures do not rise; the map eases with a
-  zero duration.
+  to 0.01ms (not `none`, so Radix still receives
+  `animationend`) and keep a transition on `opacity` and `visibility` only.
+  Scripts ask `motionReduced()`. Pictures do not rise; the map jumps to its
+  place.
 
 ### Accessibility, RTL and forced colours
 - Every target is at least 44px; tabs 56px; journey arrows 56px.
@@ -800,16 +816,16 @@ current conversation on desktop carries the ink outline.
   1280, causes no horizontal scroll and leaves every control on screen or
   in a scrolling row (Phase 12 check on ten screens, fr and ar). Long words
   in narrow rows may break (`break-words`, `hyphens-auto`).
-- Selection is never colour alone: outline or ring, check or tick, weight,
+- Selection is never colour alone: outline or ring, check, size, weight,
   and `aria-current` / `aria-pressed` / `aria-selected`.
 - Arabic sets `<html dir="rtl">`; layout uses logical properties; directional
   icons flip; `--nav-dir: -1` reverses the tab capsule. Geography and art
-  never mirror; the words inside a cartouche follow the page.
+  never mirror; the words inside a pin follow the page.
 - User text is isolated with `<bdi>` or `dir="auto"`.
 - **Forced colours:** pills keep their transparent border; button focus is an
   outline; rail knots and segments use `CanvasText` / `GrayText` / `Canvas`;
-  the tick is hidden; the entry arrow gets a 2px `LinkText` border, chapters
-  a 1px `CanvasText` border, the thread turns `GrayText`; a nested notice
+  the entry arrow gets a 2px `LinkText` border, chapters a 1px `CanvasText`
+  border; a nested notice
   regains a 1px outline.
 - No dark mode: there is deliberately no `.dark` palette.
 
@@ -819,10 +835,10 @@ current conversation on desktop carries the ink outline.
 - **Do** read `--background` / `--card` / `--border` / `--secondary` / `--shadow` / `--input-edge` and let `html[data-space]` choose the ground; only the entry chapters address `owner` / `sitter` directly.
 - **Do** make every action a pill, and make deep teal `#0B4B46` the only filled action colour on a screen.
 - **Do** give an ending (cancel, withdraw, refuse, suspend) a terracotta ghost trigger and a `ConfirmAction tone="brand"` dialog whose commit is the filled `ending` pill.
-- **Do** mark a chosen object with the ink outline (`--select-outline`, 1.5 to 2px) plus `aria-current` or `aria-pressed`, and add the terracotta tick only in the list↔map pair.
+- **Do** mark a chosen object with the ink outline (`--select-outline`, 1.5 to 2px) plus `aria-current` or `aria-pressed`.
 - **Do** draw counts as ink pills and say them in words in the accessible name.
 - **Do** use the Rail for any sequence of steps, with a word for every state.
-- **Do** keep the full thread to Persuade surfaces, one per surface, `aria-hidden`, behind every word, at rest under reduced motion.
+- **Do** take a duration and an easing from the motion scale, and reuse the animation of the interaction that already does the same thing.
 - **Do** register any new type size or shadow key in `src/lib/utils.ts` as well as `tailwind.config.ts`.
 - **Do** write French with a no-break space before `: ; ? !` and inside « ».
 - **Do** give every claim about a sitter a `ProvenanceLabel` and every simulated action a full-weight `DemoNotice` (`nested` inside a card).
@@ -831,10 +847,10 @@ current conversation on desktop carries the ink outline.
 ### Don't:
 - **Don't** use terracotta, `brand-soft`, sand or sky for a primary action, a focus ring, a link or a selection on its own.
 - **Don't** draw a teal count badge: counts are ink.
-- **Don't** put the thread on an Operate screen beyond the tick and the rail, or let it cross a word or a control.
+- **Don't** start a map, a marker or a card stack of your own: pass items to `Explorer`.
 - **Don't** use destructive red for an ending; red is for destruction and errors.
 - **Don't** nest a card inside a card; inside a card use a tint.
-- **Don't** put detail cards or popups on the map; the list holds the details.
+- **Don't** put detail cards on the map: the pin says the name and the area, the list holds the details.
 - **Don't** render a trust badge, public rating, verified mark, response time, online dot, payment total or booking calendar; there is no mechanism behind any of them.
 - **Don't** show "sent", "delivered", "read" or "seen" in Messages, or "available" for a sitter who has not declared themselves busy.
 - **Don't** use uppercase or letter-spacing on running labels, a second typeface, or text below 12px.

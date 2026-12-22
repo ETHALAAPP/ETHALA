@@ -6,7 +6,7 @@ import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } 
 import { ArrowUp, CalendarDays, MapPin, UserRound } from "lucide-react";
 
 import { CARE_ICON } from "@/components/icons/domain-icons";
-import { AnimalPortrait } from "@/components/illustrations/animals";
+import AnimalPicture from "@/components/illustrations/AnimalPicture";
 import MessageBubble from "@/components/messages/MessageBubble";
 import BackButton from "@/components/shared/BackButton";
 import { TOP_BAR, TOP_BAR_ROW } from "@/components/shared/top-bar";
@@ -343,7 +343,7 @@ function ConversationBody({ model }: { model: ConversationModel }) {
       <section aria-label={t("messages.thread.contextTitle")} className="surface p-3.5">
         <div className="flex items-center gap-3.5">
           {context.pet ? (
-            <AnimalPortrait species={context.pet.species} className="size-12 shrink-0 rounded-[16%]" />
+            <AnimalPicture species={context.pet.species} petId={context.pet.id} className="size-12 shrink-0 rounded-[16%]" />
           ) : (
             <span aria-hidden="true" className="size-12 shrink-0 rounded-[16%] bg-secondary" />
           )}

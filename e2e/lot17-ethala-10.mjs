@@ -1,5 +1,5 @@
 /* Shared explorer and feed regression checks. Map resources are mocked here.
-   The separate OpenFreeMap smoke exercises the live service. */
+   The separate OpenStreetMap smoke (`osm-smoke.mjs`) exercises the live service. */
 import { ACCOUNT, BASE, check, clean, done, isoIn, mockMapTiles, open, publishedSitter, seedState } from "./lib.mjs";
 
 const owner = () => seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false } });
@@ -116,7 +116,8 @@ const lone = (page) => page.locator("[data-pin]:not([aria-hidden]):not([data-pin
   await page.goBack();
   await picked.waitFor();
   check("map: back from the profile, the same sitter is still selected (D10)", await picked.locator("h2 button").getAttribute("aria-pressed") === "true");
-  check("map: …and focus is on the link that was followed", await page.evaluate(() => document.activeElement?.tagName === "A" && document.activeElement.getAttribute("href")?.startsWith("/sitters/")));
+  /* Given back on the frame after the return. */
+  check("map: …and focus is on the link that was followed", await page.waitForFunction(() => document.activeElement?.tagName === "A" && document.activeElement.getAttribute("href")?.startsWith("/sitters/"), null, { timeout: 2000 }).then(() => true, () => false));
   check("map → list: the same results", (await names(page)).join("|") === listNames.join("|"));
   check("map: no page errors", page.errors.length === 0, page.errors.join(" | "));
   await context.close();

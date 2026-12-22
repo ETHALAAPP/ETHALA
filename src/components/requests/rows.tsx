@@ -6,7 +6,7 @@ import RequestCardLink from "./RequestCardLink";
 import { ChevronDown, MessageCircleQuestion } from "lucide-react";
 
 import { CARE_ICON } from "@/components/icons/domain-icons";
-import { AnimalPortrait } from "@/components/illustrations/animals";
+import AnimalPicture from "@/components/illustrations/AnimalPicture";
 import { KindTag } from "@/components/posts/post-ui";
 import { postStatusKey, proposalStatusKey, requestStatusKey } from "@/components/posts/post-status";
 import StatusBadge from "@/components/shared/StatusBadge";
@@ -38,7 +38,7 @@ export function DirectRequestRow({ request, to, who }: { request: CareRequest; t
   return (
     <li>
       <RequestCardLink card={`request-${request.id}`} to={to} className={ROW}>
-        <AnimalPortrait species={request.pet.species} className="size-12 shrink-0 rounded-[16%]" sizes="48px" />
+        <AnimalPicture species={request.pet.species} petId={request.pet.id} className="size-12 shrink-0 rounded-[16%]" sizes="48px" />
         <span className="min-w-0 flex-1">
           <span className="block break-words text-name font-semibold text-foreground">
             <bdi>{request.pet.name}</bdi>
@@ -80,7 +80,7 @@ export function PostRow({ post, to }: { post: CarePost; to: string }) {
   return (
     <li>
       <RequestCardLink card={`post-${post.id}`} to={to} className={ROW}>
-        <AnimalPortrait species={post.pet.species} className="size-12 shrink-0 rounded-[16%]" sizes="48px" />
+        <AnimalPicture species={post.pet.species} petId={post.petId} className="size-12 shrink-0 rounded-[16%]" sizes="48px" />
         <span className="min-w-0 flex-1">
           <span className="block break-words text-name font-semibold text-foreground">
             <bdi>{post.pet.name}</bdi>
@@ -128,7 +128,7 @@ export function ProposalRow({
   return (
     <li>
       <RequestCardLink card={`proposal-${proposal.id}`} to={to} className={ROW}>
-        {post && <AnimalPortrait species={post.pet.species} className="size-12 shrink-0 rounded-[16%]" sizes="48px" />}
+        {post && <AnimalPicture species={post.pet.species} petId={post.petId} className="size-12 shrink-0 rounded-[16%]" sizes="48px" />}
         <span className="min-w-0 flex-1">
           <span className="block break-words text-name font-semibold text-foreground">
             <bdi>{name}</bdi>

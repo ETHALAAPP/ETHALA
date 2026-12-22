@@ -1,26 +1,79 @@
-# Map setup and location privacy
+# Map setup and location
 
-The owner explorer, sitter feed and manual picker load the same MapLibre GL JS renderer on demand. The style is configured in `src/components/explore/map-support.ts` and defaults to [OpenFreeMap Positron](https://tiles.openfreemap.org/styles/positron). No API key is needed. Positron keeps its original colors and attribution. The camera is bounded around Algeria with margin for context. List and map use the same filtered results, and the list remains usable if the style or renderer fails.
+Every map in ETHALA — the owner's Explorer and results, the sitter's feed, the place pickers — is the same component (`ExploreMap` → `MapLibreMap`), the same basemap and the same markers. A screen says what to show; it never configures a map.
 
-## Selecting a location
+| Concern | Only place it is decided |
+| --- | --- |
+| Basemap, attribution, bounds, zoom levels, approach on a selection | `src/components/explore/map-config.ts` |
+| Live map instances, kept between screens | `src/components/explore/map-pool.ts` |
+| Markers: shape, opening, own place | `src/components/explore/MapPins.tsx`, `pin-layout.ts`, `map.css` |
+| Marker ↔ card synchronisation, for both spaces | `src/components/explore/Explorer.tsx` |
+| Camera, selected card, filters kept per context | `src/lib/view-memory.ts` |
+| What a place is, and how precise | `src/data/location.ts` |
+| Reasons a map cannot be drawn | `src/components/explore/map-support.ts` |
 
-- Choose a wilaya and optionally a commune. New entries use a sourced commune town center where available and otherwise use the wilaya reference. Legacy entries retain their existing administrative labels and wilaya marker. Town centers are approximations.
-- GPS is a single request after a tap. Publication offers a preview and rejects device fixes with an accuracy radius over 250 m. A sitter explicitly confirms public visibility after granting device access.
-- Select a point with the manual map crosshair and confirm it. Closing the picker preserves the previous selection. GPS or map selection in the explorer is a private search origin for the current visit. It is separate from the published service or request location.
+## Basemap: OpenStreetMap Standard
 
-`src/data/algeria/boundary.ts` extracts Algeria from Natural Earth v5.1.2 at 1:10m. Selected publication points must pass polygon containment. This dataset is suitable for country-scale validation and can generalize the coast or borders. Wilaya labels for selected coordinates use the nearest reference town, so they are orientation aids rather than administrative boundary lookups. The small set of sourced commune town centers comes from Natural Earth v5.1.2 Populated Places. Existing wilaya reference points are approximate and validated against the country polygon.
+Tiles come from `https://tile.openstreetmap.org/{z}/{x}/{y}.png`. No API key is needed. The [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) applies, and ETHALA answers it this way:
+
+| The policy asks for | ETHALA |
+| --- | --- |
+| A visible « © OpenStreetMap contributors » credit, linked to the copyright page | Always drawn on the map, on every map |
+| The exact tile address, no subdomain | `OSM_TILES_URL` |
+| A valid `Referer` | Sent by the browser. Never add a `no-referrer` policy: the servers refuse such requests |
+| HTTP caching respected | Left to the browser |
+| No prefetching, no offline use, no bulk download | The service worker stores no tile; only what is in view is requested |
+
+**Before a public launch.** These servers are run by volunteers, on donations: there is no service guarantee, and access can be withdrawn without notice. The policy asks heavy users to use another provider or their own servers. A prototype and a small beta fit; a growing marketplace does not. Two build-time variables change the source without touching a screen:
+
+```sh
+VITE_MAP_TILES_URL="https://tiles.example.com/{z}/{x}/{y}.png"
+VITE_MAP_TILES_ATTRIBUTION="© Example"   # added to the OpenStreetMap credit
+```
+
+Any provider of OpenStreetMap Standard-style raster tiles works. Check its licence, its attribution and its effect on privacy, and update the sentences that name the provider (`help`, `settings.privacy`, `settings.legal` in the three locale files).
+
+## Persistent maps
+
+A map leaves the page without being destroyed: it is parked, and put back as it was — same tiles, same camera, no loading state. Each context (`owner`, `sitter`, `picker`…) has its own camera. At most three WebGL contexts live at once; the one parked the longest is reused. After a reload, the camera comes back from the view memory of the browser tab.
+
+## Markers and cards
+
+- Both spaces use one pin. In the sitter's space it carries the illustration of the species, whatever photo the owner added (the photo stays in the card). In the owner's space it carries the pet-sitter's role icon.
+- Selecting a pin or a card does the same thing: the camera approaches, the pin opens on its name and its area with the Back button's own expansion (190 ms), and the matching card comes to the front of the loop.
+- How close the camera comes depends on how precisely the place is known (`FOCUS_ZOOM`): a wilaya's reference point is never shown at street level.
+- Places closer than a pin's width are drawn as one group, which opens as a list.
+
+## Giving a place
+
+One control, three ways, everywhere a place is asked for (`LocationMethods`): the GPS, a point on the map, or the wilaya and the commune.
+
+- The GPS is read once, on an explicit tap, never in the background.
+- **Approximate is the default.** A point becomes the ~1.4 km area it falls in before anything is stored (`approximateLocation`); the point itself is dropped.
+- **Precise is a choice**, made on a screen that says who will see it, and off until it is made (`shared: "precise"`). « Precise » agreed for the settings is never carried over to a form other people will read.
+- Every place given, on any screen, is kept in Paramètres › Localisation (`rememberPlace`), and marks the person on both maps. « Toute l'Algérie » is a search, not a place, and erases nothing.
+- A point given for a search is kept in memory for the visit; the settings keep only its area.
+
+**Changed from ETHALA 1.2.** A sitter's public place was administrative only. A sitter can now choose to show an approximate area or an exact point. The wilaya and commune remain available. Points stored by ETHALA 1.1 were never agreed to in this form: they are still read as the administrative area and dropped at the next write.
+
+`src/data/algeria/boundary.ts` extracts Algeria from Natural Earth v5.1.2 at 1:10m; a selected point must fall inside it. It suits country-scale validation and can generalise coasts and borders. The wilaya of a selected point is the nearest reference town, an orientation aid rather than an administrative lookup. The small set of commune town centres comes from Natural Earth v5.1.2 Populated Places.
 
 ## Public data and enforcement
 
-- Owner selection converts a point to a deterministic cell before saving. Only the mode and cell identifier are stored for GPS or map selections. The projected center is outside the cell and inside Algeria. A conservative geodesic radius contains the cell, is at least 500 m, and is larger in southern Algeria. Locations where a safe public center cannot be derived can use the administrative picker. Administrative values stay at their recorded precision.
-- Since ETHALA 1.2 a sitter's public place is administrative only: the wilaya and, if chosen, the commune. A precise point stored by 1.1 is dropped when the record is read and refused when it is written (`sitterPublicArea`, `state/demo/reducer.ts`). GPS capture stays a search input and is never published.
-- Markers, public area searches and distance calculations use projected public locations. Filters and sorting cannot distinguish owner points inside the same cell. Approximate target locations yield estimated distances. A 1 km minimum is a privacy measure and cannot guarantee anonymity, especially near borders or alongside identifying information.
-- The prototype stores records in this browser and has no server-side access control. Before production, enforce role and consent on the server on every create, edit and read. Validate incoming coordinates and administrative IDs against current geographic sources, generate canonical owner cells before writing, and omit raw owner coordinates from public APIs, search indexes, analytics and logs. If a legitimate private-coordinate feature is introduced, authorize it separately and use restricted storage and retention. Review linkage and repeated-publication risks before launch.
+- An approximate place stores its mode and its cell, never its coordinates. The projected centre is outside the cell and inside Algeria, and its radius (at least 500 m, larger in the south) contains the cell. Where no safe centre can be derived, the wilaya and commune are used.
+- Markers, area searches and distances read the projected public place. Filters and sorting cannot tell apart two points of the same cell. This reduces what is revealed; it does not guarantee anonymity, especially near borders or beside identifying information.
+- The prototype stores records in this browser and has no server-side access control. Before production: enforce role and consent on the server for every create, edit and read, generate the cells there, and keep raw coordinates out of public APIs, search indexes, analytics and logs. An exact point must be served only to the people the sitter or owner agreed to.
 
-## Provider operations and checks
+## What the provider receives
 
-OpenFreeMap receives network requests for visible map resources. Tile traffic can indicate the viewport, especially when a user centers or zooms the map. The application does not send coordinates as publication records to the provider. Availability and capacity depend on the provider. To migrate, replace the central style URL and verify its resource origins, licensing, attribution and privacy impact.
+The tile server receives the visitor's IP address, the site's address and the tiles in view, which can indicate where the person is looking. ETHALA sends it no record and no exact point.
 
-Routine browser tests intercept the style locally. With the dev server running, `node e2e/openfreemap-smoke.mjs /tmp/ethala-map-smoke` checks live assets and attribution and captures both workspaces. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` for a system Chromium and `NIDZ_URL` for a custom dev URL.
+## Checks
 
-If managed Chromium cannot validate the environment proxy CA, use `ETHALA_SMOKE_USE_NODE_PROXY=1 node --use-env-proxy e2e/openfreemap-smoke.mjs` with a Node version that supports `--use-env-proxy`. This smoke-only path relays live OpenFreeMap responses through Node with TLS verification enabled.
+Browser tests answer tiles locally (`mockMapTiles` in `e2e/lib.mjs`), so they never load the volunteers' servers. With the dev server running, one deliberate live check:
+
+```sh
+node e2e/osm-smoke.mjs /tmp/ethala-map-smoke
+```
+
+It loads both spaces' maps from the real servers, checks the status of the tiles, the credit and its link, and saves a capture of each. `ETHALA_SMOKE_USE_NODE_PROXY=1 node --use-env-proxy e2e/osm-smoke.mjs` relays the tiles through Node, with TLS verification on, where Chromium cannot validate a managed proxy's certificate.

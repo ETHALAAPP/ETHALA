@@ -231,12 +231,6 @@ export function conversationWith(state: DemoState, sitterId: string): Conversati
   return state.conversations.find((c) => c.sitterId === sitterId) ?? null;
 }
 
-/** Whether anyone on this device can answer as the sitter: only the
-    visitor's own profile. */
-export function sitterCanAnswer(state: DemoState, sitterId: string): boolean {
-  return state.sitter?.profile.id === sitterId;
-}
-
 /* ------------------------------------------------ published requests (1.7) */
 
 /**
@@ -274,8 +268,4 @@ export function proposalsReceived(state: DemoState): Proposal[] {
 export function proposalsSent(state: DemoState): Proposal[] {
   const myId = state.sitter?.profile.id;
   return myId ? state.proposals.filter((p) => p.sitterId === myId && !p.simulated) : [];
-}
-
-export function findProposal(state: DemoState, id: string | null | undefined): Proposal | null {
-  return id ? (state.proposals.find((p) => p.id === id) ?? null) : null;
 }

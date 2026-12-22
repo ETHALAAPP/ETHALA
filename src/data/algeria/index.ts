@@ -198,19 +198,10 @@ function searchKeys(name: Localized, id: string): string[] {
   return [...new Set([name.fr, name.en, name.ar, id].map(foldForSearch))].filter(Boolean);
 }
 
-const WILAYA_KEYS = new Map(WILAYAS.map((w) => [w.id, searchKeys(w.name, w.id)]));
 const COMMUNE_KEYS = new Map(COMMUNES.map((c) => [c.id, searchKeys(c.name, c.id)]));
 
 function matches(keys: string[] | undefined, needle: string): boolean {
   return keys ? keys.some((k) => k.includes(needle)) : false;
-}
-
-/** Empty query returns everything, so a combobox opens showing the full list
-    rather than nothing until you type. */
-export function searchWilayas(query: string): readonly Wilaya[] {
-  const needle = foldForSearch(query);
-  if (!needle) return WILAYAS;
-  return WILAYAS.filter((w) => matches(WILAYA_KEYS.get(w.id), needle));
 }
 
 export function searchCommunes(query: string, wilayaId: string | null): readonly Commune[] {

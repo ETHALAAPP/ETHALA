@@ -76,10 +76,6 @@ export function compatibility(
   return { level: "unknown", reason: "kindNotGiven" };
 }
 
-export function isCompatible(c: Compatibility): boolean {
-  return c.level !== "incompatible";
-}
-
 /** Order: what is confirmed before what is to be confirmed. */
 export function compatibilityRank(c: Compatibility): number {
   return c.level === "confirmed" ? 0 : c.level === "unknown" ? 1 : 2;

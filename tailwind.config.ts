@@ -140,16 +140,6 @@ export default {
 					DEFAULT: 'hsl(var(--card))',
 					foreground: 'hsl(var(--card-foreground))'
 				},
-				sidebar: {
-					DEFAULT: 'hsl(var(--sidebar-background))',
-					foreground: 'hsl(var(--sidebar-foreground))',
-					primary: 'hsl(var(--sidebar-primary))',
-					'primary-foreground': 'hsl(var(--sidebar-primary-foreground))',
-					accent: 'hsl(var(--sidebar-accent))',
-					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
-					border: 'hsl(var(--sidebar-border))',
-					ring: 'hsl(var(--sidebar-ring))'
-				}
 			},
 			/* ETHALA radius scale: sm 10 · md 14 · lg 18 · xl 22 · 2xl 28 ·
 			   3xl 36 · full. Cards are xl, message bubbles 2xl, sheets, the
@@ -184,71 +174,26 @@ export default {
 				draw: 'var(--ease-draw)'
 			},
 			keyframes: {
-				'accordion-down': {
-					from: { height: '0', opacity: '0' },
-					to: { height: 'var(--radix-accordion-content-height)', opacity: '1' }
-				},
-				'accordion-up': {
-					from: { height: 'var(--radix-accordion-content-height)', opacity: '1' },
-					to: { height: '0', opacity: '0' }
-				},
 				'fade-in': {
 					'0%': { opacity: '0', transform: 'translateY(6px)' },
 					'100%': { opacity: '1', transform: 'translateY(0)' }
-				},
-				'fade-out': {
-					'0%': { opacity: '1', transform: 'translateY(0)' },
-					'100%': { opacity: '0', transform: 'translateY(6px)' }
 				},
 				'scale-in': {
 					'0%': { transform: 'scale(0.96)', opacity: '0' },
 					'100%': { transform: 'scale(1)', opacity: '1' }
 				},
-				'scale-out': {
-					from: { transform: 'scale(1)', opacity: '1' },
-					to: { transform: 'scale(0.96)', opacity: '0' }
-				},
-				/* A screen arriving: content rises 6px into place. Starts from
-				   opacity 0.01 rather than 0 so the first frame is never a blank
-				   page if the animation is skipped. */
-				'page-in': {
-					'0%': { opacity: '0.01', transform: 'translateY(6px)' },
-					'100%': { opacity: '1', transform: 'translateY(0)' }
-				},
 				/* A check or a count appearing inside a control. */
 				pop: {
 					'0%': { opacity: '0', transform: 'scale(0.85)' },
 					'100%': { opacity: '1', transform: 'scale(1)' }
-				},
-				'slide-in-right': {
-					'0%': { transform: 'translateX(100%)' },
-					'100%': { transform: 'translateX(0)' }
-				},
-				'slide-out-right': {
-					'0%': { transform: 'translateX(0)' },
-					'100%': { transform: 'translateX(100%)' }
 				}
 			},
 			/* Durations (design system §24, retuned 1.4): press 120-160ms,
 			   standard 180-240ms, arrival 280ms, sheet 300ms. */
 			animation: {
-				'accordion-down': 'accordion-down 0.22s cubic-bezier(0.23, 1, 0.32, 1)',
-				'accordion-up': 'accordion-up 0.18s cubic-bezier(0.23, 1, 0.32, 1)',
-				'fade-in': 'fade-in 0.22s cubic-bezier(0.23, 1, 0.32, 1)',
-				'fade-out': 'fade-out 0.18s cubic-bezier(0.23, 1, 0.32, 1)',
-				'scale-in': 'scale-in 0.18s cubic-bezier(0.23, 1, 0.32, 1)',
-				'scale-out': 'scale-out 0.15s cubic-bezier(0.23, 1, 0.32, 1)',
-				/* Seen on every navigation, so short and small: felt, not watched. */
-				/* `backwards`, not `both`: a transform left on the page wrapper
-				   after the entrance (even translateY(0)) becomes the containing
-				   block of every `position: fixed` inside it, and the profile's
-				   pinned action bar would sit at the end of the page. */
-				'page-in': 'page-in 0.22s cubic-bezier(0.23, 1, 0.32, 1) backwards',
-				pop: 'pop 0.18s cubic-bezier(0.23, 1, 0.32, 1) both',
-				'slide-in-right': 'slide-in-right 0.3s cubic-bezier(0.32, 0.72, 0, 1)',
-				'slide-out-right': 'slide-out-right 0.25s cubic-bezier(0.32, 0.72, 0, 1)',
-				enter: 'fade-in 0.22s cubic-bezier(0.23, 1, 0.32, 1), scale-in 0.18s cubic-bezier(0.23, 1, 0.32, 1)',
-				exit: 'fade-out 0.18s cubic-bezier(0.23, 1, 0.32, 1), scale-out 0.15s cubic-bezier(0.23, 1, 0.32, 1)'
+				'fade-in': 'fade-in 0.22s var(--ease-out)',
+				'scale-in': 'scale-in 0.18s var(--ease-out)',
+				pop: 'pop 0.18s var(--ease-out) both',
 			}
 		}
 	},

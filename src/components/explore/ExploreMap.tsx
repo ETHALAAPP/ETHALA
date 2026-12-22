@@ -6,16 +6,11 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import { MAP_LAND } from "./map-config";
+import { loadMap } from "./map-loader";
 import { mapPrecondition, type MapFailure } from "./map-support";
 import type { MapLibreMapProps } from "./MapLibreMap";
 
-const load = () => import("./MapLibreMap");
-const MapLibreMap = lazy(load);
-
-/** Fetch the map's code ahead of the screen that shows it. */
-export const prefetchMap = () => {
-  if (!mapPrecondition()) void load().catch(() => {});
-};
+const MapLibreMap = lazy(loadMap);
 
 /** A failed download of the map chunk (offline) lands on the fallback, not
     on the app-wide crash screen. */

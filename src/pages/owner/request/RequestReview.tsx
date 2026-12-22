@@ -8,7 +8,7 @@ import RequestSteps from "@/components/request/RequestSteps";
 import RequestSummary from "@/components/request/RequestSummary";
 import FlowScreen from "@/components/shared/FlowScreen";
 import OptionGroup from "@/components/shared/OptionGroup";
-import { AnimalPortrait } from "@/components/illustrations/animals";
+import AnimalPicture from "@/components/illustrations/AnimalPicture";
 import BriefCapsule from "@/components/search/BriefCapsule";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import { Button } from "@/components/ui/button";
@@ -237,7 +237,7 @@ export default function RequestReview() {
                   value: pet.id,
                   label: pet.name,
                   description: fitMessage(fit, pet) ?? t(`species.${pet.species}`),
-                  art: <AnimalPortrait species={pet.species} className="size-11" />,
+                  art: <AnimalPicture species={pet.species} photoUrl={pet.photoUrl} className="size-11 rounded-[16%]" />,
                   disabled: fit.level === "incompatible" || !allowed(pet),
                 }))}
               />

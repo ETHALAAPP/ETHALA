@@ -242,12 +242,13 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   /* Retired: « reserves nothing and confirms nothing » — the line was removed
      from this screen; /help and /policies still say it. */
   check("publish: no phone, surname or address shown to sitters", await page.getByText(/No phone number, surname or address/).isVisible());
-  await btn(page, "Continue").click();
+  /* Updated in the UX harmonisation: the button names what it does. */
+  await btn(page, "Publish my request").click();
   await page.waitForURL(/\/owner\/posts\//);
   let s = await stored(page);
   check("published once, with no owner contact detail", s.posts.length === 1 && !JSON.stringify(s.posts[0]).includes("550123456") && !("care" in s.posts[0].pet));
   await page.goto(`${BASE}/owner/need/publish`);
-  check("the same request again is refused as a duplicate", (await page.getByText("You have already published this request").isVisible()) && (await btn(page, "Continue").isDisabled()));
+  check("the same request again is refused as a duplicate", (await page.getByText("You have already published this request").isVisible()) && (await btn(page, "Publish my request").isDisabled()));
   /* the sitter side of the same device */
   await page.evaluate((k) => { const x = JSON.parse(localStorage.getItem(k)); x.activeWorkspace = "sitter"; localStorage.setItem(k, JSON.stringify(x)); }, STORAGE);
   await page.goto(`${BASE}/sitter/feed`);

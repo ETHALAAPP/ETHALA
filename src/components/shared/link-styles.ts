@@ -13,9 +13,6 @@ const ACTION_LINK_BASE =
 /** Starts a line: the soft pill's padding hangs into the start margin. */
 export const ACTION_LINK = `-ms-2 ${ACTION_LINK_BASE}`;
 
-/** Ends a heading row ("Voir tout →"): the padding hangs into the end margin. */
-export const ACTION_LINK_END = `-me-2 shrink-0 ${ACTION_LINK_BASE}`;
-
 export const INLINE_LINK =
   "font-medium text-primary underline underline-offset-4 hover:decoration-2 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring";
 

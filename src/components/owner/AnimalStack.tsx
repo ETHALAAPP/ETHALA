@@ -17,7 +17,6 @@ import { answeredCount, kindLabel, needsAnswered, type Pet } from "@/data/pets";
 import { useCardHover } from "@/hooks/use-card-hover";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useIsWide } from "@/hooks/use-mobile";
-import { useDemo } from "@/state/demo/context";
 import "@/components/explore/explore-row.css";
 import "./animal-stack.css";
 import { motionReduced } from "@/lib/motion";
@@ -159,7 +158,6 @@ function freeze(source: HTMLElement | null, ghost: HTMLElement | null, done?: ()
 export default function AnimalStack({ pets, children }: { pets: Pet[]; children?: React.ReactNode }) {
   const { t } = useTranslation();
   const wide = useIsWide();
-  const { state } = useDemo();
   const [params, setParams] = useSearchParams();
   const location = useLocation();
   const origin = bookingOrigin(location);

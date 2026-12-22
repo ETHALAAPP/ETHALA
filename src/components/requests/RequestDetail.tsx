@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { VerticalStepper } from "@/components/sitter/profile/BookingSteps";
 import type { KnotState } from "@/components/shared/Rail";
 import { useAnimatedStack } from "@/hooks/use-animated-stack";
-import { cn } from "@/lib/utils";
 import "@/components/sitter/profile/booking.css";
 
 /** The request itself, on the left: the same open sheet as a sitter's
@@ -17,24 +16,6 @@ export function RequestSheet({ id, children }: { id: string; children: ReactNode
 
 /** One section of the sheet, typed like a profile section. */
 export const SHEET_SECTION = "border-t border-border/70 py-7 last:pb-0 md:py-8";
-
-export function SheetSection({ id, title, aside, children, className }: {
-  id: string;
-  title: ReactNode;
-  aside?: ReactNode;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <section aria-labelledby={id} className={cn(SHEET_SECTION, className)}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id={id} className="text-title font-semibold text-foreground">{title}</h2>
-        {aside}
-      </div>
-      <div className="mt-4">{children}</div>
-    </section>
-  );
-}
 
 export type PanelStep = {
   key: string;

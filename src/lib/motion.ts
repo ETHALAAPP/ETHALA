@@ -1,5 +1,3 @@
-import { useSyncExternalStore } from "react";
-
 /* ---------------------------------------------------------------------------
    THE MOTION SYSTEM — the one place that says how ETHALA moves.
 
@@ -22,7 +20,6 @@ import { useSyncExternalStore } from "react";
    for arrivals only.
    ------------------------------------------------------------------------ */
 
-export const EASE_OUT = "cubic-bezier(.23,1,.32,1)";
 export const EASE_MOVE = "cubic-bezier(.22,.8,.24,1)";
 
 export const MOTION = { press: 150, reveal: 190, panel: 300, cards: 335, page: 360, sheet: 430 } as const;
@@ -33,22 +30,6 @@ const QUERY = "(prefers-reduced-motion: reduce)";
     class `DemoProvider` sets). Every scripted movement asks this. */
 export function motionReduced(): boolean {
   return document.documentElement.classList.contains("reduce-motion") || window.matchMedia(QUERY).matches;
-}
-
-function subscribe(onChange: () => void) {
-  const media = window.matchMedia(QUERY);
-  const preference = new MutationObserver(onChange);
-  media.addEventListener("change", onChange);
-  preference.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-  return () => {
-    media.removeEventListener("change", onChange);
-    preference.disconnect();
-  };
-}
-
-/** The same answer, live, for a component. */
-export function useMotionReduced(): boolean {
-  return useSyncExternalStore(subscribe, motionReduced, () => false);
 }
 
 /** The card loop's deceleration, shared with whatever moves with it. */

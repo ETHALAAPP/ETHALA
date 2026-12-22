@@ -3,6 +3,8 @@ import { ChevronDown, List, Map as MapIcon, MapPin, Navigation, SlidersHorizonta
 
 import { cn } from "@/lib/utils";
 
+import { prefetchMap } from "./map-loader";
+
 export type ExploreDisplay = "list" | "map";
 /** What the results are ordered by: a place (yours, the one chosen, your
     area), the price, or the alphabet. */
@@ -131,6 +133,9 @@ export default function ExploreBar({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onDisplay(key)}
+                /* Its code is fetched as the hand reaches for it. */
+                onPointerEnter={key === "map" ? prefetchMap : undefined}
+                onFocus={key === "map" ? prefetchMap : undefined}
                 className={cn(
                   "inline-flex min-h-11 min-w-0 items-center gap-1.5 rounded-full px-3.5 text-caption font-semibold transition-[color,background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
                   active ? "bg-card text-primary shadow-pill ring-1 ring-inset ring-primary/60" : "text-muted-foreground",

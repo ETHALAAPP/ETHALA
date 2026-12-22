@@ -10,16 +10,17 @@ import { AnimalPortrait } from "./animals";
  * photograph itself (see `stripTransientFields`): with `petId` it is read
  * from the owner's record, where it lives.
  */
-export default function AnimalPicture({ species, photoUrl, petId, className, sizes }: {
+export default function AnimalPicture({ species, photoUrl, petId, className, sizes, eager }: {
   species: PetCategory;
   photoUrl?: string;
   petId?: string | null;
   className?: string;
   sizes?: string;
+  eager?: boolean;
 }) {
   const { state } = useDemo();
   const photo = photoUrl ?? (petId ? state.pets.find((pet) => pet.id === petId)?.photoUrl : undefined);
   return photo
     ? <img src={photo} alt="" draggable={false} className={cn("block object-cover", className)} />
-    : <AnimalPortrait species={species} className={className} sizes={sizes} />;
+    : <AnimalPortrait species={species} className={className} sizes={sizes} eager={eager} />;
 }

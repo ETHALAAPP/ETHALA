@@ -60,7 +60,10 @@ const action = page => page.locator('button[form="request-when"]:visible');
   check("Declared unavailability blocks progress immediately", await next.isDisabled() && await page.locator("form [role=alert]").isVisible());
   await dates.last().fill(isoIn(5));
   check("Correcting the period clears the error and marks both dates valid", await next.isEnabled() &&
-    await page.locator("input[type=date][aria-invalid=false]").count() === 2 && !await page.locator("form [role=alert]").count());
+    await page.locator("input[type=date][aria-invalid=false]").count() === 2 &&
+    /* Updated: the message folds away over 300 ms, inert and unread from the
+       first frame; what counts is that nothing still announces it. */
+    !await page.evaluate(() => [...document.querySelectorAll("form [role=alert]")].some(el => !el.closest("[inert]"))));
   await page.reload();
   check("Valid draft survives refresh", await dates.last().inputValue() === isoIn(5) && await next.isEnabled());
   await dates.first().fill(isoIn(-1));

@@ -3,7 +3,7 @@ import { ArrowRight, Minus, Pencil, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
-import { AnimalPortrait } from "@/components/illustrations/animals";
+import AnimalPicture from "@/components/illustrations/AnimalPicture";
 import RequestFields from "@/components/request/RequestFields";
 import RequestSummary from "@/components/request/RequestSummary";
 import OptionGroup from "@/components/shared/OptionGroup";
@@ -49,7 +49,7 @@ function AnimalStep({ booking }: { booking: ProfileBooking }) {
             value: pet.id,
             label: pet.name,
             description: fitMessage(fit, pet) ?? t(`species.${pet.species}`),
-            art: <AnimalPortrait species={pet.species} className="size-11" />,
+            art: <AnimalPicture species={pet.species} photoUrl={pet.photoUrl} className="size-11 rounded-[16%]" />,
             disabled: fit.level === "incompatible" || !allowed(pet),
           }))}
         />

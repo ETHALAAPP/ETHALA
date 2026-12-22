@@ -4,12 +4,13 @@ import { useTranslation } from "react-i18next";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { HandHeart, Megaphone, UserCheck } from "lucide-react";
 
-import { AnimalPortrait } from "@/components/illustrations/animals";
+import AnimalPicture from "@/components/illustrations/AnimalPicture";
 import FlowScreen from "@/components/shared/FlowScreen";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import { Button } from "@/components/ui/button";
 import { BackControl } from "@/components/shared/BackButton";
 import { placeName } from "@/data/algeria";
+import { sharedPoint } from "@/data/location";
 import { postPath } from "@/data/navigation";
 import { forSharing, kindLabel } from "@/data/pets";
 import { duplicateOpenPost, publicNameOf, validPostCare, type CarePost } from "@/data/publications";
@@ -93,6 +94,7 @@ export default function NeedPublish() {
   };
 
   const area = placeName({ wilayaCode: need.wilayaCode, communeCode: need.communeCode }, locale);
+  const given = sharedPoint(need);
   const kind = kindLabel(pet, locale);
   const animal = pet.species === "other" ? pet.otherCategory : t(`species.${pet.species}`);
 
@@ -114,7 +116,7 @@ export default function NeedPublish() {
         title={t("publish.title")}
         action={
           <Button className={flow.panel ? "sm:ms-auto" : undefined} type="button" size="lg" onClick={publish} disabled={Boolean(duplicate)}>
-            {t("common.continue")}
+            {t("publish.submit")}
           </Button>
         }
         secondaryAction={!flow.panel && (
@@ -137,7 +139,7 @@ export default function NeedPublish() {
             {t("publish.previewTitle")}
           </h2>
           <div className="surface mt-3 flex gap-3.5 p-3.5">
-            <AnimalPortrait species={pet.species} className="size-16 shrink-0 rounded-[16%]" sizes="64px" />
+            <AnimalPicture species={pet.species} photoUrl={pet.photoUrl} className="size-16 shrink-0 rounded-[16%]" sizes="64px" />
             <div className="min-w-0 text-sm">
               <p className="text-ui font-semibold text-foreground">
                 <bdi>{pet.name}</bdi> · {animal}
@@ -147,16 +149,15 @@ export default function NeedPublish() {
                 {t(`care.${need.careType}`)} · {formatDateRange(need.dates, locale)}
               </p>
               <p className="mt-1 text-muted-foreground">
-                {need.nearMe || (need.publicLocation && need.publicLocation.mode !== "administrative")
-                  ? t("publish.areaFromPosition", { area: isolate(area ?? "") })
-                  : isolate(area ?? "")}
+                {isolate(area ?? "")}
+                {given && ` · ${t(`locationPicker.precision.${given.precision}`)}`}
               </p>
               <p className="mt-1 text-muted-foreground">
                 {pet.notes.trim() ? t("publish.needsShared") : pet.needsStatus === "nothing" ? t("publish.needsNothing") : t("publish.needsNone")}
               </p>
             </div>
           </div>
-          <p className="mt-3 px-1 text-sm text-muted-foreground">{t("publish.privacy", { name: isolate(publicNameOf(account)) })}</p>
+          <p className="mt-3 px-1 text-sm text-muted-foreground">{t(given?.precision === "precise" ? "publish.privacyPrecise" : "publish.privacy", { name: isolate(publicNameOf(account)) })}</p>
         </section>
 
         {duplicate && (

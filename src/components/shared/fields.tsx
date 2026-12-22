@@ -1,23 +1,15 @@
 import { FeedbackReveal } from "@/components/shared/Disclosure";
-import { useId, useRef } from "react";
-import { CircleAlert, CircleCheck, CircleDashed, Paperclip } from "lucide-react";
+import { useId } from "react";
+import { CircleAlert, CircleCheck, CircleDashed } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { FieldFeedback } from "./field-feedback";
 import { ChipGroup } from "@/components/shared/Chip";
-import Combobox, { type ComboboxOption } from "@/components/shared/Combobox";
+import Combobox,{ type ComboboxOption } from "@/components/shared/Combobox";
 import InfoTip from "@/components/shared/InfoTip";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   WILAYAS,
   communesOf,
@@ -177,53 +169,6 @@ export function ChipField<T extends string>({
         </p>
       )}
     </div>
-  );
-}
-
-export function SelectField<T extends string>({
-  label,
-  value,
-  onChange,
-  options,
-  placeholder,
-  help,
-  error,
-  disabled,
-  className,
-}: {
-  label: string;
-  value: T | null;
-  onChange: (value: T) => void;
-  options: { value: T; label: string }[];
-  placeholder?: string;
-  help?: string;
-  error?: string;
-  disabled?: boolean;
-  className?: string;
-}) {
-  return (
-    <FieldShell label={label} help={help} error={error} className={className}>
-      {({ id, describedBy, labelId, invalid }) => (
-        <Select value={value ?? ""} onValueChange={(v) => onChange(v as T)} disabled={disabled}>
-          <SelectTrigger
-            id={id}
-            aria-labelledby={`${labelId} ${id}`}
-            aria-describedby={describedBy}
-            aria-invalid={invalid || undefined}
-            className="w-full"
-          >
-            <SelectValue placeholder={placeholder} />
-          </SelectTrigger>
-          <SelectContent>
-            {options.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      )}
-    </FieldShell>
   );
 }
 
@@ -461,70 +406,6 @@ export function DateRangeField({
           )}
         </FieldShell>
       )}
-    </div>
-  );
-}
-
-/**
- * A document field for the sitter's identity paper.
- *
- * Records the file name locally and nothing else. Adding a document NEVER
- * produces a verified badge — the state it leads to is "vérification en
- * attente", and only a real, traceable review could change that
- * (Audit p.449, design system §6 B).
- */
-export function DocumentField({
-  label,
-  help,
-  fileName,
-  onSelect,
-  onClear,
-  className,
-}: {
-  label: string;
-  help?: string;
-  fileName?: string | null;
-  onSelect: (fileName: string) => void;
-  onClear: () => void;
-  className?: string;
-}) {
-  const { t } = useTranslation();
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  return (
-    <div className={className}>
-      <p className="text-sm font-medium text-foreground">{label}</p>
-      {help && <p className="mt-1 text-sm text-muted-foreground">{help}</p>}
-
-      {fileName ? (
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <span className="inline-flex min-w-0 items-center gap-2 text-sm text-foreground">
-            <Paperclip className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <span className="truncate">{fileName}</span>
-          </span>
-          <Button type="button" variant="destructiveGhost" size="sm" onClick={onClear}>
-            {t("common.remove")}
-          </Button>
-        </div>
-      ) : (
-        <Button type="button" variant="outline" className="mt-4" onClick={() => inputRef.current?.click()}>
-          {t("sitterFlow.trust.add")}
-        </Button>
-      )}
-
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*,application/pdf"
-        className="sr-only"
-        aria-label={label}
-        tabIndex={-1}
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          e.target.value = "";
-          if (file) onSelect(file.name);
-        }}
-      />
     </div>
   );
 }

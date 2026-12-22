@@ -11,7 +11,7 @@ npm i
 npm run dev            # http://localhost:8080
 ```
 
-Explorer, the sitter feed and the location picker use MapLibre GL JS and OpenFreeMap Positron. See [map setup and location privacy](docs/MAP-AND-LOCATION.md).
+Explorer, the sitter feed and the location picker share one map: MapLibre GL JS over the OpenStreetMap Standard layer. See [map setup and location](docs/MAP-AND-LOCATION.md).
 
 ## Checks
 

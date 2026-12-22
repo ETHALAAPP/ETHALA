@@ -1,11 +1,9 @@
 /* ---------------------------------------------------------------------------
-   ENTRY (ETHALA 1.5 « Le Fil », Gate B) — /welcome and the /start fallback.
+   ENTRY (ETHALA 1.5, Gate B) — /welcome and the /start fallback.
 
    Persuade surface. The signature hero (the woman with her dog and cat), then
-   the two journeys as two chapters, each on its own space's ground, joined by
-   one terracotta thread (/welcome only). Layers, bottom to top: grounds, the
-   thread, the pictures, the opaque copy and the controls. Proven in
-   docs/design-studio/prototypes/p05-composition/entry/welcome.html.
+   the two journeys as two chapters, each on its own space's ground. Layers,
+   bottom to top: grounds, pictures, the opaque copy and the controls.
    ------------------------------------------------------------------------ */
 
 .entry-stage {
@@ -22,22 +20,6 @@
   max-width: calc(var(--entry-content) + 2 * var(--entry-margin));
   margin-inline: auto;
   padding-inline: var(--entry-margin);
-}
-
-/* The thread: decorative, under the pictures and the copy. */
-.entry-thread-layer {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  overflow: visible;
-}
-.entry-thread {
-  fill: none;
-  stroke: hsl(var(--thread));
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .entry-bar {
@@ -57,16 +39,7 @@
   display: grid;
   align-content: center;
 }
-.entry-hero-copy {
-  position: relative;
-  z-index: 3;
-  width: calc(6 / 12 * (100% - 11 * var(--entry-gutter)) + 5 * var(--entry-gutter));
-  padding-block: 24px clamp(48px, 9vh, 96px);
-}
-.entry-title-lead { display: block; font-weight: 600; }
-.entry-title-rest { display: block; font-weight: 300; }
-.entry-sub { max-width: 34ch; }
-/* The picture sits whole above the fold, leaving a strip where the thread starts to fall. */
+/* The picture sits whole above the fold. */
 .entry-hero-art {
   position: absolute;
   z-index: 2;
@@ -80,13 +53,11 @@
 }
 
 /* ---------- Journeys: two chapters, staggered, each on its space's ground.
-   No z-index on the section or the chapters: their grounds stay under the
-   thread, their art and copy above it. */
+   Their grounds stay under the pictures and the copy. */
 .entry-journeys {
   position: relative;
   padding-block: clamp(72px, 12vh, 140px) clamp(72px, 10vh, 120px);
 }
-/* Copy, like every block of words here, is drawn above the thread. */
 .entry-j-head { position: relative; z-index: 3; width: calc(6 / 12 * (100% - 11 * var(--entry-gutter)) + 5 * var(--entry-gutter)); }
 .entry-chapters {
   list-style: none;
@@ -108,7 +79,7 @@
 }
 .entry-chapter--owner { grid-column: 1 / span 9; background: hsl(var(--owner-ground)); }
 .entry-chapter--sitter { grid-column: 4 / span 9; background: hsl(var(--sitter-ground)); }
-/* The copy is an opaque block of its chapter's ground: the thread passes behind it, never over a word. */
+/* The copy is an opaque block of its chapter's ground, above the picture. */
 .entry-ch-copy {
   position: relative;
   z-index: 3;
@@ -170,17 +141,15 @@
 .entry-stage :is(h1, h2, h3):lang(ar) { letter-spacing: 0; line-height: 1.28; }
 .entry-stage p:lang(ar) { line-height: 1.75; }
 
-/* Forced colours: the controls keep an edge; the thread stays a quiet line. */
+/* Forced colours: the controls keep an edge. */
 @media (forced-colors: active) {
   .entry-go { border: 2px solid LinkText; box-shadow: none; }
   .entry-chapter { border: 1px solid CanvasText; }
-  .entry-thread { stroke: GrayText; }
 }
 
 /* ---------- Tablet and phone: one column */
 @media (max-width: 1023.98px) {
   .entry-hero { min-height: 0; }
-  .entry-hero-copy { width: 100%; padding-block: clamp(16px, 4vh, 40px) 0; }
   .entry-hero-art {
     position: relative;
     inset: auto;

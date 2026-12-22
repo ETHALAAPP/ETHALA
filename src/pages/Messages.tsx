@@ -15,7 +15,7 @@ import {
   MessagesSquare,
 } from "lucide-react";
 
-import { AnimalPortrait } from "@/components/illustrations/animals";
+import AnimalPicture from "@/components/illustrations/AnimalPicture";
 import EmptyState from "@/components/shared/EmptyState";
 import Segmented, { SegmentPanel } from "@/components/shared/Segmented";
 import { LIST_GROUP, REGISTER_ROW } from "@/components/shared/register";
@@ -244,8 +244,9 @@ function ConversationList({
                   {initialsOf(name)}
                 </span>
                 {c.context.pet && (
-                  <AnimalPortrait
+                  <AnimalPicture
                     species={c.context.pet.species}
+                    petId={c.context.pet.id}
                     className="absolute -bottom-1 -end-1 size-6 rounded-[16%] ring-2 ring-card"
                   />
                 )}

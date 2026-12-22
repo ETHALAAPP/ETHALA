@@ -17,7 +17,6 @@ import type { ReactNode } from "react";
 import { HomeHeart } from "@/components/icons/ethala-icons";
 import { LIST_GROUP, REGISTER_ROW, ROW_ICON } from "@/components/shared/register";
 import { SETTINGS_PATH, ACCOUNT_PATH } from "@/components/layout/workspace-nav";
-import { Button } from "@/components/ui/button";
 import { communeWithWilaya, getWilaya } from "@/data/algeria";
 import { WELCOME_PATH, hasSession, sitterVisibility } from "@/data/navigation";
 import { localized } from "@/data/types";

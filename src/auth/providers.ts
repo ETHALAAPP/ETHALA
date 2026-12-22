@@ -80,26 +80,3 @@ export const REGISTER_STEP_IDS: readonly RegisterStep[] = ["name", "phone", "cod
 export function isProviderId(value: unknown): value is AuthProviderId {
   return value === "google" || value === "apple" || value === "phone";
 }
-
-/** True when at least one provider could actually sign someone in. Today this
-    is `false`, and the gateway uses it to decide whether the provider list is
-    a choice or a statement of intent. */
-export function hasWorkingProvider(): boolean {
-  return AUTH_PROVIDERS.some((p) => p.available);
-}
-
-/**
- * The state a real phone sign-in would move through, written down now so that
- * whoever builds it does not have to re-derive it — and so that nothing in the
- * meantime quietly implements a subset and calls the result "verified".
- *
- * Not exported into any screen: there is no phone verification, so there is no
- * state to render. `verified` must never be reachable from a hardcoded code.
- */
-export type FuturePhoneVerificationState =
-  | "phone_entered"
-  | "otp_requested"
-  | "otp_pending"
-  | "verified"
-  | "failed"
-  | "expired";

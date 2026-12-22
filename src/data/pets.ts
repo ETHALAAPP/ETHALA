@@ -334,12 +334,6 @@ export function answeredCount(pet: Pet): { answered: number; total: number } {
   return { answered: all.filter(Boolean).length, total: all.length };
 }
 
-/** A pet a sitter can actually be asked about: it has a name. Everything else
-    is optional by design (§19). */
-export function isUsable(pet: Pet): boolean {
-  return pet.name.trim().length > 0;
-}
-
 /** The breed or species in words, in the interface language — the listed
     name, else the owner's own words, else null (not answered). */
 export function kindLabel(pet: Pick<Pet, "species" | "kindId" | "kindOther">, locale: AppLocale): string | null {

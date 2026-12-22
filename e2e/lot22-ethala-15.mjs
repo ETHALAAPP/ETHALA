@@ -586,7 +586,7 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
     await page.getByRole("button", { name: "How your data is kept" }).click();
     await page.waitForTimeout(350);
     const security = clean(await page.locator("main").innerText());
-    check("security: « What leaves your device » names the tile service", security.includes("What leaves your device") && security.includes("OpenFreeMap") && security.includes("IP address"));
+    check("security: « What leaves your device » names the tile service", security.includes("What leaves your device") && security.includes("OpenStreetMap") && security.includes("IP address"));
     check("settings wide: no page errors", page.errors.length === 0, page.errors.join(" | "));
     await context.close();
   }
@@ -594,7 +594,7 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
     const { page, context } = await open({ lang, state: owner() });
     await page.goto(`${BASE}/policies`);
     const text = clean(await page.locator("main").innerText());
-    check(`policies ${lang}: no « no third-party service » claim, the tile transfer is stated`, !/no third-party service|aucun service tiers|خدمة طرف ثالث/.test(text) && text.includes("OpenFreeMap"));
+    check(`policies ${lang}: no « no third-party service » claim, the tile transfer is stated`, !/no third-party service|aucun service tiers|خدمة طرف ثالث/.test(text) && text.includes("OpenStreetMap"));
     await context.close();
   }
   {
