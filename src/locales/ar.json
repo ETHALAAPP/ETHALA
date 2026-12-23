@@ -1005,6 +1005,7 @@
     "completeSitter": "عرض طلب انضمامي"
   },
   "location": {
+    "communeRequired": "اختر البلدية.",
     "searchWilaya": "ابحث عن ولاية",
     "searchCommune": "ابحث عن بلدية",
     "noMatch": "لا نتيجة",

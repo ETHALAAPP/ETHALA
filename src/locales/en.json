@@ -930,6 +930,7 @@
     "completeSitter": "See my application"
   },
   "location": {
+    "communeRequired": "Choose the commune.",
     "searchWilaya": "Search a wilaya",
     "searchCommune": "Search a commune",
     "noMatch": "No match",

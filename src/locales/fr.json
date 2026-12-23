@@ -949,6 +949,7 @@
     "completeSitter": "Voir ma candidature"
   },
   "location": {
+    "communeRequired": "Choisissez la commune.",
     "searchWilaya": "Rechercher une wilaya",
     "searchCommune": "Rechercher une commune",
     "noMatch": "Aucun résultat",

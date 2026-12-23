@@ -439,6 +439,7 @@ function LocationPrefs() {
   const [place, setPlace] = useState<GivenPlace>(given);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string>();
+  const [communeError, setCommuneError] = useState<string>();
   /* The fields open on demand, as on the animal's profile: the saved area is
      what the section shows first. */
   const [editing, setEditing] = useState(false);
@@ -446,7 +447,12 @@ function LocationPrefs() {
   const shown = sharedPoint(given);
 
   const submit = (force = false) => {
-    if (checkLocation(place, { wilayaRequired: false })) {
+    const problem = checkLocation(place, { wilayaRequired: false, manual: true });
+    if (problem === "communeRequired") {
+      setCommuneError(t("location.communeRequired"));
+      return;
+    }
+    if (problem) {
       setError(t("location.invalid"));
       return;
     }
@@ -495,11 +501,12 @@ function LocationPrefs() {
               setPlace(next);
               setSaved(false);
               setError(undefined);
+              setCommuneError(undefined);
             }}
             purpose="account"
-            anyCommuneLabel={t("ownerAccount.communeUnspecified")}
             anyWilayaLabel={t("settings.location.noArea")}
             error={error}
+            communeError={communeError}
           />
           <div className="flex flex-wrap gap-2">
             <Button type="button" onClick={() => submit()}>

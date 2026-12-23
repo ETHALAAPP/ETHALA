@@ -194,6 +194,8 @@ export function LocationFields({
   locale,
   anyWilayaLabel,
   anyCommuneLabel,
+  communeError,
+  communeRef,
   wilayaLabel,
   wilayaPlaceholder,
   communeLabel,
@@ -213,7 +215,12 @@ export function LocationFields({
   /** Offer "anywhere" on the wilaya field. Omit in the need flow, where the
       question is where the owner actually is. */
   anyWilayaLabel?: string;
-  anyCommuneLabel: string;
+  /** Offer "the whole wilaya" on the commune field. Omit where the commune
+      is required (a person's own place given by hand). */
+  anyCommuneLabel?: string;
+  /** Said by the commune field (e.g. « Choisissez la commune »). */
+  communeError?: string;
+  communeRef?: React.Ref<HTMLButtonElement>;
   wilayaLabel: string;
   /** Shown when nothing is chosen yet, so the trigger is never an empty box. */
   wilayaPlaceholder?: string;
@@ -248,7 +255,7 @@ export function LocationFields({
   ];
 
   const communeOptions: ComboboxOption[] = [
-    { value: ANY, label: anyCommuneLabel },
+    ...(anyCommuneLabel ? [{ value: ANY, label: anyCommuneLabel }] : []),
     ...communes.map((c) => option(c.id, c.name)),
   ];
 
@@ -278,8 +285,8 @@ export function LocationFields({
       </FieldShell>
 
       {!wilayaOnly && (
-      <FieldShell label={communeLabel} help={help}>
-        {({ id, describedBy, labelId }) =>
+      <FieldShell label={communeLabel} help={help} error={communeError}>
+        {({ id, describedBy, labelId, invalid }) =>
           communeListMissing ? (
             /* Said plainly rather than shown as an empty picker. An empty
                commune list would read as "this wilaya has no communes", which
@@ -296,7 +303,9 @@ export function LocationFields({
               /* Disabled until a wilaya scopes it, so the control never offers
                  371 communes from every wilaya at once. */
               disabled={!wilaya}
-              value={wilaya ? (communeCode ?? ANY) : null}
+              invalid={invalid}
+              triggerRef={communeRef}
+              value={wilaya ? (communeCode ?? (anyCommuneLabel ? ANY : null)) : null}
               onChange={(v) => onChange({ wilayaCode, communeCode: v === ANY ? null : v })}
               options={communeOptions}
               placeholder={communePlaceholder ?? communeLabel}

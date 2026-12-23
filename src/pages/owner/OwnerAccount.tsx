@@ -107,12 +107,14 @@ export default function OwnerAccount() {
     firstName?: string;
     lastName?: string;
     location?: string;
+    commune?: string;
     phone?: string;
   }>({});
 
   const firstRef = useRef<HTMLInputElement>(null);
   const lastRef = useRef<HTMLInputElement>(null);
   const wilayaRef = useRef<HTMLButtonElement>(null);
+  const communeRef = useRef<HTMLButtonElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
 
   /* Where to go once the account exists. Carried in the URL rather than held in
@@ -145,9 +147,9 @@ export default function OwnerAccount() {
     if (!lastName.trim()) nextErrors.lastName = t("request.name.lastRequired");
     /* The area stays optional here (LOT 08) — but what IS given follows the
        same rule as every location form: a commune only within its wilaya. */
-    if (checkLocation(place, { wilayaRequired: false })) {
-      nextErrors.location = t("location.invalid");
-    }
+    const problem = checkLocation(place, { wilayaRequired: false, manual: true });
+    if (problem === "communeRequired") nextErrors.commune = t("location.communeRequired");
+    else if (problem) nextErrors.location = t("location.invalid");
 
     /* Optional — but if something was typed, it has to be a number, because a
        half-typed one is worse than none. */
@@ -158,6 +160,7 @@ export default function OwnerAccount() {
     if (nextErrors.firstName) return firstRef.current?.focus();
     if (nextErrors.lastName) return lastRef.current?.focus();
     if (nextErrors.location) return wilayaRef.current?.focus();
+    if (nextErrors.commune) return communeRef.current?.focus();
     if (nextErrors.phone) return phoneRef.current?.focus();
 
     const saved = save.save(
@@ -265,13 +268,14 @@ export default function OwnerAccount() {
               value={place}
               onChange={(next) => {
                 set({ wilayaId: next.wilayaCode, communeId: next.communeCode, location: next.publicLocation });
-                setErrors((prev) => ({ ...prev, location: undefined }));
+                setErrors((prev) => ({ ...prev, location: undefined, commune: undefined }));
               }}
               purpose="account"
               wilayaRef={wilayaRef}
+              communeRef={communeRef}
               anyWilayaLabel={t("settings.location.noArea")}
-              anyCommuneLabel={t("ownerAccount.communeUnspecified")}
               error={errors.location}
+              communeError={errors.commune}
             />
           </fieldset>
 

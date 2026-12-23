@@ -36,15 +36,22 @@ export default function NeedLocation() {
     { validate: restoreGivenPlace },
   );
   const [error, setError] = useState<string>();
+  const [communeError, setCommuneError] = useState<string>();
   const wilayaRef = useRef<HTMLButtonElement>(null);
+  const communeRef = useRef<HTMLButtonElement>(null);
   const lastAction = useRef<Destination>("continue");
   const petId = flow.petId ?? state.need.petId;
   const pet = petId ? state.pets.find((p) => p.id === petId) : null;
   if (!pet) return <Navigate to={stepPath("pet", "")} replace />;
 
-  const problem = checkLocation(place, { wilayaRequired: true });
+  const problem = checkLocation(place, { wilayaRequired: true, manual: true });
   const submit = (destination: Destination) => {
     lastAction.current = destination;
+    if (problem === "communeRequired") {
+      setCommuneError(t("location.communeRequired"));
+      requestAnimationFrame(() => communeRef.current?.focus());
+      return;
+    }
     if (problem) {
       setError(problem === "wilayaRequired" ? t("need.location.wilayaRequired") : t("location.invalid"));
       // `PlaceField` unfolds the wilaya on an error; then it takes the focus.
@@ -94,11 +101,13 @@ export default function NeedLocation() {
         <form id={FORM_ID} noValidate className="space-y-6" onSubmit={(event) => { event.preventDefault(); submit("continue"); }}>
           <PlaceField
             value={place}
-            onChange={(next) => { setPlace(next); setError(undefined); }}
+            onChange={(next) => { setPlace(next); setError(undefined); setCommuneError(undefined); }}
             purpose="owner"
             fill={!!flow.panel}
             wilayaRef={wilayaRef}
+            communeRef={communeRef}
             error={error}
+            communeError={communeError}
           />
           <SaveFeedback save={save} onRetry={() => submit(lastAction.current)} />
         </form>

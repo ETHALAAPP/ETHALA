@@ -16,27 +16,29 @@ import PointPicker, { type PlacePurpose } from "./PointPicker";
  * form is saved, the reducer also keeps the place in the settings.
  */
 export default function PlaceField({
-  value, onChange, purpose, error, wilayaRef, fill = false, wilayaLabel, anyWilayaLabel, anyCommuneLabel, help,
+  value, onChange, purpose, error, communeError, wilayaRef, communeRef, fill = false, wilayaLabel, anyWilayaLabel, help,
 }: {
   value: GivenPlace;
   onChange: (next: GivenPlace) => void;
   purpose: Exclude<PlacePurpose, "search">;
   /** Shown by the wilaya field, which unfolds to say it. */
   error?: string;
+  /** Shown by the commune field: by hand, the commune is required. */
+  communeError?: string;
   wilayaRef?: Ref<HTMLButtonElement>;
+  communeRef?: Ref<HTMLButtonElement>;
   /** In the animal panel the map takes the panel's whole height. */
   fill?: boolean;
   wilayaLabel?: string;
   anyWilayaLabel?: string;
-  anyCommuneLabel?: string;
   help?: string;
 }) {
   const { t } = useTranslation();
   const locale = useAppLocale();
   const [open, setOpen] = useState<LocationMode | null>(null);
   useEffect(() => {
-    if (error) setOpen("administrative");
-  }, [error]);
+    if (error || communeError) setOpen("administrative");
+  }, [error, communeError]);
 
   const mode = value.publicLocation?.mode ?? null;
   const given = sharedPoint(value);
@@ -76,7 +78,8 @@ export default function PlaceField({
               wilayaPlaceholder={t("need.location.wilayaPlaceholder")}
               communeLabel={t("need.location.communeLabel")}
               anyWilayaLabel={anyWilayaLabel}
-              anyCommuneLabel={anyCommuneLabel ?? t("need.location.anyCommune")}
+              communeRef={communeRef}
+              communeError={communeError}
               help={help}
               error={error}
             />

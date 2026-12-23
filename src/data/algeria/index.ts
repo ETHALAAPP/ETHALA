@@ -105,20 +105,22 @@ export function wilayaOfPlace(place: { wilayaCode?: string | null; communeCode?:
 
 /* --------------------------------------------------------------- validation */
 
-export type LocationProblem = "wilayaRequired" | "unknownWilaya" | "communeOutsideWilaya";
+export type LocationProblem = "wilayaRequired" | "communeRequired" | "unknownWilaya" | "communeOutsideWilaya";
 
 /**
  * The ONE rule every location form applies (Audit 1.3.1).
  *
- * The wilaya is required where the form says so; the commune is optional
- * everywhere, for every wilaya — a wilaya alone is always a complete answer.
+ * The wilaya is required where the form says so. A person's own place given
+ * by hand (wilaya and commune, not a GPS or map point) needs its commune:
+ * a wilaya alone would put them on its chef-lieu, which is not where they
+ * are. A search filter may still be a wilaya alone (`manual` left false).
  * What is never accepted is a value that names nothing, or a commune filed
  * under a wilaya it does not belong to: both would be shown publicly as a
  * place that is not where the person said.
  */
 export function checkLocation(
-  value: { wilayaCode: string | null; communeCode: string | null },
-  { wilayaRequired }: { wilayaRequired: boolean },
+  value: { wilayaCode: string | null; communeCode: string | null; publicLocation?: { mode: string } | null },
+  { wilayaRequired, manual = false }: { wilayaRequired: boolean; manual?: boolean },
 ): LocationProblem | null {
   if (!value.wilayaCode) {
     if (value.communeCode) return "communeOutsideWilaya";
@@ -126,6 +128,8 @@ export function checkLocation(
   }
   if (!getWilaya(value.wilayaCode)) return "unknownWilaya";
   if (value.communeCode && getCommune(value.communeCode)?.wilayaId !== value.wilayaCode) return "communeOutsideWilaya";
+  const byHand = !value.publicLocation || value.publicLocation.mode === "administrative";
+  if (manual && byHand && !value.communeCode && communesOf(value.wilayaCode).length > 0) return "communeRequired";
   return null;
 }
 

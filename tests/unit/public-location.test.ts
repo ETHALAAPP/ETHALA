@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { groupByZone, inArea } from "@/components/explore/zones";
 import { ALGERIA_MAP_BOUNDS } from "@/components/explore/map-config";
 import { bboxFromParam, bboxToParam, inBbox } from "@/components/explore/map-support";
+import { communesOf } from "@/data/algeria";
 import { WILAYA_POSITIONS } from "@/data/algeria/positions";
 import { DEMO_POSTS } from "@/data/demo-posts";
 import { isInAlgeria, preciseLocation, publicPoint, restorePublicLocation } from "@/data/location";
@@ -52,11 +53,23 @@ test("an exact point exists only when its owner asked for exactly that; ETHALA 1
   ], (item) => item).zones.size, 2);
 });
 
-test("legacy administrative records preserve their map reference; new selections use sourced commune points", () => {
+test("a place with a commune stands in that commune, old records and new selections alike", () => {
   const old = { wilayaCode: "oran", communeCode: "oran" };
-  assert.deepEqual(publicPoint(old), { precision: "wilaya", point: WILAYA_POSITIONS.oran });
-  assert.equal(publicPoint({ ...old, publicLocation: { mode: "administrative" } })?.precision, "commune");
-  assert.equal(publicPoint({ wilayaCode: "alger", communeCode: "hydra", publicLocation: { mode: "administrative" } })?.precision, "wilaya");
+  assert.equal(publicPoint(old)?.precision, "commune");
+  assert.deepEqual(publicPoint(old), publicPoint({ ...old, publicLocation: { mode: "administrative" } }));
+  const hydra = publicPoint({ wilayaCode: "alger", communeCode: "hydra" });
+  const babEzzouar = publicPoint({ wilayaCode: "alger", communeCode: "bab-ezzouar", publicLocation: { mode: "administrative" } });
+  assert.equal(hydra?.precision, "commune");
+  assert.equal(babEzzouar?.precision, "commune");
+  assert.notDeepEqual(hydra?.point, babEzzouar?.point);
+  /* Every commune of Alger has its own point, inside Algeria. */
+  for (const commune of communesOf("alger")) {
+    const at = publicPoint({ wilayaCode: "alger", communeCode: commune.id });
+    assert.equal(at?.precision, "commune", commune.id);
+  }
+  /* No commune, or a commune of another wilaya: the wilaya. */
+  assert.equal(publicPoint({ wilayaCode: "alger" })?.precision, "wilaya");
+  assert.equal(publicPoint({ wilayaCode: "oran", communeCode: "hydra" })?.precision, "wilaya");
   const post = { ...DEMO_POSTS[0], ...old, publicLocation: { mode: "gps", point: [35.7, -0.65], confirmed: true }, privatePoint: [35.7, -0.65] };
   const state = stateFromRaw(JSON.stringify({ version: 4, posts: [post] }));
   assert.equal(state.posts.length, 1);
@@ -93,4 +106,16 @@ test("a sitter's place follows the same model: exact after confirmation", () => 
   assert.equal(publicPoint({ wilayaCode: area.account!.wilayaId, publicLocation: area.account!.location })?.precision, "precise");
   const exact = reducer(started, { type: "patchSitterProfile", patch: { wilayaCode: "alger", publicLocation: preciseLocation(point, "gps", true) } });
   assert.deepEqual(publicPoint(exact.sitter!.profile), { point, precision: "precise" });
+});
+
+test("a place given by hand needs its commune; a point or a search filter does not", async () => {
+  const { checkLocation } = await import("@/data/algeria");
+  const byHand = { wilayaCode: "alger", communeCode: null, publicLocation: { mode: "administrative" } };
+  assert.equal(checkLocation(byHand, { wilayaRequired: true, manual: true }), "communeRequired");
+  assert.equal(checkLocation({ ...byHand, publicLocation: null }, { wilayaRequired: true, manual: true }), "communeRequired");
+  assert.equal(checkLocation({ ...byHand, communeCode: "bab-ezzouar" }, { wilayaRequired: true, manual: true }), null);
+  assert.equal(checkLocation({ wilayaCode: "alger", communeCode: null, publicLocation: { mode: "gps" } }, { wilayaRequired: true, manual: true }), null);
+  assert.equal(checkLocation(byHand, { wilayaRequired: true }), null, "a search filter may stay a wilaya");
+  assert.equal(checkLocation({ wilayaCode: null, communeCode: null }, { wilayaRequired: false, manual: true }), null, "an optional area left empty");
+  assert.deepEqual(publicPoint({ wilayaCode: "blida", communeCode: "blida" })?.point, [36.4703, 2.8277], "Blida is in Blida");
 });

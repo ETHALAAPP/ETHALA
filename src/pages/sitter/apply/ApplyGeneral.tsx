@@ -376,14 +376,21 @@ export function ApplyArea() {
     { validate: restoreGivenPlace },
   );
   const [error, setError] = useState<string>();
+  const [communeError, setCommuneError] = useState<string>();
   const wilayaRef = useRef<HTMLButtonElement>(null);
+  const communeRef = useRef<HTMLButtonElement>(null);
 
   if (!state.sitter) return <Navigate to="/sitter/start" replace />;
   const admission = beforeSubmission(state.sitter);
   if (admission) return <Navigate to={admission} replace state={{ guided: true }} />;
 
   const submit = (force: boolean) => {
-    const problem = checkLocation(place, { wilayaRequired: true });
+    const problem = checkLocation(place, { wilayaRequired: true, manual: true });
+    if (problem === "communeRequired") {
+      setCommuneError(t("location.communeRequired"));
+      requestAnimationFrame(() => communeRef.current?.focus());
+      return;
+    }
     if (problem) {
       setError(t(problem === "wilayaRequired" ? "sitterFlow.location.wilayaRequired" : "location.invalid"));
       // `PlaceField` unfolds the wilaya on an error; then it takes the focus.
@@ -407,7 +414,7 @@ export function ApplyArea() {
   return (
     <GeneralStep
       step={3}
-      ready={!checkLocation(place, { wilayaRequired: true })}
+      ready={!checkLocation(place, { wilayaRequired: true, manual: true })}
       title={t("sitterFlow.location.title")}
       intro={t("admission.general.areaIntro")}
       backTo="/sitter/profile"
@@ -420,12 +427,14 @@ export function ApplyArea() {
         onChange={(value) => {
           setPlace(value);
           setError(undefined);
+          setCommuneError(undefined);
         }}
         purpose="sitter"
         wilayaRef={wilayaRef}
-        anyCommuneLabel={t("sitterFlow.location.noCommune")}
+        communeRef={communeRef}
         help={t("admission.general.areaPrivacy")}
         error={error}
+        communeError={communeError}
       />
       <p className="text-sm text-muted-foreground">{t("need.location.coverage")}</p>
     </GeneralStep>
