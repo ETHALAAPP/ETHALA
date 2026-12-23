@@ -29,10 +29,12 @@ import {
 } from "./admission";
 import { DEMO_SITTERS, getDemoSitter } from "./demo-sitters";
 import type { IdentityMaterials } from "./identity-specimens";
-import { makeAttempt, questionsForAttempt } from "./quiz";
-import { getQuestion } from "./quiz-bank";
+import { ASSESSMENT_IDS } from "./assessment-questions";
+import { DEMO_ANSWERS } from "./demo-answers";
+import { QUIZ_LENGTH, makeOpenAttempt, readChoiceAttempt, type ChoiceAttempt, type OpenAttempt } from "./quiz";
+import { ADAPTED_QUESTIONS, COMMON_QUESTIONS } from "./quiz-bank";
 import type { CareConditions } from "./care-conditions";
-import { REQUIRED_CAPABILITIES, asLocalized, type CareType, type SitterProfile, type Species } from "./types";
+import { SITUATIONS, asLocalized, type CareType, type SitterProfile, type Species } from "./types";
 import { addDays, today } from "@/utils/dates";
 
 const daysAgo = (n: number, hour = 10) => {
@@ -41,24 +43,30 @@ const daysAgo = (n: number, hour = 10) => {
   return d.toISOString();
 };
 
-/** A completed assessment with `wrong` non-critical answers wrong and,
-    optionally, one critical mistake. There is no pass mark (ETHALA 1.3). */
-function attempt(id: string, services: CareType[], species: Species[], at: string, wrong = 1, criticalWrong = false) {
-  const ids = questionsForAttempt(services, species, 0);
+/** A multiple-choice attempt from before the written questionnaire: the
+    history of the applications made with it. `wrong` non-critical answers
+    are wrong and, optionally, one critical mistake. */
+function archivedAttempt(id: string, at: string, wrong = 1, criticalWrong = false): ChoiceAttempt {
+  const questions = [...COMMON_QUESTIONS, ...ADAPTED_QUESTIONS].slice(0, QUIZ_LENGTH);
   let left = wrong;
-  const answers = ids.map((qid) => {
-    const question = getQuestion(qid)!;
-    if (criticalWrong && question.critical) {
-      criticalWrong = false;
-      return (question.correct + 1) % question.options.length;
+  let critical = criticalWrong;
+  const answers = questions.map((question) => {
+    const other = (question.correct + 1) % question.options.length;
+    if (question.critical) {
+      if (!critical) return question.correct;
+      critical = false;
+      return other;
     }
-    if (left > 0 && !question.critical) {
-      left -= 1;
-      return (question.correct + 1) % question.options.length;
-    }
-    return question.correct;
+    if (left === 0) return question.correct;
+    left -= 1;
+    return other;
   });
-  return makeAttempt(id, ids, answers, at, at)!;
+  return readChoiceAttempt(id, questions.map((q) => q.id), answers, at, at)!;
+}
+
+/** The ten written answers of a fictional applicant. */
+function writtenAttempt(id: string, answers: readonly string[], at: string): OpenAttempt {
+  return makeOpenAttempt(id, Object.fromEntries(ASSESSMENT_IDS.map((q, i) => [q, answers[i]])), at, at)!;
 }
 
 const LEGAL_SURNAMES: Record<string, string> = {
@@ -111,7 +119,7 @@ function approvedRecord(profile: SitterProfile, index: number): SitterApplicatio
   };
   const identity: IdentityMaterials = { documentType: "nationalId", front: "nid-front-a", back: "nid-back-a", selfie: "selfie-a" };
   const submitted = daysAgo(120 + index * 9);
-  const quiz = [attempt(`${appId}-q1`, profile.services, profile.acceptedSpecies, submitted)];
+  const quiz = [archivedAttempt(`${appId}-q1`, submitted)];
   const draft: SitterApplication = {
     id: appId,
     sitterId: profile.id,
@@ -121,6 +129,7 @@ function approvedRecord(profile: SitterProfile, index: number): SitterApplicatio
     identity,
     quiz,
     reassessments: [],
+    evaluations: {},
     acknowledgments: { ...EMPTY_ACKS, accuracy: true, responsibleCare: true, privacyRead: true },
     snapshots: [],
     approvedVersion: null,
@@ -316,7 +325,9 @@ function applicantProfile(seed: ApplicantSeed): SitterProfile {
      application asks for is given (« not encountered » is an answer). The
      example sitters it borrows its wording from predate those questions. */
   const experience = { ...template.experience, species: seed.species };
-  for (const key of REQUIRED_CAPABILITIES) if (experience[key] === "unknown") experience[key] = "notEncountered";
+  for (const key of SITUATIONS) if (experience[key] === "unknown") experience[key] = "notEncountered";
+  const accepts = { ...template.accepts };
+  for (const key of SITUATIONS) if (accepts[key] === "unknown") accepts[key] = "yes";
   const declared = (v: "yes" | "no" | "unknown") => (v === "unknown" ? "no" : v);
   return {
     ...template,
@@ -336,6 +347,7 @@ function applicantProfile(seed: ApplicantSeed): SitterProfile {
     acceptedSpecies: seed.species,
     acceptedKinds: {},
     experience,
+    accepts,
     housing: {
       ...template.housing,
       canSeparateAnimals: declared(template.housing.canSeparateAnimals),
@@ -352,7 +364,7 @@ function applicantProfile(seed: ApplicantSeed): SitterProfile {
             containment: care.containment.use ? care.containment : { use: "never", reason: { en: "", fr: "", ar: "" } },
           }
         : {}),
-      feeding: care.feeding ?? "ownerFoodAndRoutine",
+      feeding: care.feeding ?? "dietAndSchedule",
       emergency: {
         canReachVet: seed.care?.canReachVet ?? (care.emergency.canReachVet === "unknown" ? "yes" : care.emergency.canReachVet),
         plan: care.emergency.plan.fr ? care.emergency.plan : DEFAULT_PLAN,
@@ -363,19 +375,15 @@ function applicantProfile(seed: ApplicantSeed): SitterProfile {
   };
 }
 
-const ASSESSMENT_SEEDS: Record<string, { wrong: number; critical: boolean }> = {
-  "rania-d": { wrong: 1, critical: false },
-  "walid-k": { wrong: 1, critical: true },
-  "hocine-b": { wrong: 4, critical: false },
-  "imane-s": { wrong: 2, critical: false },
-  "sofiane-a": { wrong: 3, critical: true },
-  "lina-m": { wrong: 0, critical: false },
-};
-
 function applicantRecord(seed: ApplicantSeed): { application: SitterApplication; profile: SitterProfile } {
   const profile = applicantProfile(seed);
   const appId = `app-${profile.id}`;
   const submittedAt = daysAgo(seed.daysAgo);
+  const reviewAt = daysAgo(seed.daysAgo - 1 < 0 ? 0 : seed.daysAgo - 1, 15);
+  const admin = seed.correction?.admin ?? seed.rejection?.admin ?? "admin-nadia";
+  const written = DEMO_ANSWERS[seed.id];
+  const attemptId = `${appId}-q1`;
+  const answeredAt = daysAgo(seed.daysAgo + 1);
   const base: SitterApplication = {
     id: appId,
     sitterId: profile.id,
@@ -389,20 +397,17 @@ function applicantRecord(seed: ApplicantSeed): { application: SitterApplication;
       email: "",
     },
     identity: seed.identity,
-    /* ONE completed attempt each (ETHALA 1.3), across the range a reviewer
-       meets: a high score, a critical mistake that needs a written
-       justification to approve, a low score. None decides by itself. */
-    quiz: [
-      attempt(
-        `${appId}-q1`,
-        seed.services,
-        seed.species,
-        daysAgo(seed.daysAgo + 1),
-        ASSESSMENT_SEEDS[seed.id]?.wrong ?? 1,
-        ASSESSMENT_SEEDS[seed.id]?.critical ?? false,
-      ),
-    ],
+    /* ONE completed attempt each. An applicant with written answers has
+       them; the others applied with the earlier questionnaire. */
+    quiz: [written ? writtenAttempt(attemptId, written.answers, answeredAt) : archivedAttempt(attemptId, answeredAt, 4, true)],
     reassessments: [],
+    evaluations: written?.marks
+      ? {
+          [attemptId]: Object.fromEntries(
+            written.marks.map((mark, i) => [ASSESSMENT_IDS[i], { mark, note: written.notes?.[i] ?? "", by: admin, at: reviewAt }]),
+          ),
+        }
+      : {},
     acknowledgments: { accuracy: true, responsibleCare: true, privacyRead: true },
     snapshots: [],
     approvedVersion: null,
@@ -417,8 +422,6 @@ function applicantRecord(seed: ApplicantSeed): { application: SitterApplication;
   if (seed.status === "draft") return { application: base, profile };
   const snapshot = makeSnapshot(base, profile, submittedAt);
   const history: ApplicationEvent[] = [ev(appId, 1, "submit", "draft", "submitted", submittedAt, null)];
-  const reviewAt = daysAgo(seed.daysAgo - 1 < 0 ? 0 : seed.daysAgo - 1, 15);
-  const admin = seed.correction?.admin ?? seed.rejection?.admin ?? "admin-nadia";
   if (seed.status !== "submitted" && seed.status !== "withdrawn") {
     history.push(ev(appId, 2, "startReview", "submitted", "inReview", reviewAt, admin));
   }

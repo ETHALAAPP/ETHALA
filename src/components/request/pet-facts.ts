@@ -1,7 +1,7 @@
 import type { TFunction } from "i18next";
 
 import { classificationOf } from "@/data/animal-catalogue";
-import { kindLabel, type PetAge, type SharedPet } from "@/data/pets";
+import { kindLabel, type Pet, type PetAge, type SharedPet } from "@/data/pets";
 import type { AppLocale } from "@/i18n";
 
 /** « 2 ans et 3 mois », « environ 12 ans », « âge inconnu » — or the pre-1.7
@@ -26,6 +26,11 @@ export function categoryText(pet: Pick<SharedPet, "species" | "otherCategory">, 
   return pet.species === "other" ? pet.otherCategory.trim() || t("catalogue.other") : t(`species.${pet.species}`);
 }
 
+/** What the owner ticked, then their own words. Empty when they said neither. */
+export function needsText(pet: Pick<SharedPet, "needTags" | "notes">, t: TFunction): string {
+  return [pet.needTags.map((tag) => t(`pets.needTag.${tag}`)).join(" · "), pet.notes.trim()].filter(Boolean).join("\n");
+}
+
 /**
  * The species-specific facts an owner actually answered, as label/value pairs.
  *
@@ -48,7 +53,7 @@ export function categoryText(pet: Pick<SharedPet, "species" | "otherCategory">, 
  *    by accident. §83 keeps those for someone actually looking after the
  *    animal.
  */
-export function petFacts(pet: SharedPet, t: TFunction, locale: AppLocale): { key: string; label: string; value: string }[] {
+export function petFacts(pet: SharedPet | Pet, t: TFunction, locale: AppLocale): { key: string; label: string; value: string }[] {
   const facts: { key: string; label: string; value: string }[] = [];
 
   const add = (key: string, labelKey: string, value: string | null) => {
@@ -77,6 +82,7 @@ export function petFacts(pet: SharedPet, t: TFunction, locale: AppLocale): { key
       declared("withChildren", "pets.dog.goodWithChildren", d.goodWithChildren);
       add("walks", "pets.dog.walksPerDay", d.walksPerDay === null ? null : String(d.walksPerDay));
       add("leash", "pets.dog.leashNotes", d.leashNotes.trim() || null);
+      declared("offLeash", "pets.dog.offLeash", d.offLeashAgreed);
       break;
     }
     case "cat": {

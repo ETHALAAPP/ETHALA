@@ -2,6 +2,7 @@
 
    Each "tab" is a store created against the SAME fake localStorage, which is
    exactly what two browser tabs of one origin share. */
+import { completePet } from "./fixtures";
 import { afterEach, beforeEach, describe, test } from "node:test";
 import assert from "node:assert/strict";
 
@@ -229,7 +230,7 @@ describe("persistence (Audit 1.3.1)", () => {
         status: "pending",
         respondedAt: null,
       } as unknown as CareRequest;
-      const accepted = reducer(reducer(INITIAL_STATE, { type: "addRequest", request }), {
+      const accepted = reducer(reducer({ ...INITIAL_STATE, pets: [completePet("p", "cat")] }, { type: "addRequest", request }), {
         type: "respondToRequest",
         id: "r1",
         status: "accepted",

@@ -371,8 +371,9 @@ export function pruneDrafts(live: { petIds: readonly string[]; pendingRequestIds
       if (!key?.startsWith(PREFIX)) continue;
       const scope = key.slice(PREFIX.length);
       let orphan = false;
-      if (scope.startsWith("pet-") && !scope.startsWith("pet-new-")) {
-        orphan = !live.petIds.includes(scope.slice("pet-".length));
+      const ofPet = /^(?:pet-needs-|pet-(?!new-)|sheet-|vaccine-|parasite-)(.+)$/.exec(scope);
+      if (ofPet) {
+        orphan = !live.petIds.includes(ofPet[1]);
       } else if (scope.startsWith("clarify-")) {
         const requestId = scope.replace(/^clarify-/, "").replace(/-(owner|sitter)$/, "");
         orphan = !live.pendingRequestIds.includes(requestId);

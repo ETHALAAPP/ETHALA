@@ -52,7 +52,7 @@ export default function SitterPropose() {
     sitterVisibility(state) === "listed" &&
     acceptsProposals(post, toISODate(today())) &&
     !standingProposal(state.proposals, post.id, profile.id) &&
-    compatibility(profile, petRef(post.pet)).level !== "incompatible" &&
+    compatibility(profile, petRef(post.pet), post.careType).level !== "incompatible" &&
     offeredServices(profile).includes(post.careType);
   if (!eligible) return <Navigate to={postPath("sitter", post.id)} replace />;
 

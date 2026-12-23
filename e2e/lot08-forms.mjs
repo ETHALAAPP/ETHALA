@@ -1,5 +1,5 @@
 /* Audit 1.3 LOT 08 — animals, account and form friction (updated for Nidz 1.7). */
-import { ACCOUNT, BASE, check, clean, done, open, seedState, storedState } from "./lib.mjs";
+import { pickCombobox, ACCOUNT, BASE, check, clean, done, open, seedState, storedState } from "./lib.mjs";
 
 /* 1. Discovery needs no account. */
 {
@@ -50,6 +50,8 @@ import { ACCOUNT, BASE, check, clean, done, open, seedState, storedState } from 
   check("missing last name is named, first name kept", (await page.getByText("Indiquez votre nom.").isVisible().catch(() => false)) || (await page.getByRole("alert").count()) > 0);
   check("…and the first name is still there", (await page.getByLabel("Prénom").inputValue()) === "Samir");
   await page.getByLabel("Nom", { exact: true }).fill("Benali");
+  /* Updated: a place given by hand needs its commune. */
+  await pickCombobox(page, "Commune (facultatif)", "Hydra");
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await page.waitForURL((u) => !u.pathname.startsWith("/owner/account"));
   const st = await storedState(page);

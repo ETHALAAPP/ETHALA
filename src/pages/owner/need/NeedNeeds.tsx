@@ -3,6 +3,9 @@ import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate } from "react-router-dom";
 
 import FlowScreen from "@/components/shared/FlowScreen";
+import NeedTagsField from "@/components/health/NeedTagsField";
+import { NEED_TAGS, type NeedTag } from "@/data/pets";
+import { listOf } from "@/hooks/draft-validators";
 import InfoTip from "@/components/shared/InfoTip";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import { Button } from "@/components/ui/button";
@@ -18,8 +21,8 @@ const NOTES_MAX = 1000;
 /**
  * « Besoins et contraintes importantes » (Nidz 1.7 §10).
  *
- * One open field, with examples that stay placeholders — allergies, daily
- * medication, anxiety, reactivity, diet, other animals — and two ways on:
+ * The needs a sitter can accept or decline, ticked, then one open field with
+ * examples that stay placeholders — and two ways on:
  *
  *   Continuer         keeps what was written (empty is « not answered »);
  *   Rien à signaler   the explicit answer « nothing to report », which a
@@ -43,6 +46,7 @@ export default function NeedNeeds() {
   const scope = pet ? `pet-needs-${pet.id}` : null;
   const save = useSave({ scope });
   const [notes, setNotes] = useDraftField(scope, "notes", () => pet?.notes ?? "");
+  const [tags, setTags] = useDraftField<NeedTag[]>(scope, "tags", () => pet?.needTags ?? [], { validate: listOf(NEED_TAGS) });
 
   if (!pet) return <Navigate to={stepPath("pet", "")} replace />;
 
@@ -53,7 +57,8 @@ export default function NeedNeeds() {
         pet: {
           ...pet,
           notes: answer === "nothing" ? "" : notes.trim(),
-          needsStatus: answer === "nothing" ? "nothing" : pet.needsStatus,
+          needTags: answer === "nothing" ? [] : tags,
+          needsStatus: answer === "nothing" ? "nothing" : tags.length || notes.trim() ? null : pet.needsStatus,
         },
       },
       {
@@ -88,6 +93,9 @@ export default function NeedNeeds() {
           </Button>
         }
       >
+        <div className="mb-4">
+          <NeedTagsField value={tags} onChange={setTags} />
+        </div>
         <Textarea
           aria-labelledby="needs-question"
           aria-describedby="needs-privacy"

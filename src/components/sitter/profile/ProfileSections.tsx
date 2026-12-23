@@ -1,19 +1,21 @@
 import { PawOutline } from "@/components/icons/ethala-icons";
 import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { BedDouble, Ban, Clock, DoorOpen, Heart, Home, Layers, Trees } from "lucide-react";
+import { BedDouble, Ban, Clock, DoorOpen, FileCheck2, Heart, Home, Layers, Syringe, Trees } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import ProfileDetails from "./ProfileDetails";
 import { FoodBadge } from "@/components/explore/SitterBadges";
 import { HOUSING_ICON, OUTDOOR_ICON } from "@/components/icons/domain-icons";
 import { AnimalPortrait } from "@/components/illustrations/animals";
-import { careLines } from "@/components/sitter/care-lines";
+import { careLines, type CareBlock } from "@/components/sitter/care-lines";
+import { feedsAnimals, hostsAtHome } from "@/data/care-conditions";
+import { asksAntiparasitic, vaccinationConcerns } from "@/data/health";
 import { getKind } from "@/data/animal-kinds";
-import { acceptanceOf } from "@/data/compatibility";
+import { acceptanceOf, restrictionsFor } from "@/data/compatibility";
 import { ServiceBadges } from "@/components/explore/SitterBadges";
 import { offeredServices } from "@/data/offer";
-import { type CareType, localized, type SitterProfile } from "@/data/types";
+import { SANITARY_RULES, SITUATIONS, type CareType, localized, type SitterProfile } from "@/data/types";
 import { useAppLocale } from "@/hooks/use-locale";
 import { cn } from "@/lib/utils";
 import { formatList } from "@/utils/format";
@@ -114,15 +116,44 @@ export function HostingConditions({ sitter, heading }: { sitter: SitterProfile; 
   const lng = useAppLocale();
   const { housing, care } = sitter;
 
+  /* Only ANSWERED questions, as sentences (§57) — and only those that the
+     services offered give a meaning to. */
+  const blocks = careLines(sitter, t, lng);
+  if (!hostsAtHome(sitter.services)) {
+    const feeds = feedsAnimals(sitter.services);
+    if (!feeds && blocks.length === 0) return null;
+    return (
+      <ProfileSection id="profile-hosting" heading={heading} title={t("profile.page.careConditions")}>
+        {feeds && <div className="mb-4"><FoodBadge sitter={sitter} /></div>}
+        <div className="space-y-4">
+          <CareBlocks blocks={blocks} />
+        </div>
+      </ProfileSection>
+    );
+  }
+
   const residentPets =
     housing.residentPets.length === 0
       ? t("profile.residentPets.none")
-      : housing.residentPets.map((p) => t(`profile.residentPets.${p.species}`, { count: p.count })).join(" · ");
+      : housing.residentPets
+          .map((p) =>
+            t(
+              vaccinationConcerns(p.species) && p.vaccinated !== "unknown"
+                ? `profile.residentPets.vaccinated.${p.vaccinated}`
+                : "profile.residentPets.line",
+              { animals: t(`speciesPlural.${p.species}`), n: p.count },
+            ),
+          )
+          .join(" · ");
+  const maxAnimals = [
+    t("profile.facts.maxValue", { count: sitter.maxAnimals }),
+    housing.hostsOthers !== "unknown" && sitter.maxAnimals > 1 && t(`profile.facts.families.${housing.hostsOthers}`),
+  ].filter(Boolean).join(" · ");
 
   const tiles: Tile[] = [
     { key: "housing", icon: housing.type ? HOUSING_ICON[housing.type] : Home, label: t("profile.facts.housing"), value: housing.type ? t(`housing.type.${housing.type}`) : null },
     { key: "outdoor", icon: housing.outdoor ? OUTDOOR_ICON[housing.outdoor] : Trees, label: t("profile.facts.outdoor"), value: housing.outdoor ? t(`housing.outdoor.${housing.outdoor}`) : null },
-    { key: "max", icon: PawOutline, label: t("profile.facts.max"), value: t("profile.facts.maxValue", { count: sitter.maxAnimals }) },
+    { key: "max", icon: PawOutline, label: t("profile.facts.max"), value: maxAnimals },
     { key: "pets", icon: Heart, label: t("profile.facts.residentPets"), value: residentPets },
     {
       key: "separate",
@@ -134,8 +165,6 @@ export function HostingConditions({ sitter, heading }: { sitter: SitterProfile; 
     { key: "movement", icon: DoorOpen, label: t("profile.page.movement"), value: care.movement ? t(`profile.page.movementValue.${care.movement}`) : null },
     { key: "sleeping", icon: BedDouble, label: t("profile.page.sleeping"), value: care.sleeping ? t(`profile.page.sleepingValue.${care.sleeping}`) : null },
   ];
-  /* Only ANSWERED questions, as sentences (§57) — behind one tap. */
-  const blocks = careLines(care, sitter.acceptedSpecies, t, lng);
   const conditions = housing.conditions ? localized(housing.conditions, lng) : "";
 
   return (
@@ -159,27 +188,33 @@ export function HostingConditions({ sitter, heading }: { sitter: SitterProfile; 
       {conditions && <p className="mt-4 max-w-[64ch] text-ui font-medium">{conditions}</p>}
       {blocks.length > 0 && (
         <ProfileDetails id="profile-hosting-details" label={t("profile.page.showDetails")}>
-          {blocks.map((block) => (
-            <div key={block.id}>
-              <p className="text-ui font-semibold text-foreground">{block.title}</p>
-              <ul role="list" className="mt-1.5 space-y-1.5">
-                {block.lines.map((line, i) => (
-                  <li key={i} className="text-base leading-relaxed text-foreground">
-                    {line}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <CareBlocks blocks={blocks} />
         </ProfileDetails>
       )}
     </ProfileSection>
   );
 }
 
+function CareBlocks({ blocks }: { blocks: CareBlock[] }) {
+  return blocks.map((block) => (
+    <div key={block.id}>
+      <p className="text-ui font-semibold text-foreground">{block.title}</p>
+      <ul role="list" className="mt-1.5 space-y-1.5">
+        {block.lines.map((line, i) => (
+          <li key={i} className="text-base leading-relaxed text-foreground">
+            {line}
+          </li>
+        ))}
+      </ul>
+    </div>
+  ));
+}
+
 /**
- * What the sitter cannot accept: their stated limits, and the breeds or
- * species they restrict a category to. Terracotta pictograms — warmth, not
+ * What the sitter does not take, and what they ask for: the breeds or species
+ * they restrict a category to, the restrictions and the situations declined
+ * (the same answers the matching reads), their own words, then their health
+ * requirements. Terracotta pictograms — warmth, not
  * alarm: declining what one's home does not suit is the matching working.
  * Omitted when there is none: « aucune restriction » would state that this
  * person accepts everything, which they never said.
@@ -196,17 +231,30 @@ export function Restrictions({ sitter, heading }: { sitter: SitterProfile; headi
     ];
     return names.length ? [t("profile.page.onlyKinds", { animals: t(`speciesPlural.${sp}`), kinds: formatList(names, lng) })] : [];
   });
-  const items = [...kindLines, ...sitter.limits.map((limit) => localized(limit, lng)).filter(Boolean)];
-  if (items.length === 0) return null;
+  const relevant = restrictionsFor(sitter.acceptedSpecies);
+  const items = [
+    ...kindLines,
+    ...sitter.restrictions.filter((r) => relevant.includes(r)).map((r) => t(`restriction.${r}`)),
+    ...SITUATIONS.filter((s) => sitter.accepts[s] === "no").map((s) => t(`sitterExperience.${s}.fact`)),
+    ...sitter.limits.map((limit) => localized(limit, lng)).filter(Boolean),
+  ].map((text) => ({ text, icon: Ban }));
+  const required = SANITARY_RULES.filter(
+    (rule) => sitter.sanitary[rule] === "yes" && sitter.acceptedSpecies.some(rule === "antiparasitic" ? asksAntiparasitic : vaccinationConcerns),
+  ).map((rule) => ({ text: t(`sanitary.${rule}.required`), icon: rule === "vaccineProof" ? FileCheck2 : Syringe }));
+  if (items.length + required.length === 0) return null;
   return (
-    <ProfileSection id="profile-restrictions" heading={heading} title={t("profile.page.restrictions")}>
+    <ProfileSection
+      id="profile-restrictions"
+      heading={heading}
+      title={t(required.length === 0 ? "profile.page.restrictions" : items.length === 0 ? "sitterFlow.sanitary.title" : "profile.page.restrictionsHealth")}
+    >
       <ul role="list" className="mt-4 space-y-3">
-        {items.map((item, i) => (
+        {[...items, ...required].map(({ text, icon: Icon }, i) => (
           <li key={i} className="flex items-start gap-3">
             <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
-              <Ban className="size-5" />
+              <Icon className="size-5" />
             </span>
-            <span className="min-w-0 pt-2 text-base leading-snug text-foreground">{item}</span>
+            <span className="min-w-0 pt-2 text-base leading-snug text-foreground">{text}</span>
           </li>
         ))}
       </ul>

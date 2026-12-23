@@ -1,7 +1,7 @@
 import { CircleCheck, CircleHelp, CircleSlash, FileText } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import type { Compatibility } from "@/data/compatibility";
+import { fitReasons, type Compatibility } from "@/data/compatibility";
 import { cn } from "@/lib/utils";
 
 /* ---------------------------------------------------------------------------
@@ -16,30 +16,37 @@ export function CompatLine({
   compat,
   className,
   perspective = "sitter",
+  omit = [],
 }: {
   compat: Compatibility;
   className?: string;
   perspective?: "sitter" | "owner";
+  /** Reasons the same card already states elsewhere. */
+  omit?: readonly string[];
 }) {
   const { t } = useTranslation();
-  const key =
+  const lines =
     compat.level === "confirmed"
-      ? `compat.${perspective}.confirmed`
-      : compat.level === "unknown"
-        ? `compat.${perspective}.unknown.${compat.reason}`
-        : `compat.${perspective}.incompatible.${compat.reason}`;
+      ? [`compat.${perspective}.confirmed`]
+      : fitReasons(compat).filter((reason) => !omit.includes(reason)).map((reason) => `compat.${perspective}.${compat.level}.${reason}`);
+  if (lines.length === 0) return null;
   const Icon = compat.level === "confirmed" ? CircleCheck : compat.level === "unknown" ? CircleHelp : CircleSlash;
   return (
-    <p
+    <div
+      data-compat={compat.level}
       className={cn(
-        "flex items-start gap-1.5 text-sm",
+        "space-y-1.5 text-sm",
         compat.level === "confirmed" ? "text-success" : compat.level === "unknown" ? "text-foreground" : "text-muted-foreground",
         className,
       )}
     >
-      <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-      <span>{t(key)}</span>
-    </p>
+      {lines.map((key) => (
+        <p key={key} className="flex items-start gap-1.5">
+          <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span>{t(key)}</span>
+        </p>
+      ))}
+    </div>
   );
 }
 

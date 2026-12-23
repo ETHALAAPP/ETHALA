@@ -41,7 +41,7 @@
    the change is reviewed, and the last approved snapshot is kept.
    ------------------------------------------------------------------------ */
 
-import { careAnswered, containmentNeedsReason } from "./care-conditions";
+import { containmentNeedsReason, feedsAnimals, hostsAtHome } from "./care-conditions";
 import {
   EMPTY_IDENTITY,
   documentExpired as documentExpiredOn,
@@ -49,10 +49,10 @@ import {
   restoreIdentity,
   type IdentityMaterials,
 } from "./identity-specimens";
-import { latestAttempt, restoreAttempts, type QuizAttempt } from "./quiz";
+import { latestAttempt, restoreAttempts, type OpenAttempt, type QuizAttempt } from "./quiz";
 import { invalidRates, missingDurations, ratesValid } from "./rates";
 import { SITTER_SECTIONS, missingRequired } from "./sitter-sections";
-import { REQUIRED_CAPABILITIES, type Species, type SitterProfile } from "./types";
+import { SITUATIONS, type Species, type SitterProfile } from "./types";
 import { wilayaOfPlace } from "./algeria";
 import { toISODate, today } from "@/utils/dates";
 
@@ -210,6 +210,13 @@ export type Reassessment = {
   attemptId: string | null;
 };
 
+/** A reviewer's reading of one written answer. Spelling is never a reason. */
+export const ANSWER_MARKS = ["satisfactory", "toClarify", "dangerous"] as const;
+export type AnswerMark = (typeof ANSWER_MARKS)[number];
+/** Private to the administration: never shown to the applicant, never public. */
+export type AnswerEvaluation = { mark: AnswerMark; note: string; by: string; at: string };
+export const NOTE_MAX = 600;
+
 export type SitterApplication = {
   id: string;
   sitterId: string;
@@ -221,6 +228,9 @@ export type SitterApplication = {
   quiz: QuizAttempt[];
   /** Reassessments granted by an administrator, oldest first. */
   reassessments: Reassessment[];
+  /** The administration's reading of the written answers: by attempt, then
+      by question. Kept with the attempt it reads. */
+  evaluations: Record<string, Record<string, AnswerEvaluation>>;
   acknowledgments: Acknowledgments;
   snapshots: ApplicationSnapshot[];
   /** The version last approved, kept through later changes. */
@@ -253,6 +263,7 @@ export function emptyApplication(sitterId: string): SitterApplication {
     identity: EMPTY_IDENTITY,
     quiz: [],
     reassessments: [],
+    evaluations: {},
     acknowledgments: EMPTY_ACKS,
     snapshots: [],
     approvedVersion: null,
@@ -369,20 +380,27 @@ export function openReassessment(app: Pick<SitterApplication, "reassessments">):
   return app.reassessments.find((r) => r.attemptId === null) ?? null;
 }
 
+/** The attempts that count. A draft never sent with an old multiple-choice
+    attempt answers the written questionnaire like everyone; an application
+    already sent keeps what it was sent with. */
+function standingAttempts(app: Pick<SitterApplication, "quiz" | "snapshots">): QuizAttempt[] {
+  return app.snapshots.length === 0 ? app.quiz.filter((a) => a.kind === "open") : app.quiz;
+}
+
 /**
  * The attempt that stands for this application now: the latest completed
  * one — unless an administrator asked for a new one that has not been taken
  * yet, in which case the assessment is owed again. Never filtered on a score.
  */
-export function assessedAttempt(app: Pick<SitterApplication, "quiz" | "reassessments">): QuizAttempt | null {
+export function assessedAttempt(app: Pick<SitterApplication, "quiz" | "reassessments" | "snapshots">): QuizAttempt | null {
   if (openReassessment(app)) return null;
-  return latestAttempt(app.quiz);
+  return latestAttempt(standingAttempts(app));
 }
 
 /** When the latest attempt was sent — the only fact about it the applicant
     is shown (no score, no correction). */
-export function latestAttemptDate(app: Pick<SitterApplication, "quiz">): string | null {
-  return latestAttempt(app.quiz)?.submittedAt ?? null;
+export function latestAttemptDate(app: Pick<SitterApplication, "quiz" | "snapshots">): string | null {
+  return latestAttempt(standingAttempts(app))?.submittedAt ?? null;
 }
 
 /**
@@ -392,13 +410,24 @@ export function latestAttemptDate(app: Pick<SitterApplication, "quiz">): string 
  * attempt plus one per grant, at most — so a hand-edited grant cannot open
  * free retries.
  */
-export function canStartAssessment(app: Pick<SitterApplication, "status" | "quiz" | "reassessments">): boolean {
+export function canStartAssessment(app: Pick<SitterApplication, "status" | "quiz" | "reassessments" | "snapshots">): boolean {
   if (!EDITABLE.includes(app.status)) return false;
-  if (app.quiz.length >= 1 + app.reassessments.length) return false;
-  return app.quiz.length === 0 || openReassessment(app) !== null;
+  const taken = standingAttempts(app).length;
+  if (taken >= 1 + app.reassessments.length) return false;
+  return taken === 0 || openReassessment(app) !== null;
 }
 
 /* ------------------------------------------------------- admission */
+
+/** Every situation answered. A profile from before « do you take it today? »
+    answered the past only, and was not asked about disability: that still
+    counts, so nobody already online is taken down by a new question. The
+    screen asks for all of them. */
+function situationsAnswered(profile: SitterProfile): boolean {
+  return SITUATIONS.every(
+    (s) => profile.accepts[s] !== "unknown" || profile.experience[s] !== "unknown" || s === "disability",
+  );
+}
 
 /** The three profile sections, including care requirements that vary by service. */
 function profileCompletionRequirements(
@@ -407,8 +436,7 @@ function profileCompletionRequirements(
   todayISO: string,
 ): Requirement[] {
   const g = app.general;
-  const boarding = profile.services.includes("boarding");
-  const feedingNeeded = boarding || profile.services.includes("atOwner");
+  const boarding = hostsAtHome(profile.services);
   const care = profile.care;
   const housing = profile.housing;
   const req = (
@@ -434,7 +462,7 @@ function profileCompletionRequirements(
       APPLY.experience,
       profile.confirmedSections.includes("experience") &&
         profile.experience.species.length > 0 &&
-        REQUIRED_CAPABILITIES.every((key) => profile.experience[key] !== "unknown"),
+        situationsAnswered(profile),
     ),
     req("professional", "experience", "experience", APPLY.professional, profile.professional.kind !== null),
 
@@ -465,15 +493,18 @@ function profileCompletionRequirements(
           ),
         ]
       : []),
-    ...(feedingNeeded ? [req("feeding", "care", "care", APPLY.care, care.feeding !== null)] : []),
+    /* A profile from before the question, whose sitter supplies the food, was
+       never asked about the owner's schedule: it is asked at its next edit,
+       not taken offline for it. */
+    ...(feedsAnimals(profile.services) ? [req("feeding", "care", "care", APPLY.care, care.feeding !== null || profile.foodProvided === true)] : []),
+    req("emergency", "care", "care", APPLY.care, care.emergency.canReachVet !== "unknown"),
     req(
-      "emergency",
+      "limits",
       "care",
-      "care",
-      APPLY.care,
-      careAnswered(care) && care.emergency.canReachVet !== "unknown" && text(care.emergency.plan).length > 0,
+      "animals",
+      APPLY.limits,
+      profile.limits.length > 0 || profile.restrictions.length > 0 || profile.confirmedSections.includes("limits"),
     ),
-    req("limits", "care", "animals", APPLY.limits, profile.limits.length > 0 || profile.confirmedSections.includes("limits")),
 
   ];
 }
@@ -608,7 +639,7 @@ export function makeSnapshot(app: SitterApplication, profile: SitterProfile, at:
 }
 
 function copyAttempt(attempt: QuizAttempt | null): QuizAttempt | null {
-  return attempt ? { ...attempt, questionIds: [...attempt.questionIds], answers: [...attempt.answers], criticalMistakes: [...attempt.criticalMistakes] } : null;
+  return attempt && structuredCloneSafe(attempt);
 }
 
 function structuredCloneSafe<T>(value: T): T {
@@ -640,6 +671,8 @@ export type SitterDecision =
 
 export type AdminDecision =
   | { action: "startReview"; at: string; adminId: string }
+  /* The reading of one written answer, saved as it is made. */
+  | { action: "evaluate"; at: string; adminId: string; questionId: string; mark: AnswerMark; note: string }
   /* `justification` is required when the assessed attempt has a critical
      mistake (ETHALA 1.3): approval then needs a written reason. */
   | { action: "approve"; at: string; adminId: string; checklist: Checklist; justification?: string }
@@ -663,11 +696,26 @@ export function submittedAssessment(app: SitterApplication): QuizAttempt | null 
   return app.snapshots.at(-1)?.assessment ?? null;
 }
 
-/** Approving this application needs a written justification: the submitted
-    assessment has at least one critical mistake. */
+/** Approving this application needs a written justification: it was sent with
+    the multiple-choice questionnaire and has at least one critical mistake. */
 export function approvalNeedsJustification(app: SitterApplication): boolean {
   const attempt = submittedAssessment(app);
-  return attempt !== null && !attempt.criticalOk;
+  return attempt?.kind === "choice" && !attempt.criticalOk;
+}
+
+/** Where the reading of the written answers stands. Every answer is read
+    before an approval, and an application with an answer judged dangerous is
+    not approved: it is refused, or sent back with an explanation. */
+export function evaluationProgress(app: SitterApplication): { read: number; total: number; dangerous: number } | null {
+  const attempt = submittedAssessment(app);
+  if (attempt?.kind !== "open") return null;
+  const marks = attempt.questionIds.flatMap((id) => app.evaluations[attempt.id]?.[id]?.mark ?? []);
+  return { read: marks.length, total: attempt.questionIds.length, dangerous: marks.filter((m) => m === "dangerous").length };
+}
+
+export function answersAllowApproval(app: SitterApplication): boolean {
+  const progress = evaluationProgress(app);
+  return progress === null || (progress.read === progress.total && progress.dangerous === 0);
 }
 
 /** The sitter's own moves. Null when not allowed. */
@@ -718,6 +766,27 @@ export function applyAdminDecision(app: SitterApplication, decision: AdminDecisi
         identityStatus: app.identityStatus === "demoVerified" ? "demoVerified" : "pending",
         history: [...app.history, event(app, "startReview", actor, "inReview", decision.at)],
       };
+    case "evaluate": {
+      /* While the application is being reviewed, on the answers it was sent
+         with. Not an event of the history: it is the reviewer's working note. */
+      const attempt = submittedAssessment(app);
+      if (app.status !== "inReview" || attempt?.kind !== "open" || !attempt.questionIds.includes(decision.questionId)) return null;
+      return {
+        ...app,
+        evaluations: {
+          ...app.evaluations,
+          [attempt.id]: {
+            ...app.evaluations[attempt.id],
+            [decision.questionId]: {
+              mark: decision.mark,
+              note: decision.note.trim().slice(0, NOTE_MAX),
+              by: decision.adminId,
+              at: decision.at,
+            },
+          },
+        },
+      };
+    }
     case "approve": {
       /* Every check, explicitly ticked by the reviewer, and the facts the
          checks stand on. No score decides: a completed assessment is read,
@@ -728,6 +797,7 @@ export function applyAdminDecision(app: SitterApplication, decision: AdminDecisi
       if (!submitted?.assessment || !identityComplete(submitted.identity)) return null;
       const justification = (decision.justification ?? "").trim();
       if (approvalNeedsJustification(app) && justification.length < JUSTIFICATION_MIN) return null;
+      if (!answersAllowApproval(app)) return null;
       const version = app.snapshots.at(-1)?.version ?? null;
       if (version === null) return null;
       return {
@@ -869,7 +939,7 @@ export function criticalChanges(app: SitterApplication, profile: SitterProfile):
   if (profile.services.includes("boarding")) {
     const h0 = before.housing;
     const h1 = profile.housing;
-    const residents = (h: typeof h0) => JSON.stringify([...h.residentPets].sort((a, b) => a.species.localeCompare(b.species)));
+    const residents = (h: typeof h0) => JSON.stringify(h.residentPets.map((r) => `${r.species}:${r.count}`).sort());
     if (
       h0.type !== h1.type ||
       h0.outdoor !== h1.outdoor ||
@@ -1028,13 +1098,12 @@ export function sitterStage(app: SitterApplication, flags: PublicationFlags, pro
 /**
  * Store one completed attempt (ETHALA 1.3). Refused (null) unless an
  * attempt may be started now (`canStartAssessment`) and the attempt is
- * complete — it is re-scored here from its answers, the screen's numbers
- * are not believed. An open reassessment is consumed by it.
+ * complete. Only the written questionnaire can be recorded. An open reassessment is consumed by it.
  */
-export function recordAttempt(app: SitterApplication, attempt: QuizAttempt): SitterApplication | null {
+export function recordAttempt(app: SitterApplication, attempt: OpenAttempt): SitterApplication | null {
   if (!canStartAssessment(app) || app.quiz.some((a) => a.id === attempt.id)) return null;
   const [checked] = restoreAttempts([attempt]);
-  if (!checked) return null;
+  if (checked?.kind !== "open") return null;
   const open = openReassessment(app);
   return {
     ...app,
@@ -1140,6 +1209,23 @@ function restoreReassessments(value: unknown): Reassessment[] {
   );
 }
 
+function restoreEvaluations(value: unknown, attempts: readonly QuizAttempt[]): SitterApplication["evaluations"] {
+  if (!isRecord(value)) return {};
+  const out: SitterApplication["evaluations"] = {};
+  for (const attempt of attempts) {
+    const raw = value[attempt.id];
+    if (attempt.kind !== "open" || !isRecord(raw)) continue;
+    out[attempt.id] = Object.fromEntries(
+      attempt.questionIds.flatMap((id): [string, AnswerEvaluation][] => {
+        const e = raw[id];
+        const mark = isRecord(e) && ANSWER_MARKS.find((m) => m === e.mark);
+        return isRecord(e) && mark ? [[id, { mark, note: str(e.note).slice(0, NOTE_MAX), by: str(e.by), at: str(e.at) }]] : [];
+      }),
+    );
+  }
+  return out;
+}
+
 /**
  * An application out of storage (untrusted). The status is read as written,
  * but an `approved` record is believed only with an approval event and an
@@ -1180,6 +1266,7 @@ export function restoreApplication(value: unknown, sitterId: string): SitterAppl
     identity: restoreIdentity(value.identity),
     quiz,
     reassessments: restoreReassessments(value.reassessments),
+    evaluations: restoreEvaluations(value.evaluations, quiz),
     acknowledgments: {
       accuracy: acksRaw.accuracy === true,
       responsibleCare: acksRaw.responsibleCare === true,

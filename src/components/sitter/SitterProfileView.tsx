@@ -14,13 +14,13 @@ import { sitterPortfolio, sitterReviews } from "@/data/repository";
 import { isAbsenceReason, type MatchReason } from "@/data/criteria";
 import { placeName } from "@/data/algeria";
 import { sharedPoint } from "@/data/location";
-import { CARE_UNIT_KEY, localized, type DateRange, type SitterProfile } from "@/data/types";
+import { CARE_UNIT_KEY, SITUATIONS, localized, type DateRange, type SitterProfile } from "@/data/types";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useAction } from "@/hooks/use-action";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import { useDemo } from "@/state/demo/context";
 import { cn } from "@/lib/utils";
-import { formatDZD, initialsOf } from "@/utils/format";
+import { formatDZD, formatList, initialsOf } from "@/utils/format";
 
 /**
  * The public sitter profile — ONE component.
@@ -81,20 +81,19 @@ export default function SitterProfileView({
   /* Sections sit one level below the name, whatever level that is. */
   const Section = headingLevel === "h1" ? "h2" : "h3";
 
-  /* Only the capabilities answered "yes". A "no" is a limit; an "unknown" is
-     silence and belongs nowhere. */
-  const experienceFacts = (
-    [
-      ["puppiesKittens", sitter.experience.puppiesKittens],
-      ["seniors", sitter.experience.seniors],
-      ["specialNeeds", sitter.experience.specialNeeds],
-      ["oralMedication", sitter.experience.oralMedication],
-      ["multipleAnimals", sitter.experience.multipleAnimals],
-      ["reactiveAnimals", sitter.experience.reactiveAnimals],
-    ] as const
-  )
-    .filter(([, value]) => value === "yes")
-    .map(([key]) => t(`sitterExperience.${key}.fact`));
+  /* What they have done and still take, then what they take without having
+     done it. A situation they decline is a restriction and is listed there;
+     silence belongs nowhere. */
+  const practised = SITUATIONS.filter((s) => sitter.experience[s] === "yes" && sitter.accepts[s] !== "no");
+  const willing = SITUATIONS.filter((s) => sitter.accepts[s] === "yes" && !practised.includes(s));
+  const experienceFacts = [
+    ...practised.map((s) => t(`sitterExperience.${s}.fact`)),
+    ...(["paidBefore", "volunteered"] as const).filter((key) => sitter.experience[key] === "yes").map((key) => t(`sitterExperience.${key}.fact`)),
+  ];
+  const qualifications = [
+    ...(sitter.professional.firstAid === "yes" ? [t("sitterProfessional.firstAidFact")] : []),
+    ...sitter.professional.trainings.map((line) => localized(line, lng)).filter(Boolean),
+  ];
 
   /* "Hydra, Alger" — or "Aflou (wilaya)" for a sitter who gave only the
      wilaya, so a large wilaya is not read as its chef-lieu commune. */
@@ -119,7 +118,7 @@ export default function SitterProfileView({
       : "";
   const hasProfession = Boolean(sitter.professional.kind && sitter.professional.kind !== "none");
   const splitAt = about.length > 260 ? about.indexOf(" ", 200) : -1;
-  const hasAbout = Boolean(about || experienceLine || hasProfession || experienceFacts.length > 0);
+  const hasAbout = Boolean(about || experienceLine || hasProfession || experienceFacts.length > 0 || willing.length > 0 || qualifications.length > 0);
 
   return (
     <div className="profile-content divide-y divide-border/70">
@@ -149,7 +148,7 @@ export default function SitterProfileView({
             {location && (
               <p data-shared="location" className="mt-1 flex items-start gap-1.5 text-base text-muted-foreground">
                 <MapPin className="mt-1 size-4 shrink-0" aria-hidden="true" />
-                <span className="min-w-0">
+                <span className="min-w-0 break-words">
                   <bdi>{location}</bdi>
                   {given && <span className="block text-sm">{t(`locationPicker.precision.${given.precision}`)}</span>}
                 </span>
@@ -230,7 +229,7 @@ export default function SitterProfileView({
         {!hasAbout && !portfolio.length && <p className="text-muted-foreground">{t("profile.page.notDeclared")}</p>}
         {about && <p className="max-w-[64ch] leading-relaxed">{splitAt < 0 ? about : about.slice(0, splitAt) + "…"}</p>}
         {experienceLine && <p className="mt-3 leading-relaxed text-muted-foreground">{experienceLine}</p>}
-        {(splitAt >= 0 || hasProfession || experienceFacts.length > 0) && (
+        {(splitAt >= 0 || hasProfession || experienceFacts.length > 0 || willing.length > 0 || qualifications.length > 0) && (
           <ProfileDetails id="profile-experience-details" label={t("booking.moreExperience")}>
             {splitAt >= 0 && <p className="leading-relaxed">{about.slice(splitAt + 1)}</p>}
             {/* A DECLARED profession (§40): naming one is not a credential, and
@@ -253,14 +252,35 @@ export default function SitterProfileView({
                 )}
               </div>
             )}
+            {qualifications.length > 0 && (
+              <div>
+                <p className="text-ui font-semibold text-foreground">{t("profile.qualifications")}</p>
+                <ul role="list" className="mt-1.5 space-y-1">
+                  {qualifications.map((line) => (
+                    <li key={line} dir="auto" className="max-w-[64ch] text-base leading-relaxed text-foreground">
+                      {line}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-1 text-sm text-muted-foreground">{t("profile.qualificationsDeclared")}</p>
+              </div>
+            )}
             {experienceFacts.length > 0 && (
-              <ul role="list" className={cn("flex flex-wrap gap-2", (about || experienceLine || hasProfession) && "mt-4")}>
-                {experienceFacts.map((fact) => (
-                  <li key={fact} className="rounded-full bg-secondary px-3 py-1.5 text-sm text-foreground">
-                    {fact}
-                  </li>
-                ))}
-              </ul>
+              <div>
+                <p className="text-ui font-semibold text-foreground">{t("profile.practised")}</p>
+                <ul role="list" className="mt-2 flex flex-wrap gap-2">
+                  {experienceFacts.map((fact) => (
+                    <li key={fact} className="rounded-full bg-secondary px-3 py-1.5 text-sm text-foreground">
+                      {fact}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {willing.length > 0 && (
+              <p className="max-w-[64ch] text-base leading-relaxed text-foreground">
+                {t("profile.willing", { list: formatList(willing.map((s) => t(`sitterExperience.${s}.fact`)), lng) })}
+              </p>
             )}
           </ProfileDetails>
         )}

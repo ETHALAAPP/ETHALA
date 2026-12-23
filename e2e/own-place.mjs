@@ -4,7 +4,7 @@
    with other people unless they confirm it on a screen that says who will see
    it. Updated (map interactions): no approximate area any more.
    ------------------------------------------------------------------------ */
-import { ACCOUNT, BASE, check, clean, done, open, publishedSitter, seedState, storedState } from "./lib.mjs";
+import { pickCombobox, ACCOUNT, BASE, check, clean, done, open, publishedSitter, seedState, storedState } from "./lib.mjs";
 
 const HERE = { latitude: 36.752532, longitude: 3.042331, accuracy: 30 };
 const pet = { id: "pet-1", name: "Nemo", species: "fish", details: {}, care: {} };
@@ -98,10 +98,13 @@ await Promise.all(Object.keys(EXPLORER).map(async (space) => {
   await page.goto(`${BASE}/owner/need/location?pet=pet-1`);
   check("a request proposes the same wilaya, never the settings' exact point", await page.getByText(/Algiers/).first().waitFor().then(() => true, () => false)
     && await page.getByText("Precise location", { exact: true }).count() === 0);
+  /* Updated: a place given by hand names its commune. */
+  await page.getByRole("button", { name: "Wilaya and commune" }).click();
+  await pickCombobox(page, "Commune (optional)", "Hydra");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.waitForURL(/need\/care/);
   const { need } = await storedState(page);
-  check("and keeps only the wilaya", need.publicLocation?.mode === "administrative" && !need.publicLocation.point && need.wilayaCode === "alger", JSON.stringify(need));
+  check("and keeps only the administrative place", need.publicLocation?.mode === "administrative" && !need.publicLocation.point && need.wilayaCode === "alger", JSON.stringify(need));
   await context.close();
 }
 

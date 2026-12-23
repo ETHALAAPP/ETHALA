@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   THE ANIMAL BEING DESCRIBED — one draft for the six steps of Accueil's
+   THE ANIMAL BEING DESCRIBED — one draft for the steps of Accueil's
    panel (`AnimalCreation`), and the address the care journey carries.
 
    The answers are one unsaved draft in this browser (`nidz.draft.need-animal`,
@@ -14,7 +14,8 @@ import { useLocation } from "react-router-dom";
 
 import { validOtherCategory } from "@/data/animal-catalogue";
 import { getKind } from "@/data/animal-kinds";
-import { clampAge, emptyPet, restorePhoto, type Pet, type PetAge } from "@/data/pets";
+import { restoreVaccination, type Vaccination } from "@/data/health";
+import { NEED_TAGS, clampAge, emptyPet, restorePhoto, type NeedTag, type Pet, type PetAge } from "@/data/pets";
 import { isPetCategory, type PetCategory } from "@/data/types";
 import { useFormDraft } from "@/hooks/use-form-draft";
 
@@ -36,6 +37,11 @@ export type AnimalDraft = {
   ageYears: number;
   ageMonths: number;
   photo: string;
+  /** "" not answered · "yes" · "no" — two answers, none chosen in advance. */
+  rabies: string;
+  otherVaccines: string;
+  vaccineIds: string[];
+  needTags: string[];
   notes: string;
   /** "" not answered · "nothing" (Rien à signaler) · "declared" */
   needs: string;
@@ -55,6 +61,10 @@ export const EMPTY_ANIMAL_DRAFT: AnimalDraft = {
   ageYears: 0,
   ageMonths: 0,
   photo: "",
+  rabies: "",
+  otherVaccines: "",
+  vaccineIds: [],
+  needTags: [],
   notes: "",
   needs: "",
 };
@@ -81,6 +91,15 @@ export function draftAge(draft: AnimalDraft): PetAge | null {
   return clampAge({ status: draft.ageMode, years: draft.ageYears, months: draft.ageMonths });
 }
 
+/** The vaccination answers so far, read for the chosen species only. */
+export function draftVaccination(draft: AnimalDraft, species: PetCategory): Vaccination {
+  return restoreVaccination({ rabies: draft.rabies, others: draft.otherVaccines, otherIds: draft.vaccineIds }, species);
+}
+
+export function draftNeedTags(draft: AnimalDraft): NeedTag[] {
+  return NEED_TAGS.filter((tag) => draft.needTags.includes(tag));
+}
+
 /** The finished draft as a new animal — always a NEW id, so nothing saved can
     be overwritten from here. */
 export function petFromDraft(draft: AnimalDraft, id: string): Pet | null {
@@ -97,6 +116,8 @@ export function petFromDraft(draft: AnimalDraft, id: string): Pet | null {
     kindId: listed?.id ?? null,
     kindOther: draft.kindMode === "other" ? draft.kindOther.trim().slice(0, 40) : "",
     ageInfo: draftAge(draft),
+    vaccination: draftVaccination(draft, category),
+    needTags: draft.needs === "nothing" ? [] : draftNeedTags(draft),
     notes: draft.needs === "declared" ? draft.notes.trim() : "",
     needsStatus: draft.needs === "nothing" ? "nothing" : null,
     ...(photo ? { photoUrl: photo } : {}),

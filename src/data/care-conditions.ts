@@ -1,5 +1,5 @@
 import type { Declared } from "./pets";
-import type { Localized, Species } from "./types";
+import type { CareType, Localized, Species } from "./types";
 
 /* ---------------------------------------------------------------------------
    HOW ANIMALS ARE ACTUALLY CARED FOR (§57).
@@ -78,19 +78,20 @@ export const SLEEPING_PLACES: readonly SleepingPlace[] = [
   "outdoorShelter",
 ];
 
-/** Whose food, and whose schedule. */
-export type FeedingPlan = "ownerFoodAndRoutine" | "ownerFoodOwnRoutine" | "sitterProvides";
-export const FEEDING_PLANS: readonly FeedingPlan[] = [
-  "ownerFoodAndRoutine",
-  "ownerFoodOwnRoutine",
-  "sitterProvides",
-];
+/** How far the owner's feeding instructions can be followed. WHO supplies the
+    food is one question only, asked with the rates (`foodProvided`). */
+export type FeedingRoutine = "dietAndSchedule" | "dietOnly" | "limited";
+export const FEEDING_ROUTINES: readonly FeedingRoutine[] = ["dietAndSchedule", "dietOnly", "limited"];
 
-/** Keep the detailed routine consistent with the pricing declaration. */
-export function feedingForOffer(plan: FeedingPlan | null, foodProvided?: boolean | null): FeedingPlan | null {
-  if (foodProvided === true) return "sitterProvides";
-  if (foodProvided === false && plan === "sitterProvides") return null;
-  return plan;
+/** The answers of the retired « feeding plan », which mixed the two. */
+const LEGACY_FEEDING: Record<string, FeedingRoutine> = {
+  ownerFoodAndRoutine: "dietAndSchedule",
+  ownerFoodOwnRoutine: "dietOnly",
+};
+/** What that plan said about who supplies the food; null when nothing. */
+export function legacyFoodProvided(plan: unknown): boolean | null {
+  if (plan === "sitterProvides") return true;
+  return typeof plan === "string" && plan in LEGACY_FEEDING ? false : null;
 }
 
 /** How the animal travels, if it travels at all. */
@@ -108,6 +109,8 @@ export type DogCare = {
   walksPerDay: number | null;
   /** Typical minutes per walk. */
   walkMinutes: number | null;
+  /** « Yes » is never a free pass: an off-leash walk is in an enclosed, safe
+      place and with the owner's agreement (`DogDetails.offLeashAgreed`). */
   offLeash: Declared;
   /** Access to the sitter's own outdoor space, which `housing.outdoor` only
       says exists — having a yard and letting a visiting dog into it are two
@@ -149,14 +152,16 @@ export type CareConditions = {
   maxHoursAlone: number | null;
   presence: DaytimePresence | null;
   sleeping: SleepingPlace | null;
-  feeding: FeedingPlan | null;
+  feeding: FeedingRoutine | null;
   /** Play, company, what the day actually looks like. */
   enrichment: Localized;
+  /** How they would take an animal to a vet. */
   transport: TransportMode[];
   emergency: {
-    /** Whether the sitter says they could get an animal to a vet. */
+    /** Follows from `transport`: asked once, as concrete means. */
     canReachVet: Declared;
-    /** What they would do. Free text: a plan is a sequence, not a checkbox. */
+    /** Optional: the vet nearby, anything useful. How someone reacts to an
+        emergency is asked in the admission questionnaire, not here. */
     plan: Localized;
   };
   dog: DogCare;
@@ -246,7 +251,7 @@ export function restoreCareConditions(value: unknown, legacy: unknown): CareCond
     maxHoursAlone: count(raw.maxHoursAlone, 24),
     presence: oneOf(raw.presence, DAYTIME_PRESENCE),
     sleeping: oneOf(raw.sleeping, SLEEPING_PLACES),
-    feeding: oneOf(raw.feeding, FEEDING_PLANS),
+    feeding: oneOf(raw.feeding, FEEDING_ROUTINES) ?? LEGACY_FEEDING[String(raw.feeding)] ?? null,
     enrichment: text(raw.enrichment),
     transport: Array.isArray(raw.transport)
       ? TRANSPORT_MODES.filter((m) => (raw.transport as unknown[]).includes(m))
@@ -271,12 +276,27 @@ export function restoreCareConditions(value: unknown, legacy: unknown): CareCond
   };
 }
 
-/** Which per-species blocks a sitter is asked about, given what they accept. */
-export function speciesBlocksFor(acceptedSpecies: readonly Species[]): Species[] {
+/** Whether the animal stays at the sitter's home: the only case where the
+    home, the nights and the hours alone concern the owner. */
+export const hostsAtHome = (services: readonly CareType[]): boolean => services.includes("boarding");
+/** Whether the sitter feeds the animal. */
+export const feedsAnimals = (services: readonly CareType[]): boolean => services.includes("boarding") || services.includes("atOwner");
+
+/** « Can you reach a vet? », from the means declared. */
+export function reachFrom(transport: readonly TransportMode[]): Declared {
+  if (transport.length === 0) return "unknown";
+  return transport.every((mode) => mode === "noTransport") ? "no" : "yes";
+}
+
+/** Which per-species blocks concern this sitter, given what they accept and
+    offer. A walk concerns dogs only; cats and birds are asked about when they
+    stay at the sitter's home. */
+export function speciesBlocksFor(acceptedSpecies: readonly Species[], services: readonly CareType[]): Species[] {
   /* ETHALA 1.2: parrots (their own category since 1.7) reuse the bird block —
      cage, flight time and diet are the same questions. */
   const accepted = (s: Species) => acceptedSpecies.includes(s) || (s === "bird" && acceptedSpecies.includes("parrot"));
-  return (["dog", "cat", "bird"] as const).filter(accepted);
+  const concerned = (s: Species) => hostsAtHome(services) || (s === "dog" && services.includes("walk"));
+  return (["dog", "cat", "bird"] as const).filter((s) => accepted(s) && concerned(s));
 }
 
 /**

@@ -1,12 +1,14 @@
 import { PetEditor } from "@/components/owner/pet-editor-context";
-import { petFacts } from "@/components/request/pet-facts";
+import { needsText, petFacts } from "@/components/request/pet-facts";
 import { useAppLocale } from "@/hooks/use-locale";
 import Disclosure from "@/components/shared/Disclosure";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
+import HealthRecordEditor from "@/components/health/HealthRecordEditor";
+import { vaccinationSummary } from "@/components/health/vaccination-text";
 import PetForm from "@/components/owner/PetForm";
 import FlowScreen from "@/components/shared/FlowScreen";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
@@ -22,8 +24,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { emptyPet, restorePet, type Pet } from "@/data/pets";
-import { useFormDraft } from "@/hooks/use-form-draft";
+import { emptyPet, needsAnswered, restorePet, type Pet } from "@/data/pets";
+import { hasDraft, useFormDraft } from "@/hooks/use-form-draft";
 import { useSave } from "@/hooks/use-save";
 import { cameFromRequest, requestSearchOf, sitterIdFromRequestPath, withPet } from "@/data/request-draft";
 import { useDemo } from "@/state/demo/context";
@@ -110,23 +112,36 @@ export function PetEditScreen({ id, inline, onProfileRemoved }: {
       restore: (raw, fallback) => {
         const restored = restorePet(raw);
         if (!restored || (existing && (restored.id !== existing.id || restored.species !== existing.species))) return null;
-        return { ...restored, photoUrl: fallback.photoUrl } as Draft;
+        return { ...restored, photoUrl: fallback.photoUrl, health: fallback.health } as Draft;
       },
-      transient: ["photoUrl"],
+      /* The record is saved on its own and may hold files: never in a draft. */
+      transient: ["photoUrl", "health"],
     },
   );
   const setPet = (next: Pet) => setPetDraft(next as Draft);
   /* What another tab could have changed under this form: this animal, as
-     stored. Never the photo, which is not stored. */
+     stored. Never the photo, nor « Carnet de santé » and the vaccination it
+     completes: those are followed live, below. */
   const save = useSave({
     scope: draftKey,
     watch: (s) => {
       const stored = s.pets.find((p) => p.id === pet.id);
       if (!stored) return null;
-      const { photoUrl: _photo, ...rest } = stored;
+      const { photoUrl: _photo, health: _health, vaccination: _vaccination, ...rest } = stored;
       return rest;
     },
   });
+  /* A vaccine added to the record answers its question: the sheet beside it
+     says so at once, with any other unsaved answer kept. */
+  const vaccination = JSON.stringify(current?.vaccination ?? null);
+  const seenVaccination = useRef(vaccination);
+  useEffect(() => {
+    if (seenVaccination.current === vaccination || !current) return;
+    seenVaccination.current = vaccination;
+    if (hasDraft(draftKey)) setPetDraft((prev) => ({ ...prev, vaccination: current.vaccination }) as Draft);
+    else save.discard();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vaccination]);
   const lastAttempt = useRef<"save" | "remove">("save");
   const [nameError, setNameError] = useState<string>();
   const nameRef = useRef<HTMLInputElement>(null);
@@ -275,14 +290,16 @@ export function PetEditScreen({ id, inline, onProfileRemoved }: {
 
   if (onProfileRemoved) {
     const values: Record<string, string | undefined> = {
-      ...Object.fromEntries(petFacts(pet, t, locale).map(fact => [fact.key, fact.value])),
+      ...Object.fromEntries(petFacts(pet as Pet, t, locale).map(fact => [fact.key, fact.value])),
       name: pet.name,
       other: pet.otherCategory,
       photo: pet.photoUrl ? t("photo.previewAlt") : t("photo.none"),
-      notes: pet.notes || (pet.needsStatus === "nothing" ? t("needFlow.needs.nothing") : undefined),
+      notes: needsText(pet as Pet, t) || (pet.needsStatus === "nothing" ? t("needFlow.needs.nothing") : undefined),
+      vaccination: vaccinationSummary(pet as Pet, t),
       feeding: pet.care.feeding,
-      medication: pet.care.medication,
-      vet: pet.care.vet,
+      medication: pet.care.treatment === "no" ? t("careDetails.treatmentNone")
+        : pet.care.medication || (pet.care.treatment === "yes" ? t("careDetails.treatmentYes") : undefined),
+      vet: pet.care.hasVet === "no" ? t("careDetails.vetNone") : pet.care.vet,
       emergency: pet.care.emergencyContact,
     };
     const toggle = (field: string) => setEditing(active => active === field ? null : field);
@@ -297,12 +314,13 @@ export function PetEditScreen({ id, inline, onProfileRemoved }: {
         <PetEditor.Provider value={{ active: editing, values, toggle }}>
           {form}
         </PetEditor.Provider>
+        {current && <HealthRecordEditor pet={current} />}
         <div className="py-6">{deleteAction}</div>
         <div className="sticky bottom-0 z-10 bg-card">
           <Disclosure open={!!editing || dirty || save.restored} className="flex flex-wrap gap-2 border-t border-border px-1 py-3">
             {/* Needs, like at creation: written needs or « Rien à signaler ». */}
             <Button type="submit" form={FORM_ID}
-              disabled={editing === "notes" && !pet.notes.trim() && pet.needsStatus !== "nothing"}>{t("pets.save")}</Button>
+              disabled={editing === "notes" && !needsAnswered(pet as Pet)}>{t("pets.save")}</Button>
             <Button type="button" variant="ghost" onClick={cancel}>{t("common.cancel")}</Button>
           </Disclosure>
         </div>
@@ -342,6 +360,11 @@ export function PetEditScreen({ id, inline, onProfileRemoved }: {
         secondaryAction={deleteAction}
       >
         {form}
+        {current && (
+          <div className="surface mt-4 px-5 pb-6 md:px-6">
+            <HealthRecordEditor pet={current} />
+          </div>
+        )}
       </FlowScreen>
     </>
   );

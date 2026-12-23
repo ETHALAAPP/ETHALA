@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { ACCOUNT, BASE, launch, open, seedState, storedState } from "./lib.mjs";
+import { completeCareDetails, pickCombobox, ACCOUNT, BASE, launch, open, seedState, storedState } from "./lib.mjs";
 
 const browser = await launch();
 try {
@@ -14,7 +14,7 @@ try {
     const panel = page.locator("[data-animal-profile]");
     const master = page.locator(".animal-master");
     const step = async n => {
-      await panel.locator('[role=progressbar][aria-valuenow="' + n + '"][aria-valuemax="6"]').waitFor();
+      await panel.locator('[role=progressbar][aria-valuenow="' + n + '"][aria-valuemax="7"]').waitFor();
       assert.equal(new URL(page.url()).pathname, "/");
     };
     const go = () => panel.getByRole("button", {name:"Continuer", exact:true}).click();
@@ -76,7 +76,11 @@ try {
       await panel.getByRole("button", {name:/Remplacer|Changer/}).first().waitFor();
       await go();
     } else await panel.getByRole("button", {name:"Ignorer", exact:true}).click();
+    /* Pre-beta: a cat's vaccination, then the needs. */
     await step(6);
+    for (const [question, answer] of [["rabies", "Oui"], ["others", "Non"]]) await panel.locator('[data-vaccination="' + question + '"]').getByRole("radio", {name:answer, exact:true}).click();
+    await go();
+    await step(7);
     await panel.locator("textarea").fill("Deux repas par jour");
     await master.evaluate(el => {
       const changes = new MutationObserver(events => {
@@ -112,6 +116,9 @@ try {
         assert.ok(await master.isVisible());
         if (intent === "search") {
           // The results are the shared explorer, on this animal's criteria.
+          // Updated: a place given by hand names its commune.
+          await panel.getByRole("button", { name: "Wilaya et commune" }).click();
+          await pickCombobox(page, "Commune (facultatif)", "Hydra");
           await panel.getByRole("button", { name: "Voir les pet-sitters" }).click();
           await page.waitForURL("**view=explore**");
           await page.getByRole("button", { name: /Filtres/ }).waitFor();
@@ -127,6 +134,7 @@ try {
           await panel.getByRole("button", {name:"Publier ma demande"}).click();
           await page.waitForURL("**panel=publish**");
           /* Updated in the UX harmonisation: the step that publishes says so. */
+          await completeCareDetails(page);
           await panel.getByRole("button", {name:"Publier ma demande"}).click();
           await page.waitForURL("**/owner/requests?tab=sent**");
           assert.equal((await storedState(page)).posts.filter(post => post.petId === saved.find(p=>p.name === "Louna").id).length,1);

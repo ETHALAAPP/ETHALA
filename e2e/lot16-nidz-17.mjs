@@ -1,7 +1,7 @@
 /* Nidz 1.7 — navigation, account creation, the 13-animal journey, the two
    matching methods (direct search and published requests), the unified bars
    and the enriched settings. One PASS/FAIL line per check, like every lot. */
-import { BASE, approvedApplication, check, done, isoIn, launch, open } from "./lib.mjs";
+import { completeCareDetails, BASE, approvedApplication, check, done, isoIn, launch, open } from "./lib.mjs";
 
 const STORAGE = "nidz.demo";
 const account = (over = {}) => ({
@@ -212,14 +212,17 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     check(`nearby (${mode}): no permission asked before pressing the button`, true);
     await btn(page, "Use my position").click();
     if (mode === "granted") {
-      await page.getByText(/Approximate area: .*Algiers/).waitFor({ timeout: 8000 });
-      check("GPS: confirms a public area without asking for a wilaya/commune", (await page.getByRole("dialog").getByRole("combobox").count()) === 0);
-      await btn(page, "Confirm location").click();
+      await page.getByText(/will see this exact point on the map/).waitFor({ timeout: 8000 });
+      check("GPS: confirms a place without asking for a wilaya/commune", (await page.getByRole("dialog").getByRole("combobox").count()) === 0);
+      /* Updated: the approximate area was removed — the point is the exact one,
+         the screen says who will see it, and nothing is kept before « Confirm ». */
+      check("GPS: nothing is stored before the point is confirmed", !(await page.evaluate((k) => localStorage.getItem(k), STORAGE)).includes("36.75"));
+      await btn(page, "Confirm this precise location").click();
       await btn(page, "Continue").click();
       await page.waitForURL(/need\/care/);
       await page.getByRole("radio").first().waitFor();
       const s = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), STORAGE);
-      check("GPS: no precise coordinates are stored", !JSON.stringify(s).includes("36.75") && !JSON.stringify(s).includes("3.04") && s.need.wilayaCode === "alger" && s.need.nearMe === false && s.need.communeCode === null && s.need.publicLocation?.mode === "gps" && typeof s.need.publicLocation.cell === "string");
+      check("GPS: the confirmed point is kept with its wilaya", s.need.wilayaCode === "alger" && s.need.nearMe === false && s.need.communeCode === null && s.need.publicLocation?.mode === "gps" && s.need.publicLocation.shared === "precise");
       const options = await page.getByRole("radio").allInnerTexts();
       check("fish: only home visits are offered", options.length === 1 && options[0].includes("Care at my home"));
       check("care step: both matching methods, no settings gear", (await btn(page, "See the sitters").count()) === 1 && (await btn(page, "Publish my request").count()) === 1 && (await page.getByRole("link", { name: "Settings" }).count()) === 0);
@@ -243,6 +246,9 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
      from this screen; /help and /policies still say it. */
   check("publish: no phone, surname or address shown to sitters", await page.getByText(/No phone number, surname or address/).isVisible());
   /* Updated in the UX harmonisation: the button names what it does. */
+  /* Pre-beta: an animal saved without its vaccination answers gives them here. */
+  check("publish: waits for the vaccination and treatment answers", await btn(page, "Publish my request").isDisabled());
+  await completeCareDetails(page);
   await btn(page, "Publish my request").click();
   await page.waitForURL(/\/owner\/posts\//);
   let s = await stored(page);
@@ -268,6 +274,9 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   check("the owner's Received shows it (default section)", (await page.getByRole("tab", { name: /Received/ }).getAttribute("aria-selected")) === "true" && (await page.getByText("Lina K.").first().isVisible()));
   await page.goto(`${BASE}/owner/posts/${postId}`);
   await btn(page, "Simulate a proposal").click();
+  /* Pre-beta: accepting is the confirmation — the care details come first. */
+  check("accepting waits for the care details", await btn(page, "Accept").first().isDisabled());
+  await completeCareDetails(page);
   await btn(page, "Accept").first().click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Accept this proposal" }).click();
   s = await stored(page);

@@ -20,7 +20,7 @@ import ConfirmAction from "@/components/shared/ConfirmAction";
 import { ENDING_ACTION } from "@/components/shared/link-styles";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import { useAction } from "@/hooks/use-action";
-import { compatibility } from "@/data/compatibility";
+import { compatibility, fitReasons } from "@/data/compatibility";
 import { getKind } from "@/data/animal-kinds";
 import { isPubliclyListed } from "@/data/repository";
 import { offeredServices, rateFor } from "@/data/offer";
@@ -133,8 +133,21 @@ function PublicProfile({ sitter, search, isOwnProfile }: { sitter: Profile; sear
      a location or a budget that does not match is exactly as useful to know
      as a species that does not. */
   const zoneAsked = criteria.commune ?? criteria.wilaya;
-  /* Compatibility with the animal asked about, three-valued (Nidz 1.7). */
-  const askedFit = criteria.species ? compatibility(sitter, { species: criteria.species, kindId: criteria.kind }) : null;
+  /* The owner's own animal, while the criteria still describe it: same
+     category, and the breed searched for is this animal's. An owner who
+     defined a need for their cat and then opened a dog search must not be
+     told a dog sitter is « bien adapté à Mimi ». */
+  const needPet = hasSession(state) ? state.pets.find((p) => p.id === state.need.petId) : null;
+  const pet = needPet && needPet.species === criteria.species && (!criteria.kind || needPet.kindId === criteria.kind) ? needPet : null;
+  /* Compatibility with the animal asked about, three-valued (Nidz 1.7): the
+     whole animal once it is known — its vaccination, its needs — and only
+     its kind for a bare search. */
+  const askedFit = pet
+    ? petFit(pet, sitter, criteria.care)
+    : criteria.species
+      ? compatibility(sitter, { species: criteria.species, kindId: criteria.kind })
+      : null;
+  const petName = pet && askedFit?.level === "confirmed" ? pet.name : null;
   const askedKind = criteria.species && criteria.species !== "other" ? getKind(criteria.kind, criteria.species) : null;
   const mismatches = [
     ...(askedFit?.level === "incompatible" && askedFit.reason === "category" && criteria.species !== "other"
@@ -142,6 +155,9 @@ function PublicProfile({ sitter, search, isOwnProfile }: { sitter: Profile; sear
       : []),
     ...(askedFit?.level === "incompatible" && askedFit.reason === "kind" && askedKind
       ? [t("profile.mismatch.kind", { kind: askedKind.name[lng] })]
+      : []),
+    ...(askedFit?.level === "incompatible"
+      ? fitReasons(askedFit).filter((r) => r !== "category" && r !== "kind").map((r) => t(`compat.owner.incompatible.${r}`))
       : []),
     ...(criteria.care && !offeredServices(sitter).includes(criteria.care)
       ? [t("profile.mismatch.care", { care: t(`care.${criteria.care}`) })]
@@ -162,27 +178,9 @@ function PublicProfile({ sitter, search, isOwnProfile }: { sitter: Profile; sear
       : []),
   ];
 
-  /* The pet's name is only used when the criteria still describe that animal
-     AND this sitter can verifiably take it. An owner who defined a need for
-     their cat and then opened a dog search must not be told a dog sitter is
-     "bien adapté à Mimi" — and nor must the owner of a large dog be told it
-     about a sitter who takes only small ones, or about one whose size limit
-     cannot be checked because the dog's size was never given (Audit 1.3
-     LOT 03: "Bien adapté à Milo" only when the reasons are in the data). */
-  const pet = hasSession(state) ? state.pets.find((p) => p.id === state.need.petId) : null;
-  const petName =
-    pet &&
-    pet.species === criteria.species &&
-    petFit(pet, sitter).level === "confirmed" &&
-    /* …and the breed being searched for is this animal's, so the fit heading
-       and the breed token below it are about the same animal. */
-    (!criteria.kind || pet.kindId === criteria.kind)
-      ? pet.name
-      : null;
-
   /* « À confirmer » is stated inside the fit section, rather than leaving
      « Accepte les chiens » to read as « will take your dog » (§19.2). */
-  const uncertain = askedFit?.level === "unknown" ? [t(`compat.owner.unknown.${askedFit.reason}`)] : [];
+  const uncertain = askedFit?.level === "unknown" ? fitReasons(askedFit).map((r) => t(`compat.owner.unknown.${r}`)) : [];
 
   const canBlock = !isOwnProfile && hasSession(state);
   original.set("booking", "when");

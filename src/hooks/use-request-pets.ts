@@ -2,13 +2,15 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { categoryText } from "@/components/request/pet-facts";
 import { serviceFits } from "@/data/animal-catalogue";
-import type { Compatibility } from "@/data/compatibility";
+import { fitReasons, type Compatibility } from "@/data/compatibility";
 import { petFit, type SearchCriteria } from "@/data/criteria";
 import type { Pet } from "@/data/pets";
 import type { SitterProfile } from "@/data/types";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useDemo } from "@/state/demo/context";
 import { isolate } from "@/utils/format";
+
+const KIND_REASONS: readonly string[] = ["otherCategory", "kindNotGiven", "kindFreeText"];
 
 /** The inline and deep-linked forms must agree on which pets can be sent. */
 export function useRequestPets(sitter: SitterProfile | null, criteria: SearchCriteria, urlPetId: string | null, inline = false) {
@@ -21,8 +23,8 @@ export function useRequestPets(sitter: SitterProfile | null, criteria: SearchCri
      looking at a dogs-only sitter has learned something, and an animal that
      silently vanished from the list would look like lost data. */
   const candidates = useMemo(
-    () => (sitter ? state.pets.map((pet) => ({ pet, fit: petFit(pet, sitter) })) : []),
-    [sitter, state.pets],
+    () => (sitter ? state.pets.map((pet) => ({ pet, fit: petFit(pet, sitter, criteria.care) })) : []),
+    [sitter, state.pets, criteria.care],
   );
   const allowed = (pet: Pet) => !criteria.care || serviceFits(pet.species, criteria.care);
   const selectable = candidates.filter((c) => c.fit.level !== "incompatible" && allowed(c.pet));
@@ -63,11 +65,19 @@ export function useRequestPets(sitter: SitterProfile | null, criteria: SearchCri
     if (!allowed(pet)) return t("booking.wrongService");
     if (fit.level === "confirmed") return null;
     if (fit.level === "incompatible") {
-      return fit.reason === "category"
-        ? t("request.review.fitCategory", { sitter: sitterName, animal: categoryText(pet, t).toLocaleLowerCase(lng) })
-        : t("request.review.fitKind", { sitter: sitterName, name: isolate(pet.name) });
+      if (fit.reason === "category") return t("request.review.fitCategory", { sitter: sitterName, animal: categoryText(pet, t).toLocaleLowerCase(lng) });
+      if (fit.reason === "kind") return t("request.review.fitKind", { sitter: sitterName, name: isolate(pet.name) });
+      return `${fitReasons(fit).map((reason) => t(`compat.owner.incompatible.${reason}`)).join(". ")}.`;
     }
-    return t(`request.review.fitUnknown.${fit.reason}`, { sitter: sitterName, name: isolate(pet.name) });
+    /* What only the kind of animal leaves open names the animal; the rest is
+       what this sitter asks for or has not said, in the shared words. */
+    return fitReasons(fit)
+      .map((reason) =>
+        KIND_REASONS.includes(reason)
+          ? t(`request.review.fitUnknown.${reason}`, { sitter: sitterName, name: isolate(pet.name) })
+          : `${t(`compat.owner.unknown.${reason}`)}.`,
+      )
+      .join(" ");
   };
 
   return { candidates, draft, resolvedPetId, selected, fitMessage, allowed, handoff };

@@ -1,5 +1,7 @@
 import { RequestSheet, SHEET_SECTION } from "@/components/requests/RequestDetail";
 import { useEffect, useRef, useState } from "react";
+import SheetCompletion from "@/components/health/SheetCompletion";
+import { careConfirmable } from "@/data/pets";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { useParams, useSearchParams } from "react-router-dom";
@@ -100,6 +102,7 @@ export default function OwnerRequestDetail() {
   const name = isolate(sitterName);
   const confirmable = canConfirmCompletion(request, todayISO);
   const awaiting = requestAwaitsSitter(request, todayISO);
+  const ownPet = state.pets.find((p) => p.id === request.pet.id) ?? null;
 
   const doneHint = request.completion ? (
     t("tracking.hint.doneDeclared")
@@ -191,6 +194,16 @@ export default function OwnerRequestDetail() {
             </Button>
         )}
         </div>
+        )}
+
+        {/* Sent before the care details were asked: the sitter cannot accept
+            until they are there. */}
+        {awaiting && !careConfirmable(state.pets, request.pet.id) && (
+          <div className="pb-7 md:pb-8">
+            {ownPet
+              ? <SheetCompletion key={ownPet.id} pet={ownPet} stage="confirm" className="bg-secondary/60" />
+              : <p className="text-sm text-foreground">{t("sheet.removed", { name: isolate(request.pet.name) })}</p>}
+          </div>
         )}
 
         <CareFacts

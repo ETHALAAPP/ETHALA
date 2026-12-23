@@ -13,6 +13,18 @@
      incompatible  the category is not accepted, or the sitter listed the
                    breeds they take and this listed breed is not one of them.
 
+   The kind of animal is the first question, not the only one. When a real
+   animal is given (`AnimalRef.pet`), what its owner declared is read against
+   what the sitter declared: situations they do not take, restrictions, health
+   requirements, the animals already at home. The kinds above come first; then
+   anything refused makes the pair incompatible, and anything the two
+   declarations leave open is « à confirmer » with its reason in words.
+
+   Rabies is apart. For dogs and cats the vaccination is a legal matter, not a
+   preference: an animal declared not vaccinated is never offered, whatever
+   the sitter requires or does not require. One too young to be vaccinated is
+   « à confirmer ».
+
    What compatibility is NOT. It is never a statement about behaviour, health
    or safety: a breed predicts none of those, and no surface may present
    « confirmed » as more than « this sitter says they take this kind of
@@ -26,7 +38,10 @@
 
 import { classificationOf } from "./animal-catalogue";
 import { getKind } from "./animal-kinds";
-import type { KindAcceptance, PetCategory, SitterProfile, Species } from "./types";
+import { ANTIPARASITIC_DAYS, asksAntiparasitic, healthOf, rabiesForbidsCare, tooYoungForRabies, vaccinationConcerns, vaccinationView } from "./health";
+import type { Declared, NeedTag, Pet, SharedPet } from "./pets";
+import { RESTRICTIONS, type CareType, type KindAcceptance, type PetCategory, type Restriction, type SitterProfile, type Species } from "./types";
+import { addDays, fromISODate, toISODate, today } from "@/utils/dates";
 
 /** The animal as matching sees it — a saved pet, a search, a published
     request all reduce to this. */
@@ -36,12 +51,52 @@ export type AnimalRef = {
   kindId: string | null;
   /** The owner's own words for the breed, when they typed one. */
   kindOther?: string;
+  /** The animal itself, once there is one: a bare search has none, and is
+      then judged on the kind of animal alone. */
+  pet?: Pet | SharedPet;
 };
 
 export type Compatibility =
   | { level: "confirmed"; scope: "category" | "kind" }
-  | { level: "unknown"; reason: "otherCategory" | "kindNotGiven" | "kindFreeText" }
-  | { level: "incompatible"; reason: "category" | "kind" };
+  | { level: "unknown"; reason: UnknownReason; also?: UnknownReason[] }
+  | { level: "incompatible"; reason: IncompatibleReason; also?: IncompatibleReason[] };
+
+export type UnknownReason =
+  | "otherCategory"
+  | "kindNotGiven"
+  | "kindFreeText"
+  | "rabiesUnknown"
+  | "rabiesOverdue"
+  | "tooYoungForRabies"
+  | "complementary"
+  | "proof"
+  | "antiparasitic"
+  | "treatment"
+  | "reactive"
+  | "disability"
+  | "needs"
+  | "diet"
+  | "residents";
+export type IncompatibleReason =
+  | "category"
+  | "kind"
+  | "rabies"
+  | "complementary"
+  | "treatment"
+  | "reactive"
+  | "disability"
+  | "needs"
+  | "young"
+  | "senior"
+  | "unneutered"
+  | "unsociable"
+  | "escapeRisk"
+  | "residents";
+
+/** Every reason of a result, the main one first. */
+export function fitReasons(c: Compatibility): string[] {
+  return c.level === "confirmed" ? [] : [c.reason, ...(c.also ?? [])];
+}
 
 /** How a sitter accepts one category, or null when they do not accept it. A
     category with no recorded preference — every pre-1.7 profile — is taken
@@ -53,10 +108,126 @@ export function acceptanceOf(sitter: Pick<SitterProfile, "acceptedSpecies" | "ac
   return entry;
 }
 
+/** The restrictions that can be read against an owner's answers, for the
+    animals a sitter accepts. A restriction no question answers would be a
+    promise the matching cannot keep: those are written in the sitter's words. */
+export function restrictionsFor(species: readonly Species[]): Restriction[] {
+  const social = species.includes("dog") || species.includes("cat");
+  const escapes = species.some((s) => s === "cat" || s === "bird" || s === "parrot");
+  return RESTRICTIONS.filter((r) => (r === "escapeRisk" ? escapes : social));
+}
+
+/** The parts of a sitter profile a match is decided on. */
+export type FitProfile = Pick<
+  SitterProfile,
+  "acceptedSpecies" | "acceptedKinds" | "accepts" | "restrictions" | "sanitary" | "housing" | "care"
+>;
+
+const unknown = (reasons: UnknownReason[]): Compatibility => {
+  const [reason, ...also] = reasons;
+  return { level: "unknown", reason, ...(also.length ? { also } : {}) };
+};
+
+/**
+ * @param careType the service asked for, when there is one: the animals living
+ *   at the sitter's home only matter to an animal that stays there.
+ */
 export function compatibility(
-  sitter: Pick<SitterProfile, "acceptedSpecies" | "acceptedKinds">,
+  sitter: FitProfile,
   animal: AnimalRef,
+  careType: CareType | null = null,
+  todayISO: string = toISODate(today()),
 ): Compatibility {
+  const kind = kindFit(sitter, animal);
+  if (kind.level === "incompatible" || !animal.pet) return kind;
+  const { refused, open } = petReasons(sitter, animal.pet, careType, todayISO);
+  if (refused.length > 0) {
+    const [reason, ...also] = refused;
+    return { level: "incompatible", reason, ...(also.length ? { also } : {}) };
+  }
+  const reasons = [...(kind.level === "unknown" ? [kind.reason] : []), ...open];
+  return reasons.length > 0 ? unknown(reasons) : kind;
+}
+
+const YOUNG_UNTIL_MONTHS = 12;
+/** From this age, in years, a dog or a cat is senior. Other species live too
+    differently for one number: nothing is claimed about them. */
+const SENIOR_FROM_YEARS: Partial<Record<PetCategory, number>> = { dog: 8, cat: 11 };
+
+function petReasons(
+  sitter: FitProfile,
+  pet: Pet | SharedPet,
+  careType: CareType | null,
+  todayISO: string,
+): { refused: IncompatibleReason[]; open: UnknownReason[] } {
+  const refused: IncompatibleReason[] = [];
+  const open: UnknownReason[] = [];
+  /** Refused by a « no », left open by silence. */
+  const ask = (accepts: Declared, reason: IncompatibleReason & UnknownReason) => {
+    if (accepts === "no") refused.push(reason);
+    else if (accepts === "unknown") open.push(reason);
+  };
+
+  const age = pet.ageInfo && pet.ageInfo.status !== "unknown" ? pet.ageInfo : null;
+  const months = age && age.years * 12 + age.months;
+
+  /* Health, the legal part first. */
+  const vaccines = vaccinationView(pet, todayISO);
+  const health = healthOf(pet);
+  if (vaccines.rabies === "no") {
+    if (rabiesForbidsCare(pet)) refused.push("rabies");
+    else if (tooYoungForRabies(pet)) open.push("tooYoungForRabies");
+  } else if (vaccines.rabies === "overdue") open.push("rabiesOverdue");
+  else if (vaccines.rabies === "unknown") open.push("rabiesUnknown");
+
+  const { sanitary, accepts, restrictions } = sitter;
+  if (sanitary.complementaryVaccines === "yes" && vaccines.others !== null) {
+    if (vaccines.others === "no") refused.push("complementary");
+    else if (vaccines.others !== "yes") open.push("complementary");
+  }
+  /* A document is never read by ETHALA: with one, the sitter still looks. */
+  if (sanitary.vaccineProof === "yes" && vaccinationConcerns(pet.species) && !health.hasDocument) open.push("proof");
+  if (sanitary.antiparasitic === "yes" && asksAntiparasitic(pet.species)) {
+    const last = health.antiparasiticOn;
+    if (!last || toISODate(addDays(fromISODate(last), ANTIPARASITIC_DAYS)) < todayISO) open.push("antiparasitic");
+  }
+
+  /* What the animal needs, against what the sitter takes today. */
+  if (health.treatment === "yes") ask(accepts.oralMedication, "treatment");
+  const has = (tag: NeedTag) => pet.needTags.includes(tag);
+  if (has("reactive") || has("anxious")) ask(accepts.reactiveAnimals, "reactive");
+  if (has("disability")) ask(accepts.disability, "disability");
+  if (has("allergy") || has("specialDiet")) {
+    ask(accepts.specialNeeds, "needs");
+    if (sitter.care.feeding === "limited") open.push("diet");
+  }
+  /* An age refuses only when it was given as known, and only where the sitter
+     said no: being young or old is not something to « confirm ». */
+  if (age?.status === "known" && months !== null) {
+    if (months < YOUNG_UNTIL_MONTHS && accepts.puppiesKittens === "no") refused.push("young");
+    const senior = SENIOR_FROM_YEARS[pet.species];
+    if (senior && age.years >= senior && accepts.seniors === "no") refused.push("senior");
+  }
+
+  /* Restrictions that the owner's answers can meet. */
+  const d = pet.details;
+  if (restrictions.includes("unneutered") && "neutered" in d && d.neutered === "no") refused.push("unneutered");
+  if (restrictions.includes("escapeRisk") && "escapeRisk" in d && d.escapeRisk === "yes") refused.push("escapeRisk");
+  if (restrictions.includes("unsociable") && ((pet.species === "dog" && pet.details.goodWithDogs === "no") || (pet.species === "cat" && pet.details.goodWithCats === "no")))
+    refused.push("unsociable");
+
+  /* The animals already there, for one that stays at the sitter's home. */
+  if (careType === "boarding" && "goodWithDogs" in d) {
+    const lives = (species: Species) => sitter.housing.residentPets.some((r) => r.species === species);
+    if ((lives("dog") && d.goodWithDogs === "no") || (lives("cat") && d.goodWithCats === "no")) {
+      if (sitter.housing.canSeparateAnimals === "no") refused.push("residents");
+      else open.push("residents");
+    }
+  }
+  return { refused, open };
+}
+
+function kindFit(sitter: FitProfile, animal: AnimalRef): Compatibility {
   if (animal.species === "other") return { level: "unknown", reason: "otherCategory" };
   const acceptance = acceptanceOf(sitter, animal.species);
   if (!acceptance) return { level: "incompatible", reason: "category" };

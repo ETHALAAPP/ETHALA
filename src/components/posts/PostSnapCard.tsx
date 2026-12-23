@@ -6,6 +6,7 @@ import { CalendarDays, CircleSlash, MapPin } from "lucide-react";
 import { CARE_ICON } from "@/components/icons/domain-icons";
 import AnimalPicture from "@/components/illustrations/AnimalPicture";
 import { ageText, categoryText } from "@/components/request/pet-facts";
+import { VaccinationLines } from "@/components/health/VaccinationStatus";
 import RequestCardLink from "@/components/requests/RequestCardLink";
 import { placeName } from "@/data/algeria";
 import type { FeedEntry } from "@/data/feed";
@@ -19,6 +20,9 @@ import { CompatLine } from "./post-ui";
 import { useNeedsText } from "./post-status";
 import "@/components/explore/explore-row.css";
 import "@/components/owner/animal-stack.css";
+
+/** Already said by the vaccination line of the same card. */
+const ON_VACCINATION_LINE = ["rabiesUnknown", "rabiesOverdue"];
 
 /**
  * A published request in the sitter's card loop (ETHALA 1.6) — the owner
@@ -87,10 +91,13 @@ const PostSnapCard = forwardRef<HTMLLIElement, {
           </div>
         </div>
         <div className="sitter-details min-w-0">
-          <p dir="auto" className="line-clamp-3 text-[15px] leading-[1.5] text-black">{needs.text}</p>
+          <div className="min-w-0">
+            <p dir="auto" className="line-clamp-3 text-[15px] leading-[1.5] text-black">{needs.text.replace("\n", " — ")}</p>
+            <VaccinationLines pet={post.pet} className="mt-2" />
+          </div>
           <div className="sitter-actions">
             <div className="flex min-w-0 flex-col items-start gap-1">
-              {!undeclared && <CompatLine compat={compat} />}
+              {!undeclared && <CompatLine compat={compat} omit={ON_VACCINATION_LINE} />}
               {/* The animal fits; what does not is said with the same mark. */}
               {!undeclared && outside && outside !== "animal" && (
                 <p className="flex items-start gap-1.5 text-sm text-muted-foreground">

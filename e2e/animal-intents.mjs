@@ -1,4 +1,4 @@
-import { ACCOUNT, BASE, open, seedState, check, done, isoIn, storedState } from "./lib.mjs";
+import { pickCombobox, ACCOUNT, BASE, open, seedState, check, done, isoIn, storedState } from "./lib.mjs";
 
 const pets = [{ id: "pet-0", name: "Mimi", species: "cat", age: "2 ans", sex: "female", notes: "Calme", care: {}, details: {} }];
 for (const intent of ["search", "publish"]) {
@@ -13,6 +13,11 @@ for (const intent of ["search", "publish"]) {
     await page.waitForURL("**panel=" + step + "**");
     const actions = panel.locator(".step-actions");
     await actions.waitFor();
+    /* Updated: a place given by hand names its commune. */
+    if (step === "location") {
+      await panel.getByRole("button", { name: "Wilaya et commune" }).click();
+      await pickCombobox(page, "Commune (facultatif)", "Hydra");
+    }
     const labels = await actions.innerText();
     /* Updated in the UX harmonisation: on the location step « Publier ma
        demande » did what « Continuer » does, so only « Continuer » is left. */

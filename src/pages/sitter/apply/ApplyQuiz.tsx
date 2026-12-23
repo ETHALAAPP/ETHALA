@@ -6,14 +6,15 @@ import { Link, Navigate } from "react-router-dom";
 import { CircleAlert, Lock } from "lucide-react";
 
 import FlowScreen from "@/components/shared/FlowScreen";
-import OptionGroup from "@/components/shared/OptionGroup";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { BackControl } from "@/components/shared/BackButton";
 import { APPLY, admissionRequirements, canStartAssessment, latestAttemptDate, openReassessment } from "@/data/admission";
-import { getQuestion, type QuizQuestion } from "@/data/quiz-bank";
-import { QUIZ_LENGTH, makeAttempt, questionsForAttempt } from "@/data/quiz";
+import { ASSESSMENT_IDS, ASSESSMENT_QUESTIONS } from "@/data/assessment-questions";
+import { ANSWER_MAX, QUIZ_LENGTH, answersComplete, makeOpenAttempt } from "@/data/quiz";
 import { localized } from "@/data/types";
+import { stringsKeyedBy } from "@/hooks/draft-validators";
 import { useDraftField } from "@/hooks/use-form-draft";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useReturnToDashboard } from "@/hooks/use-return-to-dashboard";
@@ -23,16 +24,15 @@ import { cn } from "@/lib/utils";
 import { formatDate, toISODate, today } from "@/utils/dates";
 
 /* ---------------------------------------------------------------------------
-   ETHALA 1.3 — THE ADMISSION ASSESSMENT (formerly « quiz »).
+   THE ADMISSION QUESTIONNAIRE — ten written answers.
 
-   Ten questions: eight common to every sitter and two adapted to the
-   services and animals declared, drawn from a versioned bank (`quiz-bank.ts`).
+   The same ten questions for everyone (`assessment-questions.ts`), answered
+   in the applicant's own words. Nothing on this screen suggests an answer: no
+   option, no example, no placeholder, no hint that one is too short.
 
-   AN ASSESSMENT, NOT AN EXAM. There is no pass mark: completing it is what
-   the application needs, and the team reads the answers with the rest of the
-   application. This screen therefore shows NO score, NO correction and NO
-   right answer — not after sending, not later — so a reassessment, if the
-   team asks for one, is not answered from a corrected copy.
+   AN ASSESSMENT, NOT AN EXAM. There is no mark: completing it is what the
+   application needs, and a person on the team reads it. This screen shows no
+   evaluation of any kind — not after sending, not later.
 
    One question at a time; a review of every answer, still changeable; then
    sending, confirmed inline. The first completed attempt is LOCKED — it is
@@ -59,17 +59,8 @@ export default function ApplyQuiz() {
   const [phase, setPhase] = useDraftField<Phase>(SCOPE, "phase", () => "intro", {
     validate: (raw) => (raw === "intro" || raw === "question" || raw === "review" ? raw : null),
   });
-  const [ids, setIds] = useDraftField<string[]>(SCOPE, "ids", () => [], {
-    validate: (raw) =>
-      Array.isArray(raw) && raw.length === QUIZ_LENGTH && raw.every((id) => typeof id === "string" && getQuestion(id))
-        ? (raw as string[])
-        : null,
-  });
-  const [answers, setAnswers] = useDraftField<(number | null)[]>(SCOPE, "answers", () => [], {
-    validate: (raw) =>
-      Array.isArray(raw) && raw.every((a) => a === null || (Number.isInteger(a) && a >= 0 && a < 4))
-        ? (raw as (number | null)[])
-        : null,
+  const [answers, setAnswers] = useDraftField<Partial<Record<string, string>>>(SCOPE, "answers", () => ({}), {
+    validate: stringsKeyedBy(ASSESSMENT_IDS),
   });
   const [index, setIndex] = useDraftField<number>(SCOPE, "index", () => 0, {
     validate: (raw) => (Number.isInteger(raw) && (raw as number) >= 0 && (raw as number) < QUIZ_LENGTH ? (raw as number) : null),
@@ -98,15 +89,13 @@ export default function ApplyQuiz() {
   const app = sitter.application;
   const allowed = canStartAssessment(app);
   const reassessment = openReassessment(app);
-  const questions = ids.map((id) => getQuestion(id)).filter((q): q is QuizQuestion => Boolean(q));
-  const inProgress = allowed && phase !== "intro" && questions.length === QUIZ_LENGTH;
+  const questions = ASSESSMENT_QUESTIONS;
+  const written = (id: string) => answers[id]?.trim() ?? "";
+  const inProgress = allowed && phase !== "intro";
   const lastDone = latestAttemptDate(app);
 
   const start = () => {
-    /* Reproducible from the attempt number: resuming after a reload, or
-       starting again before sending, asks the very same questions. */
-    setIds(questionsForAttempt(sitter.profile.services, sitter.profile.acceptedSpecies, app.quiz.length));
-    setAnswers(Array(QUIZ_LENGTH).fill(null));
+    setAnswers({});
     setIndex(0);
     setStartedAt(new Date().toISOString());
     setError(undefined);
@@ -117,7 +106,7 @@ export default function ApplyQuiz() {
   /* `clicks` is the event's `detail`: the second press of a double click
      on « Valider » must not also confirm the lock (SIT-004). */
   const send = (clicks = 1) => {
-    if (answers.some((a) => a === null)) {
+    if (!answersComplete(answers as Record<string, string>)) {
       setError(t("admission.quiz.unanswered"));
       return;
     }
@@ -127,7 +116,7 @@ export default function ApplyQuiz() {
     }
     if (clicks > 1) return;
     const id = `quiz-${Date.now().toString(36)}`;
-    const attempt = makeAttempt(id, ids, answers, startedAt || new Date().toISOString(), new Date().toISOString());
+    const attempt = makeOpenAttempt(id, answers as Record<string, string>, startedAt || new Date().toISOString(), new Date().toISOString());
     if (!attempt) return;
     const saved = save.save({ type: "addQuizAttempt", attempt });
     if (!saved) return;
@@ -137,8 +126,7 @@ export default function ApplyQuiz() {
       setConfirming(false);
       return;
     }
-    setIds([]);
-    setAnswers([]);
+    setAnswers({});
     setIndex(0);
     setPhase("intro");
     setConfirming(false);
@@ -247,7 +235,7 @@ export default function ApplyQuiz() {
 
   /* ------------------------------------------------------------ review */
   if (phase === "review") {
-    const missing = answers.filter((a) => a === null).length;
+    const missing = questions.filter((q) => !written(q.id)).length;
     return (
       <>
         {helmet}
@@ -285,9 +273,9 @@ export default function ApplyQuiz() {
                   <p className="text-sm text-muted-foreground">
                     {t("admission.quiz.progress", { current: i + 1, total: QUIZ_LENGTH })}
                   </p>
-                  <p className="mt-1 text-base leading-snug text-foreground">{localized(q.scenario, lng)}</p>
-                  <p className={cn("mt-1 text-base font-medium", answers[i] === null ? "text-destructive" : "text-foreground")}>
-                    {answers[i] === null ? t("admission.quiz.noAnswer") : <bdi>{localized(q.options[answers[i]!], lng)}</bdi>}
+                  <p className="mt-1 text-base font-medium leading-snug text-foreground">{localized(q.text, lng)}</p>
+                  <p dir="auto" className={cn("mt-2 whitespace-pre-line break-words text-base", written(q.id) ? "text-foreground" : "font-medium text-destructive")}>
+                    {written(q.id) || t("admission.quiz.noAnswer")}
                   </p>
                 </div>
                 <Button
@@ -331,7 +319,9 @@ export default function ApplyQuiz() {
   /* ---------------------------------------------------------- question */
   const q = questions[index];
   const last = index === QUIZ_LENGTH - 1;
-  const answer = answers[index];
+  const answer = answers[q.id] ?? "";
+  const empty = !answer.trim();
+  const nearLimit = answer.length > ANSWER_MAX - 200;
   return (
     <>
       {helmet}
@@ -344,10 +334,10 @@ export default function ApplyQuiz() {
           <Button
             size="lg"
             /* SIT-003: focusable while unanswered, with the reason in words. */
-            aria-disabled={answer === null || undefined}
-            aria-describedby={answer === null ? "quiz-need-answer" : undefined}
+            aria-disabled={empty || undefined}
+            aria-describedby={empty ? "quiz-need-answer" : undefined}
             onClick={() => {
-              if (answer === null) return setNeedAnswer(true);
+              if (empty) return setNeedAnswer(true);
               setNeedAnswer(false);
               if (fromReview || last) {
                 setFromReview(false);
@@ -360,7 +350,7 @@ export default function ApplyQuiz() {
           </Button>
         }
         footNote={
-          answer === null ? (
+          empty ? (
             <p id="quiz-need-answer" role={needAnswer ? "alert" : undefined} className={cn("text-sm", needAnswer ? "font-medium text-destructive" : "text-muted-foreground")}>
               {t("admission.quiz.needAnswer")}
             </p>
@@ -374,20 +364,34 @@ export default function ApplyQuiz() {
           ) : undefined
         }
       >
-        <p id="quiz-scenario" className="text-name font-medium leading-relaxed text-foreground">
-          {localized(q.scenario, lng)}
-        </p>
-        <OptionGroup
-          className="mt-6"
-          labelledBy="quiz-scenario"
-          value={answer === null ? null : String(answer)}
-          onChange={(v) => {
-            setAnswers((list) => list.map((a, i) => (i === index ? Number(v) : a)));
+        <label htmlFor="quiz-answer" id="quiz-scenario" className="block text-name font-medium leading-relaxed text-foreground">
+          {localized(q.text, lng)}
+        </label>
+        <Textarea
+          key={q.id}
+          id="quiz-answer"
+          dir="auto"
+          rows={8}
+          maxLength={ANSWER_MAX}
+          className="mt-5 [field-sizing:content] min-h-[12.5rem]"
+          value={answer}
+          aria-invalid={(needAnswer && empty) || undefined}
+          aria-describedby={cn("quiz-spelling", nearLimit && "quiz-limit")}
+          onChange={(e) => {
+            const value = e.target.value;
+            setAnswers((all) => ({ ...all, [q.id]: value }));
             setError(undefined);
             setNeedAnswer(false);
           }}
-          options={q.options.map((option, i) => ({ value: String(i), label: localized(option, lng) }))}
         />
+        <p id="quiz-spelling" className="mt-2 text-sm text-muted-foreground">
+          {t("admission.quiz.spelling")}
+        </p>
+        {nearLimit && (
+          <p id="quiz-limit" className="mt-1 text-sm tabular-nums text-muted-foreground">
+            {t("admission.quiz.limit", { n: answer.length, max: ANSWER_MAX })}
+          </p>
+        )}
       </FlowScreen>
     </>
   );

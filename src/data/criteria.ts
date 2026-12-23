@@ -29,7 +29,7 @@ import {
   type PetCategory,
   type SitterProfile,
 } from "./types";
-import type { Pet } from "./pets";
+import type { Pet, SharedPet } from "./pets";
 import { isISODate } from "@/utils/dates";
 
 /** Budget steps, in DZD per unit of the service. A URL value outside them is
@@ -555,8 +555,8 @@ export function splitByDistance(results: SearchResult[]): { near: SearchResult[]
 /* ------------------------------------------------------------- pet ↔ sitter */
 
 /** A saved animal as matching sees it. */
-export function petRef(pet: Pick<Pet, "species" | "kindId" | "kindOther">): AnimalRef {
-  return { species: pet.species, kindId: pet.kindId, kindOther: pet.kindOther };
+export function petRef(pet: Pet | SharedPet): AnimalRef {
+  return { species: pet.species, kindId: pet.kindId, kindOther: pet.kindOther, pet };
 }
 
 /**
@@ -565,6 +565,6 @@ export function petRef(pet: Pick<Pet, "species" | "kindId" | "kindOther">): Anim
  * An incompatible animal cannot be sent; an « à confirmer » one can, and the
  * request says what is to be confirmed instead of guessing it.
  */
-export function petFit(pet: Pick<Pet, "species" | "kindId" | "kindOther">, sitter: SitterProfile): Compatibility {
-  return compatibility(sitter, petRef(pet));
+export function petFit(pet: Pet | SharedPet, sitter: SitterProfile, careType: CareType | null = null): Compatibility {
+  return compatibility(sitter, petRef(pet), careType);
 }

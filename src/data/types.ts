@@ -143,6 +143,10 @@ export type { CareConditions } from "./care-conditions";
 
 /* ------------------------------------------------------------------ sitter */
 
+/** The sitter's own animals of one category, with their declared vaccination
+    where it applies (`vaccinationConcerns`). */
+export type ResidentAnimals = { species: Species; count: number; vaccinated: Declared };
+
 export type SitterHousing = {
   /** Null until the sitter answers. A non-null seed is indistinguishable from
       a choice, and every surface renders this under "informations fournies par
@@ -154,7 +158,11 @@ export type SitterHousing = {
   /** Animals already living at the sitter's home — a hard constraint for many
       owners, and the reason "aucun chat déclaré" is a useful compatibility
       fact rather than a badge. */
-  residentPets: { species: Species; count: number }[];
+  residentPets: ResidentAnimals[];
+  /** Whether animals from several families may stay at the same time. The
+      sitter's own animals are `residentPets`; how many are taken in is
+      `maxAnimals`. */
+  hostsOthers: Declared;
   /** Whether the sitter can keep a visiting animal apart from their own (§56).
       The single most useful thing an owner of a nervous animal can know, and
       the difference between "I have a dog" being a dealbreaker or not. */
@@ -217,10 +225,17 @@ export type ProfessionalBackground = {
       A STATEMENT BY THEM, and the furthest ETHALA gets — nothing checks it and
       no badge follows from it (§68). */
   canEvidence: Declared;
+  /** Animal first-aid training, and the other animal-related trainings or
+      certificates, one line each. DECLARED like the rest: nothing checks
+      them, and having none is never counted against anyone. */
+  firstAid: Declared;
+  trainings: Localized[];
 };
+export const MAX_TRAININGS = 6;
 
 /**
- * What the sitter says they have done (§54).
+ * What the sitter says they have ALREADY done (§54). Whether they take such
+ * an animal today is another question: `SitterProfile.accepts`.
  *
  * Concrete questions rather than a number: "six years" says much less about
  * whether someone can give a cat a tablet than "can you give oral medication"
@@ -235,16 +250,45 @@ export type SitterExperience = {
   years: number;
   /** Species the sitter says they have the most experience with. */
   species: Species[];
-  puppiesKittens: Capability;
-  seniors: Capability;
-  specialNeeds: Capability;
-  oralMedication: Capability;
-  multipleAnimals: Capability;
-  reactiveAnimals: Capability;
-  paidBefore: Capability;
-  /** Optional, so a plain declared answer. */
+  /** Optional, both of them. */
+  paidBefore: Declared;
   volunteered: Declared;
-};
+} & Record<Situation, Capability>;
+
+/**
+ * The situations a sitter answers for, once: young, old, reactive or disabled
+ * animals, those under treatment, those with other particular needs. One
+ * question per situation gives two facts that stay apart — the past
+ * (`experience`) and what they accept now (`accepts`).
+ */
+export const SITUATIONS = [
+  "puppiesKittens",
+  "seniors",
+  "reactiveAnimals",
+  "disability",
+  "oralMedication",
+  "specialNeeds",
+] as const;
+export type Situation = (typeof SITUATIONS)[number];
+
+/** The one control's answer. */
+export const SITUATION_ANSWERS = ["experienced", "willing", "declined"] as const;
+export type SituationAnswer = (typeof SITUATION_ANSWERS)[number];
+
+/** Restrictions a rule can read, beyond the declined situations and the
+    accepted animals. Anything else is a personal limit, in free text. */
+export const RESTRICTIONS = ["unneutered", "unsociable", "escapeRisk"] as const;
+export type Restriction = (typeof RESTRICTIONS)[number];
+
+/**
+ * What the sitter requires for health: « yes » is required, « no » is not.
+ * Whether they take an animal under treatment is `accepts.oralMedication`,
+ * asked once. None of these answers waives a legal obligation: rabies is
+ * handled apart, by `compatibility.ts`.
+ */
+export const SANITARY_RULES = ["complementaryVaccines", "vaccineProof", "antiparasitic"] as const;
+export type SanitaryRule = (typeof SANITARY_RULES)[number];
+export type SanitaryRequirements = Record<SanitaryRule, Declared>;
 
 /**
  * A concrete capability answer (ETHALA 1.2): yes, no, or « jamais rencontré »
@@ -254,15 +298,15 @@ export type SitterExperience = {
  */
 export type Capability = Declared | "notEncountered";
 export const CAPABILITY_OPTIONS: readonly Capability[] = ["yes", "no", "notEncountered", "unknown"];
-export const REQUIRED_CAPABILITIES = [
-  "puppiesKittens",
-  "seniors",
-  "specialNeeds",
-  "oralMedication",
-  "multipleAnimals",
-  "reactiveAnimals",
-  "paidBefore",
-] as const;
+
+/** The control's answer, read back from the two facts it wrote. Null when the
+    sitter has not said whether they accept it today. */
+export function situationAnswer(profile: Pick<SitterProfile, "experience" | "accepts">, situation: Situation): SituationAnswer | null {
+  const accepts = profile.accepts[situation];
+  if (accepts === "unknown") return null;
+  if (accepts === "no") return "declined";
+  return profile.experience[situation] === "yes" ? "experienced" : "willing";
+}
 
 export function isCapability(value: unknown): value is Capability {
   return (CAPABILITY_OPTIONS as readonly unknown[]).includes(value);
@@ -316,8 +360,14 @@ export type SitterProfile = {
   housing: SitterHousing;
   /** How care actually happens in this home (§57). Declared, never observed. */
   care: CareConditions;
-  /** Situations and animals the sitter says they cannot accept. Presented as
-      the sitter's own limits, never as a warning about the sitter. */
+  /** Whether the sitter takes each situation today. « Not answered » on a
+      profile from before the question: never read as a yes or a no. */
+  accepts: Record<Situation, Declared>;
+  restrictions: Restriction[];
+  sanitary: SanitaryRequirements;
+  /** Situations and animals the sitter says they cannot accept, in their own
+      words — on top of the structured answers above. Presented as the
+      sitter's own limits, never as a warning about the sitter. */
   limits: Localized[];
   /** Periods the sitter has DECLARED unavailable. This is a statement by the
       sitter, not a booking calendar: ETHALA holds no reservations, so a date

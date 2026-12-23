@@ -7,7 +7,7 @@
    animaux » / « Explorer les pet-sitters »; « Mon profil pet-sitter » moved
    into Compte; the space switch lives in Compte only. NAV-01…05 keep their
    guards. */
-import { ACCOUNT, BASE, check, clean, done, isoIn, open, publishedSitter, seedState, storedState } from "./lib.mjs";
+import { ACCOUNT, BASE, check, clean, done, isoIn, open, pickCombobox, publishedSitter, seedState, storedState } from "./lib.mjs";
 
 const pet = { id: "pet-rex", name: "Rex", age: "3 ans", sex: "unknown", notes: "", species: "dog", details: { size: "medium" } };
 const request = (over = {}) => ({
@@ -86,6 +86,9 @@ const current = async (page) =>
   /* Editing the account from Compte comes back to Compte. */
   await page.getByRole("link", { name: /Informations personnelles/ }).click();
   await page.waitForURL(/\/owner\/account/);
+  /* Updated: a place given by hand needs its commune. */
+  await page.getByRole("button", { name: "Wilaya et commune" }).click();
+  await pickCombobox(page, "Commune (facultatif)", "Hydra");
   await page.getByRole("button", { name: /Enregistrer|Continuer|Créer/ }).last().click();
   await page.waitForURL(/\/account$/);
   check("the account form returns to Compte once saved", page.url().endsWith("/account"));

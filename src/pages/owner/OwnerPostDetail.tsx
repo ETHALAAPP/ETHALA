@@ -19,6 +19,8 @@ import { placeName } from "@/data/algeria";
 import { canCancelArrangement, canConfirmCompletion, careEnded, trackingOf } from "@/data/care-completion";
 import { compatibility } from "@/data/compatibility";
 import { petRef } from "@/data/criteria";
+import { careConfirmable } from "@/data/pets";
+import SheetCompletion from "@/components/health/SheetCompletion";
 import { WELCOME_PATH, hasSession, requestsPath } from "@/data/navigation";
 import { offeredServices, overlapsDeclaredUnavailable, rateFor } from "@/data/offer";
 import {
@@ -114,7 +116,7 @@ export default function OwnerPostDetail() {
   const simulatable = publicSitters(state, { excludeOwn: true }).find(
     (s) =>
       s.isDemoFixture &&
-      compatibility(s, petRef(post.pet)).level !== "incompatible" &&
+      compatibility(s, petRef(post.pet), post.careType).level !== "incompatible" &&
       offeredServices(s).includes(post.careType) &&
       !overlapsDeclaredUnavailable(s, post.dates) &&
       !standingProposal(state.proposals, post.id, s.id) &&
@@ -176,6 +178,10 @@ export default function OwnerPostDetail() {
         })
       : null;
 
+  /* Accepting a proposal confirms the care: the animal's vaccination and its
+     care details are complete first. A removed sheet cannot be completed. */
+  const pet = state.pets.find((p) => p.id === post.petId) ?? null;
+  const acceptable = careConfirmable(state.pets, post.petId);
   const proposalCards = (list: Proposal[]) => (
     <ul role="list" className="mt-4 grid gap-3">
       {list.map((proposal) => (
@@ -184,6 +190,7 @@ export default function OwnerPostDetail() {
           proposal={proposal}
           post={post}
           canDecide={proposalAwaitsOwner(proposal, post, todayISO)}
+          canAccept={acceptable}
           onDecide={(status) => action.run({ type: "respondToProposal", id: proposal.id, status })}
         />
       ))}
@@ -279,6 +286,9 @@ export default function OwnerPostDetail() {
                 </h2>
                 {rateRange && <p className="text-sm text-muted-foreground">{rateRange}</p>}
               </div>
+              {pending.length > 0 && !acceptable && (pet
+                ? <SheetCompletion key={pet.id} pet={pet} stage="confirm" className="mt-4 bg-secondary/60" />
+                : <p className="mt-3 text-sm text-foreground">{t("sheet.removed", { name: isolate(post.pet.name) })}</p>)}
               {proposals.length === 0 ? (
                 <p className="mt-3 text-sm text-muted-foreground">{open ? t("ownerPost.noProposalsYet") : t("ownerPost.noProposals")}</p>
               ) : (
@@ -386,11 +396,14 @@ function ProposalCard({
   proposal,
   post,
   canDecide,
+  canAccept,
   onDecide,
 }: {
   proposal: Proposal;
   post: CarePost;
   canDecide: boolean;
+  /** The animal's sheet is complete (`careConfirmable`). */
+  canAccept: boolean;
   onDecide: (status: "accepted" | "declined") => void;
 }) {
   const { t } = useTranslation();
@@ -398,7 +411,7 @@ function ProposalCard({
   const { state } = useDemo();
   const sitter = publicSitters(state).find((s) => s.id === proposal.sitterId) ?? null;
   const name = sitterNameFor(state, proposal.sitterId);
-  const compat = sitter ? compatibility(sitter, petRef(post.pet)) : null;
+  const compat = sitter ? compatibility(sitter, petRef(post.pet), post.careType) : null;
   const place = sitter ? placeName(sitter, locale) : null;
   const status = proposalStatusKey(proposal, post);
   const meta: ReactNode[] = [place && <bdi key="p">{place}</bdi>, formatRelativeTime(proposal.createdAt, locale)].filter(Boolean);
@@ -451,6 +464,7 @@ function ProposalCard({
           <>
             <ConfirmAction
               variant="default"
+              disabled={!canAccept}
               trigger={t("ownerPost.accept")}
               title={t("ownerPost.acceptTitle", { name })}
               body={t("ownerPost.acceptBody")}

@@ -26,6 +26,21 @@
 
 import { MOVED_KINDS, getKind } from "./animal-kinds";
 import type { AppLocale } from "@/i18n";
+import {
+  EMPTY_HEALTH,
+  EMPTY_VACCINATION,
+  reconcileVaccination,
+  restoreHealth,
+  restoreSharedHealth,
+  restoreVaccination,
+  shareHealth,
+  vaccinationAnswered,
+  vaccinationConcerns,
+  type HealthRecord,
+  type SharedHealth,
+  type Vaccination,
+  rabiesForbidsCare,
+} from "./health";
 import { isPetCategory, type DogSize, type PetCategory } from "./types";
 
 /**
@@ -58,6 +73,9 @@ export type DogDetails = {
   walksPerDay: number | null;
   /** Free text: pulling, reactive on lead, fine off lead. */
   leashNotes: string;
+  /** The owner's agreement to an off-leash walk, in an enclosed and safe
+      place only. Without a « yes », a dog is walked on a lead. */
+  offLeashAgreed: Declared;
 };
 
 export type CatDetails = {
@@ -100,22 +118,52 @@ export type HabitatDetails = {
 /* --------------------------------------------------------------- care plan */
 
 /**
- * The private half.
+ * The private half: « Détails de garde ».
  *
- * Feeding, medication and who to call. §83 keeps this out of any public
+ * Feeding, treatments and who to call. §83 keeps this out of any public
  * surface, and ETHALA has no public pet profile at all — a pet is described to a
  * sitter as part of a request. Kept in its own record so that "what is shown"
  * and "what is only shared with someone caring for the animal" stay
  * structurally separable rather than separated by discipline (§96).
+ *
+ * Optional when the animal is created; complete before a care is confirmed
+ * (`missingCare`). « Aucun traitement » and « pas de vétérinaire habituel »
+ * are answers, so the two questions carry their own yes / no.
  */
 export type PetCare = {
   feeding: string;
+  /** Does a treatment have to be given during the care? */
+  treatment: Declared;
   medication: string;
+  /** Does the animal have a usual vet? */
+  hasVet: Declared;
   vet: string;
   emergencyContact: string;
 };
 
-export const EMPTY_CARE: PetCare = { feeding: "", medication: "", vet: "", emergencyContact: "" };
+export const EMPTY_CARE: PetCare = { feeding: "", treatment: "unknown", medication: "", hasVet: "unknown", vet: "", emergencyContact: "" };
+
+export const CARE_DETAILS = ["feeding", "treatment", "vet", "emergency"] as const;
+export type CareDetail = (typeof CARE_DETAILS)[number];
+
+/** What is still missing before a care can be confirmed, in form order. */
+export function missingCare(care: PetCare): CareDetail[] {
+  const ok: Record<CareDetail, boolean> = {
+    feeding: care.feeding.trim() !== "",
+    treatment: care.treatment === "no" || (care.treatment === "yes" && care.medication.trim() !== ""),
+    vet: care.hasVet === "no" || (care.hasVet === "yes" && care.vet.trim() !== ""),
+    emergency: care.emergencyContact.trim() !== "",
+  };
+  return CARE_DETAILS.filter((detail) => !ok[detail]);
+}
+
+/**
+ * Needs a rule can read. Free text never matches anything, so what a sitter
+ * can decline — a reactive animal, a reduced mobility, a strict diet — is
+ * ticked here, and explained in the owner's words in `notes`.
+ */
+export const NEED_TAGS = ["allergy", "specialDiet", "reactive", "anxious", "disability"] as const;
+export type NeedTag = (typeof NEED_TAGS)[number];
 
 /* ---------------------------------------------------------------- the pet */
 
@@ -146,6 +194,7 @@ type PetCommon = {
       Empty for every listed category. */
   otherCategory: string;
   needsStatus: NeedsStatus;
+  needTags: NeedTag[];
   sex: PetSex;
   /**
    * Breed (dog, cat) or species (bird), from the shared reference list in
@@ -165,6 +214,10 @@ type PetCommon = {
       there is no server. An object URL from an older build is a live preview
       only and is dropped on save. */
   photoUrl?: string;
+  /** Declared by the owner; « not answered » on an animal saved before. */
+  vaccination: Vaccination;
+  /** « Carnet de santé ». Private like `care`. */
+  health: HealthRecord;
   care: PetCare;
 };
 
@@ -178,7 +231,9 @@ export type Pet =
   | (PetCommon & { species: HabitatCategory; details: HabitatDetails });
 
 /**
- * A pet as it may be SHARED with a sitter: everything except the care plan.
+ * A pet as it may be SHARED with a sitter before a care is confirmed:
+ * everything except the care plan and the health record, plus the short
+ * summary of the record they need in order to decide (`SharedHealth`).
  *
  * `Omit` on a union collapses it into one intersection, which would lose the
  * `species`/`details` correlation that the whole model rests on — hence the
@@ -188,13 +243,55 @@ export type Pet =
  * that rule which survives the next person adding a field to a summary.
  */
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
-export type SharedPet = DistributiveOmit<Pet, "care">;
+export type SharedPet = DistributiveOmit<Pet, "care" | "health"> & { shared: SharedHealth };
 
 /** Drop the private half. Used at the one point a pet crosses from the owner
     to a sitter. */
 export function forSharing(pet: Pet): SharedPet {
-  const { care: _care, ...shared } = pet;
-  return shared as SharedPet;
+  const { care: _care, health: _health, ...rest } = pet;
+  return { ...rest, shared: shareHealth(pet) } as SharedPet;
+}
+
+/** A shared copy out of storage: read like a pet, its summary read as the
+    summary it was stored with (the record itself is not in the copy). */
+export function restoreSharedPet(raw: unknown): SharedPet | null {
+  const pet = restorePet(isRecord(raw) ? { ...raw, care: {}, health: null } : null);
+  return pet ? { ...forSharing(pet), shared: restoreSharedHealth((raw as Record<string, unknown>).shared, pet.species) } : null;
+}
+
+/** One group of questions still open on an animal's sheet. */
+export type SheetGap = "vaccination" | CareDetail;
+
+/** What a published request needs: the two answers every sitter reads. */
+export function publishGaps(pet: Pet): SheetGap[] {
+  return [
+    ...(vaccinationAnswered(pet.species, pet.vaccination) ? [] : (["vaccination"] as const)),
+    ...(missingCare(pet.care).includes("treatment") ? (["treatment"] as const) : []),
+  ];
+}
+
+/** What a care needs before it can be confirmed: the same, and the whole of
+    « Détails de garde ». A direct request is confirmed by the sitter's
+    acceptance, so the owner answers before sending it; a published one by the
+    owner accepting a proposal. */
+export function requestGaps(pet: Pet): SheetGap[] {
+  return [
+    ...(vaccinationAnswered(pet.species, pet.vaccination) ? [] : (["vaccination"] as const)),
+    ...missingCare(pet.care),
+  ];
+}
+
+/** Whether a request may be published for this animal now. */
+export function publishable(pets: readonly Pet[], petId: string | null): boolean {
+  const pet = pets.find((p) => p.id === petId);
+  return pet !== undefined && publishGaps(pet).length === 0 && !rabiesForbidsCare(pet);
+}
+
+/** Whether a care for this animal may be confirmed now. An animal whose
+    sheet was removed has no details to hand over, so it may not. */
+export function careConfirmable(pets: readonly Pet[], petId: string | null): boolean {
+  const pet = pets.find((p) => p.id === petId);
+  return pet !== undefined && requestGaps(pet).length === 0 && !rabiesForbidsCare(pet);
 }
 
 /** The detail record for a category, with every question unanswered. */
@@ -214,6 +311,7 @@ export function emptyDetails(species: PetCategory): DogDetails | CatDetails | Bi
         goodWithChildren: "unknown",
         walksPerDay: null,
         leashNotes: "",
+        offLeashAgreed: "unknown",
       };
     case "cat":
       return {
@@ -261,10 +359,13 @@ export function emptyPet(id: string, species: PetCategory): Pet {
       ageInfo: null,
       otherCategory: "",
       needsStatus: null,
+      needTags: [],
       sex: "unknown",
       kindId: null,
       kindOther: "",
       notes: "",
+      vaccination: EMPTY_VACCINATION,
+      health: EMPTY_HEALTH,
       care: { ...EMPTY_CARE },
     },
     species,
@@ -277,11 +378,12 @@ export function emptyPet(id: string, species: PetCategory): Pet {
  * "Good with dogs" answered for a dog is not an answer about the bird it was
  * mistakenly filed as. The common fields survive because a name, an age, a
  * photo and the owner's needs are about the animal; the detail record and the
- * breed are rebuilt empty because they are about the kind of animal.
+ * breed are rebuilt empty because they are about the kind of animal. So are
+ * the vaccines, which are not the same from one species to another.
  */
 export function withSpecies(pet: Pet, species: PetCategory): Pet {
   if (pet.species === species) return pet;
-  const { id, name, age, ageInfo, sex, notes, needsStatus, photoUrl, care } = pet;
+  const { id, name, age, ageInfo, sex, notes, needsStatus, needTags, photoUrl, care, health } = pet;
   return assemble(
     {
       id,
@@ -291,7 +393,10 @@ export function withSpecies(pet: Pet, species: PetCategory): Pet {
       sex,
       notes,
       needsStatus,
+      needTags,
       photoUrl,
+      vaccination: EMPTY_VACCINATION,
+      health: { ...health, entries: [] },
       care,
       kindId: null,
       kindOther: "",
@@ -319,8 +424,9 @@ export function answeredCount(pet: Pet): { answered: number; total: number } {
     pet.ageInfo || pet.age.trim() ? "x" : "",
     pet.sex !== "unknown" ? "x" : "",
     pet.kindId || pet.kindOther.trim() ? "x" : "",
-    pet.notes.trim() || pet.needsStatus ? "x" : "",
+    needsAnswered(pet) ? "x" : "",
     pet.photoUrl ? "x" : "",
+    ...(vaccinationConcerns(pet.species) ? [vaccinationAnswered(pet.species, pet.vaccination) ? "x" : ""] : []),
   ];
   /* The retired dog size is not a question any more, so it counts neither
      as answered nor as missing. */
@@ -344,8 +450,8 @@ export function kindLabel(pet: Pick<Pet, "species" | "kindId" | "kindOther">, lo
 
 /** Whether the owner has said anything about important needs — text, or the
     explicit « Rien à signaler ». A sitter reads « non renseigné » otherwise. */
-export function needsAnswered(pet: Pick<Pet, "notes" | "needsStatus">): boolean {
-  return pet.notes.trim().length > 0 || pet.needsStatus === "nothing";
+export function needsAnswered(pet: Pick<Pet, "notes" | "needsStatus" | "needTags">): boolean {
+  return pet.notes.trim().length > 0 || pet.needTags.length > 0 || pet.needsStatus === "nothing";
 }
 
 export function clampAge(value: PetAge): PetAge {
@@ -389,6 +495,24 @@ function oneOf<T extends string>(value: unknown, allowed: readonly T[]): T | nul
   return typeof value === "string" && (allowed as readonly string[]).includes(value) ? (value as T) : null;
 }
 
+/** The care details. Before the two yes / no questions existed, a text was
+    the answer: one that is there says « yes », an empty one says nothing —
+    « aucun traitement » is never assumed. */
+function restoreCare(value: unknown): PetCare {
+  if (!isRecord(value)) return { ...EMPTY_CARE };
+  const medication = str(value.medication);
+  const vet = str(value.vet);
+  const answer = (stored: unknown, text: string): Declared => (declared(stored) === "unknown" && text.trim() ? "yes" : declared(stored));
+  return {
+    feeding: str(value.feeding),
+    treatment: answer(value.treatment, medication),
+    medication,
+    hasVet: answer(value.hasVet, vet),
+    vet,
+    emergencyContact: str(value.emergencyContact),
+  };
+}
+
 /**
  * Read one pet out of untrusted storage, from ANY version ETHALA has shipped.
  *
@@ -430,6 +554,7 @@ export function restorePet(raw: unknown): Pet | null {
     carriedHabitat = str(detail.outOfCageNotes);
   }
 
+  const health = restoreHealth(raw.health, species);
   const common = {
     id,
     name: str(raw.name),
@@ -437,6 +562,7 @@ export function restorePet(raw: unknown): Pet | null {
     ageInfo: restoreAge(raw.ageInfo),
     otherCategory: species === "other" ? str(raw.otherCategory).slice(0, 40) : "",
     needsStatus: raw.needsStatus === "nothing" ? ("nothing" as const) : null,
+    needTags: Array.isArray(raw.needTags) ? NEED_TAGS.filter((tag) => (raw.needTags as unknown[]).includes(tag)) : [],
     sex: oneOf(raw.sex, PET_SEXES) ?? "unknown",
     /* Only an id that belongs to THIS category survives; anything else is
        dropped rather than shown as a breed. */
@@ -446,14 +572,9 @@ export function restorePet(raw: unknown): Pet | null {
     kindOther: str(raw.kindOther) || (species === "bird" ? str(detail.kind) : ""),
     notes: str(raw.notes),
     photoUrl: restorePhoto(raw.photoUrl),
-    care: isRecord(raw.care)
-      ? {
-          feeding: str(raw.care.feeding),
-          medication: str(raw.care.medication),
-          vet: str(raw.care.vet),
-          emergencyContact: str(raw.care.emergencyContact),
-        }
-      : { ...EMPTY_CARE },
+    vaccination: reconcileVaccination(species, restoreVaccination(raw.vaccination, species), health),
+    health,
+    care: restoreCare(raw.care),
   };
   if (!common.photoUrl) delete (common as { photoUrl?: string }).photoUrl;
 
@@ -471,6 +592,7 @@ export function restorePet(raw: unknown): Pet | null {
           goodWithChildren: declared(detail.goodWithChildren),
           walksPerDay: typeof detail.walksPerDay === "number" ? detail.walksPerDay : null,
           leashNotes: str(detail.leashNotes),
+          offLeashAgreed: declared(detail.offLeashAgreed),
         },
       };
     case "cat":

@@ -22,7 +22,7 @@ try {
       assert.equal(await edit(key).count(), 1, species + " " + key);
     }
     await edit("name").click();
-    const name = profile.locator("input:visible").first();
+    const name = profile.locator('input[maxlength="40"]:visible');
     await name.fill(" ");
     const save = profile.getByRole("button", { name: "Enregistrer", exact: true });
     await save.click();
@@ -43,11 +43,13 @@ try {
     assert.equal((await storedState(page)).pets[0].sex, "male");
     if (species === "cat") {
       await edit("vet").click();
-      await profile.getByRole("textbox").fill("Clinique test");
+      /* Pre-beta: « avez-vous un vétérinaire habituel ? » comes first. */
+      await profile.getByRole("radio", { name: "Oui", exact: true }).click();
+      await profile.locator('input[maxlength="160"]:visible').fill("Clinique test");
       await page.reload();
       await profile.locator("[data-draft-restored]").waitFor();
       await edit("vet").click();
-      assert.equal(await profile.getByRole("textbox").inputValue(), "Clinique test");
+      assert.equal(await profile.locator('input[maxlength="160"]:visible').inputValue(), "Clinique test");
       await save.click();
       assert.equal((await storedState(page)).pets[0].care.vet, "Clinique test");
       const remove = profile.getByRole("button", { name: "Supprimer", exact: true });

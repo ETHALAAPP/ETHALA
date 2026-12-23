@@ -1,4 +1,5 @@
-import { RequestSheet, TrackingPanel } from "@/components/requests/RequestDetail";
+import PrivateCare from "@/components/health/PrivateCare";
+import { RequestSheet, SHEET_SECTION, TrackingPanel } from "@/components/requests/RequestDetail";
 import { CareFacts, TrackingHeader } from "@/components/request/tracking";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
@@ -70,12 +71,13 @@ export default function SitterPostDetail() {
 
   const profile = state.sitter.profile;
   const listed = sitterVisibility(state) === "listed";
-  const compat = compatibility(profile, petRef(post.pet));
+  const compat = compatibility(profile, petRef(post.pet), post.careType);
   const serviceOk = offeredServices(profile).includes(post.careType);
   const declaredBusy = overlapsDeclaredUnavailable(profile, post.dates);
   const open = acceptsProposals(post, toISODate(today()));
   /* Pending, accepted — or declined, which is final for this post. */
   const mine = standingProposal(state.proposals, post.id, profile.id);
+  const wasMine = state.proposals.some((p) => p.id === post.acceptedProposalId && p.sitterId === profile.id);
   const canPropose = listed && open && !mine && compat.level !== "incompatible" && serviceOk;
 
   const area = placeName({ wilayaCode: post.wilayaCode, communeCode: post.communeCode }, locale);
@@ -124,6 +126,14 @@ export default function SitterPostDetail() {
               </p>
             }
           />
+          {/* Only for the sitter whose proposal was accepted. */}
+          {mine?.status === "accepted" || wasMine ? (
+            <div className={SHEET_SECTION}>
+              <PrivateCare petId={post.petId} item={post} heading="h2" />
+            </div>
+          ) : (
+            open && <PrivateCare petId={post.petId} item={{ status: "open", dates: post.dates }} className="pt-1" />
+          )}
         </RequestSheet>
         <TrackingPanel
           title={t("postDetail.panelTitle")}

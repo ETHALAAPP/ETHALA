@@ -1,3 +1,4 @@
+import { toISODate, today } from "@/utils/dates";
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 
@@ -15,6 +16,7 @@ import {
 } from "@/data/criteria";
 import { compatibility } from "@/data/compatibility";
 import { DEMO_SITTERS, getDemoSitter } from "@/data/demo-sitters";
+import { completePet } from "./fixtures";
 import { emptyPet, type Pet } from "@/data/pets";
 
 const c = (patch: Partial<SearchCriteria>): SearchCriteria => ({ ...EMPTY_CRITERIA, ...patch });
@@ -134,10 +136,12 @@ describe("petFit", () => {
   test("category, and dog size no longer decides", () => {
     assert.ok(amina && youcef);
     assert.deepEqual(petFit(emptyPet("c", "cat"), amina), { level: "incompatible", reason: "category" });
-    const bigDog = emptyPet("d", "dog");
+    /* Updated in pre-beta: with its vaccination answered — see compatibility.test.ts. */
+    const vaccinated = { vaccination: { rabies: "yes" as const, others: "yes" as const, otherIds: ["parvovirus" as const] }, health: { entries: [], documents: [], antiparasiticOn: toISODate(today()) } };
+    const bigDog = completePet("d", "dog", vaccinated);
     if (bigDog.species === "dog") bigDog.details.size = "large";
     assert.equal(petFit(bigDog, youcef).level, "confirmed");
-    assert.equal(petFit(emptyPet("d", "dog"), amina).level, "confirmed");
+    assert.equal(petFit(completePet("d", "dog", vaccinated), amina).level, "confirmed");
   });
   test("the size limits sitters declared before 1.7 are kept as their own limits", () => {
     const youcef = getDemoSitter("youcef-h");

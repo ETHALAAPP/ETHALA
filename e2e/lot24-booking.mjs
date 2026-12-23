@@ -1,4 +1,4 @@
-import { createAnimal, ACCOUNT, BASE, check, done, isoIn, open, seedState, storedState } from "./lib.mjs";
+import { completeCareDetails, createAnimal, ACCOUNT, BASE, check, done, isoIn, open, seedState, storedState } from "./lib.mjs";
 
 const dog = { id: "pet-1", name: "Milo", species: "dog", details: {}, care: {} };
 const owner = pets => seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false }, pets });
@@ -106,6 +106,9 @@ for (const [width, lang] of [[1440, "fr"], [1024, "en"], [390, "ar"], [320, "fr"
   await panel.getByRole("button", { name: /Edit .*Milo/ }).click();
   await name.fill("Milo II");
   await panel.getByRole("button", { name: "Save", exact: true }).click();
+  /* Pre-beta: the care details are asked once, before the first request. */
+  check("the next step waits for the care details", await next.isDisabled());
+  await completeCareDetails(page);
   await next.click();
   check("editing stays on the profile and updates the same pet", page.url() === url && (await storedState(page)).pets.length === 1 && (await panel.innerText()).includes("Milo II"));
   await panel.locator("[data-send]").click();

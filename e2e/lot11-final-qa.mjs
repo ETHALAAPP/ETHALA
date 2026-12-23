@@ -8,7 +8,7 @@
    search to sent request; a question changes no status; a decision does. */
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { BASE, check, clean, createAnimal, done, frontCard, isoIn, open, pickCombobox, publishedSitter, storedState } from "./lib.mjs";
+import { BASE, check, clean, completeCareDetails, createAnimal, done, frontCard, isoIn, open, pickCombobox, publishedSitter, storedState } from "./lib.mjs";
 
 const SHOTS = process.env.QA_SHOTS ?? null;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
@@ -62,6 +62,8 @@ await page.keyboard.press("Escape");
 await page.getByRole("link", { name: /Trouver un pet-sitter/ }).filter({ visible: true }).first().click();
 await page.getByRole("button", { name: "Wilaya et commune" }).click();
 await pickCombobox(page, "Wilaya", "Alger");
+/* Updated: a place given by hand needs its commune. */
+await pickCombobox(page, "Commune (facultatif)", "Hydra");
 await continuer(page).click();
 await page.waitForURL(/panel=care/);
 await page.getByRole("radio", { name: /Garde chez le pet-sitter/ }).click();
@@ -77,11 +79,16 @@ check("OWNER: no dog size anywhere in the results", !/(petits|moyens|grands) chi
 await (await frontCard(page, "Amina B.")).getByRole("link", { name: /Voir le profil/ }).click();
 await page.waitForURL(/\/sitters\/amina-b/);
 await shot(page, "profil-amina");
-check("OWNER: Amina's profile explains the fit for Milo", (await main(page)).includes("Bien adapté à Milo"));
+/* Updated in the pre-beta: Amina asks for a recent antiparasitic treatment and
+   Milo's sheet says nothing about it, so the profile says what is left to
+   confirm instead of « Bien adapté à Milo ». */
+check("OWNER: Amina's profile says what is to be confirmed for Milo", (await main(page)).includes("Exige un traitement antiparasitaire de moins de 3 mois : indiquez sa date") && !(await main(page)).includes("Bien adapté à Milo"));
 await page.getByRole("link", { name: "Demander une garde" }).filter({ visible: true }).click();
 const booking = page.locator("[data-booking]");
 await booking.locator("[data-continue]").click();
 check("OWNER: same animal, service and dates", (await booking.getByRole("radio", { name: /Milo/ }).isChecked()) && new URL(page.url()).searchParams.get("from") === isoIn(4) && new URL(page.url()).searchParams.get("care") === "boarding");
+/* Pre-beta: the care details are asked once, before the first request. */
+await completeCareDetails(page);
 await booking.locator("[data-continue]").click();
 await shot(page, "recapitulatif-amina");
 check("OWNER: same sitter, profile and review", (await h1(page)) === "Amina B." && (await booking.innerText()).includes("Amina B."));

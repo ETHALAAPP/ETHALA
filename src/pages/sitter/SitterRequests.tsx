@@ -3,6 +3,9 @@ import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 
+import PrivateCare from "@/components/health/PrivateCare";
+import { rabiesForbidsCare } from "@/data/health";
+import { careConfirmable } from "@/data/pets";
 import ClarificationThread from "@/components/request/ClarificationThread";
 import RequestSummary from "@/components/request/RequestSummary";
 import EmptyState from "@/components/shared/EmptyState";
@@ -235,6 +238,9 @@ function IncomingRequest({
     }
   }, [asking]);
   const waitingForOwner = awaitingReplyFrom(request) === "owner";
+  /* Accepting confirms the care, and the care details open with it: a request
+     sent before they were asked waits for the owner to complete them. */
+  const acceptable = careConfirmable(state.pets, request.pet.id);
 
   return (
     <li className="space-y-3">
@@ -278,10 +284,15 @@ function IncomingRequest({
           {waitingForOwner && (
             <p className="px-1 text-sm font-medium text-foreground">{t("clarify.waitingOwner")}</p>
           )}
+          {!acceptable && (
+            <p id={`sheet-missing-${request.id}`} className="px-1 text-sm text-foreground">{t(rabiesForbidsCare(request.pet) ? "compat.sitter.incompatible.rabies" : "sitterRequests.sheetMissing")}</p>
+          )}
           <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
             <Button
               type="button"
               size="lg"
+              disabled={!acceptable}
+              aria-describedby={acceptable ? undefined : `sheet-missing-${request.id}`}
               onClick={() => {
                 lastDecision.current = "accepted";
                 decide("accepted");
@@ -326,6 +337,10 @@ function IncomingRequest({
             ? t("sitterRequests.ownerConfirmed", { date: formatDate(toISODate(new Date(request.completion.confirmedAt)), lng) })
             : t(`sitterRequests.answered.${request.status}`)}
         </p>
+      )}
+      {/* The private half: while the care is confirmed and not over. */}
+      {(request.status === "pending" || request.status === "accepted" || request.status === "cancelled") && (
+        <PrivateCare petId={request.pet.id} item={request} className={request.status === "accepted" ? "surface p-5" : "px-1"} />
       )}
       {canCancelArrangement(request, toISODate(today())) && (
         <AlertDialog>

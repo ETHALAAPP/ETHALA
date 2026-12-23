@@ -1,4 +1,6 @@
 import { describe, test } from "node:test";
+import { forSharing } from "@/data/pets";
+import { completePet } from "./fixtures";
 import assert from "node:assert/strict";
 
 import {
@@ -41,10 +43,12 @@ describe("request draft (persistence)", () => {
     assert.equal(s.requestDraft?.sitterId, "amina-b");
   });
   test("sending clears the draft for that sitter only", () => {
-    const s = reducer(INITIAL_STATE, { type: "touchRequestDraft", sitterId: "amina-b", search: "" });
-    const other = { id: "r", sitterId: "youcef-h" } as CareRequest;
+    /* Updated in pre-beta: only a complete animal of the owner's can be sent. */
+    const pet = completePet("p", "dog");
+    const s = reducer({ ...INITIAL_STATE, pets: [pet] }, { type: "touchRequestDraft", sitterId: "amina-b", search: "" });
+    const other = { id: "r", sitterId: "youcef-h", pet: forSharing(pet) } as CareRequest;
     assert.ok(reducer(s, { type: "addRequest", request: other }).requestDraft);
-    const same = { id: "r2", sitterId: "amina-b" } as CareRequest;
+    const same = { id: "r2", sitterId: "amina-b", pet: forSharing(pet) } as CareRequest;
     assert.equal(reducer(s, { type: "addRequest", request: same }).requestDraft, null);
   });
   test("a stored draft is restored only if whole", () => {

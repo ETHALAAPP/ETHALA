@@ -3,7 +3,7 @@ import { serviceFits } from "@/data/animal-catalogue";
 import { petFit, type SearchCriteria } from "@/data/criteria";
 import { hasSession } from "@/data/navigation";
 import { offeredServices, overlapsDeclaredUnavailable } from "@/data/offer";
-import { forSharing, type Pet } from "@/data/pets";
+import { forSharing, requestGaps, type Pet } from "@/data/pets";
 import { findSitter, isPubliclyListed } from "@/data/repository";
 import type { CareRequest, CareType, DateRange, SitterProfile } from "@/data/types";
 import { useSave } from "@/hooks/use-save";
@@ -54,7 +54,7 @@ export function useRequestDelivery() {
         if (!hasSession(base) || !base.account?.accountComplete || !current ||
             stableStringify(forSharing(current)) !== stableStringify(pet) ||
             !sitter || !isPubliclyListed(base, sitter) || !offeredServices(sitter).includes(careType) ||
-            !serviceFits(current.species, careType) || petFit(current, sitter).level === "incompatible" ||
+            !serviceFits(current.species, careType) || requestGaps(current).length > 0 || petFit(current, sitter, careType).level === "incompatible" ||
             sitter.rates[careType] !== draft.displayedRate?.amount || dates.start < toISODate(today()) ||
             dates.end < dates.start || overlapsDeclaredUnavailable(sitter, dates)) return null;
         if (base.requests.some(matches)) {

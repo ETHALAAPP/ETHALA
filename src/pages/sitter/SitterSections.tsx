@@ -4,6 +4,7 @@ import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Navigate } from "react-router-dom";
 import type { ReactNode } from "react";
+import { Plus, X } from "lucide-react";
 
 import { Chip, ChipGroup } from "@/components/shared/Chip";
 import DeclaredField from "@/components/shared/DeclaredField";
@@ -18,30 +19,35 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   CONTAINMENT_USES,
   DAYTIME_PRESENCE,
-  FEEDING_PLANS,
+  FEEDING_ROUTINES,
   MOVEMENT_SCOPES,
   SLEEPING_PLACES,
   TRANSPORT_MODES,
   emptyCareConditions,
+  feedsAnimals,
+  hostsAtHome,
+  reachFrom,
   restoreCareConditions,
   speciesBlocksFor,
   type TransportMode,
 } from "@/data/care-conditions";
 import { DECLARED_OPTIONS, type Declared } from "@/data/pets";
 import {
-  CAPABILITY_OPTIONS,
+  MAX_TRAININGS,
   PROFESSION_KINDS,
-  REQUIRED_CAPABILITIES,
+  SITUATIONS,
+  SITUATION_ANSWERS,
   SPECIES,
   asLocalized,
   localized,
-  type Capability,
+  situationAnswer,
   type ProfessionalBackground,
-  type SitterExperience,
+  type Situation,
+  type SituationAnswer,
   type Species,
 } from "@/data/types";
-import { useId } from "react";
-import { answersKeyedBy, listOf, oneOf } from "@/hooks/draft-validators";
+import SituationField from "@/components/sitter/SituationField";
+import { listOf, oneOf } from "@/hooks/draft-validators";
 import { useDraftField } from "@/hooks/use-form-draft";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useSave, type SaveController } from "@/hooks/use-save";
@@ -143,99 +149,43 @@ function Section({
 
 /* ------------------------------------------------------------- experience */
 
-/**
- * A capability question with the answer ETHALA 1.2 adds: « jamais rencontré ».
- *
- * "No" (I cannot) and "never encountered" (I have not had the case) are
- * different facts, and the admission review needs every capability answered
- * one way or the other. A stored `unknown` selects nothing; there is no chip
- * for it, because the save refuses it (SIT-013).
- */
-function CapabilityField({
-  label,
-  value,
-  onChange,
-  missing = false,
-  groupRef,
-}: {
-  label: string;
-  value: Capability;
-  onChange: (next: Capability) => void;
-  /** Shown once a save was refused with this question unanswered. */
-  missing?: boolean;
-  groupRef?: (el: HTMLDivElement | null) => void;
-}) {
-  const { t } = useTranslation();
-  const id = useId();
-  const errorId = `${id}-missing`;
-  return (
-    <div ref={groupRef}>
-      <p id={id} className="text-ui font-medium text-foreground">
-        {label}
-      </p>
-      <ChipGroup
-        className="mt-2"
-        labelledBy={id}
-        describedBy={missing ? errorId : undefined}
-        value={value === "unknown" ? null : value}
-        onChange={onChange}
-        /* ETHALA 1.5 (SIT-013): a required question offers the three answers
-           the admission accepts. The old « Ne pas répondre » chip selected
-           `unknown`, which the save then refused. */
-        options={REQUIRED_ANSWERS.map((option) => ({
-          value: option,
-          label: option === "notEncountered" ? t("admission.capability.notEncountered") : t(`pets.declared.${option}`),
-        }))}
-      />
-      {missing && (
-        <p id={errorId} className="mt-1.5 text-sm font-medium text-destructive">
-          {t("admission.capability.missing")}
-        </p>
-      )}
-    </div>
+type Answers = Partial<Record<Situation, SituationAnswer>>;
+
+const readAnswers = (raw: unknown): Answers | null => {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return null;
+  const given = raw as Record<string, unknown>;
+  return Object.fromEntries(
+    SITUATIONS.flatMap((s) => ((SITUATION_ANSWERS as readonly unknown[]).includes(given[s]) ? [[s, given[s]]] : [])),
   );
-}
-
-const REQUIRED_ANSWERS = CAPABILITY_OPTIONS.filter((option) => option !== "unknown");
+};
 
 /**
- * What the sitter has actually done (§54).
+ * Experience and what the sitter takes today, in one answer per situation.
  *
- * Concrete questions rather than a number. "Six years" says much less about
- * whether someone can give a cat a tablet than "can you give oral medication"
- * does, and §54 is explicit that years alone must never be a proxy for safety.
+ * What someone has done and what they will do are two facts; both are stored
+ * (`experience`, `accepts`), and the compatibility reads the second. Choosing
+ * « je n'accepte pas » leaves the past as it was: it is not a statement that
+ * it never happened. What is declined here is shown with the restrictions, so
+ * it is never asked again there.
  *
- * ETHALA 1.2: the seven capability questions are part of the admission and
- * each needs an answer — yes, no, or never encountered. Volunteering stays
- * optional. Saving the section records it as answered (`confirmedSections`).
- *
- * ETHALA 1.3: the years of experience and the animals the sitter knows moved
- * here from the public presentation, which is now asked after approval —
- * the admission needs them, the presentation does not.
+ * Paid and volunteer experience are optional and stay facts, not levels.
  */
 export function SectionExperience() {
   const { t } = useTranslation();
   const { state } = useDemo();
   const profile = state.sitter?.profile;
   const scope = "sitter-experience";
-  const saver = useSave({
-    scope,
-    watch: (s) => {
-      const e = s.sitter?.profile.experience;
-      return e && Object.fromEntries([...REQUIRED_CAPABILITIES, "volunteered" as const, "years" as const, "species" as const].map((key) => [key, e[key]]));
-    },
-  });
+  const saver = useSave({ scope, watch: watchProfile(["experience", "accepts"]) });
 
-  const [answers, setAnswers] = useDraftField<Record<(typeof REQUIRED_CAPABILITIES)[number], Capability>>(
+  const [answers, setAnswers] = useDraftField<Answers>(
     scope,
-    "answers",
-    () =>
-      Object.fromEntries(REQUIRED_CAPABILITIES.map((key) => [key, profile?.experience[key] ?? "unknown"])) as Record<
-        (typeof REQUIRED_CAPABILITIES)[number],
-        Capability
-      >,
-    { validate: answersKeyedBy(REQUIRED_CAPABILITIES, CAPABILITY_OPTIONS) },
+    "situations",
+    () => (profile ? Object.fromEntries(SITUATIONS.flatMap((s) => (situationAnswer(profile, s) ? [[s, situationAnswer(profile, s)]] : []))) : {}),
+    { validate: readAnswers },
   );
+  const [paidBefore, setPaidBefore] = useDraftField<Declared>(scope, "paidBefore", () => profile?.experience.paidBefore ?? "unknown", {
+    validate: oneOf(DECLARED_OPTIONS),
+  });
   const [volunteered, setVolunteered] = useDraftField<Declared>(
     scope,
     "volunteered",
@@ -260,7 +210,7 @@ export function SectionExperience() {
       speciesRef.current?.focus();
       return false;
     }
-    const missing = REQUIRED_CAPABILITIES.find((key) => answers[key] === "unknown");
+    const missing = SITUATIONS.find((s) => !answers[s]);
     if (missing) {
       setError(t("admission.capability.required"));
       setShowMissing(true);
@@ -269,26 +219,35 @@ export function SectionExperience() {
     }
     const parsedYears = Number(years);
     return saver.save(
-      patchProfile((current) => ({
-        /* Spread first: this section owns these answers and nothing else. */
-        experience: {
-          ...current.experience,
-          ...(answers as Partial<SitterExperience>),
-          volunteered,
-          years: Number.isInteger(parsedYears) && parsedYears >= 0 && parsedYears <= 60 ? parsedYears : 0,
-          species,
-        },
-        confirmedSections: current.confirmedSections.includes("experience")
-          ? current.confirmedSections
-          : [...current.confirmedSections, "experience"],
-      })),
+      patchProfile((current) => {
+        const experience = { ...current.experience };
+        const accepts = { ...current.accepts };
+        for (const s of SITUATIONS) {
+          accepts[s] = answers[s] === "declined" ? "no" : "yes";
+          if (answers[s] === "experienced") experience[s] = "yes";
+          if (answers[s] === "willing") experience[s] = "notEncountered";
+        }
+        return {
+          experience: {
+            ...experience,
+            paidBefore,
+            volunteered,
+            years: Number.isInteger(parsedYears) && parsedYears >= 0 && parsedYears <= 60 ? parsedYears : 0,
+            species,
+          },
+          accepts,
+          confirmedSections: current.confirmedSections.includes("experience")
+            ? current.confirmedSections
+            : [...current.confirmedSections, "experience"],
+        };
+      }),
       { force },
     );
   };
 
   return (
     <Section
-      ready={!!profile && species.length > 0 && REQUIRED_CAPABILITIES.every(key => answers[key] !== "unknown")}
+      ready={!!profile && species.length > 0 && SITUATIONS.every((s) => answers[s])}
       title={t("sitterSections.experience.label")}
       intro={t("sitterExperience.intro")}
       onSave={save}
@@ -329,28 +288,29 @@ export function SectionExperience() {
         )}
       </FieldShell>
 
-      {REQUIRED_CAPABILITIES.map((key) => (
-        <CapabilityField
-          key={key}
-          label={t(`sitterExperience.${key}.label`)}
-          value={answers[key]}
-          missing={showMissing && answers[key] === "unknown"}
-          groupRef={(el) => {
-            if (el) questionRefs.current.set(key, el);
-            else questionRefs.current.delete(key);
-          }}
-          onChange={(next) => {
-            setAnswers((prev) => ({ ...prev, [key]: next }));
-            setError(undefined);
-          }}
-        />
-      ))}
-      <DeclaredField
-        label={t("sitterExperience.volunteered.label")}
-        help={t("admission.capability.optional")}
-        value={volunteered}
-        onChange={setVolunteered}
-      />
+      <Block id="experience-situations" title={t("sitterExperience.situationsTitle")}>
+        {SITUATIONS.map((s) => (
+          <SituationField
+            key={s}
+            situation={s}
+            value={answers[s] ?? null}
+            missing={showMissing && !answers[s]}
+            groupRef={(el) => {
+              if (el) questionRefs.current.set(s, el);
+              else questionRefs.current.delete(s);
+            }}
+            onChange={(next) => {
+              setAnswers((prev) => ({ ...prev, [s]: next }));
+              setError(undefined);
+            }}
+          />
+        ))}
+      </Block>
+
+      <Block id="experience-optional" title={t("sitterExperience.optionalTitle")}>
+        <DeclaredField label={t("sitterExperience.paidBefore.label")} value={paidBefore} onChange={setPaidBefore} />
+        <DeclaredField label={t("sitterExperience.volunteered.label")} value={volunteered} onChange={setVolunteered} />
+      </Block>
     </Section>
   );
 }
@@ -401,10 +361,27 @@ export function SectionProfessional() {
     { validate: oneOf(DECLARED_OPTIONS) },
   );
 
+  const [firstAid, setFirstAid] = useDraftField<Declared>(scope, "firstAid", () => profile?.professional.firstAid ?? "unknown", {
+    validate: oneOf(DECLARED_OPTIONS),
+  });
+  const [trainings, setTrainings] = useDraftField<string[]>(
+    scope,
+    "trainings",
+    () => profile?.professional.trainings.map((line) => localized(line, lng)) ?? [],
+    { validate: (raw) => (Array.isArray(raw) ? raw.filter((x): x is string => typeof x === "string").slice(0, MAX_TRAININGS) : null) },
+  );
+  const [training, setTraining] = useDraftField(scope, "training", () => "");
+  const addTraining = () => {
+    if (!training.trim() || trainings.length >= MAX_TRAININGS) return;
+    setTrainings((list) => [...list, training.trim()]);
+    setTraining("");
+  };
+
   /* The follow-up questions only exist once there is something to follow up.
      Asking a sitter with no animal background how many years they have had it
      is the kind of dead field §50 warns about. */
   const hasBackground = kind !== null && kind !== "none";
+  const hasQualification = hasBackground || firstAid === "yes" || trainings.length > 0 || Boolean(training.trim());
 
   const save = ({ force }: { force: boolean }) => {
     const parsed = Number(years);
@@ -417,7 +394,10 @@ export function SectionProfessional() {
             hasBackground && years !== "" && Number.isInteger(parsed) && parsed >= 0 && parsed <= 70
               ? parsed
               : null,
-          canEvidence: hasBackground ? canEvidence : "unknown",
+          canEvidence: hasQualification ? canEvidence : "unknown",
+          firstAid,
+          /* Anything typed but not yet added would otherwise be lost. */
+          trainings: [...trainings, training.trim()].filter(Boolean).slice(0, MAX_TRAININGS).map(asLocalized),
         },
       })),
       { force },
@@ -478,13 +458,63 @@ export function SectionProfessional() {
             )}
           </FieldShell>
 
-          <DeclaredField
-            label={t("sitterProfessional.evidenceLabel")}
-            value={canEvidence}
-            onChange={setCanEvidence}
-          />
         </>
       )}
+
+      <DeclaredField label={t("sitterProfessional.firstAidLabel")} value={firstAid} onChange={setFirstAid} />
+
+      <div>
+        {trainings.length > 0 && (
+          <ul role="list" aria-label={t("sitterProfessional.trainingsLabel")} className="mb-4 divide-y divide-border border-y border-border">
+            {trainings.map((line, i) => (
+              <li key={`${i}-${line}`} className="flex items-center justify-between gap-3 py-1.5">
+                <span dir="auto" className="min-w-0 break-words text-base text-foreground">
+                  {line}
+                </span>
+                <Button
+                  type="button"
+                  variant="destructiveGhost"
+                  size="icon"
+                  className="shrink-0"
+                  aria-label={t("sitterProfessional.trainingRemove", { name: line })}
+                  onClick={() => setTrainings((list) => list.filter((_, index) => index !== i))}
+                >
+                  <X className="size-4" aria-hidden="true" />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {trainings.length < MAX_TRAININGS && (
+          <FieldShell label={t("sitterProfessional.trainingsLabel")} help={t("sitterProfessional.trainingsHelp")}>
+            {({ id, describedBy }) => (
+              <div className="flex items-center gap-2">
+                <Input
+                  id={id}
+                  dir="auto"
+                  maxLength={120}
+                  value={training}
+                  aria-describedby={describedBy}
+                  onChange={(e) => setTraining(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key !== "Enter" || !training.trim()) return;
+                    e.preventDefault();
+                    addTraining();
+                  }}
+                />
+                <Button type="button" variant="outline" size="icon" className="shrink-0" onClick={addTraining} aria-label={t("sitterProfessional.trainingAdd")}>
+                  <Plus className="size-4" aria-hidden="true" />
+                </Button>
+              </div>
+            )}
+          </FieldShell>
+        )}
+      </div>
+
+      {hasQualification && (
+        <DeclaredField label={t("sitterProfessional.evidenceLabel")} value={canEvidence} onChange={setCanEvidence} />
+      )}
+      <p className="text-sm text-muted-foreground">{t("sitterProfessional.declaredNote")}</p>
     </Section>
   );
 }
@@ -579,21 +609,20 @@ const fromCount = (value: number | null) => (value === null ? "" : String(value)
 /**
  * How animals are actually cared for (§57).
  *
- * The longest section in the product, and the one that earns its length: it is
- * the part of a sitter that an owner cannot infer from a photograph, a price or
- * a commune. Two sitters can be equally good and run completely different
- * homes, and the mismatch only surfaces on collection day unless somebody asks
- * these questions first.
+ * Asked by service: what only matters to an animal that stays at the sitter's
+ * home (rooms, sleeping, cage, presence, the cat and bird blocks) is asked of
+ * those who host; feeding, of those who feed; the lead, of those who walk.
+ * A question that is not asked is not written either: what an earlier answer
+ * said stays stored, and the public profile shows it only while it applies.
  *
- * Everything here is optional and nothing is scored. The single exception is
- * the reason for containment: a sitter who says they crate or cage an animal
- * must say why, because that fact is the one most likely to be misread in both
- * directions — a crate for twenty minutes and a crate all night are different
- * declarations, and an owner can only tell them apart if the sitter had
- * somewhere to say which.
+ * WHO supplies the food is asked once, with the services. Here, only how far
+ * the owner's instructions can be followed.
  *
- * The per-species blocks appear only for species the sitter accepts. Asking a
- * cat sitter for a walk count is the dead field §50 warns about.
+ * Nothing is scored. The one answer that needs its reason is containment: a
+ * cage for twenty minutes and a cage all night are different declarations.
+ * What the sitter WOULD DO in a situation belongs to the admission
+ * questionnaire, not here: emergencies ask only for the means of getting to
+ * a vet.
  */
 export function SectionCare() {
   const { t } = useTranslation();
@@ -602,7 +631,7 @@ export function SectionCare() {
   const profile = state.sitter?.profile;
   const care = profile?.care ?? emptyCareConditions();
   const scope = "sitter-care";
-  const saver = useSave({ scope, watch: watchProfile(["care", "foodProvided"]) });
+  const saver = useSave({ scope, watch: watchProfile(["care"]) });
   /* Each species block is checked by the same reader that checks a stored
      profile, so a draft can never carry an answer the profile could not. */
   const dogCare = (raw: unknown) => restoreCareConditions({ dog: raw }, null).dog;
@@ -629,14 +658,11 @@ export function SectionCare() {
     validate: oneOf(SLEEPING_PLACES),
   });
   const [feeding, setFeeding] = useDraftField(scope, "feeding", () => care.feeding, {
-    validate: oneOf(FEEDING_PLANS),
+    validate: oneOf(FEEDING_ROUTINES),
   });
   const [enrichment, setEnrichment] = useDraftField(scope, "enrichment", () => localized(care.enrichment, lng));
   const [transport, setTransport] = useDraftField<TransportMode[]>(scope, "transport", () => care.transport, {
     validate: listOf(TRANSPORT_MODES),
-  });
-  const [canReachVet, setCanReachVet] = useDraftField<Declared>(scope, "canReachVet", () => care.emergency.canReachVet, {
-    validate: oneOf(DECLARED_OPTIONS),
   });
   const [emergencyPlan, setEmergencyPlan] = useDraftField(scope, "emergencyPlan", () =>
     localized(care.emergency.plan, lng),
@@ -653,9 +679,12 @@ export function SectionCare() {
   const [error, setError] = useState<string>();
   const reasonRef = useRef<HTMLTextAreaElement>(null);
 
-  const blocks = speciesBlocksFor(profile?.acceptedSpecies ?? []);
+  const services = profile?.services ?? [];
+  const hosting = hostsAtHome(services);
+  const feeds = feedsAnimals(services);
+  const blocks = speciesBlocksFor(profile?.acceptedSpecies ?? [], services);
   /* The reason only exists once containment does. */
-  const contains = containmentUse !== null && containmentUse !== "never";
+  const contains = hosting && containmentUse !== null && containmentUse !== "never";
 
   const save = ({ force }: { force: boolean }) => {
     if (contains && containmentReason.trim() === "") {
@@ -664,30 +693,40 @@ export function SectionCare() {
       return false;
     }
     return saver.save(
-      patchProfile(() => ({
+      patchProfile(({ care: current }) => ({
         care: {
-          movement,
-          restrictedRooms: asLocalized(restrictedRooms.trim()),
-          containment: {
-            use: containmentUse,
-            /* Dropped with the fact it explained, so a sitter who switches to
-               "never" does not leave a stale reason behind on their profile. */
-            reason: asLocalized(contains ? containmentReason.trim() : ""),
-          },
-          maxHoursAlone: toCount(maxHoursAlone, 24),
-          presence,
-          sleeping,
-          feeding,
-          enrichment: asLocalized(enrichment.trim()),
+          ...current,
+          ...(hosting && {
+            movement,
+            restrictedRooms: asLocalized(movement === "wholeHome" ? "" : restrictedRooms.trim()),
+            containment: {
+              use: containmentUse,
+              /* Dropped with the fact it explained, so a sitter who switches to
+                 "never" does not leave a stale reason behind on their profile. */
+              reason: asLocalized(contains ? containmentReason.trim() : ""),
+            },
+            maxHoursAlone: toCount(maxHoursAlone, 24),
+            presence,
+            sleeping,
+            enrichment: asLocalized(enrichment.trim()),
+          }),
+          ...(feeds && { feeding }),
           transport,
-          emergency: { canReachVet, plan: asLocalized(emergencyPlan.trim()) },
-          dog: {
-            ...dog,
-            walksPerDay: toCount(dogWalks, 12),
-            walkMinutes: toCount(dogMinutes, 300),
+          emergency: {
+            /* A profile from before the means were asked keeps its answer
+               until some are given. */
+            canReachVet: transport.length > 0 ? reachFrom(transport) : current.emergency.canReachVet,
+            plan: asLocalized(emergencyPlan.trim()),
           },
-          cat: { ...cat, litterBoxes: toCount(litterBoxes, 10) },
-          bird: { ...bird, outOfCageHours: toCount(outOfCage, 24) },
+          ...(blocks.includes("dog") && {
+            dog: {
+              ...dog,
+              walksPerDay: hosting ? toCount(dogWalks, 12) : current.dog.walksPerDay,
+              walkMinutes: toCount(dogMinutes, 300),
+            },
+          }),
+          ...(blocks.includes("cat") && { cat: { ...cat, litterBoxes: toCount(litterBoxes, 10) } }),
+          ...(blocks.includes("bird") && { bird: { ...bird, outOfCageHours: toCount(outOfCage, 24) } }),
         },
       })),
       { force },
@@ -703,6 +742,7 @@ export function SectionCare() {
       save={saver}
       error={error}
     >
+      {hosting && (
       <Block id="care-home" title={t("sitterCare.blocks.inTheHome")}>
         <ChoiceField
           id="care-movement"
@@ -716,9 +756,7 @@ export function SectionCare() {
              every other prop on the field. Same at the three below. */
           onChange={(next) => setMovement(next)}
         />
-        <FieldShell
-          label={t("sitterCare.restrictedRoomsLabel")}
-        >
+        {movement !== null && movement !== "wholeHome" && <FieldShell label={t("sitterCare.restrictedRoomsLabel")}>
           {({ id, describedBy }) => (
             <Textarea
               id={id}
@@ -729,7 +767,7 @@ export function SectionCare() {
               onChange={(e) => setRestrictedRooms(e.target.value)}
             />
           )}
-        </FieldShell>
+        </FieldShell>}
         <ChoiceField
           id="care-sleeping"
           label={t("sitterCare.sleepingLabel")}
@@ -739,7 +777,9 @@ export function SectionCare() {
           onChange={(next) => setSleeping(next)}
         />
       </Block>
+      )}
 
+      {hosting && (
       <Block id="care-containment" title={t("sitterCare.blocks.containment")}>
         <p className="text-sm leading-relaxed text-muted-foreground">
           {t("sitterCare.containmentIntro")}
@@ -777,8 +817,12 @@ export function SectionCare() {
           </FieldShell>
         )}
       </Block>
+      )}
 
-      <Block id="care-day" title={t("sitterCare.blocks.theDay")}>
+      {(hosting || feeds) && (
+      <Block id="care-day" title={t(hosting ? "sitterCare.blocks.theDay" : "sitterCare.blocks.meals")}>
+        {hosting && (
+        <>
         <ChoiceField
           id="care-presence"
           label={t("sitterCare.presenceLabel")}
@@ -794,14 +838,19 @@ export function SectionCare() {
           value={maxHoursAlone}
           onChange={setMaxHoursAlone}
         />
-        {profile?.foodProvided !== true && <ChoiceField
-          id="care-feeding"
-          label={t("sitterCare.feedingLabel")}
-          values={profile?.foodProvided === false ? FEEDING_PLANS.filter((plan) => plan !== "sitterProvides") : FEEDING_PLANS}
-          labelFor={(v) => t(`sitterCare.feeding.${v}`)}
-          value={profile?.foodProvided === false && feeding === "sitterProvides" ? null : feeding}
-          onChange={(next) => setFeeding(next)}
-        />}
+        </>
+        )}
+        {feeds && (
+          <ChoiceField
+            id="care-feeding"
+            label={t("sitterCare.feedingLabel")}
+            values={FEEDING_ROUTINES}
+            labelFor={(v) => t(`sitterCare.feeding.${v}`)}
+            value={feeding}
+            onChange={(next) => setFeeding(next)}
+          />
+        )}
+        {hosting && (
         <FieldShell label={t("sitterCare.enrichmentLabel")} info={t("sitterCare.enrichmentHelp")}>
           {({ id, describedBy }) => (
             <Textarea
@@ -813,34 +862,42 @@ export function SectionCare() {
             />
           )}
         </FieldShell>
+        )}
       </Block>
+      )}
 
       {blocks.includes("dog") && (
         <Block id="care-dog" title={t("sitterCare.blocks.dogs")}>
-          <CountField
-            label={t("sitterCare.dog.walksLabel")}
-            info={t("sitterCare.dog.walksHelp")}
-            max={12}
-            value={dogWalks}
-            onChange={setDogWalks}
-          />
+          {hosting && (
+            <CountField
+              label={t("sitterCare.dog.walksLabel")}
+              info={t("sitterCare.dog.walksHelp")}
+              max={12}
+              value={dogWalks}
+              onChange={setDogWalks}
+            />
+          )}
           <CountField
             label={t("sitterCare.dog.minutesLabel")}
             max={300}
             value={dogMinutes}
             onChange={setDogMinutes}
           />
-          <DeclaredField
+          <ChoiceField
+            id="care-off-leash"
             label={t("sitterCare.dog.offLeashLabel")}
-            info={t("sitterCare.dog.offLeashHelp")}
-            value={dog.offLeash}
+            values={["no", "yes"] as const}
+            labelFor={(v) => t(`sitterCare.dog.offLeash.${v}`)}
+            value={dog.offLeash === "unknown" ? null : dog.offLeash}
             onChange={(v) => setDog((d) => ({ ...d, offLeash: v }))}
           />
-          <DeclaredField
-            label={t("sitterCare.dog.gardenLabel")}
-            value={dog.gardenAccess}
-            onChange={(v) => setDog((d) => ({ ...d, gardenAccess: v }))}
-          />
+          {hosting && profile?.housing.outdoor !== "none" && (
+            <DeclaredField
+              label={t("sitterCare.dog.gardenLabel")}
+              value={dog.gardenAccess}
+              onChange={(v) => setDog((d) => ({ ...d, gardenAccess: v }))}
+            />
+          )}
         </Block>
       )}
 
@@ -888,7 +945,7 @@ export function SectionCare() {
         </Block>
       )}
 
-      <Block id="care-outside" title={t("sitterCare.blocks.outsideAndEmergencies")}>
+      <Block id="care-outside" title={t("sitterCare.blocks.emergency")}>
         <fieldset>
           <legend className="mb-3 text-sm font-medium text-foreground">
             {t("sitterCare.transportLabel")}
@@ -900,7 +957,12 @@ export function SectionCare() {
                 selected={transport.includes(mode)}
                 onClick={() =>
                   setTransport((list) =>
-                    list.includes(mode) ? list.filter((m) => m !== mode) : [...list, mode],
+                    list.includes(mode)
+                      ? list.filter((m) => m !== mode)
+                      : /* « None » and a means of transport cannot both be true. */
+                        mode === "noTransport"
+                        ? [mode]
+                        : [...list.filter((m) => m !== "noTransport"), mode],
                   )
                 }
               >
@@ -909,17 +971,11 @@ export function SectionCare() {
             ))}
           </div>
         </fieldset>
-        <DeclaredField
-          label={t("sitterCare.canReachVetLabel")}
-          info={t("sitterCare.canReachVetHelp")}
-          value={canReachVet}
-          onChange={setCanReachVet}
-        />
-        <FieldShell label={t("sitterCare.emergencyPlanLabel")} info={t("sitterCare.emergencyPlanHelp")}>
+        <FieldShell label={t("sitterCare.emergencyPlanLabel")} help={t("sitterCare.emergencyPlanHelp")}>
           {({ id, describedBy }) => (
             <Textarea
               id={id}
-              rows={3}
+              rows={2}
               value={emergencyPlan}
               aria-describedby={describedBy}
               onChange={(e) => setEmergencyPlan(e.target.value)}

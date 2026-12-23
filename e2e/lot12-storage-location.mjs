@@ -7,7 +7,7 @@
    Several checks need TWO tabs on one storage, which `open()` in lib.mjs
    cannot give: it reseeds on every new tab. `tabs()` below seeds once per
    CONTEXT — the browser profile both tabs share. */
-import { ACCOUNT, BASE, check, clean, done, launch, pickCombobox, publishedSitter, seedState, storedState, createAnimal } from "./lib.mjs";
+import { completeCareDetails, ACCOUNT, BASE, check, clean, done, launch, pickCombobox, publishedSitter, seedState, storedState, createAnimal } from "./lib.mjs";
 
 const text = async (page) => clean(await page.locator("main").innerText());
 
@@ -193,6 +193,8 @@ const sitterState = (sitter = sitterDraft()) =>
   await page.evaluate((s) => localStorage.setItem("nidz.demo", JSON.stringify(s)), { ...st, pets: [{ id: "pet-rex", name: "Rex", age: "", sex: "unknown", notes: "", species: "dog", details: { size: "medium" } }] });
   await page.goto(`${BASE}/owner/request/sitter-local?care=boarding&from=2031-03-01&to=2031-03-03&pet=pet-rex`);
   await page.waitForSelector("h1");
+  /* Pre-beta: an animal saved before the health questions answers them first. */
+  await completeCareDetails(page);
   await breakStorage(page);
   await page.getByRole("button", { name: "Send my request" }).click();
   await page.waitForTimeout(300);
@@ -231,7 +233,7 @@ const sitterState = (sitter = sitterDraft()) =>
   await tabB.getByLabel("What is your animal called?").fill("Rexy");
   await tabB.getByRole("button", { name: "Save" }).click();
   await tabB.waitForURL((u) => u.pathname === "/");
-  await tabA.getByRole("checkbox", { name: /I don.t know/ }).uncheck();
+  await tabA.getByRole("checkbox", { name: "I don't know its age" }).uncheck();
   await tabA.getByLabel("Years").selectOption({ label: "3 years" });
   await tabA.getByRole("button", { name: "Save" }).click();
   await tabA.waitForTimeout(300);
@@ -239,7 +241,7 @@ const sitterState = (sitter = sitterDraft()) =>
   check("…the other tab's change is still saved", (await storedState(tabA)).pets.find((p) => p.id === rex.id).name === "Rexy");
   await tabA.getByRole("button", { name: "Use the saved version" }).click();
   check("…'use the saved version' shows it", (await tabA.getByLabel("What is your animal called?").inputValue()) === "Rexy");
-  await tabA.getByRole("checkbox", { name: /I don.t know/ }).uncheck();
+  await tabA.getByRole("checkbox", { name: "I don't know its age" }).uncheck();
   await tabA.getByLabel("Years").selectOption({ label: "3 years" });
   await tabA.getByRole("button", { name: "Save" }).click();
   await tabA.waitForURL((u) => u.pathname === "/");
@@ -261,6 +263,8 @@ const sitterState = (sitter = sitterDraft()) =>
   await stale.waitForSelector("h1");
   /* ETHALA 1.2: « no restrictions » is an explicit answer, not silence. */
   await stale.getByRole("checkbox", { name: "I have no particular restriction to declare" }).check();
+  /* Pre-beta: so is « not required », for each health requirement. */
+  for (const none of await stale.getByRole("radio", { name: "Not required" }).all()) await none.click();
   await stale.getByRole("button", { name: "Save" }).click();
   await stale.waitForURL(/\/sitter\/profile$/);
   check("a stale tab saving its own section keeps the other tab's animal", (await storedState(stale)).pets.some((p) => p.name === "Kiwi"));
@@ -297,12 +301,16 @@ const sitterState = (sitter = sitterDraft()) =>
   }
   check("the commune field is labelled optional", (await page.getByText("Commune (optional)").count()) > 0);
 
-  /* A wilaya alone is enough to continue. */
+  /* Updated: a place given by hand names its commune, so a wilaya alone no
+     longer continues — the screen says what is missing. */
   await pickCombobox(page, "Wilaya", "Aflou");
+  await page.getByRole("button", { name: "Continue" }).click();
+  check("wilaya only: the commune is asked for", page.url().endsWith("/sitter/apply/area") && await page.getByText("Choose the commune.").isVisible());
+  await pickCombobox(page, "Commune (optional)", "El Ghicha");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL(/\/sitter\/profile\/about$/);
   let st = await storedState(page);
-  check("wilaya only: registration continues", st.sitter.profile.wilayaCode === "aflou" && st.sitter.profile.communeCode === "");
+  check("with it, registration continues", st.sitter.profile.wilayaCode === "aflou" && st.sitter.profile.communeCode !== "");
   await page.goto(`${BASE}/sitter/profile`);
   /* The area is one of the screens the personal-details step lists
      (Updated in ETHALA 1.5: always visible on the rail, no fold to open). */
@@ -339,7 +347,10 @@ const sitterState = (sitter = sitterDraft()) =>
   await page.goto(`${BASE}/sitter/apply/area`);
   await page.waitForSelector("h1");
   await page.getByRole("button", { name: "Wilaya et commune" }).click();
-  check("FR: 'Commune (facultatif)' and 'Ne pas préciser de commune'", (await page.getByText("Commune (facultatif)").count()) > 0 && clean(await page.getByRole("combobox", { name: /Commune/ }).innerText()).includes("Ne pas préciser de commune"));
+  /* Updated: « Ne pas préciser de commune » is no longer an answer for a place
+     given by hand; the field stays empty, and invents no commune. */
+  const shown = clean(await page.getByRole("combobox", { name: /Commune/ }).innerText());
+  check("FR: 'Commune (facultatif)', and no commune invented", (await page.getByText("Commune (facultatif)").count()) > 0 && /^Commune( \(facultatif\))?$/.test(shown), shown);
   await context.close();
 }
 
@@ -369,8 +380,12 @@ const sitterState = (sitter = sitterDraft()) =>
   check("owner: a 2026 wilaya lists its communes", (await page.getByRole("option", { name: "Boussemghoun", exact: true }).count()) === 1);
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Continue" }).click();
+  /* Updated: the commune is asked for, then the step continues. */
+  check("owner: a wilaya without its commune is not enough", await page.getByText("Choose the commune.").isVisible());
+  await pickCombobox(page, "Commune (optional)", "Boussemghoun");
+  await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL(/\/need\/care/);
-  check("owner: wilaya without commune continues", (await storedState(page)).need.wilayaCode === "el-abiodh-sidi-cheikh");
+  check("owner: with it, the step continues", (await storedState(page)).need.wilayaCode === "el-abiodh-sidi-cheikh");
   await context.close();
 }
 

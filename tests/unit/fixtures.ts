@@ -3,8 +3,50 @@
 import { emptyApplication, makeSnapshot, type SitterApplication } from "@/data/admission";
 import type { SitterProfile } from "@/data/types";
 import { emptySitterProfile, type SitterWorkspace } from "@/state/demo/reducer";
+import { applyAdminDecision, type AnswerMark } from "@/data/admission";
+import { ASSESSMENT_IDS } from "@/data/assessment-questions";
+import { asksRabies, complementaryVaccines } from "@/data/health";
+import { emptyPet, type Pet } from "@/data/pets";
+import { makeOpenAttempt, readChoiceAttempt, type ChoiceAttempt, type OpenAttempt } from "@/data/quiz";
+import { ADAPTED_QUESTIONS, COMMON_QUESTIONS, getQuestion } from "@/data/quiz-bank";
+import type { PetCategory } from "@/data/types";
 
 const AT = "2026-01-02T10:00:00.000Z";
+
+/** An animal whose sheet has every answer a confirmed care needs
+    (pre-beta): vaccination for the species concerned, and « Détails de garde ». */
+export function completePet(id: string, species: PetCategory, patch: Partial<Pet> = {}): Pet {
+  return {
+    ...emptyPet(id, species),
+    name: "Mimi",
+    vaccination: {
+      rabies: asksRabies(species) ? "yes" : "unknown",
+      others: complementaryVaccines(species).length ? "no" : "unknown",
+      otherIds: [],
+    },
+    care: { feeding: "Matin et soir", treatment: "no", medication: "", hasVet: "no", vet: "", emergencyContact: "Sofiane, 0550 00 00 00" },
+    ...patch,
+  } as Pet;
+}
+
+/** The ten written answers of the current questionnaire. */
+export const openAttempt = (id = "q1", text = "Je préviens le propriétaire et j'appelle le vétérinaire."): OpenAttempt =>
+  makeOpenAttempt(id, Object.fromEntries(ASSESSMENT_IDS.map((q) => [q, text])), AT, AT)!;
+
+/** An attempt at the retired multiple-choice questionnaire (1.2 to 1.5). */
+export const OLD_QUESTIONS: string[] = [...COMMON_QUESTIONS.slice(0, 8), ...ADAPTED_QUESTIONS.slice(0, 2)].map((q) => q.id);
+export const rightAnswer = (id: string) => getQuestion(id)!.correct;
+export const wrongAnswer = (id: string) => (getQuestion(id)!.correct + 1) % getQuestion(id)!.options.length;
+export const choiceAttempt = (id = "q1", pick: (question: string) => number = rightAnswer): ChoiceAttempt =>
+  readChoiceAttempt(id, OLD_QUESTIONS, OLD_QUESTIONS.map(pick), AT, AT)!;
+
+/** The administrator reads every written answer (an application in review). */
+export function readAnswers(app: SitterApplication, mark: AnswerMark = "satisfactory"): SitterApplication {
+  return ASSESSMENT_IDS.reduce(
+    (a, questionId) => applyAdminDecision(a, { action: "evaluate", at: AT, adminId: "admin-nadia", questionId, mark, note: "" }) ?? a,
+    app,
+  );
+}
 
 /** A profile that meets every essential (walks, cats). */
 export const publishableProfile = (id = "me", patch: Partial<SitterProfile> = {}): SitterProfile => ({

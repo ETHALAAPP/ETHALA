@@ -13,6 +13,10 @@ import KindPicker from "@/components/shared/KindPicker";
 import PhotoField from "@/components/shared/PhotoField";
 import { Button } from "@/components/ui/button";
 import { ChipField, FieldShell } from "@/components/shared/fields";
+import { EmergencyField, FeedingField, TreatmentField, VetField } from "@/components/health/CareFields";
+import NeedTagsField from "@/components/health/NeedTagsField";
+import VaccinationFields from "@/components/health/VaccinationFields";
+import { vaccinationConcerns } from "@/data/health";
 import { OTHER_CATEGORY_MAX, classificationOf } from "@/data/animal-catalogue";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -70,8 +74,11 @@ type DeclaredRenderer = (
  *              record with conditionally-hidden fields: a hidden field still
  *              holds a value, and a value nobody was asked for is a fabricated
  *              declaration waiting to be rendered.
- *   CARE     — feeding, medication, vet, emergency contact. Private (§83), and
+ *   CARE     — feeding, treatment, vet, emergency contact. Private (§83), and
  *              said to be private beside the fields rather than in a policy.
+ *              Optional here; asked before a care is confirmed.
+ *
+ * « Carnet de santé » is saved on its own, beside this form (`HealthRecordEditor`).
  *
  * Every yes/no question is a THREE-way choice. "I don't know" is a real answer
  * and a common one — an owner who has never seen their cat near a dog cannot
@@ -235,21 +242,22 @@ export default function PetForm({
           <InfoTip topic={t("needFlow.needs.title")}>{t("needFlow.needs.info")}</InfoTip>
         </div>
         <PetField field="notes" label={t("needFlow.needs.question")}>
+          <NeedTagsField value={pet.needTags} onChange={(needTags) => set({ needTags, needsStatus: null })} />
           <Textarea
             aria-labelledby="pet-needs"
             aria-describedby="pet-needs-privacy"
             rows={4}
             maxLength={1000}
             value={pet.notes}
-            disabled={pet.needsStatus === "nothing" && !pet.notes}
+            disabled={pet.needsStatus === "nothing"}
             placeholder={t("needFlow.needs.placeholder")}
             onChange={(e) => set({ notes: e.target.value, needsStatus: null })}
           />
           <div className="-mt-3 flex flex-wrap gap-2">
             <Chip
-              selected={pet.needsStatus === "nothing" && !pet.notes.trim()}
+              selected={pet.needsStatus === "nothing"}
               onClick={() =>
-                set(pet.needsStatus === "nothing" ? { needsStatus: null } : { needsStatus: "nothing", notes: "" })
+                set(pet.needsStatus === "nothing" ? { needsStatus: null } : { needsStatus: "nothing", notes: "", needTags: [] })
               }
             >
               {t("needFlow.needs.nothing")}
@@ -260,6 +268,17 @@ export default function PetForm({
           </p>
         </PetField>
       </section>
+
+      {vaccinationConcerns(pet.species) && (
+        <section aria-labelledby="pet-vaccination" className={card}>
+          <h2 id="pet-vaccination" className="text-title font-semibold text-foreground">
+            {t("vaccination.title")}
+          </h2>
+          <PetField field="vaccination" label={t("vaccination.declared")}>
+            <VaccinationFields species={pet.species} value={pet.vaccination} onChange={(vaccination) => set({ vaccination })} />
+          </PetField>
+        </section>
+      )}
 
       <section aria-labelledby="pet-details" className={card}>
         {/* What more detail buys, and what it does not, behind the "!": a
@@ -300,47 +319,16 @@ export default function PetForm({
         </div>
 
         <PetField field="feeding" label={t("pets.care.feeding")}>
-          <FieldShell label={t("pets.care.feeding")}>
-            {({ id }) => (
-              <Textarea
-                id={id}
-                rows={2}
-                value={pet.care.feeding}
-                onChange={(e) => setCare({ feeding: e.target.value })}
-              />
-            )}
-          </FieldShell>
+          <FeedingField care={pet.care} onChange={setCare} />
         </PetField>
-
         <PetField field="medication" label={t("pets.care.medication")}>
-          <FieldShell label={t("pets.care.medication")}>
-            {({ id }) => (
-              <Textarea
-                id={id}
-                rows={2}
-                value={pet.care.medication}
-                onChange={(e) => setCare({ medication: e.target.value })}
-              />
-            )}
-          </FieldShell>
+          <TreatmentField care={pet.care} onChange={setCare} />
         </PetField>
-
         <PetField field="vet" label={t("pets.care.vet")}>
-          <FieldShell label={t("pets.care.vet")}>
-            {({ id }) => <Input id={id} value={pet.care.vet} onChange={(e) => setCare({ vet: e.target.value })} />}
-          </FieldShell>
+          <VetField care={pet.care} onChange={setCare} />
         </PetField>
-
         <PetField field="emergency" label={t("pets.care.emergency")}>
-          <FieldShell label={t("pets.care.emergency")}>
-            {({ id }) => (
-              <Input
-                id={id}
-                value={pet.care.emergencyContact}
-                onChange={(e) => setCare({ emergencyContact: e.target.value })}
-              />
-            )}
-          </FieldShell>
+          <EmergencyField care={pet.care} onChange={setCare} />
         </PetField>
       </section>
     </div>
@@ -409,6 +397,8 @@ function DogFields({
           )}
         </FieldShell>
       </PetField>
+
+      {declaredField("offLeash", "pets.dog.offLeash", details.offLeashAgreed, (v) => setDetail({ offLeashAgreed: v }))}
 
       <PetField field="leash" label={t("pets.dog.leashNotes")}>
         <FieldShell label={t("pets.dog.leashNotes")}>

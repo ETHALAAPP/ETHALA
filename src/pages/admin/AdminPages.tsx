@@ -69,21 +69,32 @@ function PageTitle({ title, intro }: { title: string; intro?: string }) {
 const SELECT =
   "h-11 w-full rounded-full border border-input bg-card px-4 text-base text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring";
 
-/** The assessment as a list may summarise it: finished, and whether a
-    critical mistake was made. Never the score (ADM-R04) — that is read in
-    the dossier, after the critical mistakes, with the no-pass-mark note. */
+/** The assessment as a list may summarise it: how far its reading is, and
+    whether something in it needs attention. Never a score — an application
+    from the earlier questionnaire shows its critical mistakes. */
 function AssessmentSummary({ app }: { app: SitterApplication }) {
   const { t } = useTranslation();
   const quiz = latestAttempt(app.quiz);
   if (!quiz) return <span className="text-muted-foreground">{t("admin.applications.quizNone")}</span>;
+  const marks = Object.values(app.evaluations[quiz.id] ?? {});
+  const alerts = quiz.kind === "open" ? marks.filter((e) => e.mark === "dangerous").length : quiz.criticalMistakes.length;
+  const settled = alerts === 0 && (quiz.kind === "choice" || marks.length === quiz.questionIds.length);
+  const text =
+    quiz.kind === "choice"
+      ? alerts === 0
+        ? t("admin.dossier.noCritical")
+        : t("admin.dossier.criticalCount", { count: alerts })
+      : alerts === 0
+        ? t("admin.dossier.answersRead", { done: marks.length, total: quiz.questionIds.length })
+        : t("admin.dossier.dangerousCount", { count: alerts });
   return (
-    <span className={cn("inline-flex items-start gap-1.5", !quiz.criticalOk && "font-medium text-foreground")}>
-      {quiz.criticalOk ? (
-        <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
-      ) : (
+    <span className={cn("inline-flex items-start gap-1.5", alerts > 0 && "font-medium text-foreground")}>
+      {alerts > 0 ? (
         <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
-      )}
-      <span>{quiz.criticalOk ? t("admin.dossier.noCritical") : t("admin.dossier.criticalCount", { count: quiz.criticalMistakes.length })}</span>
+      ) : settled ? (
+        <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
+      ) : null}
+      <span>{text}</span>
     </span>
   );
 }

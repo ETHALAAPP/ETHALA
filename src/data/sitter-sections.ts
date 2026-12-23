@@ -1,8 +1,8 @@
-import { careAnswered } from "./care-conditions";
+import { careAnswered, hostsAtHome } from "./care-conditions";
 import { acceptanceComplete } from "./compatibility";
 import { wilayaOfPlace } from "./algeria";
 import { ratesValid } from "./rates";
-import type { SitterProfile } from "./types";
+import { SITUATIONS, type SitterProfile } from "./types";
 
 /* ---------------------------------------------------------------------------
    THE SITTER PROFILE, AS SECTIONS (§51).
@@ -69,6 +69,9 @@ export type SitterSection = {
       function, because one section (the home) is required only for some
       services. */
   requiredFor?: (profile: SitterProfile) => boolean;
+  /** Whether the section says anything about THIS profile. Absent means
+      always: the home of someone who hosts no animal is not a question. */
+  concerns?: (profile: SitterProfile) => boolean;
   /** Excluded from the enrichment count: a section that cannot be answered
       (verification) must not cap anyone below "all" forever. */
   uncounted?: boolean;
@@ -134,16 +137,9 @@ export const SITTER_SECTIONS: readonly SitterSection[] = [
        Years alone does not count: §54 is explicit that a number of years is
        not a proxy for what someone can actually do. */
     isAnswered: (p) =>
-      [
-        p.experience.puppiesKittens,
-        p.experience.seniors,
-        p.experience.specialNeeds,
-        p.experience.oralMedication,
-        p.experience.multipleAnimals,
-        p.experience.reactiveAnimals,
-        p.experience.paidBefore,
-        p.experience.volunteered,
-      ].some((value) => value !== "unknown"),
+      SITUATIONS.some((s) => p.experience[s] !== "unknown" || p.accepts[s] !== "unknown") ||
+      p.experience.paidBefore !== "unknown" ||
+      p.experience.volunteered !== "unknown",
   },
   {
     id: "professional",
@@ -160,7 +156,8 @@ export const SITTER_SECTIONS: readonly SitterSection[] = [
     hintKey: "sitterSections.housing.hint",
     isAnswered: (p) => p.housing.type !== null && p.housing.outdoor !== null,
     /* Required only when the animal would sleep at the sitter's home. */
-    requiredFor: (p) => p.services.includes("boarding"),
+    requiredFor: (p) => hostsAtHome(p.services),
+    concerns: (p) => hostsAtHome(p.services),
   },
   {
     id: "care",
@@ -177,7 +174,7 @@ export const SITTER_SECTIONS: readonly SitterSection[] = [
     path: "/sitter/profile/limits",
     labelKey: "sitterSections.limits.label",
     hintKey: "sitterSections.limits.hint",
-    isAnswered: (p) => p.limits.length > 0,
+    isAnswered: (p) => p.limits.length > 0 || p.restrictions.length > 0,
   },
   {
     id: "availability",
@@ -210,7 +207,9 @@ export function publishSections(profile: SitterProfile): SitterSection[] {
 
 /** Everything else: optional, and never a condition of publication. */
 export function enrichSections(profile: SitterProfile): SitterSection[] {
-  return SITTER_SECTIONS.filter((section) => section.requiredFor?.(profile) !== true);
+  return SITTER_SECTIONS.filter(
+    (section) => section.requiredFor?.(profile) !== true && (section.concerns?.(profile) ?? true),
+  );
 }
 
 /** What still has to be answered before this profile could be published. */

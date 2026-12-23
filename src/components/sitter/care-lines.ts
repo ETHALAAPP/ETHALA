@@ -1,8 +1,8 @@
 import type { TFunction } from "i18next";
 
-import type { CareConditions } from "@/data/care-conditions";
+import { feedsAnimals, hostsAtHome, reachFrom, speciesBlocksFor } from "@/data/care-conditions";
 import type { Declared } from "@/data/pets";
-import { localized, type Species } from "@/data/types";
+import { localized, type SitterProfile } from "@/data/types";
 import type { AppLocale } from "@/i18n";
 
 /**
@@ -24,11 +24,16 @@ import type { AppLocale } from "@/i18n";
 export type CareBlock = { id: string; title: string; lines: string[] };
 
 export function careLines(
-  care: CareConditions,
-  acceptedSpecies: readonly Species[],
+  sitter: Pick<SitterProfile, "care" | "services" | "acceptedSpecies" | "housing">,
   t: TFunction,
   lng: AppLocale,
 ): CareBlock[] {
+  const { care, services, housing } = sitter;
+  /* What only concerns an animal that stays at the sitter's home is shown
+     only when they host; feeding, only when they feed. An answer given while
+     another service was offered stays stored and stays silent. */
+  const hosting = hostsAtHome(services);
+  const species = speciesBlocksFor(sitter.acceptedSpecies, services);
   /** A yes/no answer, or nothing when the question was skipped. */
   const yesNo = (value: Declared, key: string) =>
     value === "unknown" ? null : t(key, { answer: t(`pets.declared.${value}`) });
@@ -43,7 +48,8 @@ export function careLines(
   const keep = (lines: (string | null | false)[]) =>
     lines.filter((l): l is string => typeof l === "string" && l.length > 0);
 
-  const blocks: CareBlock[] = [
+  const blocks: CareBlock[] = [];
+  if (hosting) blocks.push(
     {
       id: "home",
       title: t("sitterCare.blocks.inTheHome"),
@@ -52,6 +58,7 @@ export function careLines(
         text(care.restrictedRooms) &&
           t("profile.care.restrictedRooms", { rooms: text(care.restrictedRooms) }),
         care.sleeping && t(`profile.care.sleeping.${care.sleeping}`),
+        yesNo(housing.secureAccess, "profile.care.secureAccess"),
       ]),
     },
     {
@@ -72,27 +79,33 @@ export function careLines(
         care.presence && t(`profile.care.presence.${care.presence}`),
         care.maxHoursAlone !== null &&
           t("profile.care.maxHoursAlone", { count: care.maxHoursAlone }),
-        care.feeding && t(`profile.care.feeding.${care.feeding}`),
         text(care.enrichment),
       ]),
     },
-  ];
+  );
+  if (feedsAnimals(services)) {
+    blocks.push({
+      id: "meals",
+      title: t("sitterCare.blocks.meals"),
+      lines: keep([care.feeding && t(`profile.care.feeding.${care.feeding}`)]),
+    });
+  }
 
-  if (acceptedSpecies.includes("dog")) {
+  if (species.includes("dog")) {
     blocks.push({
       id: "dog",
       title: t("sitterCare.blocks.dogs"),
       lines: keep([
-        care.dog.walksPerDay !== null && t("profile.care.dog.walks", { count: care.dog.walksPerDay }),
+        hosting && care.dog.walksPerDay !== null && t("profile.care.dog.walks", { count: care.dog.walksPerDay }),
         care.dog.walkMinutes !== null &&
           t("profile.care.dog.minutes", { count: care.dog.walkMinutes }),
-        yesNo(care.dog.offLeash, "profile.care.dog.offLeash"),
-        yesNo(care.dog.gardenAccess, "profile.care.dog.garden"),
+        care.dog.offLeash !== "unknown" && t(`profile.care.dog.offLeash.${care.dog.offLeash}`),
+        hosting && housing.outdoor !== "none" ? yesNo(care.dog.gardenAccess, "profile.care.dog.garden") : null,
       ]),
     });
   }
 
-  if (acceptedSpecies.includes("cat")) {
+  if (species.includes("cat")) {
     blocks.push({
       id: "cat",
       title: t("sitterCare.blocks.cats"),
@@ -104,7 +117,7 @@ export function careLines(
     });
   }
 
-  if (acceptedSpecies.includes("bird")) {
+  if (species.includes("bird")) {
     blocks.push({
       id: "bird",
       title: t("sitterCare.blocks.birds"),
@@ -119,13 +132,14 @@ export function careLines(
 
   blocks.push({
     id: "outside",
-    title: t("sitterCare.blocks.outsideAndEmergencies"),
+    title: t("sitterCare.blocks.emergency"),
     lines: keep([
-      care.transport.length > 0 &&
+      reachFrom(care.transport) === "yes" &&
         t("profile.care.transport", {
           modes: care.transport.map((m) => t(`sitterCare.transport.${m}`)).join(" · "),
         }),
-      yesNo(care.emergency.canReachVet, "profile.care.canReachVet"),
+      /* The means say it better than a yes; without any, the answer itself. */
+      reachFrom(care.transport) !== "yes" ? yesNo(care.emergency.canReachVet, "profile.care.canReachVet") : null,
       text(care.emergency.plan),
     ]),
   });

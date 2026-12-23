@@ -3,7 +3,8 @@ import { CalendarDays, MapPin, UserRound, Wallet } from "lucide-react";
 
 import { CARE_ICON } from "@/components/icons/domain-icons";
 import AnimalPicture from "@/components/illustrations/AnimalPicture";
-import { petFacts } from "@/components/request/pet-facts";
+import { HealthFacts } from "@/components/health/VaccinationStatus";
+import { needsText, petFacts } from "@/components/request/pet-facts";
 import StatusBadge from "@/components/shared/StatusBadge";
 import { communeWithWilaya } from "@/data/algeria";
 import { kindLabel } from "@/data/pets";
@@ -61,6 +62,7 @@ export default function RequestSummary({
      them reading. */
   const pet = request.pet;
   const facts = pet ? petFacts(pet, t, lng) : [];
+  const needs = pet ? needsText(pet, t) || (pet.needsStatus === "nothing" ? t("needs.nothing") : "") : "";
 
   /* 1.4: the request as a PASS — the animal on top, then labelled
      segments, like a ticket you could hand over. It states what was ASKED;
@@ -149,7 +151,7 @@ export default function RequestSummary({
       {/* What the owner said about THIS animal. Collected on the pet screen
           under an explicit promise that it helps a sitter judge whether they
           can take it — so it has to arrive. */}
-      {pet && (facts.length > 0 || pet.notes) && (
+      {pet && (
         <div className={cn("space-y-4 rounded-lg bg-muted p-4", !bare && "mx-5 mb-5")}>
           {facts.length > 0 && (
             <div>
@@ -170,10 +172,11 @@ export default function RequestSummary({
           )}
           {/* The needs travel with the request: they are what a sitter most
               needs in order to answer honestly. */}
-          {pet.notes && (
+          <HealthFacts pet={pet} heading={headingLevel} />
+          {needs && (
             <div>
               <Heading className="text-ui font-semibold text-foreground">{t("request.summary.needs")}</Heading>
-              <p dir="auto" className="mt-1.5 max-w-[64ch] text-base leading-relaxed text-foreground">{pet.notes}</p>
+              <p dir="auto" className="mt-1.5 max-w-[64ch] whitespace-pre-line text-base leading-relaxed text-foreground">{needs}</p>
             </div>
           )}
         </div>

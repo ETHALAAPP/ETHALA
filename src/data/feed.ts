@@ -139,9 +139,9 @@ export type FeedEntry = {
     declare it — so it stays in « Toutes », « à confirmer », and never
     reaches every sitter's « Pour vous » just because nothing rules it out. */
 export function assessPost(post: CarePost, profile: SitterProfile): { compat: Compatibility; outside: Outside | null } {
-  const compat = compatibility(profile, petRef(post.pet));
+  const compat = compatibility(profile, petRef(post.pet), post.careType);
   const outside: Outside | null =
-    compat.level === "incompatible" || (compat.level === "unknown" && compat.reason === "otherCategory")
+    compat.level === "incompatible" || post.pet.species === "other"
       ? "animal"
       : !offeredServices(profile).includes(post.careType)
         ? "service"

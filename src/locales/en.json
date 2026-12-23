@@ -23,7 +23,8 @@
     "minimize": "Minimize request",
     "saved": "Request saved",
     "duplicate": "You already have this request",
-    "login": "Sign in to choose a pet and continue your request."
+    "login": "Sign in to choose a pet and continue your request.",
+    "needsSheet": "Complete your animal’s sheet to continue."
   },
   "common": {
     "fieldIncomplete": "Incomplete",
@@ -310,19 +311,28 @@
       "intro": "This is what lets an owner picture concretely where their animal will stay.",
       "typeLabel": "Type of home",
       "outdoorLabel": "Outdoor space",
-      "dogsLabel": "Dogs living with you",
-      "catsLabel": "Cats living with you",
       "conditionsLabel": "Important conditions about your home (optional)",
       "typeRequired": "Say whether you live in a flat or a house.",
       "outdoorRequired": "Say whether you have any outdoor space.",
-      "conditionsPlaceholder": "e.g. 3rd floor without a lift, children at home…"
+      "conditionsPlaceholder": "e.g. 3rd floor without a lift, children at home…",
+      "residentsLabel": "Do any animals live with you?",
+      "residentsSpecies": "Which ones?",
+      "residentsCount": "number",
+      "residentsVaccinated": "Vaccines up to date?",
+      "residentsRequired": "Say whether any animals live with you.",
+      "residentsWhich": "Choose the animals that live with you, or answer no.",
+      "hostsOthersLabel": "Do you host animals from other families at the same time?",
+      "hostsOthersHelp_one": "You stated {{count}} animal at most.",
+      "hostsOthersHelp_other": "You stated {{count}} animals at most."
     },
     "limits": {
-      "title": "What you cannot accept",
-      "intro": "This is what keeps unsuitable requests away. Give the reason: it matters as much as the limit.",
-      "addLabel": "Add a limit",
+      "title": "Restrictions and health requirements",
+      "intro": "The owners concerned are told before writing to you.",
+      "addLabel": "Another restriction, with its reason (optional)",
       "add": "Add",
-      "addPlaceholder": "e.g. No cats: my dog can't stand them."
+      "addPlaceholder": "e.g. No cats: my dog can't stand them.",
+      "commonLabel": "I do not accept",
+      "already": "Already declined in “Experience and accepted situations”: {{list}}."
     },
     "availability": {
       "title": "When you are not available",
@@ -342,6 +352,11 @@
       "hiddenTitle": "Your profile is no longer visible",
       "hiddenIntro": "Since it was published, something it needs was removed, so owners no longer find it. Complete it and it will appear again.",
       "missing": "To complete:"
+    },
+    "sanitary": {
+      "title": "Health requirements",
+      "note": "Rabies vaccination of dogs and cats is a health obligation: it applies whatever you answer.",
+      "required": "Answer each health requirement."
     }
   },
   "search": {
@@ -498,16 +513,19 @@
       "outdoor": "Outdoor space",
       "residentPets": "Animals at home",
       "maxValue_one": "{{count}} animal at a time",
-      "maxValue_other": "{{count}} animals at a time"
+      "maxValue_other": "{{count}} animals at a time",
+      "families": {
+        "yes": "several families at once",
+        "no": "one family at a time"
+      }
     },
     "residentPets": {
       "none": "No animals stated",
-      "dog_one": "{{count}} dog",
-      "dog_other": "{{count}} dogs",
-      "cat_one": "{{count}} cat",
-      "cat_other": "{{count}} cats",
-      "bird_one": "{{count}} bird at home",
-      "bird_other": "{{count}} birds at home"
+      "line": "{{animals}}: {{n}}",
+      "vaccinated": {
+        "yes": "{{animals}}: {{n}}, vaccines up to date",
+        "no": "{{animals}}: {{n}}, vaccines not up to date"
+      }
     },
     "cta": "Request care",
     "panel": {
@@ -552,9 +570,9 @@
       "maxHoursAlone_one": "Alone for at most {{count}} hour on a normal day.",
       "maxHoursAlone_other": "Alone for at most {{count}} hours on a normal day.",
       "feeding": {
-        "ownerFoodAndRoutine": "Feeds the owner's food, on the owner's routine.",
-        "ownerFoodOwnRoutine": "Feeds the owner's food, on their own timings.",
-        "sitterProvides": "Provides the food."
+        "dietAndSchedule": "Follows the owner’s diet, amounts and times.",
+        "dietOnly": "Follows the owner’s diet and amounts, at their own times.",
+        "limited": "Does not take on a special diet."
       },
       "dog": {
         "walks_zero": "No walks — this sitter has said so.",
@@ -562,8 +580,11 @@
         "walks_other": "{{count}} walks a day.",
         "minutes_one": "About {{count}} minute per walk.",
         "minutes_other": "About {{count}} minutes per walk.",
-        "offLeash": "Lets a dog off the lead: {{answer}}",
-        "garden": "Visiting dogs get into the outdoor space: {{answer}}"
+        "garden": "Visiting dogs get into the outdoor space: {{answer}}",
+        "offLeash": {
+          "no": "Never lets the dog off the lead.",
+          "yes": "Lets the dog off the lead only in an enclosed, safe place, with your agreement."
+        }
       },
       "cat": {
         "litter_one": "{{count}} litter tray.",
@@ -577,8 +598,9 @@
         "flightSafe": "A room that is safe to fly in: {{answer}}",
         "covers": "Covers the cage at night: {{answer}}"
       },
-      "transport": "Can travel: {{modes}}",
-      "canReachVet": "Could get an animal to a vet: {{answer}}"
+      "transport": "Can take an animal to the vet: {{modes}}",
+      "canReachVet": "Could get an animal to a vet: {{answer}}",
+      "secureAccess": "Doors, windows and balconies can be secured: {{answer}}"
     },
     "block": {
       "action": "Stop seeing this sitter",
@@ -627,7 +649,9 @@
         "livingSpace": "Living room",
         "ownQuietRoom": "A quiet room of its own",
         "outdoorShelter": "Outdoor shelter"
-      }
+      },
+      "careConditions": "Care conditions",
+      "restrictionsHealth": "Restrictions and health requirements"
     },
     "calendar": {
       "prev": "Previous month",
@@ -642,7 +666,11 @@
       "dayLabelUnavailable": "{{date}}, unavailable (declared)",
       "dayLabelConfirm": "{{date}}, to confirm",
       "dayLabelAsked": "{{date}}, in your dates"
-    }
+    },
+    "qualifications": "Training",
+    "qualificationsDeclared": "Declared by the sitter, not verified by ETHALA.",
+    "practised": "Declared experience",
+    "willing": "Also accepts, without declared experience: {{list}}."
   },
   "ownerRequests": {
     "title": "My requests",
@@ -671,7 +699,8 @@
     "hiddenTitle": "Your profile does not appear in results",
     "hiddenBody": "Owners cannot find it right now. Your application page says why and what to do.",
     "expiredNote": "These dates are past: this request can no longer be answered.",
-    "ownerConfirmed": "The owner confirmed on {{date}} that the care took place — it is their statement."
+    "ownerConfirmed": "The owner confirmed on {{date}} that the care took place — it is their statement.",
+    "sheetMissing": "The owner still has to complete their animal’s sheet. You can accept after that."
   },
   "notAvailable": {
     "title": "Page unavailable",
@@ -966,7 +995,7 @@
       "details": "About this animal",
       "detailsHelp": "None of this is required. It helps a sitter judge honestly whether they can take your animal — a fuller profile is not a better animal, it is a clearer one.",
       "care": "Care details",
-      "carePrivate": "Private — never shown on a public page."
+      "carePrivate": "This information is private and only available to the pet sitter in charge of your animal once the stay is confirmed."
     },
     "sexLabel": "Sex",
     "sex": {
@@ -989,7 +1018,8 @@
       "leashNotes": "On the lead",
       "sizeLegacyLine": "Size given before: {{size}} (no longer asked or used)",
       "sizeLegacyRemove": "Remove",
-      "sizeLegacy": "Size (earlier answer)"
+      "sizeLegacy": "Size (earlier answer)",
+      "offLeash": "May the sitter let them off the lead in a safe, enclosed place?"
     },
     "cat": {
       "living": "Indoors or outdoors?",
@@ -1045,6 +1075,14 @@
     "kind": {
       "showAll": "Show the whole list",
       "noMatch": "Nothing matches “{{query}}”. Choose “My animal isn't in the list” to write it yourself."
+    },
+    "needTagsLabel": "Needs to mention",
+    "needTag": {
+      "allergy": "Allergy",
+      "specialDiet": "Special diet",
+      "reactive": "Reactive or aggressive",
+      "anxious": "Anxious",
+      "disability": "Disability or reduced mobility"
     }
   },
   "reviews": {
@@ -1090,20 +1128,20 @@
       "hint": "The animals you accept and, for each, every breed or only some — and how many at once."
     },
     "experience": {
-      "label": "What you have done",
-      "hint": "Medication, puppies, older animals, several at once."
+      "label": "Experience and accepted situations",
+      "hint": "Young, old, reactive animals, animals on treatment: what you accept today."
     },
     "professional": {
       "label": "Professional background",
-      "hint": "Any animal-related work or study. Declared, never verified."
+      "hint": "Work, studies, first aid, training. Declared, not verified."
     },
     "housing": {
       "label": "Your home",
-      "hint": "Flat or house, outdoor space, your own animals."
+      "hint": "Flat or house, outdoor space, animals living with you."
     },
     "limits": {
-      "label": "What you cannot accept",
-      "hint": "The animals and situations you would have to turn down."
+      "label": "Restrictions and health requirements",
+      "hint": "What you do not take, and the vaccines or proof you require."
     },
     "availability": {
       "label": "Periods you cannot take",
@@ -1124,36 +1162,39 @@
     "answeredState": "answered"
   },
   "sitterExperience": {
-    "intro": "Concrete questions rather than a number of years. Answer each one yes, no or never encountered: if you have never had the case, “never encountered” is the honest answer, whereas a “no” reads to an owner as a firm limit.",
+    "intro": "Say what you accept today, and whether you have done it before. Having no experience is not a flaw.",
     "puppiesKittens": {
-      "label": "Have you looked after puppies or kittens?",
-      "fact": "Puppies and kittens"
+      "fact": "Very young animals"
     },
     "seniors": {
-      "label": "Have you looked after older animals?",
       "fact": "Older animals"
     },
     "specialNeeds": {
-      "label": "Have you looked after an animal with special needs?",
-      "fact": "Special needs"
+      "fact": "Animals with special needs (allergy, diet…)"
     },
     "oralMedication": {
-      "label": "Can you give medication by mouth?",
-      "fact": "Oral medication"
-    },
-    "multipleAnimals": {
-      "label": "Have you looked after several animals at once?",
-      "fact": "Several animals at once"
+      "fact": "Animals on medical treatment"
     },
     "reactiveAnimals": {
-      "label": "Have you handled a reactive or anxious animal?",
       "fact": "Reactive or anxious animals"
     },
     "paidBefore": {
-      "label": "Have you been paid to look after animals before?"
+      "label": "Have you been paid to look after animals before?",
+      "fact": "Paid pet care"
     },
     "volunteered": {
-      "label": "Have you volunteered with animals?"
+      "label": "Have you volunteered with animals?",
+      "fact": "Volunteering with animals"
+    },
+    "situationsTitle": "Situations you accept",
+    "optionalTitle": "Optional",
+    "answer": {
+      "experienced": "I accept, with experience",
+      "willing": "I accept, without experience",
+      "declined": "I do not accept"
+    },
+    "disability": {
+      "fact": "Animals with a disability"
     }
   },
   "sitterProfessional": {
@@ -1162,7 +1203,14 @@
     "detailLabel": "What do you do?",
     "detailHelp": "Your role, where, and what it involves. Owners read this, so keep it concrete.",
     "yearsLabel": "Years in that field",
-    "evidenceLabel": "Could you show a document if ETHALA ever asked?"
+    "evidenceLabel": "Could you show a document if ETHALA ever asked?",
+    "firstAidLabel": "Have you taken an animal first-aid course?",
+    "firstAidFact": "Animal first aid",
+    "trainingsLabel": "Other animal-related training or certificates (optional)",
+    "trainingsHelp": "One per line: title, organisation, year.",
+    "trainingAdd": "Add this training",
+    "trainingRemove": "Remove: {{name}}",
+    "declaredNote": "Your profile will show this information as declared by you, not verified. Having no diploma has no consequence."
   },
   "profession": {
     "veterinarian": "Veterinarian",
@@ -1178,7 +1226,7 @@
     "none": "No, none of these"
   },
   "sitterCare": {
-    "intro": "This is the part of you an owner cannot guess from a photo, a price or a commune. Two people can both be good with animals and run completely different homes. Answer what applies and leave the rest.",
+    "intro": "Only what concerns your services. Owners read these answers before writing to you.",
     "containmentReasonRequired": "Please say why you use a crate or cage. On its own the fact is easy to misread, in both directions.",
     "blocks": {
       "inTheHome": "In your home",
@@ -1187,7 +1235,8 @@
       "dogs": "Dogs",
       "cats": "Cats",
       "birds": "Birds",
-      "outsideAndEmergencies": "Going out, and emergencies"
+      "meals": "Meals",
+      "emergency": "Veterinary emergency"
     },
     "movementLabel": "Where can a visiting animal go?",
     "movement": {
@@ -1212,7 +1261,7 @@
       "atNight": "At night",
       "mostOfTheDay": "Most of the day"
     },
-    "containmentReasonLabel": "Why, and what it is like",
+    "containmentReasonLabel": "For which animals, why and for how long",
     "containmentReasonHelp": "Twenty minutes in an open crate and a whole night shut in are not the same thing. Say which yours is.",
     "presenceLabel": "Who is at home during the day?",
     "presence": {
@@ -1223,21 +1272,24 @@
     },
     "maxHoursAloneLabel": "Longest the animal would be alone (hours)",
     "maxHoursAloneHelp": "On a normal day, not the worst one.",
-    "feedingLabel": "Food",
+    "feedingLabel": "Which of the owner’s instructions can you follow?",
     "feeding": {
-      "ownerFoodAndRoutine": "Owner's food, owner's routine",
-      "ownerFoodOwnRoutine": "Owner's food, my own timings",
-      "sitterProvides": "I provide the food"
+      "dietAndSchedule": "The diet, the amounts and the times",
+      "dietOnly": "The diet and the amounts, at my own times",
+      "limited": "No special diet"
     },
-    "enrichmentLabel": "What does a day actually look like?",
+    "enrichmentLabel": "A typical day at your home (optional)",
     "enrichmentHelp": "Play, company, going out. A few sentences in your own words.",
     "dog": {
       "walksLabel": "Walks a day",
       "walksHelp": "Zero is a real answer — say it if it is yours.",
       "minutesLabel": "Minutes per walk",
-      "offLeashLabel": "Do you let a dog off the lead?",
-      "offLeashHelp": "Owners of a dog that runs need to know this one.",
-      "gardenLabel": "Does a visiting dog get into your outdoor space?"
+      "offLeashLabel": "Do you let the dog off the lead on walks?",
+      "gardenLabel": "Does a visiting dog get into your outdoor space?",
+      "offLeash": {
+        "no": "Never",
+        "yes": "Only in an enclosed, safe place, with the owner’s agreement"
+      }
     },
     "cat": {
       "litterLabel": "Litter trays available",
@@ -1251,17 +1303,15 @@
       "flightSafeHelp": "Windows shut, fans off, no other animal in the room.",
       "coversLabel": "Do you cover the cage at night?"
     },
-    "transportLabel": "How would you get an animal somewhere?",
+    "transportLabel": "In an emergency, how would you take an animal to the vet?",
     "transport": {
       "onFoot": "On foot",
       "ownVehicle": "My own vehicle",
       "taxi": "By taxi",
-      "noTransport": "I cannot transport an animal"
+      "noTransport": "I have no way of doing it"
     },
-    "canReachVetLabel": "Could you get an animal to a vet?",
-    "canReachVetHelp": "A straight no is useful. An owner would rather know now than find out during an emergency.",
-    "emergencyPlanLabel": "What would you do if something went wrong?",
-    "emergencyPlanHelp": "Who you would call, in what order, and how you would get there.",
+    "emergencyPlanLabel": "Nearby vet and details (optional)",
+    "emergencyPlanHelp": "Name or area of a clinic, opening hours, night duty.",
     "restrictedRoomsPlaceholder": "e.g. the bedroom, the balcony"
   },
   "clarify": {
@@ -1941,11 +1991,35 @@
       "unknown": {
         "otherCategory": "Animal outside the list: to confirm with the owner",
         "kindNotGiven": "Breed not given, while you accept only some: to confirm",
-        "kindFreeText": "Breed in the owner's own words: to confirm"
+        "kindFreeText": "Breed in the owner's own words: to confirm",
+        "rabiesUnknown": "Rabies vaccination not confirmed",
+        "rabiesOverdue": "Rabies booster overdue",
+        "tooYoungForRabies": "Too young for the rabies vaccine",
+        "complementary": "Other vaccinations you require: to be confirmed",
+        "proof": "No proof of vaccination added, although you require one",
+        "antiparasitic": "Antiparasitic treatment within 3 months: to be confirmed",
+        "treatment": "Treatment to give: you have not said whether you accept it",
+        "reactive": "Anxious or reactive animal: you have not said whether you accept it",
+        "disability": "Animal with a disability: you have not said whether you accept it",
+        "needs": "Allergy or diet: you have not said whether you accept it",
+        "diet": "Special diet, which you say you do not take on",
+        "residents": "Does not get on with animals like yours: to be kept apart"
       },
       "incompatible": {
         "category": "You do not accept this animal",
-        "kind": "Breed outside those you accept"
+        "kind": "Breed outside those you accept",
+        "rabies": "Not vaccinated against rabies: care is not possible",
+        "complementary": "No other vaccinations, although you require them",
+        "treatment": "Treatment to give: you do not accept it",
+        "reactive": "Anxious or reactive animal: you do not accept it",
+        "disability": "Animal with a disability: you do not accept it",
+        "needs": "Allergy or diet: you do not accept it",
+        "young": "Under one year old: you do not accept it",
+        "senior": "Senior animal: you do not accept it",
+        "unneutered": "Not neutered: you do not accept it",
+        "unsociable": "Not sociable with its own kind: you do not accept it",
+        "escapeRisk": "Tries to escape: you do not accept it",
+        "residents": "Does not get on with animals like yours, which you cannot keep apart"
       }
     },
     "owner": {
@@ -1953,11 +2027,35 @@
       "unknown": {
         "otherCategory": "Your animal is outside the list: to confirm with the sitter",
         "kindNotGiven": "Accepts only certain breeds: give the breed or ask",
-        "kindFreeText": "Breed to confirm with the sitter"
+        "kindFreeText": "Breed to confirm with the sitter",
+        "rabiesUnknown": "Your animal’s rabies vaccination is not stated",
+        "rabiesOverdue": "Rabies booster overdue: to be done before the care",
+        "tooYoungForRabies": "Too young for the rabies vaccine: to be confirmed with the sitter",
+        "complementary": "Requires the other vaccinations up to date: to be confirmed",
+        "proof": "Requires proof of vaccination: add it to the health record",
+        "antiparasitic": "Requires an antiparasitic treatment within 3 months: give its date in the health record",
+        "treatment": "Has not said they accept an animal on treatment: to be confirmed",
+        "reactive": "Has not said they accept an anxious or reactive animal: to be confirmed",
+        "disability": "Has not said they accept an animal with a disability: to be confirmed",
+        "needs": "Has not said they accept an allergy or a diet: to be confirmed",
+        "diet": "Does not take on a special diet: to be confirmed",
+        "residents": "Lives with animals yours does not get on with: separation to be confirmed"
       },
       "incompatible": {
         "category": "Does not accept this animal",
-        "kind": "Does not accept this breed"
+        "kind": "Does not accept this breed",
+        "rabies": "Your animal must be vaccinated against rabies to be cared for",
+        "complementary": "Requires other vaccinations, which your animal does not have",
+        "treatment": "Does not accept animals on treatment",
+        "reactive": "Does not accept anxious or reactive animals",
+        "disability": "Does not accept animals with a disability",
+        "needs": "Does not accept allergies or special diets",
+        "young": "Does not accept animals under one year old",
+        "senior": "Does not accept senior animals",
+        "unneutered": "Does not accept animals that are not neutered",
+        "unsociable": "Does not accept animals that are not sociable with their own kind",
+        "escapeRisk": "Does not accept animals that try to escape",
+        "residents": "Lives with animals yours does not get on with, and cannot keep them apart"
       }
     }
   },
@@ -2158,12 +2256,12 @@
       "durations": "Reference length of walks and visits",
       "animals": "Animals accepted",
       "limits": "Limits, or “no restrictions”",
-      "experience": "Experience questions and known species",
+      "experience": "Animals you know and accepted situations",
       "professional": "Professional background (“none” is an answer)",
       "housing": "Home, for boarding",
       "boardingCare": "Care conditions for boarding",
       "feeding": "Feeding",
-      "emergency": "Vet and emergency plan",
+      "emergency": "A way of getting to a vet",
       "identity": "Identity document and selfie",
       "assessment": "Assessment completed (10 questions)",
       "availability": "Availability set up"
@@ -2257,10 +2355,8 @@
       }
     },
     "capability": {
-      "notEncountered": "Never encountered",
-      "required": "Answer every question: yes, no or never encountered.",
-      "missing": "Choose an answer.",
-      "optional": "Optional."
+      "required": "Answer for each situation.",
+      "missing": "Choose an answer."
     },
     "housing": {
       "separate": "Can you keep animals apart if needed?",
@@ -2269,7 +2365,7 @@
     },
     "limits": {
       "none": "I have no particular restriction to declare",
-      "required": "Add at least one limit, or tick “no restrictions”."
+      "required": "Choose a restriction, or tick “no restriction”."
     },
     "rates": {
       "range": "Between {{min}} and {{max}} {{unit}}, all included.",
@@ -2341,16 +2437,16 @@
     },
     "quiz": {
       "title": "Assessment",
-      "intro": "{{total}} questions about real care situations. There is no pass mark: the ETHALA team reads your answers with the rest of your application.",
-      "rule1": "One question at a time; you can go back and review every answer before finalising.",
+      "intro": "{{total}} questions, the same for every applicant. You answer in your own words. There is no mark: a person on the ETHALA team reads your answers with the rest of your application.",
+      "rule1": "One question at a time; your progress is kept on this device and you review everything before finalising.",
       "rule2": "Once finalised, your answers are locked: there is one attempt, and only the team can grant another.",
-      "rule3": "No score or correction is shown: the team discusses them with you if needed.",
+      "rule3": "Spelling mistakes do not count, and you can answer in French, Arabic or English.",
       "rule4": "Your answers are kept with your application and seen only by the ETHALA team.",
       "start": "Start",
       "progress": "Question {{current}} of {{total}}",
       "previous": "Previous question",
       "toReview": "Review my answers",
-      "needAnswer": "Choose an answer to continue.",
+      "needAnswer": "Write your answer to continue.",
       "backToReview": "Back to the review",
       "nextStep": "Next step: {{step}}",
       "reviewTitle": "Review my answers",
@@ -2378,7 +2474,9 @@
       "lockedNote": "Your answers are locked. Only the ETHALA team can ask you for a new attempt.",
       "notNow": "The assessment cannot be taken while your application is under review.",
       "reassessTitle": "A new attempt",
-      "reassessBody": "The ETHALA team asked you to take the assessment again. Your earlier answers are kept with your application."
+      "reassessBody": "The ETHALA team asked you to take the assessment again. Your earlier answers are kept with your application.",
+      "spelling": "Spelling is not taken into account.",
+      "limit": "{{n}} of {{max}} characters"
     },
     "identity": {
       "title": "Identity document and selfie",
@@ -2631,7 +2729,7 @@
       },
       "requirementsLegacy": "Fictional example approved before the ETHALA 1.2 requirements: what a new submission would still need is listed for illustration.",
       "assessment": "Assessment",
-      "assessmentNote": "There is no pass mark: read the answers and weigh them with the rest of the file. The applicant sees none of this.",
+      "assessmentNote": "There is no mark: read each answer and evaluate what it says, never its spelling. The applicant sees neither your evaluations nor your notes.",
       "noCritical": "No critical mistake",
       "sentWith": "sent with version {{list}}",
       "reassessment": "{{date}}: new attempt granted by {{name}}.",
@@ -2642,7 +2740,12 @@
       "index": "Dossier sections",
       "privateNote": "Seen by the team only, never on the public profile.",
       "specimen": "Fictional specimen — not a real document",
-      "scoreLine": "Result: {{score}}"
+      "scoreLine": "Result: {{score}}",
+      "startToEvaluate": "Start the review to evaluate the answers.",
+      "answersRead": "Answers evaluated: {{done}} of {{total}}",
+      "dangerousCount_one": "{{count}} dangerous answer",
+      "dangerousCount_other": "{{count}} dangerous answers",
+      "earlierQuestionnaire": "earlier multiple-choice questionnaire"
     },
     "check": {
       "documentReadable": "Document readable and valid",
@@ -2650,8 +2753,8 @@
       "faceComparison": "Selfie face matches the document (manual comparison)",
       "requiredFields": "Required information complete",
       "careConditions": "Care conditions suit the animals accepted",
-      "emergencyPlan": "Credible vet access and emergency plan",
-      "assessmentReviewed": "Assessment read, including any critical mistake"
+      "emergencyPlan": "Credible way of reaching a vet",
+      "assessmentReviewed": "Questionnaire answers read in full"
     },
     "decision": {
       "startReview": "Start the review",
@@ -2689,7 +2792,11 @@
         "approve": "Approve this application?",
         "requestCorrection": "Request corrections?",
         "reject": "Decline this application?"
-      }
+      },
+      "prereqAnswers": "Answers evaluated: {{done}} of {{total}}",
+      "prereqNoDanger": "No answer judged dangerous",
+      "answersUnread": "Evaluate all ten answers before approving.",
+      "answersDangerous": "An answer is judged dangerous: refuse the application, or ask for a correction and explain why."
     },
     "sitters": {
       "intro": "Approved applications. Suspending removes the profile from searches and blocks new requests; ongoing care is kept.",
@@ -2734,6 +2841,168 @@
       "storageValue": "In this browser only, separately from your account.",
       "security": "Real administration will need an individual account with multi-factor authentication and server-checked permissions. None of that exists in this prototype."
     },
-    "signOutShort": "Leave"
+    "signOutShort": "Leave",
+    "answer": {
+      "satisfactory": "Satisfactory",
+      "toClarify": "To clarify",
+      "dangerous": "Dangerous",
+      "note": "Note for the team (optional)",
+      "saveNote": "Save note"
+    }
+  },
+  "sanitary": {
+    "answer": {
+      "yes": "Required",
+      "no": "Not required"
+    },
+    "complementaryVaccines": {
+      "label": "Other vaccinations up to date",
+      "required": "Requires the other vaccinations to be up to date"
+    },
+    "vaccineProof": {
+      "label": "Proof of vaccination",
+      "required": "Requires proof of vaccination"
+    },
+    "antiparasitic": {
+      "label": "Antiparasitic treatment within the last 3 months",
+      "required": "Requires an antiparasitic treatment within the last 3 months"
+    }
+  },
+  "restriction": {
+    "unneutered": "Animals not neutered",
+    "unsociable": "Animals not sociable with their own kind",
+    "escapeRisk": "Animals that try to escape"
+  },
+  "vaccination": {
+    "title": "Vaccination",
+    "declared": "Declared vaccines",
+    "intro": "Two answers are enough. Pet sitters see them before accepting a stay.",
+    "rabiesQuestion": "Is your animal vaccinated against rabies?",
+    "othersQuestion": "Has your animal had any other vaccinations?",
+    "anyQuestion": "Has your animal had any vaccinations?",
+    "which": "Which ones?",
+    "declaredHint": "This is your own statement: ETHALA does not check it. You can add dates and proof later, in the health record.",
+    "vaccine": {
+      "rabies": "Rabies",
+      "distemper": "Distemper",
+      "hepatitis": "Infectious hepatitis",
+      "parvovirus": "Parvovirus",
+      "leptospirosis": "Leptospirosis",
+      "kennelCough": "Kennel cough",
+      "leishmaniasis": "Leishmaniasis",
+      "panleukopenia": "Panleukopenia",
+      "herpesCalici": "Cat flu",
+      "felv": "Feline leukaemia",
+      "chlamydia": "Chlamydia",
+      "myxomatosis": "Myxomatosis",
+      "rhd": "Rabbit haemorrhagic disease (RHD)",
+      "unspecified": "I don’t know which",
+      "other": "Another vaccine"
+    },
+    "state": {
+      "rabies": {
+        "yes": "Rabies: vaccinated",
+        "overdue": "Rabies: booster overdue",
+        "no": "Rabies: not vaccinated",
+        "unknown": "Rabies: not confirmed"
+      },
+      "others": {
+        "yes": "Other vaccines: yes",
+        "overdue": "Other vaccines: booster overdue",
+        "no": "Other vaccines: no",
+        "unknown": "Other vaccines: not confirmed"
+      },
+      "any": {
+        "yes": "Vaccines: yes",
+        "overdue": "Vaccines: booster overdue",
+        "no": "Vaccines: no",
+        "unknown": "Vaccines: not confirmed"
+      }
+    },
+    "answer": {
+      "yes": "Yes, stated by the owner",
+      "overdue": "Booster overdue",
+      "no": "No",
+      "unknown": "Not given"
+    },
+    "rabies": "Rabies vaccine",
+    "others": "Other vaccinations",
+    "due": "Booster due {{date}}",
+    "dueFor": "{{vaccine}} (booster due {{date}})",
+    "proof": "Proof",
+    "proofGiven": "Added by the owner, not verified",
+    "proofNone": "No document added",
+    "treatment": {
+      "yes": "To be given during the stay",
+      "no": "No treatment",
+      "unknown": "Not given"
+    },
+    "healthTitle": "Health",
+    "declaredNote": "Stated by the owner. ETHALA checks neither the answers nor the documents."
+  },
+  "careDetails": {
+    "feedingPlaceholder": "E.g. 80 g of kibble, morning and evening",
+    "treatmentQuestion": "Does a treatment have to be given during the stay?",
+    "treatmentYes": "Yes, a treatment",
+    "treatmentNone": "No treatment",
+    "treatmentDetails": "Medicine, dose and times",
+    "treatmentPlaceholder": "E.g. one tablet in the evening, in food",
+    "vetQuestion": "Do you have a usual vet?",
+    "vetNone": "No usual vet",
+    "vetDetails": "Vet’s name and phone number",
+    "emergencyHelp": "Someone to reach if you do not answer: name and phone number."
+  },
+  "sheet": {
+    "title": "Complete {{name}}’s sheet",
+    "publish": "Pet sitters read these answers before offering their services.",
+    "confirm": "These answers are needed before a stay can be confirmed. You only give them once.",
+    "save": "Save and continue",
+    "removed": "{{name}}’s sheet is no longer among your animals: this stay cannot be confirmed.",
+    "open": "Open {{name}}’s sheet"
+  },
+  "health": {
+    "title": "Health record",
+    "intro": "Optional, to fill in whenever you like. The pet sitter in charge of your animal can read it once the stay is confirmed.",
+    "vaccines": "Vaccinations received",
+    "noVaccine": "No vaccination recorded.",
+    "addVaccine": "Add a vaccination",
+    "which": "Vaccine",
+    "otherName": "Vaccine name",
+    "givenLabel": "Date given",
+    "dueLabel": "Booster date",
+    "givenOn": "Given {{date}}",
+    "noDate": "No date given",
+    "dueOn": "booster due {{date}}",
+    "overdue": "Booster overdue since {{date}}",
+    "edit": "Edit: {{name}}",
+    "remove": "Delete this vaccination",
+    "antiparasitic": "Last parasite treatment",
+    "antiparasiticHelp": "Fleas, ticks, worms. Some pet sitters ask for it.",
+    "documents": "Proof",
+    "documentsHelp": "Photos or PDF, {{max}} at most, {{size}} KB per PDF. They stay in this browser. A document you add is not verified by ETHALA.",
+    "addDocument": "Add a photo or a PDF",
+    "removeDocument": "Delete {{name}}",
+    "document": "Document",
+    "opensNewTab": "opens in a new tab",
+    "error": {
+      "vaccine": "Choose a vaccine.",
+      "name": "Give the vaccine’s name.",
+      "future": "This date has not happened yet.",
+      "order": "The booster must be after the date given.",
+      "file": {
+        "type": "Choose a photo or a PDF.",
+        "size": "This file is too large ({{size}} KB at most). Take a photo of the page that matters.",
+        "read": "This file could not be read."
+      }
+    },
+    "saveVaccine": "Save this vaccine",
+    "saveDate": "Save the date"
+  },
+  "privateCare": {
+    "before": "Care details and the health record open once the stay is confirmed.",
+    "closed": "Care details and the health record are no longer available: the stay is over or cancelled.",
+    "removed": "The owner has removed this animal’s sheet.",
+    "until": "Available until {{date}}, the last day of the stay.",
+    "emptyRecord": "The owner has added nothing to the record."
   }
 }

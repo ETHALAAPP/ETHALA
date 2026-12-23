@@ -18,6 +18,7 @@
 import { awaitingReplyFrom } from "./clarification";
 import { compatibility } from "./compatibility";
 import { unreadCount, lastMessage, type ConversationSide } from "./conversations";
+import { petRef } from "./criteria";
 import { offeredServices, overlapsDeclaredUnavailable } from "./offer";
 import { topicEnabled, type NotificationTopic } from "./preferences";
 import { acceptsProposals, proposalAwaitsOwner, requestAwaitsSitter } from "./publications";
@@ -66,8 +67,7 @@ function opportunityCount(state: DemoState): number {
   return feedPosts(state).filter(
     (post) =>
       acceptsProposals(post, todayISO) &&
-      compatibility(profile, { species: post.pet.species, kindId: post.pet.kindId, kindOther: post.pet.kindOther }).level !==
-        "incompatible" &&
+      compatibility(profile, petRef(post.pet), post.careType).level !== "incompatible" &&
       offeredServices(profile).includes(post.careType) &&
       !overlapsDeclaredUnavailable(profile, post.dates),
   ).length;

@@ -35,7 +35,7 @@
          and only then may the interface mention them.
    ------------------------------------------------------------------------ */
 
-import { restorePet, forSharing, type SharedPet } from "./pets";
+import { restoreSharedPet, type SharedPet } from "./pets";
 import { CARE_TYPES, type CareType, type DateRange } from "./types";
 
 export type ConversationSide = "owner" | "sitter";
@@ -142,12 +142,11 @@ function restoreMessage(raw: unknown): ConversationMessage | null {
 
 function restoreContext(raw: unknown): ConversationContext {
   if (!isObject(raw)) return EMPTY_CONTEXT;
-  const pet = isObject(raw.pet) ? restorePet({ care: {}, ...raw.pet }) : null;
   const d = raw.dates;
   const dates =
     isObject(d) && isISODate(d.start) && isISODate(d.end) && d.start <= d.end ? { start: d.start, end: d.end } : null;
   return {
-    pet: pet ? forSharing(pet) : null,
+    pet: restoreSharedPet(raw.pet),
     careType: typeof raw.careType === "string" && (CARE_TYPES as readonly string[]).includes(raw.careType) ? (raw.careType as CareType) : null,
     dates,
     communeCode: typeof raw.communeCode === "string" ? raw.communeCode : null,

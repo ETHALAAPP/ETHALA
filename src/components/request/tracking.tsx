@@ -1,3 +1,4 @@
+import { HealthFacts } from "@/components/health/VaccinationStatus";
 import { SHEET_SECTION, TrackingPanel, type PanelStep } from "@/components/requests/RequestDetail";
 import { useEffect, useId, useState, type ReactNode, type Ref } from "react";
 import { useTranslation } from "react-i18next";
@@ -225,7 +226,8 @@ export function CareFacts({
             ))}
           </dl>
         )}
-        <h3 className="mt-5 text-ui font-semibold text-foreground">{needsTitle ?? t("request.summary.needs")}</h3>
+        <HealthFacts pet={pet} className="mt-6" />
+        <h3 className="mt-6 text-ui font-semibold text-foreground">{needsTitle ?? t("request.summary.needs")}</h3>
         <p dir="auto" className="mt-1 max-w-[64ch] whitespace-pre-line text-base leading-relaxed text-foreground">
           {needs}
         </p>

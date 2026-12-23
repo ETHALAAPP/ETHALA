@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Pencil, Plus } from "lucide-react";
 
+import SheetCompletion from "@/components/health/SheetCompletion";
+import { requestGaps } from "@/data/pets";
 import RequestSteps from "@/components/request/RequestSteps";
 import RequestSummary from "@/components/request/RequestSummary";
 import FlowScreen from "@/components/shared/FlowScreen";
@@ -127,14 +129,18 @@ export default function RequestReview() {
   const addState = { bookingOrigin: { sitterId: sitter.id, search } };
   const editHref = selected ? `/owner/pets/${selected.pet.id}?next=${encodeURIComponent(here)}` : null;
 
+  const incomplete = selected !== null && selected !== undefined && requestGaps(selected.pet).length > 0;
   const canSend = Boolean(selected) && selected!.fit.level !== "incompatible";
-  const selectedFitMessage = selected ? fitMessage(selected.fit, selected.pet) : null;
+  /* While the sheet is being completed below, its missing answers are not
+     also listed as things to confirm. */
+  const selectedFitMessage = selected && (!incomplete || !canSend) ? fitMessage(selected.fit, selected.pet) : null;
 
   /* One record. The preview below is this object; sending stamps it with an
      id and a time and stores it unchanged. */
   const draftRequest = requestPreview(sitter, account, criteria, careType, dates, selected?.pet ?? null);
 
   const send = () => {
+    if (incomplete) return;
     if (!selected || !canSend || !draftRequest.pet) {
       setPetError(selected ? (selectedFitMessage ?? undefined) : t("request.review.petRequired"));
       /* The action bar is pinned: without moving focus the reason can be
@@ -193,7 +199,7 @@ export default function RequestReview() {
               </Link>
             </Button>
           ) : (
-            <Button type="button" size="lg" onClick={send}>
+            <Button type="button" size="lg" onClick={send} disabled={incomplete}>
               {t("request.review.send")}
             </Button>
           )
@@ -236,7 +242,7 @@ export default function RequestReview() {
                 options={candidates.map(({ pet, fit }) => ({
                   value: pet.id,
                   label: pet.name,
-                  description: fitMessage(fit, pet) ?? t(`species.${pet.species}`),
+                  description: (fit.level === "incompatible" || !allowed(pet) ? fitMessage(fit, pet) : null) ?? t(`species.${pet.species}`),
                   art: <AnimalPicture species={pet.species} photoUrl={pet.photoUrl} className="size-11 rounded-[16%]" />,
                   disabled: fit.level === "incompatible" || !allowed(pet),
                 }))}
@@ -279,6 +285,10 @@ export default function RequestReview() {
             </>
           )}
         </section>
+
+        {incomplete && selected && selected.fit.level !== "incompatible" && (
+          <SheetCompletion key={selected.pet.id} pet={selected.pet} stage="confirm" className="surface mb-6" />
+        )}
 
         <RequestSummary request={{ ...draftRequest, id: "preview", createdAt: "" }} sitterName={sitter.publicName} />
 

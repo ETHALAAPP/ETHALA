@@ -6,7 +6,7 @@
    animal form has the 13-animal grid and no dog size, the unsent request is
    resumed from its Draft card in Requests, and compatibility is by category
    and breed (confirmed / to confirm / incompatible). */
-import { createAnimal, ACCOUNT, BASE, check, clean, done, isoIn, loose, open, seedState, storedState } from "./lib.mjs";
+import { completeCareDetails, createAnimal, ACCOUNT, BASE, check, clean, done, isoIn, loose, open, seedState, storedState } from "./lib.mjs";
 
 const FROM = isoIn(3);
 const TO = isoIn(6);
@@ -69,6 +69,11 @@ const h1 = async (page) => clean(await page.locator("h1").innerText());
   check("after editing: back on Amina with the renamed animal", (await h1(page)).includes(AMINA_TITLE) && (await page.getByRole("radio", { name: /Milo II/ }).isChecked()));
   const pets = (await storedState(page)).pets;
   check("editing did not create a second animal", pets.length === 1, `${pets.length} pets`);
+
+  /* Pre-beta: the care details are asked before the first request, here. */
+  check("a sheet without its care details cannot be sent", await page.getByRole("button", { name: "Send my request" }).isDisabled());
+  await completeCareDetails(page);
+  check("once completed, it can", await page.getByRole("button", { name: "Send my request" }).isEnabled());
 
   /* Back goes to Amina's profile, not to a stale copy of the summary. */
   await page.getByRole("button", { name: "Back" }).first().click();

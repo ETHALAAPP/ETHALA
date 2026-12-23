@@ -12,7 +12,10 @@ import { BackControl } from "@/components/shared/BackButton";
 import { placeName } from "@/data/algeria";
 import { sharedPoint } from "@/data/location";
 import { postPath } from "@/data/navigation";
-import { forSharing, kindLabel } from "@/data/pets";
+import { forSharing, kindLabel, publishable } from "@/data/pets";
+import SheetCompletion from "@/components/health/SheetCompletion";
+import { VaccinationLines } from "@/components/health/VaccinationStatus";
+import { needsText } from "@/components/request/pet-facts";
 import { duplicateOpenPost, publicNameOf, validPostCare, type CarePost } from "@/data/publications";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useSave } from "@/hooks/use-save";
@@ -64,7 +67,7 @@ export default function NeedPublish() {
   });
 
   const publish = () => {
-    if (duplicate || !need.careType || !need.dates || !need.wilayaCode) return;
+    if (duplicate || incomplete || !need.careType || !need.dates || !need.wilayaCode) return;
     const at = new Date().toISOString();
     const post: CarePost = {
       id: postId,
@@ -93,6 +96,7 @@ export default function NeedPublish() {
     if (kept) navigate(`${postPath("owner", kept)}${kept === post.id ? "?published=1" : ""}`, { replace: true });
   };
 
+  const incomplete = !publishable([pet], pet.id);
   const area = placeName({ wilayaCode: need.wilayaCode, communeCode: need.communeCode }, locale);
   const given = sharedPoint(need);
   const kind = kindLabel(pet, locale);
@@ -115,7 +119,7 @@ export default function NeedPublish() {
         backTo={stepPath("care", flow.search)}
         title={t("publish.title")}
         action={
-          <Button className={flow.panel ? "sm:ms-auto" : undefined} type="button" size="lg" onClick={publish} disabled={Boolean(duplicate)}>
+          <Button className={flow.panel ? "sm:ms-auto" : undefined} type="button" size="lg" onClick={publish} disabled={Boolean(duplicate) || incomplete}>
             {t("publish.submit")}
           </Button>
         }
@@ -123,6 +127,9 @@ export default function NeedPublish() {
           <BackControl to={stepPath("care", flow.search)} replace label={t("publish.back")} />
         )}
       >
+        {/* An animal saved before these questions existed is completed here; one
+            declared not vaccinated against rabies stops here, with the reason. */}
+        {incomplete && <SheetCompletion key={pet.id} pet={pet} stage="publish" className="surface mb-8" />}
         <ul role="list" className="grid gap-4">
           {points.map(({ icon: Icon, key }) => (
             <li key={key} className="flex items-start gap-3.5">
@@ -153,8 +160,9 @@ export default function NeedPublish() {
                 {given && ` · ${t(`locationPicker.precision.${given.precision}`)}`}
               </p>
               <p className="mt-1 text-muted-foreground">
-                {pet.notes.trim() ? t("publish.needsShared") : pet.needsStatus === "nothing" ? t("publish.needsNothing") : t("publish.needsNone")}
+                {needsText(pet, t) ? t("publish.needsShared") : pet.needsStatus === "nothing" ? t("publish.needsNothing") : t("publish.needsNone")}
               </p>
+              <VaccinationLines pet={pet} className="mt-2" />
             </div>
           </div>
           <p className="mt-3 px-1 text-sm text-muted-foreground">{t(given?.precision === "precise" ? "publish.privacyPrecise" : "publish.privacy", { name: isolate(publicNameOf(account)) })}</p>

@@ -14,7 +14,7 @@
    4. French and Arabic: the hub, the locked assessment and the dossier
       render without raw keys, right to left in Arabic, with no overflow.
    5. Reduced motion: the progress meter does not animate. */
-import { ACCOUNT, BASE, check, clean, done, open, storedState } from "./lib.mjs";
+import { ACCOUNT, BASE, SAFE_ANSWER, check, clean, done, evaluateAnswers, open, storedState, writeAssessment } from "./lib.mjs";
 
 const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
@@ -80,16 +80,6 @@ async function seedApplicant(page) {
   }, ACCOUNT);
 }
 
-async function quizBank(page) {
-  return page.evaluate(async () => {
-    const m = await import("/src/data/quiz-bank.ts");
-    return [...m.COMMON_QUESTIONS, ...m.ADAPTED_QUESTIONS].map((q) => ({
-      scenario: q.scenario.en,
-      wrong: q.options[(q.correct + 1) % q.options.length].en,
-    }));
-  });
-}
-
 const { page, context } = await open();
 await seedApplicant(page);
 
@@ -104,15 +94,11 @@ check("the meter exposes its value to assistive technology", (await meter.getAtt
 await page.getByRole("link", { name: "Continue my application" }).click();
 await page.waitForURL(/\/apply\/quiz/);
 t = await body(page);
-check("the guided path opens the missing step: the assessment", t.includes("There is no pass mark") && t.includes("there is one attempt"));
-const bank = await quizBank(page);
-await page.getByRole("button", { name: "Start", exact: true }).click();
-for (let i = 0; i < 10; i++) {
-  const scenario = clean(await page.locator("#quiz-scenario").innerText());
-  const q = bank.find((b) => b.scenario === scenario);
-  await page.getByRole("radio", { name: q.wrong, exact: true }).click();
-  await page.getByRole("button", { name: i === 9 ? "Review my answers" : "Continue" }).click();
-}
+check("the guided path opens the missing step: the assessment", t.includes("There is no mark") && t.includes("there is one attempt"));
+/* Updated in the pre-beta: an answer is free text, and even one the team
+   will judge dangerous is recorded without a verdict for the applicant. */
+const DANGEROUS = "I pin it to the ground until it calms down.";
+await writeAssessment(page, { answer: (n) => (n === 4 ? DANGEROUS : `${SAFE_ANSWER} (${n})`) });
 await page.getByRole("button", { name: "Finalise my answers" }).click();
 await page.waitForTimeout(150);
 check("finalising asks for an inline confirmation first", (await body(page)).includes("your answers can no longer be changed") && (await storedState(page)).sitter.application.quiz.length === 0);
@@ -123,7 +109,7 @@ await page.getByRole("button", { name: "Yes, finalise" }).click();
 await page.waitForTimeout(300);
 t = await body(page);
 let st = await storedState(page);
-check("0/10 with critical mistakes is recorded as a completed attempt", st.sitter.application.quiz.length === 1 && st.sitter.application.quiz[0].score === 0 && st.sitter.application.quiz[0].criticalMistakes.length > 0);
+check("the ten written answers are recorded as a completed attempt", st.sitter.application.quiz.length === 1 && st.sitter.application.quiz[0].answers[3] === DANGEROUS);
 check("the applicant sees no score and no correction", t.includes("Assessment finalised") && !/0 \/ 10|Right answer|Wrong answer|critical mistake/i.test(t));
 await page.reload();
 check("a reload shows the locked attempt, never a new one", (await body(page)).includes("Your answers are locked") && (await page.getByRole("button", { name: "Start", exact: true }).count()) === 0);
@@ -142,10 +128,14 @@ for (const ack of ["I confirm that the information", "I commit to caring for ani
 await page.getByRole("button", { name: "Send my application" }).click();
 await page.waitForTimeout(400);
 st = await storedState(page);
-check("a 0/10 application can be sent", st.sitter.application.status === "submitted");
-check("…and its version keeps the assessed attempt", st.sitter.application.snapshots[0].assessment?.score === 0);
+check("an application is sent whatever the answers say", st.sitter.application.status === "submitted");
+check("…and its version keeps the assessed attempt", st.sitter.application.snapshots[0].assessment?.answers[3] === DANGEROUS);
 
-/* ------------------------------------------- 2. admin: justified approval */
+/* ------------------------------------------- 2. admin: human evaluation */
+/* Updated in the pre-beta: the score, the right answers and the justified
+   approval after a critical mistake belonged to the multiple-choice
+   questionnaire. A person evaluates each answer; a dangerous one cannot be
+   approved. */
 await page.goto(`${BASE}/admin/login`);
 await page.getByRole("radio", { name: /Nadia K\./ }).focus();
 await page.keyboard.press("Space");
@@ -154,14 +144,15 @@ await page.keyboard.press("Enter");
 await page.waitForURL((u) => u.pathname === "/admin");
 await page.goto(`${BASE}/admin/applications`);
 t = await body(page);
-/* Updated in ETHALA 1.5 (ADM-R04, C14): the list says whether a critical
-   mistake was made and never shows the score; the score is read in the dossier. */
-check("the list shows the critical mistakes and no score", /\d+ critical mistakes?/.test(t) && !/\d+ ?\/ ?10/.test(t), t.match(/[^\n]*critical[^\n]*/)?.[0]);
+/* Updated in ETHALA 1.5 (ADM-R04, C14), then in the pre-beta: how far the
+   reading is, never a score. */
+check("the list shows the reading of the answers and no score", /Answers evaluated: \d+ of 10/.test(t) && !/\d+ ?\/ ?10/.test(t), t.match(/[^\n]*evaluated[^\n]*/)?.[0]);
 await page.getByRole("link", { name: /Sami/ }).first().click();
 await page.waitForURL(/\/admin\/applications\/.+/);
 t = await body(page);
-check("the dossier shows the score, each answer and the right one", t.includes("Attempt 1") && t.includes("0 / 10") && t.includes("Your answer:") && t.includes("The right answer:"));
-check("the dossier says there is no pass mark", t.includes("There is no pass mark"));
+check("the dossier shows each written answer, and no score", t.includes("Attempt 1") && t.includes(DANGEROUS) && !/\d+ \/ 10/.test(t));
+check("the dossier says there is no mark, and that spelling does not count", t.includes("There is no mark") && t.includes("never its spelling"));
+check("an answer is evaluated only once the review has started", (await page.locator('section[aria-labelledby="d-quiz"]').getByRole("radiogroup").count()) === 0);
 await page.getByRole("button", { name: "Start the review" }).click();
 await page.waitForTimeout(200);
 await page.getByRole("radio", { name: "Approve" }).click();
@@ -169,29 +160,33 @@ for (const c of [
   "Document readable and valid",
   "Identity and age consistent with the document",
   "Selfie face matches the document (manual comparison)",
-  "Assessment read, including any critical mistake",
+  "Questionnaire answers read in full",
 ]) {
   await page.getByLabel(c).check();
 }
-check("approval after a critical mistake asks for a justification", (await body(page)).includes("Why approve despite a critical mistake"));
 await page.getByRole("button", { name: "Confirm approval" }).click({ force: true });
 await page.waitForTimeout(200);
-check("…and is refused without one", (await body(page)).includes("Write a justification of at least 15 characters.") && (await storedState(page)).sitter.application.status === "inReview");
-await page.getByLabel(/Why approve despite a critical mistake/).fill("Discussed by phone: knows the emergency steps well.");
+check("approval is refused while an answer is not evaluated", (await body(page)).includes("Evaluate all ten answers before approving.") && (await storedState(page)).sitter.application.status === "inReview");
+await evaluateAnswers(page, "Satisfactory", [0, 1, 2, 4, 5, 6, 7, 8, 9]);
+await evaluateAnswers(page, "Dangerous", [3]);
+await page.getByRole("button", { name: "Confirm approval" }).click({ force: true });
+await page.waitForTimeout(200);
+check("…and while one is judged dangerous", (await body(page)).includes("An answer is judged dangerous") && (await storedState(page)).sitter.application.status === "inReview");
+await evaluateAnswers(page, "To clarify", [3]);
+await page.getByLabel("Note for the team (optional)").nth(3).fill("Discussed by phone: knows the emergency steps well.");
+await page.getByRole("button", { name: "Save note" }).click();
 await page.getByRole("button", { name: "Confirm approval" }).click();
 await page.waitForTimeout(200);
-/* Updated in ETHALA 1.5 (ADM-R07): the dialog repeats the justification before it is written. */
-check("the confirmation repeats the justification", (await page.getByRole("alertdialog").innerText()).includes("Discussed by phone"));
 await page.getByRole("alertdialog").getByRole("button", { name: "Confirm approval" }).click();
 await page.waitForTimeout(300);
 st = await storedState(page);
-check("approved with the justification on record, nothing published", st.sitter.application.status === "approved" && st.sitter.published === false && st.sitter.application.history.at(-1).reason?.startsWith("Discussed by phone"));
+check("approved with the evaluations on record, nothing published", st.sitter.application.status === "approved" && st.sitter.published === false && JSON.stringify(st.sitter.application).includes("Discussed by phone"));
 
 /* ---------------------------------------- 3. finish the profile, activate */
 await page.goto(`${BASE}/sitter/profile`);
 t = await text(page);
 check("approved: private, with three publication steps", t.includes("Application approved") && /Steps complete: 0\/3 · Next: Personal details/.test(t), t.match(/Steps complete[^\n]*/)?.[0]);
-check("the justification is for the team only", !t.includes("Discussed by phone"));
+check("the evaluations and notes are for the team only", !t.includes("Discussed by phone") && !/To clarify|Satisfactory/.test(t));
 check("no activation before the essentials", (await page.getByRole("button", { name: "Activate my profile" }).count()) === 0);
 await page.goto(`${BASE}/sitters/sitter-local`);
 check("approved but not activated: not public", (await text(page)).includes("This profile does not exist"));
@@ -231,6 +226,7 @@ t = await text(page);
 check("activated: active and visible to owners", t.includes("Profile active") && t.includes("Visible to owners") && !/guaranteed/i.test(t));
 await page.goto(`${BASE}/sitters/sitter-local`);
 check("the public profile is served once activated", (await text(page)).includes("Sami B."));
+check("…with no answer, evaluation or note on it", !/pin it to the ground|Discussed by phone|To clarify|Satisfactory/.test(await body(page)));
 check("no page errors in the English journey", page.errors.length === 0, page.errors.join(" | "));
 await context.close();
 

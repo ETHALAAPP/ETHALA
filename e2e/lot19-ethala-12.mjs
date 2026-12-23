@@ -44,7 +44,7 @@
    - Activation needs the publication essentials: « Finish my profile »
      leads to availability before « Activate my profile » appears.
    lot20 covers the rest of 1.3. */
-import { ACCOUNT, BASE, check, clean, done, open, storedState } from "./lib.mjs";
+import { ACCOUNT, BASE, SAFE_ANSWER, check, clean, done, evaluateAnswers, open, pickCombobox, storedState, takeAssessment } from "./lib.mjs";
 
 const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
@@ -111,39 +111,6 @@ async function seedApplicant(page) {
   }, ACCOUNT);
 }
 
-/** The quiz bank, read from the module the screen uses. */
-async function quizBank(page) {
-  return page.evaluate(async () => {
-    const m = await import("/src/data/quiz-bank.ts");
-    return [...m.COMMON_QUESTIONS, ...m.ADAPTED_QUESTIONS].map((q) => ({
-      scenario: q.scenario.en,
-      right: q.options[q.correct].en,
-      wrong: q.options[(q.correct + 1) % q.options.length].en,
-      critical: q.critical,
-    }));
-  });
-}
-
-/** Answers the ten questions; `failCritical` answers the first critical one
-    wrong and everything else right. Returns how many were answered wrong. */
-async function takeQuiz(page, bank, { failCritical = false } = {}) {
-  let wrong = 0;
-  for (let i = 0; i < 10; i++) {
-    const scenario = clean(await page.locator("#quiz-scenario").innerText());
-    const q = bank.find((b) => b.scenario === scenario);
-    if (!q) throw new Error(`unknown question: ${scenario.slice(0, 60)}`);
-    const miss = failCritical && q.critical && wrong === 0;
-    if (miss) wrong++;
-    await page.getByRole("radio", { name: miss ? q.wrong : q.right, exact: true }).click();
-    await page.getByRole("button", { name: i === 9 ? "Review my answers" : "Continue" }).click();
-  }
-  await page.getByRole("button", { name: "Finalise my answers" }).click();
-  await page.waitForTimeout(150);
-  await page.getByRole("button", { name: "Yes, finalise" }).click();
-  await page.waitForTimeout(300);
-  return wrong;
-}
-
 async function adminDecide(page, applicationLink, steps) {
   await page.goto(`${BASE}/admin/applications`);
   await page.getByRole("link", { name: applicationLink }).first().click();
@@ -161,13 +128,13 @@ await page.waitForURL(/\/apply\/quiz/);
 check("the application opens with the assessment", (await text(page)).includes("Assessment"));
 
 /* ------------------------------------------------------------------- 2. quiz */
-const bank = await quizBank(page);
+/* Updated in the pre-beta: ten written answers, the same questions for all;
+   nothing is scored, and no answer is suggested. */
 await page.goto(`${BASE}/sitter/apply/quiz`);
-check("the assessment states there is no pass mark", (await body(page)).includes("There is no pass mark"));
-await page.getByRole("button", { name: "Start", exact: true }).click();
-await takeQuiz(page, bank, { failCritical: true });
+check("the assessment states there is no pass mark", (await body(page)).includes("There is no mark"));
+await takeAssessment(page);
 t = await body(page);
-check("a completed attempt with a critical mistake is finalised", t.includes("Assessment finalised"), t.slice(0, 300));
+check("a completed attempt is finalised", t.includes("Assessment finalised"), t.slice(0, 300));
 check("no score, correction or critical verdict is shown to the applicant", !/9 \/ 10|Right answer|Wrong answer|Critical/.test(t));
 /* Updated: the sentence was removed from the screen; the claim must still
    never be made. */
@@ -176,7 +143,7 @@ await page.reload();
 t = await body(page);
 check("a reload keeps it locked, with no new attempt offered", t.includes("Your answers are locked") && (await page.getByRole("button", { name: "Start", exact: true }).count()) === 0);
 st = await storedState(page);
-check("one attempt is kept with the application", st.sitter.application.quiz.length === 1 && st.sitter.application.quiz[0].criticalMistakes.length === 1);
+check("one attempt is kept with the application", st.sitter.application.quiz.length === 1 && st.sitter.application.quiz[0].answers.length === 10 && !("score" in st.sitter.application.quiz[0]));
 
 /* -------------------------------------------------------------- 3. documents */
 await page.goto(`${BASE}/sitter/apply/documents`);
@@ -255,6 +222,8 @@ check("the area step says who sees the place, and asks for no address", /owners 
 await page.getByRole("button", { name: "Wilaya and commune" }).click();
 await page.getByRole("combobox", { name: "Wilaya" }).click();
 await page.getByRole("option", { name: "Algiers", exact: true }).click();
+/* Updated: a place given by hand needs its commune. */
+await pickCombobox(page, "Commune (optional)", "Hydra");
 await page.getByRole("button", { name: "Continue" }).click();
 await page.waitForURL((u) => !u.pathname.includes("/apply/area"));
 
@@ -295,7 +264,7 @@ check("the admin session is not the account's session", st.signedIn === true && 
 await adminDecide(page, /Lina/, async () => {
   t = await body(page);
   check("the dossier reads the identity details from the submitted snapshot", t.includes("Kaci") && !t.includes("+213550123456"));
-  check("the dossier shows the attempt, its score and the critical mistake", t.includes("Attempt 1") && t.includes("9 / 10") && t.includes("1 critical mistake") && t.includes("The right answer:"));
+  check("the dossier shows the attempt and the written answers, with no score", t.includes("Attempt 1") && t.includes(`${SAFE_ANSWER} (10)`) && t.includes("Answers evaluated: 0 of 10") && !/\d+ \/ 10|The right answer:/.test(t));
   check("the face comparison is manual", t.includes("there is no automatic matching"));
   await page.getByRole("button", { name: "Start the review" }).click();
   await page.waitForTimeout(200);
@@ -322,8 +291,7 @@ check("the sitter reads the team's message and the part to revisit", t.includes(
 await page.goto(`${BASE}/sitter/apply/quiz`);
 t = await body(page);
 check("the new attempt is introduced with the team's reason", t.includes("A new attempt") && t.includes("Please take the assessment again"));
-await page.getByRole("button", { name: "Start", exact: true }).click();
-await takeQuiz(page, bank);
+await takeAssessment(page);
 st = await storedState(page);
 check("the earlier attempt is kept and the grant is used", st.sitter.application.quiz.length === 2 && st.sitter.application.reassessments[0]?.attemptId === st.sitter.application.quiz[1].id);
 await page.goto(`${BASE}/sitter/apply/submit`);
@@ -344,11 +312,12 @@ await adminDecide(page, /Lina/, async () => {
   await page.getByRole("button", { name: "Confirm approval" }).click({ force: true });
   await page.waitForTimeout(200);
   check("approval is refused until every check is ticked", (await body(page)).includes("Every check must be ticked to approve."));
+  check("the reviewer evaluates each of the ten answers", (await evaluateAnswers(page)) === 10 && (await body(page)).includes("Answers evaluated: 10 of 10"));
   for (const c of [
     "Document readable and valid",
     "Identity and age consistent with the document",
     "Selfie face matches the document (manual comparison)",
-    "Assessment read, including any critical mistake",
+    "Questionnaire answers read in full",
   ]) {
     await page.getByLabel(c).check();
   }

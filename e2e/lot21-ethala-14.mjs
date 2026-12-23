@@ -1,8 +1,8 @@
-import { ACCOUNT, BASE, check, done, isoIn, open, seedState, storedState } from "./lib.mjs";
+import { ACCOUNT, BASE, SAFE_ANSWER, check, done, isoIn, open, seedState, storedState } from "./lib.mjs";
 
 const pet = { id: "ethala14-cat", name: "Milo", species: "cat", details: {}, care: {} };
 const location = `${BASE}/owner/need/location?pet=${pet.id}`;
-const ownerState = seedState({ account: ACCOUNT, pets: [pet] });
+const ownerState = seedState({ /* Updated: a place given by hand needs its commune. */ account: { ...ACCOUNT, communeId: "hydra" }, pets: [pet] });
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 
 {
@@ -17,7 +17,7 @@ const button = (page, name) => page.getByRole("button", { name, exact: true });
   await button(page, "See the sitters").click();
   await page.waitForURL(/\/search\?/);
   const params = new URL(page.url()).searchParams;
-  check("direct browsing uses the pet and location without carrying stale care or dates", params.get("species") === "cat" && params.get("wilaya") === "alger" && ["care", "from", "to"].every((key) => !params.has(key)));
+  check("direct browsing uses the pet and location without carrying stale care or dates", params.get("species") === "cat" && params.get("commune") === "hydra" && ["care", "from", "to"].every((key) => !params.has(key)));
   check("the results list shows sitter food declarations", await page.getByText(/^(Food provided|Food not provided)$/).first().isVisible());
   await page.goto(`${page.url()}&display=map`);
   /* Updated with the shared map pins: a pin says who and where; the food
@@ -67,7 +67,8 @@ const button = (page, name) => page.getByRole("button", { name, exact: true });
   for (let i = 0; i < 10; i++) {
     const next = button(page, i === 9 ? "Review my answers" : "Continue");
     if (i === 0) check("an unanswered assessment question cannot advance", await next.isDisabled());
-    await page.getByRole("radio").first().click();
+    /* Updated in the pre-beta: written answers. */
+    await page.locator("#quiz-answer").fill(SAFE_ANSWER);
     await next.click();
   }
   await button(page, "Finalise my answers").click();

@@ -13,7 +13,8 @@
    they are fixture content; a real owner's words are shown as typed.
    ------------------------------------------------------------------------ */
 
-import { emptyPet, forSharing, type Pet, type PetAge } from "./pets";
+import type { OtherVaccineId, SharedHealth, Vaccination } from "./health";
+import { emptyPet, forSharing, type Declared, type NeedTag, type Pet, type PetAge } from "./pets";
 import type { CarePost } from "./publications";
 import type { CareType, Localized, PetCategory } from "./types";
 import { addDays, toISODate, today } from "@/utils/dates";
@@ -31,6 +32,10 @@ type Seed = {
   wilayaCode: string;
   communeCode: string | null;
   notes: Localized | null;
+  needTags?: NeedTag[];
+  treatment?: Declared;
+  /** Rabies, then the other vaccines (null: none), and what the record adds. */
+  vaccines?: { rabies: Declared; others: OtherVaccineId[] | null; rabiesDueInDays?: number; document?: boolean };
 };
 
 const SEEDS: Seed[] = [
@@ -51,6 +56,9 @@ const SEEDS: Seed[] = [
       en: "Takes half a tablet every morning, hidden in her wet food. Very shy with strangers for the first few days.",
       ar: "تتناول نصف قرص كل صباح مخفيًا في طعامها الرطب. خجولة جدًا مع الغرباء في الأيام الأولى.",
     },
+    needTags: ["anxious"],
+    treatment: "yes",
+    vaccines: { rabies: "yes", others: ["panleukopenia", "herpesCalici"], rabiesDueInDays: 120, document: true },
   },
   {
     id: "post-demo-noisette",
@@ -69,6 +77,7 @@ const SEEDS: Seed[] = [
       en: "Unlimited hay and fresh vegetables in the evening. Does not like being picked up.",
       ar: "تبن بلا حدود وخضار طازجة في المساء. لا يحب أن يُحمل.",
     },
+    vaccines: { rabies: "unknown", others: null },
   },
   {
     id: "post-demo-rex",
@@ -87,6 +96,8 @@ const SEEDS: Seed[] = [
       en: "Reactive with male dogs. Used to two long walks a day.",
       ar: "يتفاعل بحدة مع الكلاب الذكور. معتاد على نزهتين طويلتين يوميًا.",
     },
+    needTags: ["reactive"],
+    vaccines: { rabies: "yes", others: ["distemper", "parvovirus", "leptospirosis"], rabiesDueInDays: -20 },
   },
   {
     id: "post-demo-coco",
@@ -142,7 +153,30 @@ const SEEDS: Seed[] = [
 
 function petOf(seed: Seed): Pet {
   const pet = emptyPet(`${seed.id}-pet`, seed.species);
-  return { ...pet, name: seed.name, kindId: seed.kindId, ageInfo: seed.age, needsStatus: seed.notes ? null : "nothing" };
+  const v = seed.vaccines;
+  const vaccination: Vaccination = v
+    ? { rabies: v.rabies, others: v.others ? "yes" : "no", otherIds: v.others ?? [] }
+    : pet.vaccination;
+  return {
+    ...pet,
+    name: seed.name,
+    kindId: seed.kindId,
+    ageInfo: seed.age,
+    needsStatus: seed.notes ? null : "nothing",
+    needTags: seed.needTags ?? [],
+    vaccination,
+    care: { ...pet.care, treatment: seed.treatment ?? "no" },
+  };
+}
+
+/** What a sitter reads of the example animal's health record: there is no
+    record behind an example, only its summary. */
+function sharedOf(seed: Seed, base: Date): Partial<SharedHealth> {
+  const due = seed.vaccines?.rabiesDueInDays;
+  return {
+    rabiesDueOn: due === undefined ? null : toISODate(addDays(base, due)),
+    hasDocument: seed.vaccines?.document ?? false,
+  };
 }
 
 /** Resolved once at module load, relative to the day the demo is opened. */
@@ -153,7 +187,7 @@ export const DEMO_POSTS: (CarePost & { demoNotes: Localized | null })[] = SEEDS.
     id: seed.id,
     createdAt: `${created}T09:00:00.000Z`,
     updatedAt: `${created}T09:00:00.000Z`,
-    pet: forSharing(petOf(seed)),
+    pet: ((pet) => ({ ...pet, shared: { ...pet.shared, ...sharedOf(seed, base) } }))(forSharing(petOf(seed))),
     petId: null,
     careType: seed.careType,
     dates: { start: toISODate(addDays(base, seed.fromDay)), end: toISODate(addDays(base, seed.toDay)) },

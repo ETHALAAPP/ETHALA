@@ -1,12 +1,13 @@
 import Disclosure, { FeedbackReveal } from "@/components/shared/Disclosure";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
-import { Check, ChevronDown, Circle, Info, X } from "lucide-react";
+import { AlertTriangle, Check, ChevronDown, Circle, Info, MessageCircleQuestion, X } from "lucide-react";
 import { BackControl } from "@/components/shared/BackButton";
 
 import Specimen from "@/components/admission/Specimen";
+import { ChipGroup } from "@/components/shared/Chip";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import SitterProfileView from "@/components/sitter/SitterProfileView";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAdminSession } from "@/data/admin-session";
 import { getDemoAdmin } from "@/data/admins";
 import {
+  ANSWER_MARKS,
+  NOTE_MAX,
+  answersAllowApproval,
+  evaluationProgress,
   reviewChecks,
   CORRECTION_SECTIONS,
   EMPTY_CHECKLIST,
@@ -26,11 +31,14 @@ import {
   criticalChanges,
   reinstateEligible,
   submittedAssessment,
+  type AnswerEvaluation,
+  type AnswerMark,
   type Checklist,
   type CorrectionSection,
 } from "@/data/admission";
 import { documentExpired, getSpecimen, slotsFor } from "@/data/identity-specimens";
-import { QUIZ_LENGTH, type QuizAttempt } from "@/data/quiz";
+import { getAssessmentQuestion } from "@/data/assessment-questions";
+import { QUIZ_LENGTH, type ChoiceAttempt, type OpenAttempt } from "@/data/quiz";
 import { getQuestion } from "@/data/quiz-bank";
 import { localized } from "@/data/types";
 import type { AppLocale } from "@/i18n";
@@ -59,11 +67,15 @@ import { ADMIN } from "./AdminShell";
    otherwise); a correction names its sections and a reason; a refusal, a
    suspension and a reinstatement need a reason.
 
-   ETHALA 1.3: the assessment is READ here, never passed or failed — the
-   score out of ten, each selected answer against the right one, the
-   explanations, the critical mistakes and every attempt. Approving after a
-   critical mistake needs a written justification; naming « assessment » in
-   a correction grants one new attempt. The applicant sees none of this.
+   The assessment is READ here, never passed or failed. The ten written
+   answers are evaluated one by one by the reviewer — satisfactory, to
+   clarify, dangerous, with a private note — and each evaluation is saved as
+   it is made. An approval needs all ten read and none judged dangerous; an
+   application with a dangerous answer is refused or sent back, with a
+   reason. Applications made with the earlier multiple-choice questionnaire
+   show it as it was, and approving one after a critical mistake still needs
+   a justification. Naming « assessment » in a correction grants one new
+   attempt. The applicant sees none of this.
    ------------------------------------------------------------------------ */
 
 type Mode = "approve" | "requestCorrection" | "reject" | null;
@@ -219,6 +231,7 @@ export default function AdminDossier() {
   const name = `${general.legalFirstName} ${general.legalLastName}`.trim();
   const showPreview = Boolean(submitted && snapshot?.scope !== "assessmentIdentity");
   const reasonOk = reason.trim().length >= REASON_MIN;
+  const evaluated = evaluationProgress(app);
   const justificationOk = !needsJustification || justification.trim().length >= JUSTIFICATION_MIN;
 
   const entries: IndexEntry[] = [
@@ -239,6 +252,7 @@ export default function AdminDossier() {
     if (mode === "approve") {
       if (!allChecked) return setError(t("admin.decision.allChecks"));
       if (!assessed) return setError(t("admin.decision.quizMissing"));
+      if (!answersAllowApproval(app)) return setError(t(evaluated?.dangerous ? "admin.decision.answersDangerous" : "admin.decision.answersUnread"));
       if (!justificationOk) return setError(t("admin.decision.justificationRequired", { min: JUSTIFICATION_MIN }));
     } else {
       if (mode === "requestCorrection" && sections.length === 0) return setError(t("admin.decision.sectionsRequired"));
@@ -277,6 +291,18 @@ export default function AdminDossier() {
     }
     return write({ type: "adminDecide", applicationId: app.id, decision: { action: "reject", at, adminId: admin.id, reason: reason.trim(), checklist } });
   };
+
+  /* An evaluation is the reviewer's working note, not a decision: it leaves
+     the decision being prepared beside it as it is. */
+  const evaluate = (questionId: string, mark: AnswerMark, note: string) =>
+    Boolean(
+      admin &&
+        action.run({
+          type: "adminDecide",
+          applicationId: app.id,
+          decision: { action: "evaluate", at: new Date().toISOString(), adminId: admin.id, questionId, mark, note },
+        }),
+    );
 
   const heading = "text-title font-semibold text-foreground focus:outline-none";
 
@@ -362,7 +388,9 @@ export default function AdminDossier() {
           </section>
 
           {/* ------------------------------------------------ assessment */}
-          <Assessment app={app} assessedId={assessed?.id ?? null} locale={lng} headingClass={heading} />
+          <Assessment app={app} assessedId={assessed?.id ?? null} locale={lng} headingClass={heading} onEvaluate={reviewing && admin ? evaluate : null}>
+            <SaveFeedback save={action.save} onRetry={action.retry} />
+          </Assessment>
 
           {/* ------------------------------------------- requirements */}
           <section aria-labelledby="d-req">
@@ -540,6 +568,14 @@ export default function AdminDossier() {
                         <>
                           <Prereq ok={allChecked}>{t("admin.decision.checksCount", { done: ticked, total: checks.length })}</Prereq>
                           <Prereq ok={Boolean(assessed)}>{t("admin.decision.prereqQuiz")}</Prereq>
+                          {evaluated && (
+                            <>
+                              <Prereq ok={evaluated.read === evaluated.total}>
+                                {t("admin.decision.prereqAnswers", { done: evaluated.read, total: evaluated.total })}
+                              </Prereq>
+                              <Prereq ok={evaluated.dangerous === 0}>{t("admin.decision.prereqNoDanger")}</Prereq>
+                            </>
+                          )}
                           {needsJustification && (
                             <Prereq ok={justificationOk}>{t("admin.decision.prereqJustification", { min: JUSTIFICATION_MIN })}</Prereq>
                           )}
@@ -693,39 +729,84 @@ function Fact({ label, value, ltr = false }: { label: string; value: string; ltr
 }
 
 /** The assessment as the reviewer reads it: every attempt, newest first, the
-    one this version was submitted with open. Right and wrong are said in
-    words and icons, never by colour alone. */
+    one this version was submitted with open. States are said in words and
+    icons, never by colour alone. */
 function Assessment({
   app,
   assessedId,
   locale,
   headingClass,
+  onEvaluate,
+  children,
 }: {
   app: Parameters<typeof submittedAssessment>[0];
   assessedId: string | null;
   locale: AppLocale;
   headingClass: string;
+  /** Saves the reading of one answer; null while nothing is under review. */
+  onEvaluate: ((questionId: string, mark: AnswerMark, note: string) => boolean) | null;
+  /** What to say when saving one failed. */
+  children: ReactNode;
 }) {
   const { t } = useTranslation();
+  const sentWith = (id: string) => {
+    const versions = app.snapshots.filter((s) => s.assessment?.id === id).map((s) => s.version);
+    return versions.length > 0 ? ` · ${t("admin.dossier.sentWith", { list: versions.join(", ") })}` : "";
+  };
+  const evaluated = evaluationProgress(app) !== null;
   return (
     <section aria-labelledby="d-quiz">
       <h2 id="d-quiz" tabIndex={-1} className={headingClass}>
         {t("admin.dossier.assessment")}
       </h2>
-      <p className="mt-1 max-w-[64ch] text-sm text-muted-foreground">{t("admin.dossier.assessmentNote")}</p>
+      {/* An attempt at the earlier questionnaire has nothing to evaluate. */}
+      {evaluated && <p className="mt-1 max-w-[64ch] text-sm text-muted-foreground">{t("admin.dossier.assessmentNote")}</p>}
+      {evaluated && app.status === "submitted" && <p className="mt-2 max-w-[64ch] text-sm font-medium text-foreground">{t("admin.dossier.startToEvaluate")}</p>}
+      {children}
       {app.quiz.length === 0 ? (
         <p className="mt-2 text-base text-muted-foreground">{t("admin.dossier.noQuiz")}</p>
       ) : (
         <ol className="mt-3 space-y-3">
           {[...app.quiz].reverse().map((attempt) => (
             <li key={attempt.id}>
-              <AttemptDetail
-                attempt={attempt}
+              <AttemptShell
                 number={app.quiz.indexOf(attempt) + 1}
-                versions={app.snapshots.filter((s) => s.assessment?.id === attempt.id).map((s) => s.version)}
                 open={attempt.id === assessedId}
-                locale={locale}
-              />
+                summary={
+                  attempt.kind === "open" ? (
+                    <EvaluationSummary app={app} attempt={attempt} />
+                  ) : (
+                    <span className={cn(!attempt.criticalOk && "font-semibold")}>
+                      {attempt.criticalOk
+                        ? t("admin.dossier.noCritical")
+                        : t("admin.dossier.criticalCount", { count: attempt.criticalMistakes.length })}
+                    </span>
+                  )
+                }
+                detail={
+                  <>
+                    {attempt.kind === "choice" && (
+                      <>
+                        <span className="tabular-nums">{t("admin.dossier.scoreLine", { score: t("admission.quiz.score", { score: attempt.score, total: QUIZ_LENGTH }) })}</span>
+                        {" · "}
+                      </>
+                    )}
+                    {formatDate(attempt.submittedAt.slice(0, 10), locale)} · {attempt.kind === "choice" ? t("admin.dossier.earlierQuestionnaire") : attempt.bankVersion}
+                    {sentWith(attempt.id)}
+                  </>
+                }
+              >
+                {attempt.kind === "open" ? (
+                  <OpenAnswers
+                    attempt={attempt}
+                    evaluations={app.evaluations[attempt.id] ?? {}}
+                    locale={locale}
+                    onEvaluate={attempt.id === assessedId ? onEvaluate : null}
+                  />
+                ) : (
+                  <ChoiceAnswers attempt={attempt} locale={locale} />
+                )}
+              </AttemptShell>
             </li>
           ))}
         </ol>
@@ -752,45 +833,133 @@ function Assessment({
   );
 }
 
-function AttemptDetail({
-  attempt,
-  number,
-  versions,
-  open,
-  locale,
-}: {
-  attempt: QuizAttempt;
-  number: number;
-  versions: number[];
-  open: boolean;
-  locale: AppLocale;
-}) {
+function EvaluationSummary({ app, attempt }: { app: Parameters<typeof submittedAssessment>[0]; attempt: OpenAttempt }) {
+  const { t } = useTranslation();
+  const marks = Object.values(app.evaluations[attempt.id] ?? {});
+  const dangerous = marks.filter((e) => e.mark === "dangerous").length;
+  return (
+    <span>
+      {t("admin.dossier.answersRead", { done: marks.length, total: attempt.questionIds.length })}
+      {dangerous > 0 && <span className="font-semibold"> · {t("admin.dossier.dangerousCount", { count: dangerous })}</span>}
+    </span>
+  );
+}
+
+/** One attempt, folded: what it is, then its answers. */
+function AttemptShell({ number, open, summary, detail, children }: { number: number; open: boolean; summary: ReactNode; detail: ReactNode; children: ReactNode }) {
   const { t } = useTranslation();
   return (
     <details open={open} className="group/attempt rounded-3xl bg-card shadow-card">
       <summary className="flex min-h-11 cursor-pointer list-none items-start justify-between gap-4 rounded-3xl px-5 py-4 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-        {/* ADM-R04: the critical mistakes first, the score after them. */}
         <span className="min-w-0 space-y-0.5">
           <span className="block text-base font-medium text-foreground">
-            {t("admin.dossier.attempt", { n: number })} ·{" "}
-            <span className={cn(!attempt.criticalOk && "font-semibold")}>
-              {attempt.criticalOk
-                ? t("admin.dossier.noCritical")
-                : t("admin.dossier.criticalCount", { count: attempt.criticalMistakes.length })}
-            </span>
+            {t("admin.dossier.attempt", { n: number })} · {summary}
           </span>
-          <span className="block text-sm text-muted-foreground">
-            <span className="tabular-nums">{t("admin.dossier.scoreLine", { score: t("admission.quiz.score", { score: attempt.score, total: QUIZ_LENGTH }) })}</span>
-            {" · "}
-            {formatDate(attempt.submittedAt.slice(0, 10), locale)} · {attempt.bankVersion}
-            {versions.length > 0 ? ` · ${t("admin.dossier.sentWith", { list: versions.join(", ") })}` : ""}
-          </span>
+          <span className="block text-sm text-muted-foreground">{detail}</span>
         </span>
         <ChevronDown
           className="mt-0.5 size-5 shrink-0 text-muted-foreground transition-transform duration-300 ease-move group-open/attempt:rotate-180 motion-reduce:transition-none"
           aria-hidden="true"
         />
       </summary>
+      {children}
+    </details>
+  );
+}
+
+const MARK_ICON = { satisfactory: Check, toClarify: MessageCircleQuestion, dangerous: AlertTriangle } as const;
+
+/** The ten written answers, in the applicant's own words and language, each
+    with its evaluation. */
+function OpenAnswers({
+  attempt,
+  evaluations,
+  locale,
+  onEvaluate,
+}: {
+  attempt: OpenAttempt;
+  evaluations: Record<string, AnswerEvaluation>;
+  locale: AppLocale;
+  onEvaluate: ((questionId: string, mark: AnswerMark, note: string) => boolean) | null;
+}) {
+  return (
+    <ol className="divide-y divide-border border-t border-border px-5">
+      {attempt.questionIds.map((qid, i) => (
+        <li key={qid} className="py-5">
+          <p id={`a-${attempt.id}-${qid}`} className="max-w-[64ch] text-base font-medium leading-snug text-foreground">
+            <span className="tabular-nums">{i + 1}.</span> {localized(getAssessmentQuestion(qid)?.text ?? null, locale)}
+          </p>
+          <p dir="auto" className="mt-2 max-w-[64ch] whitespace-pre-line break-words text-base leading-relaxed text-foreground">
+            {attempt.answers[i]}
+          </p>
+          <AnswerReading
+            labelledBy={`a-${attempt.id}-${qid}`}
+            evaluation={evaluations[qid] ?? null}
+            onEvaluate={onEvaluate && ((mark, note) => onEvaluate(qid, mark, note))}
+          />
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function AnswerReading({
+  labelledBy,
+  evaluation,
+  onEvaluate,
+}: {
+  labelledBy: string;
+  evaluation: AnswerEvaluation | null;
+  onEvaluate: ((mark: AnswerMark, note: string) => boolean) | null;
+}) {
+  const { t } = useTranslation();
+  const [note, setNote] = useState(evaluation?.note ?? "");
+  const saved = evaluation?.note ?? "";
+  if (!onEvaluate) {
+    if (!evaluation) return null;
+    const Icon = MARK_ICON[evaluation.mark];
+    return (
+      <div className="mt-3 text-sm text-foreground">
+        <p className="flex items-start gap-1.5 font-medium">
+          <Icon className={cn("mt-px size-4 shrink-0", evaluation.mark === "satisfactory" ? "text-success" : evaluation.mark === "dangerous" ? "text-destructive" : "text-muted-foreground")} aria-hidden="true" />
+          {t(`admin.answer.${evaluation.mark}`)}
+        </p>
+        {evaluation.note && (
+          <p dir="auto" className="mt-1 max-w-[64ch] whitespace-pre-line text-muted-foreground">
+            {evaluation.note}
+          </p>
+        )}
+      </div>
+    );
+  }
+  return (
+    <div className="mt-4">
+      <ChipGroup
+        labelledBy={labelledBy}
+        value={evaluation?.mark ?? null}
+        onChange={(mark) => onEvaluate(mark, note)}
+        options={ANSWER_MARKS.map((mark) => ({ value: mark, label: t(`admin.answer.${mark}`), icon: MARK_ICON[mark] }))}
+      />
+      <Disclosure compact open={evaluation !== null}>
+        <label className="block max-w-[64ch] pt-3">
+          <span className="text-sm font-medium text-foreground">{t("admin.answer.note")}</span>
+          <Textarea className="mt-1 min-h-[4.5rem]" rows={2} dir="auto" maxLength={NOTE_MAX} value={note} onChange={(e) => setNote(e.target.value)} />
+        </label>
+        {evaluation && note.trim() !== saved && (
+          <Button variant="outline" size="sm" className="mt-2" onClick={() => onEvaluate(evaluation.mark, note)}>
+            {t("admin.answer.saveNote")}
+          </Button>
+        )}
+      </Disclosure>
+    </div>
+  );
+}
+
+/** An attempt at the multiple-choice questionnaire that the written one
+    replaced: read-only history. */
+function ChoiceAnswers({ attempt, locale }: { attempt: ChoiceAttempt; locale: AppLocale }) {
+  const { t } = useTranslation();
+  return (
       <ol className="divide-y divide-border border-t border-border px-5">
         {attempt.questionIds.map((qid, i) => {
           const q = getQuestion(qid);
@@ -832,6 +1001,5 @@ function AttemptDetail({
           );
         })}
       </ol>
-    </details>
   );
 }

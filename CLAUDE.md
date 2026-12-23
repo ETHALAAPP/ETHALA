@@ -164,9 +164,20 @@ Direction: one account with **owner and sitter workspaces** (capabilities plus a
 `docs/ETHALA-1.3-PROGRESS.md` records the outcome; `docs/ETHALA-1.3-BACKEND-HANDOFF.md` the server rules. What to respect:
 
 - **Admission and publication are two lists** in `src/data/admission.ts`: `admissionRequirements` (five steps, `ADMISSION_STEPS`: personal, experience, care, assessment, identity — what blocks sending and approval) and `publicationRequirements` (`PUBLICATION_STEPS`: presentation, rates, availability — what blocks activation, via `canActivate`). Photo, headline, rates, durations and availability never block admission; bio, gallery and optional preferences never block activation.
-- **The assessment is not an exam.** No pass mark and no `passed` field (`data/quiz.ts`); completion is what is required. The first finished attempt is locked (`canStartAssessment`, `recordAttempt`); another attempt exists only against an admin grant (`Reassessment`, created by a correction naming « assessment »). Snapshots carry a copy of the assessed attempt. The applicant never sees a score, a correction or the right answers; the dossier shows them. Approving after a critical mistake needs a justification (`JUSTIFICATION_MIN`); the checklist item is `assessmentReviewed`.
+- **The assessment is not an exam** (its questions and its scoring were replaced in the pre-beta, see below). No pass mark and no `passed` field (`data/quiz.ts`); completion is what is required. The first finished attempt is locked (`canStartAssessment`, `recordAttempt`); another attempt exists only against an admin grant (`Reassessment`, created by a correction naming « assessment »). Snapshots carry a copy of the assessed attempt. The applicant never sees a score, a correction or the right answers; the dossier shows them. Approving after a critical mistake needs a justification (`JUSTIFICATION_MIN`); the checklist item is `assessmentReviewed`.
 - **Approval publishes nothing.** The sitter finishes the profile and activates it; the hub's stage (`sitterStage`) and its one primary action (`nextAction` + `guidedNextPath`) come from the domain, never from the screen. Guided screens use `useGuidedProgress` / `useReturnToDashboard(saved, { guided })` with the state the save returned.
 - Storage is v6 (v5 records migrate: snapshot attempt ids become copies, the publish consent is dropped, nothing approved is reopened). `e2e/lot20-ethala-13.mjs` covers 1.3; lots 05, 12 and 19 carry « Updated in ETHALA 1.3 » notes.
+
+## ETHALA pre-beta — assessment, health, private care (branch `ETHALA-PRE-BETA`)
+
+`docs/ETHALA-PRE-BETA.md` records the rules; `docs/ETHALA-PRE-BETA-BACKEND-HANDOFF.md` what a server must own. What to respect:
+
+- **The assessment is ten written answers** (`src/data/assessment-questions.ts`), the same for everyone, never with a suggested answer or a score. `quiz-bank.ts` and `ChoiceAttempt` only read old attempts: never offer them again. The team marks each answer; `answersAllowApproval` decides. Answers, marks and notes never reach a public profile.
+- **Vaccination and health** are `src/data/health.ts` and nothing else. An unanswered question is `unknown`: no migration or document may turn it into an answer. Which questions a species gets comes from there (`asksRabies`, `complementaryVaccines`).
+- **A complete sheet** is `publishGaps` / `requestGaps` (`src/data/pets.ts`), checked by the reducer too. Ask for missing answers with `SheetCompletion`; do not write another form.
+- **Private care** (`src/data/care-access.ts`): a request or a post carries a `SharedPet`, never the care details, the health record or a document. `privateCareFor` reads them live, only while the access is open. Never copy them into a request, a message or a notification.
+- **Matching** stays `compatibility()`; a new criterion is a reason there with its words in `compat.owner.*` and `compat.sitter.*`. A dog or cat declared not vaccinated against rabies is never offered.
+- `e2e/lot25-pre-beta.mjs` covers it end to end. Seeded animals are completed by `seedState`; pass `incomplete: true` for one saved before these questions.
 
 ## UX harmonisation (after ETHALA 1.5)
 

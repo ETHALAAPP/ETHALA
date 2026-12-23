@@ -83,13 +83,14 @@ import {
 } from "@/data/admission";
 import { DEMO_APPLICATIONS } from "@/data/demo-applications";
 import { restoreIdentity, type IdentityMaterials } from "@/data/identity-specimens";
-import type { QuizAttempt } from "@/data/quiz";
+import type { OpenAttempt } from "@/data/quiz";
 import { getDemoAdmin } from "@/data/admins";
 import { restoreModeration, type ReviewModeration } from "@/data/review-moderation";
-import { isCapability, REQUIRED_CAPABILITIES } from "@/data/types";
+import { MAX_TRAININGS, RESTRICTIONS, SANITARY_RULES, SITUATIONS, isCapability, type Declared, type ResidentAnimals } from "@/data/types";
 import { reviewEligibility, sitterAcceptsNewRequests, sitterMaySendProposals } from "@/data/eligibility";
-import { emptyCareConditions, feedingForOffer, restoreCareConditions } from "@/data/care-conditions";
-import { forSharing, restorePet, restorePhoto } from "@/data/pets";
+import { emptyCareConditions, legacyFoodProvided, restoreCareConditions } from "@/data/care-conditions";
+import { careConfirmable, forSharing, publishable, restorePet, restorePhoto, restoreSharedPet } from "@/data/pets";
+import { reconcileVaccination, restoreHealth, type HealthRecord } from "@/data/health";
 import { restoreRequestDraft, type RequestDraft } from "@/data/request-draft";
 import { canClarify, restoreThread, type ClarificationMessage } from "@/data/clarification";
 import {
@@ -114,15 +115,20 @@ import {
 
     Pets need no version branch of their own: `restorePet` reads every shape
     ETHALA has shipped and runs on every path that reaches `restore`. */
-const STORAGE_VERSION = 6;
+const STORAGE_VERSION = 7;
 
 /** Versions whose records this build can read in full.
  *
  * v2 differs from v3 only in the pet shape, which `restorePet` normalises, so
  * a v2 record is upgraded on read rather than thrown away. Anything outside
  * this list is discarded — see `loadState`. */
-const READABLE_VERSIONS: readonly number[] = [2, 3, 4, 5, 6];
-/* v6 (ETHALA 1.3): admission separated from activation. Attempts are
+const READABLE_VERSIONS: readonly number[] = [2, 3, 4, 5, 6, 7];
+/* v7 (pre-beta): written answers replace the multiple-choice assessment
+   (older attempts are kept and stay readable), animals carry a vaccination
+   declaration and a health record, sitters say what they accept today and
+   what they require for health. Every new answer reads « not answered » on
+   an older record: a migration never declares anything.
+   v6 (ETHALA 1.3): admission separated from activation. Attempts are
    assessments (no `passed`), the snapshot copies the assessed attempt, an
    application carries the reassessments an administrator granted, the
    « publish on approval » authorisation is gone and the checklist reads
@@ -297,6 +303,10 @@ export const INITIAL_STATE: DemoState = {
   reviewModeration: {},
 };
 
+/** One « not answered » per key. */
+const unanswered = <K extends string>(keys: readonly K[]) =>
+  Object.fromEntries(keys.map((key) => [key, "unknown"])) as Record<K, "unknown">;
+
 export function emptySitterProfile(id: string): SitterProfile {
   return {
     id,
@@ -310,12 +320,7 @@ export function emptySitterProfile(id: string): SitterProfile {
     experience: {
       years: 0,
       species: [],
-      puppiesKittens: "unknown",
-      seniors: "unknown",
-      specialNeeds: "unknown",
-      oralMedication: "unknown",
-      multipleAnimals: "unknown",
-      reactiveAnimals: "unknown",
+      ...unanswered(SITUATIONS),
       paidBefore: "unknown",
       volunteered: "unknown",
     },
@@ -326,7 +331,12 @@ export function emptySitterProfile(id: string): SitterProfile {
       detail: { fr: "", en: "", ar: "" },
       years: null,
       canEvidence: "unknown",
+      firstAid: "unknown",
+      trainings: [],
     },
+    accepts: unanswered(SITUATIONS),
+    restrictions: [],
+    sanitary: unanswered(SANITARY_RULES),
     services: [],
     rates: {},
     foodProvided: null,
@@ -342,6 +352,7 @@ export function emptySitterProfile(id: string): SitterProfile {
       type: null,
       outdoor: null,
       residentPets: [],
+      hostsOthers: "unknown",
       canSeparateAnimals: "unknown",
       secureAccess: "unknown",
       conditions: null,
@@ -360,6 +371,8 @@ export type DemoAction =
   | { type: "setWorkspace"; workspace: Workspace }
   | { type: "setNeed"; patch: Partial<OwnerNeed> }
   | { type: "savePet"; pet: Pet }
+  /** « Carnet de santé », saved on its own from the animal's sheet. */
+  | { type: "saveHealth"; petId: string; health: HealthRecord }
   | { type: "removePet"; id: string }
   | { type: "setAccount"; account: DemoAccount }
   | { type: "setAccountPlace"; place: GivenPlace }
@@ -380,7 +393,7 @@ export type DemoAction =
   /* ETHALA 1.2 — the admission application */
   | { type: "saveApplicationGeneral"; patch: Partial<GeneralInfo> }
   | { type: "setApplicationIdentity"; identity: IdentityMaterials }
-  | { type: "addQuizAttempt"; attempt: QuizAttempt }
+  | { type: "addQuizAttempt"; attempt: OpenAttempt }
   | { type: "setAcknowledgments"; patch: Partial<Acknowledgments> }
   | { type: "submitApplication"; at: string }
   | { type: "withdrawApplication"; at: string }
@@ -415,6 +428,23 @@ export type DemoAction =
   | { type: "blockSitter"; id: string }
   | { type: "unblockSitter"; id: string }
   | { type: "reset" };
+
+/**
+ * An animal's sheet, updated — and with it the vaccination a sitter is still
+ * deciding on. A request keeps the copy it was sent with; its health summary
+ * alone follows the owner while nobody has answered, because a sitter must
+ * not accept on a vaccination or a reminder date the owner has corrected.
+ */
+function withPet(state: DemoState, pet: Pet): DemoState {
+  const { vaccination, shared } = forSharing(pet);
+  const refresh = (copy: CareRequest["pet"]) => ({ ...copy, vaccination, shared }) as CareRequest["pet"];
+  return {
+    ...state,
+    pets: state.pets.map((p) => (p.id === pet.id ? pet : p)),
+    requests: state.requests.map((r) => (r.status === "pending" && r.pet.id === pet.id ? { ...r, pet: refresh(r.pet) } : r)),
+    posts: state.posts.map((p) => (p.status === "open" && p.petId === pet.id ? { ...p, pet: refresh(p.pet) } : p)),
+  };
+}
 
 export function reducer(state: DemoState, action: DemoAction): DemoState {
   switch (action.type) {
@@ -455,11 +485,22 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
       return state.need === EMPTY_NEED ? state : { ...state, need: EMPTY_NEED };
 
     case "savePet": {
-      const exists = state.pets.some((p) => p.id === action.pet.id);
-      return {
-        ...state,
-        pets: exists ? state.pets.map((p) => (p.id === action.pet.id ? action.pet : p)) : [...state.pets, action.pet],
-      };
+      const stored = state.pets.find((p) => p.id === action.pet.id);
+      if (!stored) return { ...state, pets: [...state.pets, action.pet] };
+      /* The sheet's form does not own « Carnet de santé », which is saved on
+         its own (`saveHealth`): an older copy of it is never written back. */
+      return withPet(state, {
+        ...action.pet,
+        health: stored.health,
+        vaccination: reconcileVaccination(action.pet.species, action.pet.vaccination, stored.health),
+      });
+    }
+
+    case "saveHealth": {
+      const pet = state.pets.find((p) => p.id === action.petId);
+      if (!pet) return state;
+      const health = restoreHealth(action.health, pet.species);
+      return withPet(state, { ...pet, health, vaccination: reconcileVaccination(pet.species, pet.vaccination, health) });
     }
 
     case "removePet":
@@ -512,6 +553,9 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
          (ETHALA 1.2) — checked here too, so a direct URL or a stale tab
          cannot send one to a suspended, hidden or unapproved profile. */
       if (!sitterAcceptsNewRequests(state, action.request.sitterId)) return state;
+      /* The sitter's acceptance confirms the care, so the vaccination and
+         « Détails de garde » are complete before it is even sent. */
+      if (!careConfirmable(state.pets, action.request.pet.id)) return state;
       return {
         ...state,
         requests: [action.request, ...state.requests],
@@ -613,7 +657,12 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
          second decision, but a second tab still showing the buttons could
          have flipped an acceptance into a refusal (Audit 1.3.1 A-19). */
       /* Nor once its dates are past: nothing can come of it any more. */
-      if (!state.requests.some((r) => r.id === action.id && requestAwaitsSitter(r, toISODate(today())))) return state;
+      {
+        const request = state.requests.find((r) => r.id === action.id && requestAwaitsSitter(r, toISODate(today())));
+        if (!request) return state;
+        /* A request sent before the care details were asked waits for them. */
+        if (action.status === "accepted" && !careConfirmable(state.pets, request.pet.id)) return state;
+      }
       return {
         ...state,
         requests: state.requests.map((r) =>
@@ -650,6 +699,10 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
 
     case "publishPost":
       if (!validPostCare(action.post.pet.species, action.post.careType, action.post.dates, toISODate(today()))) return state;
+      /* Every sitter reads the vaccination and the need for a treatment
+         before proposing: an animal saved before those questions existed is
+         completed first. */
+      if (!publishable(state.pets, action.post.petId)) return state;
       /* Idempotent on the id the confirmation screen minted once, so a second
          tap — or a second tab replaying the same confirmation — cannot
          publish the same request twice (§13.2). */
@@ -748,6 +801,8 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
           proposals: state.proposals.map((p) => (p.id === target.id ? { ...p, status: "declined", respondedAt: at } : p)),
         };
       }
+      /* Accepting confirms the care: « Détails de garde » are complete. */
+      if (!careConfirmable(state.pets, post.petId)) return state;
       /* ONE acceptance per post, in one write: the post closes, and every
          other proposal still waiting is told it was not retained (§14.3). */
       return {
@@ -879,14 +934,12 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
       const sitter = state.sitter;
       if (!sitter) return state;
       const profile = { ...sitter.profile, ...action.patch };
-      const feeding = feedingForOffer(profile.care.feeding, profile.foodProvided);
       const next: DemoState = {
         ...state,
         sitter: {
           ...sitter,
           profile: {
             ...profile,
-            care: feeding === profile.care.feeding ? profile.care : { ...profile.care, feeding },
             publicLocation: action.patch.publicLocation === undefined
               ? sitter.profile.publicLocation
               : restoreSitterPlace(action.patch.publicLocation),
@@ -1013,7 +1066,7 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
             ) as SitterProfile["rates"],
             maxAnimals: before.maxAnimals,
             housing: before.housing,
-            care: { ...before.care, feeding: feedingForOffer(before.care.feeding, sitter.profile.foodProvided) },
+            care: before.care,
           },
         },
       };
@@ -1263,7 +1316,11 @@ function restoreSitter(value: unknown): SitterWorkspace | null {
     ],
     experience: restoreExperience(profile.experience, empty.experience),
     serviceDurations: restoreDurations(profile.serviceDurations),
-    foodProvided: typeof profile.foodProvided === "boolean" ? profile.foodProvided : null,
+    foodProvided:
+      typeof profile.foodProvided === "boolean" ? profile.foodProvided : legacyFoodProvided((profile.care as unknown as Record<string, unknown> | undefined)?.feeding),
+    accepts: restoreDeclared(profile.accepts, SITUATIONS),
+    restrictions: RESTRICTIONS.filter((r) => Array.isArray(profile.restrictions) && profile.restrictions.includes(r)),
+    sanitary: restoreDeclared(profile.sanitary, SANITARY_RULES),
     professional: {
       ...empty.professional,
       ...(profile.professional ?? {}),
@@ -1271,8 +1328,18 @@ function restoreSitter(value: unknown): SitterWorkspace | null {
          string reaching `localized()` returns undefined and renders "undefined"
          on the sitter's own profile, so it is normalised rather than trusted. */
       detail: normaliseLocalized(profile.professional?.detail, empty.professional.detail),
+      firstAid: declaredOf(profile.professional?.firstAid),
+      trainings: (Array.isArray(profile.professional?.trainings) ? (profile.professional.trainings as unknown[]) : [])
+        .map((line) => normaliseLocalized(line, asLocalized("")))
+        .filter((l) => l.en.trim() || l.fr.trim() || l.ar.trim())
+        .slice(0, MAX_TRAININGS),
     },
-    housing: { ...empty.housing, ...(profile.housing ?? {}) },
+    housing: {
+      ...empty.housing,
+      ...profile.housing,
+      residentPets: restoreResidents(profile.housing.residentPets),
+      hostsOthers: declaredOf(profile.housing.hostsOthers),
+    },
     /* Validated field by field, and handed the retired 1.1 `careMethods` so a
        draft written before §57 keeps what can be carried forward. */
     care: restoreCareConditions(
@@ -1289,7 +1356,6 @@ function restoreSitter(value: unknown): SitterWorkspace | null {
      approved), and it stops being public until an administrator approves
      it. Its declarations are all kept. */
   const storedApplication = restoreApplication(workspace.application, restored.id);
-  restored.care.feeding = feedingForOffer(restored.care.feeding, restored.foodProvided);
   let application = storedApplication ?? migratedApplication(restored.id, workspace.published === true, new Date().toISOString());
   /* A snapshot's profile is read with the same rules as the live one (a
      snapshot missing `care` would otherwise crash the comparison). An
@@ -1320,6 +1386,24 @@ function restoreSitter(value: unknown): SitterWorkspace | null {
   };
 }
 
+const declaredOf = (value: unknown): Declared => (value === "yes" || value === "no" ? value : "unknown");
+
+function restoreDeclared<K extends string>(value: unknown, keys: readonly K[]): Record<K, Declared> {
+  const raw = isObject(value) ? value : {};
+  return Object.fromEntries(keys.map((key) => [key, declaredOf(raw[key])])) as Record<K, Declared>;
+}
+
+export function restoreResidents(value: unknown): ResidentAnimals[] {
+  const seen = new Set<Species>();
+  return (Array.isArray(value) ? value : []).flatMap((raw) => {
+    if (!isObject(raw) || !isSpecies(raw.species) || seen.has(raw.species)) return [];
+    const { count } = raw;
+    if (typeof count !== "number" || !Number.isInteger(count) || count < 1 || count > 99) return [];
+    seen.add(raw.species);
+    return [{ species: raw.species, count, vaccinated: declaredOf(raw.vaccinated) }];
+  });
+}
+
 /** Capability answers out of storage: a known answer is kept, anything else
     is « not answered » — never promoted to a declaration (ETHALA 1.2). */
 function restoreExperience(value: unknown, empty: SitterProfile["experience"]): SitterProfile["experience"] {
@@ -1327,8 +1411,9 @@ function restoreExperience(value: unknown, empty: SitterProfile["experience"]): 
   const out = { ...empty };
   if (typeof value.years === "number" && Number.isInteger(value.years) && value.years >= 0 && value.years <= 80) out.years = value.years;
   if (Array.isArray(value.species)) out.species = value.species.filter(isSpecies);
-  for (const key of REQUIRED_CAPABILITIES) out[key] = isCapability(value[key]) ? value[key] : "unknown";
-  out.volunteered = value.volunteered === "yes" || value.volunteered === "no" ? value.volunteered : "unknown";
+  for (const key of SITUATIONS) out[key] = isCapability(value[key]) ? value[key] : "unknown";
+  out.paidBefore = declaredOf(value.paidBefore);
+  out.volunteered = declaredOf(value.volunteered);
   return out;
 }
 
@@ -1392,7 +1477,7 @@ function restoreAccount(value: unknown): DemoAccount | null {
 /** One published request, validated like a direct one: an animal (re-shared
     without its care plan), whole dates, a known service, status and place. */
 function restorePost(raw: Record<string, unknown>): CarePost[] {
-  const pet = restorePet(isObject(raw.pet) ? { care: {}, ...raw.pet } : null);
+  const pet = restoreSharedPet(raw.pet);
   const dates = raw.dates as Partial<DateRange> | undefined;
   if (!pet || typeof raw.id !== "string" || !raw.id) return [];
   if (!isObject(dates) || !isISODate(dates.start) || !isISODate(dates.end) || dates.start > dates.end) return [];
@@ -1408,7 +1493,7 @@ function restorePost(raw: Record<string, unknown>): CarePost[] {
       id: raw.id,
       createdAt,
       updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : createdAt,
-      pet: forSharing(pet),
+      pet,
       petId: typeof raw.petId === "string" ? raw.petId : null,
       careType: raw.careType as CareType,
       dates: { start: dates.start, end: dates.end },
@@ -1468,7 +1553,7 @@ function restoreNeed(value: unknown): OwnerNeed {
  * plan. A request with no usable animal, sitter, dates or status is dropped.
  */
 function restoreRequest(raw: Record<string, unknown>): CareRequest[] {
-  const pet = restorePet(isObject(raw.pet) ? { care: {}, ...raw.pet } : null);
+  const pet = restoreSharedPet(raw.pet);
   const dates = raw.dates as Partial<DateRange> | undefined;
   const status = raw.status;
   if (!pet || typeof raw.id !== "string" || typeof raw.sitterId !== "string") return [];
@@ -1482,7 +1567,7 @@ function restoreRequest(raw: Record<string, unknown>): CareRequest[] {
   return [
     {
       ...(raw as unknown as CareRequest),
-      pet: forSharing(pet),
+      pet,
       dates: { start: dates.start, end: dates.end },
       status: status as RequestStatus,
       cancelledBy: raw.cancelledBy === "owner" || raw.cancelledBy === "sitter" ? raw.cancelledBy : undefined,

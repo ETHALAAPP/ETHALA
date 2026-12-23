@@ -28,6 +28,7 @@ export default function ConfirmAction({
   destructive = false,
   className,
   focusAfter,
+  disabled,
 }: {
   trigger: React.ReactNode;
   title: string;
@@ -37,6 +38,7 @@ export default function ConfirmAction({
   variant?: "default" | "surface" | "ghost" | "outline";
   destructive?: boolean;
   className?: string;
+  disabled?: boolean;
   /** Where focus goes once confirmed, when the trigger itself disappears
       with what it did (the owner's « Garde effectuée » makes the review
       appear). Null — the action did not happen — keeps the usual return. */
@@ -47,7 +49,7 @@ export default function ConfirmAction({
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button type="button" variant={variant} className={cn(destructive && "text-destructive hover:text-destructive", className)}>
+        <Button type="button" variant={variant} disabled={disabled} className={cn(destructive && "text-destructive hover:text-destructive", className)}>
           {trigger}
         </Button>
       </AlertDialogTrigger>

@@ -1,4 +1,6 @@
 import { after, describe, test } from "node:test";
+import { forSharing } from "@/data/pets";
+import { completePet } from "./fixtures";
 import assert from "node:assert/strict";
 
 import { awaitingReplyFrom, newMessage, restoreThread } from "@/data/clarification";
@@ -9,7 +11,7 @@ const request: CareRequest = {
   id: "r1",
   createdAt: "2026-01-01T00:00:00Z",
   sitterId: "me",
-  pet: { id: "p", name: "Rex", age: "", sex: "unknown", notes: "", species: "dog", details: { size: "medium", neutered: "unknown", goodWithDogs: "unknown", goodWithCats: "unknown", goodWithChildren: "unknown", walksPerDay: null, leashNotes: "" } },
+  pet: forSharing(completePet("p", "dog", { name: "Rex" })),
   careType: "boarding",
   dates: { start: "2030-01-01", end: "2030-01-03" },
   communeCode: null,
@@ -31,7 +33,10 @@ describe("request transitions", () => {
     assert.equal(awaitingReplyFrom(r), "owner");
   });
   test("only accept / decline change the status", () => {
-    const accepted = reducer(withRequest, { type: "respondToRequest", id: "r1", status: "accepted" });
+    /* Updated in pre-beta: accepting confirms the care, so the owner's sheet
+       for this animal has to be complete — not while it is not. */
+    assert.equal(reducer(withRequest, { type: "respondToRequest", id: "r1", status: "accepted" }), withRequest);
+    const accepted = reducer({ ...withRequest, pets: [completePet("p", "dog")] }, { type: "respondToRequest", id: "r1", status: "accepted" });
     assert.equal(accepted.requests[0].status, "accepted");
     assert.ok(accepted.requests[0].respondedAt);
   });

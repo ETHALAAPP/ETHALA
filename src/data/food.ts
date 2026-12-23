@@ -2,9 +2,8 @@ import type { SitterProfile } from "@/data/types";
 
 /** Whether the sitter supplies the animal's food — the one three-state answer
     the map cartouche, the list row and the profile all read (ETHALA 1.5,
-    Gate B). The sitter's declaration (`foodProvided`) wins; without one, the
-    feeding plan answers; with neither, it is « non renseigné ». An unknown is
-    never drawn or worded as « non fournie ». */
+    Gate B). The one question is `foodProvided`; without an answer it is
+    « non renseigné », never drawn or worded as « non fournie ». */
 export type FoodOffer = "provided" | "notProvided" | "unspecified";
 
 export const FOOD_LABEL_KEY: Readonly<Record<FoodOffer, string>> = {
@@ -13,9 +12,8 @@ export const FOOD_LABEL_KEY: Readonly<Record<FoodOffer, string>> = {
   unspecified: "ethala14.food.unspecified",
 };
 
-export function foodOffer(sitter: Pick<SitterProfile, "foodProvided" | "care">): FoodOffer {
-  const declared = sitter.foodProvided ?? (sitter.care.feeding ? sitter.care.feeding === "sitterProvides" : null);
-  if (declared === true) return "provided";
-  if (declared === false) return "notProvided";
+export function foodOffer(sitter: Pick<SitterProfile, "foodProvided">): FoodOffer {
+  if (sitter.foodProvided === true) return "provided";
+  if (sitter.foodProvided === false) return "notProvided";
   return "unspecified";
 }

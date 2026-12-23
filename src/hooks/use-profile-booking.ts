@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { hasSession } from "@/data/navigation";
 import type { CareRequest, CareType, SitterProfile } from "@/data/types";
+import { requestGaps } from "@/data/pets";
 import { useDemo } from "@/state/demo/context";
 import { clearDraft, saveDraftFields, useDraftField } from "./use-form-draft";
 import { useRequestWhen } from "./use-request-when";
@@ -91,12 +92,15 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
     ));
   }, [open]);
 
-  const preview = account && when.ready && when.careType && when.period && pets.selected
+  /* The sitter's acceptance confirms the care: the animal's vaccination and
+     care details are complete before the request can be reviewed and sent. */
+  const incomplete = !!pets.selected && requestGaps(pets.selected.pet).length > 0;
+  const preview = account && when.ready && when.careType && when.period && pets.selected && !incomplete
     ? requestPreview(sitter, account, when.criteria, when.careType, when.period, pets.selected.pet)
     : null;
   const accessible: BookingStep = !when.ready || !account ? 0 : preview && !editing ? 2 : 1;
   const current = Math.min(step, accessible) as BookingStep;
-  const blockedReason = !when.ready ? "booking.needsDates" : !account ? "booking.login" : "booking.needsPet";
+  const blockedReason = !when.ready ? "booking.needsDates" : !account ? "booking.login" : incomplete ? "booking.needsSheet" : "booking.needsPet";
   const draft = new URLSearchParams(when.draftSearch);
   if (account && pets.resolvedPetId) draft.set("pet", pets.resolvedPetId);
   else draft.delete("pet");
@@ -230,5 +234,5 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
 
   return { when, open, started, current, direction, accessible, blockedReason, locked: locked !== null && locked > accessible,
     panel, start, minimize, go, advance, send, receipt, preview, save, pets, choosePet, editing, setEditing: editPet,
-    addAnimal, draftFailed };
+    addAnimal, draftFailed, incomplete };
 }

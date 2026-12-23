@@ -16,11 +16,14 @@ import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import NeedTagsField from "@/components/health/NeedTagsField";
+import VaccinationFields from "@/components/health/VaccinationFields";
 import { classificationOf, OTHER_CATEGORY_MAX } from "@/data/animal-catalogue";
+import { EMPTY_VACCINATION, vaccinationAnswered, vaccinationConcerns } from "@/data/health";
 import { useSave } from "@/hooks/use-save";
 import type { BookingOrigin } from "@/data/booking-animal";
 import {
-  ANIMAL_DRAFT_SCOPE, categoryAnswered, draftAge, draftCategory, petFromDraft, useAnimalDraft, type AnimalDraft,
+  ANIMAL_DRAFT_SCOPE, categoryAnswered, draftAge, draftCategory, draftNeedTags, draftVaccination, petFromDraft, useAnimalDraft, type AnimalDraft,
 } from "@/pages/owner/need/animal-draft";
 
 const sexes = ["female", "male", "unknown"] as const;
@@ -43,7 +46,7 @@ export default function AnimalCreation({ closing, close, created, exitRef, origi
   const [confirmExit, setConfirmExit] = useState(false);
   const [draftFailed, setDraftFailed] = useState(false);
   function requestClose() {
-    if (!draft.category && !draft.otherCategory && !draft.name.trim() && !draft.ageMode && !draft.sex && !draft.photo && !draft.notes && !draft.needs) return close();
+    if (!draft.category && !draft.otherCategory && !draft.name.trim() && !draft.ageMode && !draft.sex && !draft.photo && !draft.rabies && !draft.otherVaccines && !draft.notes && !draft.needTags.length && !draft.needs) return close();
     setDraftFailed(false);
     setConfirmExit(true);
   }
@@ -60,28 +63,39 @@ export default function AnimalCreation({ closing, close, created, exitRef, origi
   const completed = useRef(false);
   const retryNothing = useRef(false);
   const category = draftCategory(draft);
-  const titles = [t("needFlow.pet.addTitle"), t("needFlow.about.nameTitle"), t("needFlow.about.ageTitle"),
-    t("pets.sexLabel"), t("needFlow.about.photoTitle"), t("needFlow.needs.title")];
-  const total = titles.length;
-  const limit = !categoryAnswered(draft) ? 1 : !draft.name.trim() ? 2 : total;
+  /* The vaccination step exists for the species it concerns, and while the
+     animal is not chosen yet, so the count does not grow for most owners. */
+  const asksVaccination = !category || vaccinationConcerns(category);
+  const steps = ["animal", "name", "age", "sex", "photo", ...(asksVaccination ? ["vaccination"] : []), "needs"] as const;
+  const titles: Record<string, string> = {
+    animal: t("needFlow.pet.addTitle"), name: t("needFlow.about.nameTitle"), age: t("needFlow.about.ageTitle"),
+    sex: t("pets.sexLabel"), photo: t("needFlow.about.photoTitle"), vaccination: t("vaccination.title"), needs: t("needFlow.needs.title"),
+  };
+  const total = steps.length;
+  const vaccination = category ? draftVaccination(draft, category) : EMPTY_VACCINATION;
+  const vaccinated = !category || vaccinationAnswered(category, vaccination);
+  const needTags = draftNeedTags(draft);
+  /* No step past an unanswered mandatory question, even from a stored draft. */
+  const limit = !categoryAnswered(draft) ? 1 : !draft.name.trim() ? 2 : vaccinated ? total : steps.indexOf("vaccination") + 1;
   const current = Math.max(1, Math.min(limit, Math.trunc(draft.panelStep)));
+  const step = steps[current - 1];
   const classification = classificationOf(category);
-  const choosingKind = current === 1 && draft.panelKind && category && category !== "other" && classification;
+  const choosingKind = step === "animal" && draft.panelKind && category && category !== "other" && classification;
   const validKind = !draft.kindOther || draft.kindOther.trim().length >= 2;
   // The breed is required: a listed breed, the owner's own words, or « Je ne sais pas ».
   const kindAnswered = draft.kindMode === "listed" ? !!draft.kindId
     : draft.kindMode === "other" ? draft.kindOther.trim().length >= 2
     : draft.kindMode === "unknown";
   const ready = choosingKind ? kindAnswered
-    : current === 1 ? categoryAnswered(draft) && validKind
-    : current === 2 ? !!draft.name.trim()
+    : step === "animal" ? categoryAnswered(draft) && validKind
+    : step === "name" ? !!draft.name.trim()
     // Age needs an answer: an age typed in, « Âge approximatif » or « Je ne connais pas son âge ».
-    : current === 3 ? draftAge(draft) !== null
-    : current === 4 ? sexes.some(sex => sex === draft.sex)
-    : current === 5 ? !!draft.photo && !photoBusy
+    : step === "age" ? draftAge(draft) !== null
+    : step === "sex" ? sexes.some(sex => sex === draft.sex)
+    : step === "photo" ? !!draft.photo && !photoBusy
+    : step === "vaccination" ? vaccinated
     // Last step: save with written needs; « Rien à signaler » is the other way out.
-    : current === total ? (!!draft.notes.trim() || draft.needs === "nothing") && !photoBusy
-    : !photoBusy;
+    : (!!draft.notes.trim() || needTags.length > 0 || draft.needs === "nothing") && !photoBusy;
   const update = (patch: Partial<AnimalDraft>) => setDraft(previous => ({ ...previous, ...patch }));
   const back = () => {
     if (choosingKind) return update({ panelKind: false });
@@ -90,7 +104,7 @@ export default function AnimalCreation({ closing, close, created, exitRef, origi
     update({ panelStep: current - 1 });
   };
 
-  function advance(nothing = draft.needs === "nothing" && !draft.notes.trim()) {
+  function advance(nothing = draft.needs === "nothing") {
     if (!ready || completed.current) return;
     // The category leads straight to its breed (still optional) before the name.
     if (current === 1 && classification && category !== "other" && !choosingKind) return update({ panelKind: true });
@@ -111,35 +125,36 @@ export default function AnimalCreation({ closing, close, created, exitRef, origi
   return (
     <PanelFlow.Provider value={{ back }}>
       <FlowScreen
-        stepKey={choosingKind ? "kind" : String(current)}
+        stepKey={choosingKind ? "kind" : step}
         progress={{ current, total, label: t("register.progress", { current, total }) }}
-        title={titles[current - 1]}
-        intro={choosingKind ? t(`needFlow.breed.question.${classification}`) : current === 1 ? t("needFlow.pet.addQuestion") : current === 6 ? t("needFlow.needs.question") : undefined}
+        title={titles[step]}
+        intro={choosingKind ? t(`needFlow.breed.question.${classification}`) : step === "animal" ? t("needFlow.pet.addQuestion")
+          : step === "vaccination" ? t("vaccination.intro") : step === "needs" ? t("needFlow.needs.question") : undefined}
         introId="creation-question"
-        titleAdornment={current === 6 && <InfoTip topic={titles[5]}>{t("needFlow.needs.info")}</InfoTip>}
+        titleAdornment={step === "needs" && <InfoTip topic={titles.needs}>{t("needFlow.needs.info")}</InfoTip>}
         action={<Button form={formId} size="lg" type="submit" disabled={!ready}>
           {current === total ? t(origin ? "needFlow.about.createAndResume" : "pets.save") : t("common.continue")}
         </Button>}
-        secondaryAction={current === 5 && !draft.photo ? (
+        secondaryAction={step === "photo" && !draft.photo ? (
           <Button size="lg" type="button" variant="surface" disabled={photoBusy}
             onClick={() => update({ panelStep: current + 1 })}>
             {t("needFlow.about.skipPhoto")}
           </Button>
-        ) : current === total && (
+        ) : step === "needs" && (
           /* A choice, not a shortcut: it selects « nothing to report » and
              « Enregistrer » saves it. Typing a need unselects it. */
           <Button size="lg" type="button" variant="surface" aria-pressed={draft.needs === "nothing"}
             className={draft.needs === "nothing" ? "bg-primary-soft text-primary shadow-[inset_0_0_0_1.5px_hsl(var(--primary))] hover:bg-primary-soft" : undefined}
-            onClick={() => update(draft.needs === "nothing" ? { needs: "" } : { needs: "nothing", notes: "" })}>
+            onClick={() => update(draft.needs === "nothing" ? { needs: "" } : { needs: "nothing", notes: "", needTags: [] })}>
             {/* The filter chips' motion: the check slides in, the label glides, the width holds. */}
             <ChipContent selected={draft.needs === "nothing"}>{t("needFlow.needs.nothing")}</ChipContent>
           </Button>
         )}
       >
         <form id={formId} onSubmit={event => { event.preventDefault(); advance(); }} className="space-y-5">
-          {current === 1 && !choosingKind && <>
+          {step === "animal" && !choosingKind && <>
             <AnimalGridSingle labelledBy="creation-question" value={category}
-              onChange={value => update({ category: value ?? "", kindId: "", kindOther: "", kindMode: "" })} />
+              onChange={value => update({ category: value ?? "", kindId: "", kindOther: "", kindMode: "", rabies: "", otherVaccines: "", vaccineIds: [] })} />
             {category === "other" ? (
               <FieldShell label={t("needFlow.pet.otherLabel")} help={t("needFlow.pet.otherHelp")}>
                 {({ id, describedBy }) => <Input autoFocus id={id} aria-describedby={describedBy} autoComplete="off"
@@ -154,22 +169,31 @@ export default function AnimalCreation({ closing, close, created, exitRef, origi
               onChange={({ kindId, kindOther, mode }) => update({ kindId: kindId ?? "", kindOther, kindMode: mode ?? "" })} />
             {!validKind && <p role="alert" className="text-sm text-destructive">{t("needFlow.breed.otherRequired")}</p>}
           </>}
-          {current === 2 && (
+          {step === "name" && (
             <FieldShell label={t("needFlow.about.nameQuestion")}>
               {({ id }) => <Input id={id} autoComplete="off" maxLength={40} value={draft.name}
                 onChange={e => update({ name: e.target.value })} />}
             </FieldShell>
           )}
-          {current === 3 && <AgeField requireBoth label={t("needFlow.about.ageQuestion")}
+          {step === "age" && <AgeField requireBoth label={t("needFlow.about.ageQuestion")}
             value={{ mode: draft.ageMode, years: draft.ageYears, months: draft.ageMonths }}
             onChange={age => update({ ageMode: age.mode, ageYears: age.years, ageMonths: age.months })} />}
-          {current === 4 && <ChipGroup label={t("pets.sexLabel")} value={draft.sex || null}
+          {step === "sex" && <ChipGroup label={t("pets.sexLabel")} value={draft.sex || null}
             options={sexes.map(value => ({ value, label: t(`pets.sex.${value}`) }))}
             onChange={sex => update({ sex })} />}
-          {current === 5 && category && <PhotoField label={t("needFlow.about.photoLabel")} value={draft.photo || null} onBusyChange={setPhotoBusy}
+          {step === "photo" && category && <PhotoField label={t("needFlow.about.photoLabel")} value={draft.photo || null} onBusyChange={setPhotoBusy}
             onChange={photo => update({ photo: photo ?? "" })}
             placeholder={<AnimalPortrait species={category} className="size-full opacity-70 grayscale-[30%]" />} />}
-          {current === 6 && <div>
+          {step === "vaccination" && category && <>
+            <VaccinationFields species={category} value={vaccination} onChange={next => update({
+              rabies: next.rabies === "unknown" ? "" : next.rabies,
+              otherVaccines: next.others === "unknown" ? "" : next.others,
+              vaccineIds: next.otherIds,
+            })} />
+            <p className="text-sm text-muted-foreground">{t("vaccination.declaredHint")}</p>
+          </>}
+          {step === "needs" && <div>
+            <div className="mb-4"><NeedTagsField value={needTags} onChange={tags => update({ needTags: tags, needs: "" })} /></div>
             <Textarea aria-labelledby="creation-question" aria-describedby="creation-privacy" rows={6} maxLength={1000}
               value={draft.notes} placeholder={t("needFlow.needs.placeholder")} onChange={e => update({ notes: e.target.value, needs: "" })} />
             <p id="creation-privacy" className="mt-2 px-1 text-sm text-muted-foreground">{t("needFlow.needs.privacy")}</p>

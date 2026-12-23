@@ -37,6 +37,13 @@ for (const width of [1318, 390]) {
   await form.getByRole("radio", { name: "Mâle", exact: true }).click();
   await next();
   await creation.getByText("Ignorer", { exact: true }).click();
+  /* Pre-beta: the vaccination step comes before the needs. */
+  for (const question of await form.locator("[data-vaccination]").all()) {
+    await question.waitFor();
+    await question.getByRole("radio", { name: "Oui", exact: true }).click();
+  }
+  await form.getByRole("checkbox", { name: "Je ne sais pas lesquelles" }).click();
+  await next();
   await form.locator("textarea").fill("Promenade le matin");
   await creation.getByRole("button", { name: "Créer et poursuivre ma demande" }).click();
   await add.waitFor();

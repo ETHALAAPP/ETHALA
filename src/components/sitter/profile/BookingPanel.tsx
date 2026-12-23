@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import AnimalPicture from "@/components/illustrations/AnimalPicture";
+import SheetCompletion from "@/components/health/SheetCompletion";
 import RequestFields from "@/components/request/RequestFields";
 import RequestSummary from "@/components/request/RequestSummary";
 import OptionGroup from "@/components/shared/OptionGroup";
@@ -48,7 +49,7 @@ function AnimalStep({ booking }: { booking: ProfileBooking }) {
           options={candidates.map(({ pet, fit }) => ({
             value: pet.id,
             label: pet.name,
-            description: fitMessage(fit, pet) ?? t(`species.${pet.species}`),
+            description: (booking.incomplete && pet.id === pets.resolvedPetId ? null : fitMessage(fit, pet)) ?? t(`species.${pet.species}`),
             art: <AnimalPicture species={pet.species} photoUrl={pet.photoUrl} className="size-11 rounded-[16%]" />,
             disabled: fit.level === "incompatible" || !allowed(pet),
           }))}
@@ -67,6 +68,9 @@ function AnimalStep({ booking }: { booking: ProfileBooking }) {
           {t("home.animals.add")}
         </Button>
       </div>
+      {booking.incomplete && selected && (
+        <SheetCompletion key={selected.pet.id} pet={selected.pet} stage="confirm" className="mt-4 bg-secondary/60" />
+      )}
       {booking.draftFailed && <p role="alert" className="mt-3 text-sm text-destructive">{t("save.failedBody")}</p>}
     </div>
   );

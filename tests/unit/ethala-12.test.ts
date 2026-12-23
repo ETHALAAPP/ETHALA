@@ -30,8 +30,8 @@ import { DEMO_APPLICATIONS, demoApplicationProfile } from "@/data/demo-applicati
 import { DEMO_SITTERS } from "@/data/demo-sitters";
 import { DEMO_REVIEWS } from "@/data/demo-reviews";
 import { sitterDiscoverable, reviewEligibility } from "@/data/eligibility";
-import { QUIZ_LENGTH, latestAttempt, makeAttempt, questionsForAttempt, restoreAttempts, scoreAttempt } from "@/data/quiz";
-import { COMMON_QUESTIONS, getQuestion } from "@/data/quiz-bank";
+import { latestAttempt, readChoiceAttempt, restoreAttempts } from "@/data/quiz";
+import { getQuestion } from "@/data/quiz-bank";
 import { RATE_LIMITS, invalidRates, parseRate, rateIssue, ratesValid } from "@/data/rates";
 import { isPubliclyListed, sitterReviews } from "@/data/repository";
 import { summarise } from "@/data/reviews";
@@ -39,7 +39,7 @@ import { makeReview, REVIEW_BODY_MAX } from "@/data/care-completion";
 import { INITIAL_STATE, reducer, stateFromRaw, type DemoState } from "@/state/demo/reducer";
 import type { CareRequest, SitterProfile } from "@/data/types";
 import { toISODate, today } from "@/utils/dates";
-import { approvedApplication, publishableProfile, sitterWorkspace } from "./fixtures";
+import { OLD_QUESTIONS, approvedApplication, choiceAttempt, openAttempt, publishableProfile, readAnswers, rightAnswer, sitterWorkspace, wrongAnswer } from "./fixtures";
 
 const TODAY = toISODate(today());
 const AT = "2026-03-01T10:00:00.000Z";
@@ -91,57 +91,38 @@ describe("rates — the approved per-unit limits, never clamped", () => {
 
 /* ------------------------------------------------------------------- quiz */
 
-const correctAnswers = (ids: readonly string[]) => ids.map((id) => getQuestion(id)!.correct);
-const wrong = (id: string) => (getQuestion(id)!.correct + 1) % getQuestion(id)!.options.length;
-
-describe("quiz — ten questions, scored for the reviewer (Updated in ETHALA 1.3: no pass mark)", () => {
-  test("eight common and two adapted to what the applicant offers", () => {
-    const ids = questionsForAttempt(["walk"], ["dog"], 0);
-    assert.equal(ids.length, QUIZ_LENGTH);
-    const common = new Set(COMMON_QUESTIONS.map((q) => q.id));
-    assert.equal(ids.filter((id) => common.has(id)).length, 8);
-    assert.equal(ids.filter((id) => !common.has(id)).length, 2);
-    assert.ok(ids.every((id) => getQuestion(id)));
-  });
-  test("an attempt is reproducible and retries draw a different order", () => {
-    assert.deepEqual(questionsForAttempt(["boarding"], ["cat"], 1), questionsForAttempt(["boarding"], ["cat"], 1));
-    assert.notDeepEqual(questionsForAttempt(["boarding"], ["cat"], 0), questionsForAttempt(["boarding"], ["cat"], 1));
-  });
+/* Updated in pre-beta: nobody can take the multiple-choice questionnaire any
+   more, so the tests of its draw are retired. What stays is its history: the
+   attempts already made are read, and re-scored, exactly as before. */
+describe("quiz — ten questions, scored for the reviewer (Updated in pre-beta: history only)", () => {
+  const score = (pick: (id: string) => number) => {
+    const attempt = choiceAttempt("q", pick);
+    return { score: attempt.score, criticalOk: attempt.criticalOk, criticalMistakes: attempt.criticalMistakes };
+  };
+  const nonCritical = OLD_QUESTIONS.filter((id) => !getQuestion(id)!.critical);
   test("8/10 with every critical question right: a score, no verdict", () => {
-    const ids = questionsForAttempt(["walk"], ["dog"], 0);
-    const answers = correctAnswers(ids);
-    const nonCritical = ids.map((id, i) => (getQuestion(id)!.critical ? -1 : i)).filter((i) => i >= 0).slice(0, 2);
-    for (const i of nonCritical) answers[i] = wrong(ids[i]);
-    assert.deepEqual(scoreAttempt(ids, answers), { score: 8, criticalOk: true, criticalMistakes: [] });
-  });
-  test("7/10 is still a completed attempt", () => {
-    const ids = questionsForAttempt(["walk"], ["dog"], 0);
-    const answers = correctAnswers(ids);
-    const nonCritical = ids.map((id, i) => (getQuestion(id)!.critical ? -1 : i)).filter((i) => i >= 0).slice(0, 3);
-    for (const i of nonCritical) answers[i] = wrong(ids[i]);
-    assert.equal(scoreAttempt(ids, answers)?.score, 7);
-    assert.equal("passed" in makeAttempt("q", ids, answers, AT, AT)!, false, "no pass/fail anywhere");
+    const missed = nonCritical.slice(0, 2);
+    assert.deepEqual(score((id) => (missed.includes(id) ? wrongAnswer(id) : rightAnswer(id))), { score: 8, criticalOk: true, criticalMistakes: [] });
+    assert.equal("passed" in choiceAttempt(), false, "no pass/fail anywhere");
   });
   test("9/10 with a critical question wrong names the critical mistake", () => {
-    const ids = questionsForAttempt(["walk"], ["dog"], 0);
-    const critical = ids.findIndex((id) => getQuestion(id)!.critical);
-    assert.ok(critical >= 0, "every attempt carries critical questions");
-    const answers = correctAnswers(ids);
-    answers[critical] = wrong(ids[critical]);
-    assert.deepEqual(scoreAttempt(ids, answers), { score: 9, criticalOk: false, criticalMistakes: [ids[critical]] });
+    const critical = OLD_QUESTIONS.find((id) => getQuestion(id)!.critical)!;
+    assert.ok(critical, "every attempt carries critical questions");
+    assert.deepEqual(score((id) => (id === critical ? wrongAnswer(id) : rightAnswer(id))), { score: 9, criticalOk: false, criticalMistakes: [critical] });
   });
-  test("an incomplete attempt is not scored", () => {
-    const ids = questionsForAttempt(["walk"], ["dog"], 0);
-    assert.equal(scoreAttempt(ids, [...correctAnswers(ids).slice(0, 9), null]), null);
+  test("an incomplete attempt is not read", () => {
+    const { answers, questionIds } = choiceAttempt();
+    assert.equal(readChoiceAttempt("q", questionIds, [...answers.slice(0, 9), null], AT, AT), null);
+    assert.equal(readChoiceAttempt("q", questionIds.slice(0, 9), answers.slice(0, 9), AT, AT), null);
   });
   test("a stored score is re-scored, never believed", () => {
-    const ids = questionsForAttempt(["walk"], ["dog"], 0);
-    const failed = makeAttempt("q1", ids, ids.map(wrong), AT, AT)!;
+    const { kind: _kind, ...failed } = choiceAttempt("q1", wrongAnswer);
     const forged = { ...failed, passed: true, score: 10, criticalOk: true, criticalMistakes: [] };
     const [restored] = restoreAttempts([forged]);
+    assert.ok(restored.kind === "choice", "an attempt stored before the written questionnaire is a multiple-choice one");
     assert.equal(restored.score, 0);
     assert.equal(restored.criticalOk, false);
-    assert.equal(latestAttempt(restoreAttempts([forged]))?.score, 0);
+    assert.equal(latestAttempt(restoreAttempts([forged]))?.id, "q1");
   });
 });
 
@@ -173,16 +154,15 @@ describe("general information", () => {
 
 /** A complete applicant: a fictional applicant's declarations (which meet
     every requirement) under the visitor's own id, with a legal identity,
-    specimens and a passed quiz. */
+    specimens and a completed questionnaire. */
 function completeApplicant(): { app: SitterApplication; profile: SitterProfile } {
   const fixture = demoApplicationProfile("applicant-rania-d")!;
   const profile: SitterProfile = { ...fixture, id: "me", isDemoFixture: false };
-  const ids = questionsForAttempt(profile.services, profile.acceptedSpecies, 0);
   const app: SitterApplication = {
     ...emptyApplication("me"),
     general: { legalFirstName: "Lina", legalLastName: "Kaci", birthDate: "1990-04-02", phone: "0550123456", email: "" },
     identity: { documentType: "nationalId", front: "nid-front-a", back: "nid-back-a", selfie: "selfie-a" },
-    quiz: [makeAttempt("q1", ids, correctAnswers(ids), AT, AT)!],
+    quiz: [openAttempt("q1")],
     acknowledgments: { accuracy: true, responsibleCare: true, privacyRead: true },
   };
   return { app, profile };
@@ -192,6 +172,8 @@ const submit = (app: SitterApplication, profile: SitterProfile) =>
   applySitterDecision(app, { action: "submit", at: AT, profile, todayISO: TODAY });
 const admin = (app: SitterApplication, decision: Record<string, unknown>) =>
   applyAdminDecision(app, { at: AT, adminId: "admin-nadia", ...decision } as never);
+/** Under review, every written answer read (pre-beta). */
+const reviewed = (app: SitterApplication) => readAnswers(admin(app, { action: "startReview" })!);
 
 describe("the application — submit, review, decide", () => {
   test("every fictional applicant awaiting a decision met every requirement", () => {
@@ -225,7 +207,7 @@ describe("the application — submit, review, decide", () => {
   });
   test("approval needs every check ticked", () => {
     const { app, profile } = completeApplicant();
-    const inReview = admin(submit(app, profile)!, { action: "startReview" })!;
+    const inReview = reviewed(submit(app, profile)!);
     assert.equal(inReview.status, "inReview");
     assert.equal(admin(inReview, { action: "approve", checklist: { ...ALL_CHECKED, faceComparison: false } }), null);
     const approved = admin(inReview, { action: "approve", checklist: ALL_CHECKED })!;
@@ -237,7 +219,7 @@ describe("the application — submit, review, decide", () => {
   });
   test("a correction names sections and a reason; resubmitting makes a new version", () => {
     const { app, profile } = completeApplicant();
-    const inReview = admin(submit(app, profile)!, { action: "startReview" })!;
+    const inReview = reviewed(submit(app, profile)!);
     assert.equal(admin(inReview, { action: "requestCorrection", reason: "", sections: ["services"], checklist: EMPTY_CHECKLIST, todayISO: TODAY }), null);
     assert.equal(admin(inReview, { action: "requestCorrection", reason: "Préciser le tarif.", sections: [], checklist: EMPTY_CHECKLIST, todayISO: TODAY }), null);
     const correction = admin(inReview, { action: "requestCorrection", reason: "Préciser le tarif.", sections: ["services"], checklist: EMPTY_CHECKLIST, todayISO: TODAY })!;
@@ -251,7 +233,7 @@ describe("the application — submit, review, decide", () => {
   });
   test("a refusal needs a reason, and the sitter may apply again", () => {
     const { app, profile } = completeApplicant();
-    const inReview = admin(submit(app, profile)!, { action: "startReview" })!;
+    const inReview = reviewed(submit(app, profile)!);
     assert.equal(admin(inReview, { action: "reject", reason: " ", checklist: EMPTY_CHECKLIST }), null);
     const rejected = admin(inReview, { action: "reject", reason: "Document illisible.", checklist: EMPTY_CHECKLIST })!;
     assert.equal(rejected.status, "rejected");
@@ -267,7 +249,7 @@ describe("the application — submit, review, decide", () => {
   });
   test("every decision is in the history, with its author", () => {
     const { app, profile } = completeApplicant();
-    const approved = admin(admin(submit(app, profile)!, { action: "startReview" })!, { action: "approve", checklist: ALL_CHECKED })!;
+    const approved = admin(reviewed(submit(app, profile)!), { action: "approve", checklist: ALL_CHECKED })!;
     assert.deepEqual(approved.history.map((e) => e.action), ["submit", "startReview", "approve"]);
     assert.deepEqual(approved.history[2].actor, { kind: "admin", id: "admin-nadia" });
   });
@@ -276,7 +258,7 @@ describe("the application — submit, review, decide", () => {
 describe("suspension and reinstatement", () => {
   const approved = () => {
     const { app, profile } = completeApplicant();
-    return { app: admin(admin(submit(app, profile)!, { action: "startReview" })!, { action: "approve", checklist: ALL_CHECKED })!, profile };
+    return { app: admin(reviewed(submit(app, profile)!), { action: "approve", checklist: ALL_CHECKED })!, profile };
   };
   test("a suspension needs a reason and removes the sitter from discovery", () => {
     const { app, profile } = approved();
@@ -317,7 +299,7 @@ describe("changes after approval", () => {
     const sent = submit(app, profile)!;
     // Before 1.4 this profile was reviewed as part of the application.
     const legacy = { ...sent, snapshots: sent.snapshots.map((snapshot) => ({ ...snapshot, scope: undefined })) };
-    return { app: admin(admin(legacy, { action: "startReview" })!, { action: "approve", checklist: ALL_CHECKED })!, profile };
+    return { app: admin(reviewed(legacy), { action: "approve", checklist: ALL_CHECKED })!, profile };
   };
   test("a rate, the presentation or removing a service are routine", () => {
     const { app, profile } = approved();

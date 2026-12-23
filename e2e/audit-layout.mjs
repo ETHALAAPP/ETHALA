@@ -140,6 +140,32 @@ both.posts = [post];
 both.proposals = [proposal];
 const sitter = { ...both, activeWorkspace: "sitter" };
 const fresh = seedState();
+/* Pre-beta: a full health record, an accepted care with its private details
+   open, and an animal saved before the vaccination questions. */
+const healthyRex = {
+  ...rex,
+  needTags: ["allergy", "specialDiet", "reactive"],
+  vaccination: { rabies: "yes", others: "yes", otherIds: ["distemper", "hepatitis", "parvovirus", "leptospirosis", "kennelCough"] },
+  care: { feeding: "80 g de croquettes à 7 h et à 19 h, jamais de restes de table", treatment: "yes", medication: "Un comprimé le soir, dans la nourriture", hasVet: "yes", vet: "Dr Haddad, Hydra, 021 00 00 00", emergencyContact: "Sofiane, 0550 00 00 00" },
+  health: {
+    entries: [
+      { id: "v1", vaccine: "rabies", otherName: "", givenOn: isoIn(-400), dueOn: isoIn(-35) },
+      { id: "v2", vaccine: "leptospirosis", otherName: "", givenOn: isoIn(-60), dueOn: isoIn(300) },
+    ],
+    documents: [{ id: "d1", name: "carnet-de-vaccination-de-rex-pages-1-et-2.pdf", type: "application/pdf", dataUrl: "data:application/pdf;base64,JVBERi0xLjQK", addedAt: "2026-12-01T00:00:00.000Z" }],
+    antiparasiticOn: isoIn(-20),
+  },
+};
+const sharedRex = {
+  ...petCopy, needTags: healthyRex.needTags, vaccination: healthyRex.vaccination,
+  shared: { rabiesDueOn: isoIn(-35), otherDue: [{ vaccine: "leptospirosis", dueOn: isoIn(-5) }], hasDocument: true, antiparasiticOn: isoIn(-20), treatment: "yes" },
+};
+const caring = {
+  ...both, activeWorkspace: "sitter", pets: seedState({ account: ACCOUNT, pets: [healthyRex] }).pets,
+  requests: [{ ...request, pet: sharedRex, status: "accepted", respondedAt: "2026-11-21T00:00:00.000Z" }],
+};
+const deciding = { ...caring, requests: [{ ...request, pet: sharedRex }] };
+const unanswered = { ...owner, pets: seedState({ account: ACCOUNT, pets: [{ ...rex, incomplete: true }] }).pets };
 /* A draft as `useFormDraft` stores it. */
 const draft = (fields) => ({ v: 2, fields: { __form: fields }, base: null, savedAt: new Date().toISOString() });
 const animal = (over) => ({ category: "parrot", otherCategory: "", kindMode: "", kindId: "", kindOther: "", name: "", ageMode: "", ageYears: 0, ageMonths: 0, photo: "", notes: "", needs: "", ...over });
@@ -218,6 +244,11 @@ const SCREENS = [
   ["apply-documents", "/sitter/apply/documents", sitter],
   ["apply-submit", "/sitter/apply/submit", sitter],
   ["sitter-requests", "/sitter/requests", sitter],
+  ["health-record", "/owner/pets/pet-rex", { ...caring, activeWorkspace: "owner" }],
+  ["health-deciding", "/sitter/requests", deciding],
+  ["health-caring", "/sitter/requests?tab=validated", caring],
+  ["health-missing", `/owner/request/amina-b?${req}`, unanswered],
+  ["health-publish", "/owner/need/publish", { ...unanswered, need: { ...owner.need, communeCode: "hydra", dates: { start: isoIn(20), end: isoIn(24) } } }],
   ["sitter-profile", "/sitter/profile", sitter],
   ["sitter-about", "/sitter/profile/about", sitter],
   ["sitter-experience", "/sitter/profile/experience", sitter],
@@ -242,6 +273,7 @@ const SCREENS = [
   ["admin-overview", "/admin", owner, false, null, ADMIN],
   ["admin-applications", "/admin/applications", owner, false, null, ADMIN],
   ["admin-dossier", "/admin/applications/app-applicant-rania-d", owner, false, null, ADMIN],
+  ["admin-dossier-answers", "/admin/applications/app-applicant-walid-k", owner, true, null, ADMIN],
   ["admin-sitters", "/admin/sitters", owner, false, null, ADMIN],
   ["admin-reviews", "/admin/reviews", owner, false, null, ADMIN],
   ["admin-settings", "/admin/settings", owner, false, null, ADMIN],

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 import { isPublicPath, navBadge, signedOutRedirect } from "@/data/navigation";
 import { emptyPet, forSharing } from "@/data/pets";
+import { completePet } from "./fixtures";
 import { proposalAwaitsOwner, requestAwaitsSitter, restoreProposal, standingProposal, type CarePost, type Proposal } from "@/data/publications";
 import { markJourneyStart, markJourneyStep, stepsBackToStart } from "@/pages/onboarding/register-history";
 import { INITIAL_STATE, carryTransientFields, reducer, stateFromRaw, type DemoAccount, type DemoState } from "@/state/demo/reducer";
@@ -99,7 +100,7 @@ describe("editing a post", () => {
 
 describe("publishing twice from two tabs", () => {
   test("the same request under another id is refused", () => {
-    let s = reducer(INITIAL_STATE, { type: "publishPost", post: post() });
+    let s = reducer({ ...INITIAL_STATE, pets: [completePet("pet-1", "rabbit", { name: "Noisette" })] }, { type: "publishPost", post: post() });
     s = reducer(s, { type: "publishPost", post: post({ id: "post-2" }) });
     assert.equal(s.posts.length, 1);
   });

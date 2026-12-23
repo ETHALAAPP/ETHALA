@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 
+import { needsText } from "@/components/request/pet-facts";
 import type { StatusKey } from "@/components/shared/StatusBadge";
 import { isPast, type CarePost, type Proposal } from "@/data/publications";
 import { demoNotesOf } from "@/data/demo-posts";
@@ -42,7 +43,7 @@ export function useNeedsText(
   const locale = useAppLocale();
   if (!post) return { kind: "none", text: "" };
   const demo = post.id ? demoNotesOf(post as CarePost) : null;
-  const text = demo ? localized(demo, locale) : post.pet.notes.trim();
+  const text = needsText(demo ? { ...post.pet, notes: localized(demo, locale) } : post.pet, t);
   if (text) return { kind: "text", text };
   if (post.pet.needsStatus === "nothing") return { kind: "nothing", text: t("needs.nothing") };
   return { kind: "none", text: t("needs.none") };

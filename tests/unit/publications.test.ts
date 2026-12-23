@@ -1,4 +1,4 @@
-import { publishableProfile, sitterWorkspace } from "./fixtures";
+import { completePet, publishableProfile, sitterWorkspace } from "./fixtures";
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 
@@ -40,7 +40,9 @@ const proposal = (id: string, sitterId: string, patch: Partial<Proposal> = {}): 
   ...patch,
 });
 
-const published = (): DemoState => reducer(INITIAL_STATE, { type: "publishPost", post: post() });
+/* Updated in pre-beta: a post is about an animal of the owner's, its sheet complete. */
+const OWNER: DemoState = { ...INITIAL_STATE, pets: [completePet("pet-1", "rabbit", { name: "Noisette" })] };
+const published = (): DemoState => reducer(OWNER, { type: "publishPost", post: post() });
 
 describe("publishing", () => {
   test("publishing requires a care type and a complete ordered date range", () => {
@@ -49,7 +51,7 @@ describe("publishing", () => {
       { dates: { end: "2030-01-12" } }, { dates: { start: "2030-01-12", end: "2030-01-10" } },
     ]) {
       const candidate = { ...post(), ...invalid } as CarePost;
-      assert.equal(reducer(INITIAL_STATE, { type: "publishPost", post: candidate }), INITIAL_STATE);
+      assert.equal(reducer(OWNER, { type: "publishPost", post: candidate }), OWNER);
     }
   });
   test("publishing the same id twice is one post", () => {

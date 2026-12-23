@@ -34,7 +34,9 @@ const owner = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter:
   check("…and the reviews last", /Avis/.test(headings.at(-1) ?? ""), headings.at(-1));
   check("prices and calendar available without expanding details", await page.locator("#profile-services").isVisible() && await page.locator("[data-iso]").first().isVisible());
   check("restrictions: every limit readable without a tap", (await page.getByText("Je ne peux pas accueillir de chat", { exact: false }).isVisible()) && (await page.getByText("Je ne garde pas de chien non sociable").isVisible()));
-  check("restrictions: terracotta pictograms, one per limit", (await page.locator("section[aria-labelledby='profile-restrictions'] li .bg-brand-soft").count()) === 2);
+  check("restrictions: terracotta pictograms, one per limit", await page.locator("section[aria-labelledby='profile-restrictions'] li").evaluateAll((items) => items.length > 2 && items.every((li) => li.querySelectorAll(".bg-brand-soft").length === 1)));
+  /* Pre-beta: what the sitter refuses and requires is in the same section. */
+  check("restrictions: the health requirements are read in the same place", await page.getByText("Exige que les autres vaccinations soient à jour").first().isVisible());
   /* The hosting details are one tap away and the grid says what was not stated. */
   const details = page.getByRole("button", { name: "Voir le détail de l'accueil" });
   check("hosting: details closed, one tap away", (await details.getAttribute("aria-expanded")) === "false");

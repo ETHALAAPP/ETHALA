@@ -10,8 +10,11 @@ import { AnimalGridMulti } from "@/components/shared/AnimalCategories";
 import { AnimalPortrait } from "@/components/illustrations/animals";
 import { servicesForAccepted } from "@/data/animal-catalogue";
 import { getKind } from "@/data/animal-kinds";
-import { acceptanceComplete, normalizeAcceptance } from "@/data/compatibility";
-import Chip from "@/components/shared/Chip";
+import { acceptanceComplete, normalizeAcceptance, restrictionsFor } from "@/data/compatibility";
+import { asksAntiparasitic, vaccinationConcerns } from "@/data/health";
+import { restoreResidents } from "@/state/demo/reducer";
+import { Chip, ChipGroup } from "@/components/shared/Chip";
+import ResidentAnimalsField from "@/components/sitter/ResidentAnimalsField";
 import DeclaredField from "@/components/shared/DeclaredField";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DECLARED_OPTIONS, type Declared } from "@/data/pets";
@@ -27,6 +30,9 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   CARE_TYPES,
   CARE_UNIT_KEY,
+  RESTRICTIONS,
+  SANITARY_RULES,
+  SITUATIONS,
   SPECIES,
   asLocalized,
   localized,
@@ -35,10 +41,13 @@ import {
   type HousingType,
   type KindAcceptance,
   type OutdoorSpace,
+  type ResidentAnimals,
+  type Restriction,
+  type SanitaryRequirements,
   type SitterProfile,
   type Species,
 } from "@/data/types";
-import { dateRangeOrNull, dateRanges, listOf, oneOf, stringsKeyedBy } from "@/hooks/draft-validators";
+import { answersKeyedBy, dateRangeOrNull, dateRanges, listOf, oneOf, stringsKeyedBy } from "@/hooks/draft-validators";
 import { useDraftField } from "@/hooks/use-form-draft";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useSave, type SaveController } from "@/hooks/use-save";
@@ -691,6 +700,7 @@ export function StepHousing() {
           outdoor: h.outdoor,
           residentPets: h.residentPets,
           conditions: h.conditions,
+          hostsOthers: h.hostsOthers,
           canSeparateAnimals: h.canSeparateAnimals,
           secureAccess: h.secureAccess,
         }
@@ -722,12 +732,22 @@ export function StepHousing() {
     () => profile?.housing.outdoor ?? null,
     { validate: oneOf<OutdoorSpace>(["none", "balcony", "yard", "garden"]) },
   );
-  const [dogs, setDogs] = useDraftField(scope, "dogs", () =>
-    String(profile?.housing.residentPets.find((p) => p.species === "dog")?.count ?? 0),
+  /* « None » is an answer: an unanswered question would be published as
+     « no animal », which the sitter never said. */
+  const [hasResidents, setHasResidents] = useDraftField<"yes" | "no" | null>(
+    scope,
+    "hasResidents",
+    () => (profile?.housing.residentPets.length ? "yes" : profile?.confirmedSections.includes("housing") ? "no" : null),
+    { validate: oneOf(["yes", "no"] as const) },
   );
-  const [cats, setCats] = useDraftField(scope, "cats", () =>
-    String(profile?.housing.residentPets.find((p) => p.species === "cat")?.count ?? 0),
-  );
+  const [residents, setResidents] = useDraftField<ResidentAnimals[]>(scope, "residents", () => profile?.housing.residentPets ?? [], {
+    validate: (raw) => (Array.isArray(raw) ? restoreResidents(raw) : null),
+  });
+  const [hostsOthers, setHostsOthers] = useDraftField<Declared>(scope, "hostsOthers", () => profile?.housing.hostsOthers ?? "unknown", {
+    validate: oneOf(DECLARED_OPTIONS),
+  });
+  const residentsRef = useRef<HTMLDivElement>(null);
+  const residentListRef = useRef<HTMLDivElement>(null);
   const [conditions, setConditions] = useDraftField(scope, "conditions", () =>
     profile?.housing.conditions ? localized(profile.housing.conditions, lng) : "",
   );
@@ -738,7 +758,7 @@ export function StepHousing() {
   return (
     <BuilderStep
       error={error}
-      ready={!!type && !!outdoor}
+      ready={!!type && !!outdoor && (hasResidents === "no" || (hasResidents === "yes" && residents.length > 0))}
       title={t("sitterFlow.housing.title")}
       intro={t("sitterFlow.housing.intro")}
       save={save}
@@ -753,10 +773,17 @@ export function StepHousing() {
           outdoorRef.current?.focus();
           return false;
         }
-        const residentPets = [
-          ...(Number(dogs) > 0 ? [{ species: "dog" as Species, count: Number(dogs) }] : []),
-          ...(Number(cats) > 0 ? [{ species: "cat" as Species, count: Number(cats) }] : []),
-        ];
+        if (!hasResidents) {
+          setError(t("sitterFlow.housing.residentsRequired"));
+          residentsRef.current?.focus();
+          return false;
+        }
+        const residentPets = hasResidents === "yes" ? residents.map((r) => ({ ...r, count: Math.max(1, r.count) })) : [];
+        if (hasResidents === "yes" && residentPets.length === 0) {
+          setError(t("sitterFlow.housing.residentsWhich"));
+          residentListRef.current?.focus();
+          return false;
+        }
         return save.save(
           patchProfile((current) => ({
             housing: {
@@ -764,6 +791,7 @@ export function StepHousing() {
               type,
               outdoor,
               residentPets,
+              hostsOthers,
               conditions: conditions.trim() ? asLocalized(conditions.trim()) : null,
               canSeparateAnimals: separate,
               secureAccess: secure,
@@ -818,19 +846,30 @@ export function StepHousing() {
 
       {/* Resident animals are a hard constraint for many owners, which is why
           "aucun chat déclaré" is a useful compatibility fact on the profile. */}
-      <div className="grid gap-5 sm:grid-cols-2">
-        <FieldShell label={t("sitterFlow.housing.dogsLabel")}>
-          {({ id }) => (
-            <Input id={id} type="number" min={0} max={10} inputMode="numeric" className="max-w-[8rem]" value={dogs} onChange={(e) => setDogs(e.target.value)} />
-          )}
-        </FieldShell>
-        <FieldShell label={t("sitterFlow.housing.catsLabel")}>
-          {({ id }) => (
-            <Input id={id} type="number" min={0} max={10} inputMode="numeric" className="max-w-[8rem]" value={cats} onChange={(e) => setCats(e.target.value)} />
-          )}
-        </FieldShell>
-      </div>
+      <ResidentAnimalsField
+        has={hasResidents}
+        onHas={(next) => {
+          setHasResidents(next);
+          setError(undefined);
+        }}
+        value={residents}
+        onChange={(next) => {
+          setResidents(next);
+          setError(undefined);
+        }}
+        groupRef={residentsRef}
+        listRef={residentListRef}
+      />
 
+      {/* One animal at a time leaves no other family to host with it. */}
+      {(profile?.maxAnimals ?? 1) > 1 && (
+        <DeclaredField
+          label={t("sitterFlow.housing.hostsOthersLabel")}
+          help={t("sitterFlow.housing.hostsOthersHelp", { count: profile?.maxAnimals ?? 1 })}
+          value={hostsOthers}
+          onChange={setHostsOthers}
+        />
+      )}
       <DeclaredField label={t("admission.housing.separate")} value={separate} onChange={setSeparate} />
       <DeclaredField
         label={t("admission.housing.secure")}
@@ -862,7 +901,7 @@ export function StepLimits() {
   const lng = useAppLocale();
   const profile = useProfile();
   const scope = "sitter-limits";
-  const save = useSave({ scope, watch: watchProfile(["limits"]) });
+  const save = useSave({ scope, watch: watchProfile(["limits", "restrictions", "sanitary"]) });
 
   const [items, setItems] = useDraftField<string[]>(scope, "items", () => profile?.limits.map((l) => localized(l, lng)) ?? [], {
     validate: (raw) => (Array.isArray(raw) ? raw.filter((x): x is string => typeof x === "string") : null),
@@ -873,9 +912,28 @@ export function StepLimits() {
   const [none, setNone] = useDraftField<boolean>(
     scope,
     "none",
-    () => (profile ? profile.limits.length === 0 && profile.confirmedSections.includes("limits") : false),
+    () => (profile ? profile.limits.length === 0 && profile.restrictions.length === 0 && profile.confirmedSections.includes("limits") : false),
     { validate: (raw) => (typeof raw === "boolean" ? raw : null) },
   );
+  const species = profile?.acceptedSpecies ?? [];
+  const offeredRestrictions = restrictionsFor(species);
+  const [restrictions, setRestrictions] = useDraftField<Restriction[]>(scope, "restrictions", () => profile?.restrictions ?? [], {
+    validate: listOf(RESTRICTIONS),
+  });
+  /* Only the health requirements that mean something for the animals
+     accepted: nobody asks a fish for a deworming. */
+  const rules = SANITARY_RULES.filter((rule) => species.some(rule === "antiparasitic" ? asksAntiparasitic : vaccinationConcerns));
+  const [sanitary, setSanitary] = useDraftField<SanitaryRequirements>(
+    scope,
+    "sanitary",
+    () => profile?.sanitary ?? { complementaryVaccines: "unknown", vaccineProof: "unknown", antiparasitic: "unknown" },
+    { validate: answersKeyedBy(SANITARY_RULES, DECLARED_OPTIONS) },
+  );
+  const sanitaryRef = useRef<HTMLDivElement>(null);
+  /* Said once, in the experience section; shown here, never asked again. */
+  const declined = SITUATIONS.filter((s) => profile?.accepts[s] === "no");
+  const active = restrictions.filter((r) => offeredRestrictions.includes(r));
+  const hasAny = items.length > 0 || Boolean(draft.trim()) || active.length > 0 || declined.length > 0;
   const [error, setError] = useState<string>();
 
   const add = () => {
@@ -887,7 +945,7 @@ export function StepLimits() {
 
   return (
     <BuilderStep
-      ready={none || items.length > 0 || !!draft.trim()}
+      ready={(none || hasAny) && rules.every((rule) => sanitary[rule] !== "unknown")}
       title={t("sitterFlow.limits.title")}
       intro={t("sitterFlow.limits.intro")}
       save={save}
@@ -895,24 +953,54 @@ export function StepLimits() {
       onSubmit={({ force }) => {
         /* Anything typed but not yet added would otherwise be silently lost. */
         const all = draft.trim() ? [...items, draft.trim()] : items;
-        if (all.length === 0 && !none) {
+        if (!hasAny && !none) {
           setError(t("admission.limits.required"));
+          return false;
+        }
+        if (rules.some((rule) => sanitary[rule] === "unknown")) {
+          setError(t("sitterFlow.sanitary.required"));
+          sanitaryRef.current?.focus();
           return false;
         }
         return save.save(
           patchProfile((current) => ({
             limits: all.map(asLocalized),
-            confirmedSections:
-              all.length === 0
-                ? current.confirmedSections.includes("limits")
-                  ? current.confirmedSections
-                  : [...current.confirmedSections, "limits"]
-                : current.confirmedSections.filter((id) => id !== "limits"),
+            restrictions: active,
+            sanitary,
+            confirmedSections: current.confirmedSections.includes("limits")
+              ? current.confirmedSections
+              : [...current.confirmedSections, "limits"],
           })),
           { force },
         );
       }}
     >
+      {offeredRestrictions.length > 0 && (
+        <fieldset>
+          <legend className="mb-3 text-ui font-medium text-foreground">{t("sitterFlow.limits.commonLabel")}</legend>
+          <div className="flex flex-wrap gap-2">
+            {offeredRestrictions.map((r) => (
+              <Chip
+                key={r}
+                selected={restrictions.includes(r)}
+                onClick={() => {
+                  setRestrictions((list) => (list.includes(r) ? list.filter((x) => x !== r) : [...list, r]));
+                  setError(undefined);
+                }}
+              >
+                {t(`restriction.${r}`)}
+              </Chip>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
+      {declined.length > 0 && (
+        <p className="text-base leading-relaxed text-foreground">
+          {t("sitterFlow.limits.already", { list: formatList(declined.map((s) => t(`sitterExperience.${s}.fact`)), lng) })}
+        </p>
+      )}
+
       {items.length > 0 && (
         <ul role="list" className="space-y-2">
           {items.map((item, i) => (
@@ -951,7 +1039,7 @@ export function StepLimits() {
         )}
       </FieldShell>
 
-      {items.length === 0 && !draft.trim() && (
+      {!hasAny && (
         <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base text-foreground">
           <Checkbox
             checked={none}
@@ -962,6 +1050,34 @@ export function StepLimits() {
           />
           {t("admission.limits.none")}
         </label>
+      )}
+
+      {rules.length > 0 && (
+        <section ref={sanitaryRef} tabIndex={-1} aria-labelledby="sanitary-title" className="space-y-6 border-t border-border pt-8 focus:outline-none">
+          <div>
+            <h2 id="sanitary-title" className="text-name font-semibold text-foreground">
+              {t("sitterFlow.sanitary.title")}
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{t("sitterFlow.sanitary.note")}</p>
+          </div>
+          {rules.map((rule) => (
+            <div key={rule}>
+              <p id={`sanitary-${rule}`} className="text-ui font-medium text-foreground">
+                {t(`sanitary.${rule}.label`)}
+              </p>
+              <ChipGroup
+                className="mt-2"
+                labelledBy={`sanitary-${rule}`}
+                value={sanitary[rule] === "unknown" ? null : sanitary[rule]}
+                onChange={(answer) => {
+                  setSanitary((all) => ({ ...all, [rule]: answer }));
+                  setError(undefined);
+                }}
+                options={(["yes", "no"] as const).map((v) => ({ value: v, label: t(`sanitary.answer.${v}`) }))}
+              />
+            </div>
+          ))}
+        </section>
       )}
     </BuilderStep>
   );

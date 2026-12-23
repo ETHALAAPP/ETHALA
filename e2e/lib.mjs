@@ -35,7 +35,55 @@ export function isoIn(days) {
     caller says otherwise). */
 export function seedState(extra = {}) {
   const session = extra.account ? { signedIn: true } : {};
-  return { version: 5, entered: true, ...session, ...extra };
+  const pets = extra.pets ? { pets: extra.pets.map((pet) => completeSheet(pet)) } : {};
+  return { version: 5, entered: true, ...session, ...extra, ...pets };
+}
+
+const VACCINATED = ["dog", "cat", "rabbit", "ferret"];
+/** Pre-beta: a request needs the animal's vaccination and « Détails de
+    garde ». A seeded animal has them, unless the check says otherwise with
+    `incomplete: true` — an animal saved before those questions existed. */
+export function completeSheet({ incomplete, ...pet }) {
+  if (incomplete) return pet;
+  const care = pet.care ?? {};
+  return {
+    ...pet,
+    vaccination: pet.vaccination ?? (VACCINATED.includes(pet.species)
+      ? { rabies: "yes", others: "yes", otherIds: ["unspecified"] }
+      : { rabies: "unknown", others: "unknown", otherIds: [] }),
+    care: {
+      ...care,
+      feeding: care.feeding || "Twice a day",
+      treatment: care.treatment ?? (care.medication ? "yes" : "no"),
+      medication: care.medication ?? "",
+      hasVet: care.hasVet ?? (care.vet ? "yes" : "no"),
+      vet: care.vet ?? "",
+      emergencyContact: care.emergencyContact || "Sofiane, 0550 00 00 00",
+    },
+  };
+}
+
+/** The questions a sheet still misses, answered in the block that asks them
+    (`SheetCompletion`), then saved. */
+export async function completeCareDetails(page, { feeding = "Twice a day", contact = "Sofiane, 0550 00 00 00" } = {}) {
+  const block = page.locator("[data-sheet-completion]");
+  await block.waitFor();
+  const rabies = block.locator('[data-vaccination="rabies"]');
+  if (await rabies.count()) await rabies.getByRole("radio").first().click();
+  const others = block.locator('[data-vaccination="others"]');
+  if (await others.count()) await others.getByRole("radio").last().click();
+  const fill = async (label, value) => {
+    const field = block.getByRole("textbox", { name: label });
+    if (await field.count()) await field.fill(value);
+  };
+  await fill(/^(Feeding|Alimentation)/, feeding);
+  for (const label of [/^(No treatment|Aucun traitement)$/, /^(No usual vet|Pas de vétérinaire habituel)$/]) {
+    const option = block.getByRole("radio", { name: label });
+    if (await option.count()) await option.click();
+  }
+  await fill(/^(Emergency contact|Contact d.urgence)/, contact);
+  await block.getByRole("button", { name: /^(Save and continue|Enregistrer et continuer)$/ }).click();
+  await block.waitFor({ state: "detached" });
 }
 
 export const ACCOUNT = {
@@ -229,7 +277,8 @@ export function approvedApplication(profile, { status = "approved", suspension =
 }
 
 /** « Ajouter un animal », one question per step, in the panel that is open.
-    `until` stops on a step (« name », « age », « sex », « photo », « needs »)
+    `until` stops on a step (« name », « age », « sex », « photo »,
+    « vaccination », « needs »)
     with its answer given and nothing continued; otherwise the animal is saved
     without waiting for what follows. */
 export async function createAnimal(page, { name, species = "Dog", until = null }) {
@@ -250,6 +299,15 @@ export async function createAnimal(page, { name, species = "Dog", until = null }
   await next.click();
   if (until === "photo") return;
   await page.locator("[data-animal-profile]").getByRole("button", { name: /^(Skip|Ignorer)$/ }).click();
+  /* Pre-beta: the vaccination step, for the species it concerns. */
+  const vaccination = form.locator("[data-vaccination]");
+  await page.locator('[data-animal-profile] [data-vaccination], [data-animal-profile] textarea').first().waitFor();
+  if (await vaccination.count()) {
+    for (const question of await vaccination.all()) await question.getByRole("radio").first().click();
+    await form.getByRole("checkbox", { name: /^(I don.t know which|Je ne sais pas lesquelles)$/ }).click();
+    if (until === "vaccination") return;
+    await next.click();
+  }
   await page.locator("[data-animal-profile]").getByRole("button", { name: /^(Nothing to report|Rien à signaler)$/ }).click();
   if (until === "needs") return;
   await next.click();
@@ -291,4 +349,36 @@ export function publishedSitter(extra = {}, { application } = {}) {
   const workspace = { profile, published: true, hidden: false, idDocument: null };
   if (application === null) return workspace;
   return { ...workspace, application: application ?? approvedApplication(profile) };
+}
+
+/* ----------------------------------------------- pre-beta: the assessment */
+export const SAFE_ANSWER = "I call the owner, then the vet in Hydra, and I stay with the animal.";
+
+/** Writes the ten answers, from « Start » to the review (English). */
+export async function writeAssessment(page, { answer = (n) => `${SAFE_ANSWER} (${n})` } = {}) {
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  for (let n = 1; n <= 10; n++) {
+    await page.locator("#quiz-answer").fill(answer(n));
+    await page.getByRole("button", { name: n === 10 ? "Review my answers" : "Continue", exact: true }).click();
+  }
+}
+
+/** …then finalises them. */
+export async function takeAssessment(page, options) {
+  await writeAssessment(page, options);
+  await page.getByRole("button", { name: "Finalise my answers" }).click();
+  await page.waitForTimeout(150);
+  await page.getByRole("button", { name: "Yes, finalise" }).click();
+  await page.waitForTimeout(300);
+}
+
+/** The reviewer's reading of the ten answers of the open dossier. */
+export async function evaluateAnswers(page, mark = "Satisfactory", only = null) {
+  const groups = page.locator('section[aria-labelledby="d-quiz"]').getByRole("radiogroup");
+  const total = await groups.count();
+  for (let i = 0; i < total; i++) {
+    if (only && !only.includes(i)) continue;
+    await groups.nth(i).getByRole("radio", { name: mark, exact: true }).click();
+  }
+  return total;
 }

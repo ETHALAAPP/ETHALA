@@ -44,7 +44,8 @@ describe("counts", () => {
   test("each group is counted on its own, verification never counted", () => {
     const counts = sectionCounts(base());
     assert.deepEqual(counts.publish, { answered: 4, total: publishSections(base()).length });
-    assert.equal(counts.enrich.total, 6);
+    /* Updated in pre-beta: the home is not a question for someone who hosts nobody. */
+    assert.equal(counts.enrich.total, 5);
     assert.equal(counts.enrich.answered, 0);
   });
 });

@@ -4,7 +4,7 @@
    list; the selection and the scroll come back after a profile and Back.
    Section 8 covers the sitter space (increment 4); section 9 the admin demo (increment 5);
    section 10 the cross-role screens (increment 6: D05, D06, D17, OWN-014, 016, 017, 018). */
-import { ACCOUNT, BASE, check, clean, done, isoIn, open, seedState, storedState } from "./lib.mjs";
+import { evaluateAnswers, ACCOUNT, BASE, check, clean, done, isoIn, open, seedState, storedState } from "./lib.mjs";
 
 const owner = () => seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false } });
 const carts = (page) => page.locator("[data-pin]:not([aria-hidden]), [data-pin-group]");
@@ -239,7 +239,7 @@ const pressedCarts = (page) => page.locator("[data-pin]:not([aria-hidden])[aria-
 }
 {
   const pet = { id: "pet-1", name: "Mimi", species: "cat", details: {}, care: {} };
-  const { page, context } = await open({ lang: "en", state: seedState({ account: ACCOUNT, pets: [pet] }), viewport: { width: 390, height: 844 } });
+  const { page, context } = await open({ lang: "en", state: seedState({ /* Updated: a place given by hand needs its commune. */ account: { ...ACCOUNT, communeId: "hydra" }, pets: [pet] }), viewport: { width: 390, height: 844 } });
   await page.goto(`${BASE}/owner/need/location?pet=pet-1`);
   /* Updated in the UX harmonisation: the note stands where publishing is offered. */
   await page.getByRole("button", { name: "Continue", exact: true }).click();
@@ -256,7 +256,8 @@ async function applicant(page, { status = "draft", quiz = false, identity = fals
     async ({ account, status, quiz, identity, acks, extra }) => {
       const { emptySitterProfile } = await import("/src/state/demo/reducer.ts");
       const { emptyApplication } = await import("/src/data/admission.ts");
-      const { makeAttempt, questionsForAttempt } = await import("/src/data/quiz.ts");
+      const { makeOpenAttempt } = await import("/src/data/quiz.ts");
+      const { ASSESSMENT_IDS } = await import("/src/data/assessment-questions.ts");
       const text = (s) => ({ en: s, fr: s, ar: s });
       const base = emptySitterProfile("sitter-local");
       const profile = {
@@ -270,11 +271,11 @@ async function applicant(page, { status = "draft", quiz = false, identity = fals
         professional: { ...base.professional, kind: "none" },
         care: { ...base.care, presence: "mostOfDay", emergency: { canReachVet: "yes", plan: text("I call the owner, then the vet.") } },
       };
-      const ids = questionsForAttempt(["walk"], ["cat"], 0);
+      const answers = Object.fromEntries(ASSESSMENT_IDS.map((id) => [id, "I call the owner, then the vet."]));
       const application = {
         ...emptyApplication("sitter-local"),
         status,
-        quiz: quiz ? [makeAttempt("quiz-seed", ids, ids.map(() => 0), "2026-12-01T10:00:00.000Z", "2026-12-01T10:10:00.000Z")] : [],
+        quiz: quiz ? [makeOpenAttempt("quiz-seed", answers, "2026-12-01T10:00:00.000Z", "2026-12-01T10:10:00.000Z")] : [],
         general: { legalFirstName: "Sami", legalLastName: "Benali", birthDate: "1992-03-04", phone: "+213550998877", email: "" },
         identity: identity
           ? { documentType: "nationalId", front: "nid-front-a", back: "nid-back-a", selfie: "selfie-a" }
@@ -318,15 +319,16 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
   await applicant(page, { status: "submitted", quiz: true, identity: true, acks: true });
   await page.goto(`${BASE}/sitter/profile/experience`);
   const main = clean(await page.locator("main").innerText());
-  check("experience: the intro no longer says to leave answers blank", !/leave (anything )?blank/i.test(main.split("\n").slice(0, 4).join(" ")) && main.includes("never encountered"));
+  check("experience: the intro no longer says to leave answers blank", !/leave (anything )?blank/i.test(main.split("\n").slice(0, 4).join(" ")) && main.includes("Having no experience"));
   const groups = page.getByRole("radiogroup");
   /* A chip draws its label twice (the bold copy reserves the width): read one. */
   const once = (t) => (t.length % 2 === 0 && t.slice(0, t.length / 2) === t.slice(t.length / 2) ? t.slice(0, t.length / 2) : t);
   const required = (await groups.evaluateAll((els) => els.map((g) => [...g.querySelectorAll('[role="radio"]')].map((r) => r.textContent.trim())))).map((o) => o.map(once));
-  check("experience: each required question offers yes, no or never encountered — and nothing else", required.filter((o) => o.join("|") === "Yes|No|Never encountered").length === 7, JSON.stringify(required));
+  /* Updated in the pre-beta: past experience and today's willingness in one answer. */
+  check("experience: each required question tells acceptance from experience", required.filter((o) => o.join("|") === "I accept, with experience|I accept, without experience|I do not accept").length === 6, JSON.stringify(required));
   await page.getByRole("checkbox", { name: "Cats" }).or(page.getByRole("button", { name: "Cats" })).first().click();
   await page.getByRole("button", { name: /^Save/ }).click();
-  check("experience: an unanswered question is refused, focus on its first answer", page.url().includes("/profile/experience") && (await page.evaluate(() => document.activeElement?.getAttribute("role"))) === "radio" && (await page.getByText("Choose an answer.").count()) === 7);
+  check("experience: an unanswered question is refused, focus on its first answer", page.url().includes("/profile/experience") && (await page.evaluate(() => document.activeElement?.getAttribute("role"))) === "radio" && (await page.getByText("Choose an answer.").count()) === 6);
   await context.close();
 }
 
@@ -354,13 +356,15 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
   await page.getByRole("button", { name: "Start", exact: true }).click();
   const next = page.getByRole("button", { name: "Continue" });
   check("assessment: « Question 1 of 10 » in words", (await page.getByRole("progressbar").getAttribute("aria-valuetext")) === "Question 1 of 10");
-  check("assessment: Continue stays reachable and says why it cannot go on", (await next.getAttribute("aria-disabled")) === "true" && (await page.getByText("Choose an answer to continue.").isVisible()));
+  check("assessment: Continue stays reachable and says why it cannot go on", (await next.getAttribute("aria-disabled")) === "true" && (await page.getByText("Write your answer to continue.").isVisible()));
   for (let i = 0; i < 10; i++) {
-    await page.getByRole("radio").first().click();
+    /* Updated in the pre-beta: written answers. */
+    await page.locator("#quiz-answer").fill(`Answer ${i + 1}`);
     await page.getByRole("button", { name: i === 9 ? "Review my answers" : "Continue" }).click();
   }
   await page.getByRole("button", { name: /^Change — Question 5 of 10/ }).click();
-  await page.getByRole("radio").nth(1).click();
+  check("assessment: the answer is there to change", (await page.locator("#quiz-answer").inputValue()) === "Answer 5");
+  await page.locator("#quiz-answer").fill("Another fifth answer");
   await page.getByRole("button", { name: "Back to the review" }).click();
   await page.waitForTimeout(100);
   check("assessment: a changed answer goes back to the review, focus on that question", (await page.getByRole("heading", { level: 1 }).innerText()).includes("Review my answers") && (await focusedAttr(page, "data-review-item")) === "4");
@@ -475,9 +479,10 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
   check("list: Enter on a row opens that dossier", (await page.getByRole("heading", { level: 1 }).innerText()).includes("Walid Kaci"));
   const dossierUrl = page.url();
 
-  /* ADM-R04 in the dossier: the critical mistakes, then the score, under the no-pass-mark note. */
+  /* ADM-R04 in the dossier. Updated in the pre-beta: written answers, how many
+     were evaluated, never a score. */
   const quiz = await page.locator('section[aria-labelledby="d-quiz"]').innerText();
-  check("dossier: the critical mistake is read before the score", quiz.indexOf("1 critical mistake") >= 0 && quiz.indexOf("1 critical mistake") < quiz.indexOf("/ 10") && quiz.includes("There is no pass mark"));
+  check("dossier: the answers are read one by one, with no score", quiz.includes("Answers evaluated: 0 of 10") && !/\d+ ?\/ ?10/.test(quiz) && quiz.includes("There is no mark"), quiz.slice(0, 200));
 
   /* ADM-R06: every specimen says it is fictional; the expiry is clear of the stamp. */
   const figures = page.locator('section[aria-labelledby="d-identity"] figure');
@@ -508,11 +513,12 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
   /* ADM-R07: prerequisites stated before; a double confirmation writes one decision. */
   await page.getByRole("radio", { name: "Approve" }).click();
   const prereq = await page.locator("#d-decision").locator("xpath=..").innerText();
-  check("decision: what approval needs is listed before it is tried", prereq.includes("To confirm") && prereq.includes("A justification of at least 15 characters"));
+  check("decision: what approval needs is listed before it is tried", prereq.includes("To confirm") && prereq.includes("Answers evaluated: 0 of 10") && prereq.includes("No answer judged dangerous"));
   for (const c of await page.locator('aside[aria-labelledby="d-decision"] [role="checkbox"]').all()) await c.click();
   await page.getByRole("button", { name: "Confirm approval" }).click();
-  check("decision: refused without the justification, with the reason", (await page.locator('aside[aria-labelledby="d-decision"]').innerText()).includes("Write a justification of at least 15 characters."));
-  await page.getByLabel(/Why approve despite a critical mistake/).fill("Discussed by phone: knows the emergency steps.");
+  /* Updated in the pre-beta: ten evaluated answers replace the justification. */
+  check("decision: refused while the answers are not evaluated, with the reason", (await page.locator('aside[aria-labelledby="d-decision"]').innerText()).includes("Evaluate all ten answers before approving."));
+  await evaluateAnswers(page);
   await page.getByRole("button", { name: "Confirm approval" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Confirm approval" }).dblclick();
   await page.waitForTimeout(400);

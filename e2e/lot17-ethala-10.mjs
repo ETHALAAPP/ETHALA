@@ -299,6 +299,9 @@ for (const width of [320, 390]) {
     capabilities: { owner: true, sitter: true },
     activeWorkspace: "owner",
     sitter: publishedSitter(),
+    /* Pre-beta: a proposal is accepted for an animal whose sheet is there and
+       complete. */
+    pets: [pet],
     requests: [
       req("r-pending", {}),
       /* Updated in ETHALA 1.2: the reviewed care is with another sitter —
@@ -308,7 +311,7 @@ for (const width of [320, 390]) {
       req("r-soon", { status: "accepted", respondedAt: at(-1) }),
     ],
     posts: [
-      { id: "post-open", createdAt: at(-3), updatedAt: at(-3), pet, petId: null, careType: "boarding", dates: { start: isoIn(10), end: isoIn(14) }, wilayaCode: "alger", communeCode: null, ownerName: "Lina K.", status: "open", acceptedProposalId: null },
+      { id: "post-open", createdAt: at(-3), updatedAt: at(-3), pet, petId: pet.id, careType: "boarding", dates: { start: isoIn(10), end: isoIn(14) }, wilayaCode: "alger", communeCode: null, ownerName: "Lina K.", status: "open", acceptedProposalId: null },
     ],
     proposals: [
       { id: "pr-1", postId: "post-open", sitterId: "amina-b", createdAt: at(-2), message: "", displayedRate: { amount: 1200, careType: "boarding" }, status: "pending", respondedAt: null, simulated: true },
@@ -434,7 +437,9 @@ for (const width of [320, 390]) {
      « For you » by default. */
   check("feed: no tabs — « For you » is the default, chosen in Filters", (await page.getByRole("tab").count()) === 0 && !params(page).has("tab"));
   const forYou = await cards.count();
-  check("feed: « For you » holds only what fits the profile", forYou >= 1 && (await fits().count()) === forYou && (await notThisAnimal().count()) === 0, `${forYou} cards`);
+  /* Updated in the pre-beta: what the two declarations leave open is « to be
+     confirmed », with its reason on the card; a refusal never is. */
+  check("feed: « For you » holds only what fits the profile", forYou >= 1 && (await cards.evaluateAll((lis) => lis.every((li) => ["confirmed", "unknown"].includes(li.querySelector("[data-compat]")?.dataset.compat ?? "unknown")))) && (await notThisAnimal().count()) === 0, `${forYou} cards`);
   /* Retired in ETHALA 1.6: « a fit is never said to be availability » read a
      notice the feed no longer drew before this release; the cards say
      « Matches the animals you accept », never « available ». */
