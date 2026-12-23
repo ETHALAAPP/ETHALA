@@ -118,7 +118,7 @@ try {
           // The results are the shared explorer, on this animal's criteria.
           // Updated: a place given by hand names its commune.
           await panel.getByRole("button", { name: "Wilaya et commune" }).click();
-          await pickCombobox(page, "Commune (facultatif)", "Hydra");
+          await pickCombobox(page, "Commune", "Hydra");
           await panel.getByRole("button", { name: "Voir les pet-sitters" }).click();
           await page.waitForURL("**view=explore**");
           await page.getByRole("button", { name: /Filtres/ }).waitFor();

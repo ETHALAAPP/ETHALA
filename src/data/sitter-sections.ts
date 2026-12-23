@@ -85,9 +85,9 @@ export const SITTER_SECTIONS: readonly SitterSection[] = [
   {
     id: "identity",
     /* The join step that sets both the public name (from the account) and the
-       area; it returns here. The wilaya is what is required — the commune is
-       optional for every wilaya (Audit 1.3.1), so a profile with a wilaya and
-       no commune is complete. */
+       area; it returns here. The form asks for the commune when the place is
+       given by hand; a GPS or map point has none, and neither do some older
+       profiles, so a profile with a wilaya and no commune is complete. */
     path: "/sitter/apply/area",
     labelKey: "sitterSections.identity.label",
     hintKey: "sitterSections.identity.hint",
