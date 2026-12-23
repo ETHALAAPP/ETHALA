@@ -63,7 +63,7 @@ await page.getByRole("link", { name: /Trouver un pet-sitter/ }).filter({ visible
 await page.getByRole("button", { name: "Wilaya et commune" }).click();
 await pickCombobox(page, "Wilaya", "Alger");
 /* Updated: a place given by hand needs its commune. */
-await pickCombobox(page, "Commune (facultatif)", "Hydra");
+await pickCombobox(page, "Commune", "Hydra");
 await continuer(page).click();
 await page.waitForURL(/panel=care/);
 await page.getByRole("radio", { name: /Garde chez le pet-sitter/ }).click();

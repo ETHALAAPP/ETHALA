@@ -223,7 +223,7 @@ await page.getByRole("button", { name: "Wilaya and commune" }).click();
 await page.getByRole("combobox", { name: "Wilaya" }).click();
 await page.getByRole("option", { name: "Algiers", exact: true }).click();
 /* Updated: a place given by hand needs its commune. */
-await pickCombobox(page, "Commune (optional)", "Hydra");
+await pickCombobox(page, "Commune", "Hydra");
 await page.getByRole("button", { name: "Continue" }).click();
 await page.waitForURL((u) => !u.pathname.includes("/apply/area"));
 

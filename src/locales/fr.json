@@ -269,7 +269,6 @@
     },
     "location": {
       "title": "Où proposez-vous vos services ?",
-      "noCommune": "Ne pas préciser de commune",
       "wilayaRequired": "Choisissez la wilaya où vous proposez vos services."
     },
     "about": {
@@ -461,10 +460,11 @@
       "title": "Où cherchez-vous ?",
       "wilayaLabel": "Wilaya",
       "wilayaRequired": "Choisissez une wilaya.",
-      "communeLabel": "Commune (facultatif)",
+      "communeLabel": "Commune",
+      "communeOptionalLabel": "Commune (facultatif)",
       "anyCommune": "Toutes les communes",
       "privacy": "Les pet-sitters voient le point que vous choisissez. Sans point, seulement votre wilaya et votre commune.",
-      "coverage": "Les 69 wilayas et leurs 1 541 communes sont listées. La commune est facultative : la wilaya seule suffit.",
+      "coverage": "Les 69 wilayas et leurs 1 541 communes sont listées. Avec la wilaya, indiquez aussi la commune.",
       "wilayaPlaceholder": "Choisissez une wilaya"
     },
     "care": {
@@ -765,7 +765,7 @@
     "points": {
       "storage": "Ce que vous enregistrez est conservé dans le stockage local de ce navigateur, sous une seule clé ; un formulaire commencé mais pas encore enregistré y est gardé à part, comme brouillon, jusqu'à ce que vous l'enregistriez ou l'effaciez — ou qu'il ne serve plus (animal supprimé, demande tranchée). Rien n'est conservé ailleurs.",
       "transmit": "L’affichage de la carte transmet votre adresse IP et les zones consultées aux serveurs d’OpenStreetMap.",
-      "location": "ETHALA ne demande jamais d'adresse : une wilaya, une commune ou un point que vous choisissez sur la carte suffit. La position de votre appareil n'est lue que lorsque vous la demandez vous-même, par exemple avec « Utiliser ma position ». Le point que vous confirmez est gardé tel quel ; seul celui que vous confirmez pour une demande ou un profil est montré aux autres membres.",
+      "location": "ETHALA ne demande jamais d'adresse : une wilaya et une commune, ou un point que vous choisissez sur la carte, suffisent. La position de votre appareil n'est lue que lorsque vous la demandez vous-même, par exemple avec « Utiliser ma position ». Le point que vous confirmez est gardé tel quel ; seul celui que vous confirmez pour une demande ou un profil est montré aux autres membres.",
       "documents": "Une pièce d'identité n'est jamais téléversée : seul le nom du fichier est retenu, localement, et cela ne produit aucune vérification.",
       "photos": "Les photos que vous ajoutez restent sur votre appareil et disparaissent au rechargement de la page.",
       "remove": "Vous pouvez tout effacer à tout moment depuis les paramètres."
@@ -981,7 +981,7 @@
     "searchCommune": "Rechercher une commune",
     "noMatch": "Aucun résultat",
     "communeListUnavailable": "ETHALA ne dispose pas encore de la liste des communes de cette wilaya. La wilaya seule suffit pour chercher.",
-    "invalid": "Ce lieu n'existe pas dans la liste. Choisissez à nouveau la wilaya, puis la commune si vous le souhaitez.",
+    "invalid": "Ce lieu n'existe pas dans la liste. Choisissez à nouveau la wilaya, puis la commune.",
     "wilayaOnly": "{{name}} (wilaya)"
   },
   "ownerAccount": {
@@ -1177,7 +1177,7 @@
     },
     "identity": {
       "label": "Votre nom public et votre zone",
-      "hint": "Prénom et initiale ; votre wilaya et, si vous le souhaitez, votre commune — jamais d'adresse."
+      "hint": "Prénom et initiale ; votre wilaya et votre commune, ou un point sur la carte — jamais d'adresse."
     },
     "answeredState": "renseignée"
   },
@@ -2102,7 +2102,7 @@
     "inaccurate": "La mesure GPS est trop imprécise. Réessayez ou choisissez un lieu sur la carte.",
     "pointPreview": "Près de {{wilaya}} · {{point}}",
     "searchPoint": "Point choisi sur la carte",
-    "mapUnavailable": "La carte n’a pas pu s’ouvrir. Utilisez le GPS ou choisissez une wilaya ou une commune.",
+    "mapUnavailable": "La carte n’a pas pu s’ouvrir. Utilisez le GPS ou choisissez une wilaya et une commune.",
     "disclosure": {
       "owner": "Les pet-sitters qui consultent votre demande verront ce point exact sur la carte.",
       "sitter": "Les propriétaires verront ce point exact sur la carte et dans votre profil public.",
@@ -2441,7 +2441,7 @@
       "email": "E-mail (facultatif)",
       "emailHelp": "Facultatif.",
       "areaIntro": "Où vous proposez vos services. Après acceptation, les propriétaires verront ce lieu sur la carte et dans votre profil.",
-      "areaPrivacy": "Une wilaya suffit. Vous pouvez aussi choisir le point exact à montrer sur la carte."
+      "areaPrivacy": "Indiquez la wilaya et la commune, ou choisissez plutôt le point exact à montrer sur la carte."
     },
     "hub": {
       "title": "Ma candidature pet-sitter",

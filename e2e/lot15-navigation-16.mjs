@@ -88,7 +88,7 @@ const current = async (page) =>
   await page.waitForURL(/\/owner\/account/);
   /* Updated: a place given by hand needs its commune. */
   await page.getByRole("button", { name: "Wilaya et commune" }).click();
-  await pickCombobox(page, "Commune (facultatif)", "Hydra");
+  await pickCombobox(page, "Commune", "Hydra");
   await page.getByRole("button", { name: /Enregistrer|Continuer|Créer/ }).last().click();
   await page.waitForURL(/\/account$/);
   check("the account form returns to Compte once saved", page.url().endsWith("/account"));

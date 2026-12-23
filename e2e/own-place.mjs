@@ -100,7 +100,7 @@ await Promise.all(Object.keys(EXPLORER).map(async (space) => {
     && await page.getByText("Precise location", { exact: true }).count() === 0);
   /* Updated: a place given by hand names its commune. */
   await page.getByRole("button", { name: "Wilaya and commune" }).click();
-  await pickCombobox(page, "Commune (optional)", "Hydra");
+  await pickCombobox(page, "Commune", "Hydra");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.waitForURL(/need\/care/);
   const { need } = await storedState(page);

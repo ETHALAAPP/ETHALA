@@ -16,7 +16,7 @@ for (const intent of ["search", "publish"]) {
     /* Updated: a place given by hand names its commune. */
     if (step === "location") {
       await panel.getByRole("button", { name: "Wilaya et commune" }).click();
-      await pickCombobox(page, "Commune (facultatif)", "Hydra");
+      await pickCombobox(page, "Commune", "Hydra");
     }
     const labels = await actions.innerText();
     /* Updated in the UX harmonisation: on the location step « Publier ma

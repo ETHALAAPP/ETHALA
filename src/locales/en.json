@@ -267,7 +267,6 @@
     },
     "location": {
       "title": "Where do you offer your services?",
-      "noCommune": "Don't specify a commune",
       "wilayaRequired": "Choose the wilaya where you offer your services."
     },
     "about": {
@@ -457,10 +456,11 @@
       "title": "Where are you looking?",
       "wilayaLabel": "Wilaya",
       "wilayaRequired": "Choose a wilaya.",
-      "communeLabel": "Commune (optional)",
+      "communeLabel": "Commune",
+      "communeOptionalLabel": "Commune (optional)",
       "anyCommune": "All communes",
       "privacy": "Sitters see the point you choose. Without one, only your wilaya and commune.",
-      "coverage": "All 69 wilayas and their 1,541 communes are listed. The commune is optional — the wilaya on its own is enough.",
+      "coverage": "All 69 wilayas and their 1,541 communes are listed. With the wilaya, give the commune too.",
       "wilayaPlaceholder": "Choose a wilaya"
     },
     "care": {
@@ -752,7 +752,7 @@
     "points": {
       "storage": "What you save is kept in this browser's local storage, under a single key; a form you started but have not saved yet is kept there separately, as a draft, until you save or discard it — or it no longer applies (an animal deleted, a request decided). Nothing is kept anywhere else.",
       "transmit": "Displaying the map shares your IP address and the areas viewed with OpenStreetMap's servers.",
-      "location": "ETHALA never asks for an address: a wilaya, a commune or a point you choose on the map is enough. Your device's position is read only when you ask for it yourself, for example with “Use my position”. The point you confirm is kept as chosen; only the one you confirm for a request or a profile is shown to other members.",
+      "location": "ETHALA never asks for an address: a wilaya and a commune, or a point you choose on the map, is enough. Your device's position is read only when you ask for it yourself, for example with “Use my position”. The point you confirm is kept as chosen; only the one you confirm for a request or a profile is shown to other members.",
       "documents": "An identity document is never uploaded: only the file name is kept, locally, and it produces no verification.",
       "photos": "Photos you add stay on your device and disappear when the page is reloaded.",
       "remove": "You can erase everything at any time from Settings."
@@ -964,7 +964,7 @@
     "searchCommune": "Search a commune",
     "noMatch": "No match",
     "communeListUnavailable": "ETHALA does not carry the commune list for this wilaya yet. The wilaya on its own is enough to search.",
-    "invalid": "That place isn't in the list. Choose the wilaya again, then a commune if you want to.",
+    "invalid": "That place isn't in the list. Choose the wilaya again, then the commune.",
     "wilayaOnly": "{{name}} (wilaya)"
   },
   "ownerAccount": {
@@ -1157,7 +1157,7 @@
     },
     "identity": {
       "label": "Your public name and area",
-      "hint": "First name and initial; your wilaya and, if you like, your commune — never an address."
+      "hint": "First name and initial; your wilaya and commune, or a point on the map — never an address."
     },
     "answeredState": "answered"
   },
@@ -2074,7 +2074,7 @@
     "inaccurate": "The GPS reading is too imprecise. Try again or pick a location on the map.",
     "pointPreview": "Near {{wilaya}} · {{point}}",
     "searchPoint": "Point selected on the map",
-    "mapUnavailable": "The map could not open. You can use GPS or select a wilaya or commune.",
+    "mapUnavailable": "The map could not open. You can use GPS or select a wilaya and commune.",
     "disclosure": {
       "owner": "Sitters who view your request will see this exact point on the map.",
       "sitter": "Owners will see this exact point on the map and in your public profile.",
@@ -2413,7 +2413,7 @@
       "email": "Email (optional)",
       "emailHelp": "Optional.",
       "areaIntro": "Where you offer your services. After approval, owners will see this place on the map and in your profile.",
-      "areaPrivacy": "A wilaya is enough. You can also choose the exact point to show on the map."
+      "areaPrivacy": "Give the wilaya and the commune, or choose the exact point to show on the map instead."
     },
     "hub": {
       "title": "My pet-sitter application",

@@ -196,7 +196,7 @@ export default function LocationSheet({
             communeCode={draft.commune}
             onChange={(next) => setDraft({ near: false, wilaya: next.wilayaCode, commune: next.communeCode })}
             wilayaLabel={t("need.location.wilayaLabel")}
-            communeLabel={t("need.location.communeLabel")}
+            communeLabel={t("need.location.communeOptionalLabel")}
             anyWilayaLabel={anyWilayaLabel ?? t("search.brief.anyZone")}
             anyCommuneLabel={t("need.location.anyCommune")}
           />
