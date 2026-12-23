@@ -85,17 +85,18 @@ const lone = (page) => page.locator("[data-pin]:not([aria-hidden]):not([data-pin
   check("map: the region is named", await page.getByRole("region", { name: "Map of pet sitters" }).first().isVisible());
   check("map: nothing is written over the map but the pins", (await page.locator("[data-pin-layer] p, .maplibregl-map [role=status]").count()) === 0);
 
-  /* Pins at one place open as a list and close with Escape, back on the pin
-     (pins that a closer view would part zoom in instead). */
-  const group = page.locator("[data-pin-group]").first();
-  if (await group.count()) {
-    await group.click();
+  /* Updated (map interactions): pins at one spot spread around it on legs
+     and gather with Escape, back on the pin (pins that a closer view would
+     part zoom in instead). Retired: « a shared pin lists its people ». */
+  for (let i = 0; i < 6 && (await page.locator("[data-pin-group]").count()) && !(await page.locator(".map-pin[data-spread]").count()); i++) {
+    await page.locator("[data-pin-group]").first().click();
     await page.waitForTimeout(1500);
-    if ((await group.count()) && (await group.getAttribute("aria-expanded")) === "true") {
-      check("map: a shared pin lists its people", (await page.locator("[data-pin-layer] ul [data-pin-member]").count()) >= 2);
-      await page.keyboard.press("Escape");
-      check("map: Escape closes the list and returns to the pin", (await page.locator("[data-pin-member]").count()) === 0 && (await page.evaluate(() => document.activeElement?.hasAttribute("data-pin"))));
-    }
+  }
+  if (await page.locator(".map-pin[data-spread]").count()) {
+    check("map: pins on one spot spread, each with its leg", (await page.locator(".map-spider line").count()) === (await page.locator(".map-pin[data-spread]").count()));
+    await page.locator(".map-pin[data-spread] [data-pin]").first().focus();
+    await page.keyboard.press("Escape");
+    check("map: Escape gathers them and returns to the pin", (await page.locator(".map-pin[data-spread]").count()) === 0 && (await page.evaluate(() => document.activeElement?.hasAttribute("data-pin"))));
   }
 
   /* Updated: on a phone the pin opens where it is; the row under the map
@@ -187,10 +188,10 @@ for (const [label, setup, text] of [
   await context.setGeolocation({ latitude: 36.7525, longitude: 3.04197, accuracy: 900 });
   await page.goto(`${BASE}/?view=explore`);
   await page.getByRole("button", { name: /^Area:/ }).click();
-  /* Updated: « GPS location », one of the three ways to give a place, and the
-     sheet says what is kept of it — the area, in the settings. */
+  /* Updated (map interactions): the sheet says the position found is kept,
+     as it is, in the settings — no longer « the area around it ». */
   await page.getByRole("dialog").getByRole("button", { name: /GPS location/ }).click();
-  await page.getByRole("dialog").getByText(/approximate area will be kept in Settings/).waitFor({ timeout: 8000 });
+  await page.getByRole("dialog").getByText(/^Position found\. It will be kept in Settings/).waitFor({ timeout: 8000 });
   await page.getByRole("dialog").getByRole("button", { name: "Apply" }).click();
   await page.waitForFunction(() => location.search.includes("near=me"));
   const url = page.url();
@@ -199,8 +200,10 @@ for (const [label, setup, text] of [
      behind it is hidden from the accessibility tree. */
   check("near me: the place button says « Near me »", await page.getByRole("button", { name: /^Area: [\u2066-\u2069]*Near me/ }).waitFor({ timeout: 5000 }).then(() => true, () => false));
   check("near me: the order is said, in one line on a phone", /Nearest first/.test(clean(await page.locator('p[role="status"]').first().innerText())));
-  const stored = await page.evaluate(() => localStorage.getItem("nidz.demo") ?? "");
-  check("near me: no coordinates in storage", !/36\.75|3\.04/.test(stored));
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("nidz.demo") ?? "{}"));
+  const { location, ...account } = stored.account ?? {};
+  check("near me: the point is kept in the account's own settings and nowhere else", Array.isArray(location?.point)
+    && !/36\.75|3\.04/.test(JSON.stringify({ ...stored, account })), JSON.stringify(location));
   await context.close();
 }
 {

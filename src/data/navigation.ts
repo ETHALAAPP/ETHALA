@@ -223,7 +223,7 @@ export type MessagesTab = (typeof MESSAGES_TABS)[number];
 
 /** A conversation's own address: `/messages/:id` or the owner's door from a
     profile, `/messages/to/:sitterId`. Below 1024 px it is a screen of its own,
-    drawn without the shell's header, footer or bar (ETHALA 1.5, D05). */
+    drawn without the shell's header or bar (ETHALA 1.5, D05). */
 export function isConversationPath(pathname: string): boolean {
   return /^\/messages\/(to\/)?[^/]+\/?$/.test(pathname);
 }

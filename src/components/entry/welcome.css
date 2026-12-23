@@ -2,7 +2,6 @@
   position: relative;
   isolation: isolate;
   --teal: #0b4b46;
-  --amber: #f2a624;
   --aqua: #8bcfc9;
   --ivory: #f2f3ed;
   --margin: clamp(20px, 6vw, 100px);

@@ -50,7 +50,6 @@
     "help": "Help",
     "policies": "Policies",
     "myRequests": "Requests",
-    "footerLabel": "Footer links",
     "ownerLabel": "Owner navigation",
     "sitterLabel": "Sitter navigation",
     "settings": "Settings",
@@ -445,7 +444,7 @@
       "wilayaRequired": "Choose a wilaya.",
       "communeLabel": "Commune (optional)",
       "anyCommune": "All communes",
-      "privacy": "Sitters see an approximate area, unless you choose to share your precise location.",
+      "privacy": "Sitters see the point you choose. Without one, only your wilaya and commune.",
       "coverage": "All 69 wilayas and their 1,541 communes are listed. The commune is optional — the wilaya on its own is enough.",
       "wilayaPlaceholder": "Choose a wilaya"
     },
@@ -724,7 +723,7 @@
     "points": {
       "storage": "What you save is kept in this browser's local storage, under a single key; a form you started but have not saved yet is kept there separately, as a draft, until you save or discard it — or it no longer applies (an animal deleted, a request decided). Nothing is kept anywhere else.",
       "transmit": "Displaying the map shares your IP address and the areas viewed with OpenStreetMap's servers.",
-      "location": "ETHALA never asks for an address: a wilaya, a commune or an approximate area is enough. Your device's position is read only when you ask for it yourself, for example with “Use my position”, and its exact coordinates are never saved.",
+      "location": "ETHALA never asks for an address: a wilaya, a commune or a point you choose on the map is enough. Your device's position is read only when you ask for it yourself, for example with “Use my position”. The point you confirm is kept as chosen; only the one you confirm for a request or a profile is shown to other members.",
       "documents": "An identity document is never uploaded: only the file name is kept, locally, and it produces no verification.",
       "photos": "Photos you add stay on your device and disappear when the page is reloaded.",
       "remove": "You can erase everything at any time from Settings."
@@ -873,7 +872,6 @@
       "areaNote": "Puts what is near you first and shows you on the map. The last place you give, anywhere in the app, is kept here. Other members do not see it.",
       "noArea": "Not given",
       "saved": "Area saved.",
-      "radiusNote": "Distances are estimated from areas, except when a member chose to share a precise location.",
       "sitterArea": "Area where you offer care",
       "sitterAreaLine": "In your sitter profile",
       "edit": "Edit"
@@ -1662,7 +1660,7 @@
     "needsShared": "Your needs and constraints are shown.",
     "needsNothing": "“Nothing to report” is shown.",
     "needsNone": "No needs filled in.",
-    "privacy": "Shown as {{name}}, with the approximate area only. No phone number, surname or address.",
+    "privacy": "Shown as {{name}}, with your wilaya and commune only. No phone number, surname or address.",
     "privacyPrecise": "Shown as {{name}}, with the exact point you chose to share. No phone number, no surname.",
     "back": "Back",
     "duplicateTitle": "You have already published this request",
@@ -1882,9 +1880,9 @@
       "button": "Area: {{place}}. Change",
       "title": "Where to look?",
       "description": "Your position, a point on the map, or a wilaya and a commune.",
-      "nearHint": "Your position is asked now. Only the approximate area is kept.",
+      "nearHint": "Your position is asked now. It will be kept in Settings › Location.",
       "needPosition": "Allow your position, or choose an area.",
-      "kept": "Position found. Your approximate area will be kept in Settings › Location.",
+      "kept": "Position found. It will be kept in Settings › Location.",
       "unsaved": "This place could not be saved in your settings. It is used for this visit."
     },
     "filters": {
@@ -1975,27 +1973,20 @@
     "mapInstruction": "Move the map until the crosshair is over the location you want. Use the zoom buttons to refine it.",
     "accuracy": "Reported GPS accuracy: {{meters}} m",
     "inaccurate": "The GPS reading is too imprecise. Try again or pick a location on the map.",
-    "unavailableArea": "An approximate area is unavailable for this point. Move the pin or select a wilaya or commune.",
-    "areaPreview": "Approximate area: {{wilaya}} · {{km}} km across",
     "pointPreview": "Near {{wilaya}} · {{point}}",
     "searchPoint": "Point selected on the map",
     "mapUnavailable": "The map could not open. You can use GPS or select a wilaya or commune.",
     "disclosure": {
-      "owner": "Sitters will see an approximate area. Your exact point is neither shown nor saved.",
-      "sitter": "Owners will see an approximate area on the map. Your exact point is neither shown nor saved.",
-      "search": "This point orders the results. Only its approximate area is kept in your settings.",
-      "ownerPrecise": "Sitters who view your request will see this exact point on the map.",
-      "sitterPrecise": "Owners will see this exact point on the map and in your public profile.",
-      "account": "Only an approximate area is saved, on this device. Other members do not see it.",
-      "accountPrecise": "This exact point is saved on this device. Other members do not see it."
+      "owner": "Sitters who view your request will see this exact point on the map.",
+      "sitter": "Owners will see this exact point on the map and in your public profile.",
+      "search": "This point orders the results. It is kept as chosen in your settings, on this device.",
+      "account": "This exact point is saved on this device. Other members do not see it."
     },
     "precision": {
       "precise": "Precise location",
-      "area": "Approximate area",
       "commune": "Approximate commune",
       "wilaya": "Approximate wilaya"
     },
-    "sharing": "What you share",
     "confirmPrecise": "Confirm this precise location"
   },
   "map": {
@@ -2325,7 +2316,7 @@
       "email": "Email (optional)",
       "emailHelp": "Optional.",
       "areaIntro": "Where you offer your services. After approval, owners will see this place on the map and in your profile.",
-      "areaPrivacy": "An approximate area is enough. Your precise location is shared only if you choose it."
+      "areaPrivacy": "A wilaya is enough. You can also choose the exact point to show on the map."
     },
     "hub": {
       "title": "My pet-sitter application",

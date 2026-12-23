@@ -1,28 +1,3 @@
-/* The tile and its square image slot keep their original dimensions. */
-.animal-art {
-  display: grid;
-  width: 100%;
-  aspect-ratio: 1;
-  place-items: center;
-  background: hsl(var(--sand));
-}
-.animal-art img {
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-  scale: var(--art-scale, 1);
-}
-[data-animal="cat"], [data-animal="rabbit"] { --art-scale: .8645; }
-/* Match visible heights despite the different margins in the artwork. */
-[data-animal="bird"], [data-animal="hamster"] { --art-scale: .625; }
-[data-animal="guineaPig"] { --art-scale: .54; }
-[data-animal="mouse"] { --art-scale: .66875; }
-[data-animal="turtle"] { --art-scale: .8; }
-[data-animal="ferret"], [data-animal="fish"] { --art-scale: .855; }
-[data-animal="parrot"], [data-animal="snake"] { --art-scale: .9; }
-[data-animal="chameleon"] { --art-scale: .95; }
-[data-animal="other"] { --art-scale: .5; }
-
 .animal-face {
   position: relative;
   display: flex;

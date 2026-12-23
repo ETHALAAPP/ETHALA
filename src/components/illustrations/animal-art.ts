@@ -18,8 +18,7 @@ import guineaPig192 from "@/assets/illustrations/animals/guinea-pig-192.webp";
 import guineaPig384 from "@/assets/illustrations/animals/guinea-pig-384.webp";
 import hamster192 from "@/assets/illustrations/animals/hamster-192.webp";
 import hamster384 from "@/assets/illustrations/animals/hamster-384.webp";
-import mouse192 from "@/assets/illustrations/animals/mouse-192.webp";
-import mouse384 from "@/assets/illustrations/animals/mouse-384.webp";
+import mouse from "../../../design/asset-library/animals/white-rat-alternative-transparent.webp";
 import parrot192 from "@/assets/illustrations/animals/parrot-192.webp";
 import parrot384 from "@/assets/illustrations/animals/parrot-384.webp";
 import rabbit192 from "@/assets/illustrations/animals/rabbit-192.webp";
@@ -31,19 +30,20 @@ import turtle384 from "@/assets/illustrations/animals/turtle-384.webp";
 import other192 from "@/assets/illustrations/animals/other-192.webp";
 import other384 from "@/assets/illustrations/animals/other-384.webp";
 
-export const ANIMAL_ART: Record<PetCategory, { small: string; large: string }> = {
-  dog: { small: dog192, large: dog384 },
-  cat: { small: cat192, large: cat384 },
-  bird: { small: bird192, large: bird384 },
-  parrot: { small: parrot192, large: parrot384 },
-  rabbit: { small: rabbit192, large: rabbit384 },
-  guineaPig: { small: guineaPig192, large: guineaPig384 },
-  hamster: { small: hamster192, large: hamster384 },
-  mouse: { small: mouse192, large: mouse384 },
-  ferret: { small: ferret192, large: ferret384 },
-  fish: { small: fish192, large: fish384 },
-  turtle: { small: turtle192, large: turtle384 },
-  snake: { small: snake192, large: snake384 },
-  chameleon: { small: chameleon192, large: chameleon384 },
-  other: { small: other192, large: other384 },
+// Scale within the available area, as framed in the species picker.
+export const ANIMAL_ART: Record<PetCategory, { small: string; large: string; scale: number }> = {
+  dog: { small: dog192, large: dog384, scale: 1 },
+  cat: { small: cat192, large: cat384, scale: 0.8645 },
+  bird: { small: bird192, large: bird384, scale: 0.625 },
+  parrot: { small: parrot192, large: parrot384, scale: 0.9 },
+  rabbit: { small: rabbit192, large: rabbit384, scale: 0.8645 },
+  guineaPig: { small: guineaPig192, large: guineaPig384, scale: 0.54 },
+  hamster: { small: hamster192, large: hamster384, scale: 0.625 },
+  mouse: { small: mouse, large: mouse, scale: 0.66875 },
+  ferret: { small: ferret192, large: ferret384, scale: 0.855 },
+  fish: { small: fish192, large: fish384, scale: 0.855 },
+  turtle: { small: turtle192, large: turtle384, scale: 0.8 },
+  snake: { small: snake192, large: snake384, scale: 0.9 },
+  chameleon: { small: chameleon192, large: chameleon384, scale: 0.95 },
+  other: { small: other192, large: other384, scale: 0.5 },
 };

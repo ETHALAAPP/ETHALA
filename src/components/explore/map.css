@@ -1,10 +1,10 @@
 /* ---------------------------------------------------------------------------
    THE MAP PINS — one shell for both spaces (`MapPins.tsx`).
 
-   A teal location pin holding, at its centre, the predefined illustration of
-   the animal (sitter's feed) or the pet-sitter mark (owner's Explorer). A
-   selected pin opens on its name and place with the Back button's own
-   movement: it IS an `.expanding-button`, opened by `data-open`.
+   Each PNG includes its own tip, in the one pin yellow (`--food-provided-yellow`)
+   under one light drop shadow, in both spaces. A selected pin opens on its
+   name and place with the Back button's own movement: it IS an
+   `.expanding-button`, opened by `data-open`.
 
    Both words that move are transitions, so a rapid change of mind always
    continues from what is on screen. The tip never moves off the place.
@@ -19,7 +19,9 @@
 }
 .map-pin[data-hot] { z-index: 2; }
 .map-pin[data-open] { z-index: 3; }
-.map-pin[data-listing] { z-index: 4; }
+/* Spreading or gathering pins on one spot glide to their place; otherwise a
+   pin is glued to the camera and never trails it. */
+[data-pin-layer][data-spreading] > .map-pin { transition: transform var(--motion-panel) var(--ease-move); }
 
 .map-pin-body {
   position: absolute;
@@ -42,6 +44,7 @@
 .map-pin-shell {
   position: relative;
   max-width: none;
+  vertical-align: top;
   border-radius: 9999px;
   background: hsl(var(--primary));
   color: hsl(var(--primary-foreground));
@@ -52,31 +55,45 @@
 }
 .map-pin-shell:active { transform: scale(.97); }
 .map-pin-shell:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 4px; }
-/* The tip, under the icon's own cell whichever way the pin opens. */
-.map-pin-tip {
-  position: absolute;
-  z-index: -1;
-  bottom: -.375rem;
-  inset-inline-start: .875rem;
-  width: 1rem;
-  height: 1rem;
-  border-radius: 0 0 .1875rem 0;
-  background: hsl(var(--primary));
-  box-shadow: 2px 2px 0 0 hsl(0 0% 100% / .92);
-  transform: rotate(45deg);
+.map-pin-shell[data-open="false"] {
+  background: transparent;
+  box-shadow: none;
 }
 .map-pin-art {
+  position: relative;
   display: grid;
   place-items: center;
+  grid-template: 100% / 100%;
+  flex: none;
   width: 2.125rem;
   height: 2.125rem;
-  overflow: hidden;
-  border-radius: 9999px;
-  background: hsl(var(--sand));
-  color: hsl(var(--primary));
+  pointer-events: none;
 }
-.map-pin-art img { width: 100%; height: 100%; object-fit: cover; }
-.map-pin-art svg { width: 1.375rem; height: 1.375rem; }
+/* One light drop shadow for every pin, animal or pet-sitter, so it stands
+   off the map's own drawing. */
+.map-pin-art:has(.sitter-pin), .map-pin-art.animal-pin {
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / .2)) drop-shadow(0 3px 4px rgb(0 0 0 / .16));
+}
+/* Align the round head with the portrait and the tip with the map point.
+   The PNG has transparent margins and its centre is slightly left of centre. */
+.map-pin-shell .animal-pin::before {
+  content: "";
+  position: absolute;
+  width: 3rem;
+  height: 3.75rem;
+  transform: translate(2%, 12%);
+  filter: url("#map-pin-yellow");
+  background: url("../../assets/illustrations/animal-pin.png") center / contain no-repeat;
+}
+.map-pin-art .sitter-pin {
+  width: auto;
+  max-width: none;
+  height: 3.75rem;
+  object-fit: contain;
+  transform: translate(2%, 12%);
+  pointer-events: none;
+  filter: url("#map-pin-yellow");
+}
 .map-pin-words {
   display: grid;
   /* Set at full width from the start: opening uncovers them. */
@@ -105,48 +122,22 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The people who gave the very same place, listed under their shared pin. */
-.map-pin-list {
-  position: absolute;
-  inset-inline-start: -1.375rem;
-  display: grid;
-  gap: .125rem;
-  width: max-content;
-  max-width: min(17rem, 72vw);
-  max-height: 14rem;
-  padding: .375rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border-radius: 1.5rem;
-  background: hsl(var(--card));
-  color: hsl(var(--foreground));
-  box-shadow: 0 0 0 1px hsl(var(--border)), 0 10px 28px hsl(var(--shadow) / .24);
-  pointer-events: auto;
-  transform-origin: 1.375rem 0;
-  transition: opacity var(--motion-press) ease-out, transform var(--motion-reveal) var(--ease-move);
+/* The legs of pins spread around one spot: each ends on the real place. */
+.map-spider {
+  pointer-events: none;
+  animation: map-spider-in var(--motion-fade) ease-out var(--motion-press) backwards;
 }
-.map-pin-list[data-side="below"] { top: .5rem; }
-.map-pin-list[data-side="above"] { bottom: 4rem; transform-origin: 1.375rem 100%; }
-@starting-style {
-  .map-pin-list { opacity: 0; transform: scale(.96); }
+.map-spider line {
+  stroke: hsl(var(--foreground) / .55);
+  stroke-width: 1.5;
+  stroke-linecap: round;
 }
-.map-pin-row {
-  display: flex;
-  align-items: center;
-  gap: .625rem;
-  width: 100%;
-  min-height: 2.75rem;
-  padding: .3125rem .875rem .3125rem .3125rem;
-  border-radius: 9999px;
-  text-align: start;
-  transition: background-color var(--motion-press) ease-out;
+.map-spider circle {
+  fill: hsl(var(--foreground));
+  stroke: white;
+  stroke-width: 2;
 }
-[dir="rtl"] .map-pin-row { padding: .3125rem .3125rem .3125rem .875rem; }
-.map-pin-row:is([data-hot], [aria-pressed="true"]) { background: hsl(var(--primary-soft)); }
-.map-pin-row:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: -3px; }
-@media (hover: hover) and (pointer: fine) {
-  .map-pin-row:hover { background: hsl(var(--secondary)); }
-}
+@keyframes map-spider-in { from { opacity: 0; } }
 
 /* Where the person is: a dot, never a pin — pins are other people. */
 .map-me {

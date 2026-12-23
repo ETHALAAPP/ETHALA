@@ -103,14 +103,12 @@ function barBottom() {
   const bar = document.querySelector(".workspace-shell > header");
   return bar && visible(bar) ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
 }
-/** Where the page and its footer stand on screen in one state, and which
+/** Where the page stands on screen in one state, and which
     views bar stays out of the slide (profile-motion.css). */
 function markTab(edge: "from" | "to") {
   const root = document.documentElement;
   const main = document.querySelector("main");
   if (main) root.style.setProperty(`--tab-${edge}`, main.getBoundingClientRect().top + "px");
-  const foot = document.querySelector(".workspace-shell > footer");
-  if (foot) root.style.setProperty(`--tab-foot-${edge}`, foot.getBoundingClientRect().top + "px");
   document.querySelectorAll("[data-tab-subnav]").forEach((el) => el.removeAttribute("data-tab-subnav"));
   [...document.querySelectorAll(".workspace-tabs")].find(visible)?.setAttribute("data-tab-subnav", "");
 }
@@ -142,7 +140,7 @@ function sameScreen(from: string, to: Location) {
 const inShell = () => [...document.querySelectorAll(".workspace-shell")].some(visible);
 /** A screen outside the shell (a journey step, the entry): what holds its <main>. */
 /** The element a route renders at the top (a child of #root): all of a
-    standalone screen, its decoration and footer included. */
+    standalone screen, its decoration included. */
 function routeRoot(el: HTMLElement): HTMLElement {
   let at = el;
   while (at.parentElement && at.parentElement !== document.body && at.parentElement.id !== "root") at = at.parentElement;
@@ -230,7 +228,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
         el.removeAttribute("data-screen-root");
       });
       document.dispatchEvent(new Event("profile-motion-end"));
-      for (const key of ["--profile-from", "--profile-to", "--profile-bar", "--tab-bar", "--tab-dir", "--tab-from", "--tab-to", "--tab-foot-from", "--tab-foot-to"]) root.style.removeProperty(key);
+      for (const key of ["--profile-from", "--profile-to", "--profile-bar", "--tab-bar", "--tab-dir", "--tab-from", "--tab-to"]) root.style.removeProperty(key);
       document.querySelectorAll("[data-tab-subnav]").forEach((el) => el.removeAttribute("data-tab-subnav"));
       document.querySelectorAll<HTMLElement>("[data-morph]").forEach(el => {
         delete el.dataset.morph;

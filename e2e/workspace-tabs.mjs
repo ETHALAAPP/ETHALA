@@ -12,7 +12,7 @@ try {
     const pill = page.locator(".workspace-tabs > :first-child");
     await pill.waitFor({ timeout: 5000 });
     const initial = await pill.boundingBox();
-    // A long footer exposes sticky bars constrained by a short list.
+    // A long page exposes sticky bars constrained by a short list.
     await page.addStyleTag({ content: ".workspace-shell::after { content: ''; height: 120vh; flex: none }" });
     for (const path of ["/", "/messages", "/owner/requests", "/account", "/"]) {
       if (new URL(page.url()).pathname !== path) {

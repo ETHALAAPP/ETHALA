@@ -72,6 +72,11 @@
    ========================================================================= */
 
 @layer base {
+  :root {
+    --amber: #F2A624;
+    --food-provided-yellow: #F2CD70;
+  }
+
   :root,
   [data-space="neutral"] {
     /* Surfaces — the NEUTRAL ground (entry, sign-in, account opening). */
@@ -253,7 +258,7 @@
 }
 
 @layer components {
-  .rating-star { color: #F2A624; }
+  .rating-star { color: var(--amber); }
 
   /* The 1.4 containers. One card per idea; never a card in a card. */
   .surface {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { groupPins, separable } from "@/components/explore/pin-layout";
+import { PIN_REACH_PX, groupPins, spiderOffsets, zoomToSeparate } from "@/components/explore/pin-layout";
 
 /* Replaces `cartouche-layout.test.ts`: a pin's tip is its place, so pins are
    never moved aside; the ones that would cover each other share one. */
@@ -49,7 +49,48 @@ describe("groupPins", () => {
   });
 });
 
-test("the same commune cannot be separated by zooming; two streets can", () => {
-  assert.equal(separable([[36.42, 2.83], [36.42, 2.83]]), false);
-  assert.equal(separable([[36.42, 2.83], [36.43, 2.83]]), true);
+describe("zoomToSeparate", () => {
+  const at = (id: string, x: number, y: number) => ({ id, x, y });
+
+  test("one spot cannot be separated by zooming: it is spread instead", () => {
+    assert.equal(zoomToSeparate([at("a", 10, 10), at("b", 10, 10), at("c", 10.2, 10)]), null);
+  });
+
+  test("the closest distinct pair decides how far to zoom, at least one level", () => {
+    const levels = zoomToSeparate([at("a", 0, 0), at("b", 11, 0), at("c", 30, 0)]);
+    assert.ok(levels !== null);
+    // 11 px doubled `levels` times reaches the pin's width, with a margin.
+    assert.ok(11 * 2 ** levels >= PIN_REACH_PX);
+    assert.equal(zoomToSeparate([at("a", 0, 0), at("b", 40, 0)]), 1);
+  });
+
+  test("a pair on one spot beside a distinct place still zooms first", () => {
+    assert.ok(zoomToSeparate([at("a", 0, 0), at("b", 0, 0), at("c", 20, 0)]) !== null);
+  });
+});
+
+describe("spiderOffsets", () => {
+  const apart = (offsets: [number, number][]) => {
+    let closest = Infinity;
+    for (let i = 0; i < offsets.length; i++) {
+      for (let j = i + 1; j < offsets.length; j++) closest = Math.min(closest, Math.hypot(offsets[i][0] - offsets[j][0], offsets[i][1] - offsets[j][1]));
+    }
+    return closest;
+  };
+
+  test("one offset per pin, none left on the shared spot", () => {
+    for (const count of [2, 5, 9, 14, 30]) {
+      const offsets = spiderOffsets(count);
+      assert.equal(offsets.length, count);
+      assert.ok(offsets.every(([x, y]) => Math.hypot(x, y) >= PIN_REACH_PX - 0.5));
+    }
+  });
+
+  test("a small spread fans out above the spot, never over it", () => {
+    for (const count of [2, 3, 4, 5]) assert.ok(spiderOffsets(count).every(([, y]) => y < 0), `${count} pins`);
+  });
+
+  test("no pin of a spread covers another, on a circle or on a spiral", () => {
+    for (const count of [2, 3, 6, 9, 10, 20, 40]) assert.ok(apart(spiderOffsets(count)) >= PIN_REACH_PX, `${count} pins`);
+  });
 });

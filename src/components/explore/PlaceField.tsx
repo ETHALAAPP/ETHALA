@@ -46,7 +46,6 @@ export default function PlaceField({
       purpose={purpose}
       fill={fill && method === "map"}
       initial={given?.point ?? wilayaPosition(value.wilayaCode)}
-      precise={given?.precision === "precise"}
       onCancel={() => setOpen("administrative")}
       onConfirm={({ location }) => {
         const shown = publicPoint({ publicLocation: location });

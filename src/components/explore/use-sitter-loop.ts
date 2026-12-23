@@ -22,9 +22,9 @@ export function useSitterLoop(
   bar: RefObject<HTMLDivElement>,
   visible: boolean,
   restoredCard?: string,
-  /** `onSettle`: the person moved another card to the front (wheel, drag,
-      arrows). `onPick`: they pressed a card showing behind the front one. */
-  events: { onSettle?: (id: string) => void; onPick?: (id: string) => void } = {},
+  /** `onPick`: they pressed a card showing behind the front one. Moving
+      through the cards (wheel, drag, arrows) tells nobody: it is browsing. */
+  events: { onPick?: (id: string) => void } = {},
 ) {
   const heard = useRef(events);
   useLayoutEffect(() => {
@@ -86,7 +86,7 @@ export function useSitterLoop(
       node.style.setProperty("--loop-center", `${Math.round(h * fit / 2 + Math.min(4 + above, Math.max(4, (height - h * fit) * .36)))}px`);
       render();
     };
-    const go = (destination: number, { focus = false, tell }: { focus?: boolean; tell?: "onSettle" | "onPick" } = {}) => {
+    const go = (destination: number, { focus = false, tell }: { focus?: boolean; tell?: "onPick" } = {}) => {
       cancelAnimationFrame(frame);
       target = destination;
       active.current = cards[wrap(target)].dataset.rowId;
@@ -97,8 +97,6 @@ export function useSitterLoop(
         delete node.dataset.moving;
         render();
         if (focus) cards[target].querySelector<HTMLButtonElement>("h2 button")?.focus({ preventScroll: true });
-        /* Once it has landed: a quick run through the cards says one thing. */
-        if (tell === "onSettle") heard.current.onSettle?.(active.current!);
       };
       if (tell === "onPick") heard.current.onPick?.(active.current!);
       if (motionReduced() || Math.abs(start - target) < .001) return finish();
@@ -133,7 +131,7 @@ export function useSitterLoop(
         (gap > 30 && Math.abs(dy) > Math.max(18, Math.abs(previous) * 3));
       previous = dy;
       last = e.timeStamp;
-      if (fresh) go(target + Math.sign(dy), { tell: "onSettle" });
+      if (fresh) go(target + Math.sign(dy));
     };
     const down = (e: PointerEvent) => {
       if (n < 2 || e.button !== 0 || !e.isPrimary) return;
@@ -170,7 +168,7 @@ export function useSitterLoop(
       suppressClick = true;
       delete node.dataset.dragging;
       const dy = gesture.y - e.clientY;
-      go(target + (e.type === "pointerup" && Math.abs(dy) >= 28 ? Math.sign(dy) : 0), { tell: "onSettle" });
+      go(target + (e.type === "pointerup" && Math.abs(dy) >= 28 ? Math.sign(dy) : 0));
     };
     const click = (e: MouseEvent) => {
       if (suppressClick && e.detail) {
@@ -189,7 +187,7 @@ export function useSitterLoop(
     const key = (e: KeyboardEvent) => {
       if (n < 2 || !["ArrowDown", "ArrowUp"].includes(e.key)) return;
       e.preventDefault();
-      if (!e.repeat && !drag?.moved) go(target + (e.key === "ArrowDown" ? 1 : -1), { tell: "onSettle" });
+      if (!e.repeat && !drag?.moved) go(target + (e.key === "ArrowDown" ? 1 : -1));
     };
     const controller = new AbortController();
     const { signal } = controller;

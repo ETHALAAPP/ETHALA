@@ -2,25 +2,33 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { createPortal } from "react-dom";
 import type * as maplibregl from "maplibre-gl";
 
+import { AnimalPortrait } from "@/components/illustrations/animals";
+import type { PetCategory } from "@/data/types";
 import { ExpandingContent } from "@/components/shared/ExpandingButton";
 import { motionReduced } from "@/lib/motion";
 import type { PublicPoint } from "@/data/location";
 import { cn } from "@/lib/utils";
 
-import { FOCUS_FLIGHT, FOCUS_ZOOM, MAP_CAMERA } from "./map-config";
-import { groupPins, separable, type PinGroup } from "./pin-layout";
+import { FOCUS_ZOOM, MAP_CAMERA, focusFlight } from "./map-config";
+import { groupPins, spiderOffsets, zoomToSeparate, type PinGroup, type PinPoint } from "./pin-layout";
 import "./map.css";
 
 /* ---------------------------------------------------------------------------
    THE MAP PINS — one system for the owner's Explorer and the sitter's feed.
 
    A selection is an id the page owns; the card, the pin and the camera all
-   read it. Whoever made it — a tap on a pin, a tap on a card, a swipe through
-   the card loop — the same three things happen together:
+   read it. It is made only by a tap — on a pin or on a card; running through
+   the card loop never moves the map. A tap does three things together:
 
      the pin opens on the name and the place (the Back button's movement),
-     the camera comes closer, as close as the place is precise,
+     the camera flies there — out, across, back in — to street level (16)
+     for an exact point, never closer than a wilaya or a commune allows,
      the card comes to the front (the card loop's own movement).
+
+   Pins that would cover one another become one, with their number. A tap on
+   it zooms in until they come apart; pins on the very same spot, which no
+   zoom separates, spread around it on legs (spiderfying). Only the drawing
+   moves: each leg ends on the real place.
 
    Every pin stays mounted: one that would cover another folds under it and
    comes back out as the zoom makes room, so nothing blinks in or out. Each
@@ -38,13 +46,15 @@ export type MapPin = {
   precision: PublicPoint["precision"];
   /** The predefined illustration at the pin's centre. Never a photograph:
       a photo belongs to the card. */
-  art?: string;
+  species?: PetCategory;
 };
 
 export type MapPinsConfig = {
   /** In the list's order: the first leads a shared pin. */
   pins: MapPin[];
-  /** What the pins hold when they carry no illustration. */
+  /** What the pins hold when they carry no illustration (the owner's
+      pet-sitter mark, alone or for a group). A group of animals shows the
+      « Autre animal » paw instead. */
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   selectedId: string | null;
   hoverId: string | null;
@@ -61,36 +71,74 @@ export type MapPinsConfig = {
 export type OwnPlace = PublicPoint & { label: string };
 
 const SHELL_PX = 44;
+/** The spread a group of pins on one spot opened into: its members. */
+type Spread = string[];
 
 export default function MapPins({ map, config, me }: { map: maplibregl.Map; config: MapPinsConfig; me: OwnPlace | null }) {
   const { pins, icon: Icon, selectedId, hoverId, onSelect, onHover, approach, groupLabel } = config;
   const layer = useRef<HTMLDivElement>(null);
   const nodes = useRef(new Map<string, HTMLDivElement>());
   const meNode = useRef<HTMLSpanElement>(null);
+  const legs = useRef(new Map<string, SVGLineElement>());
+  const hub = useRef<SVGCircleElement>(null);
   const [groups, setGroups] = useState<PinGroup[]>([]);
-  /* The shared pin whose people are listed (its lead's id). */
-  const [listing, setListing] = useState<string | null>(null);
   const byId = useMemo(() => new Map(pins.map((pin) => [pin.id, pin])), [pins]);
+  /* Pins on one spot, spread around it. Let go when they are no longer all
+     results, on a tap on the map, on Escape. */
+  const [spreadIds, setSpread] = useState<Spread | null>(null);
+  const spread = useMemo(() => spreadIds && spreadIds.every((id) => byId.has(id)) ? spreadIds : null, [spreadIds, byId]);
+  if (spreadIds && !spread) setSpread(null);
+  const offsets = useMemo(() => new Map(spread ? spiderOffsets(spread.length).map((offset, i) => [spread[i], offset]) : []), [spread]);
+  const spreading = useRef(spread);
+  spreading.current = spread;
 
   /* ------------------------------------------- following the camera */
   const signature = useRef("");
   const follow = useCallback(() => {
-    const points = pins.map((pin) => {
-      const { x, y } = map.project([pin.position[1], pin.position[0]]);
+    const points: PinPoint[] = [];
+    const spreadGroups: PinGroup[] = [];
+    for (const pin of pins) {
+      let { x, y } = map.project([pin.position[1], pin.position[0]]);
+      const offset = offsets.get(pin.id);
+      if (offset) {
+        legs.current.get(pin.id)?.setAttribute("x1", x.toFixed(1));
+        legs.current.get(pin.id)?.setAttribute("y1", y.toFixed(1));
+        hub.current?.setAttribute("cx", x.toFixed(1));
+        hub.current?.setAttribute("cy", y.toFixed(1));
+        x += offset[0];
+        y += offset[1];
+        legs.current.get(pin.id)?.setAttribute("x2", x.toFixed(1));
+        legs.current.get(pin.id)?.setAttribute("y2", y.toFixed(1));
+        spreadGroups.push({ lead: pin.id, members: [pin.id] });
+      } else {
+        points.push({ id: pin.id, x, y });
+      }
       const node = nodes.current.get(pin.id);
       if (node) node.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-      return { id: pin.id, x, y };
-    });
+    }
     if (me && meNode.current) {
       const { x, y } = map.project([me.point[1], me.point[0]]);
       meNode.current.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
     }
-    const next = groupPins(points, selectedId);
+    const next = [...groupPins(points, selectedId), ...spreadGroups];
     const key = next.map((group) => group.members.join("+")).join("|");
     if (key === signature.current) return;
     signature.current = key;
     setGroups(next);
-  }, [map, pins, me, selectedId]);
+  }, [map, pins, me, selectedId, offsets]);
+
+  /* Spreading and gathering are the one moment the pins glide on their own;
+     the rest of the time they are glued to the camera. */
+  useLayoutEffect(() => {
+    const node = layer.current;
+    if (!node || motionReduced()) return;
+    node.dataset.spreading = "";
+    const id = window.setTimeout(() => delete node.dataset.spreading, 320);
+    return () => {
+      window.clearTimeout(id);
+      delete node.dataset.spreading;
+    };
+  }, [spread]);
 
   useLayoutEffect(() => {
     follow();
@@ -110,15 +158,19 @@ export default function MapPins({ map, config, me }: { map: maplibregl.Map; conf
     approach.current = null;
     /* Centre the OPEN pin, not its tip: half of what unfolds goes each side. */
     const words = nodes.current.get(pin.id)?.querySelector<HTMLElement>(".map-pin-words")?.offsetWidth ?? 0;
+    const center: [number, number] = [pin.position[1], pin.position[0]];
+    /* Street level for an exact point; a pin of a spread is already there or
+       closer, and stays (zooming out would gather it again). */
+    const focus = FOCUS_ZOOM[pin.precision];
     const target = {
-      center: [pin.position[1], pin.position[0]] as [number, number],
-      zoom: Math.max(map.getZoom(), FOCUS_ZOOM[pin.precision]),
+      center,
+      zoom: spreading.current?.includes(pin.id) ? Math.max(map.getZoom(), focus) : focus,
       offset: [(document.dir === "rtl" ? 1 : -1) * Math.min(words, clientWidth - SHELL_PX) / 2, 0] as [number, number],
     };
     /* `flyTo` starts from where the camera is, so a new choice mid-flight
-       simply bends it. */
-    if (motionReduced()) map.easeTo({ ...target, duration: 0 });
-    else map.flyTo({ ...target, ...FOCUS_FLIGHT });
+       simply bends it; already zoomed in elsewhere, it rises, crosses and
+       comes back down. */
+    map.flyTo({ ...target, ...focusFlight(map, center) });
   }, [map, byId, approach]);
 
   useEffect(() => {
@@ -131,49 +183,52 @@ export default function MapPins({ map, config, me }: { map: maplibregl.Map; conf
 
   /* ---------------------------------------------------------- one tap */
   const lead = useMemo(() => new Map(groups.map((group) => [group.lead, group])), [groups]);
-  const listed = listing ? lead.get(listing) : undefined;
-  useEffect(() => {
-    if (listing && (listed?.members.length ?? 0) < 2) setListing(null);
-  }, [listing, listed]);
 
   const press = (group: PinGroup) => {
-    if (group.members.length === 1) return onSelect(group.lead === selectedId ? null : group.lead);
-    if (listing === group.lead) return setListing(null);
-    const places = group.members.flatMap((id) => byId.get(id)?.position ?? []);
-    if (separable(places) && map.getZoom() < MAP_CAMERA.maxZoom - 1) {
+    if (group.members.length === 1) {
+      const id = group.lead;
+      if (spread && !spread.includes(id)) setSpread(null);
+      return onSelect(id === selectedId ? null : id);
+    }
+    const members = group.members.flatMap((id) => byId.get(id) ?? []);
+    const points = members.map((pin) => ({ id: pin.id, ...map.project([pin.position[1], pin.position[0]]) }));
+    const levels = zoomToSeparate(points);
+    const zoom = map.getZoom();
+    /* Distinct places: closer, as far as it takes to part them — or as far as
+       keeps them all in view, and the next tap goes on. */
+    if (levels !== null && zoom < MAP_CAMERA.maxZoom - 0.05) {
       let [west, south, east, north] = [180, 90, -180, -90];
-      for (const [lat, lng] of places) {
+      for (const { position: [lat, lng] } of members) {
         west = Math.min(west, lng);
         east = Math.max(east, lng);
         south = Math.min(south, lat);
         north = Math.max(north, lat);
       }
-      map.fitBounds([west, south, east, north], { padding: 72, maxZoom: Math.min(map.getZoom() + 3, 15), ...(motionReduced() ? { duration: 0 } : FOCUS_FLIGHT) });
+      const fits = map.cameraForBounds([west, south, east, north], { padding: 72 })?.zoom ?? MAP_CAMERA.maxZoom;
+      const center: [number, number] = [(west + east) / 2, (south + north) / 2];
+      map.flyTo({ center, zoom: Math.min(MAP_CAMERA.maxZoom, Math.max(zoom + 1, Math.min(zoom + levels, fits))), ...focusFlight(map, center) });
       return;
     }
-    setListing(group.lead);
+    /* One spot: no zoom parts them. They spread around it, in the list's order. */
+    setSpread(members.map((pin) => pin.id));
   };
 
-  useEffect(() => {
-    if (!listing) return;
-    const id = requestAnimationFrame(() => layer.current?.querySelector<HTMLElement>(".map-pin-list button")?.focus({ preventScroll: true }));
-    return () => cancelAnimationFrame(id);
-  }, [listing]);
-  const closeList = (event: KeyboardEvent) => {
-    if (event.key !== "Escape" || !listing) return;
+  const gather = (event: KeyboardEvent) => {
+    if (event.key !== "Escape" || !spread) return;
     event.preventDefault();
     event.stopPropagation();
-    nodes.current.get(listing)?.querySelector<HTMLElement>(".map-pin-shell")?.focus({ preventScroll: true });
-    setListing(null);
+    const first = spread[0];
+    setSpread(null);
+    requestAnimationFrame(() => nodes.current.get(first)?.querySelector<HTMLElement>(".map-pin-shell")?.focus({ preventScroll: true }));
   };
-  /* A tap on the map itself — not on a pin, not the end of a drag — closes
-     the list and lets go of the selection. */
+  /* A tap on the map itself — not on a pin, not the end of a drag — gathers
+     a spread and lets go of the selection. */
   const select = useRef(onSelect);
   select.current = onSelect;
   useEffect(() => {
     const clear = (event: maplibregl.MapMouseEvent) => {
       if ((event.originalEvent.target as HTMLElement | null)?.tagName !== "CANVAS") return;
-      setListing(null);
+      setSpread(null);
       select.current(null);
     };
     map.on("click", clear);
@@ -182,24 +237,52 @@ export default function MapPins({ map, config, me }: { map: maplibregl.Map; conf
     };
   }, [map]);
 
-  const picture = (pin: MapPin) => (
-    <span className="map-pin-art">{pin.art ? <img src={pin.art} alt="" draggable={false} /> : <Icon />}</span>
+  /* A closed group of animals shows the « Autre animal » paw: no one animal
+     stands for the others. The owner's group keeps the pet-sitter mark. */
+  const picture = (pin: MapPin, gathered: boolean) => (
+    <span className={cn("map-pin-art", pin.species && "animal-pin")}>
+      {pin.species
+        ? <AnimalPortrait species={gathered ? "other" : pin.species} tile={false} className="size-full" sizes="34px" eager />
+        : <Icon />}
+    </span>
   );
 
   /* Inside the map's own canvas container, as MapLibre's markers are: a drag
      or a wheel that starts on a pin still moves the map. */
   return createPortal(
-    <div ref={layer} data-pin-layer="" onKeyDown={closeList} onClick={(event) => event.stopPropagation()}
+    <div ref={layer} data-pin-layer="" onKeyDown={gather} onClick={(event) => event.stopPropagation()}
       className="pointer-events-none absolute inset-0 overflow-hidden font-sans text-base leading-normal">
+      {/* The PNG's red channel separates the gold fill from the black pictogram.
+          Preserve the transparent contour and tint only the light areas. */}
+      <svg aria-hidden="true" className="absolute size-0 pointer-events-none">
+        <defs>
+          <filter id="map-pin-yellow" colorInterpolationFilters="sRGB">
+            <feColorMatrix type="matrix" values="
+              1.08 0 0 0 0
+              1.08 0 0 0 0
+              1.08 0 0 0 0
+              0    0 0 1.005 0" result="art" />
+            <feFlood floodColor="var(--food-provided-yellow)" result="yellow" />
+            <feComposite in="art" in2="yellow" operator="arithmetic" k1="1" />
+          </filter>
+        </defs>
+      </svg>
+      {/* The legs of a spread: from the real spot to each pin's tip. */}
+      {spread && (
+        <svg aria-hidden="true" className="map-spider absolute inset-0 size-full overflow-visible">
+          {spread.map((id) => (
+            <line key={id} ref={(node) => { if (node) legs.current.set(id, node); else legs.current.delete(id); }} />
+          ))}
+          <circle ref={hub} r="4" />
+        </svg>
+      )}
       {me && <span ref={meNode} className="map-me" role="img" aria-label={me.label} title={me.label} />}
       {pins.map((pin) => {
         const group = lead.get(pin.id);
         const shared = (group?.members.length ?? 0) > 1;
         const open = pin.id === selectedId;
         const hot = Boolean(hoverId && group?.members.includes(hoverId));
-        const showsList = shared && listing === pin.id;
         const members = shared ? group!.members.flatMap((id) => byId.get(id) ?? []) : [];
-        const below = showsList && map.project([pin.position[1], pin.position[0]]).y < map.getContainer().clientHeight / 2;
         return (
           <div
             key={pin.id}
@@ -208,7 +291,7 @@ export default function MapPins({ map, config, me }: { map: maplibregl.Map; conf
             data-open={open || undefined}
             data-hot={hot || undefined}
             data-under={group ? undefined : ""}
-            data-listing={showsList || undefined}
+            data-spread={offsets.has(pin.id) || undefined}
           >
             <div className="map-pin-body">
               <button
@@ -217,7 +300,6 @@ export default function MapPins({ map, config, me }: { map: maplibregl.Map; conf
                 data-open={open}
                 data-pin-group={shared || undefined}
                 aria-pressed={shared && !open ? undefined : open}
-                aria-expanded={shared ? showsList : undefined}
                 aria-hidden={group ? undefined : true}
                 tabIndex={group ? undefined : -1}
                 aria-label={shared ? `${open ? `${pin.label} — ` : ""}${groupLabel(members.length, [...new Set(members.map((m) => m.place))].join(" · "))}` : pin.label}
@@ -227,45 +309,16 @@ export default function MapPins({ map, config, me }: { map: maplibregl.Map; conf
                 className="map-pin-shell expanding-button min-h-11"
               >
                 <ExpandingContent
-                  icon={picture(pin)}
+                  icon={picture(pin, shared && !open)}
                   labelClassName="map-pin-words"
                   label={<>
                     <bdi className="text-sm font-semibold">{pin.name}</bdi>
                     <bdi className="text-caption text-primary-on-deep">{pin.place}</bdi>
                   </>}
                 />
-                <span className="map-pin-tip" aria-hidden="true" />
                 {shared && <span className="map-pin-count" aria-hidden="true">{members.length}</span>}
               </button>
             </div>
-            {showsList && (
-              <ul role="list" className="map-pin-list" data-side={below ? "below" : "above"} onWheel={(event) => event.stopPropagation()}>
-                {members.map((member) => (
-                  <li key={member.id}>
-                    <button
-                      type="button"
-                      data-pin-member={member.id}
-                      data-hot={member.id === hoverId || undefined}
-                      aria-pressed={member.id === selectedId}
-                      aria-label={member.label}
-                      onClick={() => {
-                        setListing(null);
-                        onSelect(member.id);
-                      }}
-                      onPointerEnter={(event) => event.pointerType === "mouse" && onHover(member.id)}
-                      onPointerLeave={(event) => event.pointerType === "mouse" && onHover(null)}
-                      className={cn("map-pin-row")}
-                    >
-                      {picture(member)}
-                      <span className="grid min-w-0 leading-tight">
-                        <bdi className="truncate text-sm font-semibold">{member.name}</bdi>
-                        <bdi className="truncate text-caption text-muted-foreground">{member.place}</bdi>
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
           </div>
         );
       })}

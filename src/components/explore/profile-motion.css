@@ -104,43 +104,35 @@ html:is([data-profile-motion], [data-tab-motion])::view-transition-new(tab-bar):
    old content leaves to the left while the new one enters from the right;
    -1 mirrors it. Both halves share one curve and one duration, so the two
    read as one push.
-   Only the page content is captured (main, and the footer under it). The
+   Only the page content is captured (main). The
    document root is not: the header is never snapshotted, so it stays the
    live, mounted element, fixed and drawn throughout; the layer is clipped
    under it (--tab-bar) for a page scrolled up beneath. The phone's bottom
    bar is `tab-bar`, above. */
 html[data-tab-motion] { view-transition-name: none; }
 html[data-tab-motion] main { view-transition-name: tab-page; }
-html[data-tab-motion] .workspace-shell > footer { view-transition-name: tab-foot; }
 html[data-tab-motion]::view-transition {
   pointer-events: none;
   clip-path: inset(var(--tab-bar, 0px) 0 0);
 }
 /* The old and new pages have independent scroll offsets: each image is
    pinned where its page stood, and only slides sideways. */
-html[data-tab-motion]::view-transition-group(tab-page),
-html[data-tab-motion]::view-transition-group(tab-foot) {
+html[data-tab-motion]::view-transition-group(tab-page) {
   animation: none;
   transform: none;
   height: 100%;
 }
 html[data-tab-motion]::view-transition-old(tab-page) { top: var(--tab-from); }
 html[data-tab-motion]::view-transition-new(tab-page) { top: var(--tab-to); }
-html[data-tab-motion]::view-transition-old(tab-foot) { top: var(--tab-foot-from); }
-html[data-tab-motion]::view-transition-new(tab-foot) { top: var(--tab-foot-to); }
 html[data-tab-motion]::view-transition-old(tab-page),
-html[data-tab-motion]::view-transition-new(tab-page),
-html[data-tab-motion]::view-transition-old(tab-foot),
-html[data-tab-motion]::view-transition-new(tab-foot) {
+html[data-tab-motion]::view-transition-new(tab-page) {
   animation-duration: var(--navigation-duration);
   animation-timing-function: var(--ease-move);
   animation-fill-mode: both;
   mix-blend-mode: normal;
 }
-html[data-tab-motion]::view-transition-old(tab-page),
-html[data-tab-motion]::view-transition-old(tab-foot) { animation-name: tab-slide-out; }
-html[data-tab-motion]::view-transition-new(tab-page),
-html[data-tab-motion]::view-transition-new(tab-foot) { animation-name: tab-slide-in; }
+html[data-tab-motion]::view-transition-old(tab-page) { animation-name: tab-slide-out; }
+html[data-tab-motion]::view-transition-new(tab-page) { animation-name: tab-slide-in; }
 /* The views bar under the header (Mes animaux / Explorer, Reçues / Envoyées
    / Validées…) is lifted out of the sliding page: it stays where it is. The
    same bar (a view change) shows its live self, capsule sliding; another
@@ -239,7 +231,6 @@ html[data-welcome-motion] [data-welcome-flow] > main { view-transition-name: wel
 html[data-welcome-motion] [data-welcome-flow] > :not(main):first-child { view-transition-name: welcome-step-top; }
 html[data-welcome-motion] [data-welcome-flow] > :not(main):last-child { view-transition-name: welcome-step-actions; }
 html[data-welcome-motion] .workspace-shell > main { view-transition-name: welcome-page; }
-html[data-welcome-motion] .workspace-shell > footer { view-transition-name: welcome-foot; }
 html[data-welcome-motion] .workspace-shell > header { view-transition-name: welcome-header; }
 html[data-welcome-motion] .workspace-shell > .workspace-bar { view-transition-name: welcome-bar; }
 html[data-welcome-motion] .workspace-shell .workspace-tabs { view-transition-name: welcome-views; }
@@ -254,16 +245,14 @@ html[data-welcome-motion]::view-transition-new(*) {
 }
 html[data-welcome-motion]::view-transition-group(welcome-ground) { z-index: 0; }
 html[data-welcome-motion]::view-transition-group(welcome-step),
-html[data-welcome-motion]::view-transition-group(welcome-page),
-html[data-welcome-motion]::view-transition-group(welcome-foot) { z-index: 1; }
+html[data-welcome-motion]::view-transition-group(welcome-page) { z-index: 1; }
 html[data-welcome-motion]::view-transition-group(welcome-step-top),
 html[data-welcome-motion]::view-transition-group(welcome-step-actions),
 html[data-welcome-motion]::view-transition-group(welcome-header),
 html[data-welcome-motion]::view-transition-group(welcome-views),
 html[data-welcome-motion]::view-transition-group(welcome-bar) { z-index: 2; }
 html[data-welcome-motion]::view-transition-old(welcome-step) { animation-name: tab-slide-out; }
-html[data-welcome-motion]::view-transition-new(welcome-page),
-html[data-welcome-motion]::view-transition-new(welcome-foot) { animation-name: tab-slide-in; }
+html[data-welcome-motion]::view-transition-new(welcome-page) { animation-name: tab-slide-in; }
 html[data-welcome-motion]::view-transition-old(welcome-ground),
 html[data-welcome-motion]::view-transition-old(welcome-step-top),
 html[data-welcome-motion]::view-transition-old(welcome-step-actions) { animation-name: profile-page-out; }
@@ -282,11 +271,9 @@ html[data-welcome-motion]::view-transition-new(welcome-bar) { animation-name: pr
 html[data-screen-motion] { view-transition-name: none; }
 html[data-screen-motion="out"] .workspace-shell > main,
 html[data-screen-motion="out"] [data-screen-flow] > main { view-transition-name: screen-page-out; }
-html[data-screen-motion="out"] .workspace-shell > footer { view-transition-name: screen-foot-out; }
 html[data-screen-motion="out"] [data-screen-root] { view-transition-name: screen-ground-out; }
 html[data-screen-motion="in"] .workspace-shell > main,
 html[data-screen-motion="in"] [data-screen-flow] > main { view-transition-name: screen-page-in; }
-html[data-screen-motion="in"] .workspace-shell > footer { view-transition-name: screen-foot-in; }
 /* A step's back/progress bar and its action bar: one name in both phases,
    so from one step to the next they stay in place like the shell's bars. */
 html[data-screen-motion] [data-screen-flow] > :not(main):first-child { view-transition-name: screen-top; }
@@ -307,18 +294,14 @@ html[data-screen-motion]::view-transition-new(*) {
 }
 html[data-screen-motion]::view-transition-group(screen-ground-out) { z-index: 0; animation: none; }
 html[data-screen-motion]::view-transition-group(screen-page-out),
-html[data-screen-motion]::view-transition-group(screen-page-in),
-html[data-screen-motion]::view-transition-group(screen-foot-out),
-html[data-screen-motion]::view-transition-group(screen-foot-in) { z-index: 1; animation: none; }
+html[data-screen-motion]::view-transition-group(screen-page-in) { z-index: 1; animation: none; }
 html[data-screen-motion]::view-transition-group(screen-header),
 html[data-screen-motion]::view-transition-group(screen-bar),
 html[data-screen-motion]::view-transition-group(screen-views),
 html[data-screen-motion]::view-transition-group(screen-top),
 html[data-screen-motion]::view-transition-group(screen-actions) { z-index: 2; }
-html[data-screen-motion]::view-transition-old(screen-page-out),
-html[data-screen-motion]::view-transition-old(screen-foot-out) { animation-name: tab-slide-out; mix-blend-mode: normal; }
-html[data-screen-motion]::view-transition-new(screen-page-in),
-html[data-screen-motion]::view-transition-new(screen-foot-in) { animation-name: tab-slide-in; mix-blend-mode: normal; }
+html[data-screen-motion]::view-transition-old(screen-page-out) { animation-name: tab-slide-out; mix-blend-mode: normal; }
+html[data-screen-motion]::view-transition-new(screen-page-in) { animation-name: tab-slide-in; mix-blend-mode: normal; }
 html[data-screen-motion]::view-transition-old(screen-ground-out) { animation-name: profile-page-out; mix-blend-mode: normal; }
 html[data-screen-motion]::view-transition-old(screen-top):only-child,
 html[data-screen-motion]::view-transition-old(screen-actions):only-child,

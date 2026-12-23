@@ -11,12 +11,12 @@ import { useDemo } from "@/state/demo/context";
 import { BackSlotContext } from "@/components/shared/top-bar";
 import RouteLoading from "@/components/shared/RouteLoading";
 import Header from "./Header";
-import Footer from "./Footer";
 import WorkspaceNav from "./WorkspaceNav";
 import { isNavigable, workspaceDestinations, type NavContext } from "./workspace-nav";
 
 /**
- * The browsable shell: header, page, footer, and the mobile navigation.
+ * The browsable shell: header, page and the navigation bar. No footer: what
+ * it linked to (Politiques, Aide, Compte) is in Compte and Paramètres.
  *
  * Applied through a layout route rather than wrapped around every screen, so
  * flow routes can opt out of the chrome entirely. A wizard step that carries
@@ -34,13 +34,12 @@ import { isNavigable, workspaceDestinations, type NavContext } from "./workspace
  */
 /** Rendered beside the routed screen, inside its Suspense boundary: it mounts
     only once the screen's code has loaded, and says so before paint. */
-function RouteReady({ onReady }: { onReady: (ready: true) => void }) {
+function RouteReady() {
   useLayoutEffect(() => {
-    onReady(true);
     if (document.documentElement.matches("[data-profile-motion], [data-tab-motion]")) {
       document.dispatchEvent(new Event("profile-route-ready"));
     }
-  }, [onReady]);
+  }, []);
   return null;
 }
 
@@ -64,7 +63,6 @@ export default function Layout() {
   /* The header's back slot, as state so screens re-render into it once the
      header has mounted. */
   const [backSlot, setBackSlot] = useState<HTMLElement | null>(null);
-  const [routeReady, setRouteReady] = useState(false);
 
   /* Where a screen stands on arrival — its top, or where it was left — is
      the router's (`placeScreen`). Here: the focus. Only for a NEW screen: one
@@ -153,18 +151,11 @@ export default function Layout() {
           <BackSlotContext.Provider value={backSlot}>
             <Suspense fallback={<RouteLoading />}>
               <Outlet />
-              <RouteReady onReady={setRouteReady} />
+              <RouteReady />
             </Suspense>
           </BackSlotContext.Provider>
         </div>
       </main>
-      {/* Below md, when the bottom bar is there, the footer would be a second
-          navigation under the first (Audit 1.3 LOT 09). Help and Policies
-          stay one tap away in Compte, which is in the bar. */}
-      {/* Not before the first screen's code has arrived: drawn under the
-          loading state, the footer sat in view and was then pushed out by the
-          page (CLS 0.105 on desktop Explorer, ETHALA 1.5 Phase 12). */}
-      {routeReady && <Footer hideOnMobile={hasBar || navContext.focus} />}
       <WorkspaceNav workspace={workspace} context={navContext} />
     </div>
   );

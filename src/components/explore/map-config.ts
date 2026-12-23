@@ -1,6 +1,7 @@
-import type { RasterSourceSpecification, StyleSpecification } from "maplibre-gl";
+import type { Map, RasterSourceSpecification, StyleSpecification } from "maplibre-gl";
 
 import type { PublicPoint } from "@/data/location";
+import { motionReduced } from "@/lib/motion";
 
 /* ---------------------------------------------------------------------------
    THE MAP CONFIGURATION — one basemap, one camera policy, for every map in
@@ -70,13 +71,22 @@ export const MAP_CAMERA = {
 } as const;
 
 /** How close a selection comes, by how precisely its place is known. A
-    wilaya's reference point is never shown at street level. */
+    commune's or a wilaya's reference point is framed at city level (12.4):
+    the city still named, its neighbourhoods and main roads readable — never
+    street level. An exact point comes down to the street. */
 export const FOCUS_ZOOM: Record<PublicPoint["precision"], number> = {
-  wilaya: 9,
-  commune: 11.5,
-  area: 13,
-  precise: 15,
+  wilaya: 12.4,
+  commune: 12.4,
+  precise: 16,
 };
 
-/** One progressive approach for every selection, from a pin or from a card. */
-export const FOCUS_FLIGHT = { curve: 1.3, speed: 1.6, maxDuration: 1400 } as const;
+/** One progressive approach for every selection, from a pin or from a card:
+    out, across, back in (`flyTo`'s curve). A hop to a place already in view
+    is shorter than a jump to one the camera has to look for. */
+export const FOCUS_FLIGHT = { curve: 1.42, near: 900, far: 1600 } as const;
+
+/** The flight to `center` ([lng, lat]) from where the camera is now. */
+export function focusFlight(map: Map, center: [number, number]) {
+  if (motionReduced()) return { duration: 0 };
+  return { curve: FOCUS_FLIGHT.curve, duration: map.getBounds().contains(center) ? FOCUS_FLIGHT.near : FOCUS_FLIGHT.far };
+}

@@ -150,6 +150,30 @@
 @media (max-width: 1023px) {
   .booking-panel:not([data-booking]) { display: none; }
   .booking-steps ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block-end: 1rem; }
+  /* On a phone the thread runs across, from the first knot's centre to the
+     last one's, behind the knots (their card ground covers it): dotted ahead,
+     solid over the stretch already travelled. */
+  .booking-steps ol { position: relative; }
+  .booking-steps ol::before,
+  .booking-steps ol::after {
+    content: "";
+    position: absolute;
+    top: calc(1.375rem - 1px);
+    inset-inline-start: calc(50% / var(--steps-count, 3));
+    height: 2px;
+    pointer-events: none;
+  }
+  .booking-steps ol::before {
+    inset-inline-end: calc(50% / var(--steps-count, 3));
+    background: repeating-linear-gradient(to right, hsl(var(--rail-locked) / .45) 0 4px, transparent 4px 9px);
+  }
+  .booking-steps ol::after {
+    width: calc((100% - 100% / var(--steps-count, 3)) * var(--steps-done, 0));
+    background: hsl(var(--thread));
+    transition: width var(--motion-panel) var(--ease-move);
+  }
+  @media (prefers-reduced-motion: reduce) { .booking-steps ol::after { transition: none; } }
+  .booking-steps li { z-index: 1; }
   .booking-steps .booking-knot {
     display: flex;
     flex-direction: column;

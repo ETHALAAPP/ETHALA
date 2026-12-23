@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { SearchX } from "lucide-react";
 
-import { DogWalker } from "@/components/icons/ethala-icons";
+import sitterPin from "@/assets/illustrations/sitter-pin.png";
 import { ChipGroup } from "@/components/shared/Chip";
 import EmptyState from "@/components/shared/EmptyState";
 import NativeSelect from "@/components/shared/NativeSelect";
@@ -45,6 +45,10 @@ import { usePlaceLabel } from "./explore-format";
 import { bboxFromParam, bboxToParam, type Bbox } from "./map-support";
 import type { ExploreDisplay } from "./ExploreBar";
 import { inArea } from "./zones";
+
+function SitterPin() {
+  return <img className="sitter-pin" src={sitterPin} alt="" draggable={false} />;
+}
 
 const ANY = "any";
 type Item = SearchResult & { id: string };
@@ -224,7 +228,7 @@ export default function OwnerExplore({
         items={results}
         placed={placed}
         describe={describe}
-        icon={DogWalker}
+        icon={SitterPin}
         bar={{
           placeLabel,
           nearMe: criteria.near,

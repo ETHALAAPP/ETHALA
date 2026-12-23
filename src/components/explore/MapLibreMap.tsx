@@ -4,13 +4,13 @@ import * as maplibregl from "maplibre-gl";
 import { Loader2, LocateFixed, Minus, Plus, Search } from "lucide-react";
 
 import type { PositionError } from "@/hooks/use-device-position";
-import { privacyRing, type PublicPoint } from "@/data/location";
+import type { PublicPoint } from "@/data/location";
 import { motionReduced } from "@/lib/motion";
 import { readMapView } from "@/lib/view-memory";
 import { cn } from "@/lib/utils";
 
 import MapPins, { type MapPinsConfig, type OwnPlace } from "./MapPins";
-import { FOCUS_FLIGHT, FOCUS_ZOOM, MAP_CAMERA } from "./map-config";
+import { FOCUS_FLIGHT, FOCUS_ZOOM, MAP_CAMERA, focusFlight } from "./map-config";
 import { keepView, releaseMap, takeMap, type MapInstance } from "./map-pool";
 import { classifyMapError, type Bbox, type MapFailure } from "./map-support";
 
@@ -24,7 +24,7 @@ export type MapLibreMapProps = {
   /** Accessible name of the map region. */
   label: string;
   onFailure: (reason: MapFailure) => void;
-  /** Results on the map: what it frames, the areas it draws, the pins. */
+  /** Results on the map: what it frames, the pins. */
   explore?: {
     places: PublicPoint[];
     pins: MapPinsConfig;
@@ -46,7 +46,8 @@ export type MapLibreMapProps = {
   className?: string;
 };
 
-const flight = () => (motionReduced() ? { duration: 0 } : FOCUS_FLIGHT);
+/** Framing a set of results: the same curve and pace as a selection. */
+const flight = () => (motionReduced() ? { duration: 0 } : { curve: FOCUS_FLIGHT.curve, duration: FOCUS_FLIGHT.near });
 
 /**
  * The one map of ETHALA: the basemap and camera limits come from
@@ -192,7 +193,8 @@ function Locate({ map, explore }: { map: maplibregl.Map; explore: Explore }) {
   const { me, onLocate, locating, locateError } = explore;
   const [wanted, setWanted] = useState(false);
   const go = useCallback((place: OwnPlace) => {
-    map.flyTo({ center: [place.point[1], place.point[0]], zoom: Math.max(map.getZoom(), FOCUS_ZOOM[place.precision]), ...flight() });
+    const center: [number, number] = [place.point[1], place.point[0]];
+    map.flyTo({ center, zoom: Math.max(map.getZoom(), FOCUS_ZOOM[place.precision]), ...focusFlight(map, center) });
   }, [map]);
   /* A locate that ended without a point leaves nothing to fly to: the next
      point, given elsewhere, must not move the map on its own. */
@@ -233,27 +235,6 @@ function Results({ map, explore, frame, moved, onUnmoved }: {
   const { t } = useTranslation();
   const { places, pins, frameKey, me, onAreaSearch } = explore;
 
-  /* An approximate place is an area, not a point: its ring says how far. */
-  useEffect(() => {
-    const areas = me ? [...places, me] : places;
-    const data: maplibregl.GeoJSONSourceSpecification["data"] = {
-      type: "FeatureCollection",
-      features: areas.flatMap(({ point, radiusM }) => radiusM ? [{
-        type: "Feature" as const,
-        properties: {},
-        geometry: { type: "Polygon" as const, coordinates: [privacyRing(point, radiusM)] },
-      }] : []),
-    };
-    const source = map.getSource<maplibregl.GeoJSONSource>("areas");
-    if (source) {
-      source.setData(data);
-      return;
-    }
-    const color = `hsl(${getComputedStyle(document.documentElement).getPropertyValue("--primary").trim().split(/\s+/).join(", ")})`;
-    map.addSource("areas", { type: "geojson", data });
-    map.addLayer({ id: "areas-fill", type: "fill", source: "areas", paint: { "fill-color": color, "fill-opacity": 0.14 } });
-    map.addLayer({ id: "areas-line", type: "line", source: "areas", paint: { "line-color": color, "line-opacity": 0.8, "line-width": 1.5, "line-dasharray": [2, 2] } });
-  }, [map, places, me]);
 
   useLayoutEffect(() => {
     if (frame.current === frameKey) return;

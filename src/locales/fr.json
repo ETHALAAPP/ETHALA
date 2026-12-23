@@ -50,7 +50,6 @@
     "help": "Aide",
     "policies": "Politiques",
     "myRequests": "Demandes",
-    "footerLabel": "Liens de bas de page",
     "ownerLabel": "Navigation propriétaire",
     "sitterLabel": "Navigation pet-sitter",
     "settings": "Paramètres",
@@ -448,7 +447,7 @@
       "wilayaRequired": "Choisissez une wilaya.",
       "communeLabel": "Commune (facultatif)",
       "anyCommune": "Toutes les communes",
-      "privacy": "Les pet-sitters voient une zone approximative, sauf si vous choisissez de partager votre position précise.",
+      "privacy": "Les pet-sitters voient le point que vous choisissez. Sans point, seulement votre wilaya et votre commune.",
       "coverage": "Les 69 wilayas et leurs 1 541 communes sont listées. La commune est facultative : la wilaya seule suffit.",
       "wilayaPlaceholder": "Choisissez une wilaya"
     },
@@ -739,7 +738,7 @@
     "points": {
       "storage": "Ce que vous enregistrez est conservé dans le stockage local de ce navigateur, sous une seule clé ; un formulaire commencé mais pas encore enregistré y est gardé à part, comme brouillon, jusqu'à ce que vous l'enregistriez ou l'effaciez — ou qu'il ne serve plus (animal supprimé, demande tranchée). Rien n'est conservé ailleurs.",
       "transmit": "L’affichage de la carte transmet votre adresse IP et les zones consultées aux serveurs d’OpenStreetMap.",
-      "location": "ETHALA ne demande jamais d'adresse : une wilaya, une commune ou une zone approximative suffit. La position de votre appareil n'est lue que lorsque vous la demandez vous-même, par exemple avec « Utiliser ma position », et ses coordonnées exactes ne sont jamais enregistrées.",
+      "location": "ETHALA ne demande jamais d'adresse : une wilaya, une commune ou un point que vous choisissez sur la carte suffit. La position de votre appareil n'est lue que lorsque vous la demandez vous-même, par exemple avec « Utiliser ma position ». Le point que vous confirmez est gardé tel quel ; seul celui que vous confirmez pour une demande ou un profil est montré aux autres membres.",
       "documents": "Une pièce d'identité n'est jamais téléversée : seul le nom du fichier est retenu, localement, et cela ne produit aucune vérification.",
       "photos": "Les photos que vous ajoutez restent sur votre appareil et disparaissent au rechargement de la page.",
       "remove": "Vous pouvez tout effacer à tout moment depuis les paramètres."
@@ -892,7 +891,6 @@
       "areaNote": "Classe d'abord ce qui est proche de vous et vous situe sur la carte. Le dernier lieu que vous donnez, où que ce soit dans l'application, est gardé ici. Les autres membres ne le voient pas.",
       "noArea": "Non renseignée",
       "saved": "Zone enregistrée.",
-      "radiusNote": "Les distances sont estimées à partir de zones, sauf quand un membre a choisi de partager sa position précise.",
       "sitterArea": "Zone où vous gardez",
       "sitterAreaLine": "Dans votre profil pet-sitter",
       "edit": "Modifier"
@@ -1687,7 +1685,7 @@
     "needsShared": "Vos besoins et contraintes sont montrés.",
     "needsNothing": "« Rien à signaler » est indiqué.",
     "needsNone": "Aucun besoin renseigné.",
-    "privacy": "Affiché comme {{name}}, avec la zone approximative seulement. Ni numéro, ni nom de famille, ni adresse.",
+    "privacy": "Affiché comme {{name}}, avec votre wilaya et votre commune seulement. Ni numéro, ni nom de famille, ni adresse.",
     "privacyPrecise": "Affiché comme {{name}}, avec le point exact que vous avez choisi de partager. Ni numéro, ni nom de famille.",
     "back": "Retour",
     "duplicateTitle": "Vous avez déjà publié cette demande",
@@ -1912,9 +1910,9 @@
       "button": "Zone : {{place}}. Changer",
       "title": "Où chercher ?",
       "description": "Votre position, un point sur la carte, ou une wilaya et une commune.",
-      "nearHint": "Votre position est demandée maintenant. Seule la zone approximative est gardée.",
+      "nearHint": "Votre position est demandée maintenant. Elle sera gardée dans Paramètres › Localisation.",
       "needPosition": "Autorisez la position, ou choisissez une zone.",
-      "kept": "Position trouvée. Votre zone approximative sera gardée dans Paramètres › Localisation.",
+      "kept": "Position trouvée. Elle sera gardée dans Paramètres › Localisation.",
       "unsaved": "Ce lieu n'a pas pu être enregistré dans vos paramètres. Il sert pour cette visite."
     },
     "filters": {
@@ -2005,27 +2003,20 @@
     "mapInstruction": "Déplacez la carte pour placer le viseur sur le lieu souhaité. Utilisez le zoom pour affiner le choix.",
     "accuracy": "Précision GPS annoncée : {{meters}} m",
     "inaccurate": "La mesure GPS est trop imprécise. Réessayez ou choisissez un lieu sur la carte.",
-    "unavailableArea": "Aucune zone approximative ne peut être calculée ici. Déplacez le viseur ou choisissez une wilaya ou une commune.",
-    "areaPreview": "Zone approximative : {{wilaya}} · {{km}} km de diamètre",
     "pointPreview": "Près de {{wilaya}} · {{point}}",
     "searchPoint": "Point choisi sur la carte",
     "mapUnavailable": "La carte n’a pas pu s’ouvrir. Utilisez le GPS ou choisissez une wilaya ou une commune.",
     "disclosure": {
-      "owner": "Les pet-sitters verront une zone approximative. Votre point exact n'est ni affiché ni enregistré.",
-      "sitter": "Les propriétaires verront une zone approximative sur la carte. Votre point exact n'est ni affiché ni enregistré.",
-      "search": "Ce point sert à classer les résultats. Seule sa zone approximative est gardée dans vos paramètres.",
-      "ownerPrecise": "Les pet-sitters qui consultent votre demande verront ce point exact sur la carte.",
-      "sitterPrecise": "Les propriétaires verront ce point exact sur la carte et dans votre profil public.",
-      "account": "Seule une zone approximative est enregistrée, sur cet appareil. Les autres membres ne la voient pas.",
-      "accountPrecise": "Ce point exact est enregistré sur cet appareil. Les autres membres ne le voient pas."
+      "owner": "Les pet-sitters qui consultent votre demande verront ce point exact sur la carte.",
+      "sitter": "Les propriétaires verront ce point exact sur la carte et dans votre profil public.",
+      "search": "Ce point sert à classer les résultats. Il est gardé tel quel dans vos paramètres, sur cet appareil.",
+      "account": "Ce point exact est enregistré sur cet appareil. Les autres membres ne le voient pas."
     },
     "precision": {
       "precise": "Position précise",
-      "area": "Zone approximative",
       "commune": "Commune approximative",
       "wilaya": "Wilaya approximative"
     },
-    "sharing": "Ce que vous partagez",
     "confirmPrecise": "Confirmer cette position précise"
   },
   "map": {
@@ -2355,7 +2346,7 @@
       "email": "E-mail (facultatif)",
       "emailHelp": "Facultatif.",
       "areaIntro": "Où vous proposez vos services. Après acceptation, les propriétaires verront ce lieu sur la carte et dans votre profil.",
-      "areaPrivacy": "Une zone approximative suffit. La position précise n'est partagée que si vous la choisissez."
+      "areaPrivacy": "Une wilaya suffit. Vous pouvez aussi choisir le point exact à montrer sur la carte."
     },
     "hub": {
       "title": "Ma candidature pet-sitter",

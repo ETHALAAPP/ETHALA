@@ -64,11 +64,11 @@ for (const [lang, width] of [["fr", 320], ["ar", 390], ["fr", 768], ["ar", 1280]
   await context.close();
 }
 
-/* The bottom bar replaces the footer on a phone; Help/Policies stay in Compte. */
+/* No app footer (removed after ETHALA 1.0): Help/Policies live in Compte. */
 {
   const { page, context } = await open({ state });
   await page.goto(`${BASE}/owner/pets`);
-  check("390px: footer hidden under the bottom bar", !(await page.locator("footer").isVisible()));
+  check("390px: no app footer", (await page.locator(".workspace-shell footer").count()) === 0);
   await page.goto(`${BASE}/account`);
   check("390px: Help and Policies reachable from Compte", (await page.getByRole("link", { name: /^Help/ }).isVisible()) && (await page.getByRole("link", { name: /^Policies/ }).isVisible()));
   /* Focus follows navigation to the new screen's heading. */
@@ -87,12 +87,12 @@ for (const [lang, width] of [["fr", 320], ["ar", 390], ["fr", 768], ["ar", 1280]
   await context.close();
 }
 
-/* Desktop keeps the footer and its links at 44px. */
+/* Updated: the app footer is gone on desktop too, and a short screen has no
+   page scroll of its own (the shell is exactly the viewport). */
 {
   const { page, context } = await open({ viewport: { width: 1280, height: 900 }, state });
-  await page.goto(`${BASE}/owner/pets`);
-  const heights = await page.locator("footer a").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
-  check("desktop: footer visible with 44px links", heights.length === 3 && heights.every((h) => h >= 44), heights.join(","));
+  await page.goto(`${BASE}/account`);
+  check("desktop: no app footer", (await page.locator(".workspace-shell footer").count()) === 0);
   await context.close();
 }
 

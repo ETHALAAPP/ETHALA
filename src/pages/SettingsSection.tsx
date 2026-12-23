@@ -524,7 +524,6 @@ function LocationPrefs() {
             <LinkRow to="/sitter/apply/area" label={t("settings.location.sitterArea")} line={t("settings.location.sitterAreaLine")} />
           )}
         </div>
-        <p className="mt-3 max-w-[64ch] text-sm text-muted-foreground">{t("settings.location.radiusNote")}</p>
       </div>
     </>
   );

@@ -39,8 +39,53 @@ export function groupPins(items: readonly PinPoint[], first: string | null = nul
   return groups.map(({ at, members }) => ({ lead: at.id, members }));
 }
 
-/** Whether zooming in can separate these places, or they are one and the same
-    (two people who gave the same commune). */
-export function separable(points: readonly (readonly [lat: number, lng: number])[]): boolean {
-  return points.some((p) => Math.abs(p[0] - points[0][0]) > 0.002 || Math.abs(p[1] - points[0][1]) > 0.002);
+/**
+ * How many zoom levels a group needs to come apart: each level doubles every
+ * distance on screen, so the closest pair of DISTINCT points decides. Points
+ * on the very same spot never come apart (null): they are spread instead.
+ */
+export function zoomToSeparate(points: readonly PinPoint[], reach = PIN_REACH_PX): number | null {
+  let closest = Infinity;
+  for (let i = 0; i < points.length; i++) {
+    for (let j = i + 1; j < points.length; j++) {
+      const d = Math.hypot(points[i].x - points[j].x, points[i].y - points[j].y);
+      if (d > 0.5 && d < closest) closest = d;
+    }
+  }
+  return Number.isFinite(closest) ? Math.max(1, Math.log2((reach * 1.2) / closest)) : null;
+}
+
+/**
+ * Where each pin of a spread stands, in px from the spot they share (the tip
+ * of each pin, y down). Up to five on an arc ABOVE the spot — a pin's body
+ * stands over its tip, so one below would cover the real place — up to nine
+ * on a circle, more on a spiral, so none covers another. Only the drawing
+ * moves: the places stay where they are.
+ */
+export function spiderOffsets(count: number, reach = PIN_REACH_PX): [number, number][] {
+  if (count <= 5) {
+    const span = (count === 2 ? 100 : 140) * (Math.PI / 180);
+    const step = count > 1 ? span / (count - 1) : 0;
+    const radius = Math.max(reach * 1.35, count > 1 ? (reach + 8) / (2 * Math.sin(step / 2)) : 0);
+    return Array.from({ length: count }, (_, i) => {
+      const angle = -Math.PI / 2 - span / 2 + i * step;
+      return [radius * Math.cos(angle), radius * Math.sin(angle)];
+    });
+  }
+  if (count <= 9) {
+    const radius = Math.max(reach * 1.35, (count * (reach + 8)) / (2 * Math.PI));
+    return Array.from({ length: count }, (_, i) => {
+      const angle = -Math.PI / 2 + (i * 2 * Math.PI) / count;
+      return [radius * Math.cos(angle), radius * Math.sin(angle)];
+    });
+  }
+  const offsets: [number, number][] = [];
+  let length = reach;
+  let angle = -Math.PI / 2;
+  for (let i = 0; i < count; i++) {
+    angle += (reach + 6) / length;
+    offsets.push([length * Math.cos(angle), length * Math.sin(angle)]);
+    length += ((reach + 6) * 1.35) / (2 * Math.PI) * ((reach + 6) / length);
+  }
+  return offsets;
 }

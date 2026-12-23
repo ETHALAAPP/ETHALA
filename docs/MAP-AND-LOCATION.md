@@ -39,20 +39,20 @@ A map leaves the page without being destroyed: it is parked, and put back as it 
 
 ## Markers and cards
 
-- Both spaces use one pin. In the sitter's space it carries the illustration of the species, whatever photo the owner added (the photo stays in the card). In the owner's space it carries the pet-sitter's role icon.
-- Selecting a pin or a card does the same thing: the camera approaches, the pin opens on its name and its area with the Back button's own expansion (190 ms), and the matching card comes to the front of the loop.
-- How close the camera comes depends on how precisely the place is known (`FOCUS_ZOOM`): a wilaya's reference point is never shown at street level.
-- Places closer than a pin's width are drawn as one group, which opens as a list.
+- Both spaces use one pin, yellow (`--food-provided-yellow`, #F2CD70) under one light drop shadow. In the sitter's space it carries the illustration of the species, whatever photo the owner added (the photo stays in the card). In the owner's space it carries the pet-sitter mark.
+- Only a tap selects: on a pin or on a card. It does the same thing either way: the camera flies there (`flyTo`: out, across, back in — `focusFlight`, shorter for a place already in view), the pin opens on its name and its area with the Back button's own expansion (190 ms), and the matching card comes to the front of the loop. Scrolling through the cards (wheel, drag, arrows) never moves the map.
+- How close the camera comes depends on how precisely the place is known (`FOCUS_ZOOM`): street level (16) for an exact point; a wilaya's or a commune's reference point is never shown at street level.
+- Places closer than a pin's width are drawn as one group carrying their number: the « Autre animal » paw in the sitter's space, the pet-sitter mark in the owner's. A tap zooms in until they part (`zoomToSeparate`). Pins on the very same spot, which no zoom parts, spread around it on legs (`spiderOffsets`: an arc above the spot up to five, a circle up to nine, then a spiral); only the drawing moves. A tap on the map or Escape gathers them. There is no floating list.
 
 ## Giving a place
 
 One control, three ways, everywhere a place is asked for (`LocationMethods`): the GPS, a point on the map, or the wilaya and the commune.
 
 - The GPS is read once, on an explicit tap, never in the background.
-- **Approximate is the default.** A point becomes the ~1.4 km area it falls in before anything is stored (`approximateLocation`); the point itself is dropped.
-- **Precise is a choice**, made on a screen that says who will see it, and off until it is made (`shared: "precise"`). « Precise » agreed for the settings is never carried over to a form other people will read.
+- **The point given is the point.** A GPS or map point is kept exactly as chosen (`preciseLocation`, `shared: "precise"`), confirmed on a screen that says who will see it. The person chooses which point to give. The approximate area (a ~1.4 km cell drawn as a ring) was removed; a stored cell has no confirmed point and is read as the wilaya and commune.
+- A point kept in the settings is never carried over as exact to a form other people will read: a request proposes its wilaya (`suggestedPlace`).
 - Every place given, on any screen, is kept in Paramètres › Localisation (`rememberPlace`), and marks the person on both maps. « Toute l'Algérie » is a search, not a place, and erases nothing.
-- A point given for a search is kept in memory for the visit; the settings keep only its area.
+- A point given for a search is kept in memory for the visit, and in the settings as given.
 
 **Changed from ETHALA 1.2.** A sitter's public place was administrative only. A sitter can now choose to show an approximate area or an exact point. The wilaya and commune remain available. Points stored by ETHALA 1.1 were never agreed to in this form: they are still read as the administrative area and dropped at the next write.
 
@@ -60,9 +60,8 @@ One control, three ways, everywhere a place is asked for (`LocationMethods`): th
 
 ## Public data and enforcement
 
-- An approximate place stores its mode and its cell, never its coordinates. The projected centre is outside the cell and inside Algeria, and its radius (at least 500 m, larger in the south) contains the cell. Where no safe centre can be derived, the wilaya and commune are used.
-- Markers, area searches and distances read the projected public place. Filters and sorting cannot tell apart two points of the same cell. This reduces what is revealed; it does not guarantee anonymity, especially near borders or beside identifying information.
-- The prototype stores records in this browser and has no server-side access control. Before production: enforce role and consent on the server for every create, edit and read, generate the cells there, and keep raw coordinates out of public APIs, search indexes, analytics and logs. An exact point must be served only to the people the sitter or owner agreed to.
+- A place is either administrative (wilaya, commune) or the exact point the person confirmed. Markers, area searches and distances read that public place.
+- The prototype stores records in this browser and has no server-side access control. Before production: enforce role and consent on the server for every create, edit and read, and keep raw coordinates out of analytics and logs. An exact point must be served only to the people the sitter or owner agreed to.
 
 ## What the provider receives
 

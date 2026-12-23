@@ -145,7 +145,7 @@ function LegacyRequestRedirect() {
  * Routes come in two shapes.
  *
  *  - Browsable screens sit inside the `Layout` route and get the header and
- *    footer.
+ *    the navigation bar.
  *  - Flow screens own the full viewport, carry their own back control and
  *    their own action bar, and must not also show site chrome, so they are
  *    registered outside the layout route.

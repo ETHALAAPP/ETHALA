@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode, type Ref } from "react";
 
 import { AnimalPortrait } from "@/components/illustrations/animals";
-import seatedMouse from "../../../design/asset-library/animals/white-rat-alternative-transparent.webp";
 import { PET_CATEGORIES, SPECIES, type PetCategory, type Species } from "@/data/types";
 import { MOTION, motionReduced } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -70,14 +69,7 @@ function AnimalCard({ category, label, selected, eager, multi = false, onClick }
     >
       <span ref={face} className="animal-face card-face shadow-card">
         <span className="animal-content">
-          <span className="animal-art">
-            {category === "mouse" ? (
-              <img src={seatedMouse} alt="" width={989} height={828} draggable={false}
-                loading={eager ? "eager" : "lazy"} decoding="async" />
-            ) : (
-              <AnimalPortrait species={category} eager={eager} />
-            )}
-          </span>
+          <AnimalPortrait species={category} eager={eager} className="aspect-square w-full" />
           <span className="flex min-h-[2.75rem] items-center justify-center px-2.5 py-2 text-center">
             <span className="break-words text-sm font-semibold leading-tight text-foreground sm:text-ui">{label}</span>
           </span>

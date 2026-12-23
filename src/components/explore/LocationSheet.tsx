@@ -8,7 +8,7 @@ import { wilayaPosition } from "@/data/algeria";
 import type { GivenPlace, LocationPoint } from "@/data/location";
 import { POSITION_ERRORS, useDevicePosition } from "@/hooks/use-device-position";
 import { useAppLocale } from "@/hooks/use-locale";
-import { placeAround } from "@/hooks/use-own-place";
+import { chosenPlace } from "@/hooks/use-own-place";
 import { cn } from "@/lib/utils";
 
 import ExploreSheet from "./ExploreSheet";
@@ -90,7 +90,7 @@ export default function LocationSheet({
       onApply={() => {
         if (!canApply) return;
         if (draft.near && found) {
-          onApply({ near: true, wilaya: found.point.wilayaId, commune: null }, placeAround([found.point.lat, found.point.lng], "gps"));
+          onApply({ near: true, wilaya: found.point.wilayaId, commune: null }, chosenPlace([found.point.lat, found.point.lng], "gps"));
         } else {
           onApply({ ...draft, near: false }, draft.wilaya ? { wilayaCode: draft.wilaya, communeCode: draft.commune, publicLocation: { mode: "administrative" } } : null);
         }
@@ -165,7 +165,7 @@ export default function LocationSheet({
             initial={draft.point ?? wilayaPosition(draft.wilaya)}
             onCancel={() => setExpanded(null)}
             onConfirm={({ point }) => {
-              onApply({ near: false, wilaya: null, commune: null, point }, placeAround(point, "map"));
+              onApply({ near: false, wilaya: null, commune: null, point }, chosenPlace(point, "map"));
               onOpenChange(false);
             }}
           />

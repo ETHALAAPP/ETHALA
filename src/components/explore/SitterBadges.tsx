@@ -18,7 +18,8 @@ export function FoodBadge({ sitter }: { sitter: SitterProfile }) {
   return (
     <span data-food={offer} className={cn(
       "inline-flex max-w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-black",
-      offer === "provided" ? "bg-[#F2CD70]" : offer === "notProvided" ? "bg-[#EAE6DE]" : "bg-[#F2A624]",
+      /* Provided: the map pins' yellow. Not provided or not said: light grey. */
+      offer === "provided" ? "bg-[var(--food-provided-yellow)]" : "bg-[#E7E9E8]",
     )}>
       <FoodIcon offer={offer} />
       {offer === "unspecified" ? t("search.card.foodUnknown") : t(FOOD_LABEL_KEY[offer])}

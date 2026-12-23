@@ -3,16 +3,16 @@ import { useTranslation } from "react-i18next";
 
 import type { OwnPlace } from "@/components/explore/MapPins";
 import { placeName } from "@/data/algeria";
-import { accountPlace, approximateLocation, pointWilaya, publicPoint, type GivenPlace, type LocationPoint, type Placed, type PointMode } from "@/data/location";
+import { accountPlace, preciseLocation, pointWilaya, publicPoint, type GivenPlace, type LocationPoint, type Placed, type PointMode } from "@/data/location";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useDevicePosition } from "@/hooks/use-device-position";
 import { useDemo } from "@/state/demo/context";
 
-/** A point as the settings keep it: the area around it, and its wilaya. */
-export const placeAround = (point: LocationPoint, mode: PointMode): GivenPlace => ({
+/** A point as the settings keep it: the chosen coordinates, and its wilaya. */
+export const chosenPlace = (point: LocationPoint, mode: PointMode): GivenPlace => ({
   wilayaCode: pointWilaya(point),
   communeCode: null,
-  publicLocation: approximateLocation(point, mode),
+  publicLocation: preciseLocation(point, mode, true),
 });
 
 /**
@@ -34,7 +34,7 @@ export function useOwnPlace() {
     if (!place.wilayaCode) return;
     setUnsaved(signedIn && commit({ type: "setAccountPlace", place }).ok ? null : place);
   }, [commit, signedIn]);
-  const position = useDevicePosition(useCallback((point) => keep(placeAround([point.lat, point.lng], "gps")), [keep]));
+  const position = useDevicePosition(useCallback((point) => keep(chosenPlace([point.lat, point.lng], "gps")), [keep]));
 
   const { account, sitter, need } = state;
   /* Every form that asks for a place keeps it in the settings. A record from

@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode, type Ref } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -17,7 +17,7 @@ import { useSitterLoop } from "./use-sitter-loop";
 import { groupByZone } from "./zones";
 
 /** What the map and the phone's selection say about one result. */
-export type Described = Pick<MapPin, "name" | "place" | "label" | "art"> & {
+export type Described = Pick<MapPin, "name" | "place" | "label" | "species"> & {
   /** Its own page. */
   to: ComponentProps<typeof Link>["to"];
 };
@@ -38,11 +38,11 @@ export type CardProps = {
  * the owner looking for a sitter, the sitter looking at requests.
  *
  * From 1024px the cards and the map stand side by side; below, Liste / Carte
- * switch between two views of ONE result set. The selection is an id. Taking
- * it from a pin or from a card does the same three things: the camera comes
- * closer, the pin opens on the name and the place, the card comes to the
- * front. While something is selected, moving another card to the front
- * selects that one; pressing the selected one again, or the map, lets go.
+ * switch between two views of ONE result set. The selection is an id, taken
+ * only by a tap on a pin or on a card. It does the same three things: the
+ * camera flies to the place, the pin opens on the name and the place, the
+ * card comes to the front. Running through the cards (wheel, drag, arrows)
+ * never moves the map; pressing the selected card again, or the map, lets go.
  *
  * What was selected, which card was in front and where the map stood come
  * back with the screen (`view-memory.ts`); the criteria are the address.
@@ -80,6 +80,22 @@ export default function Explorer<T extends { id: string }>({
   const showMap = wide || display === "map";
   const barRef = useRef<HTMLDivElement>(null);
   const mapColumn = useMapColumn(showMap);
+  /* The phone's Liste ↔ Carte slides like every Segmented view: the arriving
+     view comes from the side of the tab chosen (Carte sits after Liste, so it
+     comes from the end; mirrored in Arabic). First draw: no movement. */
+  const swap = useRef({ display, from: 0, swapped: false });
+  if (swap.current.display !== display) {
+    const rtl = document.documentElement.dir === "rtl";
+    swap.current = { display, from: (display === "map" ? 28 : -28) * (rtl ? -1 : 1), swapped: !wide };
+  }
+  const slide = swap.current.swapped && !wide
+    ? { className: "segment-panel-in", style: { "--panel-from": `${swap.current.from}px` } as CSSProperties }
+    : { className: undefined, style: undefined };
+  const showDisplay = (next: ExploreDisplay) => {
+    onView({ display: next });
+    /* The map is a whole view: it starts at the top, under the bar. */
+    if (next === "map") window.scrollTo({ top: 0 });
+  };
 
   /* ---------------------------------------------------------- selection */
   const [restored] = useState(() => readExploreView(context, viewKey));
@@ -95,13 +111,16 @@ export default function Explorer<T extends { id: string }>({
     approach.current = id;
     setPicked(id);
   };
-  const { list, align, active } = useSitterLoop(ids, barRef, showList, restored?.card ?? undefined, {
-    onSettle: (id) => {
-      if (selected && selected !== id) choose(id);
-    },
-    onPick: choose,
-  });
-  const selectFromList = (id: string) => choose(selected === id ? null : id);
+  /* Only a press on a card behind the front one chooses it; a card brought
+     forward by scrolling leaves the map where it is. */
+  const { list, align, active } = useSitterLoop(ids, barRef, showList, restored?.card ?? undefined, { onPick: choose });
+  /* On a phone, a tap on a card shows it on the map: chosen, camera on it. */
+  const selectFromList = (id: string) => {
+    if (wide) return choose(selected === id ? null : id);
+    choose(id);
+    active.current = id;
+    showDisplay("map");
+  };
   const selectFromMap = (id: string | null) => {
     choose(id);
     if (!id) return;
@@ -169,8 +188,8 @@ export default function Explorer<T extends { id: string }>({
       pins: items.flatMap((item): MapPin[] => {
         const location = publicPoint(placed(item));
         if (!location) return [];
-        const { name, place, label, art } = describe(item);
-        return [{ id: item.id, name, place, label, art, position: location.point, precision: location.precision }];
+        const { name, place, label, species } = describe(item);
+        return [{ id: item.id, name, place, label, species, position: location.point, precision: location.precision }];
       }),
     };
   }, [items, placed, describe]);
@@ -187,11 +206,7 @@ export default function Explorer<T extends { id: string }>({
           <ExploreBar
             {...bar}
             display={display}
-            onDisplay={(next) => {
-              onView({ display: next });
-              /* The map is a whole view: it starts at the top, under the bar. */
-              if (next === "map") window.scrollTo({ top: 0 });
-            }}
+            onDisplay={showDisplay}
             toggleClassName="lg:hidden"
             areaActive={Boolean(area)}
             onClearArea={() => onView({ area: null })}
@@ -199,7 +214,7 @@ export default function Explorer<T extends { id: string }>({
           {own.unsaved && <p role="status" className="mt-2 text-caption text-muted-foreground">{t("explore.place.unsaved")}</p>}
         </div>
         {showList && (
-          <div className="mt-2">
+          <div className={cn("mt-2", slide.className)} style={slide.style}>
             {before}
             {items.length === 0 ? <div className="empty-results" {...entrance}>{empty}</div> : (
               <>
@@ -221,7 +236,7 @@ export default function Explorer<T extends { id: string }>({
       </div>
 
       {mapOpened && (
-        <div ref={mapColumn} className={cn("explore-map-column mt-1 flex-col gap-2.5 lg:sticky lg:top-[calc(var(--explore-top)+0.5rem)] lg:col-span-7 lg:mt-2", showMap ? "flex" : "hidden")}>
+        <div ref={mapColumn} className={cn("explore-map-column mt-1 flex-col gap-2.5 lg:sticky lg:top-[calc(var(--explore-top)+0.5rem)] lg:col-span-7 lg:mt-2", showMap ? "flex" : "hidden", slide.className)} style={slide.style}>
           {/* The map is many buttons long: a keyboard can step over it. */}
           <a
             href={`#${afterMap}`}

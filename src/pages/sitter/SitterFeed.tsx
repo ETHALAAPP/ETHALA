@@ -13,7 +13,6 @@ import LocationSheet from "@/components/explore/LocationSheet";
 import { bboxFromParam, bboxToParam, type Bbox } from "@/components/explore/map-support";
 import { inArea } from "@/components/explore/zones";
 import { pointWilaya, publicPoint, type LocationPoint } from "@/data/location";
-import { ANIMAL_ART } from "@/components/illustrations/animal-art";
 import { categoryText } from "@/components/request/pet-facts";
 import PostSnapCard from "@/components/posts/PostSnapCard";
 import { ChipGroup } from "@/components/shared/Chip";
@@ -135,7 +134,7 @@ export default function SitterFeed() {
       name: post.pet.name,
       place,
       label: t(publicPoint(post)?.precision === "precise" ? "map.pinPrecise" : "map.pin", { name: who, place }),
-      art: ANIMAL_ART[post.pet.species].small,
+      species: post.pet.species,
       to: postPath("sitter", post.id),
     };
   }, [placeOf, lng, t]);

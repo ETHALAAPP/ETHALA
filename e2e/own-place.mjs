@@ -1,7 +1,8 @@
 /* ---------------------------------------------------------------------------
    Where the person is: given by any of the three ways, shown to them on the
-   map of both spaces, kept in Paramètres, and never shared more precisely than
-   they chose on a screen that says who will see it.
+   map of both spaces, kept in Paramètres as they gave it, and never shared
+   with other people unless they confirm it on a screen that says who will see
+   it. Updated (map interactions): no approximate area any more.
    ------------------------------------------------------------------------ */
 import { ACCOUNT, BASE, check, clean, done, open, publishedSitter, seedState, storedState } from "./lib.mjs";
 
@@ -53,8 +54,11 @@ await Promise.all(Object.keys(EXPLORER).map(async (space) => {
     const { account } = await storedState(page);
     check(`${space}, ${way}: it is kept in the settings`, account.wilayaId === (way === "administrative" ? "oran" : "alger")
       && (account.location?.mode ?? "administrative") === way, JSON.stringify([account.wilayaId, account.location]));
-    check(`${space}, ${way}: the exact point is written nowhere`, exact(await storedState(page)).length === 0
-      && await page.evaluate(() => !/36\.7525|3\.0423/.test(JSON.stringify({ ...localStorage }))) && !/36\.75|3\.04/.test(page.url()));
+    const kept = await storedState(page);
+    const { location, ...rest } = kept.account;
+    check(`${space}, ${way}: the point is kept as given in the settings, and only there`,
+      (way === "administrative" ? !location?.point : Array.isArray(location?.point) && location.shared === "precise")
+      && exact({ ...kept, account: rest }).length === 0 && !/36\.75|3\.04/.test(page.url()), JSON.stringify(location));
     if (way === "gps") {
       const other = space === "owner" ? "sitter" : "owner";
       await page.evaluate((space) => {
@@ -65,15 +69,15 @@ await Promise.all(Object.keys(EXPLORER).map(async (space) => {
       check(`${space}, gps: the other space shows it too`, await page.locator(".map-me").waitFor({ state: "attached" }).then(() => true, () => false));
       await page.goto(`${BASE}/settings/location`);
       check(`${space}, gps: Paramètres says where, and how precisely`, /Algiers/.test(clean(await page.locator("#loc-area, main").first().innerText()))
-        && await page.getByText("Approximate area", { exact: true }).first().isVisible());
+        && await page.getByText("Precise location", { exact: true }).first().isVisible() && await page.getByText("Approximate area", { exact: true }).count() === 0);
     }
     check(`${space}, ${way}: no error`, page.errors.length === 0, page.errors.slice(0, 2).join(" | "));
     await context.close();
   }
 }));
 
-/* 2. « Exact » is a choice, made where it says who sees it; agreed for the
-      settings, it is not proposed as exact to other people. */
+/* 2. The settings keep the point chosen, on a screen that says who sees it;
+      it is not proposed as exact to other people. */
 {
   const { context, page } = await open({ state: base("owner"), viewport });
   await context.grantPermissions(["geolocation"]);
@@ -82,24 +86,22 @@ await Promise.all(Object.keys(EXPLORER).map(async (space) => {
   await page.getByRole("button", { name: "Edit" }).first().click();
   await page.getByRole("button", { name: /^GPS location/ }).click();
   await page.getByRole("button", { name: "Use my position" }).click();
-  await page.getByRole("radio", { name: "Approximate area" }).waitFor();
-  check("settings: approximate is what is offered first", await page.getByRole("radio", { name: "Approximate area" }).isChecked());
-  await page.getByRole("radio", { name: "Precise location" }).click();
-  check("settings: precise says who sees it", await page.getByText(/^This exact point is saved on this device/).isVisible());
+  await page.getByText(/^This exact point is saved on this device/).waitFor();
+  check("settings: no approximate area is offered, and the screen says who sees the point", await page.getByRole("radio", { name: "Approximate area" }).count() === 0);
   await page.getByRole("button", { name: "Confirm this precise location" }).click();
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem("nidz.demo")).account.location?.shared === "precise");
-  check("settings: the precise place is kept with the choice that shared it", true);
+  check("settings: the point is kept as chosen", true);
   await page.goto(`${BASE}/?view=explore`);
   check("the map marks it for its owner alone", await page.locator(".map-me").waitFor({ state: "attached" }).then(() => true, () => false));
 
   await page.goto(`${BASE}/owner/need/location?pet=pet-1`);
-  check("a request proposes the same place, approximate", await page.getByText("Approximate area").first().waitFor().then(() => true, () => false)
+  check("a request proposes the same wilaya, never the settings' exact point", await page.getByText(/Algiers/).first().waitFor().then(() => true, () => false)
     && await page.getByText("Precise location", { exact: true }).count() === 0);
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.waitForURL(/need\/care/);
   const { need } = await storedState(page);
-  check("and keeps only the area around it", Boolean(need.publicLocation?.cell) && !need.publicLocation.point, JSON.stringify(need.publicLocation));
+  check("and keeps only the wilaya", need.publicLocation?.mode === "administrative" && !need.publicLocation.point && need.wilayaCode === "alger", JSON.stringify(need));
   await context.close();
 }
 

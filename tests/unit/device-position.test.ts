@@ -4,11 +4,11 @@ import assert from "node:assert/strict";
 import { forgetDevicePoint, getDevicePoint, rememberDevicePoint } from "@/data/device-position";
 
 describe("device position (ETHALA 1.0)", () => {
-  test("is coarsened to two decimals and tagged with its approximate wilaya", () => {
+  test("is kept exactly as the browser gave it, tagged with its wilaya", () => {
     const p = rememberDevicePoint(36.753769, 3.058756, 35);
     assert.ok(p);
-    assert.equal(p.lat, 36.75);
-    assert.equal(p.lng, 3.06);
+    assert.equal(p.lat, 36.753769);
+    assert.equal(p.lng, 3.058756);
     assert.equal(p.wilayaId, "alger");
     forgetDevicePoint();
     assert.equal(getDevicePoint(), null);

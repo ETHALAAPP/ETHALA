@@ -2,7 +2,7 @@ import { publicPoint, type Placed, type PublicPoint } from "@/data/location";
 
 import { inBbox, type Bbox } from "./map-support";
 
-/** Group records that share an administrative reference or a privacy area. */
+/** Group records that share an administrative reference. */
 export function groupByZone<T>(items: readonly T[], placeOf: (item: T) => Placed & { id: string }) {
   const zones = new Map<string, { location: PublicPoint; items: T[] }>();
   const unplaced: T[] = [];
@@ -14,8 +14,8 @@ export function groupByZone<T>(items: readonly T[], placeOf: (item: T) => Placed
       continue;
     }
     const administrative = location.precision === "wilaya" || location.precision === "commune";
-    const id = administrative || location.precision === "area"
-      ? `${location.precision}:${location.point.join(",")}:${location.radiusM ?? ""}`
+    const id = administrative
+      ? `${location.precision}:${location.point.join(",")}`
       : `item:${place.id}`;
     const existing = zones.get(id);
     if (existing) existing.items.push(item);

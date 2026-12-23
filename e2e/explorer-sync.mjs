@@ -20,8 +20,8 @@ const pinOf = (page, id) => page.locator(`[data-pin="${id}"]`);
 const openPin = (page) => page.locator('[data-pin][data-open="true"]');
 
 for (const [space, state, path, icon] of [
-  ["owner", owner, "/?view=explore", "svg"],
-  ["sitter", sitter, "/sitter/feed?show=all", "img"],
+  ["owner", owner, "/?view=explore", "img.sitter-pin"],
+  ["sitter", sitter, "/sitter/feed?show=all", "[data-portrait] img"],
 ].filter(wanted)) {
   const { page, context } = await open({ viewport: { width: 1440, height: 900 }, lang: "fr", state });
   await page.goto(BASE + path);
@@ -33,6 +33,19 @@ for (const [space, state, path, icon] of [
   check(`${space}: every card has a pin`, (await page.locator("[data-pin]").count()) === cards.length, `${cards.length}`);
   check(`${space}: the pin holds its ${icon}`, (await page.locator(`[data-pin] .map-pin-art ${icon}`).count()) === cards.length);
   check(`${space}: closed pins show no words`, await pinOf(page, lone[0]).evaluate((el) => el.offsetWidth) <= 46);
+  check(`${space}: pin fill matches the food-provided yellow`, await page.locator("#map-pin-yellow feFlood")
+    .evaluate(el => getComputedStyle(el).floodColor === "rgb(242, 205, 112)"));
+  if (space === "sitter") {
+    check("pins use the same species and framing as illustrated cards", await page.locator("[data-pin]").evaluateAll(pins => pins.every(pin => {
+      const portrait = pin.querySelector("[data-portrait]");
+      const card = document.querySelector(`[data-row-id="${pin.dataset.pin}"] [data-portrait]`);
+      const image = portrait?.querySelector("img");
+      return image?.naturalWidth && getComputedStyle(image).objectFit === "contain"
+        && (!card || (card.dataset.portrait === portrait.dataset.portrait
+          && getComputedStyle(card.querySelector("img")).scale === getComputedStyle(image).scale))
+        && getComputedStyle(pin.querySelector(".map-pin-art"), "::before").backgroundImage.includes("animal-pin");
+    })));
+  }
   await shot(page, `${space}-0`);
 
   /* Pin → camera, words, card. */
@@ -54,13 +67,20 @@ for (const [space, state, path, icon] of [
     await page.keyboard.press("ArrowDown");
     await settle(page);
     const next = await front(page);
-    check(`${space}: with one selected, another card in front is selected too`, next !== target && (await openPin(page).getAttribute("data-pin")) === next);
+    const still = await pinOf(page, target).boundingBox();
+    check(space + ": scrolling leaves the camera and selection alone", next !== target && (await openPin(page).getAttribute("data-pin")) === target && Math.hypot(still.x-box.x, still.y-box.y)<2);
     await shot(page, `${space}-3-next`);
 
     /* Rapid changes of mind: the last one wins, nothing piles up. */
     for (const key of ["ArrowDown", "ArrowDown", "ArrowUp", "ArrowDown"]) { await page.keyboard.press(key); await page.waitForTimeout(60); }
     await settle(page, 2200);
-    check(`${space}: rapid changes settle on one`, (await openPin(page).count()) === 1 && (await openPin(page).getAttribute("data-pin")) === (await front(page)));
+    check(space + ": rapid scrolling keeps the selection", await openPin(page).getAttribute("data-pin") === target);
+    const chosen = await front(page);
+    if (chosen !== target) {
+      await page.locator('[data-row-id="' + chosen + '"] h2 button').click();
+      await settle(page);
+      check(space + ": explicit card click moves the map", await openPin(page).getAttribute("data-pin") === chosen);
+    }
   }
 
   /* Leaving and coming back by the bar: the same card, pin and camera. */
