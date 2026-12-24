@@ -95,7 +95,7 @@ export default function FlowScreen({
   const location = useLocation();
   const { pathname } = location;
   const shown = useRef<string | null>(null);
-  const guided = Boolean(progress) || /^\/(register|owner\/need|sitter\/apply)(\/|$)/.test(pathname);
+  const guided = Boolean(progress) || /^\/(register|login|owner\/need|sitter\/apply)(\/|$)/.test(pathname);
 
   useEffect(() => {
     if (embedded) heading.current?.closest("[data-animal-profile]")?.scrollTo({ top: 0 });

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
+import { useSeenNotifications } from "@/lib/notifications-seen";
 import { useDemo } from "@/state/demo/context";
 import { useWorkspaceTab } from "./use-workspace-tab";
 import { TOP_BAR, TOP_BAR_ROW } from "@/components/shared/top-bar";
@@ -11,6 +12,7 @@ import { navBadge, hasSession, WELCOME_PATH } from "@/data/navigation";
 import type { Workspace } from "@/data/workspace";
 import BrandMark from "@/components/shared/BrandMark";
 import SpaceBadge from "@/components/shared/SpaceBadge";
+import { TabBadge } from "./WorkspaceNav";
 import {
   ACCOUNT_PATH,
   isDestinationActive,
@@ -30,7 +32,14 @@ import {
  * 1.4 shape: the bar is the mist ground itself — no rule, no fill — so the
  * first card below it is the first object on the page. At md+ the
  * destinations sit in one white segmented pill; the current one is a soft
- * teal capsule with a heavier label and `aria-current` (never colour alone).
+ * teal capsule, a heavier icon and `aria-current` (never colour alone).
+ *
+ * Navigation 2026: the tabs are icons; each label reveals on hover or
+ * keyboard focus with the Back button's motion (`.nav-tab-reveal`), inside
+ * the footprint the tab had with its label shown — the bar keeps its width
+ * and no icon moves. The ETHALA lockup, at the first page's size, and the
+ * space badge stand on the four main screens of each space (desktop) and fade and
+ * fold away everywhere else; phones draw neither.
  */
 export default function Header({
   workspace,
@@ -49,11 +58,15 @@ export default function Header({
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const { state } = useDemo();
+  const seen = useSeenNotifications();
   const all = workspaceDestinations(workspace, navContext);
   const tab = useWorkspaceTab(workspace);
   const navigable = isNavigable(all);
   const destinations = navigable ? all : [];
   const signedIn = hasSession(state);
+  /* The four main screens of the space (their tabs live in the query), not
+     the secondary screens they own: a profile, a request's detail, Paramètres. */
+  const atHome = destinations.some((d) => d.to.split("?")[0] === pathname);
 
   const bar = useRef<HTMLUListElement>(null);
   const [capsule, setCapsule] = useState<{ x: number; width: number; instant: boolean; hidden: boolean } | null>(null);
@@ -80,9 +93,7 @@ export default function Header({
   }, [activeKey, destinations.length]);
 
   return (
-    /* A size container, so the lockup can respond to the bar's width in
-       units of its own text size (below). */
-    <header className={cn(TOP_BAR, "fixed inset-x-0 [container-type:inline-size]")}>
+    <header className={cn(TOP_BAR, "fixed inset-x-0")}>
       <div
         className={cn(
           TOP_BAR_ROW,
@@ -90,16 +101,19 @@ export default function Header({
           destinations.length > 0 && "md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
         )}
       >
-        <div className={cn("flex min-w-0 items-center gap-2", navigable && "md:[container-type:inline-size]")}>
+        <div className="flex min-w-0 items-center gap-2">
           {/* A secondary screen's back control lands here (see `BackButton`):
               the same spot as on a flow step, held in view by the sticky bar.
               `contents`, so an empty slot takes no room on a root screen. */}
           <span ref={backSlot} className="contents" />
-          <BrandMark
-            className="shrink-0 select-none"
-            nameClassName="[@container_(max-width:15rem)]:hidden [@container_(max-width:18rem)]:[span:not(:empty)+span_&]:hidden"
-          />
-          {signedIn && <SpaceBadge workspace={workspace} className="[@container_(max-width:11rem)]:hidden [@container_(max-width:14rem)]:[span:not(:empty)~&]:hidden [@container_(max-width:21.9em)]:[span:not(:empty)~&_.space-word]:hidden" />}
+          {/* The lockup and the space badge share one rule: shown on the four
+              main screens from md, folded away elsewhere, never on phones. */}
+          <span className="header-brand" data-shown={atHome} aria-hidden={!atHome || undefined}>
+            <span className="flex items-center gap-2">
+              <BrandMark size="welcome" className="select-none pe-1" />
+              {signedIn && <SpaceBadge workspace={workspace} />}
+            </span>
+          </span>
         </div>
 
         {destinations.length > 0 && (
@@ -125,35 +139,39 @@ export default function Header({
               {destinations.map((destination) => {
                 const { to, labelKey, badgeLabelKey, icon: Icon } = destination;
                 const isActive = isDestinationActive(destination, pathname);
-                const badge = navBadge(state, workspace, to);
+                const badge = navBadge(state, workspace, to, seen);
                 return (
                   <li key={to}>
                     <Link
                       {...tab(destination)}
-                      aria-label={badge > 0 && badgeLabelKey ? t(badgeLabelKey, { count: badge }) : undefined}
+                      aria-label={badge > 0 && badgeLabelKey ? t(badgeLabelKey, { count: badge }) : t(labelKey)}
                       className={cn(
-                        "inline-flex h-11 items-center gap-1.5 rounded-full px-2 lg:gap-2 lg:px-4 text-sm transition-colors duration-150",
+                        "nav-tab grid h-11 items-center whitespace-nowrap rounded-full px-2 text-sm transition-colors duration-150 lg:px-4",
                         "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
                         isActive
                           ? cn("font-semibold text-primary", !capsule && "bg-primary-soft")
                           : "font-normal text-muted-foreground hover:bg-secondary hover:text-foreground",
                       )}
                     >
-                      <Icon className="size-4" aria-hidden="true" />
-                      <span className="grid">
-                        <span aria-hidden="true" className="invisible col-start-1 row-start-1 font-semibold">{t(labelKey)}</span>
-                        <span className="col-start-1 row-start-1 text-center">{t(labelKey)}</span>
+                      {/* The tab's footprint, as it was with its label shown:
+                          the bar keeps its width and nothing moves when a
+                          label reveals inside it. */}
+                      <span aria-hidden="true" className="invisible col-start-1 row-start-1 inline-flex items-center gap-1.5 font-semibold lg:gap-2">
+                        <Icon className="size-4" />
+                        {t(labelKey)}
+                        {badge > 0 && <span className="h-5 min-w-5 px-1.5 text-xs">{badge > 9 ? "9+" : badge}</span>}
                       </span>
-                      {/* Inline after the label here, as in Messages' own
-                          tabs: a corner badge on a 16px icon covers it. */}
-                      {badge > 0 && (
-                        <span
-                          aria-hidden="true"
-                          className="flex h-5 min-w-5 items-center justify-center rounded-full bg-foreground px-1.5 text-xs font-bold text-background"
-                        >
-                          {badge > 9 ? "9+" : badge}
+                      {/* What shows: the icon, then the label folding open
+                          on hover or focus (the Back button's motion). */}
+                      <span aria-hidden="true" className="nav-tab-reveal col-start-1 row-start-1 justify-self-center">
+                        <span className="relative grid place-items-center">
+                          <Icon className="size-5" strokeWidth={isActive ? 2.25 : 1.75} />
+                          {badge > 0 && <TabBadge count={badge} />}
                         </span>
-                      )}
+                        <span className="overflow-hidden">
+                          <span className="nav-tab-label block ps-1.5 lg:ps-2">{t(labelKey)}</span>
+                        </span>
+                      </span>
                     </Link>
                   </li>
                 );

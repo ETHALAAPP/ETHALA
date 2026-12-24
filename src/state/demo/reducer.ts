@@ -93,6 +93,8 @@ import { careConfirmable, forSharing, publishable, restorePet, restorePhoto, res
 import { reconcileVaccination, restoreHealth, type HealthRecord } from "@/data/health";
 import { restoreRequestDraft, type RequestDraft } from "@/data/request-draft";
 import { canClarify, restoreThread, type ClarificationMessage } from "@/data/clarification";
+import { requiresProof } from "@/data/care-access";
+import { getDemoSitter } from "@/data/demo-sitters";
 import {
   restoreConversations,
   type Conversation,
@@ -384,6 +386,9 @@ export type DemoAction =
   | { type: "discardRequestDraft" }
   | { type: "respondToRequest"; id: string; status: Exclude<RequestStatus, "pending"> }
   | { type: "addClarification"; id: string; message: ClarificationMessage }
+  /** Share one document of the record with the sitter of a pending request
+      or proposal, or stop sharing it (`documentId: null`). */
+  | { type: "shareProof"; target: "request" | "proposal"; id: string; documentId: string | null }
   | { type: "startConversation"; conversation: Conversation }
   | { type: "addConversationMessage"; id: string; message: ConversationMessage }
   | { type: "markConversationSeen"; id: string; side: ConversationSide; at: string }
@@ -651,6 +656,27 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
             : r,
         ),
       };
+
+    case "shareProof": {
+      /* Only to a sitter who requires a proof, only while the decision is
+         open, and only a document that is in the animal's record. */
+      const todayISO = toISODate(today());
+      const sitterOf = (id: string) => getDemoSitter(id) ?? (state.sitter?.profile.id === id ? state.sitter.profile : null);
+      const holds = (petId: string | null) =>
+        action.documentId === null ||
+        Boolean(state.pets.find((p) => p.id === petId)?.health.documents.some((d) => d.id === action.documentId));
+      const proofId = action.documentId ?? undefined;
+      if (action.target === "request") {
+        const request = state.requests.find((r) => r.id === action.id);
+        if (!request || !requestAwaitsSitter(request, todayISO) || !requiresProof(sitterOf(request.sitterId)) || !holds(request.pet.id)) return state;
+        return { ...state, requests: state.requests.map((r) => (r.id === request.id ? { ...r, sharedProofId: proofId } : r)) };
+      }
+      const proposal = state.proposals.find((p) => p.id === action.id);
+      const post = proposal && state.posts.find((p) => p.id === proposal.postId);
+      if (!proposal || !post || !proposalAwaitsOwner(proposal, post, todayISO) || !requiresProof(sitterOf(proposal.sitterId)) || !holds(post.petId))
+        return state;
+      return { ...state, proposals: state.proposals.map((p) => (p.id === proposal.id ? { ...p, sharedProofId: proofId } : p)) };
+    }
 
     case "respondToRequest":
       /* Only a PENDING request can be decided. The screen never offered a
@@ -1573,6 +1599,7 @@ function restoreRequest(raw: Record<string, unknown>): CareRequest[] {
       cancelledBy: raw.cancelledBy === "owner" || raw.cancelledBy === "sitter" ? raw.cancelledBy : undefined,
       completion: restoreCompletion(raw.completion, status as string, { start: dates.start, end: dates.end }),
       thread: restoreThread(raw.thread),
+      sharedProofId: typeof raw.sharedProofId === "string" && raw.sharedProofId ? raw.sharedProofId : undefined,
     },
   ];
 }

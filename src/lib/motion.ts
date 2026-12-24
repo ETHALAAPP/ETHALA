@@ -12,9 +12,10 @@
      fade     200 ms  ease-out   a colour, an outline, an opacity in place
      panel    300 ms  move       something unfolding or sliding in place
                                  (disclosures, tabs' capsule, rows)
-     cards    335 ms  cubic out  the infinite card loop
+     cards    spring     the infinite card loop (`CARD_SPRING`)
      page     360 ms  move       one screen replacing another
      sheet    430 ms  move       a large surface arriving over the screen
+     space    520 ms  standard   the theme crossfade between the two spaces
 
    Anything a person can trigger twice quickly must be retargetable: a CSS
    transition, or a script that starts from the state on screen. Keyframes are
@@ -23,7 +24,7 @@
 
 export const EASE_MOVE = "cubic-bezier(.22,.8,.24,1)";
 
-export const MOTION = { press: 150, reveal: 190, fade: 200, panel: 300, cards: 335, page: 360, sheet: 430 } as const;
+export const MOTION = { press: 150, reveal: 190, fade: 200, panel: 300, page: 360, sheet: 430 } as const;
 
 const QUERY = "(prefers-reduced-motion: reduce)";
 
@@ -33,5 +34,7 @@ export function motionReduced(): boolean {
   return document.documentElement.classList.contains("reduce-motion") || window.matchMedia(QUERY).matches;
 }
 
-/** The card loop's deceleration, shared with whatever moves with it. */
-export const settle = (t: number) => 1 - (1 - t) ** 3;
+/** The infinite card loop's spring (per second², per second): ω ≈ 16 rad/s,
+    damping ratio ≈ 0.86 — lands in about a third of a second with an
+    overshoot under 1 %, imperceptible: no bounce. */
+export const CARD_SPRING = { stiffness: 260, damping: 28 } as const;

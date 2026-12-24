@@ -1,13 +1,31 @@
 import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 
-import { MOTION, motionReduced, settle } from "@/lib/motion";
+import { CARD_SPRING, motionReduced } from "@/lib/motion";
 
 // Enrichr Infinite Snap Cards · https://enrichr.dev/elements/infinite-snap-cards.json
-// The five presentation slots wrap over the full result set, never a sliced search.
-// The front card is drawn at its real size — its words at the size they are
-// set, its buttons at their full target — and gives way only on a short
-// screen, never below `least`.
-const options = { count: 5, spread: 0.4, least: 0.86, fade: 0.5, sensitivity: 1 };
+// The five presentation slots wrap over the full result set, never a sliced search:
+// two cards behind the front one above it, two below it. The front card is
+// drawn at its real size — its words at the size they are set, its buttons at
+// their full target — and gives way only on a short screen, never below `least`.
+const options = { count: 5, spread: 0.3, least: 0.86, sensitivity: 1 };
+
+/* Depth, as a function of the distance to the front card (0 = in front).
+   One continuous curve for every property, so position, scale, opacity and
+   stacking always move together, mid-gesture included. */
+const LAYERS = 2;
+/** Each layer further back shows less of itself than the one before it. */
+const reach = (x: number) => (1 - 0.6 ** x) / 0.4;
+const depthScale = (x: number) => Math.max(0.5, 1 - x * 0.09);
+/** Symmetric falloff: sharp and opaque in front, fading into the ground with
+    distance. Drawn as a veil of the ground's colour over the card, not as the
+    card's own opacity: a card behind stays solid and hides the one further
+    back, instead of letting two layers of words show through each other. */
+const depthVeil = (x: number) => Math.min(1, (x / (LAYERS + 0.5)) ** 1.4);
+/** Only the last half-layer fades the card itself, so it is gone at the edge
+    of the stack where a card enters or leaves — never popped in or out. */
+const edgeOpacity = (x: number) => Math.max(0, Math.min(1, (LAYERS + 0.5 - x) * 2));
+/** How far the deepest layer shows beyond the front card, in card heights. */
+const peekOf = (layers: number) => options.spread * reach(layers) + depthScale(layers) / 2 - 0.5;
 
 /** What the window leaves for a stage starting at `node`: down to the phone's
     navigation, or to the bottom edge. */
@@ -42,13 +60,18 @@ export function useSitterLoop(
     const n = cards.length;
     const wrap = (i: number) => ((i % n) + n) % n;
     let target = Math.max(0, cards.findIndex(el => el.dataset.rowId === active.current));
-    let pos = target, frame = 0, step = 1, shown = -1, fit = 1;
+    let pos = target, velocity = 0, frame = 0, step = 1, shown = -1, fit = 1;
+    let heights = cards.map(() => 0), tallest = 0;
     let painted = new Set(cards.keys());
+    /* The slot each painted card stands in, so a press on any card showing
+       behind brings that very card forward. */
+    const slotOf = new Map<number, number>();
     const status = node.nextElementSibling;
     const render = () => {
       const center = Math.round(pos);
       const index = wrap(center);
       const next = new Set<number>();
+      slotOf.clear();
       const count = Math.min(n, options.count);
       const from = Math.round(pos - (count - 1) / 2);
       for (let slot = from; slot < from + count; slot++) {
@@ -56,8 +79,14 @@ export function useSitterLoop(
         const el = cards[i];
         const d = slot - pos, distance = Math.abs(d);
         next.add(i);
-        el.style.transform = `translate3d(0, calc(-50% + ${d * step}px), 0) scale(${fit * Math.max(.5, 1 - distance * .13)})`;
-        el.style.opacity = String(Math.max(0, 1 - distance * options.fade));
+        slotOf.set(i, slot);
+        /* Placed by its outer edge, not its centre: a shorter card behind is
+           moved out by what it lacks, so every layer shows the same band
+           whatever the length of its text. */
+        const short = (tallest - heights[i]) * fit * depthScale(distance) / 2 * Math.min(1, distance);
+        el.style.transform = `translate3d(0, calc(-50% + ${Math.sign(d) * (reach(distance) * step + short)}px), 0) scale(${fit * depthScale(distance)})`;
+        el.style.opacity = String(edgeOpacity(distance));
+        el.style.setProperty("--depth-veil", String(depthVeil(distance)));
         el.style.zIndex = String(100 - Math.round(distance * 10));
         el.style.visibility = "visible";
       }
@@ -73,38 +102,61 @@ export function useSitterLoop(
       if (status) status.textContent = `${cards[index].querySelector("h2")?.textContent}, ${index + 1} / ${n}`;
     };
     const measure = () => {
-      const h = Math.max(...cards.map(el => el.offsetHeight));
+      heights = cards.map(el => el.offsetHeight);
+      const h = tallest = Math.max(...heights);
       const space = roomBelow(node);
       fit = Math.min(1, Math.max(options.least, (space - (n > 1 ? 40 : 8)) / h));
-      step = Math.max(24, h * fit * options.spread);
-      const height = Math.ceil(Math.max(h * fit + (n > 1 ? 40 : 8), space));
+      const card = h * fit;
+      const height = Math.ceil(Math.max(card + (n > 1 ? 40 : 8), space));
       node.style.height = height + "px";
-      /* The front card starts the column, below just what shows of the card
-         before it: nothing for one or two, a third of a card in a longer
-         loop — less when the window is short. */
-      const above = n > 2 ? h * fit * (options.spread - .065) : 4;
-      node.style.setProperty("--loop-center", `${Math.round(h * fit / 2 + Math.min(4 + above, Math.max(4, (height - h * fit) * .36)))}px`);
+      /* What shows of the cards behind: nothing for one or two, one layer
+         for three, both layers from four. The front card is never pushed
+         aside for them — on a short window the layers draw closer together
+         instead, so the whole stack stays inside its column. */
+      const layers = n >= 4 ? LAYERS : n > 2 ? 1 : 0;
+      const room = Math.max(0, (height - card) / 2 - 4);
+      let spread = options.spread;
+      if (layers && card * peekOf(layers) > room) {
+        spread = Math.max(.12, (room / card + .5 - depthScale(layers) / 2) / reach(layers));
+      }
+      step = Math.max(16, card * spread);
+      const above = layers ? card * (spread * reach(layers) + depthScale(layers) / 2 - .5) : 0;
+      node.style.setProperty("--loop-center", `${Math.round(card / 2 + Math.min(4 + above, Math.max(4, (height - card) / 2)))}px`);
       render();
     };
-    const go = (destination: number, { focus = false, tell }: { focus?: boolean; tell?: "onPick" } = {}) => {
+    /* A spring rather than a fixed-length tween: a new input retargets it
+       from where the stack is and as fast as it is moving, so several wheel
+       notches or a flung drag glide on instead of restarting. Damped just
+       short of critical — it lands, it does not bounce. */
+    const settleAt = (focus: boolean) => {
+      pos = target = wrap(target);
+      velocity = 0;
+      frame = 0;
+      delete node.dataset.moving;
+      render();
+      if (focus) cards[target].querySelector<HTMLButtonElement>("h2 button")?.focus({ preventScroll: true });
+    };
+    const go = (destination: number, { focus = false, tell, fling = 0 }: { focus?: boolean; tell?: "onPick"; fling?: number } = {}) => {
       cancelAnimationFrame(frame);
       target = destination;
       active.current = cards[wrap(target)].dataset.rowId;
-      const start = pos, began = performance.now();
-      const finish = () => {
-        pos = target = wrap(target);
-        frame = 0;
-        delete node.dataset.moving;
-        render();
-        if (focus) cards[target].querySelector<HTMLButtonElement>("h2 button")?.focus({ preventScroll: true });
-      };
       if (tell === "onPick") heard.current.onPick?.(active.current!);
-      if (motionReduced() || Math.abs(start - target) < .001) return finish();
+      if (fling) velocity = fling;
+      if (motionReduced() || (Math.abs(pos - target) < .001 && Math.abs(velocity) < .01)) return settleAt(focus);
       node.dataset.moving = "";
+      const { stiffness, damping } = CARD_SPRING;
+      let then = performance.now();
       const tick = (now: number) => {
-        const t = Math.max(0, (now - began) / MOTION.cards);
-        if (t >= 1) return finish();
-        pos = start + (target - start) * settle(t);
+        /* Fixed sub-steps: the same motion at 60 Hz, 120 Hz or after a dropped frame. */
+        let left = Math.min(64, now - then) / 1000;
+        then = now;
+        while (left > 0) {
+          const dt = Math.min(left, 1 / 240);
+          velocity += (stiffness * (target - pos) - damping * velocity) * dt;
+          pos += velocity * dt;
+          left -= dt;
+        }
+        if (Math.abs(target - pos) < .001 && Math.abs(velocity) < .01) return settleAt(focus);
         render();
         frame = requestAnimationFrame(tick);
       };
@@ -117,7 +169,7 @@ export function useSitterLoop(
 
     // No idle timer or animation lock. Ignore the momentum tail of one input.
     let last = -Infinity, previous = 0;
-    let drag: { id: number; x: number; y: number; origin: number; moved: boolean } | null = null;
+    let drag: { id: number; x: number; y: number; origin: number; moved: boolean; at: number; pace: number } | null = null;
     let suppressClick = false;
     const wheel = (e: WheelEvent) => {
       if (n < 2 || e.ctrlKey || e.shiftKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
@@ -136,7 +188,7 @@ export function useSitterLoop(
     const down = (e: PointerEvent) => {
       if (n < 2 || e.button !== 0 || !e.isPrimary) return;
       suppressClick = false;
-      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, origin: pos, moved: false };
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, origin: pos, moved: false, at: e.timeStamp, pace: 0 };
     };
     const move = (e: PointerEvent) => {
       if (!drag || e.pointerId !== drag.id) return;
@@ -153,9 +205,16 @@ export function useSitterLoop(
         node.dataset.dragging = "";
         cancelAnimationFrame(frame);
         frame = 0;
+        velocity = 0;
+        delete node.dataset.moving;
       }
       if (motionReduced()) return;
-      pos = drag.origin + Math.max(-1, Math.min(1, dy * options.sensitivity / step));
+      const next = drag.origin + Math.max(-1, Math.min(1, dy * options.sensitivity / step));
+      /* The finger's own speed, smoothed, handed to the spring on release. */
+      const elapsed = (e.timeStamp - drag.at) / 1000;
+      if (elapsed > 0) drag.pace = drag.pace * .4 + ((next - pos) / elapsed) * .6;
+      drag.at = e.timeStamp;
+      pos = next;
       if (!frame) frame = requestAnimationFrame(() => { frame = 0; render(); });
     };
     const up = (e: PointerEvent) => {
@@ -168,7 +227,8 @@ export function useSitterLoop(
       suppressClick = true;
       delete node.dataset.dragging;
       const dy = gesture.y - e.clientY;
-      go(target + (e.type === "pointerup" && Math.abs(dy) >= 28 ? Math.sign(dy) : 0));
+      const fling = e.type === "pointerup" && e.timeStamp - gesture.at < 80 ? Math.max(-12, Math.min(12, gesture.pace)) : 0;
+      go(target + (e.type === "pointerup" && Math.abs(dy) >= 28 ? Math.sign(dy) : 0), { fling });
     };
     const click = (e: MouseEvent) => {
       if (suppressClick && e.detail) {
@@ -180,9 +240,15 @@ export function useSitterLoop(
       /* The cards behind are inert: a press on what shows of one lands on
          the list, and brings that card to the front. */
       if (e.target !== node || !e.detail || n < 2) return;
-      const front = cards[wrap(target)].getBoundingClientRect();
-      const side = e.clientY < front.top ? -1 : e.clientY > front.bottom ? 1 : 0;
-      if (side && e.clientX > front.left && e.clientX < front.right) go(target + side, { tell: "onPick" });
+      const front = wrap(Math.round(pos));
+      /* The nearest layer first: the card showing on top at that point. */
+      const behind = [...slotOf.keys()].filter(i => i !== front)
+        .sort((a, b) => Math.abs(slotOf.get(a)! - pos) - Math.abs(slotOf.get(b)! - pos));
+      const hit = behind.find(i => {
+        const r = cards[i].getBoundingClientRect();
+        return e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
+      });
+      if (hit !== undefined) go(slotOf.get(hit)!, { tell: "onPick" });
     };
     const key = (e: KeyboardEvent) => {
       if (n < 2 || !["ArrowDown", "ArrowUp"].includes(e.key)) return;

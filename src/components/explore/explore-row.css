@@ -36,6 +36,19 @@
   inset-inline: 16px;
   transform-origin: center;
 }
+/* Depth falloff: the cards behind fade into the ground under a veil of its
+   colour (`--depth-veil`, set by the loop), staying solid so the layer
+   further back never shows through. Not pressable, not announced. */
+.sitter-list .sitter-sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background: hsl(var(--background));
+  opacity: var(--depth-veil, 0);
+  pointer-events: none;
+}
 /* A short window draws the front card smaller (never under .86): what it
    offers to press keeps its 44 px. */
 .sitter-result :is(a, button) { position: relative; }

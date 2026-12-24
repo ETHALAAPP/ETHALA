@@ -523,6 +523,9 @@ export type CareRequest = {
       existed, which read as an empty thread. Changing it never changes
       `status`. */
   thread?: ClarificationMessage[];
+  /** The one document of the health record the owner shared with this
+      sitter before the decision (`sharedProofFor`). An id, never a copy. */
+  sharedProofId?: string;
 };
 
 /** The one country code this demonstration handles. Not a selector: nothing

@@ -199,7 +199,7 @@ function ConversationScreen() {
             <BackButton fallback="/messages" label={t("messages.thread.back")} />
           </div>
         </div>
-        <main className="container flex-1 pb-10 pt-2 md:pt-6">
+        <main className="container flex-1 pb-6 pt-1 md:pt-3">
           <div className="mx-auto max-w-[640px]">
             <EmptyState headingLevel="h1" title={t("messages.notFound.title")} body={t("messages.notFound.body")} />
           </div>

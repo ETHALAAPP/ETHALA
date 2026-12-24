@@ -330,8 +330,9 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
       const idx = historyIdx();
       const backward = retreat || (next.action === "POP" && idx !== null && lastIdx !== null && idx < lastIdx);
       lastIdx = idx;
-      // The welcome push (onboarding/welcome-motion.ts) owns its navigations.
-      if (root.hasAttribute("data-welcome-motion")) {
+      // The welcome push (onboarding/welcome-motion.ts) and the space
+      // crossfade (hooks/use-workspace.ts) own their navigations.
+      if (root.matches("[data-welcome-motion], [data-space-motion]")) {
         setRoute(next);
         return;
       }

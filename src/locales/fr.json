@@ -451,7 +451,10 @@
     "contactText": "Consultez les questions fréquentes pour en savoir plus sur ETHALA.",
     "termsText": "Les conditions générales ne sont pas encore publiées.",
     "journeysBody": "Commencez par l'un ou l'autre ; le second reste à portée, dans votre compte.",
-    "skipToJourneys": "Aller au choix du parcours"
+    "skipToJourneys": "Aller au choix du parcours",
+    "footerOpen": "Afficher les informations",
+    "footerClose": "Masquer les informations",
+    "email": "Écrire à ETHALA"
   },
   "need": {
     "pet": {
@@ -1568,8 +1571,6 @@
       "phone": "Continuer avec un numéro de téléphone"
     },
     "haveAccount": "Vous avez déjà un compte ?",
-    "resume": "Votre inscription ({{method}}) a été interrompue.",
-    "resumeAction": "Reprendre",
     "progress": "Étape {{current}} sur {{total}}",
     "finish": "Terminer",
     "existing": {
@@ -2960,7 +2961,7 @@
     "due": "Rappel le {{date}}",
     "dueFor": "{{vaccine}} (rappel le {{date}})",
     "proof": "Justificatif",
-    "proofGiven": "Ajouté par le propriétaire, non vérifié",
+    "proofGiven": "Justificatif disponible",
     "proofNone": "Aucun document ajouté",
     "treatment": {
       "yes": "À donner pendant la garde",
@@ -2968,7 +2969,7 @@
       "unknown": "Non renseigné"
     },
     "healthTitle": "Santé",
-    "declaredNote": "Déclaré par le propriétaire. ETHALA ne vérifie ni les réponses ni les documents."
+    "declaredNote": "Informations déclarées par le propriétaire."
   },
   "careDetails": {
     "feedingPlaceholder": "Ex. 80 g de croquettes matin et soir",
@@ -3029,10 +3030,24 @@
     "saveDate": "Enregistrer la date"
   },
   "privateCare": {
-    "before": "Les détails de garde et le carnet de santé s’ouvrent après confirmation de la garde.",
+    "before": "Le justificatif vaccinal, les détails de garde et le carnet de santé s’ouvrent au pet-sitter retenu, une fois la garde confirmée par les deux parties.",
     "closed": "Les détails de garde et le carnet de santé ne sont plus accessibles : la garde est terminée ou annulée.",
     "removed": "Le propriétaire a retiré la fiche de cet animal.",
     "until": "Accessibles jusqu’au {{date}}, dernier jour de la garde.",
     "emptyRecord": "Le propriétaire n’a rien ajouté au carnet."
+  },
+  "proofShare": {
+    "title": "Justificatif vaccinal demandé",
+    "body": "{{name}} demande un justificatif vaccinal avant de s’engager. Vous pouvez lui partager un seul document : le reste du carnet de santé reste privé jusqu’à la confirmation de la garde.",
+    "none": "Aucun justificatif dans le carnet de santé.",
+    "addDocument": "Ajouter un document au carnet de {{pet}}",
+    "choose": "Choisissez le document à partager :",
+    "sharedWith": "{{document}} est partagé avec {{name}}.",
+    "share": "Partager",
+    "shareFor": "Partager {{document}} avec {{name}}",
+    "stop": "Ne plus partager",
+    "stopFor": "Ne plus partager {{document}}",
+    "receivedTitle": "Justificatif vaccinal partagé",
+    "receivedBody": "Le propriétaire vous partage ce document avant votre décision. Le reste du carnet de santé s’ouvre une fois la garde confirmée."
   }
 }

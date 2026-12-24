@@ -202,7 +202,7 @@ export default function Explorer<T extends { id: string }>({
        bar's row down — no empty band above the map. */
     <div className="lg:grid lg:grid-cols-12 lg:gap-x-8">
       <div className="min-w-0 lg:col-span-5">
-        <div ref={barRef} className="sticky top-[var(--explore-top)] z-20 -mx-4 bg-background px-4 pb-3 pt-2 md:mx-0 md:px-0">
+        <div ref={barRef} className="sticky top-[var(--explore-top)] z-20 -mx-4 bg-background px-4 pb-2 pt-1 md:mx-0 md:px-0">
           <ExploreBar
             {...bar}
             display={display}
@@ -236,7 +236,7 @@ export default function Explorer<T extends { id: string }>({
       </div>
 
       {mapOpened && (
-        <div ref={mapColumn} className={cn("explore-map-column mt-1 flex-col gap-2.5 lg:sticky lg:top-[calc(var(--explore-top)+0.5rem)] lg:col-span-7 lg:mt-2", showMap ? "flex" : "hidden", slide.className)} style={slide.style}>
+        <div ref={mapColumn} className={cn("explore-map-column mt-1 flex-col gap-2.5 lg:sticky lg:top-[calc(var(--explore-top)+0.25rem)] lg:col-span-7 lg:mt-1", showMap ? "flex" : "hidden", slide.className)} style={slide.style}>
           {/* The map is many buttons long: a keyboard can step over it. */}
           <a
             href={`#${afterMap}`}
@@ -319,8 +319,8 @@ function useMapColumn(shown: boolean) {
     const measure = () => {
       /* Side by side the column sticks: its row says where it starts. */
       const beside = getComputedStyle(column).position === "sticky";
-      const top = (beside ? row.getBoundingClientRect().top + 8 : column.getBoundingClientRect().top) + window.scrollY;
-      column.style.setProperty("--map-top", `${Math.round(top)}px`);
+      const top = (beside ? row.getBoundingClientRect().top + 4 : column.getBoundingClientRect().top) + window.scrollY;
+      column.style.setProperty("--map-top", `${Math.ceil(top)}px`);
     };
     measure();
     const observer = new ResizeObserver(measure);

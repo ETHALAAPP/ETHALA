@@ -47,7 +47,7 @@ export default function Search() {
           from a shared link. */}
       <BackButton fallback="/" />
 
-      <div className="container [--explore-top:var(--header-height)] pt-3 md:pb-16 md:pt-6">
+      <div className="container [--explore-top:var(--header-height)] pt-1 md:pb-2 md:pt-3">
         {/* From 1024px the list and the map share the container's width. */}
         <div className="mx-auto max-w-[1120px] lg:max-w-none">
           <OwnerExplore

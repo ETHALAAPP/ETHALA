@@ -6,7 +6,8 @@
 
      before    until the care is confirmed, a sitter reads the shared copy
                only (`SharedPet`): vaccination, needs, behaviour, whether a
-               treatment has to be given;
+               treatment has to be given, and that a proof exists — not the
+               proof, unless the owner shared that one document (below);
      open      from the confirmation to the last day included, the sitter of
                THIS care reads « Détails de garde » and « Carnet de santé »;
      closed    the day after the last day, as soon as the owner confirms the
@@ -23,9 +24,9 @@
    ------------------------------------------------------------------------ */
 
 import type { CareCompletion } from "./care-completion";
-import type { HealthRecord } from "./health";
+import type { HealthDocument, HealthRecord } from "./health";
 import type { Pet, PetCare } from "./pets";
-import type { DateRange } from "./types";
+import type { DateRange, SitterProfile } from "./types";
 
 export type CareAccess = "before" | "open" | "closed";
 
@@ -46,4 +47,33 @@ export function privateCareFor(pets: readonly Pet[], petId: string | null, item:
   if (careAccess(item, todayISO) !== "open") return null;
   const pet = pets.find((p) => p.id === petId);
   return pet ? { care: pet.care, health: pet.health } : null;
+}
+
+/* ---------------------------------------------------------------------------
+   ONE PROOF, SHARED BEFORE THE CONFIRMATION.
+
+   A sitter who requires a vaccination proof (`sanitary.vaccineProof`) may
+   need to see it before committing. The owner then shares ONE document of
+   the record with that sitter only, on that request or that proposal —
+   never the record, never the other documents, never the care details.
+
+   The share is a document id. The document itself is read live from the
+   owner's animal, like the private details: removing it from the record,
+   or the request or proposal leaving « pending », ends the share. Once the
+   care is confirmed the whole record opens through `privateCareFor`.
+   ------------------------------------------------------------------------ */
+
+/** The sitter requires a vaccination proof before committing. */
+export const requiresProof = (sitter: Pick<SitterProfile, "sanitary"> | null | undefined): boolean =>
+  sitter?.sanitary.vaccineProof === "yes";
+
+/** The one shared document, read live; null once the share has ended. */
+export function sharedProofFor(
+  pets: readonly Pet[],
+  petId: string | null,
+  documentId: string | null | undefined,
+  pending: boolean,
+): HealthDocument | null {
+  if (!pending || !documentId) return null;
+  return pets.find((p) => p.id === petId)?.health.documents.find((d) => d.id === documentId) ?? null;
 }

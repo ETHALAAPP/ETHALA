@@ -4,23 +4,21 @@ import { Link, Navigate } from "react-router-dom";
 import {
   ArrowRight,
   CalendarX,
-  Check,
   Eye,
   FileText,
   LifeBuoy,
-  Search,
   Settings as SettingsIcon,
   UserRound,
 } from "lucide-react";
 import type { ReactNode } from "react";
 
+import SpaceCard from "@/components/entry/SpaceCard";
 import { HomeHeart } from "@/components/icons/ethala-icons";
 import { LIST_GROUP, REGISTER_ROW, ROW_ICON } from "@/components/shared/register";
 import { SETTINGS_PATH, ACCOUNT_PATH } from "@/components/layout/workspace-nav";
 import { communeWithWilaya, getWilaya } from "@/data/algeria";
 import { WELCOME_PATH, hasSession, sitterVisibility } from "@/data/navigation";
 import { localized } from "@/data/types";
-import type { Workspace } from "@/data/workspace";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useSwitchWorkspace } from "@/hooks/use-workspace";
 import { cn } from "@/lib/utils";
@@ -116,7 +114,8 @@ export default function Account() {
           />
         </div>
 
-        {/* The switch: one row per space, the current one marked. The other
+        {/* The switch: the two space cards of the entry screen, the current one
+            marked. The other
             lands where that side begins (`workspaceHome`, NAV-01) — or its
             first step when it does not exist yet, or the step where an
             unfinished profile stopped. Nothing is erased by switching. */}
@@ -124,27 +123,37 @@ export default function Account() {
           <h2 id="account-spaces" className="text-title font-semibold text-foreground">
             {t("account.spaces.title")}
           </h2>
-          <div className={cn("mt-3", LIST_GROUP)}>
+          <ul className="entry-chapters--compact mt-3">
             {(["owner", "sitter"] as const).map((space) => (
-              <SpaceRow
+              <SpaceCard
                 key={space}
+                variant="compact"
                 space={space}
+                title={t(`account.spaces.${space}`)}
                 current={active === space}
                 line={
-                  space === "owner"
-                    ? t("workspace.toOwner")
-                    : visibility === "none"
-                      ? t("account.spaces.sitterNone")
-                      : visibility === "draft"
-                        ? t("account.spaces.sitterDraft")
-                        : visibility === "hidden"
-                          ? t("account.spaces.sitterHidden")
-                          : t("workspace.toSitter")
+                  active === space
+                    ? t("account.spaces.current")
+                    : space === "owner"
+                      ? t("workspace.toOwner")
+                      : visibility === "none"
+                        ? t("account.spaces.sitterNone")
+                        : visibility === "draft"
+                          ? t("account.spaces.sitterDraft")
+                          : visibility === "hidden"
+                            ? t("account.spaces.sitterHidden")
+                            : t("workspace.toSitter")
                 }
-                onSwitch={space === "sitter" && !state.sitter ? undefined : () => switchWorkspace(space)}
+                door={
+                  active === space
+                    ? null
+                    : space === "sitter" && !state.sitter
+                      ? { to: "/sitter/start" }
+                      : { onSelect: () => switchWorkspace(space) }
+                }
               />
             ))}
-          </div>
+          </ul>
         </section>
 
         {/* « Mon profil pet-sitter » — the 1.6 « Mon profil » tab, now here
@@ -221,59 +230,5 @@ function Row({ to, icon, label, line }: { to: string; icon: ReactNode; label: st
       </span>
       <Chevron />
     </Link>
-  );
-}
-
-function SpaceRow({
-  space,
-  current,
-  line,
-  onSwitch,
-}: {
-  space: Workspace;
-  current: boolean;
-  line: string;
-  /** Absent: the sitter side does not exist yet, so the row starts it. */
-  onSwitch?: () => void;
-}) {
-  const { t } = useTranslation();
-  const SpaceIcon = space === "owner" ? Search : HomeHeart;
-  const icon = (
-    <span aria-hidden="true" className={ROW_ICON}>
-      <SpaceIcon className="size-5" />
-    </span>
-  );
-  const label = t(`account.spaces.${space}`);
-  const text = (sub: string) => (
-    <span className="min-w-0 flex-1">
-      <span className="block font-medium text-foreground">{label}</span>
-      <span className="mt-0.5 block text-sm text-muted-foreground">{sub}</span>
-    </span>
-  );
-
-  if (current) {
-    return (
-      <div className={cn(REGISTER_ROW, "hover:bg-transparent")} aria-current="true">
-        {icon}
-        {text(t("account.spaces.current"))}
-        <Check className="size-5 shrink-0 text-primary" aria-hidden="true" />
-      </div>
-    );
-  }
-  if (!onSwitch) {
-    return (
-      <Link to="/sitter/start" className={REGISTER_ROW}>
-        {icon}
-        {text(line)}
-        <Chevron />
-      </Link>
-    );
-  }
-  return (
-    <button type="button" onClick={onSwitch} className={cn(REGISTER_ROW, "w-full text-start")}>
-      {icon}
-      {text(line)}
-      <Chevron />
-    </button>
   );
 }

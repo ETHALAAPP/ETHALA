@@ -139,12 +139,6 @@ export function RegisterStart() {
 
   if (signedIn) return <Navigate to={afterJourney() ?? next ?? afterSignInPath(state)} replace />;
 
-  const method = methodOf(draft);
-  /* An interrupted sign-up: offer to resume where it stopped. */
-  const resumeStep = method
-    ? (stepsOf(method).find((s) => !stepDone(s, draft)) ?? stepsOf(method).at(-1)!)
-    : null;
-
   const choose = (id: AuthProviderId) => {
     setDraft((d) => ({ ...d, method: id, code: "" }));
     navigate(`${REGISTER_PATH}/${stepsOf(id)[0]}${nextQuery(next)}`);
@@ -196,17 +190,6 @@ export function RegisterStart() {
               failedTitle={t("settings.reset.failedTitle")}
               failedBody={t("settings.reset.failedBody")}
             />
-          </div>
-        )}
-
-        {!existing && method && resumeStep && draft.reached && (
-          <div className="surface mb-6 flex flex-wrap items-center justify-between gap-3 p-4">
-            <p className="text-sm text-foreground">{t("register.resume", { method: t(`register.method.${method}`) })}</p>
-            {/* `outline`, not `surface`: a white pill on a white card has only
-                its shadow for an edge (button.tsx). */}
-            <Button asChild variant="outline">
-              <Link to={`${REGISTER_PATH}/${resumeStep}${nextQuery(next)}`}>{t("register.resumeAction")}</Link>
-            </Button>
           </div>
         )}
 

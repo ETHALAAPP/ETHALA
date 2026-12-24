@@ -1,6 +1,8 @@
 import { RequestSheet, SHEET_SECTION } from "@/components/requests/RequestDetail";
 import { useEffect, useRef, useState } from "react";
 import SheetCompletion from "@/components/health/SheetCompletion";
+import { ProofShareControl } from "@/components/health/ProofShare";
+import { requiresProof } from "@/data/care-access";
 import { careConfirmable } from "@/data/pets";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
@@ -19,7 +21,7 @@ import { communeWithWilaya } from "@/data/algeria";
 import { canCancelArrangement, canConfirmCompletion, careEnded, trackingOf } from "@/data/care-completion";
 import { awaitingReplyFrom, canClarify, threadOf } from "@/data/clarification";
 import { requestAwaitsSitter } from "@/data/publications";
-import { findRequest, sitterNameFor } from "@/data/repository";
+import { findRequest, findSitter, sitterNameFor } from "@/data/repository";
 import { reviewEligibility } from "@/data/eligibility";
 import { useAction } from "@/hooks/use-action";
 import { useAppLocale } from "@/hooks/use-locale";
@@ -46,7 +48,7 @@ export default function OwnerRequestDetail() {
      the sitter's side may have recorded meanwhile. */
   const action = useAction((s) => {
     const r = s.requests.find((x) => x.id === id);
-    return r ? [r.status, r.completion?.confirmedAt ?? null, r.completion?.review?.createdAt ?? null] : null;
+    return r ? [r.status, r.completion?.confirmedAt ?? null, r.completion?.review?.createdAt ?? null, r.sharedProofId ?? null] : null;
   });
   const [asking, setAsking] = useState(false);
   const reviewHeading = useRef<HTMLHeadingElement>(null);
@@ -72,7 +74,7 @@ export default function OwnerRequestDetail() {
 
   if (!request) {
     return (
-      <div className="container pb-10 pt-4 md:pb-16 md:pt-8">
+      <div className="container pb-6 pt-2 md:pb-10 md:pt-3">
         <Helmet>
           <title>
             {t("common.appName")} — {t("ownerRequests.notFoundTitle")}
@@ -127,7 +129,7 @@ export default function OwnerRequestDetail() {
   ) : null;
 
   return (
-    <div className="container pb-16 pt-2 md:pt-6">
+    <div className="container pb-10 pt-1 md:pt-3">
       <Helmet>
         <title>
           {t("common.appName")} — {request.pet.name}
@@ -213,6 +215,18 @@ export default function OwnerRequestDetail() {
           area={communeWithWilaya(request.communeCode, lng)}
           needs={needs.text}
         />
+
+        {/* The sitter requires a proof before committing: one document, to
+            this sitter only, while they can still answer. */}
+        {awaiting && requiresProof(findSitter(state, request.sitterId).sitter) && (
+          <ProofShareControl
+            className="mt-6"
+            pet={ownPet}
+            sitterName={sitterName}
+            sharedId={request.sharedProofId}
+            onShare={(documentId) => action.run({ type: "shareProof", target: "request", id: request.id, documentId })}
+          />
+        )}
 
         </RequestSheet>
         <CareTimeline

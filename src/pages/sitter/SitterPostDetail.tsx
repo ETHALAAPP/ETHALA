@@ -1,4 +1,6 @@
 import PrivateCare from "@/components/health/PrivateCare";
+import { SharedProof } from "@/components/health/ProofShare";
+import { sharedProofFor } from "@/data/care-access";
 import { RequestSheet, SHEET_SECTION, TrackingPanel } from "@/components/requests/RequestDetail";
 import { CareFacts, TrackingHeader } from "@/components/request/tracking";
 import { Helmet } from "react-helmet-async";
@@ -78,6 +80,8 @@ export default function SitterPostDetail() {
   /* Pending, accepted — or declined, which is final for this post. */
   const mine = standingProposal(state.proposals, post.id, profile.id);
   const wasMine = state.proposals.some((p) => p.id === post.acceptedProposalId && p.sitterId === profile.id);
+  /* One proof the owner chose to share with this proposal, before deciding. */
+  const sharedProof = sharedProofFor(state.pets, post.petId, mine?.sharedProofId, mine?.status === "pending" && open);
   const canPropose = listed && open && !mine && compat.level !== "incompatible" && serviceOk;
 
   const area = placeName({ wilayaCode: post.wilayaCode, communeCode: post.communeCode }, locale);
@@ -87,7 +91,7 @@ export default function SitterPostDetail() {
   };
 
   return (
-    <div className="container pb-16 pt-2 md:pt-6">
+    <div className="container pb-10 pt-1 md:pt-3">
       <Helmet>
         <title>
           {t("common.appName")} — {post.pet.name}
@@ -132,7 +136,10 @@ export default function SitterPostDetail() {
               <PrivateCare petId={post.petId} item={post} heading="h2" />
             </div>
           ) : (
-            open && <PrivateCare petId={post.petId} item={{ status: "open", dates: post.dates }} className="pt-1" />
+            <>
+              {sharedProof && <SharedProof document={sharedProof} className={SHEET_SECTION} />}
+              {open && <PrivateCare petId={post.petId} item={{ status: "open", dates: post.dates }} className="pt-1" />}
+            </>
           )}
         </RequestSheet>
         <TrackingPanel

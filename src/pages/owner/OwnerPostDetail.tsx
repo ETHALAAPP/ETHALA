@@ -21,6 +21,8 @@ import { compatibility } from "@/data/compatibility";
 import { petRef } from "@/data/criteria";
 import { careConfirmable } from "@/data/pets";
 import SheetCompletion from "@/components/health/SheetCompletion";
+import { ProofShareControl } from "@/components/health/ProofShare";
+import { requiresProof } from "@/data/care-access";
 import { WELCOME_PATH, hasSession, requestsPath } from "@/data/navigation";
 import { offeredServices, overlapsDeclaredUnavailable, rateFor } from "@/data/offer";
 import {
@@ -79,7 +81,7 @@ export default function OwnerPostDetail() {
       p?.dates ?? null,
       p?.completion?.confirmedAt ?? null,
       p?.completion?.review?.createdAt ?? null,
-      s.proposals.filter((x) => x.postId === id).map((x) => [x.id, x.status]),
+      s.proposals.filter((x) => x.postId === id).map((x) => [x.id, x.status, x.sharedProofId ?? null]),
     ];
   });
 
@@ -192,6 +194,7 @@ export default function OwnerPostDetail() {
           canDecide={proposalAwaitsOwner(proposal, post, todayISO)}
           canAccept={acceptable}
           onDecide={(status) => action.run({ type: "respondToProposal", id: proposal.id, status })}
+          onShareProof={(documentId) => action.run({ type: "shareProof", target: "proposal", id: proposal.id, documentId })}
         />
       ))}
     </ul>
@@ -208,7 +211,7 @@ export default function OwnerPostDetail() {
   );
 
   return (
-    <div className="container pb-16 pt-2 md:pt-6">
+    <div className="container pb-10 pt-1 md:pt-3">
       <Helmet>
         <title>
           {t("common.appName")} — {t("ownerPost.title", { name: post.pet.name })}
@@ -398,6 +401,7 @@ function ProposalCard({
   canDecide,
   canAccept,
   onDecide,
+  onShareProof,
 }: {
   proposal: Proposal;
   post: CarePost;
@@ -405,6 +409,7 @@ function ProposalCard({
   /** The animal's sheet is complete (`careConfirmable`). */
   canAccept: boolean;
   onDecide: (status: "accepted" | "declined") => void;
+  onShareProof: (documentId: string | null) => void;
 }) {
   const { t } = useTranslation();
   const locale = useAppLocale();
@@ -458,6 +463,16 @@ function ProposalCard({
         <p dir="auto" className="mt-3 whitespace-pre-line rounded-2xl bg-secondary/70 p-3 text-ui leading-relaxed text-foreground">
           {proposal.message}
         </p>
+      )}
+      {canDecide && requiresProof(sitter) && (
+        <ProofShareControl
+          heading="h3"
+          className="mt-3"
+          pet={state.pets.find((p) => p.id === post.petId) ?? null}
+          sitterName={name}
+          sharedId={proposal.sharedProofId}
+          onShare={onShareProof}
+        />
       )}
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {canDecide && (

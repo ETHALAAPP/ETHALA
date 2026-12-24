@@ -32,6 +32,8 @@ import { cn } from "@/lib/utils";
  *    back rather than pointing left.
  *  - **An accessible name.** The destination is announced even while the
  *    visible label is collapsed.
+ *  - **Phones: the arrow alone** (`data-icon-phone`), whatever the pointer;
+ *    from md the label reveals on hover and keyboard focus.
  *
  * `fallback` is required, not optional. See `useBack`: a deep link or a guard
  * redirect leaves nothing in history, and a back control that silently does
@@ -72,10 +74,10 @@ export function BackControl(props: { label?: string; className?: string } & (
     props.className,
   );
   if ("to" in props) return (
-    <Link to={props.to} replace={props.replace} state={{ backward: true }} aria-label={name}
+    <Link to={props.to} replace={props.replace} state={{ backward: true }} aria-label={name} data-icon-phone=""
       className={cn("expanding-button min-h-11 max-w-full text-sm font-semibold", appearance)}>
       <ExpandingContent icon={icon} label={name} />
     </Link>
   );
-  return <ExpandingButton icon={icon} label={t("common.back")} aria-label={name} onClick={props.onClick} className={appearance} />;
+  return <ExpandingButton icon={icon} label={t("common.back")} aria-label={name} onClick={props.onClick} className={appearance} data-icon-phone="" />;
 }

@@ -1,0 +1,91 @@
+/* ---------------------------------------------------------------------------
+   3D HOVER TILT + HOVER BORDER REVEAL — the welcome cards' hover, shared.
+   `.tilt-link` is the flat hit area; `.tilt-face` tilts toward the pointer,
+   takes its hover ground (`--surface` → `--hover-surface`), and an amber
+   ring follows the pointer along its edge (`.tilt-glow` > span > `.tilt-spot`).
+   `useTiltHover` writes `--journey-tilt` and the spot's position. The
+   `--reveal-*` variables let a screen hold the effect (welcome's scroll reveal).
+   ------------------------------------------------------------------------ */
+.tilt-link {
+  container-type: inline-size;
+  perspective: 1100px;
+}
+/* Pointer changes belong to this layer alone, not its text or artwork. */
+@property --journey-tilt {
+  syntax: "*";
+  inherits: false;
+}
+.tilt-face {
+  /* Half of a 12.5% arc, including the two vertical edges. */
+  --glow-radius: calc(12.5cqi + 24px);
+  position: relative;
+  border: 1px solid rgb(11 75 70 / .09);
+  background: var(--surface);
+  transition: transform var(--reveal-duration, 430ms) var(--ease-move);
+}
+.tilt-face img {
+  transform-origin: center 80%;
+  transition: scale 260ms ease-out, translate 260ms ease-out;
+  transition-duration: var(--reveal-duration, 260ms);
+}
+.tilt-face::before {
+  content: "";
+  background: var(--hover-surface);
+  z-index: -1;
+  transition: opacity var(--reveal-duration, 200ms) ease;
+}
+.tilt-face::before,
+.tilt-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+/* Keep the ring and gradient fixed in their own layers. Only the small
+   spot moves, so the mask never needs new coordinates during a hover. */
+.tilt-glow {
+  inset: -1px;
+  filter: drop-shadow(0 0 5px #f2a624);
+  transition: opacity var(--reveal-duration, 320ms) ease-out;
+}
+.tilt-glow > span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 3px;
+  mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  mask-composite: exclude;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion) .tilt-spot { transition: transform 64ms ease-out; }
+}
+.tilt-spot {
+  position: absolute;
+  top: calc(-1 * var(--glow-radius));
+  left: calc(-1 * var(--glow-radius));
+  width: calc(2 * var(--glow-radius));
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, var(--amber) 12%, #f2a624a6 54%, #f2a62426 82%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tilt-face { isolation: isolate; }
+  .tilt-link[data-mouse]:hover .tilt-face::before { opacity: var(--reveal-glow, 1); }
+  .tilt-link[data-mouse]:hover .tilt-glow {
+    opacity: var(--reveal-glow, 1);
+    transition-duration: var(--reveal-duration, 140ms);
+  }
+}
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion) .tilt-link[data-mouse]:hover .tilt-face img {
+    scale: var(--reveal-scale, 1.02);
+    translate: 0 var(--reveal-lift, -2px);
+  }
+  html:not(.reduce-motion) .tilt-link[data-mouse]:hover .tilt-face {
+    transform: var(--reveal-tilt, var(--journey-tilt, none));
+    transition-duration: var(--reveal-duration, 140ms);
+  }
+}
+@media (forced-colors: active) {
+  .tilt-face { border: 1px solid LinkText; }
+}

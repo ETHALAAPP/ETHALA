@@ -8,6 +8,8 @@ import hero480 from "@/assets/illustrations/welcome/welcome-woman-480.webp";
 import hero720 from "@/assets/illustrations/welcome/welcome-woman-720.webp";
 import hero960 from "@/assets/illustrations/welcome/welcome-woman-960.webp";
 import hero1327 from "@/assets/illustrations/welcome/welcome-woman-1327.webp";
+import plaque309 from "@/assets/illustrations/welcome/ethala-plaque-309.png";
+import plaque618 from "@/assets/illustrations/welcome/ethala-plaque-618.png";
 import WelcomeCards from "@/components/entry/WelcomeCards";
 import WelcomeFooter from "@/components/entry/WelcomeFooter";
 import WelcomePaws from "@/components/entry/WelcomePaws";
@@ -73,19 +75,36 @@ export default function Welcome() {
               </h1>
               <p>{t("entry.welcomeIntro")}</p>
             </div>
-            <img
-              src={hero960}
-              srcSet={`${hero480} 480w, ${hero720} 720w, ${hero960} 960w, ${hero1327} 1327w`}
-              sizes="(min-width: 720px) min(44vw, 604px), 95vw"
-              width={1327}
-              height={1014}
-              alt=""
-              aria-hidden="true"
-              draggable={false}
-              decoding="async"
-              {...{ fetchpriority: "high" }}
-              className="entry-hero-art"
-            />
+            {/* The garden plaque stands behind the people and animals: one
+                frame with the picture's proportions, the plaque under the
+                transparent illustration, so the characters overlap it. */}
+            <span className="entry-hero-art welcome-hero-stage" aria-hidden="true">
+              <span className="welcome-hero-frame">
+                <img
+                  src={plaque309}
+                  srcSet={`${plaque309} 309w, ${plaque618} 618w`}
+                  sizes="(min-width: 720px) min(13vw, 182px), 29vw"
+                  width={618}
+                  height={831}
+                  alt=""
+                  draggable={false}
+                  decoding="async"
+                  className="welcome-plaque"
+                />
+                <img
+                  src={hero960}
+                  srcSet={`${hero480} 480w, ${hero720} 720w, ${hero960} 960w, ${hero1327} 1327w`}
+                  sizes="(min-width: 720px) min(44vw, 604px), 95vw"
+                  width={1327}
+                  height={1014}
+                  alt=""
+                  draggable={false}
+                  decoding="async"
+                  {...{ fetchpriority: "high" }}
+                  className="welcome-hero-people"
+                />
+              </span>
+            </span>
             <button
               type="button"
               className="welcome-scroll"

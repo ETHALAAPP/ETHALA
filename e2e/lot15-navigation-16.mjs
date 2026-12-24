@@ -125,8 +125,12 @@ const current = async (page) =>
      switch lives in Compte (§22). */
   await page.goto(`${BASE}/account`);
   await page.getByRole("button", { name: /Espace pet-sitter/ }).click();
-  await page.waitForURL(/\/sitter\//);
-  check("NAV-01 the switch resumes the draft at Mon profil pet-sitter", page.url().endsWith("/sitter/profile"));
+  /* Updated in the workspace-switch transition: a change of space always
+     lands on the destination's Accueil, a draft profile included (it was the
+     profile to resume, NAV-01). The draft stays reachable from Compte. */
+  await page.waitForURL(/\/sitter\/feed/);
+  check("the switch lands on the sitter's Accueil, even with a draft", (await current(page)) === "Accueil" && (await tabs(page)).length === 4);
+  await page.goto(`${BASE}/sitter/profile`);
   check("the draft has the sitter bar; the profile sits under Compte", (await current(page)) === "Compte" && (await tabs(page)).length === 4);
   /* Updated in ETHALA 1.3: the stage card titles a draft « Votre candidature »
      and continues it, instead of the 1.2 status line. */
@@ -148,8 +152,9 @@ const current = async (page) =>
   await page.waitForURL(`${BASE}/`);
   await page.goto(`${BASE}/account`);
   await page.getByRole("button", { name: /Espace pet-sitter/ }).click();
-  await page.waitForURL(/\/sitter\//);
-  check("NAV-01 Compte's switch lands on the same place", page.url().endsWith("/sitter/profile"));
+  /* Updated in the workspace-switch transition: always the Accueil. */
+  await page.waitForURL(/\/sitter\/feed/);
+  check("Compte's switch lands on the sitter's Accueil again", page.url().endsWith("/sitter/feed"));
   await page.goto(`${BASE}/sitter/start`);
   check("the introduction offers to continue, not to start over", await page.getByRole("button", { name: "Continuer ma candidature" }).isVisible());
   await context.close();

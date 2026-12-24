@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 
 import { cn } from "@/lib/utils";
+import { useSeenNotifications } from "@/lib/notifications-seen";
 import { navBadge } from "@/data/navigation";
 import { useDemo } from "@/state/demo/context";
 import { useWorkspaceTab } from "./use-workspace-tab";
@@ -21,7 +22,11 @@ import { isDestinationActive, isNavigable, workspaceDestinations, type NavContex
  * that SLIDES between tabs — the movement of the desktop pill and of every
  * `Segmented` — so moving between places reads as one control changing state
  * rather than four links repainting. Three cues mark the current tab, never colour alone (§12.2):
- * the capsule, a heavier label, and `aria-current`.
+ * the capsule, a heavier icon stroke, and `aria-current`.
+ *
+ * Navigation 2026: icons only, the current tab included — each tab's name is
+ * its accessible name — and the bar sits as low as the screen allows, on the
+ * safe area's edge (`.workspace-bar`, `--nav-space`).
  *
  * 1.6: a tab stays current on the screens under it (results under Accueil,
  * Mes animaux under Compte — see `owns`), and a tab may carry a number: what
@@ -40,6 +45,7 @@ export default function WorkspaceNav({
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const { state } = useDemo();
+  const seen = useSeenNotifications();
   const destinations = workspaceDestinations(workspace, context);
   const tab = useWorkspaceTab(workspace);
 
@@ -75,29 +81,23 @@ export default function WorkspaceNav({
         {destinations.map((destination, index) => {
           const { to, labelKey, badgeLabelKey, icon: Icon } = destination;
           const isActive = index === active;
-          const badge = navBadge(state, workspace, to);
+          const badge = navBadge(state, workspace, to, seen);
           return (
             <li key={to} className="relative min-w-0 flex-1">
               <Link
                 {...tab(destination)}
-                aria-label={badge > 0 && badgeLabelKey ? t(badgeLabelKey, { count: badge }) : undefined}
+                aria-label={badge > 0 && badgeLabelKey ? t(badgeLabelKey, { count: badge }) : t(labelKey)}
                 className={cn(
-                  /* min-h-14 keeps every tab above the ~44px ETHALA floor (§17)
-                     even with the label under the icon. */
-                  "relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-full px-0.5 text-center text-xs max-[359.98px]:tracking-[-0.02em] transition-colors duration-150",
+                  /* 48px: above the ~44px ETHALA floor (§17). */
+                  "relative flex min-h-12 items-center justify-center rounded-full transition-colors duration-150",
                   "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring",
-                  isActive ? "font-semibold text-primary" : "font-normal text-muted-foreground active:text-foreground",
+                  isActive ? "text-primary" : "text-muted-foreground active:text-foreground",
                 )}
               >
                 <span className="relative">
                   <Icon className="size-[1.375rem] shrink-0" aria-hidden="true" strokeWidth={isActive ? 2.25 : 1.75} />
                   {badge > 0 && <TabBadge count={badge} />}
                 </span>
-                {/* Icon AND label (§84): an icon-only bar asks every user to
-                    have already learned it. Four equal shares whatever the
-                    text size: a label too long for its share ends in « … »
-                    rather than pushing the last tabs off the screen. */}
-                <span className="max-w-full truncate">{t(labelKey)}</span>
               </Link>
             </li>
           );

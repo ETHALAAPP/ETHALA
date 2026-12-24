@@ -18,6 +18,7 @@
   --motion-panel: 300ms;
   --motion-page: 360ms;
   --motion-sheet: 430ms;
+  --motion-space: 520ms;
 }
 
 /* Shared geometry for the profile and its lazy-loading placeholder. */
@@ -205,13 +206,13 @@
     background: hsl(var(--background));
     /* The top bar is sticky; keep focused targets from landing underneath it
        (WCAG 2.2 AA — 2.4.11 Focus Not Obscured). The bar is `TOP_BAR_ROW`:
-       3.5rem, then 4.5rem from md — plus half a rem of air. */
-    scroll-padding-top: 4rem;
+       3.25rem, then 4rem from md — plus half a rem of air. */
+    scroll-padding-top: 3.75rem;
   }
 
   @media (min-width: 768px) {
     html {
-      scroll-padding-top: 5rem;
+      scroll-padding-top: 4.5rem;
     }
   }
 
@@ -374,16 +375,31 @@
   /* Same rule for a bar that is pinned only below a breakpoint. `:has()`
      matches the document tree rather than the render tree, so a hidden bar
      would otherwise keep reserving room it no longer occupies. */
-  .workspace-shell { --header-height: 3.5rem; --nav-space: 0px; padding-top: var(--header-height); }
+  /* `--tabs-height`: a screen's secondary bar (`.workspace-tabs`), its 52px
+     control with 4px above and 8px (12px from md) below. */
+  .workspace-shell { --header-height: 3.25rem; --tabs-height: 4rem; --nav-space: 0px; padding-top: var(--header-height); }
   @media (min-width: 768px) {
-    .workspace-shell { --header-height: 4.5rem; }
+    .workspace-shell { --header-height: 4rem; --tabs-height: 4.25rem; }
   }
-  /* The phone's bottom navigation: what it covers, kept free under the page. */
+  /* Phones: a top bar with nothing to hold (no Back, no sign-in, no
+     Compte door — the lockup and the space badge are desktop-only) takes no
+     room at all; the page starts at the top edge, below the safe area. */
   @media (max-width: 767.98px) {
-    .has-workspace-nav { --nav-space: calc(5.75rem + env(safe-area-inset-bottom)); }
-    html:has(.has-workspace-nav) { scroll-padding-bottom: calc(6.25rem + env(safe-area-inset-bottom)); }
+    .workspace-shell:not(:has(> header :is(a, button):not(nav *))) {
+      --header-height: max(.25rem, env(safe-area-inset-top, 0px));
+    }
+    .workspace-shell:not(:has(> header :is(a, button):not(nav *))) > header {
+      display: none;
+    }
   }
-  .workspace-bar { padding-bottom: calc(.625rem + env(safe-area-inset-bottom)); }
+  /* The phone's bottom navigation: what it covers, kept free under the page.
+     The bar sits as low as the screen allows — on the safe area's edge, or
+     8px above the bottom where there is none — and is 60px tall. */
+  @media (max-width: 767.98px) {
+    .has-workspace-nav { --nav-space: calc(4.25rem + max(.5rem, env(safe-area-inset-bottom))); }
+    html:has(.has-workspace-nav) { scroll-padding-bottom: calc(4.75rem + max(.5rem, env(safe-area-inset-bottom))); }
+  }
+  .workspace-bar { padding-bottom: max(.5rem, env(safe-area-inset-bottom)); }
   .workspace-bar::before {
     content: "";
     position: absolute;
@@ -403,15 +419,18 @@
   html:has([data-scrim][data-state="open"]) {
     background-color: color-mix(in srgb, hsl(var(--foreground)) 40%, hsl(var(--background)));
   }
-  html:has(.workspace-tabs) { scroll-padding-top: 9.625rem; }
+  html:has(.workspace-tabs) { scroll-padding-top: 7.75rem; }
+  @media (min-width: 768px) {
+    html:has(.workspace-tabs) { scroll-padding-top: 8.75rem; }
+  }
   /* Reserve the 52px control and its insets. A transformed page would
      otherwise become the containing block for the fixed bar on arrival. */
   .page-in:has(.workspace-tabs) {
-    @apply pt-[4.75rem] md:pt-[5.125rem];
+    padding-top: var(--tabs-height);
     animation: none;
   }
   .workspace-tabs {
-    @apply fixed inset-x-0 z-30 bg-background px-4 pb-2 pt-4 md:pb-4 md:pt-3.5;
+    @apply fixed inset-x-0 z-30 bg-background px-4 pb-2 pt-1 md:pb-3;
     top: var(--header-height);
   }
   .workspace-tabs > :is([role="tablist"], a) {
@@ -485,6 +504,51 @@
 /* Opened by what it stands for rather than by the pointer (a map pin). */
 .expanding-button[data-open="false"] {
   grid-template-columns: auto 0fr;
+}
+/* The header's ETHALA lockup (navigation 2026): shown on the two Accueil
+   screens from md, folded and faded everywhere else — the same grid-track
+   motion as the label reveal, so the space badge beside it slides rather
+   than jumps. Phones never draw it. */
+.header-brand { display: none; }
+@media (min-width: 768px) {
+  .header-brand {
+    display: grid;
+    grid-template-columns: 1fr;
+    margin-inline-end: 0;
+    opacity: 1;
+    transition: grid-template-columns var(--motion-reveal) var(--ease-move), margin var(--motion-reveal) var(--ease-move), opacity var(--motion-fade) ease-out, visibility 0s;
+  }
+  .header-brand > * { min-width: 0; overflow: hidden; }
+  .header-brand[data-shown="false"] {
+    grid-template-columns: 0fr;
+    margin-inline-end: -0.5rem;
+    opacity: 0;
+    visibility: hidden;
+    transition-delay: 0s, 0s, 0s, var(--motion-reveal);
+  }
+}
+
+/* The desktop tabs (navigation 2026): icons at rest, a label folding open
+   on hover or keyboard focus — the Back button's track and timing — inside
+   the tab's fixed footprint, so the bar and the other icons never move. */
+.nav-tab-reveal {
+  display: inline-grid;
+  align-items: center;
+  grid-template-columns: auto 1fr;
+  transition: grid-template-columns var(--motion-reveal) var(--ease-move);
+}
+.nav-tab-label { opacity: 1; transition: opacity var(--motion-reveal) ease-out; }
+@media (hover: hover) and (pointer: fine) {
+  .nav-tab:not(:hover, :focus-visible) .nav-tab-reveal { grid-template-columns: auto 0fr; }
+  .nav-tab:not(:hover, :focus-visible) .nav-tab-label { opacity: 0; }
+}
+
+/* Phones: the arrow alone, the name stays in `aria-label` (navigation 2026).
+   A keyboard still opens the label, like everywhere else. */
+@media (max-width: 767.98px) {
+  .expanding-button[data-icon-phone]:not(:focus-visible) {
+    grid-template-columns: auto 0fr;
+  }
 }
 .expanding-button[data-mouse-only] {
   grid-template-columns: 2.75rem 0fr;

@@ -3,7 +3,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 
-import { careAccess, privateCareFor } from "@/data/care-access";
+import { careAccess, privateCareFor, sharedProofFor } from "@/data/care-access";
 import {
   EMPTY_HEALTH,
   EMPTY_VACCINATION,
@@ -182,5 +182,43 @@ describe("rabies is a legal matter for dogs and cats", () => {
     const corrected = reducer(sent, { type: "savePet", pet: { ...pet, vaccination: { ...no, otherIds: [] } } });
     assert.equal(corrected.requests[0].pet.vaccination.rabies, "no");
     assert.equal(reducer(corrected, { type: "respondToRequest", id: "r1", status: "accepted" }), corrected);
+  });
+});
+
+describe("one proof, shared before the confirmation", () => {
+  const doc = (id: string) => ({ id, name: `${id}.pdf`, type: "application/pdf" as const, dataUrl: "data:application/pdf;base64,AAAA", addedAt: "" });
+  const withDocs = () => completePet("p", "dog", { health: { ...EMPTY_HEALTH, documents: [doc("vaccin"), doc("autre")] } });
+  const future = { dates: { start: "2035-01-01", end: "2035-01-02" } };
+
+  test("only the chosen document, only while the decision is open", () => {
+    const pets = [withDocs()];
+    assert.equal(sharedProofFor(pets, "p", "vaccin", true)?.id, "vaccin");
+    assert.equal(sharedProofFor(pets, "p", "vaccin", false), null, "a decided request ends the share");
+    assert.equal(sharedProofFor(pets, "p", undefined, true), null, "nothing shared, nothing shown");
+    assert.equal(sharedProofFor(pets, "p", "gone", true), null, "a document removed from the record ends the share");
+  });
+
+  test("the owner shares with a sitter who requires a proof, never with another", () => {
+    const pet = withDocs();
+    let s: DemoState = { ...INITIAL_STATE, pets: [pet] };
+    s = reducer(s, { type: "addRequest", request: request(pet, { ...future, id: "asks", sitterId: "nadia-l" }) });
+    s = reducer(s, { type: "addRequest", request: request(pet, { ...future, id: "free", sitterId: "amina-b" }) });
+    s = reducer(s, { type: "shareProof", target: "request", id: "asks", documentId: "vaccin" });
+    s = reducer(s, { type: "shareProof", target: "request", id: "free", documentId: "vaccin" });
+    assert.equal(s.requests.find((r) => r.id === "asks")?.sharedProofId, "vaccin");
+    assert.equal(s.requests.find((r) => r.id === "free")?.sharedProofId, undefined);
+    assert.equal(/base64|vaccin\.pdf/.test(JSON.stringify(s.requests)), false, "an id, never a copy");
+    s = reducer(s, { type: "shareProof", target: "request", id: "asks", documentId: "not-in-record" });
+    assert.equal(s.requests.find((r) => r.id === "asks")?.sharedProofId, "vaccin", "a document outside the record is refused");
+    s = reducer(s, { type: "shareProof", target: "request", id: "asks", documentId: null });
+    assert.equal(s.requests.find((r) => r.id === "asks")?.sharedProofId, undefined);
+  });
+
+  test("a decided request can no longer be shared with", () => {
+    const pet = withDocs();
+    let s: DemoState = { ...INITIAL_STATE, pets: [pet] };
+    s = reducer(s, { type: "addRequest", request: request(pet, { ...future, sitterId: "nadia-l", status: "declined" }) });
+    s = reducer(s, { type: "shareProof", target: "request", id: "r1", documentId: "vaccin" });
+    assert.equal(s.requests[0].sharedProofId, undefined);
   });
 });

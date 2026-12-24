@@ -104,3 +104,11 @@ export const FoodBowlUnknown = createLucideIcon("FoodBowlUnknown", [
   ["path", { d: "M10.2 5.6a1.9 1.9 0 1 1 2.7 1.7c-.6.3-.9.7-.9 1.4", key: "hook" }],
   ["path", { d: "M12 10.4v.1", key: "dot" }],
 ]);
+
+/** Gmail, as a line drawing beside Lucide's Instagram: the envelope whose
+ * flap folds into an M. Monochrome — it takes the colour of its link. */
+export const GmailMark = createLucideIcon("GmailMark", [
+  ["path", { d: "M3 8v10a1 1 0 0 0 1 1h3v-8.5", key: "left" }],
+  ["path", { d: "M21 8v10a1 1 0 0 1-1 1h-3v-8.5", key: "right" }],
+  ["path", { d: "M3 8a1.6 1.6 0 0 1 2.55-1.3L12 11.5l6.45-4.8A1.6 1.6 0 0 1 21 8", key: "flap" }],
+]);

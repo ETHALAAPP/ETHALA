@@ -5,9 +5,13 @@ import type { Workspace } from "@/data/workspace";
 import { cn } from "@/lib/utils";
 
 /**
- * Which space the person is working in (ETHALA 1.0): a pictogram AND a word,
- * so the theme colour is never the only signal. Quiet by design — a label,
- * not a control; the switch lives in Compte.
+ * Which space the person is working in (ETHALA 1.0): a pictogram, and its
+ * word. Quiet by design — a label, not a control; the switch lives in Compte.
+ *
+ * Navigation 2026: the pictogram alone, the word revealing on hover with the
+ * Back button's own motion (`.expanding-button`, Hover Label Reveal). Where
+ * nothing hovers — a phone — the word stays shown. The full name is always
+ * read out, so the theme colour and the pictogram are never the only signal.
  */
 export default function SpaceBadge({ workspace, className }: { workspace: Workspace; className?: string }) {
   const { t } = useTranslation();
@@ -16,19 +20,17 @@ export default function SpaceBadge({ workspace, className }: { workspace: Worksp
   return (
     <span
       className={cn(
-        /* Gives way first when the header is short of room (a back control,
-           a large text size): the word truncates, the pictogram stays and the
-           full name is still read out. */
-        "inline-flex h-7 min-w-0 items-center gap-1.5 rounded-full border border-border bg-card/70 pe-2.5 ps-2 text-xs font-medium text-muted-foreground",
+        "expanding-button relative h-9 max-w-full shrink-0 rounded-full border border-border bg-card/70 text-xs font-medium text-muted-foreground",
         className,
       )}
     >
-      <Icon className="size-3.5 shrink-0" aria-hidden="true" strokeWidth={2} />
+      <span className="grid size-[2.125rem] place-items-center" aria-hidden="true">
+        <Icon className="size-4 shrink-0" strokeWidth={2} />
+      </span>
+      <span className="overflow-hidden" aria-hidden="true">
+        <span className="block whitespace-nowrap pe-3">{label}</span>
+      </span>
       <span className="sr-only">{t("space.current", { space: label })}</span>
-      {/* In the header (a size container): below 16.5em of bar, a word cut
-          to « P… » informs nobody — the pictogram stands alone. Beside a back
-          control the bar runs short sooner (`Header`, `.space-word`). */}
-      <span aria-hidden="true" className="space-word truncate [@container_(max-width:16.5em)]:hidden">{label}</span>
     </span>
   );
 }

@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 
 import PrivateCare from "@/components/health/PrivateCare";
+import { SharedProof } from "@/components/health/ProofShare";
+import { sharedProofFor } from "@/data/care-access";
 import { rabiesForbidsCare } from "@/data/health";
 import { careConfirmable } from "@/data/pets";
 import ClarificationThread from "@/components/request/ClarificationThread";
@@ -241,6 +243,7 @@ function IncomingRequest({
   /* Accepting confirms the care, and the care details open with it: a request
      sent before they were asked waits for the owner to complete them. */
   const acceptable = careConfirmable(state.pets, request.pet.id);
+  const sharedProof = sharedProofFor(state.pets, request.pet.id, request.sharedProofId, requestAwaitsSitter(request, toISODate(today())));
 
   return (
     <li className="space-y-3">
@@ -338,6 +341,8 @@ function IncomingRequest({
             : t(`sitterRequests.answered.${request.status}`)}
         </p>
       )}
+      {/* One proof the owner chose to share before the decision. */}
+      {sharedProof && <SharedProof document={sharedProof} className="px-1" />}
       {/* The private half: while the care is confirmed and not over. */}
       {(request.status === "pending" || request.status === "accepted" || request.status === "cancelled") && (
         <PrivateCare petId={request.pet.id} item={request} className={request.status === "accepted" ? "surface p-5" : "px-1"} />

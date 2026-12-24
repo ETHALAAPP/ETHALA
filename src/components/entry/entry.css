@@ -173,3 +173,89 @@
   }
   .entry-chapter .entry-ch-copy { grid-column: 1; padding: 0; }
 }
+
+/* ---------- Compact: Compte → « Vos deux espaces » (SpaceCard compact).
+   The same two grounds and pictures, side by side at every width; the whole
+   card is the control. Its face carries the welcome cards' hover (the shared
+   `tilt-hover.css`: 3D tilt, darker ground, amber edge following the
+   pointer). The space in use is marked by the check alone — no ring. */
+.entry-chapters--compact {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.entry-chapters--compact .entry-chapter {
+  display: block;
+  grid-column: auto;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border-radius: calc(var(--radius) + 14px);
+}
+.entry-compact-hit {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  text-align: start;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 150ms var(--ease-out);
+}
+:is(a, button).entry-compact-hit:active { transform: scale(0.97); }
+:is(a, button).entry-compact-hit:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 3px; }
+.entry-compact-face {
+  --surface: hsl(var(--owner-ground));
+  --hover-surface: #ead4b9;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 10px 12px 12px;
+  border-radius: inherit;
+}
+.entry-chapter--sitter .entry-compact-face { --surface: hsl(var(--sitter-ground)); --hover-surface: #c7dfd3; }
+.entry-compact-art {
+  display: block;
+  width: 100%;
+  height: 92px;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+  user-select: none;
+}
+.entry-compact-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block-start: 8px;
+  flex: 1;
+}
+.entry-current {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-end: 10px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+.entry-current svg { width: 14px; height: 14px; }
+@media (min-width: 640px) {
+  .entry-chapters--compact { gap: 16px; }
+  .entry-compact-face { padding: 14px 18px 18px; }
+  .entry-compact-art { height: 132px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entry-compact-hit { transition: none; }
+  :is(a, button).entry-compact-hit:active { transform: none; }
+}
+@media (forced-colors: active) {
+  .entry-chapters--compact .entry-chapter[data-current] { outline: 2px solid Highlight; }
+}

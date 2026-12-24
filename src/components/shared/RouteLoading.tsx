@@ -27,7 +27,7 @@ function BookingSkeleton({ profile }: { profile: boolean }) {
     </div>
   );
   return profile ? (
-    <div className="container pt-2 md:pt-6">
+    <div className="container pt-1 md:pt-3">
       <div className="booking-layout">
         <div className="-mx-4 min-h-dvh space-y-8 rounded-[2rem] bg-background px-5 pt-7 shadow-raised sm:mx-0 md:px-10 md:pt-10">
           {identity}
@@ -77,7 +77,7 @@ const Round = ({ className = "size-11" }) => <Skeleton className={`shrink-0 roun
 /** Accueil, in both spaces: the criteria, then the front card of the stack. */
 function ExploreSkeleton({ tabs }: { tabs: boolean }) {
   return (
-    <div className="container pt-4 md:pt-6">
+    <div className="container pt-2 md:pt-3">
       {tabs && <Tabs />}
       <div className={`lg:grid lg:grid-cols-12 lg:gap-x-8 ${tabs ? "mt-4 md:mt-6" : ""}`}>
         <div className="lg:col-span-5">
@@ -107,7 +107,7 @@ function ExploreSkeleton({ tabs }: { tabs: boolean }) {
 /** Demandes, Messages, Compte, Paramètres: a title or a views bar, then rows. */
 function RowsSkeleton({ tabs }: { tabs: boolean }) {
   return (
-    <div className="container pt-4 md:pt-6">
+    <div className="container pt-2 md:pt-3">
       {tabs && <Tabs />}
       <div className={`mx-auto max-w-3xl space-y-6 ${tabs ? "mt-6" : "pt-2"}`}>
         <Skeleton className="h-7 w-44" />

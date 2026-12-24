@@ -158,7 +158,7 @@ export default function SitterProfileHome() {
   );
 
   return (
-    <div className="container pb-10 pt-4 md:pb-16 md:pt-8">
+    <div className="container pb-6 pt-2 md:pb-10 md:pt-3">
       <Helmet>
         <title>
           {t("common.appName")} — {title}

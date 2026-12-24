@@ -27,6 +27,7 @@ import { conversationsOf, findConversation, sitterNameFor } from "@/data/reposit
 import { useAppLocale } from "@/hooks/use-locale";
 import { useIsWide } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
+import { markNotificationsSeen, unseenCount, useSeenNotifications } from "@/lib/notifications-seen";
 import { useScreenView } from "@/hooks/use-screen-view";
 import { useDemo } from "@/state/demo/context";
 import { initialsOf, isolate } from "@/utils/format";
@@ -66,6 +67,7 @@ export default function Messages() {
   const side: ConversationSide = state.activeWorkspace;
   const [params] = useSearchParams();
   const showView = useScreenView();
+  const seen = useSeenNotifications();
   const open = Boolean(id || sitterId);
   /* An open conversation is a Conversations view; its address carries no tab. */
   const tab: MessagesTab = open ? "conversations" : messagesTabFrom(params);
@@ -107,7 +109,7 @@ export default function Messages() {
             value={tab}
             onChange={setTab}
             items={MESSAGES_TABS.map((key) => {
-              const count = key === "conversations" ? conversations.filter((c) => unreadCount(c, side) > 0).length : notifications.length;
+              const count = key === "conversations" ? conversations.filter((c) => unreadCount(c, side) > 0).length : unseenCount(seen, side, notifications);
               return {
                 key,
                 label: t(`messages.tabs.${key}`),
@@ -137,7 +139,7 @@ export default function Messages() {
               <ConversationList conversations={conversations} side={side} selected={null} rail={false} />
             </>
           ) : (
-            <NotificationList items={notifications} />
+            <NotificationList items={notifications} side={side} />
           )}
         </SegmentPanel>
       </div>
@@ -306,9 +308,14 @@ const NOTIFICATION_ICON: Record<LocalNotification["kind"], typeof Inbox> = {
   opportunities: Megaphone,
 };
 
-function NotificationList({ items }: { items: LocalNotification[] }) {
+function NotificationList({ items, side }: { items: LocalNotification[]; side: ConversationSide }) {
   const { t } = useTranslation();
   const lng = useAppLocale();
+  /* Looking at the list is checking it: the counts on this tab and on
+     Messages drop, as on a social network. The rows stay. */
+  useEffect(() => {
+    markNotificationsSeen(side, items);
+  }, [side, items]);
 
   return (
     <>

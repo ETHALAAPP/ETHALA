@@ -25,7 +25,9 @@ export default function BrandMark({
   /** Extra classes for the name alone (the header lets it give way). */
   nameClassName?: string;
   tone?: "ink" | "light";
-  size?: "md" | "lg";
+  /** `welcome`: the lockup of the first page (/welcome), reused by the
+      desktop header on the Accueil screens. */
+  size?: "md" | "lg" | "welcome";
   withName?: boolean;
 }) {
   const { t } = useTranslation();
@@ -35,17 +37,17 @@ export default function BrandMark({
         src={logoUrl}
         alt=""
         aria-hidden="true"
-        width={size === "lg" ? 44 : 34}
-        height={size === "lg" ? 44 : 34}
+        width={size === "welcome" ? 57 : size === "lg" ? 44 : 34}
+        height={size === "welcome" ? 57 : size === "lg" ? 44 : 34}
         decoding="async"
-        className={cn("shrink-0 object-contain", size === "lg" ? "size-11" : "size-[2.125rem]")}
+        className={cn("shrink-0 object-contain", size === "welcome" ? "size-[57px]" : size === "lg" ? "size-11" : "size-[2.125rem]")}
       />
       {withName && (
         <span
           className={cn(
             "font-semibold tracking-[0.06em]",
-            size === "lg" ? "text-xl" : "text-[1.0625rem]",
-            tone === "light" ? "text-white" : "text-foreground",
+            size === "welcome" ? "text-[1.59375rem]" : size === "lg" ? "text-xl" : "text-[1.0625rem]",
+            tone === "light" ? "text-white" : size === "welcome" ? "text-primary" : "text-foreground",
             nameClassName,
           )}
         >

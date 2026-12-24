@@ -146,7 +146,7 @@ export default function Layout() {
             so each arrival plays the one entrance (`page-in`: 6px rise, 220ms
             ease-out, from an almost-visible first frame). */}
         <div key={pageKey} className="page-in" ref={el => {
-          if (el && document.documentElement.matches("[data-profile-motion], [data-tab-motion], [data-welcome-motion]")) el.style.animation = "none";
+          if (el && document.documentElement.matches("[data-profile-motion], [data-tab-motion], [data-welcome-motion], [data-space-motion]")) el.style.animation = "none";
         }}>
           <BackSlotContext.Provider value={backSlot}>
             <Suspense fallback={<RouteLoading />}>

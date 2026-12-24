@@ -63,8 +63,13 @@ export type RailEnding = {
 export function Rail({ steps, ending, className }: { steps: RailStep[]; ending?: RailEnding | null; className?: string }) {
   return (
     <ol role="list" className={cn("list-none", className)}>
-      {steps.map((step) => {
+      {steps.map((step, index) => {
         const current = step.state === "current";
+        const next = steps[index + 1];
+        /* Le fil, as in the booking steps: from this knot's centre to the next
+           one's, under the knots (their ground covers it) — solid over the
+           stretch already travelled, dotted ahead. */
+        const thread = next ? (next.state === "done" || next.state === "current" ? "solid" : "dotted") : ending ? "dotted" : null;
         return (
           <li
             key={step.key}
@@ -79,6 +84,18 @@ export function Rail({ steps, ending, className }: { steps: RailStep[]; ending?:
               current && "bg-secondary [--knot-ground:var(--secondary)]",
             )}
           >
+            {thread && (
+              <span
+                aria-hidden="true"
+                data-thread={thread}
+                className={cn(
+                  "pointer-events-none absolute -bottom-6 top-6 start-[calc(1rem-1px)] z-[1] w-0.5 forced-colors:hidden",
+                  thread === "solid"
+                    ? "bg-thread"
+                    : "bg-[repeating-linear-gradient(to_bottom,hsl(var(--rail-locked)/.45)_0_4px,transparent_4px_9px)]",
+                )}
+              />
+            )}
             <Knot state={step.state} />
             <div className="min-w-0">
               <p

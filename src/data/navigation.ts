@@ -18,7 +18,8 @@ import type { DemoState } from "@/state/demo/reducer";
 import type { CareRequest } from "./types";
 import type { Workspace } from "./workspace";
 import { awaitingReplyFrom } from "./clarification";
-import { unreadThreads } from "./notifications";
+import { notificationsFor, unreadThreads } from "./notifications";
+import { unseenCount } from "@/lib/notifications-seen";
 import { proposalAwaitsOwner, requestAwaitsSitter } from "./publications";
 import { findPost, isPubliclyListed, proposalsReceived, requestsReceived, requestsSent } from "./repository";
 import { toISODate, today } from "@/utils/dates";
@@ -80,6 +81,12 @@ export function workspaceHome(state: DemoState, workspace: Workspace): string {
 
 /** The sitter's Accueil since 1.7: the feed of published requests. */
 export const SITTER_HOME = "/sitter/feed";
+
+/** A space's Accueil — the first tab of its bar, whatever the state of the
+    sitter profile. Where a change of space always lands. */
+export function workspaceAccueil(workspace: Workspace): string {
+  return workspace === "owner" ? "/" : SITTER_HOME;
+}
 
 /* ------------------------------------------------------------- session */
 
@@ -189,7 +196,12 @@ export function entryChoicePath(state: DemoState, choice: "owner" | "sitter"): s
  *
  * Zero means no badge.
  */
-export function navBadge(state: DemoState, workspace: Workspace, to: string): number {
+export function navBadge(
+  state: DemoState,
+  workspace: Workspace,
+  to: string,
+  seen: Record<string, string[]> = {},
+): number {
   switch (to) {
     case "/owner/requests":
       /* A sitter's question waiting on the owner, and proposals on the
@@ -205,10 +217,17 @@ export function navBadge(state: DemoState, workspace: Workspace, to: string): nu
       return requestsReceived(state).filter((r) => requestAwaitsSitter(r, todayISO()) && awaitingReplyFrom(r) !== "owner")
         .length;
     case MESSAGES_PATH:
-      return unreadThreads(state, workspace);
+      /* Unread conversations plus notifications not yet looked at — a
+         message's own notification is already its conversation. */
+      return unreadThreads(state, workspace) + unseenNotifications(state, workspace, seen);
     default:
       return 0;
   }
+}
+
+/** Notifications of this space not yet seen in Messages › Notifications. */
+export function unseenNotifications(state: DemoState, workspace: Workspace, seen: Record<string, string[]>): number {
+  return unseenCount(seen, workspace, notificationsFor(state, workspace).filter((n) => n.kind !== "message"));
 }
 
 /* ---------------------------------------------------------- messages */

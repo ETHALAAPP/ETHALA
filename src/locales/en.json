@@ -447,7 +447,10 @@
     "contactText": "See the FAQ to learn more about ETHALA.",
     "termsText": "The terms are not yet published.",
     "journeysBody": "Start with either one; the other stays within reach, in your account.",
-    "skipToJourneys": "Skip to choosing where to start"
+    "skipToJourneys": "Skip to choosing where to start",
+    "footerOpen": "Show more information",
+    "footerClose": "Hide the information",
+    "email": "Email ETHALA"
   },
   "need": {
     "pet": {
@@ -1547,8 +1550,6 @@
       "phone": "Continue with a phone number"
     },
     "haveAccount": "Already have an account?",
-    "resume": "Your sign-up ({{method}}) was interrupted.",
-    "resumeAction": "Resume",
     "progress": "Step {{current}} of {{total}}",
     "finish": "Finish",
     "existing": {
@@ -2930,7 +2931,7 @@
     "due": "Booster due {{date}}",
     "dueFor": "{{vaccine}} (booster due {{date}})",
     "proof": "Proof",
-    "proofGiven": "Added by the owner, not verified",
+    "proofGiven": "Proof available",
     "proofNone": "No document added",
     "treatment": {
       "yes": "To be given during the stay",
@@ -2938,7 +2939,7 @@
       "unknown": "Not given"
     },
     "healthTitle": "Health",
-    "declaredNote": "Stated by the owner. ETHALA checks neither the answers nor the documents."
+    "declaredNote": "Information declared by the owner."
   },
   "careDetails": {
     "feedingPlaceholder": "E.g. 80 g of kibble, morning and evening",
@@ -2999,10 +3000,24 @@
     "saveDate": "Save the date"
   },
   "privateCare": {
-    "before": "Care details and the health record open once the stay is confirmed.",
+    "before": "The vaccination proof, care details and health record open to the chosen sitter once both sides have confirmed the stay.",
     "closed": "Care details and the health record are no longer available: the stay is over or cancelled.",
     "removed": "The owner has removed this animal’s sheet.",
     "until": "Available until {{date}}, the last day of the stay.",
     "emptyRecord": "The owner has added nothing to the record."
+  },
+  "proofShare": {
+    "title": "Vaccination proof requested",
+    "body": "{{name}} asks for a vaccination proof before committing. You can share one document with them: the rest of the health record stays private until the stay is confirmed.",
+    "none": "No proof in the health record.",
+    "addDocument": "Add a document to {{pet}}’s record",
+    "choose": "Choose the document to share:",
+    "sharedWith": "{{document}} is shared with {{name}}.",
+    "share": "Share",
+    "shareFor": "Share {{document}} with {{name}}",
+    "stop": "Stop sharing",
+    "stopFor": "Stop sharing {{document}}",
+    "receivedTitle": "Shared vaccination proof",
+    "receivedBody": "The owner shares this document with you before your decision. The rest of the health record opens once the stay is confirmed."
   }
 }

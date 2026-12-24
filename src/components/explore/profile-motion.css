@@ -331,3 +331,25 @@ html[data-screen-enter="from-shell"] .has-pinned-action:has(> main) > :not(main)
 @keyframes screen-enter {
   from { transform: translateX(calc(32% * var(--enter-dir, 1))); opacity: 0; }
 }
+
+/* ---------- The space switch: one theme crossfade (hooks/use-workspace.ts).
+   The whole page is one picture each side — ground, cards, bars, words — so
+   no named part morphs on its own. The old space fades out while the new one
+   fades in, on one curve and one duration, long enough to be seen as a change
+   of place. The ground's own colour transition is held: the snapshot carries it. */
+html[data-space-motion] *,
+html[data-space-motion] *::before,
+html[data-space-motion] *::after { view-transition-name: none !important; }
+html[data-space-motion] body { transition: none; }
+html[data-space-motion]::view-transition { pointer-events: none; }
+html[data-space-motion]::view-transition-group(root) { animation-duration: var(--motion-space); }
+html[data-space-motion]::view-transition-old(root),
+html[data-space-motion]::view-transition-new(root) {
+  animation-duration: var(--motion-space);
+  animation-timing-function: cubic-bezier(.4, 0, .2, 1);
+  animation-fill-mode: both;
+}
+html[data-space-motion]::view-transition-old(root) { animation-name: space-out; }
+html[data-space-motion]::view-transition-new(root) { animation-name: space-in; }
+@keyframes space-out { to { opacity: 0; } }
+@keyframes space-in { from { opacity: 0; } }

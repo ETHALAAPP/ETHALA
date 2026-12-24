@@ -106,6 +106,9 @@ export type Proposal = {
       « simulation » wherever it appears. */
   simulated: boolean;
   cancelledBy?: "owner" | "sitter";
+  /** The one document the owner shared with this sitter before deciding
+      (`sharedProofFor`). An id, never a copy. */
+  sharedProofId?: string;
 };
 
 export const PROPOSAL_MESSAGE_MAX = 600;
@@ -226,6 +229,7 @@ export function restoreProposal(value: unknown): Proposal | null {
       typeof value.respondedAt === "string" && Number.isFinite(Date.parse(value.respondedAt)) ? value.respondedAt : null,
     simulated: value.simulated === true,
     cancelledBy: value.cancelledBy === "owner" || value.cancelledBy === "sitter" ? value.cancelledBy : undefined,
+    sharedProofId: typeof value.sharedProofId === "string" && value.sharedProofId ? value.sharedProofId : undefined,
   };
 }
 

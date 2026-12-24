@@ -43,7 +43,8 @@
       timeline-scope: --welcome-intro;
       --intro-timeline: --welcome-intro;
       --card-end: min(76svh, 49svh + 214px);
-      --card-range: cover min(57svh, 42svh + 150px) cover var(--card-end);
+      --card-range: cover min(50svh, 36svh + 150px) cover var(--card-end);
+      --card-range-next: cover min(56svh, 41svh + 150px) cover var(--card-end);
     }
     html:not(.reduce-motion) .welcome-choices h2 {
       view-timeline: --welcome-intro block;
@@ -53,22 +54,68 @@
     html:not(.reduce-motion) .welcome-choices > p {
       --copy-range: cover 35svh cover 51svh;
     }
-    html:not(.reduce-motion) .welcome-choices > :is(h2,p) {
-      overflow: clip;
-      animation: welcome-mask auto cubic-bezier(.25,.1,.35,1) both;
-      animation-timeline: var(--intro-timeline);
-      animation-range: var(--copy-range);
+    /* Every scene obeys one flat horizon along the top of the screen: what
+       arrives is drawn up from below and settles (gravity-in, on the scene's
+       own intro timeline), what leaves is stretched, narrowed and swallowed
+       from its top edge (gravity-out, on its own exit). The second list is
+       `forwards` only, so before it starts the reveal is not overridden. */
+    /* One mask for both edges. At rest (both at -30%) it is fully opaque and
+       reaches 80px past every side, so no shadow or glow is cut. */
+    html:not(.reduce-motion) :is(.welcome-choices > :is(h2,p), .welcome-choices li,
+      .welcome .entry-hero > div, .welcome-hero-frame, .welcome-footer .welcome-wrap > *) {
+      -webkit-mask-image: linear-gradient(to bottom, transparent var(--g-edge), #000 calc(var(--g-edge) + 30%),
+                        #000 calc(70% - var(--g-tail)), transparent calc(100% - var(--g-tail)));
+      mask-image: linear-gradient(to bottom, transparent var(--g-edge), #000 calc(var(--g-edge) + 30%),
+                  #000 calc(70% - var(--g-tail)), transparent calc(100% - var(--g-tail)));
+      -webkit-mask-size: calc(100% + 160px) calc(100% + 160px);
+      mask-size: calc(100% + 160px) calc(100% + 160px);
+      -webkit-mask-position: center;
+      mask-position: center;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      mask-clip: no-clip;
     }
-    html:not(.reduce-motion) .welcome-choices > :is(h2,p) > span {
-      display: block;
-      animation: welcome-copy auto cubic-bezier(.25,.1,.35,1) both;
-      animation-timeline: var(--intro-timeline);
-      animation-range: var(--copy-range);
+    html:not(.reduce-motion) .welcome-choices > :is(h2,p) {
+      transform-origin: 50% 0;
+      animation: gravity-in auto cubic-bezier(.22,.8,.3,1) both,
+                 gravity-out auto cubic-bezier(.5,0,.75,.4) forwards;
+      animation-timeline: var(--intro-timeline), view();
+      animation-range: var(--copy-range), exit 0% exit 100%;
     }
     html:not(.reduce-motion) .welcome-choices li {
-      animation: welcome-rise auto cubic-bezier(.4,0,.2,1) both;
-      animation-timeline: var(--intro-timeline);
-      animation-range: var(--card-range);
+      transform-origin: 50% 100%;
+      animation: card-in auto cubic-bezier(.25,.6,.3,1) both,
+                 gravity-out auto cubic-bezier(.5,0,.75,.4) forwards;
+      animation-timeline: var(--intro-timeline), view();
+      animation-range: var(--card-range), exit 0% exit 100%;
+    }
+    /* The second card follows a beat later, never alongside the first. */
+    html:not(.reduce-motion) .welcome-choices li + li {
+      animation-range: var(--card-range-next), exit 0% exit 100%;
+    }
+    /* The hero's words are swallowed as they cross the top, the scene a
+       little behind them and less deformed (the depth shift stays on its
+       wrapper, so the two never fight over one transform). */
+    html:not(.reduce-motion) .welcome .entry-hero > div {
+      transform-origin: 50% 100%;
+      animation: gravity-out-hero auto cubic-bezier(.5,0,.75,.4) forwards;
+      animation-timeline: view();
+      animation-range: exit -12% exit 92%;
+    }
+    html:not(.reduce-motion) .welcome-hero-frame {
+      transform-origin: 50% 100%;
+      animation: gravity-out-soft auto cubic-bezier(.5,0,.75,.4) forwards;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+    /* The footer's columns rise into place, and leave the same way the rest
+       of the page does when a tall footer scrolls past the top. */
+    html:not(.reduce-motion) .welcome-footer .welcome-wrap > * {
+      transform-origin: 50% 0;
+      animation: gravity-in auto cubic-bezier(.22,.8,.3,1) both,
+                 gravity-out auto cubic-bezier(.5,0,.75,.4) forwards;
+      animation-timeline: view(), view();
+      animation-range: entry 0% entry 100%, exit 0% exit 100%;
     }
     /* The outer list items move together. Hold only the inner panels'
        pointer effects, never clicks, scrolling or keyboard access. */
@@ -76,6 +123,9 @@
       animation: welcome-hold auto step-end backwards;
       animation-timeline: var(--intro-timeline);
       animation-range: var(--card-range);
+    }
+    html:not(.reduce-motion) .welcome-choices li + li .journey-link[data-mouse]:hover {
+      animation-range: var(--card-range-next);
     }
     @container style(--journey-phase: revealing) {
       .journey-panel {
@@ -92,11 +142,6 @@
     html:not(.reduce-motion) .welcome .entry-hero {
       view-timeline-name: --welcome-hero;
     }
-    html:not(.reduce-motion) .welcome .entry-hero > div {
-      animation: welcome-fade auto linear both;
-      animation-timeline: --welcome-hero;
-      animation-range: exit 0% exit 90%;
-    }
     html:not(.reduce-motion) .welcome .entry-hero-art {
       animation: welcome-depth auto linear both;
       animation-timeline: --welcome-hero;
@@ -112,10 +157,10 @@
   /* On a phone the cards are stacked, so each one rises as it arrives
      instead of both following the whole list. */
   @media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
-    html:not(.reduce-motion) .welcome-choices li {
-      animation-name: welcome-mobile;
+    html:not(.reduce-motion) .welcome-choices:not(:focus-within) li + li {
+      animation-timeline: view(), view();
+      animation-range: cover min(32%, 305px) cover min(56%, 490px), exit 0% exit 100%;
     }
-    html:not(.reduce-motion) .welcome-choices:not(:focus-within) li + li,
     html:not(.reduce-motion) .welcome-choices:not(:focus-within) li + li .journey-link[data-mouse]:hover {
       animation-timeline: view();
       animation-range: cover min(32%, 305px) cover min(56%, 490px);
@@ -128,6 +173,7 @@
     html:not(.reduce-motion) .welcome-choices {
       --intro-timeline: scroll(root block);
       --card-range: min(58%, 340px) min(90%, 535px);
+      --card-range-next: min(64%, 380px) min(96%, 575px);
     }
     html:not(.reduce-motion) .welcome-choices h2 {
       --copy-range: 0% min(23%, 140px);
@@ -135,11 +181,56 @@
     html:not(.reduce-motion) .welcome-choices > p {
       --copy-range: min(26%, 156px) min(50%, 300px);
     }
-    html:not(.reduce-motion) .welcome-choices:not(:focus-within) li + li,
+    html:not(.reduce-motion) .welcome-choices:not(:focus-within) li + li {
+      animation-timeline: var(--intro-timeline), view();
+      animation-range: var(--card-range), exit 0% exit 100%;
+    }
     html:not(.reduce-motion) .welcome-choices:not(:focus-within) li + li .journey-link[data-mouse]:hover {
       animation-timeline: var(--intro-timeline);
       animation-range: var(--card-range);
     }
+  }
+
+  /* Phones and tablets: one sequence, read off the choice screen's own
+     arrival — the title, then its line, then each card — all finished at the
+     moment the screen reaches the top (entry 100%), which is exactly when
+     the footer can begin to come up. Nothing is revealed out of order. */
+  @media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+    html:not(.reduce-motion) .welcome-choices { view-timeline: --choices block; }
+    html:not(.reduce-motion) .welcome-choices > :is(h2,p),
+    html:not(.reduce-motion) .welcome-choices li,
+    html:not(.reduce-motion) .welcome-choices:not(:focus-within) li + li {
+      animation-timeline: --choices, view();
+    }
+    html:not(.reduce-motion) .welcome-choices h2 { animation-range: entry 8% entry 46%, exit 0% exit 100%; }
+    html:not(.reduce-motion) .welcome-choices > p { animation-range: entry 26% entry 62%, exit 0% exit 100%; }
+    html:not(.reduce-motion) .welcome-choices li { animation-range: entry 38% entry 84%, exit 0% exit 100%; }
+    html:not(.reduce-motion) .welcome-choices:not(:focus-within) li + li,
+    html:not(.reduce-motion) .welcome-choices li + li { animation-range: entry 52% entry 100%, exit 0% exit 100%; }
+    html:not(.reduce-motion) .welcome-choices .journey-link[data-mouse]:hover,
+    html:not(.reduce-motion) .welcome-choices:not(:focus-within) li + li .journey-link[data-mouse]:hover {
+      animation-timeline: --choices;
+      animation-range: entry 38% entry 100%;
+    }
+  }
+
+  /* Phones, as on a desktop: the scene lingers a little behind the words
+     (a shorter depth than the desktop's, so it never reaches the choice)
+     and is swallowed whole by the horizon, its pull a third of the words'. */
+  @media (max-width: 719px) and (prefers-reduced-motion: no-preference) {
+    html:not(.reduce-motion) .welcome .entry-hero { view-timeline-name: --welcome-hero; }
+    html:not(.reduce-motion) .welcome .entry-hero-art {
+      animation: welcome-depth-phone auto linear both;
+      animation-timeline: --welcome-hero;
+      animation-range: exit 0% exit 100%;
+    }
+    html:not(.reduce-motion) .welcome-hero-frame { animation-name: gravity-out-scene; }
+  }
+
+  /* On a phone the footer is a sheet raised by its handle (welcome.css),
+     never scrolled past: its columns stay still. */
+  @media (max-width: 719px) {
+    html:not(.reduce-motion) .welcome-footer .welcome-wrap > * { animation: none; mask-image: none; -webkit-mask-image: none; }
   }
 
   /* Tab can reach a link before the browser scrolls it far enough to
@@ -150,32 +241,69 @@
   }
 }
 
-@keyframes welcome-fade {
-  from { opacity: 1; transform: none; }
-  to { opacity: 0; transform: translateY(-56px); }
+/* The horizon's mask: the top edge (--g-edge) is eaten as content leaves,
+   the trailing edge (--g-tail) as it arrives. Registered so they glide.
+   The gradient itself is written once on each moving element (below), never
+   inside a keyframe: a keyframe resolves its own var() and the image then
+   jumps from one keyframe's picture to the next halfway through. */
+@property --g-edge { syntax: '<percentage>'; inherits: false; initial-value: -30%; }
+@property --g-tail { syntax: '<percentage>'; inherits: false; initial-value: -30%; }
+
+/* Leaving: attraction (a small pull up), tidal deformation (taller,
+   narrower), absorption (the top dissolves into the horizon). Words stay
+   readable until the last third. */
+@keyframes gravity-out {
+  0% { --g-edge: -30%; transform: none; }
+  35% { --g-edge: -24%; transform: translateY(-8px) scale(.992, 1.025); }
+  70% { --g-edge: 22%; transform: translateY(-30px) scale(.95, 1.11); }
+  100% { --g-edge: 100%; transform: translateY(-60px) scale(.86, 1.26); }
+}
+/* The headline is the scene's subject, so its pull is the strongest: it is
+   drawn up sooner, stretched almost by half and narrowed before the
+   horizon takes it, its first line already dissolving as it starts. */
+@keyframes gravity-out-hero {
+  0% { --g-edge: -30%; transform: none; }
+  25% { --g-edge: -18%; transform: translateY(-18px) scale(.975, 1.07); }
+  60% { --g-edge: 18%; transform: translateY(-62px) scale(.88, 1.26); }
+  100% { --g-edge: 100%; transform: translateY(-130px) scale(.74, 1.52); }
+}
+/* The scene follows the words, with about a third of their deformation. */
+@keyframes gravity-out-soft {
+  0% { --g-edge: -30%; transform: none; }
+  50% { --g-edge: -14%; transform: translateY(-10px) scale(.985, 1.035); }
+  100% { --g-edge: 60%; transform: translateY(-28px) scale(.955, 1.08); }
+}
+/* Arriving, the same in reverse: drawn up from below, stretched by the pull,
+   its leading (top) edge shown first, then settling to its own shape. */
+@keyframes gravity-in {
+  0% { --g-tail: 100%; transform: translateY(56px) scale(.9, 1.22); }
+  40% { --g-tail: 30%; transform: translateY(22px) scale(.96, 1.09); }
+  100% { --g-tail: -30%; transform: none; }
+}
+/* A space card arrives more gently than words: a long, soft rise with a
+   whisper of the pull, its lower edge melting in last, landing without a
+   bounce. */
+@keyframes card-in {
+  0% { --g-tail: 100%; transform: translateY(72px) scale(.96, 1.06); }
+  45% { --g-tail: 12%; transform: translateY(22px) scale(.985, 1.02); }
+  80% { --g-tail: -22%; transform: translateY(3px) scale(1, 1.002); }
+  100% { --g-tail: -30%; transform: none; }
 }
 @keyframes welcome-depth {
   /* Never let the illustration spill into the next scene on short screens. */
   to { transform: translateY(clamp(0px, 50svh - 50% - 36px, 22svh)); }
 }
-@keyframes welcome-mask {
-  from { opacity: 0; transform: translateY(-100%); }
-  to { opacity: 1; transform: none; }
+@keyframes welcome-depth-phone {
+  to { transform: translateY(min(12svh, 96px)); }
 }
-@keyframes welcome-copy {
-  from { transform: translateY(calc(100% + .55lh)); }
-  to { transform: none; }
-}
-@keyframes welcome-rise {
-  from { opacity: 0; transform: translateY(72px) scale(.92); }
-  to { opacity: 1; transform: none; }
+/* The phone's scene: the soft pull, but carried to the end of the horizon. */
+@keyframes gravity-out-scene {
+  0% { --g-edge: -30%; transform: none; }
+  50% { --g-edge: -10%; transform: translateY(-10px) scale(.985, 1.035); }
+  100% { --g-edge: 100%; transform: translateY(-34px) scale(.94, 1.1); }
 }
 @keyframes welcome-art {
   from { opacity: 0; transform: translateY(32px); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes welcome-mobile {
-  from { opacity: 0; transform: translateY(40px) scale(.96); }
   to { opacity: 1; transform: none; }
 }
 @keyframes welcome-hold {

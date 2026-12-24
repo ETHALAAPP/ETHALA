@@ -163,7 +163,7 @@
   height: max(17rem, calc(100dvh - var(--map-top, 12rem) - var(--nav-space, 0px) - .5rem));
 }
 @media (min-width: 768px) {
-  .explore-map-column { height: max(20rem, calc(100dvh - var(--map-top, 12rem) - 1.5rem)); }
+  .explore-map-column { height: max(20rem, calc(100dvh - var(--map-top, 12rem) - 1rem)); }
 }
 
 /* The map's own controls and credit, in the app's type. */

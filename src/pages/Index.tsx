@@ -49,7 +49,7 @@ export default function Index() {
   const setView = (next: HomeView) => (next === "explore" ? showView("explore", "?view=explore") : showView("", ""));
 
   return (
-    <div className="container md:pb-16 [--explore-top:calc(var(--header-height)+4.75rem)] md:[--explore-top:9.625rem]">
+    <div className="container md:pb-3 [--explore-top:calc(var(--header-height)+var(--tabs-height))]">
       <Helmet>
         <title>
           {t("common.appName")} — {t("nav.home")}
@@ -60,8 +60,6 @@ export default function Index() {
       <div className="mx-auto max-w-[1080px] lg:max-w-none">
         {/* ETHALA 1.0 §5.1: no greeting — the two views are the header. */}
         <h1 className="sr-only">{t("nav.home")}</h1>
-        {/* Desktop: 10px inside the header + 14px above the tabs equals
-            16px below them + the map's 8px inset. */}
         <div className="workspace-tabs">
           <Segmented
             stretch

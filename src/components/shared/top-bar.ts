@@ -20,8 +20,9 @@ import { createContext } from "react";
    under its edge. */
 export const TOP_BAR = "sticky top-0 z-40 w-full bg-background";
 
-/** The row inside the bar: 56px on phones, 72px from md. */
-export const TOP_BAR_ROW = "container flex h-14 items-center gap-3 md:h-[4.5rem]";
+/** The row inside the bar: 52px on phones, 64px from md — the 44px controls
+    with a few pixels of air, nothing more (ETHALA navigation 2026). */
+export const TOP_BAR_ROW = "container flex h-[3.25rem] items-center gap-3 md:h-16";
 
 /**
  * Where a browsable screen's back control goes: an element at the inline

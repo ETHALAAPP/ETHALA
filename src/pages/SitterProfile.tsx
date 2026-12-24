@@ -58,7 +58,7 @@ export default function SitterProfile() {
 
   if (!sitter || !publicallyVisible) {
     return (
-      <div className="container pb-10 pt-4 md:pb-16 md:pt-8">
+      <div className="container pb-6 pt-2 md:pb-10 md:pt-3">
         <Helmet>
           <title>
             {t("common.appName")} — {t("profile.notFoundTitle")}
@@ -248,7 +248,7 @@ function PublicProfile({ sitter, search, isOwnProfile }: { sitter: Profile; sear
       {/* ETHALA 1.5 (OWN-011): from 1024 px the profile and a sticky « Votre
           demande » panel sit side by side, and the panel replaces the pinned
           bar. The panel is `sticky`, so nothing above it may clip overflow. */}
-      <div className="container pb-36 pt-2 md:pb-40 md:pt-6 lg:pb-16">
+      <div className="container pb-36 pt-1 md:pb-40 md:pt-3 lg:pb-10">
         <div className="booking-layout">
           <div className="min-w-0">
           {/* The panel states the same context on a wide screen. */}
