@@ -60,7 +60,7 @@ function useSheet() {
   }, [open]);
 
   // A lowered sheet is off screen: keep its links out of reach until raised.
-  return { open, peek, handle, hidden: phone && !open, flip: () => setOpen((value) => !value) };
+  return { open, peek, phone, handle, hidden: phone && !open, flip: () => setOpen((value) => !value), close: () => setOpen(false) };
 }
 
 export default function WelcomeFooter({ owner, sitter }: { owner: string; sitter: string }) {
@@ -68,6 +68,13 @@ export default function WelcomeFooter({ owner, sitter }: { owner: string; sitter
   const sheet = useSheet();
   const appName = t("common.appName");
   return (
+    <>
+    {/* While the sheet is raised the page behind it is blurred and out of
+        reach: a tap anywhere on it lowers the sheet first (the handle does
+        too, and Escape). Mouse-only: the keyboard has the handle. */}
+    {sheet.phone && (
+      <div className="welcome-footer-scrim" data-open={sheet.open || undefined} aria-hidden="true" onClick={sheet.close} />
+    )}
     <footer className="welcome-footer" data-open={sheet.open || undefined} data-peek={sheet.peek || undefined}>
       <div className="welcome-footer-body" id="welcome-footer-content" {...(sheet.hidden ? { inert: "" } : {})}>
         <div className="welcome-footer-inner">
@@ -130,5 +137,6 @@ export default function WelcomeFooter({ owner, sitter }: { owner: string; sitter
         </a>
       </div>
     </footer>
+    </>
   );
 }

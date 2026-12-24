@@ -419,6 +419,27 @@
     transition: transform 420ms cubic-bezier(.22, 1, .36, 1);
   }
   .welcome-footer:is([data-peek], [data-open]) { transform: none; }
+  /* The page behind a raised sheet: blurred and veiled, and one tap on it
+     lowers the sheet before anything else can be reached. The blur and the
+     veil come and go with the sheet. */
+  .welcome-footer-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 39;
+    background: rgb(24 33 31 / 0);
+    -webkit-backdrop-filter: blur(0);
+    backdrop-filter: blur(0);
+    visibility: hidden;
+    transition: background-color 420ms cubic-bezier(.22, 1, .36, 1), backdrop-filter 420ms cubic-bezier(.22, 1, .36, 1),
+                -webkit-backdrop-filter 420ms cubic-bezier(.22, 1, .36, 1), visibility 0s 420ms;
+  }
+  .welcome-footer-scrim[data-open] {
+    background: rgb(24 33 31 / .22);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    visibility: visible;
+    transition-delay: 0s;
+  }
   /* The sheet never changes size: it slides out from behind the bar as one
      block, so no line of text reflows while it opens or closes. */
   .welcome-footer-body {
@@ -492,6 +513,7 @@
 }
 @media (max-width: 719px) and (prefers-reduced-motion: reduce) {
   .welcome-footer, .welcome-footer-body, .welcome-footer-handle span { transition: none; }
+  .welcome-footer-scrim { transition: visibility 0s; }
 }
 @container (max-width: 440px) {
   .journey-panel { grid-template-columns: 54% 46%; }
@@ -514,3 +536,6 @@
   }
   .welcome-footer .welcome-wrap > :nth-last-child(2) h2 { grid-column: 1 / -1; }
 }
+
+.welcome-footer-scrim { display: none; }
+@media (max-width: 719px) { .welcome-footer-scrim { display: block; } }
