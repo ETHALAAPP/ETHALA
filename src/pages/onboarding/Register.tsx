@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { Eye, Phone } from "lucide-react";
+import { Eye } from "lucide-react";
 
 import { REGISTER_STEPS, REGISTER_STEP_IDS, isProviderId, type AuthProviderId, type RegisterStep } from "@/auth/providers";
 import FlowScreen from "@/components/shared/FlowScreen";
@@ -46,19 +46,19 @@ import {
 } from "./register-history";
 
 /* ---------------------------------------------------------------------------
-   OPENING AN ACCOUNT (Nidz 1.7 §3) — three journeys, one account.
+   OPENING AN ACCOUNT — one journey, with Google (Apple and the phone-number
+   journey were removed).
 
-     Google / Apple   name → phone → code → photo
-     Phone number     phone → code → name → photo
+     Google   name → phone → code → photo
 
    then the first choice of activity (`/start`). One account holds both
    spaces; nothing is asked twice later — the sitter onboarding reads the name
    and number from here.
 
-   WHAT IS REAL AND WHAT IS NOT. There is no Google, Apple or SMS integration
+   WHAT IS REAL AND WHAT IS NOT. There is no Google or SMS integration
    in this prototype (`src/auth/providers.ts`), so:
 
-     - choosing Google or Apple contacts nobody; the name step says so and
+     - choosing Google contacts nobody; the name step says so and
        the person types the name a provider would have returned;
      - no code is sent; the code step says so at full weight and accepts any
        six digits, and the number is recorded as NOT verified;
@@ -199,14 +199,6 @@ export function RegisterStart() {
               <GoogleMark />
               {t("register.method.google")}
             </Button>
-            <Button type="button" size="lg" variant="surface" className="w-full justify-center" onClick={() => choose("apple")}>
-              <AppleMark />
-              {t("register.method.apple")}
-            </Button>
-            <Button type="button" size="lg" variant="surface" className="w-full justify-center" onClick={() => choose("phone")}>
-              <Phone aria-hidden="true" />
-              {t("register.method.phone")}
-            </Button>
           </div>
         )}
 
@@ -235,16 +227,6 @@ function GoogleMark() {
   );
 }
 
-function AppleMark() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5">
-      <path
-        fill="currentColor"
-        d="M16.37 12.8c-.02-2.2 1.8-3.26 1.88-3.31a4.05 4.05 0 0 0-3.18-1.72c-1.35-.14-2.64.8-3.33.8-.69 0-1.75-.78-2.88-.76a4.26 4.26 0 0 0-3.6 2.19c-1.54 2.67-.39 6.62 1.1 8.79.73 1.06 1.6 2.25 2.74 2.2 1.1-.04 1.52-.71 2.85-.71 1.33 0 1.7.71 2.87.69 1.18-.02 1.93-1.08 2.65-2.15a9.3 9.3 0 0 0 1.2-2.47 3.83 3.83 0 0 1-2.3-3.55ZM14.2 6.33A3.85 3.85 0 0 0 15.1 3.5a3.93 3.93 0 0 0-2.55 1.32 3.67 3.67 0 0 0-.92 2.73 3.25 3.25 0 0 0 2.57-1.22Z"
-      />
-    </svg>
-  );
-}
 
 /* ------------------------------------------------------------- the steps */
 

@@ -829,9 +829,7 @@
       "noPhone": "No number",
       "method": "Sign-in method",
       "methodValue": {
-        "google": "Google (prototype — not connected)",
-        "apple": "Apple (prototype — not connected)",
-        "phone": "Phone number (prototype — no SMS)"
+        "google": "Google (prototype — not connected)"
       },
       "methodLocal": "Account kept in this browser",
       "session": "Session",
@@ -1545,9 +1543,7 @@
     "title": "Open an account",
     "intro": "One account for both spaces: finding care for your animals and offering it.",
     "method": {
-      "google": "Continue with Google",
-      "apple": "Continue with Apple",
-      "phone": "Continue with a phone number"
+      "google": "Continue with Google"
     },
     "haveAccount": "Already have an account?",
     "progress": "Step {{current}} of {{total}}",
@@ -1591,9 +1587,7 @@
     "title": "Sign in",
     "continueAs": "Continue as {{name}}",
     "via": {
-      "google": "Google account",
-      "apple": "Apple account",
-      "phone": "Phone number account"
+      "google": "Google account"
     },
     "viaLocal": "Saved account",
     "noneTitle": "No account found",

@@ -192,15 +192,17 @@ export type DemoAccount = {
   accountComplete: boolean;
   createdAt: string;
   /** The way of signing up the person CHOSE (Nidz 1.7 §3). Nothing was
-      contacted: Google, Apple and the SMS provider are not connected in this
+      contacted: Google and the SMS provider are not connected in this
       prototype, so this records a path through the screens, never an identity
-      proven by anyone. Null for accounts created before 1.7. */
+      proven by anyone. Null for accounts created before 1.7, and for those opened
+      through the removed Apple and phone journeys. */
   signInMethod: SignInMethod | null;
   /** Profile photograph, a small data URL made on the device. Optional. */
   photoUrl?: string;
 };
 
-export type SignInMethod = "google" | "apple" | "phone";
+/** Google only: Apple and phone sign-in were removed. */
+export type SignInMethod = "google";
 
 /** The sitter's own profile and its admission application (ETHALA 1.2).
     `published` is the sitter's authorisation to be listed — meaningful only
@@ -1495,7 +1497,7 @@ function restoreAccount(value: unknown): DemoAccount | null {
     phoneNumber: str(value.phoneNumber),
     accountComplete: value.accountComplete === true,
     createdAt: str(value.createdAt) || new Date().toISOString(),
-    signInMethod: value.signInMethod === "google" || value.signInMethod === "apple" || value.signInMethod === "phone" ? value.signInMethod : null,
+    signInMethod: value.signInMethod === "google" ? "google" : null,
     photoUrl: restorePhoto(value.photoUrl),
   };
 }

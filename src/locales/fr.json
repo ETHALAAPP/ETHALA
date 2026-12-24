@@ -842,9 +842,7 @@
       "noPhone": "Aucun numéro",
       "method": "Méthode de connexion",
       "methodValue": {
-        "google": "Google (prototype — non connecté)",
-        "apple": "Apple (prototype — non connecté)",
-        "phone": "Numéro de téléphone (prototype — sans SMS)"
+        "google": "Google (prototype — non connecté)"
       },
       "methodLocal": "Compte gardé dans ce navigateur",
       "session": "Session",
@@ -1566,9 +1564,7 @@
     "title": "Ouvrir un compte",
     "intro": "Un compte pour les deux espaces : trouver une garde pour vos animaux, et en proposer.",
     "method": {
-      "google": "Continuer avec Google",
-      "apple": "Continuer avec Apple",
-      "phone": "Continuer avec un numéro de téléphone"
+      "google": "Continuer avec Google"
     },
     "haveAccount": "Vous avez déjà un compte ?",
     "progress": "Étape {{current}} sur {{total}}",
@@ -1612,9 +1608,7 @@
     "title": "Se connecter",
     "continueAs": "Continuer en tant que {{name}}",
     "via": {
-      "google": "Compte Google",
-      "apple": "Compte Apple",
-      "phone": "Compte avec numéro de téléphone"
+      "google": "Compte Google"
     },
     "viaLocal": "Compte enregistré",
     "noneTitle": "Aucun compte trouvé",

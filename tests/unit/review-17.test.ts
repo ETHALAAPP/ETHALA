@@ -53,7 +53,7 @@ const account: DemoAccount = {
   phoneNumber: "550123456",
   accountComplete: true,
   createdAt: "2026-01-01T00:00:00.000Z",
-  signInMethod: "phone",
+  signInMethod: "google",
 };
 
 const withPost = (patch: Partial<CarePost> = {}, proposals: Proposal[] = []): DemoState => ({

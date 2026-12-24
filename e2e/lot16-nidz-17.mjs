@@ -14,7 +14,7 @@ const account = (over = {}) => ({
   phoneNumber: "550123456",
   accountComplete: true,
   createdAt: "2026-01-01T00:00:00.000Z",
-  signInMethod: "phone",
+  signInMethod: "google",
   ...over,
 });
 const L = (s) => ({ fr: s, en: s, ar: s });
