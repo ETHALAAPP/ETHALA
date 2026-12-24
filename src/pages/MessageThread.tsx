@@ -193,7 +193,7 @@ function ConversationScreen() {
   if (model.signIn) return <Navigate to={model.signIn} replace />;
   if (model.missing || !model.sitter) {
     return (
-      <div className="flex min-h-dvh flex-col bg-background">
+      <div className="flex min-h-dvh flex-col">
         <div className={TOP_BAR}>
           <div className={TOP_BAR_ROW}>
             <BackButton fallback="/messages" label={t("messages.thread.back")} />
@@ -209,7 +209,7 @@ function ConversationScreen() {
   }
 
   return (
-    <div data-thread-screen="" className="flex min-h-dvh flex-col bg-background">
+    <div data-thread-screen="" className="flex min-h-dvh flex-col">
       <ConversationTitle model={model} />
       <header className={TOP_BAR}>
         <div className={TOP_BAR_ROW}>
@@ -227,7 +227,7 @@ function ConversationScreen() {
 
       <div
         data-thread-composer=""
-        className="sticky bottom-0 z-30 bg-background shadow-chrome-t"
+        className="chrome-dock sticky bottom-0 z-30"
         style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
       >
         <div className="container pt-3">

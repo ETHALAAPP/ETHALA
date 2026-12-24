@@ -13,12 +13,11 @@ import { createContext } from "react";
  * place everywhere, and stays there while the page scrolls under the bar
  * instead of over it.
  */
-/* Opaque on purpose. The 1.4 bar was 85% mist over a blur, and on a long
-   profile the cards scrolling under it showed through around the back button —
-   read as text colliding with the control. The bar is the same mist as the
-   page, so at rest nothing changes; in motion the content simply passes
-   under its edge. */
-export const TOP_BAR = "sticky top-0 z-40 w-full bg-background";
+/* ETHALA 1.6: no full-width surface. The bar is a transparent row: only its
+   floating controls (logo, pills, buttons) are drawn, so the workspace ground
+   and its zellige run continuously behind it. `chrome-bar` (index.css) lets
+   pointer input through everywhere except on those controls. */
+export const TOP_BAR = "chrome-bar sticky top-0 z-40 w-full";
 
 /** The row inside the bar: 52px on phones, 64px from md — the 44px controls
     with a few pixels of air, nothing more (ETHALA navigation 2026). */

@@ -18,6 +18,15 @@ function profilePair(from: Location, to: Location) {
   const detailId = detailPath.exec(detail.pathname)?.[1];
   const origin = detail.state as { requestCard?: string; listKey?: string } | null;
   if (detailId && origin?.requestCard && origin.listKey === (expanding ? from : to).key) {
+    /* The sitter's feed is the owner's Explorer read for an animal: the whole
+       card grows into the request, its picture and name travelling with it,
+       as « Voir le profil » does. */
+    const feedPost = /^feed-(.+)$/.exec(origin.requestCard)?.[1];
+    if (feedPost) return {
+      opening: expanding, id: "request:" + origin.requestCard, shared: true,
+      card: `[data-row-id="${CSS.escape(feedPost)}"] .sitter-sheet`,
+      sheet: `[data-request-detail="${CSS.escape(decodeURIComponent(detailId))}"]`,
+    };
     return {
       opening: expanding, id: "request:" + origin.requestCard,
       card: `[data-request-card="${CSS.escape(origin.requestCard)}"]`,
@@ -30,6 +39,28 @@ function profilePair(from: Location, to: Location) {
   const id = /^\/sitters\/([^/]+)$/.exec(profile.pathname)?.[1];
   if (!id || (profile.state as { resultsKey?: string } | null)?.resultsKey !== list.key) return;
   const key = CSS.escape(id);
+  /* Phone: a rate tapped on a card opens the request, not the top of the
+     profile — the pill itself grows into the « Votre demande » panel, the
+     page already standing at it. From 1024 px the panel sits beside the
+     profile, so the card grows into the profile as « Voir le profil » does. */
+  const care = new URLSearchParams(profile.search).get("care");
+  const panel = ".booking-panel[data-booking] .booking-scroll";
+  const rate = `[data-row-id="${key}"] .sitter-rate` + (care ? `[data-service="${CSS.escape(care)}"]` : "[data-primary]");
+  if (matchMedia("(max-width: 1023px)").matches) {
+    if (opening && care && (to.state as { fromRate?: boolean } | null)?.fromRate &&
+        document.querySelector(rate)?.getClientRects().length) {
+      return { opening, id: "rate:" + id, rate: true, card: rate, sheet: panel };
+    }
+    /* Back while the request is what the screen shows: the panel shrinks into
+       the card's rate, the reverse of the opening — never the profile's
+       sheet, which stands off screen above it. */
+    const shown = document.querySelector(panel)?.getBoundingClientRect();
+    const sheet = document.querySelector(`[data-profile-id="${key}"]`)?.getBoundingClientRect();
+    if (!opening && shown && shown.height && shown.top < innerHeight * 0.5 && shown.bottom > 0 &&
+        (!sheet || sheet.bottom < innerHeight * 0.35)) {
+      return { opening, id: "rate:" + id, rate: true, card: rate, sheet: panel };
+    }
+  }
   return { opening, id, card: `[data-row-id="${key}"] .sitter-sheet`, sheet: `[data-profile-id="${key}"]` };
 }
 
@@ -52,7 +83,7 @@ function mark(sheet: HTMLElement, edge: "from" | "to") {
       cropped = offset > (sheet.querySelector("header")?.offsetHeight ?? 0);
     }
   }
-  sheet.dataset.morph = cropped ? "scrolled" : "";
+  sheet.dataset.morph = sheet.matches(".sitter-rate, .booking-scroll") ? "rate" : cropped ? "scrolled" : "";
 }
 
 /* ---- Direction-aware horizontal slide between tabs --------------------
@@ -96,12 +127,6 @@ function tabMove(from: Location, to: Location): TabMove | null {
   if (a.get("view") === b.get("view") && a.get("tab") === b.get("tab")) return null;
   const selected = [...document.querySelectorAll("main [role=tab][aria-selected=true]")].find(visible);
   return selected ? { kind: "view", from: selected.getBoundingClientRect() } : null;
-}
-/** Bottom of the top bar: the slide happens below it. The phone's bottom bar
-    stays over the slide as a live picture of its own (`tab-bar`). */
-function barBottom() {
-  const bar = document.querySelector(".workspace-shell > header");
-  return bar && visible(bar) ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
 }
 /** Where the page stands on screen in one state, and which
     views bar stays out of the slide (profile-motion.css). */
@@ -195,7 +220,17 @@ async function focusOpener(key: string) {
 // A real history entry is still committed on every navigation. Wrapping the
 // history notification also covers browser Back and Forward, not just clicks.
 export default function ProfileRouter({ children }: { children: ReactNode }) {
-  const [history] = useState(() => createBrowserHistory({ v5Compat: true }));
+  const [history] = useState(() => {
+    /* An entry written outside the router (another script, a test) can carry
+       a position that is not a number; the router would then count NaN for
+       every later entry, and Back would believe nothing is behind it. Start
+       the count again from here. */
+    const state = window.history.state as { idx?: unknown } | null;
+    if (state && "idx" in state && !(typeof state.idx === "number" && Number.isInteger(state.idx))) {
+      window.history.replaceState({ ...state, idx: 0 }, "");
+    }
+    return createBrowserHistory({ v5Compat: true });
+  });
   const [route, setRoute] = useState(() => ({ action: history.action, location: history.location }));
 
   const shown = useRef<Location | null>(null);
@@ -221,6 +256,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
       resolveReady = undefined;
       running = undefined;
       delete root.dataset.profileMotion;
+      delete root.dataset.profileShared;
       delete root.dataset.tabMotion;
       delete root.dataset.screenMotion;
       document.querySelectorAll("[data-screen-flow], [data-screen-root]").forEach((el) => {
@@ -228,7 +264,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
         el.removeAttribute("data-screen-root");
       });
       document.dispatchEvent(new Event("profile-motion-end"));
-      for (const key of ["--profile-from", "--profile-to", "--profile-bar", "--tab-bar", "--tab-dir", "--tab-from", "--tab-to"]) root.style.removeProperty(key);
+      for (const key of ["--profile-from", "--profile-to", "--tab-dir", "--tab-from", "--tab-to"]) root.style.removeProperty(key);
       document.querySelectorAll("[data-tab-subnav]").forEach((el) => el.removeAttribute("data-tab-subnav"));
       document.querySelectorAll<HTMLElement>("[data-morph]").forEach(el => {
         delete el.dataset.morph;
@@ -370,7 +406,6 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
       }
       if (move) {
         root.dataset.tabMotion = move.kind;
-        root.style.setProperty("--tab-bar", reversible ? "0px" : barBottom() + "px");
         if (move.kind !== "view") root.style.setProperty("--tab-dir", String(move.dir));
         markTab("from");
         const transition = document.startViewTransition(async () => {
@@ -424,7 +459,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
       }
 
       root.dataset.profileMotion = pair.opening ? "expand" : "collapse";
-      root.style.setProperty("--profile-bar", (document.querySelector("header")?.offsetHeight ?? 0) + "px");
+      if ("shared" in pair) root.dataset.profileShared = "animal";
       mark(source, "from");
       const transition = document.startViewTransition(async () => {
         if (running?.transition !== transition) return;
@@ -440,6 +475,9 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
         if (target.hasAttribute("data-request-card")) {
           target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
         }
+        // The request panel is where the page lands: stand there before the
+        // snapshot, as the booking's own focus will (no jump afterwards).
+        if ("rate" in pair) target.closest(".booking-panel")?.scrollIntoView({ block: "start", behavior: "instant" });
         mark(target, "to");
       });
       running = { transition, id: pair.id, opening: pair.opening };

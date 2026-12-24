@@ -1,10 +1,23 @@
 .sitter-list {
   --snap-accent: #0b4c46;
   position: relative;
+  /* The cards overlap as one flat stack ordered by their z-index (nearest
+     highest), exactly as when the list was clipped: `overflow: clip` used
+     to flatten the stack, so the cards never crossed in 3D. Never clipped
+     (ETHALA 1.6): a card moving out of the stack travels on instead of
+     being cut at an invisible edge. `isolation` keeps their stacking inside
+     the list, under the controls around it. */
+  transform-style: flat;
   isolation: isolate;
-  overflow: clip;
   margin-inline: -16px;
   outline: none;
+}
+/* …but always UNDER what stands around it: a card moving out passes behind
+   the buttons and words beside the stack (« Ajouter un animal », the count,
+   a notice), never over them, and never takes their presses. */
+:is(:has(~ .sitter-list), .sitter-list ~ *):not(.sr-only, .animal-ghost, .sticky, .chrome-bar) {
+  position: relative;
+  z-index: 1;
 }
 /* Back from « no result »: the whole stack rises in as one. `backwards` leaves
    no transform behind once it has arrived. */
@@ -36,6 +49,19 @@
   inset-inline: 16px;
   transform-origin: center;
 }
+/* Wheel stack (ETHALA UI UX STUFF.md): while the stack moves, the front card
+   is lifted by a deeper shadow. `--stack-lift` (0 at rest) is set by the
+   engine; the shadow is drawn once and only its opacity changes. */
+.sitter-list .sitter-result::before {
+  content: "";
+  position: absolute;
+  inset: 4px 2px 0;
+  z-index: -1;
+  border-radius: 24px;
+  box-shadow: 0 14px 34px rgb(4 29 27 / .16), 0 4px 10px rgb(4 29 27 / .08);
+  opacity: var(--stack-lift, 0);
+  pointer-events: none;
+}
 /* Depth falloff: the cards behind fade into the ground under a veil of its
    colour (`--depth-veil`, set by the loop), staying solid so the layer
    further back never shows through. Not pressable, not announced. */
@@ -64,7 +90,9 @@
   padding: clamp(16px,4cqi,24px);
   border-radius: 24px;
   background: hsl(var(--background));
-  box-shadow: 0 2px 7px rgb(4 29 27 / .06), 0 8px 24px rgb(4 29 27 / .055);
+  /* `--stack-shade` (wheel stack) lets a card leaving the back of the stack
+     take its shadow with it; 1 everywhere else. */
+  box-shadow: 0 2px 7px rgb(4 29 27 / calc(.06 * var(--stack-shade, 1))), 0 8px 24px rgb(4 29 27 / calc(.055 * var(--stack-shade, 1)));
   transition: transform var(--motion-sheet) var(--ease-move), background-color var(--motion-fade) ease;
   overflow-wrap: anywhere;
 }

@@ -202,7 +202,7 @@ export default function Explorer<T extends { id: string }>({
        bar's row down — no empty band above the map. */
     <div className="lg:grid lg:grid-cols-12 lg:gap-x-8">
       <div className="min-w-0 lg:col-span-5">
-        <div ref={barRef} className="sticky top-[var(--explore-top)] z-20 -mx-4 bg-background px-4 pb-2 pt-1 md:mx-0 md:px-0">
+        <div ref={barRef} className="chrome-bar sticky top-[var(--explore-top)] z-20 -mx-4 px-4 pb-2 pt-1 md:mx-0 md:px-0">
           <ExploreBar
             {...bar}
             display={display}

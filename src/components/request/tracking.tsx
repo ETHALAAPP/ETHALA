@@ -50,7 +50,7 @@ export function TrackingHeader({ pet, status, kind }: { pet: SharedPet; status: 
   /* The age is in « À propos » below: said once. */
   const parts = [categoryText(pet, t), kindLabel(pet, lng)].filter(Boolean) as string[];
   return (
-    <header className="flex items-center gap-4">
+    <header data-tracking-header="" className="flex items-center gap-4">
       <AnimalPicture species={pet.species} petId={pet.id} className="size-[4.5rem] shrink-0 rounded-[16%] md:size-20" sizes="80px" eager />
       <div className="min-w-0 flex-1">
         <h1 className="break-words text-h1 font-semibold text-foreground">

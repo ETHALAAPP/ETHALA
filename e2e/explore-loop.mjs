@@ -21,13 +21,15 @@ for (const width of [1308, 375]) {
         && now.top >= stage.top - 1 && now.bottom <= stage.bottom + 1;
     });
   };
+  const front = () => page.locator(".sitter-list [data-current]").getAttribute("data-row-id");
+  const at = async () => ids.indexOf(await front());
   check("No decorative ticks " + width, await page.locator("[data-tick]").count() === 0);
   if (width > 1000) {
     await page.mouse.move(245, 480);
-    /* Sent together, as a wheel does: waiting for the page between two notches
-       would turn one gesture into several on a busy machine. */
-    await Promise.all([110, 98, 75, 51, 24, 9, 3].map(dy => page.mouse.wheel(0, dy)));
-    check("Inertia advances one card", await aligned(ids[1]));
+    /* Updated in the wheel stack (ETHALA UI UX STUFF.md): one mouse notch is
+       one card; the stack no longer loops — the first and last cards are ends. */
+    await page.mouse.wheel(0, 100);
+    check("One notch advances one card", await aligned(ids[1]));
     await page.mouse.wheel(0, 100);
     await page.waitForTimeout(90);
     await page.mouse.wheel(0, -100);
@@ -35,25 +37,26 @@ for (const width of [1308, 375]) {
     await page.mouse.wheel(0, -100);
     check("Back to first", await aligned(ids[0]));
     await page.mouse.wheel(0, -100);
-    check("First to last", await aligned(ids.at(-1)));
-    await page.mouse.wheel(0, 100);
-    check("Last to first", await aligned(ids[0]));
+    check("The first card is an end (no loop)", await aligned(ids[0]));
     await page.mouse.move(100, 610);
     await page.mouse.down();
     await page.mouse.move(100, 465, { steps: 10 });
     await page.mouse.up();
-    check("Independent mouse drag", await aligned(ids[1]));
+    await page.waitForTimeout(700);
+    const dragged = await at();
+    check("Mouse drag moves the stack (velocity decides how far)", dragged > 0 && await aligned(ids[dragged]));
     await page.locator(".sitter-list").focus();
     await page.keyboard.press("ArrowUp");
-    check("Keyboard previous", await aligned(ids[0]));
+    check("Keyboard previous", await aligned(ids[dragged - 1]));
+    const kept = ids[dragged - 1];
     await page.reload();
     await rows.first().waitFor();
-    check("Reload keeps the loop position", await aligned(ids[0]));
-    await page.locator('[data-row-id="' + ids[0] + '"] a').first().click();
+    check("Reload keeps the stack position", await aligned(kept));
+    await page.locator('[data-row-id="' + kept + '"] a').first().click();
     await page.waitForURL(/\/sitters\//);
     await page.goBack();
     await rows.first().waitFor();
-    check("Back restores the loop position", await aligned(ids[0]));
+    check("Back restores the stack position", await aligned(kept));
   } else {
     const session = await context.newCDPSession(page);
     const touch = (type, y) => session.send("Input.dispatchTouchEvent", {
@@ -62,11 +65,16 @@ for (const width of [1308, 375]) {
     await touch("touchStart", 620);
     for (let y = 590; y > 65; y -= 36) await touch("touchMove", y);
     await touch("touchEnd");
-    check("One long swipe advances one card", await aligned(ids[1]));
+    /* Updated in the wheel stack: a long, fast swipe may cross several cards. */
+    await page.waitForTimeout(900);
+    const swiped = await at();
+    check("One long swipe advances", swiped > 0 && await aligned(ids[swiped]));
     await touch("touchStart", 455);
     await touch("touchMove", 545);
     await touch("touchEnd");
-    check("Reverse swipe snaps to the same origin", await aligned(ids[0]));
+    await page.waitForTimeout(900);
+    const back = await at();
+    check("Reverse swipe moves back and snaps onto a card", back < swiped && await aligned(ids[back]));
     await page.goto(BASE + "/?view=explore&display=map");
   }
   /* The pin of a sitter who is not in front (one that stands alone). */
@@ -85,7 +93,8 @@ for (const width of [1308, 375]) {
     await page.mouse.wheel(0, 100);
     check("Filtered pair, second result", pair.length === 2 && await aligned(pair[1]));
     await page.mouse.wheel(0, 100);
-    check("Filtered pair loops with reduced motion", await aligned(pair[0]));
+    /* Updated in the wheel stack: the last card is an end. */
+    check("Filtered pair stops at its last card with reduced motion", await aligned(pair[1]));
   }
   check("No browser errors " + width, !page.errors.length);
   await context.close();

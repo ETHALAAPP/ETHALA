@@ -226,6 +226,49 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* ZELLIGE GROUND (ETHALA 1.6) — the carved-stone zellige of the two
+     workspaces, drawn once for the whole document as two fixed decorative
+     layers behind everything: the owner's texture (body::before) and the
+     sitter's (body::after). They belong to <body>, never to a page, so a
+     page transition neither remounts nor moves the pattern. The ground
+     colour stays the space's own `--background`; only the texture layers
+     carry the opacity. Switching space crossfades them with the ground's own
+     transition; the neutral space (entry, sign-in, account opening) shows
+     neither. Configure with the --zellige-* variables. */
+  /* Body draws its ground first, then these layers above the ground and
+     below every piece of content (its own stacking context). */
+  body { isolation: isolate; }
+  :root {
+    --zellige-owner: url("/textures/ethala-zellige-carved.webp");
+    --zellige-sitter: url("/textures/ethala-zellige-carved-sitter.webp");
+    /* The approved density at 1920 px (160 px), never coarser on medium
+       screens nor busier on phones. */
+    --zellige-size: clamp(96px, 8.34vw, 160px);
+    --zellige-opacity: 0.5;
+  }
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-repeat: repeat;
+    background-size: var(--zellige-size) var(--zellige-size);
+    background-position: 0 0;
+    opacity: 0;
+    transition: opacity var(--motion-panel) ease;
+  }
+  body::before { background-image: var(--zellige-owner); }
+  body::after { background-image: var(--zellige-sitter); }
+  [data-space="owner"] body::before,
+  [data-space="sitter"] body::after { opacity: var(--zellige-opacity); }
+  @media (prefers-reduced-motion: reduce) {
+    body::before, body::after { transition: none; }
+  }
+  .reduce-motion body::before,
+  .reduce-motion body::after { transition: none; }
+
   /* The parts of the page the browser draws, themed from the palette. */
   ::selection {
     background: hsl(var(--primary-soft));
@@ -399,14 +442,18 @@
     .has-workspace-nav { --nav-space: calc(4.25rem + max(.5rem, env(safe-area-inset-bottom))); }
     html:has(.has-workspace-nav) { scroll-padding-bottom: calc(4.75rem + max(.5rem, env(safe-area-inset-bottom))); }
   }
-  .workspace-bar { padding-bottom: max(.5rem, env(safe-area-inset-bottom)); }
-  .workspace-bar::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: -1rem 0 0;
-    background: linear-gradient(to top, hsl(var(--background)) 45%, hsl(var(--background) / 0));
-  }
+  /* ETHALA 1.6: the phone's navigation is its floating pill and nothing
+     else — no full-width fixed row, no band, no safe-area strip under it. */
+  .workspace-bar { bottom: max(.5rem, env(safe-area-inset-bottom)); }
+
+  /* WORKSPACE CHROME (ETHALA 1.6) — a top bar (`chrome-bar`) or a pinned
+     bottom dock (`chrome-dock`) is a transparent row: no full-width surface,
+     band or shadow, so the ground and its zellige stay continuous. The row
+     itself lets pointer input through to the page; only the controls it
+     holds take it. */
+  .chrome-bar, .chrome-dock { pointer-events: none; background: none; }
+  .chrome-bar :is(a, button, input, textarea, select, label, ul, [role], [tabindex]),
+  .chrome-dock :is(a, button, input, textarea, select, label, form, [role], [tabindex]) { pointer-events: auto; }
   html:has(.workspace-shell) { scroll-padding-top: 4.5rem; }
   /* A sheet, drawer or dialog never moves the page under it. The scrollbar's
      room is always reserved, so the scroll lock must not compensate for it a
@@ -429,14 +476,18 @@
     padding-top: var(--tabs-height);
     animation: none;
   }
+  /* ETHALA 1.6: the views bar is its control and nothing else — no
+     full-width fixed row around it. The fixed box is the capsule's own box,
+     centred under the header; the page scrolls freely on either side. */
   .workspace-tabs {
-    @apply fixed inset-x-0 z-30 bg-background px-4 pb-2 pt-1 md:pb-3;
-    top: var(--header-height);
-  }
-  .workspace-tabs > :is([role="tablist"], a) {
-    width: min(100%, 22rem);
+    position: fixed;
+    z-index: 30;
+    inset-inline: 0;
+    top: calc(var(--header-height) + .25rem);
+    width: min(100% - 2rem, 22rem);
     margin-inline: auto;
   }
+  .workspace-tabs > :is([role="tablist"], a) { width: 100%; }
 
   /* The sitter profile's pinned price-and-action bar, which exists below lg
      (ETHALA 1.5: from 1024 px the « Votre demande » panel replaces it). */

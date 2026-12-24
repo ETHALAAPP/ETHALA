@@ -60,11 +60,11 @@ export default function WorkspaceNav({
       /* Named per workspace so two navigations stay distinguishable in a
          screen reader's landmark list. */
       aria-label={t(workspace === "sitter" ? "nav.sitterLabel" : "nav.ownerLabel")}
-      className="workspace-bar pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 md:hidden"
+      className="workspace-bar fixed inset-x-3 z-40 mx-auto max-w-md md:hidden"
     >
       <ul
         role="list"
-        className="pointer-events-auto relative mx-auto flex max-w-md rounded-full bg-card p-1.5 shadow-raised"
+        className="relative flex rounded-full bg-card p-1.5 shadow-raised"
       >
         {active >= 0 && (
           <span

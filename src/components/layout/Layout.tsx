@@ -3,6 +3,7 @@ import { Outlet, useLocation, useNavigationType } from "react-router-dom";
 
 import { hasSession, isConversationPath, isFocusScreen, splitPageKey } from "@/data/navigation";
 import { useIsWide } from "@/hooks/use-mobile";
+import { useSwipeViews } from "@/hooks/use-swipe-views";
 import { resolveWorkspace, type Workspace } from "@/data/workspace";
 import { bookingOrigin } from "@/data/booking-animal";
 import { cn } from "@/lib/utils";
@@ -53,6 +54,8 @@ export default function Layout() {
      chose. The page decides whether its pane needs to come into view. */
   const inPlace = Boolean((location.state as { inPlace?: unknown } | null)?.inPlace);
   const wide = useIsWide();
+  /* Phone: a horizontal swipe on the content moves between the views bar's tabs. */
+  useSwipeViews();
   /* ETHALA 1.5 (D05): below 1024 px a conversation is a screen of its own. */
   const bare = !wide && isConversationPath(pathname);
   /* One key per screen as the person sees it: a wide master–detail page is

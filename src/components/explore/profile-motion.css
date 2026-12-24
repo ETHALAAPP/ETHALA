@@ -3,10 +3,7 @@
 /* Keep the live navigation accessible through the browser's snapshot layer. */
 html[data-profile-motion] { view-transition-name: none; }
 html[data-profile-motion] main { view-transition-name: sitter-page; }
-html[data-profile-motion]::view-transition {
-  pointer-events: none;
-  clip-path: inset(var(--profile-bar) 0 0);
-}
+html[data-profile-motion]::view-transition { pointer-events: none; }
 html[data-profile-motion]::view-transition-group(*) {
   animation-duration: var(--navigation-duration);
   animation-timing-function: var(--ease-move);
@@ -87,13 +84,34 @@ html[data-profile-motion]::view-transition-new(sitter-portrait) {
    picture of its own above it. On both screens, it is its live self, capsule
    sliding; on one only, it fades with the page. */
 html:is([data-profile-motion], [data-tab-motion]:not([data-tab-motion=animal])) .workspace-bar { view-transition-name: tab-bar; }
-html:is([data-profile-motion], [data-tab-motion])::view-transition-group(tab-bar) { z-index: 4; animation: none; }
-html:is([data-profile-motion], [data-tab-motion])::view-transition-old(tab-bar) { animation: none; opacity: 0; }
-html:is([data-profile-motion], [data-tab-motion])::view-transition-new(tab-bar) { animation: none; opacity: 1; mix-blend-mode: normal; }
-html:is([data-profile-motion], [data-tab-motion])::view-transition-old(tab-bar):only-child { opacity: 1; animation: profile-page-out var(--navigation-duration) var(--ease-move) both; }
-html:is([data-profile-motion], [data-tab-motion])::view-transition-new(tab-bar):only-child { animation: profile-page-in var(--navigation-duration) var(--ease-move) both; }
+/* The header floats over the pages the same way, as its live self (the
+   capsule keeps sliding). The conversation and animal moves name their own
+   bars (below). */
+html:is([data-profile-motion], [data-tab-motion=page], [data-tab-motion=view]) .workspace-shell > header { view-transition-name: top-bar; }
+html:is([data-profile-motion], [data-tab-motion])::view-transition-group(tab-bar),
+html:is([data-profile-motion], [data-tab-motion])::view-transition-group(top-bar) { z-index: 4; animation: none; }
+html:is([data-profile-motion], [data-tab-motion])::view-transition-old(tab-bar),
+html:is([data-profile-motion], [data-tab-motion])::view-transition-old(top-bar) { animation: none; opacity: 0; }
+html:is([data-profile-motion], [data-tab-motion])::view-transition-new(tab-bar),
+html:is([data-profile-motion], [data-tab-motion])::view-transition-new(top-bar) { animation: none; opacity: 1; mix-blend-mode: normal; }
+html:is([data-profile-motion], [data-tab-motion])::view-transition-old(tab-bar):only-child,
+html:is([data-profile-motion], [data-tab-motion])::view-transition-old(top-bar):only-child { opacity: 1; animation: profile-page-out var(--navigation-duration) var(--ease-move) both; }
+html:is([data-profile-motion], [data-tab-motion])::view-transition-new(tab-bar):only-child,
+html:is([data-profile-motion], [data-tab-motion])::view-transition-new(top-bar):only-child { animation: profile-page-in var(--navigation-duration) var(--ease-move) both; }
 
 [data-morph] { view-transition-name: sitter-sheet; box-shadow: none; }
+/* The sitter's feed card growing into the published request: the animal's
+   picture and name travel, as the sitter's do into a profile. */
+html[data-profile-shared] .animal-card[data-morph=""] .sitter-portrait,
+html[data-profile-shared] [data-request-detail][data-morph=""] [data-tracking-header] > :first-child { view-transition-name: sitter-portrait; }
+html[data-profile-shared] .animal-card[data-morph=""] .sitter-identity h2,
+html[data-profile-shared] [data-request-detail][data-morph=""] [data-tracking-header] h1 { view-transition-name: sitter-name; width: fit-content; }
+html[data-profile-shared]::view-transition-group(sitter-portrait) { border-radius: 16%; }
+/* A rate pill growing into the request panel: the panel's card shape. */
+html:has([data-morph="rate"])::view-transition-group(sitter-sheet) {
+  border-radius: 1.75rem;
+  background: hsl(var(--card));
+}
 [data-morph=""] [data-shared="portrait"] { view-transition-name: sitter-portrait; }
 [data-morph=""] [data-shared="name"] { view-transition-name: sitter-name; width: fit-content; }
 [data-morph=""] [data-shared="location"] { view-transition-name: sitter-location; width: fit-content; }
@@ -105,16 +123,13 @@ html:is([data-profile-motion], [data-tab-motion])::view-transition-new(tab-bar):
    -1 mirrors it. Both halves share one curve and one duration, so the two
    read as one push.
    Only the page content is captured (main). The
-   document root is not: the header is never snapshotted, so it stays the
-   live, mounted element, fixed and drawn throughout; the layer is clipped
-   under it (--tab-bar) for a page scrolled up beneath. The phone's bottom
-   bar is `tab-bar`, above. */
+   document root is not. Nothing is clipped at the header's edge (ETHALA 1.6:
+   the bars float, there is no band to hide a page under): the header is a
+   live layer of its own above the sliding pages (`top-bar`, below), like the
+   phone's bottom bar (`tab-bar`). */
 html[data-tab-motion] { view-transition-name: none; }
 html[data-tab-motion] main { view-transition-name: tab-page; }
-html[data-tab-motion]::view-transition {
-  pointer-events: none;
-  clip-path: inset(var(--tab-bar, 0px) 0 0);
-}
+html[data-tab-motion]::view-transition { pointer-events: none; }
 /* The old and new pages have independent scroll offsets: each image is
    pinned where its page stood, and only slides sideways. */
 html[data-tab-motion]::view-transition-group(tab-page) {

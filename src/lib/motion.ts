@@ -12,7 +12,7 @@
      fade     200 ms  ease-out   a colour, an outline, an opacity in place
      panel    300 ms  move       something unfolding or sliding in place
                                  (disclosures, tabs' capsule, rows)
-     cards    spring     the infinite card loop (`CARD_SPRING`)
+     cards    wheel      the stacked card carousels (`src/lib/wheel-stack.ts`)
      page     360 ms  move       one screen replacing another
      sheet    430 ms  move       a large surface arriving over the screen
      space    520 ms  standard   the theme crossfade between the two spaces
@@ -34,7 +34,3 @@ export function motionReduced(): boolean {
   return document.documentElement.classList.contains("reduce-motion") || window.matchMedia(QUERY).matches;
 }
 
-/** The infinite card loop's spring (per second², per second): ω ≈ 16 rad/s,
-    damping ratio ≈ 0.86 — lands in about a third of a second with an
-    overshoot under 1 %, imperceptible: no bounce. */
-export const CARD_SPRING = { stiffness: 260, damping: 28 } as const;

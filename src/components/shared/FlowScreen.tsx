@@ -180,7 +180,7 @@ export default function FlowScreen({
     /* `has-pinned-action` is what src/index.css keys the bottom scroll padding
        on — the document is the scroll container, but only a screen with a
        pinned action bar needs the room under it. */
-    <div className={cn("has-pinned-action flex min-h-dvh flex-col bg-background", guided && "flow-steps", wide && "flow-wide")}>
+    <div className={cn("has-pinned-action flex min-h-dvh flex-col", guided && "flow-steps", wide && "flow-wide")}>
       {hasTopBar && (
         /* The same bar geometry as the browsable header (`TOP_BAR_ROW`), so
            the back control does not move between a flow step and a profile. */
@@ -238,7 +238,7 @@ export default function FlowScreen({
 
       {hasActions && (
         <div
-          className={cn("sticky bottom-0 z-30 bg-background shadow-chrome-t", aside && "lg:hidden")}
+          className={cn("chrome-dock sticky bottom-0 z-30", aside && "lg:hidden")}
           /* The iOS home indicator overlaps a bottom-pinned bar and erodes the
              44px target underneath it. */
           style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
