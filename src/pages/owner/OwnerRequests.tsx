@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import DraftCards from "@/components/requests/DraftCards";
 import { useDrafts } from "@/components/requests/use-drafts";
 import { DirectRequestRow, PostRow, ProposalRow, RowGroup } from "@/components/requests/rows";
+import { REQUEST_TAB_ICON } from "@/components/shared/request-tab-icons";
 import Segmented, { SegmentPanel } from "@/components/shared/Segmented";
 import { Button } from "@/components/ui/button";
 import { REQUEST_TABS, WELCOME_PATH, hasSession, postPath, requestsTabFrom, type RequestsTab } from "@/data/navigation";
@@ -94,6 +95,7 @@ export default function OwnerRequests() {
             items={REQUEST_TABS.map((key) => ({
               key,
               label: t(`requestsHub.tabs.${key}`),
+              icon: REQUEST_TAB_ICON[key],
               count: key === "received" ? pendingProposals : undefined,
               countLabel: key === "received" ? t("requestsHub.waitingCount", { count: pendingProposals }) : undefined,
             }))}

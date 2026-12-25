@@ -67,7 +67,11 @@
     "ownerRequestsBadge_other": "Demandes, {{count}} questions attendent votre réponse",
     "sitterRequestsBadge_one": "Demandes, {{count}} demande attend votre décision",
     "sitterRequestsBadge_many": "Demandes, {{count}} demandes attendent votre décision",
-    "sitterRequestsBadge_other": "Demandes, {{count}} demandes attendent votre décision"
+    "sitterRequestsBadge_other": "Demandes, {{count}} demandes attendent votre décision",
+    "notifications": "Notifications",
+    "notificationsUnseen_one": "Notifications, {{count}} non consultée",
+    "notificationsUnseen_many": "Notifications, {{count}} non consultées",
+    "notificationsUnseen_other": "Notifications, {{count}} non consultées"
   },
   "home": {
     "draft": {
@@ -1469,7 +1473,13 @@
     "reminder": "La garde de {{pet}} commence le {{date}}",
     "opportunities_one": "{{count}} demande publiée correspond à votre profil",
     "opportunities_many": "{{count}} demandes publiées correspondent à votre profil",
-    "opportunities_other": "{{count}} demandes publiées correspondent à votre profil"
+    "opportunities_other": "{{count}} demandes publiées correspondent à votre profil",
+    "title": "Notifications",
+    "close": "Fermer les notifications",
+    "bell": "Notifications",
+    "bellUnseen_one": "Notifications, {{count}} non consultée",
+    "bellUnseen_many": "Notifications, {{count}} non consultées",
+    "bellUnseen_other": "Notifications, {{count}} non consultées"
   },
   "account": {
     "title": "Compte",

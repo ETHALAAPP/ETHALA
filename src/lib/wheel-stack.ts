@@ -209,9 +209,13 @@ export function createWheelClassifier() {
     lastAt = e.timeStamp;
     if (gap > 160) burstIsTrackpad = false;
     if (e.deltaMode !== 0) return "notch";
+    /* A notch is large from its first event. Not necessarily whole, nor a
+       multiple of 120: page zoom and display scaling divide both (100 px at
+       131 % arrives as 76.19, its legacy delta as 91). A trackpad burst starts
+       small, and that first small delta marks the whole burst. */
     const legacy = e.wheelDeltaY;
-    const notchLike = Math.abs(e.deltaY) >= 50 && Number.isInteger(e.deltaY) &&
-      (typeof legacy !== "number" || legacy === 0 || legacy % 120 === 0);
+    const notchLike = Math.abs(e.deltaY) >= 50 &&
+      (typeof legacy !== "number" || legacy === 0 || Math.abs(legacy) >= 50);
     if (!notchLike) burstIsTrackpad = true;
     return notchLike && !burstIsTrackpad ? "notch" : "trackpad";
   };
@@ -412,7 +416,13 @@ export function attachWheelStack(o: WheelStackOptions) {
     if (kind === "notch") {
       clearTimeout(idleTimer);
       if (mode === "track") mode = "spring";
-      return stepBy(Math.sign(e.deltaY));
+      /* A fast spin can deliver two notches in one event (legacy ±240):
+         each notch is one card. */
+      const legacy = (e as WheelEvent & { wheelDeltaY?: number }).wheelDeltaY;
+      const notches = typeof legacy === "number" && legacy !== 0 && legacy % 120 === 0
+        ? Math.min(3, Math.abs(legacy) / 120) : 1;
+      for (let i = 0; i < notches; i++) stepBy(Math.sign(e.deltaY));
+      return;
     }
     const dy = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 400 : 1);
     if (motionReduced()) {

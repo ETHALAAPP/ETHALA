@@ -6,7 +6,6 @@ import { Link, useLocation, useParams, useSearchParams } from "react-router-dom"
 
 import BackButton from "@/components/shared/BackButton";
 import EmptyState from "@/components/shared/EmptyState";
-import BriefCapsule from "@/components/search/BriefCapsule";
 import { useBriefText } from "@/components/search/use-brief-text";
 import SitterProfileView, { QuotedRate } from "@/components/sitter/SitterProfileView";
 import BookingPanel from "@/components/sitter/profile/BookingPanel";
@@ -207,21 +206,8 @@ function PublicProfile({ sitter, search, isOwnProfile }: { sitter: Profile; sear
      brief as its context. Not on your own profile. */
   const askHref = `/messages/to/${sitter.id}${paramKey ? `?${paramKey}` : ""}`;
 
-  /* THE BRIEF CAPSULE rides here too (direction contract): the question this
-     profile is being read against. "Modifier" goes back to the same results
-     with the editor open. Only when the visitor actually searched. */
-  const capsule = hasCriteria ? (
-    <BriefCapsule
-      species={criteria.species}
-      title={brief.title ?? t("search.brief.anySpecies")}
-      parts={brief.parts}
-      emptyText={t("search.context.refine")}
-      actionText={t("search.context.edit")}
-      actionLabel={t("search.context.editLabel")}
-      to={{ pathname: "/search", search: paramKey }}
-      state={{ editBrief: true }}
-    />
-  ) : null;
+  /* No search recap with « Modifier » on the profile: the filters belong to
+     the results, reached with Back. */
 
   return (
     <div className="has-pinned-action-sm">
@@ -251,8 +237,6 @@ function PublicProfile({ sitter, search, isOwnProfile }: { sitter: Profile; sear
       <div className="container pb-36 pt-1 md:pb-40 md:pt-3 lg:pb-10">
         <div className="booking-layout">
           <div className="min-w-0">
-          {/* The panel states the same context on a wide screen. */}
-          {capsule && <div className="mb-3 lg:hidden">{capsule}</div>}
           {/* One sheet, its sections open and separated by hairlines. Edge to
               edge on a phone, so the page reads as the profile itself. */}
           <article data-profile-id={sitter.id} data-rate-layout={card?.rateLayout} style={{

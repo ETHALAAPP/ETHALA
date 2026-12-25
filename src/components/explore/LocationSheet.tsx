@@ -9,6 +9,7 @@ import type { GivenPlace, LocationPoint } from "@/data/location";
 import { POSITION_ERRORS, useDevicePosition } from "@/hooks/use-device-position";
 import { useAppLocale } from "@/hooks/use-locale";
 import { chosenPlace } from "@/hooks/use-own-place";
+import { motionReduced } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 import ExploreSheet from "./ExploreSheet";
@@ -57,6 +58,45 @@ export default function LocationSheet({
     else setExpanded(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
+
+  /* « Choisir sur la carte »: while the map unfolds, the sheet's content rises
+     with it, so « Confirmer le lieu » arrives in view above the sheet's own
+     actions instead of below the fold. It follows the unfolding frame by
+     frame (no second movement after it), and only ever scrolls forward. */
+  useEffect(() => {
+    if (expanded !== "map") return;
+    const panel = document.getElementById("place-map");
+    let scroller = panel?.parentElement ?? null;
+    while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+    if (!panel || !scroller) return;
+    const box = scroller;
+    const confirm = () => [...panel.querySelectorAll("button")].at(-1) ?? panel;
+    const follow = () => {
+      const need = confirm().getBoundingClientRect().bottom + 16 - box.getBoundingClientRect().bottom;
+      if (need > 0) box.scrollTop += need;
+    };
+    if (motionReduced()) {
+      const frame = requestAnimationFrame(follow);
+      const late = window.setTimeout(follow, 450);
+      return () => { cancelAnimationFrame(frame); clearTimeout(late); };
+    }
+    const until = performance.now() + 700;
+    let frame = 0;
+    const tick = () => {
+      follow();
+      if (performance.now() < until) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    /* A finger on the sheet takes over at once. */
+    const stop = () => cancelAnimationFrame(frame);
+    box.addEventListener("pointerdown", stop, { once: true });
+    box.addEventListener("wheel", stop, { once: true, passive: true });
+    return () => {
+      stop();
+      box.removeEventListener("pointerdown", stop);
+      box.removeEventListener("wheel", stop);
+    };
+  }, [expanded]);
 
   /* A position found while « near » is chosen fills in the zone it fell in. */
   const found = position.state.status === "found" ? position.state : null;

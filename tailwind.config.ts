@@ -95,6 +95,12 @@ export default {
 				},
 				/* Warm supporting surfaces for animals and people (illustration
 				   tiles). Never a state colour — see src/index.css. */
+				/* ETHALA yellow: the selection mark (underlines, the bell's
+				   dot). Never text, never an action, never the only cue. */
+				highlight: {
+					DEFAULT: 'hsl(var(--highlight))',
+					foreground: 'hsl(var(--highlight-foreground))'
+				},
 				sand: 'hsl(var(--sand))',
 				sky: 'hsl(var(--sky))',
 				/* The two spaces' grounds and surfaces, addressable together

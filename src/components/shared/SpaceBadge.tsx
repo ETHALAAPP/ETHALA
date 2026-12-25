@@ -5,13 +5,11 @@ import type { Workspace } from "@/data/workspace";
 import { cn } from "@/lib/utils";
 
 /**
- * Which space the person is working in (ETHALA 1.0): a pictogram, and its
- * word. Quiet by design — a label, not a control; the switch lives in Compte.
- *
- * Navigation 2026: the pictogram alone, the word revealing on hover with the
- * Back button's own motion (`.expanding-button`, Hover Label Reveal). Where
- * nothing hovers — a phone — the word stays shown. The full name is always
- * read out, so the theme colour and the pictogram are never the only signal.
+ * The space's signature (navigation 2026): the active space's pictogram at
+ * the end of the desktop header, right of the bell. No circle, no ground, no
+ * border, no shadow — information only, never a control; the switch lives in
+ * Compte. Hovering names it (`.space-tip`); a screen reader hears the name.
+ * Phones do not draw it.
  */
 export default function SpaceBadge({ workspace, className }: { workspace: Workspace; className?: string }) {
   const { t } = useTranslation();
@@ -19,18 +17,13 @@ export default function SpaceBadge({ workspace, className }: { workspace: Worksp
   const label = t(workspace === "sitter" ? "space.sitter" : "space.owner");
   return (
     <span
-      className={cn(
-        "expanding-button relative h-9 max-w-full shrink-0 rounded-full border border-border bg-card/70 text-xs font-medium text-muted-foreground",
-        className,
-      )}
+      data-desktop-only=""
+      role="img"
+      aria-label={t("space.current", { space: label })}
+      className={cn("space-signature relative size-11 shrink-0 items-center justify-center text-primary max-md:!hidden", className)}
     >
-      <span className="grid size-[2.125rem] place-items-center" aria-hidden="true">
-        <Icon className="size-4 shrink-0" strokeWidth={2} />
-      </span>
-      <span className="overflow-hidden" aria-hidden="true">
-        <span className="block whitespace-nowrap pe-3">{label}</span>
-      </span>
-      <span className="sr-only">{t("space.current", { space: label })}</span>
+      <Icon className="size-[1.375rem]" strokeWidth={1.9} aria-hidden="true" />
+      <span aria-hidden="true" className="space-tip">{label}</span>
     </span>
   );
 }

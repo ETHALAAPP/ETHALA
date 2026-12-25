@@ -217,15 +217,18 @@ export function navBadge(
       return requestsReceived(state).filter((r) => requestAwaitsSitter(r, todayISO()) && awaitingReplyFrom(r) !== "owner")
         .length;
     case MESSAGES_PATH:
-      /* Unread conversations plus notifications not yet looked at — a
-         message's own notification is already its conversation. */
-      return unreadThreads(state, workspace) + unseenNotifications(state, workspace, seen);
+      /* Unread conversations only: notifications have their own door
+         (navigation 2026 — the bell, and the phone's Notifications tab). */
+      return unreadThreads(state, workspace);
+    case NOTIFICATIONS_PATH:
+      return unseenNotifications(state, workspace, seen);
     default:
       return 0;
   }
 }
 
-/** Notifications of this space not yet seen in Messages › Notifications. */
+/** Notifications of this space not yet seen (the bell's panel, or the
+    phone's Notifications screen). Conversations are counted by Messages. */
 export function unseenNotifications(state: DemoState, workspace: Workspace, seen: Record<string, string[]>): number {
   return unseenCount(seen, workspace, notificationsFor(state, workspace).filter((n) => n.kind !== "message"));
 }
@@ -234,11 +237,10 @@ export function unseenNotifications(state: DemoState, workspace: Workspace, seen
 
 export const MESSAGES_PATH = "/messages";
 
-/** The two views of Messages. The view is part of the ADDRESS (NAV-03): a
-    notification opened from the second view comes back to the second view,
-    by the Back control and by the browser's Back alike. */
-export const MESSAGES_TABS = ["conversations", "notifications"] as const;
-export type MessagesTab = (typeof MESSAGES_TABS)[number];
+/** Notifications as a screen of their own: the phone's tab (navigation
+    2026). From md the header's bell opens the same list in a panel. The old
+    `/messages?tab=notifications` lands here, or on the panel. */
+export const NOTIFICATIONS_PATH = "/notifications";
 
 /** A conversation's own address: `/messages/:id` or the owner's door from a
     profile, `/messages/to/:sitterId`. Below 1024 px it is a screen of its own,
@@ -257,14 +259,6 @@ export function splitPageKey(pathname: string): string | null {
   if (/^\/settings(\/[^/]+)?\/?$/.test(pathname)) return "/settings";
   if (pathname === MESSAGES_PATH || isConversationPath(pathname)) return MESSAGES_PATH;
   return null;
-}
-
-export function messagesTabFrom(params: URLSearchParams): MessagesTab {
-  return params.get("tab") === "notifications" ? "notifications" : "conversations";
-}
-
-export function messagesPath(tab: MessagesTab): string {
-  return tab === "notifications" ? `${MESSAGES_PATH}?tab=notifications` : MESSAGES_PATH;
 }
 
 /* ---------------------------------------------------------- requests */

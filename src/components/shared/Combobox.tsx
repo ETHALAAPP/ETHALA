@@ -78,7 +78,10 @@ export default function Combobox({
   const selected = options.find((o) => o.value === value) ?? null;
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    /* Modal: inside a sheet or dialog, the list opens in a portal outside it,
+       and the sheet's scroll lock would freeze it. A modal popover takes the
+       lock over while it is open, so its own list scrolls (wheel and touch). */
+    <Popover modal open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button
           type="button"

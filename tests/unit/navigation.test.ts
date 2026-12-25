@@ -3,8 +3,6 @@ import assert from "node:assert/strict";
 
 import {
   entryChoicePath,
-  messagesPath,
-  messagesTabFrom,
   navBadge,
   requestSentPath,
   sitterResumePath,
@@ -123,15 +121,8 @@ describe("where the sitter space begins (NAV-01)", () => {
   });
 });
 
-describe("messages view in the address (NAV-03)", () => {
-  test("round trip", () => {
-    assert.equal(messagesTabFrom(new URLSearchParams("tab=notifications")), "notifications");
-    assert.equal(messagesTabFrom(new URLSearchParams("")), "conversations");
-    assert.equal(messagesTabFrom(new URLSearchParams("tab=../../x")), "conversations");
-    assert.equal(messagesPath("notifications"), "/messages?tab=notifications");
-    assert.equal(messagesPath("conversations"), "/messages");
-  });
-});
+/* Retired in navigation 2026: Messages has no Notifications view any more —
+   notifications are the bell (desktop) and their own tab (phone). */
 
 describe("canonical confirmation address (NAV-04)", () => {
   test("names the request's own sitter", () => {
@@ -156,15 +147,19 @@ describe("tab badges", () => {
   });
 });
 
-describe("tab bars (Nidz 1.7: the same four on both sides)", () => {
+/* Updated in navigation 2026: the phone's bar adds Notifications between
+   Messages and Compte (`mobileOnly` — the desktop header has the bell). */
+describe("tab bars (the same tabs on both sides)", () => {
   const paths = (ws: "owner" | "sitter", sitterSpace: boolean) =>
     workspaceDestinations(ws, { entered: true, sitterSpace }).map((d) => d.to);
 
-  test("owner: Home, Requests, Messages, Account", () => {
-    assert.deepEqual(paths("owner", false), ["/", "/owner/requests", "/messages", "/account"]);
+  test("owner: Home, Requests, Messages, Notifications (phone), Account", () => {
+    assert.deepEqual(paths("owner", false), ["/", "/owner/requests", "/messages", "/notifications", "/account"]);
+    const phoneOnly = workspaceDestinations("owner", { entered: true, sitterSpace: false }).filter((d) => d.mobileOnly).map((d) => d.to);
+    assert.deepEqual(phoneOnly, ["/notifications"]);
   });
-  test("sitter: Home (the feed), Requests, Messages, Account — once a profile exists", () => {
-    assert.deepEqual(paths("sitter", true), ["/sitter/feed", "/sitter/requests", "/messages", "/account"]);
+  test("sitter: Home (the feed), Requests, Messages, Notifications (phone), Account — once a profile exists", () => {
+    assert.deepEqual(paths("sitter", true), ["/sitter/feed", "/sitter/requests", "/messages", "/notifications", "/account"]);
     assert.deepEqual(paths("sitter", false), []);
   });
   test("same labels in the same order on both sides", () => {
@@ -175,7 +170,7 @@ describe("tab bars (Nidz 1.7: the same four on both sides)", () => {
     assert.deepEqual(workspaceDestinations("owner", { entered: false, sitterSpace: false }), []);
   });
   test("search, profiles and animals belong to Home; settings, help and the sitter profile to Account", () => {
-    const [home, requests, , accountTab] = workspaceDestinations("owner", { entered: true, sitterSpace: false });
+    const [home, requests, , , accountTab] = workspaceDestinations("owner", { entered: true, sitterSpace: false });
     assert.ok(isDestinationActive(home, "/search"));
     assert.ok(isDestinationActive(home, "/sitters/amina-b"));
     assert.ok(!isDestinationActive(home, "/owner/requests"));

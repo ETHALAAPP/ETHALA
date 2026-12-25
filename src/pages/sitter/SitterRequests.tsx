@@ -25,6 +25,7 @@ import { sitterResumePath, sitterVisibility } from "@/data/navigation";
 import { Inbox } from "lucide-react";
 import { proposalStatusKey, requestStatusKey } from "@/components/posts/post-status";
 import { ProposalRow, RowGroup } from "@/components/requests/rows";
+import { REQUEST_TAB_ICON } from "@/components/shared/request-tab-icons";
 import Segmented, { SegmentPanel } from "@/components/shared/Segmented";
 import {
   AlertDialog,
@@ -119,6 +120,7 @@ export default function SitterRequests() {
             items={REQUEST_TABS.map((key) => ({
               key,
               label: t(`requestsHub.tabs.${key}`),
+              icon: REQUEST_TAB_ICON[key],
               count: key === "received" ? waiting : undefined,
               countLabel: key === "received" ? t("requestsHub.waitingCount", { count: waiting }) : undefined,
             }))}

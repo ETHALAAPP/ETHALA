@@ -1,17 +1,18 @@
 import { UserRound } from "lucide-react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 import { useSeenNotifications } from "@/lib/notifications-seen";
 import { useDemo } from "@/state/demo/context";
 import { useWorkspaceTab } from "./use-workspace-tab";
 import { TOP_BAR, TOP_BAR_ROW } from "@/components/shared/top-bar";
-import { navBadge, hasSession, WELCOME_PATH } from "@/data/navigation";
+import { navBadge, hasSession, WELCOME_PATH, workspaceHome } from "@/data/navigation";
 import type { Workspace } from "@/data/workspace";
 import BrandMark from "@/components/shared/BrandMark";
 import SpaceBadge from "@/components/shared/SpaceBadge";
+import NotificationBell from "@/components/notifications/NotificationBell";
 import { TabBadge } from "./WorkspaceNav";
 import {
   ACCOUNT_PATH,
@@ -29,17 +30,15 @@ import {
  * Help and Policies stay out of it: they are not tasks (§84-86) — they live in
  * Compte.
  *
- * 1.4 shape: the bar is the mist ground itself — no rule, no fill — so the
- * first card below it is the first object on the page. At md+ the
- * destinations sit in one white segmented pill; the current one is a soft
- * teal capsule, a heavier icon and `aria-current` (never colour alone).
- *
- * Navigation 2026: the tabs are icons; each label reveals on hover or
- * keyboard focus with the Back button's motion (`.nav-tab-reveal`), inside
- * the footprint the tab had with its label shown — the bar keeps its width
- * and no icon moves. The ETHALA lockup, at the first page's size, and the
- * space badge stand on the four main screens of each space (desktop) and fade and
- * fold away everywhere else; phones draw neither.
+ * Navigation 2026 (unified header). From md: one continuous bar across the
+ * screen, white at 88 % over a blurred page with a hairline under it — the
+ * ETHALA lockup at the start, the four destinations in the middle, the bell
+ * and the space's signature at the end. Each destination shows its icon and
+ * its name at all times; the current one is deep green, semibold, named
+ * `aria-current`, and carries the yellow underline that slides from tab to
+ * tab (300 ms, no bounce). Hover only deepens the colour: nothing moves.
+ * Phones keep the transparent row (Back, the bell at the top end) and the
+ * bottom bar.
  */
 export default function Header({
   workspace,
@@ -62,29 +61,27 @@ export default function Header({
   const all = workspaceDestinations(workspace, navContext);
   const tab = useWorkspaceTab(workspace);
   const navigable = isNavigable(all);
-  const destinations = navigable ? all : [];
+  /* The phone-only tab (Notifications) is the bell here. */
+  const destinations = navigable ? all.filter((d) => !d.mobileOnly) : [];
   const signedIn = hasSession(state);
-  /* The four main screens of the space (their tabs live in the query), not
-     the secondary screens they own: a profile, a request's detail, Paramètres. */
-  const atHome = destinations.some((d) => d.to.split("?")[0] === pathname);
 
   const bar = useRef<HTMLUListElement>(null);
-  const [capsule, setCapsule] = useState<{ x: number; width: number; instant: boolean; hidden: boolean } | null>(null);
+  const [underline, setUnderline] = useState<{ x: number; width: number; instant: boolean; hidden: boolean } | null>(null);
   const activeKey = destinations.find((d) => isDestinationActive(d, pathname))?.to ?? null;
   useLayoutEffect(() => {
     const root = bar.current;
     if (!root) return;
     const measure = (instant: boolean) => {
-      const active = root.querySelector<HTMLElement>('a[aria-current="page"]');
-      if (!active) return setCapsule((c) => (c ? { ...c, hidden: true } : c));
-      const x = active.getBoundingClientRect().left - root.getBoundingClientRect().left - root.clientLeft;
+      const active = root.querySelector<HTMLElement>('a[aria-current="page"] [data-tab-content]');
+      if (!active) return setUnderline((u) => (u ? { ...u, hidden: true } : u));
+      const x = active.getBoundingClientRect().left - root.getBoundingClientRect().left;
       const width = active.offsetWidth;
       /* The observer's first call follows every choice: unchanged, it must
          not turn a slide in flight into a jump. Read the layout target, not
-         the in-flight transform: links don't move, only the capsule does. */
-      setCapsule((c) => (c && !c.hidden && Math.abs(c.x - x) < 0.5 && c.width === width
-        ? c
-        : { x, width, hidden: false, instant: instant || !c || c.hidden }));
+         the in-flight transform: links don't move, only the underline does. */
+      setUnderline((u) => (u && !u.hidden && Math.abs(u.x - x) < 0.5 && u.width === width
+        ? u
+        : { x, width, hidden: false, instant: instant || !u || u.hidden }));
     };
     measure(false);
     const observer = new ResizeObserver(() => measure(true));
@@ -92,84 +89,70 @@ export default function Header({
     return () => observer.disconnect();
   }, [activeKey, destinations.length]);
 
+  /* The lockup leads where the Accueil tab leads. */
+  const home = destinations[0];
+  const homeLink = home ? { ...tab(home), "aria-current": undefined } : { to: signedIn ? workspaceHome(state, workspace) : WELCOME_PATH };
+
   return (
-    <header className={cn(TOP_BAR, "fixed inset-x-0")}>
-      <div
-        className={cn(
-          TOP_BAR_ROW,
-          "justify-between",
-          destinations.length > 0 && "md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
-        )}
-      >
-        <div className="flex min-w-0 items-center gap-2">
+    <header className={cn(TOP_BAR, "app-header fixed inset-x-0")}>
+      <div className={cn(TOP_BAR_ROW, "justify-between md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]")}>
+        <div className="flex min-w-0 items-center gap-3">
           {/* A secondary screen's back control lands here (see `BackButton`):
-              the same spot as on a flow step, held in view by the sticky bar.
+              the same spot as on a flow step, held in view by the fixed bar.
               `contents`, so an empty slot takes no room on a root screen. */}
           <span ref={backSlot} className="contents" />
-          {/* The lockup and the space badge share one rule: shown on the four
-              main screens from md, folded away elsewhere, never on phones. */}
-          <span className="header-brand" data-shown={atHome} aria-hidden={!atHome || undefined}>
-            <span className="flex items-center gap-2">
-              <BrandMark size="welcome" className="select-none pe-1" />
-              {signedIn && <SpaceBadge workspace={workspace} />}
-            </span>
-          </span>
+          <Link
+            {...homeLink}
+            data-desktop-only=""
+            aria-label={`${t("common.appName")} — ${t("nav.home")}`}
+            className="hidden shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring md:flex"
+          >
+            <BrandMark className="select-none" />
+          </Link>
         </div>
 
         {destinations.length > 0 && (
           <nav
             /* Named per workspace, matching the mobile bar. */
             aria-label={t(workspace === "sitter" ? "nav.sitterLabel" : "nav.ownerLabel")}
-            className="hidden md:block md:justify-self-center"
+            className="hidden md:block md:h-full md:justify-self-center"
           >
-            <ul ref={bar} role="list" className="relative isolate flex items-center gap-1 rounded-full bg-card p-1 shadow-pill">
-              {/* One capsule slides to the current destination (like
-                  `Segmented`), instead of each tab switching its own ground. */}
-              {capsule && (
+            <ul ref={bar} role="list" className="relative flex h-full items-stretch gap-1 lg:gap-3">
+              {underline && (
                 <span
                   aria-hidden="true"
-                  className={cn(
-                    "absolute inset-y-1 left-0 -z-10 rounded-full bg-primary-soft",
-                    capsule.instant ? "transition-[opacity] duration-200" : "transition-[transform,width,opacity] duration-300 ease-move motion-reduce:transition-none",
-                    capsule.hidden && "opacity-0",
-                  )}
-                  style={{ width: capsule.width, transform: `translateX(${capsule.x}px)` }}
+                  className="header-underline"
+                  data-instant={underline.instant || undefined}
+                  data-hidden={underline.hidden || undefined}
+                  style={{ "--u-x": `${underline.x}px`, "--u-w": `${underline.width}px` } as CSSProperties}
                 />
               )}
               {destinations.map((destination) => {
                 const { to, labelKey, badgeLabelKey, icon: Icon } = destination;
                 const isActive = isDestinationActive(destination, pathname);
                 const badge = navBadge(state, workspace, to, seen);
+                const label = t(labelKey);
                 return (
-                  <li key={to}>
+                  <li key={to} className="flex">
                     <Link
                       {...tab(destination)}
-                      aria-label={badge > 0 && badgeLabelKey ? t(badgeLabelKey, { count: badge }) : t(labelKey)}
+                      aria-label={badge > 0 && badgeLabelKey ? t(badgeLabelKey, { count: badge }) : label}
                       className={cn(
-                        "nav-tab grid h-11 items-center whitespace-nowrap rounded-full px-2 text-sm transition-colors duration-150 lg:px-4",
-                        "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
-                        isActive
-                          ? cn("font-semibold text-primary", !capsule && "bg-primary-soft")
-                          : "font-normal text-muted-foreground hover:bg-secondary hover:text-foreground",
+                        "flex items-center whitespace-nowrap rounded-lg px-3 text-[0.90625rem] transition-colors duration-200 ease-out lg:px-4",
+                        "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring",
+                        isActive ? "text-primary" : "text-primary/80 hover:text-primary",
                       )}
                     >
-                      {/* The tab's footprint, as it was with its label shown:
-                          the bar keeps its width and nothing moves when a
-                          label reveals inside it. */}
-                      <span aria-hidden="true" className="invisible col-start-1 row-start-1 inline-flex items-center gap-1.5 font-semibold lg:gap-2">
-                        <Icon className="size-4" />
-                        {t(labelKey)}
-                        {badge > 0 && <span className="h-5 min-w-5 px-1.5 text-xs">{badge > 9 ? "9+" : badge}</span>}
-                      </span>
-                      {/* What shows: the icon, then the label folding open
-                          on hover or focus (the Back button's motion). */}
-                      <span aria-hidden="true" className="nav-tab-reveal col-start-1 row-start-1 justify-self-center">
+                      <span data-tab-content="" aria-hidden="true" className="inline-flex items-center gap-2">
                         <span className="relative grid place-items-center">
-                          <Icon className="size-5" strokeWidth={isActive ? 2.25 : 1.75} />
+                          <Icon className="size-[1.3125rem]" strokeWidth={isActive ? 2.25 : 1.75} />
                           {badge > 0 && <TabBadge count={badge} />}
                         </span>
-                        <span className="overflow-hidden">
-                          <span className="nav-tab-label block ps-1.5 lg:ps-2">{t(labelKey)}</span>
+                        {/* The semibold width is the footprint, chosen or not:
+                            choosing a tab never moves the others. */}
+                        <span className="grid">
+                          <span className="invisible col-start-1 row-start-1 font-semibold">{label}</span>
+                          <span className={cn("col-start-1 row-start-1", isActive ? "font-semibold" : "font-medium")}>{label}</span>
                         </span>
                       </span>
                     </Link>
@@ -180,27 +163,29 @@ export default function Header({
           </nav>
         )}
 
-        <div className="flex items-center gap-2 md:justify-self-end">
+        <div className="flex items-center gap-1 md:justify-self-end">
           {actions}
-          {/* Where a space has no navigation (before the introduction, or a
-              sitter screen opened with no sitter side), Compte stays one tap
-              away. Icon-only, so the name is carried in text. */}
+          {signedIn && navigable && <NotificationBell workspace={workspace} />}
+          {signedIn && navigable && <SpaceBadge workspace={workspace} data-desktop-only="" className="hidden md:inline-flex" />}
           {!signedIn && (
             <Link
               to={WELCOME_PATH}
-              className="inline-flex h-11 items-center rounded-full bg-card px-4 text-sm font-semibold text-primary shadow-pill transition-[transform,background-color] duration-150 ease-out hover:bg-secondary active:scale-[0.97] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-[3px]"
+              className="inline-flex h-11 items-center rounded-full bg-card px-4 text-sm font-semibold text-primary shadow-pill transition-[transform,background-color] duration-150 ease-out hover:bg-secondary active:scale-[0.97] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-[3px] md:shadow-none md:ring-1 md:ring-inset md:ring-primary/15"
             >
               {t("welcome.signIn")}
             </Link>
           )}
+          {/* Where a space has no navigation (before the introduction, or a
+              sitter screen opened with no sitter side), Compte stays one tap
+              away. Icon-only, so the name is carried in text. */}
           {signedIn && !navigable && !navContext.focus && (
             <NavLink
               to={ACCOUNT_PATH}
               className={({ isActive }) =>
                 cn(
-                  "inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-card shadow-pill transition-colors",
+                  "inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-card shadow-pill transition-colors md:bg-transparent md:shadow-none",
                   "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-[3px]",
-                  isActive ? "text-primary" : "text-foreground hover:bg-secondary",
+                  isActive ? "text-primary" : "text-primary/80 hover:bg-primary/[0.06] hover:text-primary",
                 )
               }
             >

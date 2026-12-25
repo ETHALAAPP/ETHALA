@@ -98,7 +98,13 @@ export default function PointPicker({
           )}
         </div>
       )}
-      {chosen && (
+      {/* Searching: no notice — the point only orders the results. The
+          outcome line stays, so a point outside Algeria says why the button
+          waits. Where others will SEE the point, its notice is mandatory. */}
+      {chosen && purpose === "search" && (
+        <p role="status" className="min-h-5 text-sm text-muted-foreground">{outcome}</p>
+      )}
+      {chosen && purpose !== "search" && (
         <div className="flex gap-2 rounded-xl bg-secondary p-3 text-sm text-foreground">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
           <div className="space-y-1">

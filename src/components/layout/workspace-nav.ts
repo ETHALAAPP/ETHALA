@@ -1,9 +1,9 @@
-import { Home, Inbox, MessageCircle, UserRound } from "lucide-react";
+import { Bell, Home, Inbox, MessageCircle, UserRound } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { matchPath } from "react-router-dom";
 
 import type { Workspace } from "@/data/workspace";
-import { MESSAGES_PATH, SITTER_HOME } from "@/data/navigation";
+import { MESSAGES_PATH, NOTIFICATIONS_PATH, SITTER_HOME } from "@/data/navigation";
 
 /**
  * The navigation model for both workspaces, in one place.
@@ -31,8 +31,10 @@ import { MESSAGES_PATH, SITTER_HOME } from "@/data/navigation";
  *     request's detail.
  *   - Demandes. Reçues · Envoyées · Validées on both sides, with drafts and
  *     history inside — never a fifth tab.
- *   - Messages. Conversations and Notifications; the header carries no
- *     second door to it.
+ *   - Messages. Conversations only (navigation 2026).
+ *   - Notifications. A tab of the PHONE's bar only (`mobileOnly`), between
+ *     Messages and Compte, opening a screen; from md the header's bell opens
+ *     the same list in a panel instead.
  *   - Compte. The person, the space switch and — on the sitter side — « Mon
  *     profil pet-sitter », which replaced the 1.6 « Mon profil » tab. Its
  *     section editors and Paramètres are screens under it.
@@ -52,6 +54,8 @@ export type NavDestination = {
   /** The paths under this tab, beyond `to` itself: the tab stays current on
       them. `matchPath` patterns, matched exactly unless they end in `/*`. */
   owns?: string[];
+  /** Drawn in the phone's bottom bar only; the desktop header has the bell. */
+  mobileOnly?: boolean;
 };
 
 /** Compte: the account hub, shared by both spaces. */
@@ -66,6 +70,14 @@ const MESSAGES: NavDestination = {
   icon: MessageCircle,
   /* From 1024 px a conversation opens beside the list, under this tab (D05). */
   owns: [`${MESSAGES_PATH}/*`],
+};
+
+const NOTIFICATIONS: NavDestination = {
+  to: NOTIFICATIONS_PATH,
+  labelKey: "nav.notifications",
+  badgeLabelKey: "nav.notificationsUnseen",
+  icon: Bell,
+  mobileOnly: true,
 };
 
 const ACCOUNT: NavDestination = {
@@ -85,6 +97,7 @@ const OWNER: NavDestination[] = [
     owns: ["/owner/requests/:id", "/owner/posts/:id"],
   },
   MESSAGES,
+  NOTIFICATIONS,
   ACCOUNT,
 ];
 
@@ -98,6 +111,7 @@ const SITTER: NavDestination[] = [
     owns: ["/sitter/requests/:id"],
   },
   MESSAGES,
+  NOTIFICATIONS,
   ACCOUNT,
 ];
 

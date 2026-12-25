@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -18,6 +19,14 @@ import { cn } from "@/lib/utils";
    the person chose a view: a re-measure after a resize, a font swap or a
    count changing a label's width moves it without animation. Under reduced
    motion it jumps.
+
+   Navigation 2026: the same control takes two shapes from where it stands.
+   Inside a screen's secondary bar (`.workspace-tabs`) it is, from md, a row
+   of words on the space's ground with a 3px yellow underline sliding under
+   the chosen label, and on a phone a white pill of icons (an item's `icon`)
+   with a deep-green capsule — the label stays its accessible name. Elsewhere
+   it keeps its soft capsule. One measurement feeds both shapes (CSS
+   variables on the list; index.css draws them), so nothing here branches.
    ------------------------------------------------------------------------ */
 
 export type SegmentItem<K extends string> = {
@@ -26,6 +35,8 @@ export type SegmentItem<K extends string> = {
   /** A number of things waiting, announced in words by `countLabel`. */
   count?: number;
   countLabel?: string;
+  /** Drawn instead of the label in a phone's secondary bar. */
+  icon?: LucideIcon;
 };
 
 export default function Segmented<K extends string>({
@@ -52,8 +63,9 @@ export default function Segmented<K extends string>({
   equal?: boolean;
 }) {
   const list = useRef<HTMLDivElement>(null);
-  const [indicator, setIndicator] = useState<{ x: number; width: number; instant: boolean } | null>(null);
-  const placed = useRef<{ x: number; width: number } | null>(null);
+  type Place = { x: number; width: number; lx: number; lw: number };
+  const [indicator, setIndicator] = useState<(Place & { instant: boolean }) | null>(null);
+  const placed = useRef<Place | null>(null);
 
   useLayoutEffect(() => {
     const root = list.current;
@@ -61,10 +73,22 @@ export default function Segmented<K extends string>({
     const measure = (instant: boolean) => {
       const active = root.querySelector<HTMLElement>('[aria-selected="true"]');
       if (!active) return;
-      const next = { x: active.offsetLeft, width: active.offsetWidth };
+      /* The tab, and its label (the underline's length), from the list's
+         physical left. */
+      /* The underline spans what is drawn: the icon (when shown) and the label. */
+      const text = active.querySelector<HTMLElement>("[data-seg-label]");
+      const icon = active.querySelector<SVGElement>(".seg-icon");
+      const parts = [icon, text].filter((el): el is HTMLElement | SVGElement => !!el && el.getClientRects().length > 0 && el.getBoundingClientRect().width > 1);
+      const base = root.getBoundingClientRect().left + root.clientLeft - root.scrollLeft;
+      const left = parts.length ? Math.min(...parts.map((el) => el.getBoundingClientRect().left)) : 0;
+      const right = parts.length ? Math.max(...parts.map((el) => el.getBoundingClientRect().right)) : 0;
+      const lx = parts.length ? left - base : active.offsetLeft;
+      const lw = parts.length ? right - left : active.offsetWidth;
+      const next = { x: active.offsetLeft, width: active.offsetWidth, lx: Math.round(lx * 10) / 10, lw: Math.round(lw * 10) / 10 };
       /* Unchanged: leave a slide in flight alone (the observer's first call
          comes a frame after the choice). */
-      if (placed.current && placed.current.x === next.x && placed.current.width === next.width) return;
+      const p = placed.current;
+      if (p && p.x === next.x && p.width === next.width && p.lx === next.lx && p.lw === next.lw) return;
       placed.current = next;
       setIndicator({ ...next, instant });
     };
@@ -87,6 +111,18 @@ export default function Segmented<K extends string>({
       ref={list}
       role="tablist"
       aria-label={label}
+      data-segmented=""
+      data-icons={items.some((i) => i.icon) || undefined}
+      style={
+        indicator
+          ? ({
+              "--seg-x": `${indicator.x}px`,
+              "--seg-w": `${indicator.width}px`,
+              "--seg-lx": `${indicator.lx}px`,
+              "--seg-lw": `${indicator.lw}px`,
+            } as CSSProperties)
+          : undefined
+      }
       className={cn(
         "relative isolate max-w-full rounded-full bg-card p-1 shadow-pill",
         /* Equal shares while every label fits in one; a share never narrower
@@ -101,21 +137,14 @@ export default function Segmented<K extends string>({
       )}
     >
       {indicator && (
+        /* offsetLeft is measured from the physical left in both directions,
+           so the indicator is anchored on the physical left too — correct in
+           Arabic without a direction branch (`.seg-indicator`, index.css). */
         <span
           aria-hidden="true"
-          className={cn(
-            "absolute inset-y-1 -z-10 rounded-full bg-primary-soft",
-            indicator.instant ? "transition-none" : "transition-[transform,width] duration-300 ease-move motion-reduce:transition-none",
-          )}
-          style={{
-            width: indicator.width,
-            transitionDuration: idPrefix === "home" ? "var(--navigation-duration)" : undefined,
-            /* offsetLeft is measured from the physical left in both
-               directions, so the capsule is anchored on the physical left
-               too — correct in Arabic without a direction branch. */
-            left: 0,
-            transform: `translateX(${indicator.x}px)`,
-          }}
+          className="seg-indicator"
+          data-instant={indicator.instant || undefined}
+          style={{ transitionDuration: idPrefix === "home" ? "var(--navigation-duration)" : undefined }}
         />
       )}
       {items.map((item, index) => {
@@ -148,11 +177,18 @@ export default function Segmented<K extends string>({
               selected ? "font-semibold text-primary" : "text-muted-foreground hover:text-foreground",
             )}
           >
-            <span className="truncate">{item.label}</span>
+            {item.icon && <item.icon className="seg-icon size-[1.375rem] shrink-0" strokeWidth={selected ? 2.25 : 1.75} aria-hidden="true" />}
+            {/* The label's footprint is its semibold width, chosen or not, so
+                choosing a tab never moves its neighbours. */}
+            <span data-seg-label="" className="seg-label grid min-w-0">
+              <span aria-hidden="true" className="invisible col-start-1 row-start-1 truncate font-semibold">{item.label}</span>
+              <span className="col-start-1 row-start-1 truncate">{item.label}</span>
+            </span>
             {item.count !== undefined && item.count > 0 && (
               <>
                 <span
                   aria-hidden="true"
+                  data-seg-count=""
                   className="flex min-w-5 shrink-0 items-center justify-center rounded-full bg-foreground px-1.5 text-xs font-bold text-background"
                 >
                   {item.count}

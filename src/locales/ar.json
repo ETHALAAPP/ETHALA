@@ -73,7 +73,14 @@
     "sitterRequestsBadge_two": "الطلبات، طلبان بانتظار قرارك",
     "sitterRequestsBadge_few": "الطلبات، {{count}} طلبات بانتظار قرارك",
     "sitterRequestsBadge_many": "الطلبات، {{count}} طلباً بانتظار قرارك",
-    "sitterRequestsBadge_other": "الطلبات، {{count}} طلب بانتظار قرارك"
+    "sitterRequestsBadge_other": "الطلبات، {{count}} طلب بانتظار قرارك",
+    "notifications": "الإشعارات",
+    "notificationsUnseen_zero": "الإشعارات، {{count}} غير مطّلع عليها",
+    "notificationsUnseen_one": "الإشعارات، {{count}} غير مطّلع عليها",
+    "notificationsUnseen_two": "الإشعارات، {{count}} غير مطّلع عليها",
+    "notificationsUnseen_few": "الإشعارات، {{count}} غير مطّلع عليها",
+    "notificationsUnseen_many": "الإشعارات، {{count}} غير مطّلع عليها",
+    "notificationsUnseen_other": "الإشعارات، {{count}} غير مطّلع عليها"
   },
   "home": {
     "draft": {
@@ -1531,7 +1538,16 @@
     "opportunities_two": "طلبان منشوران يطابقان ملفك",
     "opportunities_few": "{{count}} طلبات منشورة تطابق ملفك",
     "opportunities_many": "{{count}} طلبًا منشورًا يطابق ملفك",
-    "opportunities_other": "{{count}} طلب منشور يطابق ملفك"
+    "opportunities_other": "{{count}} طلب منشور يطابق ملفك",
+    "title": "الإشعارات",
+    "close": "إغلاق الإشعارات",
+    "bell": "الإشعارات",
+    "bellUnseen_zero": "الإشعارات، {{count}} غير مطّلع عليها",
+    "bellUnseen_one": "الإشعارات، {{count}} غير مطّلع عليها",
+    "bellUnseen_two": "الإشعارات، {{count}} غير مطّلع عليها",
+    "bellUnseen_few": "الإشعارات، {{count}} غير مطّلع عليها",
+    "bellUnseen_many": "الإشعارات، {{count}} غير مطّلع عليها",
+    "bellUnseen_other": "الإشعارات، {{count}} غير مطّلع عليها"
   },
   "account": {
     "title": "الحساب",

@@ -69,7 +69,7 @@ export default function WorkspaceNav({
         {active >= 0 && (
           <span
             aria-hidden="true"
-            className="absolute inset-y-1.5 start-1.5 rounded-full bg-primary-soft transition-transform duration-300 ease-move motion-reduce:transition-none"
+            className="absolute inset-y-1.5 start-1.5 rounded-full bg-primary transition-transform duration-300 ease-move motion-reduce:transition-none"
             style={{
               width: `calc((100% - 0.75rem) / ${count})`,
               /* Logical direction: in Arabic the bar runs right to left, so the
@@ -89,9 +89,10 @@ export default function WorkspaceNav({
                 aria-label={badge > 0 && badgeLabelKey ? t(badgeLabelKey, { count: badge }) : t(labelKey)}
                 className={cn(
                   /* 48px: above the ~44px ETHALA floor (§17). */
-                  "relative flex min-h-12 items-center justify-center rounded-full transition-colors duration-150",
+                  "relative flex min-h-12 items-center justify-center rounded-full transition-colors duration-200",
                   "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring",
-                  isActive ? "text-primary" : "text-muted-foreground active:text-foreground",
+                  /* Navigation 2026: deep-green selection, its icon white; the others deep green. */
+                  isActive ? "text-primary-foreground" : "text-primary/80 active:text-primary",
                 )}
               >
                 <span className="relative">

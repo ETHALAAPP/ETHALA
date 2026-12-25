@@ -2,36 +2,22 @@ import { useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useNavigationType, useParams, useSearchParams } from "react-router-dom";
-import {
-  BellRing,
-  CalendarClock,
-  HandHeart,
-  Megaphone,
-  CircleCheck,
-  CircleX,
-  Inbox,
-  MessageCircle,
-  MessageCircleQuestion,
-  MessagesSquare,
-} from "lucide-react";
+import { MessagesSquare } from "lucide-react";
 
 import AnimalPicture from "@/components/illustrations/AnimalPicture";
 import EmptyState from "@/components/shared/EmptyState";
-import Segmented, { SegmentPanel } from "@/components/shared/Segmented";
 import { LIST_GROUP, REGISTER_ROW } from "@/components/shared/register";
 import { Button } from "@/components/ui/button";
 import { lastMessage, unreadCount, type Conversation, type ConversationSide } from "@/data/conversations";
-import { notificationsFor, type LocalNotification } from "@/data/notifications";
-import { MESSAGES_PATH, MESSAGES_TABS, messagesPath, messagesTabFrom, type MessagesTab } from "@/data/navigation";
+import { MESSAGES_PATH, NOTIFICATIONS_PATH } from "@/data/navigation";
 import { conversationsOf, findConversation, sitterNameFor } from "@/data/repository";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useIsWide } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
-import { markNotificationsSeen, unseenCount, useSeenNotifications } from "@/lib/notifications-seen";
-import { useScreenView } from "@/hooks/use-screen-view";
+import { requestNotificationPanel } from "@/lib/notification-panel";
 import { useDemo } from "@/state/demo/context";
-import { initialsOf, isolate } from "@/utils/format";
-import { formatDate, formatRelativeTime } from "@/utils/dates";
+import { initialsOf } from "@/utils/format";
+import { formatRelativeTime } from "@/utils/dates";
 
 import MessageThread, { ConversationPane } from "./MessageThread";
 
@@ -52,11 +38,9 @@ const LAST_OPENED = "ethala.messages.lastOpened";
  * and it means only "this space has not opened it since the other side wrote".
  * There is no read receipt anywhere: nothing here could know.
  *
- * THE VIEW IS IN THE ADDRESS (1.6, NAV-03): `?tab=notifications`. In 1.5 the
- * choice lived in this component's state, so opening a notification and
- * coming Back — by the thread's Back control or the browser's — landed on
- * Conversations. Switching view REPLACES the entry, so Back never walks
- * through every view the person looked at.
+ * Navigation 2026: conversations only. Notifications have their own door —
+ * the header's bell from md, the bar's Notifications tab on a phone. The old
+ * address of the second view, `/messages?tab=notifications`, is sent there.
  */
 export default function Messages() {
   const { t } = useTranslation();
@@ -66,30 +50,31 @@ export default function Messages() {
   const navigate = useNavigate();
   const side: ConversationSide = state.activeWorkspace;
   const [params] = useSearchParams();
-  const showView = useScreenView();
-  const seen = useSeenNotifications();
   const open = Boolean(id || sitterId);
-  /* An open conversation is a Conversations view; its address carries no tab. */
-  const tab: MessagesTab = open ? "conversations" : messagesTabFrom(params);
-  const setTab = (next: MessagesTab) => {
-    if (open) navigate(messagesPath(next), { replace: true, state: { inPlace: true } });
-    else if (next === "notifications") showView(next, `?tab=${next}`);
-    else showView("", "");
-  };
+  const legacyNotifications = !open && params.get("tab") === "notifications";
+
+  useEffect(() => {
+    if (!legacyNotifications) return;
+    if (window.matchMedia("(min-width: 768px)").matches) {
+      navigate(MESSAGES_PATH, { replace: true });
+      requestNotificationPanel();
+    } else {
+      navigate(NOTIFICATIONS_PATH, { replace: true });
+    }
+  }, [legacyNotifications, navigate]);
 
   /* Below 1024 px a conversation is a screen of its own (D05). */
   if (open && !wide) return <MessageThread />;
 
   const conversations = conversationsOf(state, side);
-  const notifications = notificationsFor(state, side);
   /* Side by side once there is something to put beside the list — a
      conversation, or the door to a first one from a profile. */
-  const split = wide && tab === "conversations" && (conversations.length > 0 || open);
+  const split = wide && (conversations.length > 0 || open);
   const selected = id ?? null;
   const paneKey = side === "owner" ? sitterId ?? findConversation(state, id)?.sitterId ?? id : id;
 
   return (
-    <div className={cn("container pb-10 md:pb-16", split && "lg:pb-8")}>
+    <div className={cn("container pb-10 pt-3 md:pb-16 md:pt-6", split && "lg:pb-8")}>
       {!open && (
         <Helmet>
           <title>
@@ -101,47 +86,22 @@ export default function Messages() {
 
       <div className={cn("mx-auto", split ? "max-w-[1180px]" : "max-w-[720px]")}>
         <h1 className="sr-only">{t("messages.title")}</h1>
-        <div className="workspace-tabs">
-          <Segmented
-            stretch
-            idPrefix="messages"
-            label={t("messages.title")}
-            value={tab}
-            onChange={setTab}
-            items={MESSAGES_TABS.map((key) => {
-              const count = key === "conversations" ? conversations.filter((c) => unreadCount(c, side) > 0).length : unseenCount(seen, side, notifications);
-              return {
-                key,
-                label: t(`messages.tabs.${key}`),
-                count,
-                countLabel: t(key === "conversations" ? "messages.tabs.unreadCount" : "messages.tabs.notificationCount", { count }),
-              };
-            })}
-          />
-        </div>
-
-        <SegmentPanel idPrefix="messages" activeKey={tab} className="mt-2">
-          {split ? (
-            <div className="grid grid-cols-[21rem_minmax(0,1fr)] items-start gap-6 xl:grid-cols-[23rem_minmax(0,1fr)] xl:gap-8">
-              <div className="min-w-0">
-                <ConversationList conversations={conversations} side={side} selected={selected} rail />
-              </div>
-              <div className="sticky top-[10.125rem] h-[calc(100dvh-15.5rem)] max-h-[54rem] min-h-[28rem]">
-                {/* One pane per person: choosing another row remounts it, so a
-                    draft, an error or a retry never follows into another
-                    conversation; an owner's first message (/to/:sitter →
-                    /:id) keeps the same person, the same pane and its focus. */}
-                {open ? <ConversationPane key={paneKey} /> : <PanePrompt />}
-              </div>
+        {split ? (
+          <div className="grid grid-cols-[21rem_minmax(0,1fr)] items-start gap-6 xl:grid-cols-[23rem_minmax(0,1fr)] xl:gap-8">
+            <div className="min-w-0">
+              <ConversationList conversations={conversations} side={side} selected={selected} rail />
             </div>
-          ) : tab === "conversations" ? (
-            <>
-              <ConversationList conversations={conversations} side={side} selected={null} rail={false} />
-            </>
-          ) : (
-            <NotificationList items={notifications} side={side} />
-          )}
-        </SegmentPanel>
+            <div className="sticky top-[calc(var(--header-height)+1.5rem)] h-[calc(100dvh-var(--header-height)-3rem)] max-h-[54rem] min-h-[28rem]">
+              {/* One pane per person: choosing another row remounts it, so a
+                  draft, an error or a retry never follows into another
+                  conversation; an owner's first message (/to/:sitter →
+                  /:id) keeps the same person, the same pane and its focus. */}
+              {open ? <ConversationPane key={paneKey} /> : <PanePrompt />}
+            </div>
+          </div>
+        ) : (
+          <ConversationList conversations={conversations} side={side} selected={null} rail={false} />
+        )}
       </div>
     </div>
   );
@@ -293,77 +253,5 @@ function ConversationList({
         );
       })}
     </ul>
-  );
-}
-
-const NOTIFICATION_ICON: Record<LocalNotification["kind"], typeof Inbox> = {
-  message: MessageCircle,
-  question: MessageCircleQuestion,
-  incoming: Inbox,
-  decision: CircleCheck,
-  proposal: HandHeart,
-  proposalDecision: CircleCheck,
-  cancelled: CircleX,
-  reminder: CalendarClock,
-  opportunities: Megaphone,
-};
-
-function NotificationList({ items, side }: { items: LocalNotification[]; side: ConversationSide }) {
-  const { t } = useTranslation();
-  const lng = useAppLocale();
-  /* Looking at the list is checking it: the counts on this tab and on
-     Messages drop, as on a social network. The rows stay. */
-  useEffect(() => {
-    markNotificationsSeen(side, items);
-  }, [side, items]);
-
-  return (
-    <>
-      <p className="mb-3 flex items-start gap-2 px-1 text-sm text-muted-foreground">
-        <BellRing className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        <span>
-          <Link to="/settings/notifications" className="font-semibold text-primary underline underline-offset-4">
-            {t("notifications.preferences")}
-          </Link>
-        </span>
-      </p>
-      {items.length === 0 ? (
-        <EmptyState icon={BellRing} title={t("notifications.empty.title")} body={t("notifications.empty.body")} />
-      ) : (
-        <ul role="list" className={LIST_GROUP}>
-          {items.map((n) => {
-            const Icon = n.tone === "positive" ? CircleCheck : n.tone === "ended" ? CircleX : NOTIFICATION_ICON[n.kind];
-            /* People's and animals' names are isolated: a Latin name inside
-               an Arabic sentence (or the reverse) keeps its own direction
-               and never reorders the words around it. */
-            const named = Object.fromEntries(
-              Object.entries(n.text.values).map(([k, v]) => [k, typeof v === "string" && (k === "name" || k === "pet") ? isolate(v) : v]),
-            );
-            const values = n.kind === "reminder" ? { ...named, date: formatDate(String(n.text.values.date), lng) } : named;
-            return (
-              <li key={n.id}>
-                <Link to={n.to} className={REGISTER_ROW}>
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "flex size-10 shrink-0 items-center justify-center rounded-full",
-                      n.tone === "positive" ? "bg-success/10 text-success" : n.tone === "ended" ? "bg-secondary text-muted-foreground" : "bg-primary-soft text-primary",
-                    )}
-                  >
-                    <Icon className="size-5" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-ui font-medium text-foreground">{t(n.text.key, values)}</span>
-                    <span className="mt-0.5 block text-caption text-muted-foreground">
-                      {n.kind === "opportunities" || n.kind === "reminder" ? t("notifications.today") : formatRelativeTime(n.at, lng)}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </>
   );
 }

@@ -65,7 +65,10 @@
     "ownerRequestsBadge_one": "Requests, {{count}} question waiting for your answer",
     "ownerRequestsBadge_other": "Requests, {{count}} questions waiting for your answer",
     "sitterRequestsBadge_one": "Requests, {{count}} request waiting for your decision",
-    "sitterRequestsBadge_other": "Requests, {{count}} requests waiting for your decision"
+    "sitterRequestsBadge_other": "Requests, {{count}} requests waiting for your decision",
+    "notifications": "Notifications",
+    "notificationsUnseen_one": "Notifications, {{count}} unseen",
+    "notificationsUnseen_other": "Notifications, {{count}} unseen"
   },
   "home": {
     "draft": {
@@ -1448,7 +1451,12 @@
     "withdrawn": "{{name}} withdrew the request for {{pet}}",
     "reminder": "Care for {{pet}} starts on {{date}}",
     "opportunities_one": "{{count}} published request matches your profile",
-    "opportunities_other": "{{count}} published requests match your profile"
+    "opportunities_other": "{{count}} published requests match your profile",
+    "title": "Notifications",
+    "close": "Close notifications",
+    "bell": "Notifications",
+    "bellUnseen_one": "Notifications, {{count}} unseen",
+    "bellUnseen_other": "Notifications, {{count}} unseen"
   },
   "account": {
     "title": "Account",

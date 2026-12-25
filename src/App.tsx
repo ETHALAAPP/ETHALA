@@ -29,6 +29,7 @@ const Help = lazy(() => import("@/pages/Help"));
 const Settings = lazy(() => import("@/pages/Settings"));
 const Account = lazy(() => import("@/pages/Account"));
 const Messages = lazy(() => import("@/pages/Messages"));
+const Notifications = lazy(() => import("@/pages/Notifications"));
 const Welcome = lazy(() => import("@/pages/onboarding/Welcome"));
 const Start = lazy(() => import("@/pages/onboarding/Start"));
 const registerScreen = (name: "RegisterStart" | "RegisterStepScreen" | "Login") =>
@@ -313,6 +314,7 @@ const App = () => {
                   conversation keeps its own address; from 1024 px it opens
                   beside the list, below that it is a screen of its own drawn
                   without the shell (ETHALA 1.5, D05 — see Layout). */}
+              <Route path="/notifications" element={<Notifications />} />
               <Route path="/messages" element={<Messages />} />
               <Route path="/messages/:id" element={<Messages />} />
               <Route path="/messages/to/:sitterId" element={<Messages />} />

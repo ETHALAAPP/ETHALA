@@ -2,7 +2,8 @@ import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { bookingOrigin } from "@/data/booking-animal";
-import { Plus } from "lucide-react";
+import { Compass, Plus } from "lucide-react";
+import { PawOutline } from "@/components/icons/ethala-icons";
 
 import OwnerExplore from "@/components/explore/OwnerExplore";
 import { AnimalPortrait } from "@/components/illustrations/animals";
@@ -68,7 +69,7 @@ export default function Index() {
             label={t("nav.home")}
             value={view}
             onChange={setView}
-            items={HOME_VIEWS.map((key) => ({ key, label: t(`home.views.${key}`) }))}
+            items={HOME_VIEWS.map((key) => ({ key, label: t(`home.views.${key}`), icon: key === "animals" ? PawOutline : Compass }))}
           />
         </div>
         <SegmentPanel idPrefix="home" activeKey={view}>

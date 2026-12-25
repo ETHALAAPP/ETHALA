@@ -159,6 +159,14 @@
     /* Shadow tint: shadows are the ink, not black. */
     --shadow: 170 30% 12%;
 
+    /* ETHALA yellow (navigation 2026): the selection mark — the sliding
+       underline of the header and of the secondary tabs, the dot on the
+       bell. About 2:1 on white, so it is never the only cue: the current
+       place is also bolder and named `aria-current` / `aria-selected`.
+       Never a fill for text, never an action. */
+    --highlight: 38 89% 54.5%;          /* #F2A624 */
+    --highlight-foreground: 167 16% 11%;
+
     --radius: 0.875rem;                 /* 14px — see the scale in tailwind.config.ts */
 
     /* The browser chrome colour (meta theme-color) follows --background. */
@@ -167,8 +175,10 @@
   /* OWNER — warm beige ground, cream surfaces, warm hairlines and shadow. */
   [data-space="owner"] {
     --background: 33 61% 90%;           /* #F5E7D6 */
-    --card: 32.3 100% 97.5%;            /* #FFF9F2, exact */
-    --popover: 32 100% 97%;
+    /* Navigation 2026: the beige and the sage are the spaces' identity —
+       their grounds — and every surface on them is neutral white. */
+    --card: 0 0% 100%;
+    --popover: 0 0% 100%;
     --secondary: 31 52% 92%;            /* #F6EADC */
     --secondary-hover: 31 45% 87%;
     --muted: 32 60% 94%;
@@ -182,8 +192,8 @@
   /* SITTER — pastel sage ground, near-white surfaces, cool hairlines. */
   [data-space="sitter"] {
     --background: 153 24% 91%;          /* #E3EEE9 */
-    --card: 150 33% 98%;                /* #F7FBF9 */
-    --popover: 150 33% 98%;
+    --card: 0 0% 100%;                  /* neutral white (navigation 2026) */
+    --popover: 0 0% 100%;
     --secondary: 152 22% 92%;           /* #E6EFEA */
     --secondary-hover: 152 18% 86%;
     --muted: 150 22% 95%;
@@ -420,18 +430,21 @@
      would otherwise keep reserving room it no longer occupies. */
   /* `--tabs-height`: a screen's secondary bar (`.workspace-tabs`), its 52px
      control with 4px above and 8px (12px from md) below. */
+  /* Navigation 2026: on a phone the secondary bar is the 52px pill with
+     its insets; from md it is its own 50px row of
+     words under the 60px header. */
   .workspace-shell { --header-height: 3.25rem; --tabs-height: 4rem; --nav-space: 0px; padding-top: var(--header-height); }
   @media (min-width: 768px) {
-    .workspace-shell { --header-height: 4rem; --tabs-height: 4.25rem; }
+    .workspace-shell { --header-height: 3.75rem; --tabs-height: 3.875rem; }
   }
-  /* Phones: a top bar with nothing to hold (no Back, no sign-in, no
-     Compte door — the lockup and the space badge are desktop-only) takes no
-     room at all; the page starts at the top edge, below the safe area. */
+  /* Phones: a top bar with nothing to hold (no Back, no sign-in, no bell,
+     no Compte door — the lockup and the space's signature are desktop-only)
+     takes no room at all; the page starts at the top edge. */
   @media (max-width: 767.98px) {
-    .workspace-shell:not(:has(> header :is(a, button):not(nav *))) {
+    .workspace-shell:not(:has(> header :is(a, button):not(nav *, [data-desktop-only], [data-desktop-only] *))) {
       --header-height: max(.25rem, env(safe-area-inset-top, 0px));
     }
-    .workspace-shell:not(:has(> header :is(a, button):not(nav *))) > header {
+    .workspace-shell:not(:has(> header :is(a, button):not(nav *, [data-desktop-only], [data-desktop-only] *))) > header {
       display: none;
     }
   }
@@ -445,6 +458,7 @@
   /* ETHALA 1.6: the phone's navigation is its floating pill and nothing
      else — no full-width fixed row, no band, no safe-area strip under it. */
   .workspace-bar { bottom: max(.5rem, env(safe-area-inset-bottom)); }
+  /* Its selection is deep green; a count on it keeps a white ring. */
 
   /* WORKSPACE CHROME (ETHALA 1.6) — a top bar (`chrome-bar`) or a pinned
      bottom dock (`chrome-dock`) is a transparent row: no full-width surface,
@@ -468,7 +482,7 @@
   }
   html:has(.workspace-tabs) { scroll-padding-top: 7.75rem; }
   @media (min-width: 768px) {
-    html:has(.workspace-tabs) { scroll-padding-top: 8.75rem; }
+    html:has(.workspace-tabs) { scroll-padding-top: 8.375rem; }
   }
   /* Reserve the 52px control and its insets. A transformed page would
      otherwise become the containing block for the fixed bar on arrival. */
@@ -476,18 +490,234 @@
     padding-top: var(--tabs-height);
     animation: none;
   }
-  /* ETHALA 1.6: the views bar is its control and nothing else — no
-     full-width fixed row around it. The fixed box is the capsule's own box,
-     centred under the header; the page scrolls freely on either side. */
+  /* SEGMENTED INDICATOR — one shape per context, from one measurement
+     (`Segmented` writes --seg-x/-w for the tab, --seg-lx/-lw for its label).
+     The default is the soft capsule under the whole tab. */
+  .seg-indicator {
+    position: absolute;
+    inset-block: .25rem;
+    left: 0;
+    z-index: -1;
+    border-radius: 9999px;
+    background: hsl(var(--primary-soft));
+    width: var(--seg-w);
+    transform: translateX(var(--seg-x));
+    transition-property: transform, width, background-color;
+    transition-duration: var(--motion-panel);
+    transition-timing-function: var(--ease-move);
+  }
+  .seg-indicator[data-instant] { transition: none; }
+  .seg-icon { display: none; }
+
+  /* THE HEADER (navigation 2026). Phone: the transparent chrome row (Back,
+     the bell). From md: one continuous bar across the screen — white at
+     88 %, the page blurring under it, a hairline below; no shadow, no
+     capsule. It takes pointer input itself: nothing passes through to the
+     page under a bar that is drawn. */
+  @media (min-width: 768px) {
+    .chrome-bar.app-header {
+      pointer-events: auto;
+      background-color: rgb(255 255 255 / .88);
+      -webkit-backdrop-filter: saturate(1.6) blur(20px);
+      backdrop-filter: saturate(1.6) blur(20px);
+      box-shadow: inset 0 -1px 0 hsl(var(--foreground) / .08);
+    }
+  }
+  /* The current destination's underline: 3px, ends softly rounded, on the
+     bar's bottom edge, sliding (never bouncing) between tabs. */
+  .header-underline {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    border-radius: 2px;
+    background: hsl(var(--highlight));
+    width: var(--u-w);
+    transform: translateX(var(--u-x));
+    transition: transform var(--motion-panel) var(--ease-move), width var(--motion-panel) var(--ease-move), opacity var(--motion-fade) ease-out;
+  }
+  .header-underline[data-instant] { transition: opacity var(--motion-fade) ease-out; }
+  .header-underline[data-hidden] { opacity: 0; }
+
+  /* The space's signature: its pictogram, and a quiet label on hover. */
+  .space-tip {
+    position: absolute;
+    top: calc(100% + .375rem);
+    inset-inline-end: 0;
+    white-space: nowrap;
+    border-radius: .625rem;
+    padding: .375rem .625rem;
+    font-size: .8125rem;
+    font-weight: 500;
+    color: hsl(var(--primary-foreground));
+    background: hsl(var(--primary));
+    opacity: 0;
+    transform: translateY(-2px);
+    pointer-events: none;
+    transition: opacity 150ms ease-out, transform 150ms ease-out;
+  }
+  .space-signature:hover .space-tip {
+    opacity: 1;
+    transform: none;
+    transition-delay: 350ms;
+  }
+
+  /* THE BELL'S PANEL. It is drawn over the bell, its corner on the bell's
+     corner, and clipped to the bell's circle (--bell) when closed; opening
+     transitions the clip to the whole panel while the screen behind blurs.
+     Closing reverses every property, so it folds back into the bell. */
+  .notif-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    background-color: hsl(var(--foreground) / 0);
+    -webkit-backdrop-filter: blur(0px);
+    backdrop-filter: blur(0px);
+    transition: backdrop-filter 260ms ease-out, -webkit-backdrop-filter 260ms ease-out, background-color 260ms ease-out;
+  }
+  .notif-scrim[data-shown] {
+    background-color: hsl(var(--foreground) / .14);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    transition-duration: 380ms;
+  }
+  .notif-frame {
+    position: fixed;
+    z-index: 71;
+    display: flex;
+    flex-direction: column;
+    filter: drop-shadow(0 10px 28px hsl(var(--shadow) / 0));
+    transition: filter 300ms ease-out;
+  }
+  .notif-frame[data-shown] { filter: drop-shadow(0 18px 40px hsl(var(--shadow) / .24)); }
+  .notif-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-height: inherit;
+    overflow: hidden;
+    background: hsl(var(--card));
+    border-radius: 1.5rem;
+    clip-path: inset(0 0 calc(100% - var(--bell)) calc(100% - var(--bell)) round calc(var(--bell) / 2));
+    transition: clip-path 280ms var(--ease-move);
+  }
+  .notif-panel[data-side="left"] {
+    clip-path: inset(0 calc(100% - var(--bell)) calc(100% - var(--bell)) 0 round calc(var(--bell) / 2));
+  }
+  .notif-panel[data-shown],
+  .notif-panel[data-shown][data-side="left"] {
+    clip-path: inset(0 0 0 0 round 1.5rem);
+    transition-duration: 420ms;
+  }
+  .notif-panel:focus { outline: none; }
+  .notif-content { opacity: 0; transition: opacity 120ms ease-out; }
+  .notif-panel[data-shown] .notif-content { opacity: 1; transition: opacity 220ms ease-out 120ms; }
+  .notif-bell-glyph { opacity: 1; transition: opacity 160ms ease-out 120ms; }
+  .notif-close-glyph { opacity: 0; transform: rotate(-60deg) scale(.6); transition: opacity 140ms ease-out, transform 200ms var(--ease-move); }
+  .notif-panel[data-shown] .notif-bell-glyph { opacity: 0; transition-delay: 0ms; transition-duration: 120ms; }
+  .notif-panel[data-shown] .notif-close-glyph { opacity: 1; transform: none; transition-delay: 100ms; transition-duration: 220ms, 320ms; }
+
+  /* THE SECONDARY BAR (navigation 2026).
+     Phone: the control and nothing else — a white pill of icons, centred at
+     the top, one width for every screen; the page scrolls freely on either
+     side.
+     md+: a full-width row directly under the header, painted with the
+     space's own ground and its zellige (fixed, so it lines up with the
+     body's layers and reads as no band at all at rest), holding the words
+     and the yellow underline; content scrolls away under it. */
   .workspace-tabs {
     position: fixed;
     z-index: 30;
     inset-inline: 0;
     top: calc(var(--header-height) + .25rem);
-    width: min(100% - 2rem, 22rem);
+    width: fit-content;
+    max-width: calc(100% - 2rem);
     margin-inline: auto;
   }
   .workspace-tabs > :is([role="tablist"], a) { width: 100%; }
+  @media (max-width: 767.98px) {
+    /* One width for every icon bar (two views or three), so moving between
+       Accueil and Demandes keeps the pill still and only its icons change
+       (their crossfade: profile-motion.css, `tab-subnav`). */
+    .workspace-tabs:has(> [data-icons]) { width: min(100% - 2rem, 15rem); }
+    .workspace-tabs [data-icons] { grid-auto-columns: minmax(0, 1fr); }
+    .workspace-tabs [data-icons] [role="tab"] { padding-inline: 0; }
+    .workspace-tabs [data-icons] .seg-label {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip-path: inset(50%); white-space: nowrap;
+    }
+    .workspace-tabs [data-icons] .seg-icon { display: block; }
+    .workspace-tabs [data-icons] [data-seg-count] {
+      position: absolute; top: .3125rem; inset-inline-end: .3125rem;
+      height: 1.125rem; min-width: 1.125rem; padding-inline: .25rem;
+      font-size: .6875rem; line-height: 1;
+      box-shadow: 0 0 0 2px hsl(var(--card));
+    }
+    /* The phone's selection: deep green, the icon white on it. */
+    .workspace-tabs .seg-indicator { background: hsl(var(--primary)); }
+    .workspace-tabs [role="tab"],
+    .workspace-tabs [role="tab"]:hover { color: hsl(var(--primary)); }
+    .workspace-tabs [role="tab"][aria-selected="true"] { color: hsl(var(--primary-foreground)); }
+  }
+  @media (min-width: 768px) {
+    .workspace-tabs {
+      isolation: isolate;
+      top: var(--header-height);
+      width: auto;
+      max-width: none;
+      height: 3.125rem;
+      display: flex;
+      justify-content: center;
+      background-color: hsl(var(--background));
+      transition: background-color var(--motion-panel) ease;
+    }
+    .workspace-tabs::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-repeat: repeat;
+      background-size: var(--zellige-size) var(--zellige-size);
+      background-position: 0 0;
+      background-attachment: fixed;
+      opacity: var(--zellige-opacity);
+    }
+    [data-space="owner"] .workspace-tabs::before { background-image: var(--zellige-owner); }
+    [data-space="sitter"] .workspace-tabs::before { background-image: var(--zellige-sitter); }
+    .workspace-tabs > :is([role="tablist"], a) { width: auto; }
+    .workspace-tabs > [role="tablist"] {
+      height: 100%;
+      gap: 1.75rem;
+      padding: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      overflow: visible;
+    }
+    .workspace-tabs [role="tab"] {
+      height: 100%;
+      padding-inline: .125rem;
+      border-radius: 0;
+      font-size: .9375rem;
+      background: none;
+      color: hsl(var(--primary) / .72);
+      transition: color var(--motion-fade) ease-out;
+    }
+    .workspace-tabs [role="tab"]:hover,
+    .workspace-tabs [role="tab"][aria-selected="true"] { color: hsl(var(--primary)); }
+    /* Icon before the words, as in the header. */
+    .workspace-tabs .seg-icon { display: block; width: 1.25rem; height: 1.25rem; }
+    .workspace-tabs [role="tab"]:has(.seg-icon) { gap: .5rem; }
+    .workspace-tabs [role="tab"]:focus-visible { box-shadow: none; outline: 3px solid hsl(var(--ring)); outline-offset: -3px; border-radius: .5rem; }
+    .workspace-tabs .seg-indicator {
+      inset-block: auto 0;
+      height: 3px;
+      border-radius: 2px;
+      background: hsl(var(--highlight));
+      width: var(--seg-lw);
+      transform: translateX(var(--seg-lx));
+    }
+  }
 
   /* The sitter profile's pinned price-and-action bar, which exists below lg
      (ETHALA 1.5: from 1024 px the « Votre demande » panel replaces it). */
@@ -556,44 +786,6 @@
 .expanding-button[data-open="false"] {
   grid-template-columns: auto 0fr;
 }
-/* The header's ETHALA lockup (navigation 2026): shown on the two Accueil
-   screens from md, folded and faded everywhere else — the same grid-track
-   motion as the label reveal, so the space badge beside it slides rather
-   than jumps. Phones never draw it. */
-.header-brand { display: none; }
-@media (min-width: 768px) {
-  .header-brand {
-    display: grid;
-    grid-template-columns: 1fr;
-    margin-inline-end: 0;
-    opacity: 1;
-    transition: grid-template-columns var(--motion-reveal) var(--ease-move), margin var(--motion-reveal) var(--ease-move), opacity var(--motion-fade) ease-out, visibility 0s;
-  }
-  .header-brand > * { min-width: 0; overflow: hidden; }
-  .header-brand[data-shown="false"] {
-    grid-template-columns: 0fr;
-    margin-inline-end: -0.5rem;
-    opacity: 0;
-    visibility: hidden;
-    transition-delay: 0s, 0s, 0s, var(--motion-reveal);
-  }
-}
-
-/* The desktop tabs (navigation 2026): icons at rest, a label folding open
-   on hover or keyboard focus — the Back button's track and timing — inside
-   the tab's fixed footprint, so the bar and the other icons never move. */
-.nav-tab-reveal {
-  display: inline-grid;
-  align-items: center;
-  grid-template-columns: auto 1fr;
-  transition: grid-template-columns var(--motion-reveal) var(--ease-move);
-}
-.nav-tab-label { opacity: 1; transition: opacity var(--motion-reveal) ease-out; }
-@media (hover: hover) and (pointer: fine) {
-  .nav-tab:not(:hover, :focus-visible) .nav-tab-reveal { grid-template-columns: auto 0fr; }
-  .nav-tab:not(:hover, :focus-visible) .nav-tab-label { opacity: 0; }
-}
-
 /* Phones: the arrow alone, the name stays in `aria-label` (navigation 2026).
    A keyboard still opens the label, like everywhere else. */
 @media (max-width: 767.98px) {
