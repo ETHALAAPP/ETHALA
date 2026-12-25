@@ -9,7 +9,8 @@ import type { ExploreDisplay } from "@/components/explore/ExploreBar";
 import { usePlaceLabel } from "@/components/explore/explore-format";
 import Explorer from "@/components/explore/Explorer";
 import ExploreSheet from "@/components/explore/ExploreSheet";
-import LocationSheet from "@/components/explore/LocationSheet";
+import { FilterSection, PlaceSection } from "@/components/explore/FilterPanel";
+import { givenPlace, samePlace, useSections, type Place } from "@/components/explore/place-draft";
 import { bboxFromParam, bboxToParam, type Bbox } from "@/components/explore/map-support";
 import { inArea } from "@/components/explore/zones";
 import { pointWilaya, publicPoint, type LocationPoint } from "@/data/location";
@@ -46,10 +47,6 @@ import { useDemo } from "@/state/demo/context";
 import { formatDateRange, toISODate, today } from "@/utils/dates";
 
 const ANY = "any";
-
-/** What the Filters badge counts: the sheet's filters, and « Toutes les
-    demandes » when it replaces the default « Pour vous ». */
-const filtersSet = (c: FeedCriteria) => feedFilterCount(c) + (c.tab === "all" ? 1 : 0);
 
 type Item = FeedEntry & { id: string };
 const placed = (item: Item) => item.post;
@@ -107,18 +104,20 @@ export default function SitterFeed() {
     );
   };
 
-  /* Ordered from the device (asked this visit), a zone chosen, or the
-     profile's own zone. */
-  const origin = useMemo(() => {
-    if (manualPoint) return { wilayaCode: pointWilaya(manualPoint), communeCode: null, point: manualPoint };
-    if (criteria.near && point) return { wilayaCode: pointWilaya(point), communeCode: null, point };
-    if (criteria.wilaya || criteria.commune) return { wilayaCode: criteria.wilaya, communeCode: criteria.commune, publicLocation: { mode: "administrative" as const } };
-    return profile ? { wilayaCode: profile.wilayaCode || null, communeCode: profile.communeCode || null, publicLocation: profile.publicLocation } : null;
-  }, [criteria.near, criteria.wilaya, criteria.commune, point, profile, manualPoint]);
-
+  /* One search, for what the page shows and for what the panel's draft would
+     show (« Afficher n résultats »). */
+  const run = (c: FeedCriteria, chosen: LocationPoint | null) => {
+    if (!profile) return { entries: [], counts: { forYou: 0, all: 0 } };
+    const mp = c.near || c.wilaya || c.commune ? null : chosen;
+    const from = mp ? { wilayaCode: pointWilaya(mp), communeCode: null, point: mp }
+      : c.near && point ? { wilayaCode: pointWilaya(point), communeCode: null, point }
+      : c.wilaya || c.commune ? { wilayaCode: c.wilaya, communeCode: c.commune, publicLocation: { mode: "administrative" as const } }
+      : { wilayaCode: profile.wilayaCode || null, communeCode: profile.communeCode || null, publicLocation: profile.publicLocation };
+    return feedEntries(feedPosts(state), profile, mp ? usableDistance({ ...c, near: true }, null) : c, from, toISODate(today()));
+  };
   const { entries, counts } = useMemo(
-    () => (profile ? feedEntries(feedPosts(state), profile, manualPoint ? usableDistance({ ...criteria, near: true }, null) : criteria, origin, toISODate(today())) : { entries: [], counts: { forYou: 0, all: 0 } }),
-    [state, profile, criteria, origin, manualPoint],
+    () => run(criteria, manualPoint),
+    [state, profile, criteria, point, manualPoint], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const shown = useMemo<Item[]>(
     () => entries.filter((e) => inArea(area, e.post)).map((e) => ({ ...e, id: e.post.id })),
@@ -139,10 +138,21 @@ export default function SitterFeed() {
     };
   }, [placeOf, lng, t]);
 
-  /* --------------------------------------------------------------- sheets */
-  const [placeOpen, setPlaceOpen] = useState(false);
+  /* ---------------------------------------------------------------- panel */
+  /* ONE draft for the place and every criterion: the page changes only when
+     it is validated; dismissing the panel drops it. */
+  type Draft = { criteria: FeedCriteria; point: LocationPoint | null; area: Bbox | null };
+  const current = (): Draft => ({ criteria, point: manualPoint, area });
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [draft, setDraft] = useState<FeedCriteria>(criteria);
+  const [draft, setDraft] = useState<Draft>(current);
+  const sections = useSections(filtersOpen);
+  const dc = draft.criteria;
+  const draftPlace: Place = { near: dc.near, wilaya: dc.wilaya, commune: dc.commune, point: dc.near || dc.wilaya || dc.commune ? null : draft.point };
+  const draftCount = useMemo(
+    () => (filtersOpen ? run(dc, draftPlace.point ?? null).entries.filter((e) => inArea(draft.area, e.post)).length : 0),
+    [filtersOpen, draft, state, profile, point], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const edit = (patch: Partial<FeedCriteria>) => setDraft((d) => ({ ...d, criteria: { ...d.criteria, ...patch } }));
 
   if (!hasSession(state)) return <Navigate to={WELCOME_PATH} replace />;
   if (!state.sitter || !profile) return <Navigate to="/sitter/start" replace />;
@@ -151,16 +161,37 @@ export default function SitterFeed() {
   const undeclared = profile.acceptedSpecies.length === 0;
 
   const profilePlace = placeName({ wilayaCode: profile.wilayaCode, communeCode: profile.communeCode }, lng);
-  const placeLabel = manualPoint ? t("locationPicker.searchPoint") : criteria.near
-    ? t("needFlow.location.nearby")
-    : (placeName({ wilayaCode: criteria.wilaya, communeCode: criteria.commune }, lng) ?? profilePlace ?? t("explore.anyWilaya"));
+  /* The place, said only when one is chosen: the default is the profile's own zone. */
+  const placeText = (c: FeedCriteria, chosen: LocationPoint | null, a: Bbox | null) => a ? t("explore.area.chip")
+    : chosen && !c.near && !c.wilaya && !c.commune ? t("locationPicker.searchPoint")
+    : c.near ? t("needFlow.location.nearby")
+    : placeName({ wilayaCode: c.wilaya, communeCode: c.commune }, lng);
+  const placed_ = (c: FeedCriteria, chosen: LocationPoint | null, a: Bbox | null) =>
+    Boolean(a || c.near || c.wilaya || c.commune || (chosen && !c.near && !c.wilaya && !c.commune));
+  /* What the Filters badge counts: the criteria, « Toutes les demandes » when
+     it replaces the default « Pour vous », and a place other than the profile's. */
+  const activeCount = (c: FeedCriteria, chosen: LocationPoint | null, a: Bbox | null) =>
+    feedFilterCount(c) + (c.tab === "all" ? 1 : 0) + (placed_(c, chosen, a) ? 1 : 0);
   const orderFrom = criteria.near && point ? "me" : manualPoint || criteria.wilaya || criteria.commune ? "zone" : profilePlace ? "home" : null;
   const order = shown.length < 2 ? null : orderFrom;
   const widened = criteria.distance !== null || Boolean(area);
 
   const openFilters = () => {
-    setDraft(criteria);
+    setDraft(current());
     setFiltersOpen(true);
+  };
+  const canApply = !dc.near || Boolean(device);
+  const apply = () => {
+    if (!canApply) return;
+    const before: Place = { near: criteria.near, wilaya: criteria.wilaya, commune: criteria.commune, point: manualPoint };
+    const moved = !samePlace(before, draftPlace);
+    if (moved) {
+      setSearchPoint(draftPlace.point ?? null);
+      const given = givenPlace(draftPlace, device);
+      if (given) own.keep(given);
+    }
+    write({ ...dc, distance: draftPlace.point && dc.distance === "commune" ? null : dc.distance }, { area: moved ? null : draft.area });
+    setFiltersOpen(false);
   };
 
   /* §6.5: compact, useful, and never « accept more animals ». */
@@ -251,13 +282,11 @@ export default function SitterFeed() {
           describe={describe}
           icon={PawOutline}
           bar={{
-            placeLabel,
-            nearMe: criteria.near,
-            onPlace: () => setPlaceOpen(true),
-            filterCount: filtersSet(criteria),
-            onFilters: openFilters,
             countText: t("feed.count", { count: shown.length }),
+            placeText: placeText(criteria, manualPoint, area),
             order,
+            filterCount: activeCount(criteria, manualPoint, area),
+            onFilters: () => (filtersOpen ? setFiltersOpen(false) : openFilters()),
           }}
           display={display}
           area={area}
@@ -282,108 +311,149 @@ export default function SitterFeed() {
         />
       </div>
 
-      <LocationSheet
-        open={placeOpen}
-        onOpenChange={setPlaceOpen}
-        value={{ near: criteria.near, wilaya: criteria.wilaya, commune: criteria.commune, point: manualPoint }}
-        anyWilayaLabel={profilePlace ? t("feed.place.profile", { place: profilePlace }) : undefined}
-        onApply={(place, given) => {
-          setSearchPoint(place.point ?? null);
-          if (given) own.keep(given);
-          write({ ...criteria, near: place.near, wilaya: place.wilaya, commune: place.commune, distance: place.point && criteria.distance === "commune" ? null : criteria.distance }, { area: null });
-        }}
-      />
-
       <ExploreSheet
         open={filtersOpen}
         onOpenChange={setFiltersOpen}
-        title={t("explore.filters.title")}
+        title={t("explore.filters.panelTitle")}
         description={t("feed.filters.description")}
-        onApply={() => {
-          write(draft);
-          setFiltersOpen(false);
-        }}
-        onReset={() => setDraft({ ...EMPTY_FEED, near: draft.near, wilaya: draft.wilaya, commune: draft.commune })}
-        resetDisabled={filtersSet(draft) === 0}
-        applyLabel={t("feed.filters.apply")}
+        onApply={apply}
+        onReset={() => setDraft({ criteria: EMPTY_FEED, point: null, area: null })}
+        resetDisabled={activeCount(dc, draftPlace.point ?? null, draft.area) === 0}
+        applyDisabled={!canApply}
+        applyLabel={t("explore.filters.show", { count: draftCount })}
       >
-        {/* « Pour vous » / « Toutes les demandes », formerly two tabs. */}
-        <fieldset>
-          <legend id="ff-scope" className="mb-3 text-ui font-semibold text-foreground">
-            {t("feed.filters.scope")}
-          </legend>
-          <ChipGroup
-            labelledBy="ff-scope"
-            value={draft.tab}
-            onChange={(v) => setDraft({ ...draft, tab: v === "all" ? "all" : "forYou" })}
-            options={FEED_TABS.map((key) => ({ value: key, label: t(`feed.tabs.${key}`) }))}
-          />
-          <p className="mt-2 text-sm text-muted-foreground">{t(`feed.filters.scopeNote.${draft.tab}`)}</p>
-        </fieldset>
-
-        <fieldset>
-          <legend id="ff-species" className="mb-3 text-ui font-semibold text-foreground">
-            {t("explore.animal")}
-          </legend>
-          <ChipGroup
-            labelledBy="ff-species"
-            value={draft.species ?? ANY}
-            onChange={(v) => setDraft({ ...draft, species: v === ANY ? null : (v as PetCategory) })}
-            options={[
-              { value: ANY, label: t("explore.anyAnimal") },
-              ...PET_CATEGORIES.map((sp) => ({ value: sp, label: t(`species.${sp}`), icon: sp === "other" ? SPECIES_ICON.other : undefined })),
-            ]}
-          />
-        </fieldset>
-
-        <fieldset>
-          <legend id="ff-care" className="mb-3 text-ui font-semibold text-foreground">
-            {t("explore.care")}
-          </legend>
-          <ChipGroup
-            labelledBy="ff-care"
-            value={draft.care ?? ANY}
-            onChange={(v) => setDraft({ ...draft, care: v === ANY ? null : (v as CareType) })}
-            options={[{ value: ANY, label: t("explore.anyCare") }, ...CARE_TYPES.map((c) => ({ value: c, label: t(`care.${c}`) }))]}
-          />
-        </fieldset>
+        <PlaceSection
+          open={filtersOpen}
+          value={draftPlace}
+          onChange={(place) => setDraft((d) => ({
+            criteria: { ...d.criteria, near: place.near, wilaya: place.wilaya, commune: place.commune },
+            point: place.point ?? null,
+            area: null,
+          }))}
+          summary={placeText(dc, draftPlace.point ?? null, draft.area) ?? (profilePlace ? t("feed.place.profile", { place: profilePlace }) : t("explore.anyWilaya"))}
+          area={Boolean(draft.area)}
+          onClearArea={() => setDraft((d) => ({ ...d, area: null }))}
+          screenMap={{
+            leave: () => {
+              setFiltersOpen(false);
+              if (display !== "map") write(criteria, { display: "map" });
+            },
+            back: () => setFiltersOpen(true),
+          }}
+          anyWilayaLabel={profilePlace ? t("feed.place.profile", { place: profilePlace }) : t("search.brief.anyZone")}
+        />
 
         <div>
-          <DateRangeField
-            singleDay={false}
-            value={draft.dates}
-            onChange={(dates) => setDraft({ ...draft, dates })}
-            singleLabel={t("need.care.dateLabel")}
-            startLabel={t("need.care.startLabel")}
-            endLabel={t("need.care.endLabel")}
-            help={t("feed.filters.datesHelp")}
-          />
-          {draft.dates && (
-            <Button type="button" variant="ghost" size="sm" className="-ms-3 mt-2 h-11 text-muted-foreground" onClick={() => setDraft({ ...draft, dates: null })}>
-              {t("search.filters.clearDates")}
-            </Button>
-          )}
-        </div>
+          {/* « Pour vous » / « Toutes les demandes », formerly two tabs. */}
+          <FilterSection
+            title={t("feed.filters.scope")}
+            summary={t(`feed.tabs.${dc.tab}`)}
+            active={dc.tab === "all"}
+            onClear={() => edit({ tab: "forYou" })}
+            open={sections.isOpen("scope")}
+            onToggle={() => sections.toggle("scope")}
+          >
+            {(labelId) => (
+              <>
+                <ChipGroup
+                  labelledBy={labelId}
+                  value={dc.tab}
+                  onChange={(v) => edit({ tab: v === "all" ? "all" : "forYou" })}
+                  options={FEED_TABS.map((key) => ({ value: key, label: t(`feed.tabs.${key}`) }))}
+                />
+                <p className="mt-2 text-sm text-muted-foreground">{t(`feed.filters.scopeNote.${dc.tab}`)}</p>
+              </>
+            )}
+          </FilterSection>
 
-        <fieldset>
-          <legend id="ff-distance" className="mb-3 text-ui font-semibold text-foreground">
-            {t("feed.filters.distance")}
-          </legend>
-          <ChipGroup
-            labelledBy="ff-distance"
-            value={draft.distance ?? ANY}
-            onChange={(v) => setDraft({ ...draft, distance: v === ANY ? null : (v as FeedCriteria["distance"]) })}
-            options={[
-              { value: ANY, label: t("feed.distance.any") },
-              /* « Ma commune » only where a commune is known to order from. */
-              ...FEED_DISTANCES.filter((d) => d !== "commune" || communeKnown(draft, profileCommune)).map((d) => ({
-                value: d,
-                label: t(`feed.distance.${d}`),
-              })),
-            ]}
-          />
-          <p className="mt-2 text-sm text-muted-foreground">{t("feed.filters.distanceNote")}</p>
-        </fieldset>
+          <FilterSection
+            title={t("explore.animal")}
+            summary={dc.species ? t(`species.${dc.species}`) : t("explore.anyAnimal")}
+            active={dc.species !== null}
+            onClear={() => edit({ species: null })}
+            open={sections.isOpen("animal")}
+            onToggle={() => sections.toggle("animal")}
+          >
+            {(labelId) => (
+              <ChipGroup
+                labelledBy={labelId}
+                value={dc.species ?? ANY}
+                onChange={(v) => edit({ species: v === ANY ? null : (v as PetCategory) })}
+                options={[
+                  { value: ANY, label: t("explore.anyAnimal") },
+                  ...PET_CATEGORIES.map((sp) => ({ value: sp, label: t(`species.${sp}`), icon: sp === "other" ? SPECIES_ICON.other : undefined })),
+                ]}
+              />
+            )}
+          </FilterSection>
+
+          <FilterSection
+            title={t("explore.care")}
+            summary={dc.care ? t(`care.${dc.care}`) : t("explore.anyCare")}
+            active={dc.care !== null}
+            onClear={() => edit({ care: null })}
+            open={sections.isOpen("care")}
+            onToggle={() => sections.toggle("care")}
+          >
+            {(labelId) => (
+              <ChipGroup
+                labelledBy={labelId}
+                value={dc.care ?? ANY}
+                onChange={(v) => edit({ care: v === ANY ? null : (v as CareType) })}
+                options={[{ value: ANY, label: t("explore.anyCare") }, ...CARE_TYPES.map((c) => ({ value: c, label: t(`care.${c}`) }))]}
+              />
+            )}
+          </FilterSection>
+
+          <FilterSection
+            title={t("explore.filters.dates")}
+            summary={dc.dates ? formatDateRange(dc.dates, lng) : t("explore.filters.anyDates")}
+            active={dc.dates !== null}
+            onClear={() => edit({ dates: null })}
+            open={sections.isOpen("dates")}
+            onToggle={() => sections.toggle("dates")}
+          >
+            {() => (
+              <DateRangeField
+                singleDay={false}
+                value={dc.dates}
+                onChange={(dates) => edit({ dates })}
+                singleLabel={t("need.care.dateLabel")}
+                startLabel={t("need.care.startLabel")}
+                endLabel={t("need.care.endLabel")}
+                help={t("feed.filters.datesHelp")}
+              />
+            )}
+          </FilterSection>
+
+          <FilterSection
+            title={t("feed.filters.distance")}
+            summary={t(`feed.distance.${dc.distance ?? "any"}`)}
+            active={dc.distance !== null}
+            onClear={() => edit({ distance: null })}
+            open={sections.isOpen("distance")}
+            onToggle={() => sections.toggle("distance")}
+          >
+            {(labelId) => (
+              <>
+                <ChipGroup
+                  labelledBy={labelId}
+                  value={dc.distance ?? ANY}
+                  onChange={(v) => edit({ distance: v === ANY ? null : (v as FeedCriteria["distance"]) })}
+                  options={[
+                    { value: ANY, label: t("feed.distance.any") },
+                    /* « Ma commune » only where a commune is known to order from. */
+                    ...FEED_DISTANCES.filter((d) => d !== "commune" || communeKnown(dc, profileCommune)).map((d) => ({
+                      value: d,
+                      label: t(`feed.distance.${d}`),
+                    })),
+                  ]}
+                />
+                <p className="mt-2 text-sm text-muted-foreground">{t("feed.filters.distanceNote")}</p>
+              </>
+            )}
+          </FilterSection>
+        </div>
       </ExploreSheet>
     </div>
   );

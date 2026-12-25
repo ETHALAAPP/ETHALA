@@ -122,4 +122,8 @@ test("mouse notches are told apart from a trackpad stream", () => {
   /* Measured on a Windows mouse: 66.67 px per notch, legacy ±120. */
   assert.equal(classify({ deltaMode: 0, deltaY: 66.66666666666667, timeStamp: 5000, wheelDeltaY: -120 }), "notch");
   assert.equal(classify({ deltaMode: 0, deltaY: -133.33333333333334, timeStamp: 5030, wheelDeltaY: 240 }), "notch");
+  /* Measured on a Windows precision touchpad: legacy equals the delta, even
+     for a fast swipe's first, large event after a pause. */
+  assert.equal(classify({ deltaMode: 0, deltaY: -148, timeStamp: 7000, wheelDeltaY: 148 }), "trackpad");
+  assert.equal(classify({ deltaMode: 0, deltaY: 120, timeStamp: 8000, wheelDeltaY: -120 }), "trackpad");
 });

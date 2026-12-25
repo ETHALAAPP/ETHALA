@@ -1,5 +1,5 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { Bell, SlidersHorizontal, X } from "lucide-react";
+import { Bell, SlidersHorizontal } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
@@ -21,11 +21,15 @@ import NotificationList from "./NotificationList";
 const CLOSE_MS = 340;
 
 type Placement = {
+  /** Where the header ends: the blur starts there, the panel just below. */
+  below: number;
   top: number;
   width: number;
   maxHeight: number;
   /** The bell's size: the panel opens from, and folds back into, its circle. */
   bell: number;
+  /** The bell's centre, in the panel's own coordinates: what it is absorbed into. */
+  origin: [number, number];
   rtl: boolean;
   inline: number;
 };
@@ -33,13 +37,12 @@ type Placement = {
 /**
  * THE BELL (navigation 2026) — notifications, apart from Messages.
  *
- * The panel grows out of the bell itself: it is drawn over the bell, its
- * corner on the bell's corner, clipped at first to the bell's own circle with
- * the bell icon in it; the clip opens to the full panel while the screen
- * behind blurs, and the bell turns into the panel's close control in the same
- * spot. Closing — the cross, Escape, a tap outside, or following a row —
- * reverses it: the content fades, the panel folds back into the bell's circle
- * and the blur clears. Every step is a transition, so a choice made
+ * Desktop only (a phone has its Notifications tab). A popover anchored right
+ * under the bell, with no arrow: it grows out of a point right under the bell,
+ * to its whole height, and folds back into it, fading out, on closing. The
+ * bell itself never moves and stays the control: a second press closes, as
+ * do a press outside and Escape. The screen below the header blurs; the
+ * header stays sharp and usable. Every step is a transition, so a choice made
  * mid-motion reverses from where it is.
  *
  * Looking is checking (as on a social network): opening the panel marks what
@@ -66,6 +69,9 @@ export default function NotificationBell({ workspace }: { workspace: Workspace }
   const [mounted, setMounted] = useState(false);
   const [shown, setShown] = useState(false);
   const [place, setPlace] = useState<Placement | null>(null);
+  /* The bell gives the panel out, and takes it back in: a small pulse as it
+     leaves the bell, and as it arrives back. */
+  const [pulse, setPulse] = useState<"out" | "in" | null>(null);
   const timer = useRef<number>();
 
   const measure = useCallback(() => {
@@ -75,16 +81,22 @@ export default function NotificationBell({ workspace }: { workspace: Workspace }
     const rtl = getComputedStyle(bell).direction === "rtl";
     const vw = document.documentElement.clientWidth;
     const margin = 12;
-    /* The panel's corner sits on the bell's corner; it opens towards the
-       inline start, never past the screen's edge. */
-    /* `inline`: the bell's outer edge — its left in Arabic, its right otherwise. */
+    const below = bell.closest("header")?.getBoundingClientRect().bottom ?? r.bottom;
+    const top = below + 8;
+    /* The panel's end lines up with the bell's outer edge — its left in
+       Arabic, its right otherwise — and opens towards the inline start,
+       never past the screen's edge. */
     const inline = rtl ? Math.max(margin, r.left) : Math.min(vw - margin, r.right);
     const room = rtl ? vw - inline - margin : inline - margin;
+    const width = Math.min(400, room);
+    const left = rtl ? inline : inline - width;
     return {
-      top: r.top,
-      width: Math.min(400, room),
-      maxHeight: Math.max(240, window.innerHeight - r.top - 16),
+      below,
+      top,
+      width,
+      maxHeight: Math.max(240, window.innerHeight - top - 16),
       bell: r.width,
+      origin: [r.left + r.width / 2 - left, r.top + r.height / 2 - top],
       rtl,
       inline,
     } satisfies Placement;
@@ -92,6 +104,7 @@ export default function NotificationBell({ workspace }: { workspace: Workspace }
 
   const open = useCallback(() => {
     window.clearTimeout(timer.current);
+    setPulse(motionReduced() ? null : "out");
     setPlace(measure());
     setMounted(true);
     /* Two frames: the closed shape is painted before the open one, so the
@@ -101,6 +114,7 @@ export default function NotificationBell({ workspace }: { workspace: Workspace }
 
   const close = useCallback(() => {
     setShown(false);
+    setPulse(motionReduced() ? null : "in");
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setMounted(false), motionReduced() ? 0 : CLOSE_MS);
   }, []);
@@ -143,15 +157,17 @@ export default function NotificationBell({ workspace }: { workspace: Workspace }
         width: place.width,
         maxHeight: place.maxHeight,
         /* Placed by its left edge in both directions: a `right` offset
-           counts from the far side of the scrollbar's gutter, which put the
-           close control beside the bell instead of on it. */
+           counts from the far side of the scrollbar's gutter. */
         left: place.rtl ? place.inline : place.inline - place.width,
         "--bell": `${place.bell}px`,
+        "--origin": `${place.origin[0]}px ${place.origin[1]}px`,
       } as CSSProperties)
     : undefined;
 
   return (
-    <Dialog.Root open={shown} onOpenChange={(next) => (next ? open() : close())}>
+    /* Not modal: the header stays live, so the bell itself closes it (Radix
+       keeps a press on the trigger from closing and reopening it). */
+    <Dialog.Root modal={false} open={shown} onOpenChange={(next) => (next ? open() : close())}>
       <Dialog.Trigger asChild>
         <button
           ref={trigger}
@@ -159,13 +175,11 @@ export default function NotificationBell({ workspace }: { workspace: Workspace }
           /* Desktop only: a phone has the Notifications tab in its bar. */
           data-desktop-only=""
           aria-label={label}
-          /* While the panel is drawn, its own bell stands in this exact spot:
-             the real one steps aside so no blurred copy shows under the
-             veil, and the two swap in one frame when the panel is gone. */
-          style={mounted ? { opacity: 0 } : undefined}
+          data-pulse={pulse ?? undefined}
+          onAnimationEnd={(event) => { if (event.target === event.currentTarget) setPulse(null); }}
           className={cn(
-            "relative hidden size-11 shrink-0 items-center justify-center rounded-full text-primary md:inline-flex",
-            "transition-[background-color,transform] duration-200 ease-out hover:bg-primary/[0.06] active:scale-[0.97]",
+            "notif-bell relative hidden size-11 shrink-0 items-center justify-center rounded-full text-primary md:inline-flex",
+            "transition-[background-color,transform] duration-200 ease-out hover:bg-primary/[0.06] active:scale-[0.97] data-[state=open]:bg-primary/[0.08]",
             "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
           )}
         >
@@ -181,22 +195,25 @@ export default function NotificationBell({ workspace }: { workspace: Workspace }
 
       {mounted && (
         <Dialog.Portal forceMount>
-          <Dialog.Overlay forceMount className="notif-scrim" data-shown={shown || undefined} />
+          {/* The blur, under the header only. A press on it is a press
+              outside: it closes. */}
+          <div aria-hidden="true" className="notif-scrim" style={{ top: place?.below ?? 0 }} data-shown={shown || undefined} />
           <div className="notif-frame" style={style} data-shown={shown || undefined}>
             <Dialog.Content
               forceMount
               aria-describedby={undefined}
+              tabIndex={-1}
               className="notif-panel"
               data-shown={shown || undefined}
               data-side={place?.rtl ? "left" : "right"}
               onOpenAutoFocus={(event) => {
-                /* The close control stands where the bell was: focus it, so
-                   a keyboard is where it started. */
+                /* Focus the panel itself, not its first link: Tab then walks
+                   the list from the top, Escape returns to the bell. */
                 event.preventDefault();
-                (event.currentTarget as HTMLElement).querySelector<HTMLElement>("[data-notif-close]")?.focus({ preventScroll: true });
+                (event.currentTarget as HTMLElement).focus({ preventScroll: true });
               }}
             >
-              <div className="flex min-h-[var(--bell)] items-center gap-2 ps-5">
+              <div className="flex items-center gap-2 pb-1 pe-2 ps-5 pt-2">
                 <Dialog.Title className="notif-content min-w-0 flex-1 text-title font-semibold text-foreground">
                   {t("notifications.title")}
                 </Dialog.Title>
@@ -208,15 +225,6 @@ export default function NotificationBell({ workspace }: { workspace: Workspace }
                   <SlidersHorizontal className="size-5" aria-hidden="true" />
                   <span className="sr-only">{t("notifications.preferences")}</span>
                 </Link>
-                <Dialog.Close
-                  data-notif-close
-                  className="relative inline-flex size-[var(--bell)] shrink-0 items-center justify-center rounded-full text-primary transition-colors duration-200 hover:bg-primary/[0.06] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring"
-                >
-                  {/* The bell, then the cross, in the bell's own place. */}
-                  <Bell className="notif-bell-glyph absolute size-[1.3125rem]" strokeWidth={1.9} aria-hidden="true" />
-                  <X className="notif-close-glyph size-5" aria-hidden="true" />
-                  <span className="sr-only">{t("notifications.close")}</span>
-                </Dialog.Close>
               </div>
               <div className="notif-content notif-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2">
                 <NotificationList items={items} />

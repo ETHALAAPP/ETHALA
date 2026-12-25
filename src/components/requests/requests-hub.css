@@ -1,0 +1,326 @@
+/* ---------------------------------------------------------------------------
+   DEMANDES — the Care Hub (relationship cards, sections, calendar, empty
+   states). Tokens only: the palette, the radii, the motion durations and the
+   ease are the app's own (index.css); nothing here introduces a new curve.
+   ------------------------------------------------------------------------ */
+
+/* ---- Adaptive grid: one card per row when compact, two when each stays
+   readable, never more; a last card alone takes the whole row. */
+.relation-grid {
+  display: grid;
+  gap: .75rem;
+  grid-template-columns: repeat(auto-fill, minmax(max(19rem, calc((100% - .75rem) / 2)), 1fr));
+}
+.relation-grid > .relation-cell:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.relation-cell { display: flex; min-width: 0; }
+
+.relation-card {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem 1.125rem 1.125rem;
+  border-radius: 1.5rem;
+}
+.relation-card:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px hsl(var(--background)), 0 0 0 6px hsl(var(--ring));
+}
+
+/* ---- The two parties and the link. In Arabic the row mirrors on its own:
+   the animal stays at the start of the reading direction. */
+.relation-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(2.75rem, 7rem) minmax(0, 1fr);
+  align-items: start;
+  justify-content: center;
+  --portrait: 3.5rem;
+}
+.relation-row[data-hero] { --portrait: 5.5rem; }
+@media (min-width: 768px) { .relation-row[data-hero] { --portrait: 6rem; } }
+.relation-card .relation-row { max-width: 30rem; width: 100%; margin-inline: auto; }
+
+.relation-party {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: .375rem;
+  text-align: center;
+}
+.relation-portrait { width: var(--portrait); height: var(--portrait); flex-shrink: 0; }
+.relation-portrait.text-brand { font-size: calc(var(--portrait) * .34); }
+.relation-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  line-height: 1.25;
+  color: hsl(var(--foreground));
+}
+.relation-caption {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: .8125rem;
+  line-height: 1.3;
+  color: hsl(var(--muted-foreground));
+}
+
+.relation-link {
+  position: relative;
+  display: flex;
+  height: var(--portrait);
+  align-items: center;
+  justify-content: center;
+  color: hsl(var(--muted-foreground));
+}
+.relation-link::before {
+  content: "";
+  position: absolute;
+  inset-inline: .25rem;
+  top: 50%;
+  border-top: 2px dashed hsl(var(--foreground) / .3);
+  transform: translateY(-1px);
+}
+.relation-link[data-state="agreed"],
+.relation-link[data-state="done"] { color: hsl(var(--success)); }
+.relation-link[data-state="agreed"]::before,
+.relation-link[data-state="done"]::before { border-top-style: solid; border-color: hsl(var(--success) / .55); }
+/* Ended: the line is broken in its middle, the knot a dash. */
+.relation-link[data-state="ended"]::before {
+  border-top-style: solid;
+  border-color: hsl(var(--foreground) / .18);
+  mask-image: linear-gradient(90deg, #000 0 38%, transparent 38% 62%, #000 62%);
+}
+.relation-knot {
+  position: relative;
+  display: flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: hsl(var(--card));
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+.relation-link[data-state="waiting"] .relation-knot { background: hsl(var(--sand)); color: hsl(var(--foreground)); box-shadow: inset 0 0 0 1px hsl(var(--foreground) / .18); }
+.relation-link[data-state="ended"] .relation-knot { box-shadow: inset 0 0 0 1px hsl(var(--foreground) / .2); }
+
+.relation-searching {
+  color: hsl(var(--muted-foreground));
+  background: hsl(var(--secondary) / .6);
+  outline: 1.5px dashed hsl(var(--foreground) / .28);
+  outline-offset: -1.5px;
+  box-shadow: none;
+}
+.relation-crowd { display: flex; height: var(--portrait); align-items: center; justify-content: center; }
+.relation-crowd-face {
+  width: calc(var(--portrait) * .78);
+  height: calc(var(--portrait) * .78);
+  box-shadow: 0 0 0 2.5px hsl(var(--card));
+}
+.relation-crowd-face + .relation-crowd-face { margin-inline-start: calc(var(--portrait) * -.22); }
+
+.relation-foot {
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
+  border-top: 1px solid hsl(var(--border) / .7);
+  padding-top: .75rem;
+  font-size: .875rem;
+  color: hsl(var(--muted-foreground));
+}
+.relation-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .375rem .75rem;
+  margin-top: -.25rem;
+  font-size: .875rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+
+.relation-hero { display: flex; flex-direction: column; gap: 1.25rem; }
+.relation-hero .relation-row { width: 100%; max-width: 34rem; margin-inline: auto; }
+.relation-hero .relation-name { font-weight: 600; }
+
+/* ---- Sections: a heading that folds what is under it. */
+.hub-section + .hub-section { margin-top: 2rem; }
+.hub-section-head {
+  display: flex;
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: .5rem;
+  border-radius: 999px;
+  margin-inline-start: -.5rem;
+  padding-inline: .5rem;
+  text-align: start;
+}
+.hub-section-head:focus-visible { outline: none; box-shadow: 0 0 0 3px hsl(var(--ring)); }
+.hub-section-count {
+  display: inline-flex;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding-inline: .375rem;
+  background: hsl(var(--secondary));
+  font-size: .75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+}
+
+/* ---- Two columns from 1024px: the requests, and the calendar beside. */
+.hub-layout { margin-inline: auto; max-width: 45rem; }
+@media (min-width: 1024px) {
+  .hub-layout {
+    display: grid;
+    max-width: 78rem;
+    grid-template-columns: minmax(0, 1fr) clamp(20rem, 30vw, 24rem);
+    column-gap: 2.5rem;
+    align-items: start;
+  }
+  .hub-aside { position: sticky; top: calc(var(--header-height) + var(--tabs-height) + 1rem); }
+  /* An open request takes both columns: its sheet and its tracking. */
+  .hub-layout[data-open] { display: block; max-width: none; }
+}
+
+/* ---- Empty states: an illustration on the zellige ground, no card. The
+   picture's box is fixed, so changing tabs never moves the page. */
+.hub-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding-block: 1.5rem 2rem;
+  text-align: center;
+}
+.hub-empty-art {
+  width: min(15rem, 62vw);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+.hub-empty-copy { max-width: 34ch; }
+@media (min-width: 768px) {
+  .hub-empty {
+    flex-direction: row;
+    justify-content: center;
+    gap: 2.5rem;
+    padding-block: 2.5rem;
+    text-align: start;
+  }
+  .hub-empty-art { width: 15rem; }
+  .hub-empty-copy { max-width: 26rem; }
+  .hub-empty-copy .hub-empty-action { justify-content: flex-start; }
+}
+.hub-empty-action { display: flex; justify-content: center; }
+
+/* ---- Search. */
+.hub-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.hub-search input { padding-inline: 2.75rem; }
+.hub-search .hub-search-icon { position: absolute; inset-inline-start: 1rem; color: hsl(var(--muted-foreground)); pointer-events: none; }
+.hub-search .hub-search-clear { position: absolute; inset-inline-end: .25rem; }
+
+/* ---- The calendar. */
+.hub-cal { padding: 1rem; border-radius: 1.5rem; }
+.hub-cal-days,
+.hub-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.hub-cal-days { margin-top: .75rem; font-size: .75rem; font-weight: 600; color: hsl(var(--muted-foreground)); text-align: center; }
+.hub-week {
+  position: relative;
+  grid-template-rows: 2.25rem .25rem;
+  row-gap: .1875rem;
+}
+.hub-day {
+  position: relative;
+  z-index: 0;
+  grid-row: 1 / -1;
+  display: flex;
+  min-height: 2.75rem;
+  flex-direction: column;
+  align-items: center;
+  border-radius: .875rem;
+  padding-top: .25rem;
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+  transition: background-color var(--motion-fade) ease-out;
+}
+@media (hover: hover) and (pointer: fine) { .hub-day:hover { background: hsl(var(--secondary) / .7); } }
+.hub-day:focus-visible { outline: none; box-shadow: inset 0 0 0 3px hsl(var(--ring)); }
+.hub-day[data-outside] { color: hsl(var(--muted-foreground) / .7); }
+.hub-day-number {
+  display: flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+}
+.hub-day[data-today] .hub-day-number { box-shadow: inset 0 0 0 1.5px hsl(var(--primary)); font-weight: 600; }
+.hub-day[aria-pressed="true"] .hub-day-number { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); font-weight: 600; }
+.hub-day-more {
+  position: absolute;
+  bottom: -.125rem;
+  font-size: .625rem;
+  font-weight: 700;
+  line-height: 1;
+  color: hsl(var(--muted-foreground));
+}
+.hub-track {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+  height: .5rem;
+  margin-inline: .125rem;
+  border-radius: 999px;
+}
+.hub-track[data-tone="validated"] { background: hsl(var(--primary)); }
+.hub-track[data-tone="pending"] { background: hsl(var(--sand)); box-shadow: inset 0 0 0 1.5px hsl(var(--brand) / .75); }
+.hub-track[data-before] { margin-inline-start: 0; border-start-start-radius: 0; border-end-start-radius: 0; }
+.hub-track[data-after] { margin-inline-end: 0; border-start-end-radius: 0; border-end-end-radius: 0; }
+.hub-legend { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .75rem; color: hsl(var(--muted-foreground)); }
+.hub-legend-swatch { display: inline-block; width: 1rem; height: .5rem; border-radius: 999px; margin-inline-end: .375rem; vertical-align: middle; }
+
+/* Phone: the calendar folds into its summary. */
+.hub-cal-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 3.5rem;
+  align-items: center;
+  gap: .75rem;
+  text-align: start;
+  border-radius: 1.25rem;
+}
+.hub-cal-toggle:focus-visible { outline: none; box-shadow: 0 0 0 3px hsl(var(--ring)); }
+
+/* ---- Drafts. */
+.resume-card {
+  display: flex;
+  flex-direction: column;
+  gap: .875rem;
+  border-radius: 1.5rem;
+  border: 1.5px dashed hsl(var(--input-edge));
+  padding: 1rem 1.125rem;
+}
+.resume-progress {
+  height: .375rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: hsl(var(--secondary));
+}
+.resume-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: hsl(var(--primary));
+}

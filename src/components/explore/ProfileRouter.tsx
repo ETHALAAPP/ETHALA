@@ -11,7 +11,29 @@ import { isReturn, lastScroll, rememberScreen, viewIn } from "@/lib/view-memory"
 import { stateChangedThisTask } from "@/state/demo/store";
 import "./profile-motion.css";
 
+/* Demandes' workspace: a request opened in place (`?open=kind:id`). The card
+   grows into the request's sheet as it does into the request's own screen. */
+const HUB_PATH = /^\/(?:owner|sitter)\/requests$/;
+const openedIn = (l: Location) => (HUB_PATH.test(l.pathname) ? new URLSearchParams(l.search).get("open") : null);
+function hubPair(from: Location, to: Location) {
+  if (from.pathname !== to.pathname) return;
+  const before = openedIn(from), after = openedIn(to);
+  if (Boolean(before) === Boolean(after)) return;
+  const expanding = Boolean(after);
+  const detail = expanding ? to : from;
+  const origin = detail.state as { requestCard?: string; listKey?: string } | null;
+  const id = (after ?? before ?? "").replace(/^[a-z]+:/, "");
+  if (!id || !origin?.requestCard || origin.listKey !== (expanding ? from : to).key) return;
+  return {
+    opening: expanding, id: "request:" + origin.requestCard,
+    card: `[data-request-card="${CSS.escape(origin.requestCard)}"]`,
+    sheet: `[data-request-detail="${CSS.escape(id)}"]`,
+  };
+}
+
 function profilePair(from: Location, to: Location) {
+  const hub = hubPair(from, to);
+  if (hub) return hub;
   const detailPath = /^\/(?:owner\/requests|owner\/posts|sitter\/posts)\/([^/]+)$/;
   const expanding = detailPath.test(to.pathname);
   const detail = expanding ? to : from;
@@ -282,6 +304,11 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
       const shellFrom = inShell();
       const screenFrom = shellFrom ? null : standaloneScreen();
       if (!shellFrom && !screenFrom) return false;
+      /* A shell screen marked `data-screen-push` (Compte) pushes to and from
+         the screens under it — Paramètres like Informations personnelles —
+         though it has no views bar. */
+      const pushes = () => [...document.querySelectorAll("[data-screen-push]")].some(visible);
+      const pushFrom = pushes();
 
       root.dataset.screenMotion = "out";
       root.style.setProperty("--tab-dir", String((backward ? -1 : 1) * (root.dir === "rtl" ? -1 : 1)));
@@ -300,7 +327,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
         settleScroll();
         const shellTo = inShell();
         const screenTo = shellTo ? null : standaloneScreen();
-        const ownEntrance = shellFrom && shellTo
+        const ownEntrance = shellFrom && shellTo && !pushFrom && !pushes()
           && ![...document.querySelectorAll(".workspace-shell .workspace-tabs")].some(visible);
         if (ownEntrance || (!shellTo && !screenTo)) return transition.skipTransition();
         screenTo?.setAttribute("data-screen-flow", "");

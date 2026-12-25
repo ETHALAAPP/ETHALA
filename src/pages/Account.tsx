@@ -61,7 +61,7 @@ export default function Account() {
     : null;
 
   return (
-    <div className="container pb-10 md:pb-16">
+    <div data-screen-push="" className="container pb-10 pt-3 md:pb-16 md:pt-8">
       <Helmet>
         <title>
           {t("common.appName")} — {t("account.title")}
@@ -71,19 +71,8 @@ export default function Account() {
 
       <div className="mx-auto max-w-[720px]">
         <h1 className="sr-only">{t("account.title")}</h1>
-        <div className="workspace-tabs">
-          <Link
-            to={SETTINGS_PATH}
-            title={t("nav.settings")}
-            className="flex h-[3.25rem] items-center justify-center gap-2 rounded-full bg-card text-sm font-semibold text-primary shadow-pill transition-[transform,background-color] duration-150 ease-out hover:bg-secondary active:scale-[0.97] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-[3px]"
-          >
-            <SettingsIcon className="size-5" aria-hidden="true" />
-            <span>{t("nav.settings")}</span>
-          </Link>
-        </div>
-
         {account && (
-          <section aria-label={t("account.identity.title")} className="surface mt-2 flex items-center gap-4 p-4">
+          <section aria-label={t("account.identity.title")} className="surface flex items-center gap-4 p-4">
             {account.photoUrl ? (
               <img src={account.photoUrl} alt="" className="size-16 shrink-0 rounded-full object-cover" />
             ) : (
@@ -111,6 +100,16 @@ export default function Account() {
             icon={<UserRound className="size-5" />}
             label={t("account.personal.title")}
             line={t("account.personal.line")}
+            neutral
+          />
+          {/* Paramètres, under the personal details (navigation 2026: no
+              floating button under the header any more). */}
+          <Row
+            to={SETTINGS_PATH}
+            icon={<SettingsIcon className="size-5" />}
+            label={t("nav.settings")}
+            line={t("account.settingsLine")}
+            neutral
           />
         </div>
 
@@ -218,10 +217,11 @@ function Chevron() {
   return <ArrowRight className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />;
 }
 
-function Row({ to, icon, label, line }: { to: string; icon: ReactNode; label: string; line: string }) {
+function Row({ to, icon, label, line, neutral }: { to: string; icon: ReactNode; label: string; line: string; neutral?: boolean }) {
   return (
     <Link to={to} className={REGISTER_ROW}>
-      <span aria-hidden="true" className={ROW_ICON}>
+      {/* `neutral`: deep-green icon on a neutral tile, no pastel green. */}
+      <span aria-hidden="true" className={neutral ? cn(ROW_ICON, "bg-foreground/[0.05]") : ROW_ICON}>
         {icon}
       </span>
       <span className="min-w-0 flex-1">

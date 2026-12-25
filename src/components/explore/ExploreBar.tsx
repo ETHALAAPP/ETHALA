@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { ChevronDown, List, Map as MapIcon, MapPin, Navigation, SlidersHorizontal, X } from "lucide-react";
+import { List, Map as MapIcon, SlidersHorizontal } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -11,143 +11,133 @@ export type ExploreDisplay = "list" | "map";
 export type ResultOrder = "me" | "zone" | "home" | "alpha" | "price" | "priceNear";
 
 /**
- * The explore bar (ETHALA 1.0 §4), the same in both spaces:
+ * The explore bar's three parts (ETHALA 2026 — filters and place merged), the
+ * same in both spaces, one row above the cards (`Explorer`):
  *
- *   [ place ▾ ]  [ Filtres ⓝ ]
- *   n résultats                   [ Liste | Carte ]
- *   the order they are in
+ *   desktop   n résultats · lieu                           [ Filtres ⓝ ]
+ *   phone     n résultats              [ Liste | Carte ]  [⚙ⓝ]
+ *             lieu
  *
- * The place opens its own sheet (« À proximité de moi » or a wilaya); the
- * filters open theirs, with the number of active filters on the button; the
- * toggle switches the same results between list and map. A map-area search
- * shows as a removable chip.
+ * The place is said only when a specific one is chosen; « Filtres » opens
+ * the one panel holding the place and every other criterion.
  */
-export default function ExploreBar({
-  placeLabel,
-  nearMe,
-  onPlace,
-  filterCount,
-  onFilters,
-  display,
-  onDisplay,
+
+/** The count, then the place searched — two lines on a phone, one line in
+    a desktop row (`inline`, or from md with `inline="md"`). */
+export function ExploreSummary({
   countText,
+  placeText,
   order,
-  areaActive,
-  onClearArea,
-  toggleClassName,
+  inline = false,
   className,
 }: {
-  placeLabel: string;
-  nearMe: boolean;
-  onPlace: () => void;
-  filterCount: number;
-  onFilters: () => void;
-  display: ExploreDisplay;
-  onDisplay: (display: ExploreDisplay) => void;
   countText: string;
+  placeText: string | null;
   /** How the results are ordered, said as what it is — never « best ». */
   order?: ResultOrder | null;
-  areaActive: boolean;
-  onClearArea: () => void;
-  /** ETHALA 1.5: the toggle is hidden where list and map stand side by side. */
-  toggleClassName?: string;
+  inline?: boolean | "md";
   className?: string;
 }) {
   const { t } = useTranslation();
-  const PlaceIcon = nearMe ? Navigation : MapPin;
-  const pill =
-    "inline-flex min-h-11 items-center gap-2 rounded-full bg-card px-4 text-sm font-semibold text-foreground shadow-pill transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring";
-
-  /* One grid, two arrangements: on a phone the place and the filters share
-     the first row and the count faces the toggle on the second; from md the
-     toggle joins the first row and the count reads under it. */
+  const one = inline === true;
+  const md = inline === "md";
   return (
-    <div className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-3 md:grid-cols-[minmax(0,24rem)_auto_1fr_auto]", className)}>
-        <button
-          type="button"
-          onClick={onPlace}
-          aria-label={t("explore.place.button", { place: placeLabel })}
-          className={cn(pill, "min-w-0 justify-start")}
-        >
-          <PlaceIcon className="size-4 shrink-0 text-primary" aria-hidden="true" />
-          <span className="truncate">{placeLabel}</span>
-          <ChevronDown className="ms-auto size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          onClick={onFilters}
-          aria-label={filterCount > 0 ? t("explore.filters.buttonCount", { count: filterCount }) : t("explore.filters.button")}
-          className={cn(pill, "shrink-0")}
-        >
-          <SlidersHorizontal className="size-4" aria-hidden="true" />
-          <span>{t("explore.filters.title")}</span>
-          {filterCount > 0 && (
-            <span aria-hidden="true" className="flex size-5 items-center justify-center rounded-full bg-foreground text-xs font-bold text-background animate-pop">
-              {filterCount}
-            </span>
-          )}
-        </button>
-      {/* The count and the toggle share a row on a phone; from md the row
-          dissolves (`contents`) and each takes its own place in the grid. */}
-      {/* The summary keeps the toggle beside it while both fit (a 6rem
-          minimum, so at 320 px too); at a large text size the toggle wraps
-          under it, and there gives its labels « … » rather than overflow. */}
-      <div className="col-span-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 md:contents">
-        <div className="flex min-w-0 grow basis-24 flex-wrap items-center gap-x-2 gap-y-1 md:col-span-4 md:row-start-2">
-          <p className="min-w-0 text-sm leading-snug" role="status" aria-live="polite">
-            <span className="block font-semibold text-foreground md:inline">{countText}</span>
-            {order && (
-              <>
-                <span className="hidden text-caption text-muted-foreground md:inline">
-                  <span aria-hidden="true">{" · "}</span>
-                  {t(`explore.sortedBy.${order}`)}
-                </span>
-                {/* One line beside the toggle; a map has no order to state. */}
-                {display === "list" && (
-                  <span className="block text-caption text-muted-foreground md:hidden">
-                    {t(`explore.sortedShort.${order === "me" || order === "zone" || order === "home" ? "near" : order}`)}
-                  </span>
-                )}
-              </>
+    <p
+      role="status"
+      aria-live="polite"
+      className={cn("min-w-0 text-caption font-semibold leading-snug", one && "flex items-baseline", md && "md:flex md:items-baseline", className)}
+    >
+      <span className={cn("text-foreground", one ? "whitespace-nowrap" : "block truncate", md && "md:shrink-0 md:overflow-visible")}>{countText}</span>
+      {placeText && (
+        <span className={cn("truncate text-muted-foreground", !one && "block", md && "md:inline")}>
+          <span aria-hidden="true" className={cn("mx-1.5", one ? "inline" : md ? "hidden md:inline" : "hidden")}>·</span>
+          <span className="sr-only">, </span>
+          <bdi>{placeText}</bdi>
+        </span>
+      )}
+      {order && <span className="sr-only">{`. ${t(`explore.sortedBy.${order}`)}`}</span>}
+    </p>
+  );
+}
+
+/** Liste / Carte: two views of the same results. */
+export function DisplayToggle({
+  display,
+  onDisplay,
+  className,
+}: {
+  display: ExploreDisplay;
+  onDisplay: (display: ExploreDisplay) => void;
+  className?: string;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div role="group" aria-label={t("explore.display.label")} className={cn("inline-flex min-w-0 shrink-0 rounded-full bg-secondary p-0.5", className)}>
+      {(["list", "map"] as const).map((key) => {
+        const Icon = key === "list" ? List : MapIcon;
+        const active = display === key;
+        return (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onDisplay(key)}
+            /* Its code is fetched as the hand reaches for it. */
+            onPointerEnter={key === "map" ? prefetchMap : undefined}
+            onFocus={key === "map" ? prefetchMap : undefined}
+            className={cn(
+              "inline-flex min-h-11 min-w-0 items-center gap-1.5 rounded-full px-3.5 text-caption font-semibold transition-[color,background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+              active ? "bg-card text-primary shadow-pill ring-1 ring-inset ring-primary/60" : "text-muted-foreground",
             )}
-          </p>
-          {areaActive && (
-            <button
-              type="button"
-              onClick={onClearArea}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-primary-soft px-3 text-caption font-semibold text-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
-            >
-              {t("explore.area.chip")}
-              <X className="size-3.5" aria-hidden="true" />
-              <span className="sr-only">{t("explore.area.clear")}</span>
-            </button>
-          )}
-        </div>
-        <div role="group" aria-label={t("explore.display.label")} className={cn("ms-auto inline-flex min-w-0 max-w-full self-start justify-self-end rounded-full bg-secondary p-0.5 md:col-start-4 md:row-start-1 md:ms-0 md:self-center", toggleClassName)}>
-          {(["list", "map"] as const).map((key) => {
-            const Icon = key === "list" ? List : MapIcon;
-            const active = display === key;
-            return (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={active}
-                onClick={() => onDisplay(key)}
-                /* Its code is fetched as the hand reaches for it. */
-                onPointerEnter={key === "map" ? prefetchMap : undefined}
-                onFocus={key === "map" ? prefetchMap : undefined}
-                className={cn(
-                  "inline-flex min-h-11 min-w-0 items-center gap-1.5 rounded-full px-3.5 text-caption font-semibold transition-[color,background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
-                  active ? "bg-card text-primary shadow-pill ring-1 ring-inset ring-primary/60" : "text-muted-foreground",
-                )}
-              >
-                <Icon className="size-4 shrink-0" aria-hidden="true" />
-                <span className="truncate max-[359px]:sr-only">{t(`explore.display.${key}`)}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+          >
+            <Icon className="size-4 shrink-0" aria-hidden="true" />
+            <span className="truncate max-[359px]:sr-only">{t(`explore.display.${key}`)}</span>
+          </button>
+        );
+      })}
     </div>
+  );
+}
+
+/** « Filtres »: white, deep green, a yellow count when anything is set;
+    its word from md, the icon alone below. */
+export function FiltersButton({
+  count,
+  onClick,
+  className,
+}: {
+  count: number;
+  onClick: () => void;
+  className?: string;
+}) {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      data-filters-trigger=""
+      aria-label={count > 0 ? t("explore.filters.buttonCount", { count }) : t("explore.filters.button")}
+      className={cn(
+        "relative inline-flex size-11 shrink-0 items-center justify-center gap-2 rounded-full bg-card text-sm font-semibold text-primary shadow-pill transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+        "md:h-10 md:w-auto md:px-4",
+        className,
+      )}
+    >
+      <SlidersHorizontal className="size-[1.125rem] shrink-0" aria-hidden="true" />
+      <span className="hidden md:inline">{t("explore.filters.title")}</span>
+      {count > 0 && (
+        <span
+          aria-hidden="true"
+          className={cn(
+            "flex h-5 min-w-5 animate-pop items-center justify-center rounded-full bg-highlight px-1 text-xs font-bold leading-none text-highlight-foreground",
+            /* Icon alone: the count rides its corner, ringed off the bar. */
+            "absolute -end-1 -top-1 ring-2 ring-background",
+            "md:static md:ring-0",
+          )}
+        >
+          {count}
+        </span>
+      )}
+    </button>
   );
 }

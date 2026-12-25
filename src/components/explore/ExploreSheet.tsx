@@ -1,34 +1,35 @@
-import { useRef, type ReactNode } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useLayoutGlide } from "@/hooks/use-layout-glide";
 import { useMediaQuery } from "@/hooks/use-mobile";
+import { motionReduced } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
+import { useMapPick } from "./map-pick";
+import { PopoverPanel } from "./popover-panel";
+
+/** How long the popover takes to fold back into « Filtres » (index.css, `.notif-panel`). */
+const CLOSE_MS = 340;
+
 /**
- * The sheet every explore screen uses (ETHALA 1.0 §4): « Filtres » and the
- * place, for owners and sitters alike — a bottom sheet on a phone, a side
- * panel from 720 px (ETHALA 1.5).
+ * The panel every explore screen uses (ETHALA 1.0 §4): « Filtres », for
+ * owners and sitters alike.
  *
- * The sheet edits a DRAFT. « Appliquer » commits it; dismissing (Escape,
- * the overlay, the close button) discards it, so reopening never finds an
- * edit the page behind does not show. « Réinitialiser » clears the draft
- * only — the person still applies.
+ *   phone        a bottom sheet, within thumb reach;
+ *   720–767 px   a full-height side panel (ETHALA 1.5);
+ *   desktop      a popover anchored under « Filtres », no arrow, morphing out
+ *                of the button and back into it, as the bell's panel does.
+ *
+ * The panel edits a DRAFT. Applying commits it; dismissing (Escape, a press
+ * outside, a second press on « Filtres », the sheet's close button) discards
+ * it, so reopening never finds an edit the page behind does not show.
+ * « Réinitialiser » clears the draft only — the person still applies.
  */
-export default function ExploreSheet({
-  open,
-  onOpenChange,
-  title,
-  description,
-  children,
-  onApply,
-  onReset,
-  applyLabel,
-  resetDisabled,
-  applyDisabled,
-}: {
+export default function ExploreSheet(props: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
@@ -40,6 +41,31 @@ export default function ExploreSheet({
   resetDisabled?: boolean;
   applyDisabled?: boolean;
 }) {
+  const desktop = useMediaQuery("(min-width: 768px)");
+  return desktop ? <FilterPopover {...props} /> : <FilterSheet {...props} />;
+}
+
+type Props = Parameters<typeof ExploreSheet>[0];
+
+function Footer({ onApply, onReset, applyLabel, resetDisabled, applyDisabled, className, style }: Pick<Props, "onApply" | "onReset" | "applyLabel" | "resetDisabled" | "applyDisabled"> & { className?: string; style?: CSSProperties }) {
+  const { t } = useTranslation();
+  return (
+    <div className={cn("shrink-0 px-5 pt-3 shadow-chrome-t md:px-6", className)} style={style}>
+      <div className="mx-auto flex max-w-[640px] items-center gap-2">
+        {onReset && (
+          <Button type="button" variant="ghost" size="lg" className="text-muted-foreground" onClick={onReset} disabled={resetDisabled}>
+            {t("explore.sheet.reset")}
+          </Button>
+        )}
+        <Button type="button" size="lg" className="flex-1" onClick={onApply} disabled={applyDisabled}>
+          {applyLabel ?? t("explore.sheet.apply")}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function FilterSheet({ open, onOpenChange, title, description, children, ...actions }: Props) {
   const { t, i18n } = useTranslation();
   // ETHALA 1.5 (OWN-007): from 720 px the same dialog is a full-height panel
   // at the inline end — the left in Arabic — so the results stay in view
@@ -48,7 +74,7 @@ export default function ExploreSheet({
   const side = panel ? (i18n.dir(i18n.language) === "rtl" ? "left" : "right") : "bottom";
   // Opened from state, not from a Radix trigger, the dialog has nowhere to
   // send the focus back to on close — it fell to <body>. Keep what held the
-  // focus when it opened (the « Filtres » or place chip) and return there.
+  // focus when it opened (the « Filtres » chip) and return there.
   const opener = useRef<HTMLElement | null>(null);
   // Every choice that adds, removes or moves a field glides into place.
   const content = useRef<HTMLDivElement>(null);
@@ -86,22 +112,195 @@ export default function ExploreSheet({
             <SheetDescription className="sr-only">{description}</SheetDescription>
           </div>
         </SheetHeader>
-        <div className={cn("flex-1 overflow-y-auto overscroll-contain px-5 py-4 md:px-6", panel && "[scrollbar-gutter:stable]")}>
+        <div data-panel-scroll="" className={cn("flex-1 overflow-y-auto overscroll-contain px-5 py-4 md:px-6", panel && "[scrollbar-gutter:stable]")}>
           <div ref={content} className="mx-auto max-w-[640px] space-y-7">{children}</div>
         </div>
-        <div className="shrink-0 px-5 pt-3 shadow-chrome-t md:px-6" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
-          <div className="mx-auto flex max-w-[640px] items-center gap-2">
-            {onReset && (
-              <Button type="button" variant="ghost" size="lg" className="text-muted-foreground" onClick={onReset} disabled={resetDisabled}>
-                {t("explore.sheet.reset")}
-              </Button>
-            )}
-            <Button type="button" size="lg" className="flex-1" onClick={onApply} disabled={applyDisabled}>
-              {applyLabel ?? t("explore.sheet.apply")}
-            </Button>
-          </div>
-        </div>
+        <Footer {...actions} style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }} />
       </SheetContent>
     </Sheet>
+  );
+}
+
+type Placement = { below: number; hole: string; top: number; left: number; width: number; maxHeight: number; button: number; origin: [number, number]; rtl: boolean };
+
+/** The blur leaves the « Filtres » button sharp: an even-odd pill-shaped hole
+    in the scrim (in the scrim's own coordinates — it starts at `below`). The
+    copy drawn above it (`SharpAnchor`) makes sure of it where a browser
+    blurs through the hole. The explorer's map, when it answers the panel,
+    rises above the scrim instead (`MapLibreMap`, `data-map-lift`). */
+function holeAround(r: DOMRect, below: number): string {
+  const x = r.left, y = r.top - below, w = r.width, h = r.height, rad = Math.min(h / 2, w / 2);
+  const pill =
+    `M${x + rad} ${y}H${x + w - rad}A${rad} ${rad} 0 0 1 ${x + w - rad} ${y + h}` +
+    `H${x + rad}A${rad} ${rad} 0 0 1 ${x + rad} ${y}Z`;
+  return `path(evenodd, "M-1 -1H100000V100000H-1Z ${pill}")`;
+}
+
+/**
+ * The « Filtres » button, kept sharp above the blur: a copy of it drawn at its
+ * exact place over the scrim (the real one sits in the sticky bar, whose own
+ * layer the scrim covers). Decorative — the real button keeps the focus and
+ * the name; a press on the copy is a press outside the panel, so it closes,
+ * just as a second press on the button does.
+ */
+function SharpAnchor({ place }: { place: Placement | null }) {
+  const holder = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const box = holder.current;
+    const button = anchorButton();
+    if (!box || !button) return;
+    const r = button.getBoundingClientRect();
+    const copy = button.cloneNode(true) as HTMLElement;
+    copy.removeAttribute("data-filters-trigger");
+    copy.removeAttribute("id");
+    copy.removeAttribute("aria-controls");
+    copy.removeAttribute("aria-expanded");
+    copy.tabIndex = -1;
+    copy.style.margin = "0";
+    copy.style.width = `${r.width}px`;
+    copy.style.height = `${r.height}px`;
+    Object.assign(box.style, { top: `${r.top}px`, left: `${r.left}px` });
+    box.replaceChildren(copy);
+  }, [place]);
+  return <div ref={holder} aria-hidden="true" className="fixed z-[71]" />;
+}
+
+/** The « Filtres » button on screen — the popover's anchor. */
+const anchorButton = () =>
+  [...document.querySelectorAll<HTMLElement>("[data-filters-trigger]")].find((el) => el.getClientRects().length > 0) ?? null;
+
+/**
+ * DESKTOP — a popover under « Filtres », its end on the button's end,
+ * opening towards the inline start and down. Not modal, like the bell's
+ * panel: the header stays sharp and live, the screen under it blurs, and the
+ * button keeps its place — a second press closes, as do a press outside and
+ * Escape. Its height follows its content up to what the window leaves; only
+ * its middle scrolls, so the two actions stay in reach.
+ */
+function FilterPopover({ open, onOpenChange, title, description, children, ...actions }: Props) {
+  const [mounted, setMounted] = useState(false);
+  const [shown, setShown] = useState(false);
+  const [place, setPlace] = useState<Placement | null>(null);
+  const timer = useRef<number>();
+  const content = useRef<HTMLDivElement>(null);
+  useLayoutGlide(content);
+
+  const picking = useMapPick().active;
+  const pickingRef = useRef(picking);
+  pickingRef.current = picking;
+  const measure = useCallback((): Placement | null => {
+    const button = anchorButton();
+    if (!button) return null;
+    const r = button.getBoundingClientRect();
+    const rtl = getComputedStyle(button).direction === "rtl";
+    const vw = document.documentElement.clientWidth;
+    const margin = 16;
+    const below = document.querySelector(".workspace-shell > header")?.getBoundingClientRect().bottom ?? 0;
+    const top = r.bottom + 8;
+    const edge = rtl ? Math.max(margin, r.left) : Math.min(vw - margin, r.right);
+    const width = Math.min(448, rtl ? vw - edge - margin : edge - margin);
+    const left = rtl ? edge : edge - width;
+    return {
+      below,
+      hole: holeAround(r, below),
+      top,
+      left,
+      width,
+      maxHeight: Math.max(280, window.innerHeight - top - 16),
+      button: r.width,
+      origin: [r.left + r.width / 2 - left, r.top + r.height / 2 - top],
+      rtl,
+    };
+  }, []);
+
+  /* Follows `open`: drawn closed first, then opened, so it grows out of the
+     button; closing folds it back before it is taken away. */
+  useLayoutEffect(() => {
+    window.clearTimeout(timer.current);
+    if (open) {
+      setPlace(measure());
+      setMounted(true);
+      const frame = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
+      return () => cancelAnimationFrame(frame);
+    }
+    setShown(false);
+    timer.current = window.setTimeout(() => setMounted(false), motionReduced() ? 0 : CLOSE_MS);
+  }, [open, measure]);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  useEffect(() => {
+    if (!mounted) return;
+    const onResize = () => setPlace(measure());
+    window.addEventListener("resize", onResize);
+    window.addEventListener("scroll", onResize, { passive: true });
+    return () => {
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", onResize);
+    };
+  }, [mounted, measure]);
+
+  /* The button that opened it is where the focus goes back. */
+  const opener = useRef<HTMLElement | null>(null);
+
+  if (!mounted) return null;
+  const style = place
+    ? ({
+        top: place.top,
+        left: place.left,
+        width: place.width,
+        maxHeight: place.maxHeight,
+        "--bell": `${place.button}px`,
+        "--origin": `${place.origin[0]}px ${place.origin[1]}px`,
+      } as CSSProperties)
+    : undefined;
+
+  return (
+    <Dialog.Root modal={false} open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal forceMount>
+        {/* The blur, under the header only. A press on it is a press outside. */}
+        <div aria-hidden="true" className="notif-scrim" style={{ top: place?.below ?? 0, clipPath: place?.hole }} data-shown={shown || undefined} />
+        <SharpAnchor place={place} />
+        <div className="notif-frame" style={style} data-shown={shown || undefined}>
+          <Dialog.Content
+            forceMount
+            tabIndex={-1}
+            className="notif-panel"
+            data-shown={shown || undefined}
+            data-side={place?.rtl ? "left" : "right"}
+            onOpenAutoFocus={(event) => {
+              event.preventDefault();
+              opener.current = anchorButton();
+              (event.currentTarget as HTMLElement).focus({ preventScroll: true });
+            }}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              const target = opener.current ?? anchorButton();
+              opener.current = null;
+              if (target?.isConnected) target.focus({ preventScroll: true });
+            }}
+            /* A press on « Filtres » is its own toggle: leave it to the button,
+               so it does not close here and reopen there. */
+            onInteractOutside={(event) => {
+              const target = event.target as Element | null;
+              if (target?.closest("[data-filters-trigger]")) event.preventDefault();
+              /* The map left sharp beside the panel is part of the choice: a
+                 press there (placing the point, panning) is not a press outside. */
+              if (pickingRef.current && target?.closest(".map-frame[data-map-live]")) event.preventDefault();
+            }}
+          >
+            <div className="notif-content shrink-0 px-6 pb-2 pt-5">
+              <Dialog.Title className="text-title font-semibold text-foreground">{title}</Dialog.Title>
+              <Dialog.Description className="sr-only">{description}</Dialog.Description>
+            </div>
+            <div data-panel-scroll="" className="notif-content min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-3 [scrollbar-gutter:stable]">
+              <PopoverPanel.Provider value>
+                <div ref={content} className="space-y-7">{children}</div>
+              </PopoverPanel.Provider>
+            </div>
+            <Footer {...actions} className="notif-content pb-4" />
+          </Dialog.Content>
+        </div>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

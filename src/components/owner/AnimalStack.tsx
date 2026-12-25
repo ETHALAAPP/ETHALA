@@ -8,7 +8,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router-do
 import { bookingOrigin } from "@/data/booking-animal";
 import { requestPath } from "@/data/request-draft";
 import { CalendarDays, Dna, Megaphone, Plus, Search, X } from "lucide-react";
-import { roomBelow, useSitterLoop } from "@/components/explore/use-sitter-loop";
+import { opticalTop, roomBelow, useSitterLoop } from "@/components/explore/use-sitter-loop";
 import AnimalPicture from "@/components/illustrations/AnimalPicture";
 import { ageText, categoryText } from "@/components/request/pet-facts";
 import { Button } from "@/components/ui/button";
@@ -197,14 +197,16 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
 
   // The stage fills the window below it, like the card loop's own list.
   const emptyStage = useRef<HTMLDivElement>(null);
+  const emptyBar = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const node = emptyStage.current;
     if (!node) return;
     const fit = () => {
       const card = node.firstElementChild?.firstElementChild as HTMLElement | null;
       const height = card?.offsetHeight ?? 0;
-      node.style.height = Math.ceil(Math.max(height + 8, roomBelow(node))) + "px";
-      node.style.setProperty("--loop-center", `${height / 2 + 4}px`);
+      const stage = Math.ceil(Math.max(height + 8, roomBelow(node)));
+      node.style.height = stage + "px";
+      node.style.setProperty("--loop-center", `${height / 2 + opticalTop(node, emptyBar.current, stage, height)}px`);
     };
     fit();
     addEventListener("resize", fit);
@@ -261,7 +263,7 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
         {!pets.length ? <>
           {/* The empty state sits exactly where an animal card would: same
               toolbar row above, same stage height, same centre. */}
-          <div className="animal-toolbar" aria-hidden="true"><span className="block min-h-11" /></div>
+          <div ref={emptyBar} className="animal-toolbar" aria-hidden="true"><span className="block min-h-11" /></div>
           <div ref={emptyStage} className="sitter-list">
             <div className="sitter-result" style={{ transform: "translate3d(0, -50%, 0)" }}>
               <div className="sitter-sheet animal-card animal-empty">{children}</div>

@@ -9,10 +9,12 @@ import { useIsWide } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { readExploreView, writeExploreView } from "@/lib/view-memory";
 
-import ExploreBar, { type ExploreDisplay } from "./ExploreBar";
+import { DisplayToggle, ExploreSummary, FiltersButton, type ExploreDisplay, type ResultOrder } from "./ExploreBar";
 import ExploreMap from "./ExploreMap";
 import type { MapPin, MapPinsConfig } from "./MapPins";
 import type { Bbox } from "./map-support";
+import MapPickBar from "./MapPickBar";
+import { useMapPick } from "./map-pick";
 import { useSitterLoop } from "./use-sitter-loop";
 import { groupByZone } from "./zones";
 
@@ -60,7 +62,15 @@ export default function Explorer<T extends { id: string }>({
   describe: (item: T) => Described;
   renderCard: (item: T, card: CardProps) => ReactNode;
   icon: MapPinsConfig["icon"];
-  bar: Pick<ComponentProps<typeof ExploreBar>, "placeLabel" | "nearMe" | "onPlace" | "filterCount" | "onFilters" | "countText" | "order">;
+  bar: {
+    countText: string;
+    /** The place searched, only when a specific one is chosen. */
+    placeText: string | null;
+    order: ResultOrder | null;
+    /** Active criteria, the place included when it is not the default. */
+    filterCount: number;
+    onFilters: () => void;
+  };
   display: ExploreDisplay;
   area: Bbox | null;
   onView: (view: { display?: ExploreDisplay; area?: Bbox | null }) => void;
@@ -75,6 +85,7 @@ export default function Explorer<T extends { id: string }>({
   groupLabel: MapPinsConfig["groupLabel"];
 }) {
   const { t } = useTranslation();
+  const pick = useMapPick();
   const wide = useIsWide();
   const showList = wide || display === "list";
   const showMap = wide || display === "map";
@@ -202,15 +213,15 @@ export default function Explorer<T extends { id: string }>({
        bar's row down — no empty band above the map. */
     <div className="lg:grid lg:grid-cols-12 lg:gap-x-8">
       <div className="min-w-0 lg:col-span-5">
+        {/* One row above the cards, in both spaces: the count and the place,
+            then Liste / Carte (until list and map stand side by side) and
+            « Filtres » — its word from md, the icon alone below. */}
         <div ref={barRef} className="chrome-bar sticky top-[var(--explore-top)] z-20 -mx-4 px-4 pb-2 pt-1 md:mx-0 md:px-0">
-          <ExploreBar
-            {...bar}
-            display={display}
-            onDisplay={showDisplay}
-            toggleClassName="lg:hidden"
-            areaActive={Boolean(area)}
-            onClearArea={() => onView({ area: null })}
-          />
+          <div className="flex min-h-11 items-center gap-2">
+            <ExploreSummary countText={bar.countText} placeText={bar.placeText} order={bar.order} inline="md" className="flex-1" />
+            <DisplayToggle display={display} onDisplay={showDisplay} className="lg:hidden" />
+            <FiltersButton count={bar.filterCount} onClick={bar.onFilters} />
+          </div>
           {own.unsaved && <p role="status" className="mt-2 text-caption text-muted-foreground">{t("explore.place.unsaved")}</p>}
         </div>
         {showList && (
@@ -273,7 +284,11 @@ export default function Explorer<T extends { id: string }>({
                 map, in a row that is always there, so nothing moves. */}
             {!wide && !mapFailed && (
               <div className="flex min-h-11 items-center gap-2">
-                {chosen && chosenText ? (
+                {pick.active && pick.handoff ? (
+                  /* Choosing a point for « Filtres »: the pins are hidden, so
+                     the hint gives way to the choice's own two answers. */
+                  <MapPickBar />
+                ) : chosen && chosenText ? (
                   <div key={chosen.id} className="flex w-full animate-fade-in gap-2">
                     <button
                       type="button"
@@ -296,7 +311,7 @@ export default function Explorer<T extends { id: string }>({
                 )}
               </div>
             )}
-            {unplaced > 0 && !mapFailed && <p className="text-center">{t("map.unplacedShort", { count: unplaced })}</p>}
+            {unplaced > 0 && !mapFailed && !pick.active && <p className="text-center">{t("map.unplacedShort", { count: unplaced })}</p>}
           </div>
         </div>
       )}

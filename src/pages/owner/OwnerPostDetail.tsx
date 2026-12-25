@@ -1,4 +1,6 @@
-import { RequestSheet, SHEET_SECTION } from "@/components/requests/RequestDetail";
+import { DetailBack, DetailFrame, RequestSheet, SHEET_SECTION, type EmbeddedDetail } from "@/components/requests/RequestDetail";
+import { RelationHero } from "@/components/requests/RelationCard";
+import { postCounterpart, usePetCaption, useSitterPlace } from "@/components/requests/relation-items";
 import Disclosure from "@/components/shared/Disclosure";
 import { useRef, useState, type ReactNode } from "react";
 import { Helmet } from "react-helmet-async";
@@ -8,8 +10,7 @@ import { ChevronDown, CircleCheck, FlaskConical, MessageCircle, UserRound } from
 
 import { CompatLine } from "@/components/posts/post-ui";
 import { postStatusKey, proposalStatusKey, useNeedsText } from "@/components/posts/post-status";
-import { CareFacts, CareReview, CareTimeline, ChosenSitter, TrackingHeader } from "@/components/request/tracking";
-import BackButton from "@/components/shared/BackButton";
+import { CareFacts, CareReview, CareTimeline } from "@/components/request/tracking";
 import ConfirmAction from "@/components/shared/ConfirmAction";
 import { ENDING_ACTION } from "@/components/shared/link-styles";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
@@ -34,7 +35,7 @@ import {
   type CarePost,
   type Proposal,
 } from "@/data/publications";
-import { findPost, publicSitters, sitterNameFor } from "@/data/repository";
+import { findPost, findSitter, publicSitters, sitterNameFor } from "@/data/repository";
 import { reviewEligibility } from "@/data/eligibility";
 import { CARE_UNIT_KEY } from "@/data/types";
 import { useAction } from "@/hooks/use-action";
@@ -61,14 +62,18 @@ import { formatDZD, initialsOf, isolate } from "@/utils/format";
  * proposition » writes one on behalf of an EXAMPLE sitter whose declarations
  * fit, in a labelled demonstration box; every simulated proposal says so.
  */
-export default function OwnerPostDetail() {
+export default function OwnerPostDetail({ embedded }: { embedded?: EmbeddedDetail } = {}) {
   const { t } = useTranslation();
   const locale = useAppLocale();
-  const { id } = useParams();
+  const { id: routeId } = useParams();
+  const id = embedded?.id ?? routeId;
   const [params] = useSearchParams();
   const { state } = useDemo();
   const post = findPost(state, id);
   const needs = useNeedsText(post);
+  const petCaption = usePetCaption(post?.pet ?? ({ name: "", species: "other" } as unknown as CarePost["pet"]));
+  const acceptedSitter = post?.acceptedProposalId ? state.proposals.find((p) => p.id === post.acceptedProposalId)?.sitterId : null;
+  const sitterPlace = useSitterPlace(acceptedSitter);
   const [showOthers, setShowOthers] = useState(false);
   const reviewHeading = useRef<HTMLHeadingElement>(null);
   /* Every decision here is saved like a form (A-02) and checked against
@@ -86,7 +91,7 @@ export default function OwnerPostDetail() {
   });
 
   if (!hasSession(state)) return <Navigate to={WELCOME_PATH} replace />;
-  if (!post || post.isDemoFixture) return <Navigate to={requestsPath("owner", "sent")} replace />;
+  if (!post || post.isDemoFixture) return embedded ? <DetailBack embedded={embedded} fallback={requestsPath("owner", "sent")} /> : <Navigate to={requestsPath("owner", "sent")} replace />;
 
   const todayISO = toISODate(today());
   const proposals = proposalsFor(state.proposals, post.id);
@@ -99,6 +104,8 @@ export default function OwnerPostDetail() {
   const area = placeName({ wilayaCode: post.wilayaCode, communeCode: post.communeCode }, locale);
   const sitterName = accepted ? sitterNameFor(state, accepted.sitterId) : "";
   const name = isolate(sitterName);
+  const counterpart = postCounterpart(state, post);
+  const heroOther = counterpart.type === "person" ? { ...counterpart, role: t("tracking.sitterChosen") } : counterpart;
 
   const tracking = trackingOf(
     {
@@ -211,7 +218,7 @@ export default function OwnerPostDetail() {
   );
 
   return (
-    <div className="container pb-10 pt-1 md:pt-3">
+    <DetailFrame embedded={embedded}>
       <Helmet>
         <title>
           {t("common.appName")} — {t("ownerPost.title", { name: post.pet.name })}
@@ -219,7 +226,7 @@ export default function OwnerPostDetail() {
         <meta name="robots" content="noindex" />
       </Helmet>
       <div className="booking-layout">
-        <BackButton fallback={requestsPath("owner", "sent")} />
+        <DetailBack embedded={embedded} fallback={requestsPath("owner", "sent")} />
         <RequestSheet id={post.id}>
         {params.get("published") === "1" && post.status === "open" && (
           <div role="status" className="mb-5 flex items-start gap-3 rounded-2xl bg-card p-4 shadow-card">
@@ -232,14 +239,23 @@ export default function OwnerPostDetail() {
         )}
 
         <div className="mt-2 pb-7 md:pb-8">
-          <TrackingHeader pet={post.pet} status={postStatusKey(post)} kind="post" />
+          <RelationHero
+            status={postStatusKey(post)}
+            kind="post"
+            pet={{ name: post.pet.name, species: post.pet.species, id: post.petId }}
+            petCaption={petCaption}
+            other={heroOther}
+            place={arranged ? sitterPlace : null}
+            rate={arranged && accepted ? accepted.displayedRate : null}
+            rateNote
+            sitterId={arranged && accepted ? (findSitter(state, accepted.sitterId).sitter?.id ?? null) : null}
+          >
+            {arranged && accepted?.simulated && <SimulatedTag className="mx-auto" />}
+          </RelationHero>
         </div>
 
         {arranged && accepted ? (
           <>
-            <ChosenSitter sitterId={accepted.sitterId} title={t("tracking.sitterChosen")} rate={accepted.displayedRate}>
-              {accepted.simulated && <SimulatedTag className="mt-3" />}
-            </ChosenSitter>
             {post.completion && (
               <div className={SHEET_SECTION}>
                 <CareReview
@@ -377,7 +393,7 @@ export default function OwnerPostDetail() {
         )}
         </CareTimeline>
       </div>
-    </div>
+    </DetailFrame>
   );
 }
 

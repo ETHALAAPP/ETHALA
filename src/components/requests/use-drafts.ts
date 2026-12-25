@@ -19,7 +19,14 @@ export type Draft = {
   body: string;
   discardLabel: string;
   onDiscard: () => void;
+  /** The steps of its own journey already behind it, out of all of them:
+      the animal, where, the care (a published request or a search), or the
+      dates, the animal, sending (a request to one sitter). */
+  progress: { done: number; total: number };
 };
+
+const JOURNEY_DONE: Record<string, number> = { pet: 0, location: 1, care: 2 };
+const REQUEST_DONE: Record<string, number> = { when: 0, pet: 1, review: 2 };
 
 /** The unfinished requests on this device, most explicit first. Empty when
     there is none — the caller decides where they are shown (ETHALA 1.5, D07:
@@ -57,6 +64,7 @@ export function useDrafts(): Draft[] {
         ? t("drafts.journeyFor", { name: isolate(animalName) })
         : t("drafts.journeyAnimal", { animal: category && category !== "other" ? t(`species.${category}`) : t("catalogue.other") }),
       body: t(careJourney ? `drafts.step.${need.step}` : "drafts.step.pet"),
+      progress: { done: careJourney ? (JOURNEY_DONE[need.step ?? "pet"] ?? 0) : 0, total: 3 },
       discardLabel: t("drafts.discard"),
       onDiscard: () => {
         for (const scope of NEED_SCOPES) clearDraft(scope);
@@ -78,6 +86,7 @@ export function useDrafts(): Draft[] {
       to: `/sitters/${encodeURIComponent(draft.sitterId)}?${params}`,
       title: t("request.review.titleFor", { sitter: isolate(draftSitter.publicName) }),
       body: t(step === "when" ? "request.steps.when" : step === "pet" ? "request.steps.pet" : "request.steps.send"),
+      progress: { done: REQUEST_DONE[step] ?? 0, total: 3 },
       discardLabel: t("home.draft.discard", { sitter: isolate(draftSitter.publicName) }),
       onDiscard: () => dispatch({ type: "discardRequestDraft" }),
     });

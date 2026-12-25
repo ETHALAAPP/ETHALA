@@ -107,7 +107,9 @@ export default function Header({
             aria-label={`${t("common.appName")} — ${t("nav.home")}`}
             className="hidden shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring md:flex"
           >
-            <BrandMark className="select-none" />
+            {/* 44px mark, 20px name: the lockup signs the bar without outweighing
+                its tabs; about 10px of air above and below in the 64px bar. */}
+            <BrandMark size="lg" className="select-none" />
           </Link>
         </div>
 

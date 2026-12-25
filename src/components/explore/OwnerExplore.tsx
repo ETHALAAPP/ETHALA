@@ -35,12 +35,14 @@ import { useAppLocale } from "@/hooks/use-locale";
 import { useOwnPlace } from "@/hooks/use-own-place";
 import { useViewState } from "@/lib/view-memory";
 import { useDemo } from "@/state/demo/context";
+import { formatDateRange } from "@/utils/dates";
 import { formatDZD } from "@/utils/format";
 
 import Explorer from "./Explorer";
 import ExploreRow from "./ExploreRow";
 import ExploreSheet from "./ExploreSheet";
-import LocationSheet from "./LocationSheet";
+import { FilterSection, PlaceSection } from "./FilterPanel";
+import { givenPlace, samePlace, useSections, type Place } from "./place-draft";
 import { usePlaceLabel } from "./explore-format";
 import { bboxFromParam, bboxToParam, type Bbox } from "./map-support";
 import type { ExploreDisplay } from "./ExploreBar";
@@ -127,34 +129,40 @@ export default function OwnerExplore({
   const ownPoint = own.me?.point;
   /* After a reload the device point is gone; the area kept from it is not. */
   const point = useMemo(() => (device ? ([device.lat, device.lng] as const) : ownPoint ?? null), [device, ownPoint]);
-  const needLocation = syncNeed && criteria.wilaya === state.need.wilayaCode && criteria.commune === state.need.communeCode
-    ? state.need.publicLocation : null;
-  const needPoint = useMemo(() => needLocation && needLocation.mode !== "administrative"
-    ? publicPoint({ publicLocation: needLocation })?.point ?? null
-    : null, [needLocation]);
   const home = state.account?.wilayaId || state.account?.communeId
     ? { wilayaCode: state.account.wilayaId, communeCode: state.account.communeId }
     : state.need.wilayaCode || state.need.communeCode
       ? { wilayaCode: state.need.wilayaCode, communeCode: state.need.communeCode }
       : null;
   const pool = useMemo(() => publicSitters(state, { excludeOwn: !syncNeed }), [state, syncNeed]);
-  const all = useMemo(
-    () => matchSitters(pool, manualPoint || (needPoint && !criteria.near) ? {
-      ...criteria, near: true, wilaya: manualPoint ? pointWilaya(manualPoint) : criteria.wilaya,
-    } : criteria, home, lng, manualPoint ?? (criteria.near ? point : needPoint)),
-    [pool, criteria, home?.wilayaCode, home?.communeCode, lng, point, manualPoint, needPoint], // eslint-disable-line react-hooks/exhaustive-deps
+  /* One search, for what the page shows and for what the panel's draft would
+     show (« Afficher n résultats »). */
+  const search = (c: SearchCriteria, chosen: LocationPoint | null, a: Bbox | null) => {
+    const mp = c.near || c.wilaya || c.commune ? null : chosen;
+    const nl = syncNeed && c.wilaya === state.need.wilayaCode && c.commune === state.need.communeCode ? state.need.publicLocation : null;
+    const np = nl && nl.mode !== "administrative" ? publicPoint({ publicLocation: nl })?.point ?? null : null;
+    const found = matchSitters(pool, mp || (np && !c.near) ? {
+      ...c, near: true, wilaya: mp ? pointWilaya(mp) : c.wilaya,
+    } : c, home, lng, mp ?? (c.near ? point : np));
+    return { results: found.filter((r) => inArea(a, r.sitter)), needPoint: np };
+  };
+  const { results: matched, needPoint } = useMemo(
+    () => search(criteria, manualPoint, area),
+    [pool, criteria, home?.wilayaCode, home?.communeCode, lng, point, manualPoint, area, state.need], // eslint-disable-line react-hooks/exhaustive-deps
   );
-  const results = useMemo<Item[]>(
-    () => all.filter((r) => inArea(area, r.sitter)).map((r) => ({ ...r, id: r.sitter.id })),
-    [all, area],
-  );
+  const results = useMemo<Item[]>(() => matched.map((r) => ({ ...r, id: r.sitter.id })), [matched]);
   const { universal, perResult } = useMemo(() => partitionReasons(results), [results]);
   const reasonLabel = useReasonLabel();
-  const search = new URLSearchParams(criteriaToParams(criteria)).toString();
+  const query = new URLSearchParams(criteriaToParams(criteria)).toString();
 
-  const placeLabel = manualPoint ? t("locationPicker.searchPoint") : criteria.near
-    ? t("needFlow.location.nearby")
-    : (placeName({ wilayaCode: criteria.wilaya, communeCode: criteria.commune }, lng) ?? t("explore.anyWilaya"));
+  /* The place, said only when one is chosen: the default is all of Algeria. */
+  const placeText = (c: SearchCriteria, chosen: LocationPoint | null, a: Bbox | null) => a ? t("explore.area.chip")
+    : chosen && !c.near && !c.wilaya && !c.commune ? t("locationPicker.searchPoint")
+    : c.near ? t("needFlow.location.nearby")
+    : placeName({ wilayaCode: c.wilaya, communeCode: c.commune }, lng);
+  const placed_ = (c: SearchCriteria, chosen: LocationPoint | null, a: Bbox | null) =>
+    Boolean(a || c.near || c.wilaya || c.commune || (chosen && !c.near && !c.wilaya && !c.commune));
+  const activeCount = (c: SearchCriteria, chosen: LocationPoint | null, a: Bbox | null) => filterCount(c) + (placed_(c, chosen, a) ? 1 : 0);
 
   /* The order the results are in, said as what it is (never « best »), as in
      the pet-sitter's space. */
@@ -170,25 +178,57 @@ export default function OwnerExplore({
       name: sitter.publicName,
       place,
       label: t(precise ? "map.pinPrecise" : "map.pin", { name: sitter.publicName, place }),
-      to: { pathname: `/sitters/${sitter.id}`, search },
+      to: { pathname: `/sitters/${sitter.id}`, search: query },
     };
-  }, [placeOf, search, t]);
+  }, [placeOf, query, t]);
 
   /* Some results are « à confirmer » because the breed or species was not
      given and the sitter takes only some (Nidz 1.7): said once, with the way
      to say it. */
   const someUnknown = criteria.species !== null && !criteria.kind && results.some((r) => r.compat.level === "unknown" && r.compat.reason === "kindNotGiven");
 
-  /* --------------------------------------------------------------- sheets */
-  const [placeOpen, setPlaceOpen] = useState(false);
+  /* ---------------------------------------------------------------- panel */
+  /* ONE draft for the place and every criterion: the page changes only when
+     it is validated; dismissing the panel drops it. */
+  type Draft = { criteria: SearchCriteria; point: LocationPoint | null; area: Bbox | null };
+  const current = (): Draft => ({ criteria, point: manualPoint, area });
   const [filtersOpen, setFiltersOpen] = useState(startWithFilters);
-  const [draft, setDraft] = useState<SearchCriteria>(criteria);
-  const openFilters = () => {
-    setDraft(criteria);
+  const [draft, setDraft] = useState<Draft>(current);
+  const [focus, setFocus] = useState<string | null>(null);
+  const sections = useSections(filtersOpen, focus);
+  const openFilters = (section: string | null = null) => {
+    setDraft(current());
+    setFocus(section);
     setFiltersOpen(true);
+  };
+  const dc = draft.criteria;
+  const edit = (patch: Partial<SearchCriteria>) => setDraft((d) => ({ ...d, criteria: normalizeCriteria({ ...d.criteria, ...patch }) }));
+  const draftPlace: Place = { near: dc.near, wilaya: dc.wilaya, commune: dc.commune, point: dc.near || dc.wilaya || dc.commune ? null : draft.point };
+  const draftCount = useMemo(
+    () => (filtersOpen ? search(dc, draftPlace.point ?? null, draft.area).results.length : 0),
+    [filtersOpen, draft, pool, point, lng, state.need], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const canApply = !dc.near || Boolean(device);
+  const apply = () => {
+    if (!canApply) return;
+    const before: Place = { near: criteria.near, wilaya: criteria.wilaya, commune: criteria.commune, point: manualPoint };
+    const moved = !samePlace(before, draftPlace);
+    if (moved) {
+      setSearchPoint(draftPlace.point ?? null);
+      const given = givenPlace(draftPlace, device);
+      if (given) own.keep(given);
+    }
+    write(dc, { area: moved ? null : draft.area, preservePublicationPlace: Boolean(draftPlace.point) });
+    setFiltersOpen(false);
   };
   const budgetLabel = (price: number, care: CareType | null) =>
     `${formatDZD(price, lng)} ${care ? t(CARE_UNIT_KEY[care]) : t("search.filters.perService")}`;
+  const kindName = dc.species && dc.species !== "other" && dc.kind ? kindsOf(dc.species).find((k) => k.id === dc.kind)?.name[lng] : null;
+  const priceSummary = dc.minPrice !== null && dc.maxPrice !== null
+    ? t("explore.price.range", { min: formatDZD(dc.minPrice, lng), max: formatDZD(dc.maxPrice, lng) })
+    : dc.minPrice !== null ? t("explore.price.from", { min: formatDZD(dc.minPrice, lng) })
+    : dc.maxPrice !== null ? t("explore.price.upTo", { max: formatDZD(dc.maxPrice, lng) })
+    : t("search.filters.anyPrice");
 
   const before = results.length > 0 && (universal.length > 0 || someUnknown) && (
     <>
@@ -209,7 +249,7 @@ export default function OwnerExplore({
           {t("search.results.kindHint")}{" "}
           <button
             type="button"
-            onClick={openFilters}
+            onClick={() => openFilters("animal")}
             className="-my-3 inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
           >
             {t(`search.results.kindHintAction.${classificationOf(criteria.species) ?? "breed"}`)}
@@ -230,13 +270,11 @@ export default function OwnerExplore({
         describe={describe}
         icon={SitterPin}
         bar={{
-          placeLabel,
-          nearMe: criteria.near,
-          onPlace: () => setPlaceOpen(true),
-          filterCount: filterCount(criteria),
-          onFilters: openFilters,
           countText: t("explore.count", { count: results.length }),
+          placeText: placeText(criteria, manualPoint, area),
           order,
+          filterCount: activeCount(criteria, manualPoint, area),
+          onFilters: () => (filtersOpen ? setFiltersOpen(false) : openFilters()),
         }}
         display={display}
         area={area}
@@ -247,7 +285,7 @@ export default function OwnerExplore({
         openLabel={t("map.openProfile")}
         groupLabel={(count, places) => t("map.group", { who: t("explore.count", { count }), places })}
         renderCard={(r, card) => (
-          <ExploreRow key={r.id} result={r} care={criteria.care} reasons={perResult.get(r.id) ?? []} search={search} {...card} />
+          <ExploreRow key={r.id} result={r} care={criteria.care} reasons={perResult.get(r.id) ?? []} search={query} {...card} />
         )}
         before={before}
         empty={
@@ -263,12 +301,12 @@ export default function OwnerExplore({
                     {t("explore.area.clear")}
                   </Button>
                 ) : (
-                  <Button type="button" onClick={openFilters}>
+                  <Button type="button" onClick={() => openFilters()}>
                     {t("explore.filters.edit")}
                   </Button>
                 )}
-                {(filterCount(criteria) > 0 || criteria.wilaya || criteria.near) && (
-                  <Button type="button" variant="ghost" className="text-muted-foreground" onClick={() => write({ ...EMPTY_CRITERIA, sort: criteria.sort }, { area: null })}>
+                {activeCount(criteria, manualPoint, area) > 0 && (
+                  <Button type="button" variant="ghost" className="text-muted-foreground" onClick={() => { setSearchPoint(null); write(EMPTY_CRITERIA, { area: null }); }}>
                     {t("search.filters.clear")}
                   </Button>
                 )}
@@ -278,139 +316,182 @@ export default function OwnerExplore({
         }
       />
 
-      <LocationSheet
-        open={placeOpen}
-        onOpenChange={setPlaceOpen}
-        value={{ near: criteria.near, wilaya: criteria.wilaya, commune: criteria.commune, point: manualPoint }}
-        onApply={(place, given) => {
-          setSearchPoint(place.point ?? null);
-          if (given) own.keep(given);
-          write({ ...criteria, near: place.near, wilaya: place.wilaya, commune: place.commune }, { area: null, preservePublicationPlace: Boolean(place.point) });
-        }}
-      />
-
       <ExploreSheet
         open={filtersOpen}
         onOpenChange={setFiltersOpen}
-        title={t("explore.filters.title")}
+        title={t("explore.filters.panelTitle")}
         description={t("explore.filters.description")}
-        onApply={() => {
-          write(draft);
-          setFiltersOpen(false);
-        }}
-        onReset={() => setDraft({ ...EMPTY_CRITERIA, near: draft.near, wilaya: draft.wilaya, commune: draft.commune, sort: draft.sort })}
-        resetDisabled={filterCount(draft) === 0}
-        applyLabel={t("explore.filters.apply")}
+        onApply={apply}
+        onReset={() => setDraft({ criteria: EMPTY_CRITERIA, point: null, area: null })}
+        resetDisabled={activeCount(dc, draftPlace.point ?? null, draft.area) === 0 && dc.sort === "default"}
+        applyDisabled={!canApply}
+        applyLabel={t("explore.filters.show", { count: draftCount })}
       >
-        <fieldset>
-          <legend id="f-species" className="mb-3 text-ui font-semibold text-foreground">
-            {t("explore.animal")}
-          </legend>
-          <ChipGroup
-            labelledBy="f-species"
-            value={draft.species ?? ANY}
-            onChange={(v) => setDraft(normalizeCriteria({ ...draft, species: v === ANY ? null : (v as PetCategory), kind: null }))}
-            options={[
-              { value: ANY, label: t("explore.anyAnimal") },
-              ...SPECIES.map((sp) => ({ value: sp, label: t(`species.${sp}`) })),
-              ...(criteria.species === "other" ? [{ value: "other", label: t("catalogue.other"), icon: SPECIES_ICON.other }] : []),
-            ]}
-          />
-        </fieldset>
-
-        {draft.species && draft.species !== "other" && classificationOf(draft.species) && (
-          <div>
-            <label htmlFor="f-kind" className="mb-3 block text-ui font-semibold text-foreground">
-              {t(`catalogue.label.${classificationOf(draft.species)}`)}
-            </label>
-            <NativeSelect id="f-kind" value={draft.kind ?? ""} onChange={(e) => setDraft({ ...draft, kind: e.target.value || null })}>
-              <option value="">{t(`search.filters.anyKind.${classificationOf(draft.species)}`)}</option>
-              {kindsOf(draft.species).map((k) => (
-                <option key={k.id} value={k.id}>
-                  {k.name[lng]}
-                </option>
-              ))}
-            </NativeSelect>
-          </div>
-        )}
-
-        <fieldset>
-          <legend id="f-care" className="mb-3 text-ui font-semibold text-foreground">
-            {t("explore.care")}
-          </legend>
-          <ChipGroup
-            labelledBy="f-care"
-            value={draft.care ?? ANY}
-            onChange={(v) => setDraft(normalizeCriteria({ ...draft, care: v === ANY ? null : (v as CareType) }))}
-            options={[
-              { value: ANY, label: t("explore.anyCare") },
-              ...CARE_TYPES.filter((c) => servicesFor(draft.species).includes(c)).map((c) => ({ value: c, label: t(`care.${c}`) })),
-            ]}
-          />
-        </fieldset>
-
-        <fieldset>
-          <legend className="mb-3 text-ui font-semibold text-foreground">{t("explore.price.title")}</legend>
-          <div className="grid grid-cols-2 gap-3">
-            {(["minPrice", "maxPrice"] as const).map((key) => (
-              <div key={key}>
-                <label htmlFor={`f-${key}`} className="mb-1.5 block text-sm text-muted-foreground">
-                  {t(`explore.price.${key}`)}
-                </label>
-                <NativeSelect
-                  id={`f-${key}`}
-                  value={draft[key] === null ? "" : String(draft[key])}
-                  onChange={(e) => setDraft(normalizeCriteria({ ...draft, [key]: e.target.value ? Number(e.target.value) : null }))}
-                >
-                  <option value="">{t("search.filters.anyPrice")}</option>
-                  {PRICE_STEPS.map((p) => (
-                    <option key={p} value={p}>
-                      {formatDZD(p, lng)}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </div>
-            ))}
-          </div>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {draft.care ? t("explore.price.unit", { unit: t(CARE_UNIT_KEY[draft.care]) }) : t("explore.price.noService")}
-          </p>
-          {draft.maxPrice !== null && <span className="sr-only">{budgetLabel(draft.maxPrice, draft.care)}</span>}
-        </fieldset>
+        <PlaceSection
+          open={filtersOpen}
+          value={draftPlace}
+          onChange={(place) => setDraft((d) => ({
+            criteria: normalizeCriteria({ ...d.criteria, near: place.near, wilaya: place.wilaya, commune: place.commune }),
+            point: place.point ?? null,
+            area: null,
+          }))}
+          summary={placeText(dc, draftPlace.point ?? null, draft.area) ?? t("explore.anyWilaya")}
+          area={Boolean(draft.area)}
+          onClearArea={() => setDraft((d) => ({ ...d, area: null }))}
+          screenMap={{
+            leave: () => {
+              setFiltersOpen(false);
+              if (display !== "map") write(criteria, { display: "map" });
+            },
+            back: () => setFiltersOpen(true),
+          }}
+          anyWilayaLabel={t("search.brief.anyZone")}
+        />
 
         <div>
-          <DateRangeField
-            singleDay={draft.care === "walk"}
-            value={draft.dates}
-            onChange={(dates) => setDraft({ ...draft, dates })}
-            singleLabel={t("need.care.dateLabel")}
-            startLabel={t("need.care.startLabel")}
-            endLabel={t("need.care.endLabel")}
-            help={t("search.filters.datesHelp")}
-          />
-          {draft.dates && (
-            <Button type="button" variant="ghost" size="sm" className="-ms-3 mt-2 h-11 text-muted-foreground" onClick={() => setDraft({ ...draft, dates: null })}>
-              {t("search.filters.clearDates")}
-            </Button>
+          <FilterSection
+            title={t("explore.animal")}
+            summary={dc.species ? [dc.species === "other" ? t("catalogue.other") : t(`species.${dc.species}`), kindName].filter(Boolean).join(" · ") : t("explore.anyAnimal")}
+            active={dc.species !== null}
+            onClear={() => edit({ species: null, kind: null })}
+            open={sections.isOpen("animal")}
+            onToggle={() => sections.toggle("animal")}
+          >
+            {(labelId) => (
+              <div className="space-y-5">
+                <ChipGroup
+                  labelledBy={labelId}
+                  value={dc.species ?? ANY}
+                  onChange={(v) => edit({ species: v === ANY ? null : (v as PetCategory), kind: null })}
+                  options={[
+                    { value: ANY, label: t("explore.anyAnimal") },
+                    ...SPECIES.map((sp) => ({ value: sp, label: t(`species.${sp}`) })),
+                    ...(criteria.species === "other" ? [{ value: "other", label: t("catalogue.other"), icon: SPECIES_ICON.other }] : []),
+                  ]}
+                />
+                {dc.species && dc.species !== "other" && classificationOf(dc.species) && (
+                  <div>
+                    <label htmlFor="f-kind" className="mb-2 block text-sm font-semibold text-foreground">
+                      {t(`catalogue.label.${classificationOf(dc.species)}`)}
+                    </label>
+                    <NativeSelect id="f-kind" value={dc.kind ?? ""} onChange={(e) => edit({ kind: e.target.value || null })}>
+                      <option value="">{t(`search.filters.anyKind.${classificationOf(dc.species)}`)}</option>
+                      {kindsOf(dc.species).map((k) => (
+                        <option key={k.id} value={k.id}>
+                          {k.name[lng]}
+                        </option>
+                      ))}
+                    </NativeSelect>
+                  </div>
+                )}
+              </div>
+            )}
+          </FilterSection>
+
+          <FilterSection
+            title={t("explore.care")}
+            summary={dc.care ? t(`care.${dc.care}`) : t("explore.anyCare")}
+            active={dc.care !== null}
+            onClear={() => edit({ care: null })}
+            open={sections.isOpen("care")}
+            onToggle={() => sections.toggle("care")}
+          >
+            {(labelId) => (
+              <ChipGroup
+                labelledBy={labelId}
+                value={dc.care ?? ANY}
+                onChange={(v) => edit({ care: v === ANY ? null : (v as CareType) })}
+                options={[
+                  { value: ANY, label: t("explore.anyCare") },
+                  ...CARE_TYPES.filter((c) => servicesFor(dc.species).includes(c)).map((c) => ({ value: c, label: t(`care.${c}`) })),
+                ]}
+              />
+            )}
+          </FilterSection>
+
+          <FilterSection
+            title={t("explore.price.title")}
+            summary={priceSummary}
+            active={dc.minPrice !== null || dc.maxPrice !== null}
+            onClear={() => edit({ minPrice: null, maxPrice: null })}
+            open={sections.isOpen("price")}
+            onToggle={() => sections.toggle("price")}
+          >
+            {() => (
+              <>
+                <div className="grid grid-cols-2 gap-3">
+                  {(["minPrice", "maxPrice"] as const).map((key) => (
+                    <div key={key}>
+                      <label htmlFor={`f-${key}`} className="mb-1.5 block text-sm text-muted-foreground">
+                        {t(`explore.price.${key}`)}
+                      </label>
+                      <NativeSelect
+                        id={`f-${key}`}
+                        value={dc[key] === null ? "" : String(dc[key])}
+                        onChange={(e) => edit({ [key]: e.target.value ? Number(e.target.value) : null })}
+                      >
+                        <option value="">{t("search.filters.anyPrice")}</option>
+                        {PRICE_STEPS.map((p) => (
+                          <option key={p} value={p}>
+                            {formatDZD(p, lng)}
+                          </option>
+                        ))}
+                      </NativeSelect>
+                    </div>
+                  ))}
+                </div>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {dc.care ? t("explore.price.unit", { unit: t(CARE_UNIT_KEY[dc.care]) }) : t("explore.price.noService")}
+                </p>
+                {dc.maxPrice !== null && <span className="sr-only">{budgetLabel(dc.maxPrice, dc.care)}</span>}
+              </>
+            )}
+          </FilterSection>
+
+          <FilterSection
+            title={t("explore.filters.dates")}
+            summary={dc.dates ? formatDateRange(dc.dates, lng) : t("explore.filters.anyDates")}
+            active={dc.dates !== null}
+            onClear={() => edit({ dates: null })}
+            open={sections.isOpen("dates")}
+            onToggle={() => sections.toggle("dates")}
+          >
+            {() => (
+              <DateRangeField
+                singleDay={dc.care === "walk"}
+                value={dc.dates}
+                onChange={(dates) => edit({ dates })}
+                singleLabel={t("need.care.dateLabel")}
+                startLabel={t("need.care.startLabel")}
+                endLabel={t("need.care.endLabel")}
+                help={t("search.filters.datesHelp")}
+              />
+            )}
+          </FilterSection>
+
+          {dc.care && (
+            <FilterSection
+              title={t("search.sort.label")}
+              summary={t(dc.sort === "price" ? "search.sort.price" : "search.sort.default")}
+              active={dc.sort === "price"}
+              onClear={() => edit({ sort: "default" })}
+              open={sections.isOpen("sort")}
+              onToggle={() => sections.toggle("sort")}
+            >
+              {(labelId) => (
+                <ChipGroup
+                  labelledBy={labelId}
+                  value={dc.sort}
+                  onChange={(v) => edit({ sort: v === "price" ? "price" : "default" })}
+                  options={[
+                    { value: "default", label: t("search.sort.default") },
+                    { value: "price", label: t("search.sort.price") },
+                  ]}
+                />
+              )}
+            </FilterSection>
           )}
         </div>
-
-        {draft.care && (
-          <fieldset>
-            <legend id="f-sort" className="mb-3 text-ui font-semibold text-foreground">
-              {t("search.sort.label")}
-            </legend>
-            <ChipGroup
-              labelledBy="f-sort"
-              value={draft.sort}
-              onChange={(v) => setDraft({ ...draft, sort: v === "price" ? "price" : "default" })}
-              options={[
-                { value: "default", label: t("search.sort.default") },
-                { value: "price", label: t("search.sort.price") },
-              ]}
-            />
-          </fieldset>
-        )}
       </ExploreSheet>
     </div>
   );

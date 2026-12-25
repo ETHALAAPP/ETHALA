@@ -10,6 +10,7 @@ import { readMapView } from "@/lib/view-memory";
 import { cn } from "@/lib/utils";
 
 import MapPins, { type MapPinsConfig, type OwnPlace } from "./MapPins";
+import { registerPickMap, setMapPickPoint, useMapPick } from "./map-pick";
 import { FOCUS_FLIGHT, FOCUS_ZOOM, MAP_CAMERA, focusFlight } from "./map-config";
 import { keepView, releaseMap, takeMap, type MapInstance } from "./map-pool";
 import { classifyMapError, type Bbox, type MapFailure } from "./map-support";
@@ -57,6 +58,28 @@ const flight = () => (motionReduced() ? { duration: 0 } : { curve: FOCUS_FLIGHT.
 export default function MapLibreMap({ context, label, onFailure, explore, picker, className }: MapLibreMapProps) {
   const { t } = useTranslation();
   const container = useRef<HTMLDivElement>(null);
+  const outer = useRef<HTMLDivElement>(null);
+  /* « Choisir sur la carte » from the desktop « Filtres » panel picks on this
+     map (`map-pick.ts`): the pins step back and a tap places the point. */
+  const pick = useMapPick();
+  const picking = Boolean(explore) && pick.active;
+  /* Desktop: the map rises above the panel's blur while it answers the
+     panel, unblurring as the bell's panel opens; it blurs again before it
+     goes back under (unless the whole blur is leaving with the panel). */
+  const lifted = picking && !pick.handoff;
+  const [lift, setLift] = useState<"on" | "off" | null>(null);
+  useEffect(() => {
+    if (lifted) return setLift("on");
+    if (lift !== "on") return;
+    if (motionReduced() || !document.querySelector(".notif-scrim[data-shown]")) return setLift(null);
+    setLift("off");
+    const timer = window.setTimeout(() => setLift(null), 320);
+    return () => window.clearTimeout(timer);
+  }, [lifted]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!explore || !outer.current) return;
+    return registerPickMap(outer.current);
+  }, [explore ? 1 : 0]); // eslint-disable-line react-hooks/exhaustive-deps
   /* A kept map is ready in the layout effect that puts it back: React redraws
      before the paint, so it shows no loading state and no gap. */
   const [map, setMap] = useState<maplibregl.Map | null>(null);
@@ -146,7 +169,7 @@ export default function MapLibreMap({ context, label, onFailure, explore, picker
   const zoom = (step: 1 | -1) => map?.easeTo({ zoom: Math.round(map.getZoom()) + step, duration: motionReduced() ? 0 : 260 });
 
   return (
-    <div className={cn("map-frame relative size-full", className)}>
+    <div ref={outer} data-picking={(picking && pick.mode === "pick") || undefined} data-map-live={picking || undefined} data-map-lift={lift ?? undefined} className={cn("map-frame relative size-full", className)}>
       <div ref={container} role="region" aria-label={label} className="size-full" />
       {picker && drawn && (
         <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 grid size-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-primary bg-card text-primary shadow-raised">
@@ -170,7 +193,8 @@ export default function MapLibreMap({ context, label, onFailure, explore, picker
           {explore && <Locate map={map} explore={explore} />}
         </div>
       )}
-      {map && explore && <Results map={map} explore={explore} frame={frame} moved={moved} onUnmoved={onUnmoved} />}
+      {map && explore && <Results map={map} explore={explore} frame={frame} moved={moved && !picking} onUnmoved={onUnmoved} />}
+      {map && picking && <PickMark map={map} point={pick.point} mode={pick.mode} zoom={pick.zoom} mark={pick.mark} />}
     </div>
   );
 }
@@ -185,6 +209,56 @@ function MapButton({ label, busy, onClick, children, className }: { label: strin
 }
 
 type Explore = NonNullable<MapLibreMapProps["explore"]>;
+
+/** Picking on the explorer's map: a tap places the mark (the same mark as the
+    in-panel picker), the camera glides to a point already chosen. */
+function PickMark({ map, point, mode, zoom, mark }: { map: maplibregl.Map; point: readonly [number, number] | null; mode: "pick" | "show"; zoom: number | null; mark: boolean }) {
+  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
+  useEffect(() => {
+    if (mode !== "pick") return;
+    const onClick = (event: maplibregl.MapMouseEvent) => setMapPickPoint([event.lngLat.lat, event.lngLat.lng]);
+    map.on("click", onClick);
+    return () => {
+      map.off("click", onClick);
+    };
+  }, [map, mode]);
+  /* Picking: entering with a point already set shows it. */
+  useEffect(() => {
+    if (mode !== "pick" || !point) return;
+    const center: [number, number] = [point[1], point[0]];
+    if (!map.getBounds().contains(center)) map.easeTo({ center, duration: motionReduced() ? 0 : FOCUS_FLIGHT.near });
+  }, [map, mode]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* Showing: every new choice in the panel (a position found, a wilaya) is
+     flown to at once, on the curve and pace of a selection. */
+  useEffect(() => {
+    if (mode !== "show" || !point) return;
+    const center: [number, number] = [point[1], point[0]];
+    map.flyTo({ center, zoom: zoom ?? map.getZoom(), ...(motionReduced() ? { duration: 0 } : focusFlight(map, center)) });
+  }, [map, mode, point?.[0], point?.[1], zoom]); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    if (!point) return setAt(null);
+    const place = () => {
+      const { x, y } = map.project([point[1], point[0]]);
+      setAt({ x, y });
+    };
+    place();
+    map.on("move", place);
+    return () => {
+      map.off("move", place);
+    };
+  }, [map, point]);
+  if (!at || !mark) return null;
+  return (
+    <span
+      aria-hidden="true"
+      key={`${point?.[0]}:${point?.[1]}`}
+      style={{ left: at.x, top: at.y }}
+      className="map-pick-mark pointer-events-none absolute grid size-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-primary bg-card text-primary shadow-raised"
+    >
+      <LocateFixed className="size-5" />
+    </span>
+  );
+}
 
 /** « Ma position »: to the place already known, else the device is asked and
     the map goes there when it answers. */

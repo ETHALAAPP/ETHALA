@@ -103,18 +103,18 @@
 [data-panel-flow] .step-actions > * { max-width: 100%; }
 [data-panel-flow] .animal-grid { padding: 4px; max-width: 38rem; margin-inline: auto; }
 [data-animal-profile] { overflow-x: hidden; scroll-padding-block: 1rem 6rem; }
-/* Mirror ExploreBar's filter row, 12px gap and count/toggle row (`e2e/animal-stack.mjs`). */
+/* The explorer's one row, to the pixel: 4px, the row, then 8px and the
+   list's own 8px — 48px while Liste / Carte is in it, 44px from lg — so both
+   stages start on the same line, and the optical centre (`opticalTop`) puts
+   both stacks on one. */
 .animal-toolbar {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding-block: 8px 80px;
-}
-@media (min-width: 768px) {
-  .animal-toolbar { padding-block: 10px calc(2rem + 1.375 * .875rem + 2px); }
+  padding-block: 6px 18px;
 }
 @media (min-width: 1024px) {
-  .animal-toolbar { padding-block: 8px calc(2rem + 1.375 * .875rem); }
+  .animal-toolbar { padding-block: 4px 16px; }
   .animal-workspace {
     --split-motion: var(--navigation-duration) var(--ease-draw);
     --center-offset: calc(70% + 22.4px);

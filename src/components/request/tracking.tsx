@@ -257,8 +257,12 @@ export function CareTimeline({
   endingBody,
   children,
   focus,
+  side = "owner",
 }: {
   children?: ReactNode;
+  /** Whose screen this is: the sitter reads « the request received » and
+      « your answer », not the owner's « your request ». */
+  side?: "owner" | "sitter";
   /** The step to open on when it, not the current one, holds what the
       owner has to do now (confirming the care took place). */
   focus?: TrackStepKey | null;
@@ -275,7 +279,9 @@ export function CareTimeline({
      never an acceptance that has not taken place. */
   const label = (step: TrackStep) =>
     step.key === "accepted" && step.state !== "done"
-      ? t(`tracking.step.awaiting.${kind}`)
+      ? side === "sitter" && kind === "direct"
+        ? t("tracking.step.awaiting.reply")
+        : t(`tracking.step.awaiting.${kind}`)
       : step.key === "sent" || step.key === "accepted"
         ? t(`tracking.step.${step.key}.${kind}`)
         : t(`tracking.step.${step.key}`);
@@ -336,7 +342,8 @@ export function CareTimeline({
   const lastDone = panelSteps.map((step) => step.state).lastIndexOf("done");
   const focused = focus ? steps.findIndex((step) => step.key === focus) : -1;
   const initial = ending ? panelSteps.length - 1 : focused >= 0 ? focused : current >= 0 ? current : Math.max(0, lastDone);
-  return <TrackingPanel title={t("request.review.title")} steps={panelSteps} initial={initial} footer={children} />;
+  const title = side === "sitter" ? t("tracking.panel.received") : t("request.review.title");
+  return <TrackingPanel title={title} steps={panelSteps} initial={initial} footer={children} />;
 }
 
 /* ------------------------------------------------------------- review */

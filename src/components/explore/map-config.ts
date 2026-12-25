@@ -74,6 +74,11 @@ export const MAP_CAMERA = {
     commune's or a wilaya's reference point is framed at city level (12.4):
     the city still named, its neighbourhoods and main roads readable — never
     street level. An exact point comes down to the street. */
+/** How close the map comes to a place chosen in « Où rechercher ? »: the
+    device position shows its neighbourhood, a wilaya shows the wilaya (no
+    commune has coordinates, so a commune shows its wilaya too). */
+export const CHOICE_ZOOM = { device: 13, wilaya: 9 } as const;
+
 export const FOCUS_ZOOM: Record<PublicPoint["precision"], number> = {
   wilaya: 12.4,
   commune: 12.4,

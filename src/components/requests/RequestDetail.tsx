@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import BackButton, { BackControl } from "@/components/shared/BackButton";
 import { VerticalStepper } from "@/components/sitter/profile/BookingSteps";
 import type { KnotState } from "@/components/shared/Rail";
 import { useAnimatedStack } from "@/hooks/use-animated-stack";
@@ -11,6 +12,26 @@ export function RequestSheet({ id, children }: { id: string; children: ReactNode
     <article data-request-detail={id} className="min-w-0 -mx-4 rounded-[2rem] bg-background px-5 pb-8 pt-7 shadow-raised sm:mx-0 md:px-10 md:pt-10">
       {children}
     </article>
+  );
+}
+
+/** A request opened inside Demandes (the desktop workspace, and the sitter's
+    received requests): which one, and how to go back to the list. */
+export type EmbeddedDetail = { id: string; onBack: () => void };
+
+/** The page that holds a detail: its own screen, or Demandes around it. */
+export function DetailFrame({ embedded, children }: { embedded?: EmbeddedDetail; children: ReactNode }) {
+  return embedded ? <div data-hub-detail="" className="pt-1 md:pt-3">{children}</div> : <div className="container pb-10 pt-1 md:pt-3">{children}</div>;
+}
+
+/** Back: to the list in place when embedded, else the screen's own Back. */
+export function DetailBack({ embedded, fallback, label }: { embedded?: EmbeddedDetail; fallback: string; label?: string }) {
+  return embedded ? (
+    <div className="col-span-full mb-3">
+      <BackControl onClick={embedded.onBack} label={label} />
+    </div>
+  ) : (
+    <BackButton fallback={fallback} label={label} />
   );
 }
 

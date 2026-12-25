@@ -1453,7 +1453,6 @@
     "opportunities_one": "{{count}} published request matches your profile",
     "opportunities_other": "{{count}} published requests match your profile",
     "title": "Notifications",
-    "close": "Close notifications",
     "bell": "Notifications",
     "bellUnseen_one": "Notifications, {{count}} unseen",
     "bellUnseen_other": "Notifications, {{count}} unseen"
@@ -1500,7 +1499,8 @@
         "listed": "Visible to owners",
         "hidden": "No longer visible — something is missing"
       }
-    }
+    },
+    "settingsLine": "Security, privacy and preferences"
   },
   "catalogue": {
     "chosen": "Selected",
@@ -1783,7 +1783,6 @@
     },
     "filters": {
       "description": "The same criteria apply to the list and the map.",
-      "apply": "Show requests",
       "datesHelp": "Requests whose dates overlap this period.",
       "distance": "Maximum distance",
       "distanceNote": "Distances are estimates from the selected search origin to each request’s public area.",
@@ -1910,7 +1909,11 @@
       "directEmpty": "You have not written to a sitter yet.",
       "postsTitle": "Published requests",
       "postsEmpty": "You have not published a request yet.",
-      "start": "Find care"
+      "start": "Find care",
+      "sentEmpty": {
+        "title": "No request sent",
+        "body": "Write to a sitter you like, or publish a request from My animals: it will appear here."
+      }
     },
     "sitter": {
       "sentEmpty": {
@@ -1918,6 +1921,65 @@
         "body": "Propose your services on a published request from your feed."
       },
       "toFeed": "See the requests near me"
+    },
+    "card": {
+      "searching": "Looking for a sitter",
+      "proposals_one": "{{count}} proposal",
+      "proposals_other": "{{count}} proposals",
+      "sitter": "Pet sitter",
+      "owner": "Owner",
+      "chosen": "Chosen sitter"
+    },
+    "search": {
+      "label": "Search an animal, a person, a care",
+      "clear": "Clear search",
+      "none": "No request matches “{{query}}”."
+    },
+    "drafts": {
+      "progress": "Step {{done}} of {{total}} done",
+      "resume": "Resume"
+    },
+    "empty": {
+      "resumeDraft": "Resume my draft",
+      "seePending": "See pending requests"
+    },
+    "section": {
+      "toDecide": "To handle",
+      "waitingOwner": "Waiting for the owner",
+      "history": "History",
+      "actions": "Actions expected",
+      "ongoing": "Cares under way",
+      "upcoming": "Upcoming cares",
+      "done": "Completed cares",
+      "proposalsWaiting": "Waiting for an answer"
+    },
+    "calendar": {
+      "title": "Care calendar",
+      "show": "Show the calendar",
+      "hide": "Hide the calendar",
+      "prev": "Previous month",
+      "nextMonth": "Next month",
+      "pending": "Requested dates, waiting",
+      "validated": "Confirmed care",
+      "pendingShort": "Waiting",
+      "validatedShort": "Confirmed",
+      "dayEmpty": "Nothing planned that day.",
+      "dayCount_one": "{{count}} request",
+      "dayCount_other": "{{count}} requests",
+      "next": {
+        "title": "Next deadline",
+        "none": "No care planned",
+        "ongoing": "{{name}}'s care under way",
+        "care": "{{name}}'s care",
+        "request": "Request for {{name}}",
+        "endsToday": "ends today",
+        "daysLeft_one": "{{count}} day left",
+        "daysLeft_other": "{{count}} days left",
+        "startsToday": "starts today",
+        "startsTomorrow": "starts tomorrow",
+        "startsIn_one": "in {{count}} day",
+        "startsIn_other": "in {{count}} days"
+      }
     }
   },
   "explore": {
@@ -1931,13 +1993,12 @@
     "emptyBody": "Widen the area or remove a filter.",
     "emptyArea": "Nobody in this part of the map. Go back to the whole area.",
     "place": {
-      "button": "Area: {{place}}. Change",
-      "title": "Where to look?",
-      "description": "Your position, a point on the map, or a wilaya and a commune.",
+      "title": "Where to search?",
       "nearHint": "Your position is asked now. It will be kept in Settings › Location.",
       "needPosition": "Allow your position, or choose an area.",
       "kept": "Position found. It will be kept in Settings › Location.",
-      "unsaved": "This place could not be saved in your settings. It is used for this visit."
+      "unsaved": "This place could not be saved in your settings. It is used for this visit.",
+      "mapAside": "Tap the map to place your search point."
     },
     "filters": {
       "title": "Filters",
@@ -1948,16 +2009,24 @@
       "buttonCount_zero": "Filters",
       "buttonCount_two": "Filters, {{count}} active",
       "buttonCount_few": "Filters, {{count}} active",
-      "description": "Animal, type of care, price and dates.",
-      "apply": "Show results",
-      "edit": "Edit filters"
+      "description": "Where to look, the animal, the care, the price and the dates.",
+      "edit": "Edit filters",
+      "panelTitle": "Filter your search",
+      "dates": "Dates",
+      "anyDates": "Any dates",
+      "clearOne": "Remove: {{name}}",
+      "show_one": "Show {{count}} result",
+      "show_other": "Show {{count}} results"
     },
     "price": {
       "title": "Price",
       "minPrice": "Minimum",
       "maxPrice": "Maximum",
       "unit": "Price {{unit}}.",
-      "noService": "With no type of care chosen, each sitter's cheapest price is compared."
+      "noService": "With no type of care chosen, each sitter's cheapest price is compared.",
+      "from": "From {{min}}",
+      "upTo": "Up to {{max}}",
+      "range": "{{min}} – {{max}}"
     },
     "display": {
       "label": "View",
@@ -1980,12 +2049,6 @@
       "alpha": "In alphabetical order",
       "price": "From the lowest price",
       "priceNear": "By area, then from the lowest price"
-    },
-    "sortedShort": {
-      "near": "Nearest first",
-      "alpha": "Alphabetical order",
-      "price": "Lowest price first",
-      "priceNear": "By area, then price"
     }
   },
   "compat": {
@@ -2148,7 +2211,8 @@
       "done": "Care completed",
       "awaiting": {
         "direct": "The sitter's answer",
-        "post": "Choose an offer"
+        "post": "Choose an offer",
+        "reply": "Your answer"
       }
     },
     "state": {
@@ -2201,6 +2265,9 @@
       "savedOn": "Saved on {{date}}.",
       "blockedSelf": "This care was with your own pet-sitter profile: you cannot review yourself.",
       "blocked": "A review is not possible for this care."
+    },
+    "panel": {
+      "received": "Request received"
     }
   },
   "admission": {

@@ -435,7 +435,7 @@
      words under the 60px header. */
   .workspace-shell { --header-height: 3.25rem; --tabs-height: 4rem; --nav-space: 0px; padding-top: var(--header-height); }
   @media (min-width: 768px) {
-    .workspace-shell { --header-height: 3.75rem; --tabs-height: 3.875rem; }
+    .workspace-shell { --header-height: 4rem; --tabs-height: 3.875rem; }
   }
   /* Phones: a top bar with nothing to hold (no Back, no sign-in, no bell,
      no Compte door — the lockup and the space's signature are desktop-only)
@@ -482,7 +482,7 @@
   }
   html:has(.workspace-tabs) { scroll-padding-top: 7.75rem; }
   @media (min-width: 768px) {
-    html:has(.workspace-tabs) { scroll-padding-top: 8.375rem; }
+    html:has(.workspace-tabs) { scroll-padding-top: 8.625rem; }
   }
   /* Reserve the 52px control and its insets. A transformed page would
      otherwise become the containing block for the fixed bar on arrival. */
@@ -523,6 +523,13 @@
       box-shadow: inset 0 -1px 0 hsl(var(--foreground) / .08);
     }
   }
+  /* The bar runs to the screen's edge: no empty gutter is reserved beside
+     the desktop shell (fixed elements can never paint into it, so the bar
+     stopped 10px short). A real scrollbar still sits at the edge when the
+     page scrolls. */
+  @media (min-width: 768px) {
+    html:has(.workspace-shell > .app-header) { scrollbar-gutter: auto; }
+  }
   /* The current destination's underline: 3px, ends softly rounded, on the
      bar's bottom edge, sliding (never bouncing) between tabs. */
   .header-underline {
@@ -562,10 +569,22 @@
     transition-delay: 350ms;
   }
 
-  /* THE BELL'S PANEL. It is drawn over the bell, its corner on the bell's
-     corner, and clipped to the bell's circle (--bell) when closed; opening
-     transitions the clip to the whole panel while the screen behind blurs.
-     Closing reverses every property, so it folds back into the bell. */
+  /* THE BELL'S PANEL (desktop). A popover right under the bell, no arrow.
+     Closed, it is clipped to a point under the bell's centre (--bell),
+     touching the header's edge; opening slides it
+     down its 8px gap and opens the clip to the whole panel, while the screen
+     below the header blurs (the scrim starts where the header ends). Closing
+     draws it back: the list shrinks into the bell's centre as its clip closes,
+     fades as it arrives, and the bell gives a small swallow. */
+  /* Every surface that opens over the screen (the « Filtres » sheet, dialogs,
+     confirmations): the screen behind blurs, as under the desktop popovers —
+     the same blur and tint, so the two read as one family. It fades in and
+     out with the overlay (the overlay's opacity carries the blur). */
+  .screen-scrim {
+    background-color: hsl(var(--foreground) / .22);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
   .notif-scrim {
     position: fixed;
     inset: 0;
@@ -573,23 +592,62 @@
     background-color: hsl(var(--foreground) / 0);
     -webkit-backdrop-filter: blur(0px);
     backdrop-filter: blur(0px);
-    transition: backdrop-filter 260ms ease-out, -webkit-backdrop-filter 260ms ease-out, background-color 260ms ease-out;
+    transition: backdrop-filter 260ms ease-out, -webkit-backdrop-filter 260ms ease-out, background-color 260ms ease-out,
+      clip-path 320ms cubic-bezier(.55, 0, .3, 1);
   }
   .notif-scrim[data-shown] {
     background-color: hsl(var(--foreground) / .14);
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
-    transition-duration: 380ms;
+    transition-duration: 380ms, 380ms, 380ms, 440ms;
+    transition-timing-function: ease-out, ease-out, ease-out, var(--ease-move);
+  }
+  /* The map being picked on (« Choisir sur la carte »): the pins step back,
+     the pointer says a tap places the point, and the mark lands softly. */
+  /* While the map answers the « Filtres » panel (« Où rechercher ? »), what
+     it showed — sitters, animals, the person's own mark — steps away, so only
+     the place being chosen is on it. */
+  .map-frame [data-pin-layer], .map-frame .map-me { transition: opacity var(--motion-panel) ease-out; }
+  .map-frame[data-map-live] [data-pin-layer], .map-frame[data-map-live] .map-me { opacity: 0; pointer-events: none; }
+  /* Desktop: the map rises above the panel's blur and unblurs, on the bell
+     panel's own timing; it blurs again, faster, before going back under. */
+  .map-frame[data-map-lift] { z-index: 72; }
+  /* The map's column is sticky, so it is a layer of its own: it is the one
+     that rises (it holds nothing else visible on desktop). */
+  .explore-map-column:has(.map-frame[data-map-lift]) { z-index: 72; }
+  .map-frame[data-map-lift="on"] { animation: map-unblur 440ms var(--ease-move) 40ms backwards; }
+  .map-frame[data-map-lift="off"] { animation: map-reblur 320ms cubic-bezier(.55, 0, .3, 1) forwards; }
+  @keyframes map-unblur { from { filter: blur(10px) brightness(.9); } }
+  @keyframes map-reblur { to { filter: blur(10px) brightness(.9); } }
+  .map-frame[data-picking] .maplibregl-canvas { cursor: crosshair; }
+  .map-pick-mark { animation: map-pick-land 260ms var(--ease-move); }
+  .map-pick-bar { animation: map-pick-bar-in var(--motion-panel) var(--ease-move); }
+  @keyframes map-pick-bar-in {
+    from { opacity: 0; translate: 0 6px; }
+  }
+  @keyframes map-pick-land {
+    from { opacity: 0; scale: .6; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .map-pick-mark, .map-pick-bar, .map-frame[data-map-lift] { animation: none; }
   }
   .notif-frame {
     position: fixed;
     z-index: 71;
     display: flex;
     flex-direction: column;
+    /* Closed: drawn small into the bell's centre (--origin), so closing
+       reads as the list being drawn back into the bell. */
+    transform-origin: var(--origin, 100% 0);
+    transform: scale(.12);
     filter: drop-shadow(0 10px 28px hsl(var(--shadow) / 0));
-    transition: filter 300ms ease-out;
+    transition: filter 300ms ease-out, transform 320ms cubic-bezier(.55, 0, .3, 1);
   }
-  .notif-frame[data-shown] { filter: drop-shadow(0 18px 40px hsl(var(--shadow) / .24)); }
+  .notif-frame[data-shown] {
+    transform: none;
+    filter: drop-shadow(0 18px 40px hsl(var(--shadow) / .24));
+    transition: filter 300ms ease-out, transform 440ms var(--ease-move) 40ms;
+  }
   .notif-panel {
     display: flex;
     flex-direction: column;
@@ -598,24 +656,35 @@
     overflow: hidden;
     background: hsl(var(--card));
     border-radius: 1.5rem;
-    clip-path: inset(0 0 calc(100% - var(--bell)) calc(100% - var(--bell)) round calc(var(--bell) / 2));
-    transition: clip-path 280ms var(--ease-move);
+    /* Closed: a point under the bell's centre — nothing is left to see, so
+       no disc lingers there before the panel is gone. */
+    clip-path: inset(0 calc(var(--bell) / 2) 100% calc(100% - var(--bell) / 2) round 0);
+    opacity: 0;
+    transition: clip-path 320ms cubic-bezier(.55, 0, .3, 1), opacity 120ms ease-out 200ms;
   }
   .notif-panel[data-side="left"] {
-    clip-path: inset(0 calc(100% - var(--bell)) calc(100% - var(--bell)) 0 round calc(var(--bell) / 2));
+    clip-path: inset(0 calc(100% - var(--bell) / 2) 100% calc(var(--bell) / 2) round 0);
   }
   .notif-panel[data-shown],
   .notif-panel[data-shown][data-side="left"] {
     clip-path: inset(0 0 0 0 round 1.5rem);
-    transition-duration: 420ms;
+    opacity: 1;
+    transition: clip-path 440ms var(--ease-move) 40ms, opacity 120ms ease-out 40ms;
   }
   .notif-panel:focus { outline: none; }
-  .notif-content { opacity: 0; transition: opacity 120ms ease-out; }
+  .notif-panel:focus-visible { box-shadow: inset 0 0 0 3px hsl(var(--ring)); }
+  .notif-content { opacity: 0; transition: opacity 100ms ease-out; }
+  /* The bell gives the list out as it leaves, and swallows it as it comes
+     back (two names, so a quick reversal restarts the pulse). */
+  .notif-bell[data-pulse="out"] { animation: notif-gulp-out 260ms var(--ease-move); }
+  .notif-bell[data-pulse="in"] { animation: notif-gulp 260ms var(--ease-move) 170ms; }
+  @keyframes notif-gulp-out { 40% { transform: scale(1.12); } }
+  @keyframes notif-gulp { 50% { transform: scale(1.12); } }
   .notif-panel[data-shown] .notif-content { opacity: 1; transition: opacity 220ms ease-out 120ms; }
-  .notif-bell-glyph { opacity: 1; transition: opacity 160ms ease-out 120ms; }
-  .notif-close-glyph { opacity: 0; transform: rotate(-60deg) scale(.6); transition: opacity 140ms ease-out, transform 200ms var(--ease-move); }
-  .notif-panel[data-shown] .notif-bell-glyph { opacity: 0; transition-delay: 0ms; transition-duration: 120ms; }
-  .notif-panel[data-shown] .notif-close-glyph { opacity: 1; transform: none; transition-delay: 100ms; transition-duration: 220ms, 320ms; }
+  @media (prefers-reduced-motion: reduce) {
+    .notif-frame, .notif-frame[data-shown] { transform: none; }
+    .notif-bell[data-pulse] { animation: none; }
+  }
 
   /* THE SECONDARY BAR (navigation 2026).
      Phone: the control and nothing else — a white pill of icons, centred at

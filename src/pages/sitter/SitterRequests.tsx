@@ -1,376 +1,265 @@
-import { useEffect, useRef, useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 
-import PrivateCare from "@/components/health/PrivateCare";
-import { SharedProof } from "@/components/health/ProofShare";
-import { sharedProofFor } from "@/data/care-access";
-import { rabiesForbidsCare } from "@/data/health";
-import { careConfirmable } from "@/data/pets";
-import ClarificationThread from "@/components/request/ClarificationThread";
-import RequestSummary from "@/components/request/RequestSummary";
-import EmptyState from "@/components/shared/EmptyState";
-import StatusBadge from "@/components/shared/StatusBadge";
-import { Button } from "@/components/ui/button";
-import { awaitingReplyFrom } from "@/data/clarification";
-import { requestsReceived, sitterNameFor } from "@/data/repository";
-import type { CareRequest } from "@/data/types";
-import { SaveFeedback } from "@/components/shared/SaveFeedback";
-import { ENDING_ACTION } from "@/components/shared/link-styles";
-import { useSave } from "@/hooks/use-save";
-import { useScreenView } from "@/hooks/use-screen-view";
-import { useDemo } from "@/state/demo/context";
-import { sitterResumePath, sitterVisibility } from "@/data/navigation";
-import { Inbox } from "lucide-react";
-import { proposalStatusKey, requestStatusKey } from "@/components/posts/post-status";
-import { ProposalRow, RowGroup } from "@/components/requests/rows";
+import { CardGrid, HubSearch, HubSection, NoResults, RequestsEmpty } from "@/components/requests/HubParts";
+import { HubLayout, useHubWorkspace } from "@/components/requests/HubLayout";
+import RequestsCalendar from "@/components/requests/RequestsCalendar";
+import { DirectCard, ProposalItem, useSearchWords } from "@/components/requests/relation-items";
 import { REQUEST_TAB_ICON } from "@/components/shared/request-tab-icons";
 import Segmented, { SegmentPanel } from "@/components/shared/Segmented";
+import { Button } from "@/components/ui/button";
+import { awaitingReplyFrom } from "@/data/clarification";
+import { REQUEST_TABS, hasSession, postPath, requestsTabFrom, sitterResumePath, sitterVisibility, type RequestsTab } from "@/data/navigation";
+import { requestAwaitsSitter, type Proposal } from "@/data/publications";
+import { findPost, proposalsSent, requestsReceived } from "@/data/repository";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { REQUEST_TABS, hasSession, postPath, requestsTabFrom, type RequestsTab } from "@/data/navigation";
-import { canCancelArrangement } from "@/data/care-completion";
-import { requestAwaitsSitter } from "@/data/publications";
-import { useAppLocale } from "@/hooks/use-locale";
-import { formatDate, toISODate, today } from "@/utils/dates";
-import { findPost, proposalsSent } from "@/data/repository";
+  SEARCH_FROM,
+  calendarEntries,
+  careOrganisation,
+  matchesQuery,
+  postArrangement,
+  requestArrangement,
+  sitterInbox,
+  sitterOutbox,
+  type Arrangement,
+  type CalendarEntry,
+} from "@/data/requests-hub";
+import type { CareRequest } from "@/data/types";
+import { useDemo } from "@/state/demo/context";
+import { toISODate, today } from "@/utils/dates";
+import SitterPostDetail from "./SitterPostDetail";
+import SitterRequestDetail from "./SitterRequestDetail";
 
 /**
- * "Demandes reçues" — the sitter's side of the same records.
+ * DEMANDES, sitter side — the same Care Hub over the same records: the
+ * requests addressed to THIS profile (never the example sitters', which
+ * nobody answers) and the proposals it sent.
  *
- * These are literally the objects the owner created: one `requests` array in
- * one store, so accepting here changes what the owner sees, without any
- * synchronisation to get wrong.
+ *   Reçues    to answer, waiting for the owner's reply to a question, history;
+ *   Envoyées  the proposals still waiting, then the history;
+ *   Validées  the cares under way, coming and confirmed, then the cancelled.
  *
- * Accepting is a person saying yes. It is NOT a booking, there is no payment
- * and there is no protection — §28 and the audit (p.522) both forbid claiming
- * any of the three, and the copy under the actions says so.
- *
- * "Refuser" is a normal outcome, not a destructive one: a sitter whose home
- * has a cat declining a cat-intolerant dog is the matching working correctly.
- * It is therefore not a red button (§12.1).
- *
- * AUDIT 1.3 LOT 07 — A QUESTION BEFORE A DECISION. Beside Accepter and
- * Refuser, "Poser une question" adds a question to the request (see
- * `src/data/clarification.ts`). The request stays "En attente" while questions
- * go back and forth; only the two decisions change its status. Nothing is
- * transmitted, and the thread says so.
+ * A received request opens in place on every width: it has no screen of its
+ * own. A proposal opens the published request (its own screen on a phone).
  */
 export default function SitterRequests() {
   const { t } = useTranslation();
   const { state } = useDemo();
-  /* Which request was just answered, so focus can follow the outcome. */
-  const answeredRef = useRef<string | null>(null);
-
-  /* Only the requests addressed to THIS profile. Showing the ones sent to
-     demo sitters under a heading meaning "requests you received" would offer
-     Accept and Decline on somebody else's behalf. */
-  const requests = requestsReceived(state);
-  const visibility = sitterVisibility(state);
   const [params] = useSearchParams();
-  const showView = useScreenView();
+  const words = useSearchWords();
+  const [queries, setQueries] = useState<Partial<Record<RequestsTab, string>>>({});
   const tab = requestsTabFrom(params, "received");
-  const setTab = (next: RequestsTab) => showView(next, `?tab=${next}`);
-  const sent = proposalsSent(state);
-  const waiting = requests.filter((r) => requestAwaitsSitter(r, toISODate(today())) && awaitingReplyFrom(r) !== "owner").length;
+  const hub = useHubWorkspace(tab);
 
-  /* No sitter side on this device: nothing to receive, and the introduction
-     is where one starts. */
+  const requests = requestsReceived(state);
+  const sent = proposalsSent(state);
+  const visibility = sitterVisibility(state);
+  const todayISO = toISODate(today());
+  const postOf = (id: string) => findPost(state, id);
+  const waiting = requests.filter((r) => requestAwaitsSitter(r, todayISO) && awaitingReplyFrom(r) !== "owner").length;
+
   if (!hasSession(state)) return <Navigate to="/welcome" replace />;
   if (!state.sitter) return <Navigate to="/sitter/start" replace />;
 
-  const incoming = (list: CareRequest[]) =>
-    list.map((request) => <IncomingRequest key={request.id} request={request} answeredRef={answeredRef} />);
-  const proposalRow = (p: (typeof sent)[number]) => (
-    <ProposalRow key={p.id} proposal={p} post={findPost(state, p.postId)} to={postPath("sitter", p.postId)} who="owner" />
-  );
-  const proposalKey = (p: (typeof sent)[number]) => proposalStatusKey(p, findPost(state, p.postId));
+  const query = queries[tab] ?? "";
+  const setQuery = (value: string) => setQueries((q) => ({ ...q, [tab]: value }));
+
+  /* No screen of its own: the request opens here, whatever the width. */
+  const requestTo = (r: CareRequest) => hub.hrefFor({ kind: "request", id: r.id }, null);
+  const proposalTo = (p: Proposal) => hub.hrefFor({ kind: "post", id: p.postId }, postPath("sitter", p.postId));
+  const directCard = (r: CareRequest) => <DirectCard key={`r-${r.id}`} request={r} to={requestTo(r)} side="sitter" />;
+  const proposalCard = (p: Proposal) => <ProposalItem key={`pr-${p.id}`} proposal={p} post={postOf(p.postId)} to={proposalTo(p)} side="sitter" />;
+  const keepRequest = (r: CareRequest) => matchesQuery(words.request(r, "sitter"), query);
+  const keepProposal = (p: Proposal) => matchesQuery(words.proposal(p, postOf(p.postId), "sitter"), query);
+
+  const inbox = sitterInbox(requests, todayISO);
+  const outbox = sitterOutbox(sent, postOf, todayISO);
+  type Item = Arrangement & { node: ReactNode; keep: boolean };
+  const proposalArrangement = (p: Proposal) => {
+    const post = postOf(p.postId);
+    return post ? postArrangement(post, p, todayISO) : null;
+  };
+  const accepted: Item[] = [
+    ...requests.filter((r) => r.status === "accepted").map((r) => ({ ...requestArrangement(r, todayISO), node: directCard(r), keep: keepRequest(r) })),
+    ...sent.filter((p) => p.status === "accepted").flatMap((p) => {
+      const a = proposalArrangement(p);
+      return a ? [{ ...a, node: proposalCard(p), keep: keepProposal(p) }] : [];
+    }),
+  ];
+  const cancelled: Item[] = [
+    ...requests.filter((r) => r.status === "cancelled").map((r) => ({ ...requestArrangement(r, todayISO), node: directCard(r), keep: keepRequest(r) })),
+    ...sent.filter((p) => p.status === "cancelled").flatMap((p) => {
+      const a = proposalArrangement(p);
+      return a ? [{ ...a, node: proposalCard(p), keep: keepProposal(p) }] : [];
+    }),
+  ];
+  const care = careOrganisation<Item>(accepted, cancelled, todayISO, "sitter");
+
+  const tabCount: Record<RequestsTab, number> = {
+    received: inbox.toDecide.length + inbox.waiting.length + inbox.history.length,
+    sent: outbox.live.length + outbox.history.length,
+    validated: accepted.length + cancelled.length,
+  };
+  const searchable = tabCount[tab] >= SEARCH_FROM;
+  const live = searchable ? query : "";
+  const filtered = <T,>(items: T[], keep: (item: T) => boolean) => (live ? items.filter(keep) : items);
+  const section = (id: string, title: string, nodes: ReactNode[], history = false) =>
+    nodes.length > 0 && (
+      <HubSection key={id} id={id} title={title} count={nodes.length} defaultOpen={!history}>
+        <CardGrid>{nodes}</CardGrid>
+      </HubSection>
+    );
+
+  const entries = calendarEntries({ requests, proposals: sent.map((proposal) => ({ proposal, post: postOf(proposal.postId) })) }, todayISO);
+  const entryHref = (entry: CalendarEntry) => {
+    if (entry.ref.kind === "request") return hub.hrefFor(entry.ref, null);
+    const postId = sent.find((p) => p.id === entry.ref.id)?.postId ?? entry.ref.id;
+    return hub.hrefFor({ kind: "post", id: postId }, postPath("sitter", postId));
+  };
+  const pendingAnywhere = waiting > 0 || inbox.waiting.length > 0 || outbox.live.length > 0;
+
+  const content = (): ReactNode => {
+    if (tab === "received") {
+      /* A profile owners cannot find receives nothing new: said first, with
+         the way to fix it — which RESUMES the profile (NAV-01). */
+      const notListed = visibility !== "listed";
+      if (tabCount.received === 0) {
+        return (
+          <RequestsEmpty
+            tab="received"
+            title={t(notListed ? (visibility === "hidden" ? "sitterRequests.hiddenTitle" : "sitterRequests.draftTitle") : "sitterRequests.emptyTitle")}
+            body={t(notListed ? (visibility === "hidden" ? "sitterRequests.hiddenBody" : "sitterRequests.draftBody") : "sitterRequests.emptyBody")}
+            action={
+              notListed && (
+                <Button asChild>
+                  <Link to={sitterResumePath(state)}>{t(visibility === "hidden" ? "workspace.completeSitter" : "workspace.continueSitter")}</Link>
+                </Button>
+              )
+            }
+          />
+        );
+      }
+      const sections = [
+        section("to-decide", t("requestsHub.section.toDecide"), filtered(inbox.toDecide, keepRequest).map(directCard)),
+        section("waiting", t("requestsHub.section.waitingOwner"), filtered(inbox.waiting, keepRequest).map(directCard)),
+        section("history", t("requestsHub.section.history"), filtered(inbox.history, keepRequest).map(directCard), true),
+      ];
+      return (
+        <>
+          {notListed && (
+            <div className="surface mb-6 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="font-semibold text-foreground">{t(visibility === "hidden" ? "sitterRequests.hiddenTitle" : "sitterRequests.draftTitle")}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{t(visibility === "hidden" ? "sitterRequests.hiddenBody" : "sitterRequests.draftBody")}</p>
+              </div>
+              <Button asChild className="shrink-0">
+                <Link to={sitterResumePath(state)}>{t(visibility === "hidden" ? "workspace.completeSitter" : "workspace.continueSitter")}</Link>
+              </Button>
+            </div>
+          )}
+          {sections.some(Boolean) ? sections : <NoResults query={live} />}
+        </>
+      );
+    }
+
+    if (tab === "sent") {
+      if (tabCount.sent === 0) {
+        return (
+          <RequestsEmpty
+            tab="sent"
+            title={t("requestsHub.sitter.sentEmpty.title")}
+            body={t("requestsHub.sitter.sentEmpty.body")}
+            action={
+              <Button asChild>
+                <Link to="/sitter/feed">{t("requestsHub.sitter.toFeed")}</Link>
+              </Button>
+            }
+          />
+        );
+      }
+      const sections = [
+        section("live", t("requestsHub.section.proposalsWaiting"), filtered(outbox.live, keepProposal).map(proposalCard)),
+        section("history", t("requestsHub.section.history"), filtered(outbox.history, keepProposal).map(proposalCard), true),
+      ];
+      return sections.some(Boolean) ? sections : <NoResults query={live} />;
+    }
+
+    if (tabCount.validated === 0) {
+      return (
+        <RequestsEmpty
+          tab="validated"
+          title={t("requestsHub.validatedEmpty.title")}
+          body={t("requestsHub.validatedEmpty.body")}
+          action={
+            pendingAnywhere && (
+              <Button type="button" onClick={() => hub.setTab(waiting > 0 || inbox.waiting.length > 0 ? "received" : "sent")}>
+                {t("requestsHub.empty.seePending")}
+              </Button>
+            )
+          }
+        />
+      );
+    }
+    const pick = (items: Item[]) => filtered(items, (i) => i.keep).map((i) => i.node);
+    const sections = [
+      section("ongoing", t("requestsHub.section.ongoing"), pick(care.ongoing)),
+      section("upcoming", t("requestsHub.section.upcoming"), pick(care.upcoming)),
+      section("done", t("requestsHub.section.done"), pick(care.done)),
+      section("cancelled", t("requestsHub.section.history"), pick(care.cancelled), true),
+    ];
+    return sections.some(Boolean) ? sections : <NoResults query={live} />;
+  };
+
+  const detail =
+    hub.open &&
+    (hub.open.kind === "request" ? (
+      <SitterRequestDetail key={hub.open.id} embedded={{ id: hub.open.id, onBack: hub.close }} />
+    ) : hub.open.kind === "post" ? (
+      <SitterPostDetail key={hub.open.id} embedded={{ id: hub.open.id, onBack: hub.close }} />
+    ) : null);
 
   return (
-    <div className="container pb-10 md:pb-16">
+    <>
       <Helmet>
         <title>
           {t("common.appName")} — {t("ownerRequests.title")}
         </title>
       </Helmet>
-
-      <div className="mx-auto max-w-[720px]">
-        {/* No back control: this is the ROOT of the sitter workspace (§86).
-            The way to the other side is the switch in Compte, a tab of this
-            bar. */}
-        <h1 className="sr-only">{t("ownerRequests.title")}</h1>
-
-        <div className="workspace-tabs">
-          <Segmented
-            stretch
-            idPrefix="sitter-requests"
-            label={t("sitterRequests.title")}
-            value={tab}
-            onChange={setTab}
-            items={REQUEST_TABS.map((key) => ({
-              key,
-              label: t(`requestsHub.tabs.${key}`),
-              icon: REQUEST_TAB_ICON[key],
-              count: key === "received" ? waiting : undefined,
-              countLabel: key === "received" ? t("requestsHub.waitingCount", { count: waiting }) : undefined,
-            }))}
-          />
-        </div>
-
-        <SegmentPanel idPrefix="sitter-requests" activeKey={tab}>
-          {tab === "received" && (
-            <>
-        {/* A profile owners cannot find receives nothing new, whatever this
-            list holds. Said first, with the way to fix it — which RESUMES the
-            profile (NAV-01): 1.5 offered "Créer mon profil" here, back to the
-            very first sign-up screen. */}
-        {visibility !== "listed" && (
-          <EmptyState
-            className="mt-6"
-            icon={Inbox}
-            headingLevel="h2"
-            title={t(visibility === "hidden" ? "sitterRequests.hiddenTitle" : "sitterRequests.draftTitle")}
-            body={t(visibility === "hidden" ? "sitterRequests.hiddenBody" : "sitterRequests.draftBody")}
-            action={
-              <Button asChild>
-                <Link to={sitterResumePath(state)}>
-                  {t(visibility === "hidden" ? "workspace.completeSitter" : "workspace.continueSitter")}
-                </Link>
-              </Button>
-            }
-          />
-        )}
-
-            </>
-          )}
-          {tab === "received" &&
-            (requests.length === 0 ? (
-              visibility === "listed" && (
-                <EmptyState className="mt-6" icon={Inbox} title={t("sitterRequests.emptyTitle")} body={t("sitterRequests.emptyBody")} />
-              )
-            ) : (
-              <>
-                <ul role="list" className="mt-6 space-y-10">
-                  {incoming(requests.filter((r) => requestStatusKey(r) === "pending"))}
-                </ul>
-                {requests.some((r) => requestStatusKey(r) !== "pending" && r.status !== "accepted") && (
-                  <RowGroup rows={[]} history={incoming(requests.filter((r) => requestStatusKey(r) !== "pending" && r.status !== "accepted"))} />
-                )}
-              </>
-            ))}
-
-          {tab === "sent" && (
-            <RowGroup
-              rows={sent.filter((p) => proposalKey(p) === "pending").map(proposalRow)}
-              history={sent.filter((p) => !["pending", "accepted"].includes(proposalKey(p))).map(proposalRow)}
-              empty={
-                <div className="surface mt-6 p-5">
-                  <p className="font-semibold text-foreground">{t("requestsHub.sitter.sentEmpty.title")}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">{t("requestsHub.sitter.sentEmpty.body")}</p>
-                  <Button asChild className="mt-4">
-                    <Link to="/sitter/feed">{t("requestsHub.sitter.toFeed")}</Link>
-                  </Button>
-                </div>
-              }
+      {/* No back control: this is the ROOT of the sitter workspace (§86). */}
+      <h1 className="sr-only">{t("ownerRequests.title")}</h1>
+      <HubLayout
+        tabs={
+          <div className="workspace-tabs">
+            <Segmented
+              stretch
+              idPrefix="sitter-requests"
+              label={t("sitterRequests.title")}
+              value={tab}
+              onChange={hub.setTab}
+              items={REQUEST_TABS.map((key) => ({
+                key,
+                label: t(`requestsHub.tabs.${key}`),
+                icon: REQUEST_TAB_ICON[key],
+                count: key === "received" ? waiting : undefined,
+                countLabel: key === "received" ? t("requestsHub.waitingCount", { count: waiting }) : undefined,
+              }))}
             />
-          )}
-
-          {tab === "validated" && (
-            <>
-              <ul role="list" className="mt-6 space-y-10">
-                {incoming(requests.filter((r) => r.status === "accepted"))}
-              </ul>
-              <RowGroup
-                rows={sent.filter((p) => p.status === "accepted").map(proposalRow)}
-                history={[...incoming(requests.filter((r) => r.status === "cancelled")), ...sent.filter((p) => p.status === "cancelled").map(proposalRow)]}
-                empty={
-                  requests.some((r) => r.status === "accepted") ? undefined : (
-                    <div className="surface mt-6 p-5">
-                      <p className="font-semibold text-foreground">{t("requestsHub.validatedEmpty.title")}</p>
-                      <p className="mt-1 text-sm text-muted-foreground">{t("requestsHub.validatedEmpty.body")}</p>
-                    </div>
-                  )
-                }
-              />
-            </>
-          )}
-        </SegmentPanel>
-      </div>
-    </div>
-  );
-}
-
-function IncomingRequest({
-  request,
-  answeredRef,
-}: {
-  request: CareRequest;
-  answeredRef: React.MutableRefObject<string | null>;
-}) {
-  const { t } = useTranslation();
-  const lng = useAppLocale();
-  const { state } = useDemo();
-  /* A decision is recorded only once storage confirms it, and only on a
-     request that is still pending as stored — a second tab that still shows
-     the buttons cannot turn an acceptance into a refusal (A-02 / A-19). */
-  const save = useSave({ watch: (s) => s.requests.find((r) => r.id === request.id)?.status ?? null });
-  const cancelArrangement = () => {
-    save.save({ type: "cancelRequest", id: request.id, by: "sitter" });
-  };
-  const decide = (status: "accepted" | "declined") => {
-    answeredRef.current = request.id;
-    if (!save.save({ type: "respondToRequest", id: request.id, status })) answeredRef.current = null;
-  };
-  const lastDecision = useRef<"accepted" | "declined">("accepted");
-  const [asking, setAsking] = useState(false);
-  const askRef = useRef<HTMLButtonElement>(null);
-  const restoreAsk = useRef(false);
-  useEffect(() => {
-    if (!asking && restoreAsk.current) {
-      restoreAsk.current = false;
-      askRef.current?.focus();
-    }
-  }, [asking]);
-  const waitingForOwner = awaitingReplyFrom(request) === "owner";
-  /* Accepting confirms the care, and the care details open with it: a request
-     sent before they were asked waits for the owner to complete them. */
-  const acceptable = careConfirmable(state.pets, request.pet.id);
-  const sharedProof = sharedProofFor(state.pets, request.pet.id, request.sharedProofId, requestAwaitsSitter(request, toISODate(today())));
-
-  return (
-    <li className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-        <h2 className="text-title font-semibold text-foreground">
-          <bdi>{request.pet.name}</bdi>
-          <span className="font-normal text-muted-foreground">
-            {" · "}
-            <bdi>{request.ownerName}</bdi>
-          </span>
-        </h2>
-        <StatusBadge status={requestStatusKey(request)} />
-      </div>
-
-      {/* The same summary the owner confirmed — everything the sitter needs in
-          order to answer honestly, including the animal's important needs. */}
-      <RequestSummary
-        request={request}
-        sitterName={sitterNameFor(state, request.sitterId)}
-        headingLevel="h3"
-      />
-
-      <ClarificationThread
-        request={request}
-        side="sitter"
-        composerOpen={asking}
-        onComposerOpenChange={(open, reason) => {
-          if (!open && reason === "cancelled") restoreAsk.current = true;
-          setAsking(open);
-        }}
-      />
-
-      {/* Announced and focusable: answering removes the buttons from the DOM,
-          which would otherwise drop focus to the body with nothing said. */}
-      {request.status === "pending" && !requestAwaitsSitter(request, toISODate(today())) ? (
-        /* Past and never answered: shown in the history, with no decision
-           left to make — accepting a stay that is over would mean nothing. */
-        <p className="px-1 text-sm text-muted-foreground">{t("sitterRequests.expiredNote")}</p>
-      ) : request.status === "pending" ? (
-        <>
-          {waitingForOwner && (
-            <p className="px-1 text-sm font-medium text-foreground">{t("clarify.waitingOwner")}</p>
-          )}
-          {!acceptable && (
-            <p id={`sheet-missing-${request.id}`} className="px-1 text-sm text-foreground">{t(rabiesForbidsCare(request.pet) ? "compat.sitter.incompatible.rabies" : "sitterRequests.sheetMissing")}</p>
-          )}
-          <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
-            <Button
-              type="button"
-              size="lg"
-              disabled={!acceptable}
-              aria-describedby={acceptable ? undefined : `sheet-missing-${request.id}`}
-              onClick={() => {
-                lastDecision.current = "accepted";
-                decide("accepted");
-              }}
-            >
-              {t("sitterRequests.accept")}
-            </Button>
-            {/* Before deciding: a question, not a third verdict. */}
-            {!asking && (
-              <Button ref={askRef} type="button" variant="outline" onClick={() => setAsking(true)}>
-                {t("clarify.ask")}
-              </Button>
-            )}
-            {/* Secondary, and deliberately not destructive. */}
-            <Button
-              type="button"
-              variant="outline"
-              className="text-destructive"
-              onClick={() => {
-                lastDecision.current = "declined";
-                decide("declined");
-              }}
-            >
-              {t("sitterRequests.decline")}
-            </Button>
           </div>
-          <SaveFeedback save={save} onRetry={() => decide(lastDecision.current)} />
-        </>
-      ) : (
-        <p
-          role="status"
-          tabIndex={-1}
-          ref={(node) => {
-            if (node && answeredRef.current === request.id) {
-              node.focus();
-              answeredRef.current = null;
-            }
-          }}
-          className="max-w-[64ch] rounded-xl bg-card p-4 text-base leading-relaxed text-muted-foreground shadow-card focus:outline-none"
-        >
-          {request.completion
-            ? t("sitterRequests.ownerConfirmed", { date: formatDate(toISODate(new Date(request.completion.confirmedAt)), lng) })
-            : t(`sitterRequests.answered.${request.status}`)}
-        </p>
-      )}
-      {/* One proof the owner chose to share before the decision. */}
-      {sharedProof && <SharedProof document={sharedProof} className="px-1" />}
-      {/* The private half: while the care is confirmed and not over. */}
-      {(request.status === "pending" || request.status === "accepted" || request.status === "cancelled") && (
-        <PrivateCare petId={request.pet.id} item={request} className={request.status === "accepted" ? "surface p-5" : "px-1"} />
-      )}
-      {canCancelArrangement(request, toISODate(today())) && (
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button type="button" variant="ghost" className={ENDING_ACTION}>
-              {t("arrangement.cancel")}
-            </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>{t("arrangement.cancelTitle")}</AlertDialogTitle>
-              <AlertDialogDescription>{t("arrangement.cancelBody")}</AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-              <AlertDialogAction destructive onClick={cancelArrangement}>{t("arrangement.cancelConfirm")}</AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      )}
-      {/* The cancellation's own outcome: the decision's feedback above is
-          only drawn while the request is pending. */}
-      {request.status !== "pending" && <SaveFeedback save={save} onRetry={cancelArrangement} />}
-    </li>
+        }
+        calendar={<RequestsCalendar entries={entries} hrefFor={entryHref} />}
+        detail={detail}
+      >
+        <SegmentPanel idPrefix="sitter-requests" activeKey={tab}>
+          {searchable && (
+            <div className="mb-6">
+              <HubSearch value={query} onChange={setQuery} label={t("requestsHub.search.label")} />
+            </div>
+          )}
+          {content()}
+        </SegmentPanel>
+      </HubLayout>
+    </>
   );
 }

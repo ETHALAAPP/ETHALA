@@ -63,6 +63,29 @@ export function roomBelow(node: HTMLElement): number {
   return innerHeight - node.getBoundingClientRect().top - scrollY - Math.max(12, nav);
 }
 
+/** Share of the free height left above the stack: a little less than half,
+    so it sits at the optical centre, just above the geometric one. */
+const OPTICAL = 0.44;
+
+/**
+ * OPTICAL CENTRING (ETHALA 2026) — where the front card's top stands in its
+ * stage. The reference is the room from the row above the stage (`from`, the
+ * explorer's bar or Mes animaux's toolbar, which start at the same height)
+ * down to the bottom, so both views put their cards on one line whatever
+ * their rows hold. The stack's real footprint — the front card and the
+ * layers showing above and below it — is placed with slightly less free
+ * space above than below; the difference grows and shrinks with the window.
+ * Never higher than its layers need, never past the bottom.
+ */
+export function opticalTop(stage: HTMLElement, from: HTMLElement | null, height: number, card: number, around = 0): number {
+  const lead = from ? Math.max(0, stage.getBoundingClientRect().top - from.getBoundingClientRect().top) : 0;
+  const free = lead + height - (card + 2 * around);
+  const ideal = Math.max(0, free) * OPTICAL + around - lead;
+  const highest = Math.min(4 + around, Math.max(4, (height - card) / 2));
+  const lowest = Math.max(highest, height - card - around - 4);
+  return Math.min(lowest, Math.max(highest, ideal));
+}
+
 export function useCardStack(
   ids: Set<string>,
   bar: RefObject<HTMLDivElement>,
@@ -163,7 +186,7 @@ export function useCardStack(
       const overlap = Math.max(24, card * depthScale(0.5) - 2 * reach(0.5) * step);
       depth = Math.sin((HANDOVER.tilt * Math.PI) / 180) * overlap / (2 * HANDOVER.sweep);
       const above = layers ? card * (spread * reach(layers) + depthScale(layers) / 2 - .5) : 0;
-      node.style.setProperty("--loop-center", `${Math.round(card / 2 + Math.min(4 + above, Math.max(4, (height - card) / 2)))}px`);
+      node.style.setProperty("--loop-center", `${Math.round(card / 2 + opticalTop(node, bar.current, height, card, Math.max(0, above)))}px`);
       engine?.redraw();
     };
 

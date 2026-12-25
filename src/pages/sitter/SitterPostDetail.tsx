@@ -1,8 +1,10 @@
 import PrivateCare from "@/components/health/PrivateCare";
 import { SharedProof } from "@/components/health/ProofShare";
 import { sharedProofFor } from "@/data/care-access";
-import { RequestSheet, SHEET_SECTION, TrackingPanel } from "@/components/requests/RequestDetail";
-import { CareFacts, TrackingHeader } from "@/components/request/tracking";
+import { DetailBack, DetailFrame, RequestSheet, SHEET_SECTION, TrackingPanel, type EmbeddedDetail } from "@/components/requests/RequestDetail";
+import { RelationHero } from "@/components/requests/RelationCard";
+import { usePetCaption } from "@/components/requests/relation-items";
+import { CareFacts } from "@/components/request/tracking";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
@@ -10,7 +12,6 @@ import { CircleCheck } from "lucide-react";
 
 import { CompatLine } from "@/components/posts/post-ui";
 import { postStatusKey, proposalStatusKey, useNeedsText } from "@/components/posts/post-status";
-import BackButton from "@/components/shared/BackButton";
 import ConfirmAction from "@/components/shared/ConfirmAction";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import { ENDING_ACTION } from "@/components/shared/link-styles";
@@ -39,7 +40,6 @@ import { useAction } from "@/hooks/use-action";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useDemo } from "@/state/demo/context";
 import { formatDate, toISODate, today } from "@/utils/dates";
-import { isolate } from "@/utils/format";
 
 /**
  * One published request, as a sitter reads it before proposing (Nidz 1.7
@@ -53,14 +53,16 @@ import { isolate } from "@/utils/format";
  * exclude, a post still open, and no live proposal already (no duplicates).
  * Otherwise the screen says why. A pending proposal can be withdrawn.
  */
-export default function SitterPostDetail() {
+export default function SitterPostDetail({ embedded }: { embedded?: EmbeddedDetail } = {}) {
   const { t } = useTranslation();
   const locale = useAppLocale();
-  const { id } = useParams();
+  const { id: routeId } = useParams();
+  const id = embedded?.id ?? routeId;
   const [params] = useSearchParams();
   const { state } = useDemo();
   const post = findPost(state, id);
   const needs = useNeedsText(post);
+  const petCaption = usePetCaption(post?.pet ?? ({ name: "", species: "other" } as unknown as NonNullable<typeof post>["pet"]));
   /* Withdrawing and cancelling are saved like a form (A-02), checked
      against what another tab may have decided meanwhile. */
   const action = useAction((s) =>
@@ -69,7 +71,7 @@ export default function SitterPostDetail() {
 
   if (!hasSession(state)) return <Navigate to={WELCOME_PATH} replace />;
   if (!state.sitter) return <Navigate to="/sitter/start" replace />;
-  if (!post) return <Navigate to={SITTER_HOME} replace />;
+  if (!post) return embedded ? <DetailBack embedded={embedded} fallback={SITTER_HOME} /> : <Navigate to={SITTER_HOME} replace />;
 
   const profile = state.sitter.profile;
   const listed = sitterVisibility(state) === "listed";
@@ -91,15 +93,15 @@ export default function SitterPostDetail() {
   };
 
   return (
-    <div className="container pb-10 pt-1 md:pt-3">
+    <DetailFrame embedded={embedded}>
       <Helmet>
         <title>
           {t("common.appName")} — {post.pet.name}
         </title>
         <meta name="robots" content="noindex" />
       </Helmet>
-      <BackButton fallback={SITTER_HOME} />
       <div className="booking-layout">
+        <DetailBack embedded={embedded} fallback={SITTER_HOME} />
         <RequestSheet id={post.id}>
           {params.get("proposed") === "1" && mine?.status === "pending" && (
             <div role="status" className="mb-5 flex items-start gap-3 rounded-2xl bg-card p-4 shadow-card">
@@ -114,7 +116,14 @@ export default function SitterPostDetail() {
           )}
 
           <div className="mt-2 pb-7 md:pb-8">
-            <TrackingHeader pet={post.pet} status={postStatusKey(post)} kind="post" />
+            <RelationHero
+              status={mine ? proposalStatusKey(mine, post) : postStatusKey(post)}
+              kind="post"
+              pet={{ name: post.pet.name, species: post.pet.species, id: post.petId }}
+              petCaption={petCaption}
+              other={{ type: "person", role: t("requestsHub.card.owner"), name: post.ownerName }}
+              rate={mine?.displayedRate ?? null}
+            />
           </div>
 
           <CareFacts
@@ -124,11 +133,6 @@ export default function SitterPostDetail() {
             area={area}
             needs={needs.text}
             needsTitle={t("needFlow.needs.title")}
-            extra={
-              <p className="mt-4 text-sm text-muted-foreground">
-                {t("postDetail.by", { name: isolate(post.ownerName) })}
-              </p>
-            }
           />
           {/* Only for the sitter whose proposal was accepted. */}
           {mine?.status === "accepted" || wasMine ? (
@@ -256,6 +260,6 @@ export default function SitterPostDetail() {
           ]}
         />
       </div>
-    </div>
+    </DetailFrame>
   );
 }

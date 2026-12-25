@@ -1,4 +1,6 @@
-import { RequestSheet, SHEET_SECTION } from "@/components/requests/RequestDetail";
+import { DetailBack, DetailFrame, RequestSheet, SHEET_SECTION, type EmbeddedDetail } from "@/components/requests/RequestDetail";
+import { RelationHero } from "@/components/requests/RelationCard";
+import { sitterPerson, usePetCaption, useSitterPlace } from "@/components/requests/relation-items";
 import { useEffect, useRef, useState } from "react";
 import SheetCompletion from "@/components/health/SheetCompletion";
 import { ProofShareControl } from "@/components/health/ProofShare";
@@ -10,8 +12,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 
 import { requestStatusKey, useNeedsText } from "@/components/posts/post-status";
 import ClarificationThread from "@/components/request/ClarificationThread";
-import { CareFacts, CareReview, CareTimeline, ChosenSitter, TrackingHeader } from "@/components/request/tracking";
-import BackButton from "@/components/shared/BackButton";
+import { CareFacts, CareReview, CareTimeline } from "@/components/request/tracking";
 import ConfirmAction from "@/components/shared/ConfirmAction";
 import EmptyState from "@/components/shared/EmptyState";
 import { ENDING_ACTION } from "@/components/shared/link-styles";
@@ -28,6 +29,10 @@ import { useAppLocale } from "@/hooks/use-locale";
 import { useDemo } from "@/state/demo/context";
 import { formatDate, toISODate, today } from "@/utils/dates";
 import { isolate } from "@/utils/format";
+import type { SharedPet } from "@/data/types";
+
+/* Hooks run before the missing-request early return. */
+const FALLBACK_PET = { name: "", species: "other" } as unknown as SharedPet;
 
 /**
  * One DIRECT request, as a tracking space (ETHALA 1.0 §5.3): the animal and
@@ -38,10 +43,11 @@ import { isolate } from "@/utils/format";
  * when the owner confirms it, after the last day, and only then may they
  * leave a review, kept in this browser and labelled a simulation.
  */
-export default function OwnerRequestDetail() {
+export default function OwnerRequestDetail({ embedded }: { embedded?: EmbeddedDetail } = {}) {
   const { t } = useTranslation();
   const lng = useAppLocale();
-  const { id } = useParams();
+  const { id: routeId } = useParams();
+  const id = embedded?.id ?? routeId;
   const [searchParams] = useSearchParams();
   const { state } = useDemo();
   /* Every decision here is saved like a form (A-02), checked against what
@@ -63,6 +69,8 @@ export default function OwnerRequestDetail() {
 
   const request = findRequest(state, id);
   const needs = useNeedsText(request ? { pet: request.pet } : null);
+  const petCaption = usePetCaption(request?.pet ?? FALLBACK_PET);
+  const sitterPlace = useSitterPlace(request?.sitterId);
   /* A question from the sitter, waiting for the owner (Audit 1.3 LOT 07). */
   const questionForYou = request ? awaitingReplyFrom(request) === "owner" : false;
   /* Only a request to the visitor's OWN sitter profile can be answered on
@@ -74,17 +82,17 @@ export default function OwnerRequestDetail() {
 
   if (!request) {
     return (
-      <div className="container pb-6 pt-2 md:pb-10 md:pt-3">
+      <DetailFrame embedded={embedded}>
         <Helmet>
           <title>
             {t("common.appName")} — {t("ownerRequests.notFoundTitle")}
           </title>
         </Helmet>
         <div className="mx-auto max-w-[720px]">
-          <BackButton fallback="/owner/requests" label={t("common.backToRequests")} />
+          <DetailBack embedded={embedded} fallback="/owner/requests" label={t("common.backToRequests")} />
           <EmptyState headingLevel="h1" title={t("ownerRequests.notFoundTitle")} body={t("ownerRequests.notFoundBody")} />
         </div>
-      </div>
+      </DetailFrame>
     );
   }
 
@@ -129,7 +137,7 @@ export default function OwnerRequestDetail() {
   ) : null;
 
   return (
-    <div className="container pb-10 pt-1 md:pt-3">
+    <DetailFrame embedded={embedded}>
       <Helmet>
         <title>
           {t("common.appName")} — {request.pet.name}
@@ -137,7 +145,7 @@ export default function OwnerRequestDetail() {
       </Helmet>
 
       <div className="booking-layout">
-        <BackButton fallback="/owner/requests" label={t("common.backToRequests")} />
+        <DetailBack embedded={embedded} fallback="/owner/requests" label={t("common.backToRequests")} />
         <RequestSheet id={request.id}>
         {again && (
           <p role="status" className="mb-4 text-sm font-medium text-foreground">
@@ -146,13 +154,18 @@ export default function OwnerRequestDetail() {
         )}
 
         <div className="mt-2 pb-7 md:pb-8">
-          <TrackingHeader pet={request.pet} status={requestStatusKey(request)} kind="direct" />
+          <RelationHero
+            status={requestStatusKey(request)}
+            kind="direct"
+            pet={{ name: request.pet.name, species: request.pet.species, id: request.pet.id }}
+            petCaption={petCaption}
+            other={{ type: "person", role: request.status === "accepted" ? t("tracking.sitterChosen") : t("tracking.sitterAddressed"), ...sitterPerson(state, request.sitterId) }}
+            place={sitterPlace}
+            rate={request.displayedRate}
+            rateNote
+            sitterId={findSitter(state, request.sitterId).sitter?.id ?? null}
+          />
         </div>
-        <ChosenSitter
-          sitterId={request.sitterId}
-          title={request.status === "accepted" ? t("tracking.sitterChosen") : t("tracking.sitterAddressed")}
-          rate={request.displayedRate}
-        />
 
         {request.completion && (
           <div className={SHEET_SECTION}>
@@ -287,6 +300,6 @@ export default function OwnerRequestDetail() {
         )}
         </CareTimeline>
       </div>
-    </div>
+    </DetailFrame>
   );
 }

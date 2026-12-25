@@ -20,8 +20,10 @@ import { motionReduced } from "@/lib/motion";
      fling past an end     the stack runs into the rubber band and springs
                            back, critically damped
      mouse wheel           one notch = one card (notches add up)
-     trackpad              continuous 1:1 with the system's own inertia, then
-                           the same magnetic landing
+     trackpad              like a mouse drag: 1:1 while the fingers move,
+                           released as they lift (Chrome's zero-delta event),
+                           with the gesture's speed; the system's inertia
+                           that follows is ignored
      keyboard ↑ ↓          one card
 
    Every movement is interruptible: a press during momentum catches the stack
@@ -57,8 +59,11 @@ export const WHEEL = {
   /** Cards per second: no fling is faster, and none enters an end faster. */
   maxVelocity: 40,
   maxEdgeVelocity: 14,
-  /** A trackpad gesture has ended when no event came for this long, ms. */
-  trackpadIdle: 90,
+  /** A trackpad gesture has ended when no event came for this long, ms.
+      Windows precision touchpads can pause ~100 ms between the fingers
+      lifting and the system's inertia starting: shorter than this, the
+      stack began landing, then was caught again by the inertia (a hitch). */
+  trackpadIdle: 150,
   /** A pointer must travel this far, mostly vertically, to be a drag, px. */
   dragSlop: 6,
   /** The speed at which the motion cues (tilt, lift) are full, cards/s. */
@@ -214,7 +219,12 @@ export function createWheelClassifier() {
        131 % arrives as 76.19, its legacy delta as 91). A trackpad burst starts
        small, and that first small delta marks the whole burst. */
     const legacy = e.wheelDeltaY;
-    const notchLike = Math.abs(e.deltaY) >= 50 &&
+    /* A precision touchpad reports its legacy delta equal to its delta
+       (-120 for 120 px); a wheel's legacy notch is larger than its pixels
+       (120 for 100 px, more with display scaling). Measured on Windows. */
+    const sameAsLegacy = typeof legacy === "number" && legacy !== 0 &&
+      Math.abs(Math.abs(legacy) - Math.abs(e.deltaY)) <= Math.max(1, Math.abs(e.deltaY) * 0.02);
+    const notchLike = Math.abs(e.deltaY) >= 50 && !sameAsLegacy &&
       (typeof legacy !== "number" || legacy === 0 || Math.abs(legacy) >= 50);
     if (!notchLike) burstIsTrackpad = true;
     return notchLike && !burstIsTrackpad ? "notch" : "trackpad";
@@ -264,6 +274,20 @@ export function attachWheelStack(o: WheelStackOptions) {
   let suppressClick = false;
   let idleTimer = 0;
   let reducedAcc = 0;
+  /* A trackpad is handled like a mouse drag: 1:1 while the fingers move;
+     when they lift — Chrome sends one event with no delta at that moment —
+     the stack is released with the gesture's speed exactly as a pointer
+     release (one card for a flick, momentum for a throw), and the inertia
+     the system then sends is ignored. `inertia` follows it: its direction
+     and a ceiling that decays slowly — inertia never grows, so a delta
+     clearly larger, or the other way, is new fingers on the pad. */
+  let lastPadSize = 0;
+  const pad = { direction: 0 };
+  let inertia: { direction: number; ceiling: number } | null = null;
+  const letGo = (at: number) => {
+    clearTimeout(idleTimer);
+    release(sampledVelocity(at), true);
+  };
   const classify = createWheelClassifier();
 
   const sample = (t: number) => {
@@ -409,7 +433,16 @@ export function attachWheelStack(o: WheelStackOptions) {
 
   /* ------------------------------------------------------------- input */
   const wheel = (e: WheelEvent) => {
-    if (n < 2 || e.ctrlKey || e.shiftKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    if (n < 2 || e.ctrlKey || e.shiftKey) return;
+    /* The fingers lifted (a zero event): let go, and ignore what follows. */
+    if (e.deltaY === 0 && e.deltaX === 0) {
+      if (mode === "track" && !motionReduced()) {
+        inertia = { direction: pad.direction, ceiling: lastPadSize };
+        letGo(e.timeStamp);
+      }
+      return;
+    }
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
     e.preventDefault();
     if (drag?.moved) return;
     const kind = classify(e as WheelEvent & { wheelDeltaY?: number });
@@ -425,6 +458,15 @@ export function attachWheelStack(o: WheelStackOptions) {
       return;
     }
     const dy = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 400 : 1);
+    if (inertia) {
+      const size = Math.abs(dy);
+      if (Math.sign(dy) === inertia.direction && size <= inertia.ceiling * 1.15 + 3) {
+        inertia.ceiling = Math.max(size, inertia.ceiling * 0.85);
+        e.preventDefault();
+        return;
+      }
+      inertia = null;
+    }
     if (motionReduced()) {
       reducedAcc += dy;
       const step = o.step();
@@ -445,6 +487,8 @@ export function attachWheelStack(o: WheelStackOptions) {
       velocity = 0;
       anchor = Math.round(raw);
     }
+    lastPadSize = Math.abs(dy);
+    pad.direction = Math.sign(dy);
     raw = fromFinger(toFinger(raw, o.shown, anchor) + dy / o.step(), o.shown, anchor);
     /* Never further than the rubber band allows, however long the system's
        inertia keeps pushing. */
@@ -455,7 +499,13 @@ export function attachWheelStack(o: WheelStackOptions) {
     clearTimeout(idleTimer);
     idleTimer = window.setTimeout(() => {
       if (mode !== "track") return;
-      release(sampledVelocity(performance.now()) * 0.5);
+      /* The gesture's speed as it ended — read at its last event, not now:
+         by now (`trackpadIdle` later) a reading is always stale, so every
+         gesture landed with no speed and a stack left just short of halfway
+         snapped back against the movement. Landed like a finger's release:
+         a clear movement goes on to the next card in its direction. */
+      const lastAt = samples.length ? samples[samples.length - 1].t : performance.now();
+      letGo(lastAt);
     }, WHEEL.trackpadIdle);
   };
 
