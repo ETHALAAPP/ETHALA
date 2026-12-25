@@ -219,6 +219,13 @@
   .hub-empty-copy .hub-empty-action { justify-content: flex-start; }
 }
 .hub-empty-action { display: flex; justify-content: center; }
+/* The History an empty tab still has: under the composition, set apart by
+   a hairline so it reads as the past, not as the tab's content. */
+.hub-empty-history {
+  margin-top: .5rem;
+  padding-top: 1rem;
+  border-top: 1px solid hsl(var(--border) / .7);
+}
 
 /* ---- Search. */
 .hub-search {
@@ -323,4 +330,18 @@
   height: 100%;
   border-radius: inherit;
   background: hsl(var(--primary));
+}
+
+/* ---- The History's bin: beside the card's link (never inside it), at the
+   card's top end; the card's first row makes room for it. */
+.relation-cell[data-removable] { position: relative; }
+.relation-cell[data-removable] .relation-card > :first-child { padding-inline-end: 2.75rem; }
+.relation-remove {
+  position: absolute;
+  top: .5rem;
+  inset-inline-end: .5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border-radius: 9999px;
 }

@@ -30,6 +30,7 @@ import { publicNameOf } from "@/data/publications";
 import { PHONE_PREFIX } from "@/data/types";
 import { clearDraft, clearFormDrafts, useFormDraft } from "@/hooks/use-form-draft";
 import { useSave } from "@/hooks/use-save";
+import { clearMedia } from "@/lib/media-store";
 import { useDemo } from "@/state/demo/context";
 import { welcomeTransition } from "./welcome-motion";
 import { isolate } from "@/utils/format";
@@ -129,6 +130,7 @@ export function RegisterStart() {
   const eraseAll = () => {
     if (!erase.save({ type: "reset" })) return;
     clearFormDrafts();
+    void clearMedia();
   };
 
   /* This entry is where a finished journey comes back to (register-history). */

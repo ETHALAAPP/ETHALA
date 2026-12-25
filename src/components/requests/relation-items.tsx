@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { FlaskConical, MessageCircleQuestion } from "lucide-react";
 
@@ -57,7 +58,7 @@ export function useSearchWords() {
   };
 }
 
-export function DirectCard({ request, to, side }: { request: CareRequest; to: string; side: "owner" | "sitter" }) {
+export function DirectCard({ request, to, side, removal }: { request: CareRequest; to: string; side: "owner" | "sitter"; removal?: ReactNode }) {
   const { t } = useTranslation();
   const { state } = useDemo();
   const other: Counterpart =
@@ -75,6 +76,7 @@ export function DirectCard({ request, to, side }: { request: CareRequest; to: st
       other={other}
       careType={request.careType}
       dates={request.dates}
+      removal={removal}
       note={
         questionForMe && (
           <span className="inline-flex items-center gap-1.5">
@@ -99,7 +101,7 @@ export function postCounterpart(state: DemoState, post: CarePost): Counterpart {
   return { type: "search" };
 }
 
-export function PostCard({ post, to }: { post: CarePost; to: string }) {
+export function PostCard({ post, to, removal }: { post: CarePost; to: string; removal?: ReactNode }) {
   const { t } = useTranslation();
   const { state } = useDemo();
   const other = postCounterpart(state, post);
@@ -113,11 +115,24 @@ export function PostCard({ post, to }: { post: CarePost; to: string }) {
       other={other.type === "person" ? { ...other, role: t("requestsHub.card.chosen") } : other}
       careType={post.careType}
       dates={post.dates}
+      removal={removal}
     />
   );
 }
 
-export function ProposalItem({ proposal, post, to, side }: { proposal: Proposal; post: CarePost | null; to: string; side: "owner" | "sitter" }) {
+export function ProposalItem({
+  proposal,
+  post,
+  to,
+  side,
+  removal,
+}: {
+  proposal: Proposal;
+  post: CarePost | null;
+  to: string;
+  side: "owner" | "sitter";
+  removal?: ReactNode;
+}) {
   const { t } = useTranslation();
   const lng = useAppLocale();
   const { state } = useDemo();
@@ -137,6 +152,7 @@ export function ProposalItem({ proposal, post, to, side }: { proposal: Proposal;
       other={other}
       careType={post.careType}
       dates={post.dates}
+      removal={removal}
       note={
         (rate || proposal.simulated) && (
           <>

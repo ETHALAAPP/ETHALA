@@ -31,6 +31,7 @@ import { useDemo } from "@/state/demo/context";
 import { readStoredRaw } from "@/state/demo/reducer";
 
 import type { SettingsSectionId } from "./settings-sections";
+import { clearMedia } from "@/lib/media-store";
 
 const LOCALE_LABEL_KEY: Record<AppLocale, string> = { en: "common.english", fr: "common.french", ar: "common.arabic" };
 const LANGUAGE_OPTIONS: AppLocale[] = [...SUPPORTED_LOCALES];
@@ -670,6 +671,7 @@ function AccountManagement() {
   const eraseAll = () => {
     if (!erase.save({ type: "reset" })) return;
     clearFormDrafts();
+    void clearMedia();
     navigate(WELCOME_PATH, { replace: true });
     forgetViews();
   };

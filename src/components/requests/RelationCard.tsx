@@ -158,14 +158,16 @@ export type RelationCardProps = {
   /** Something the person should notice: a question waiting, a simulation. */
   note?: ReactNode;
   replace?: boolean;
+  /** A control beside the card, never inside its link — the History's bin. */
+  removal?: ReactNode;
 };
 
-export function RelationCard({ card, to, status, kind, pet, other, careType, dates, note, replace }: RelationCardProps) {
+export function RelationCard({ card, to, status, kind, pet, other, careType, dates, note, replace, removal }: RelationCardProps) {
   const { t } = useTranslation();
   const lng = useAppLocale();
   const CareIcon = CARE_ICON[careType];
   return (
-    <li className="relation-cell">
+    <li className="relation-cell" data-removable={removal ? "" : undefined}>
       <RequestCardLink card={card} to={to} replace={replace} className="relation-card surface surface-press">
         <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
           <StatusBadge status={status} />
@@ -182,6 +184,7 @@ export function RelationCard({ card, to, status, kind, pet, other, careType, dat
         </span>
         {note && <span className="relation-note">{note}</span>}
       </RequestCardLink>
+      {removal}
     </li>
   );
 }

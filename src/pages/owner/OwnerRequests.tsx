@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 
 import { CardGrid, DraftCollection, HubSearch, HubSection, NoResults, RequestsEmpty } from "@/components/requests/HubParts";
+import { HistorySection, RemoveFromHistory, useHistoryDelete } from "@/components/requests/HistoryParts";
 import { HubLayout, useHubWorkspace } from "@/components/requests/HubLayout";
 import RequestsCalendar from "@/components/requests/RequestsCalendar";
 import { DirectCard, PostCard, ProposalItem, sitterPerson, useSearchWords } from "@/components/requests/relation-items";
@@ -12,6 +13,7 @@ import { REQUEST_TAB_ICON } from "@/components/shared/request-tab-icons";
 import Segmented, { SegmentPanel } from "@/components/shared/Segmented";
 import { Button } from "@/components/ui/button";
 import { REQUEST_TABS, WELCOME_PATH, hasSession, postPath, requestsTabFrom, type RequestsTab } from "@/data/navigation";
+import { keptHistory } from "@/data/history";
 import { proposalAwaitsOwner, type CarePost, type Proposal } from "@/data/publications";
 import { findPost, postsPublished, proposalsReceived, requestsSent } from "@/data/repository";
 import {
@@ -25,6 +27,7 @@ import {
   requestArrangement,
   type Arrangement,
   type CalendarEntry,
+  type HubRef,
 } from "@/data/requests-hub";
 import type { CareRequest } from "@/data/types";
 import { useDemo } from "@/state/demo/context";
@@ -66,6 +69,7 @@ export default function OwnerRequests() {
   const fallback: RequestsTab = pendingProposals > 0 || (direct.length === 0 && posts.length === 0) ? "received" : "sent";
   const tab = requestsTabFrom(params, fallback);
   const hub = useHubWorkspace(tab);
+  const history = useHistoryDelete("owner");
 
   if (!hasSession(state)) return <Navigate to={WELCOME_PATH} replace />;
 
@@ -75,9 +79,29 @@ export default function OwnerRequests() {
   const requestTo = (r: CareRequest) => hub.hrefFor({ kind: "request", id: r.id }, `/owner/requests/${r.id}`);
   const postTo = (postId: string) => hub.hrefFor({ kind: "post", id: postId }, postPath("owner", postId));
 
-  const directCard = (r: CareRequest) => <DirectCard key={`r-${r.id}`} request={r} to={requestTo(r)} side="owner" />;
-  const postCard = (p: CarePost) => <PostCard key={`p-${p.id}`} post={p} to={postTo(p.id)} />;
-  const proposalCard = (p: Proposal) => <ProposalItem key={`pr-${p.id}`} proposal={p} post={postOf(p.postId)} to={postTo(p.postId)} side="owner" />;
+  const directCard = (r: CareRequest, removal?: ReactNode) => <DirectCard key={`r-${r.id}`} request={r} to={requestTo(r)} side="owner" removal={removal} />;
+  const postCard = (p: CarePost, removal?: ReactNode) => <PostCard key={`p-${p.id}`} post={p} to={postTo(p.id)} removal={removal} />;
+  const proposalCard = (p: Proposal, removal?: ReactNode) => (
+    <ProposalItem key={`pr-${p.id}`} proposal={p} post={postOf(p.postId)} to={postTo(p.postId)} side="owner" removal={removal} />
+  );
+
+  /* ---- History: what this side deleted is gone from it, for good; the
+     records stay for the sitter and for what must be kept. An item open in
+     the panel closes with its deletion. */
+  const hidden = state.hiddenHistory;
+  const removeRefs = (refs: HubRef[]) => {
+    const saved = history.remove(refs);
+    const open = hub.open;
+    if (saved && open && refs.some((r) => r.kind === open.kind && r.id === open.id)) hub.close();
+  };
+  const bin = (ref: HubRef, petName: string) => (
+    <RemoveFromHistory label={t("requestsHub.history.remove", { name: petName })} onConfirm={() => removeRefs([ref])} />
+  );
+  const requestRef = (r: CareRequest): HubRef => ({ kind: "request", id: r.id });
+  const postRef = (p: CarePost): HubRef => ({ kind: "post", id: p.id });
+  const proposalRef = (p: Proposal): HubRef => ({ kind: "proposal", id: p.id });
+  const historyCard = (item: CareRequest | CarePost) =>
+    "sitterId" in item ? directCard(item, bin(requestRef(item), item.pet.name)) : postCard(item, bin(postRef(item), item.pet.name));
 
   const postPeople = (p: CarePost) => state.proposals.filter((x) => x.postId === p.id).map((x) => sitterPerson(state, x.sitterId).name);
   const keepRequest = (r: CareRequest) => matchesQuery(words.request(r, "owner"), query);
@@ -86,8 +110,10 @@ export default function OwnerRequests() {
 
   /* ---- Reçues */
   const inbox = ownerInbox(proposals, postOf, todayISO);
+  const receivedHistory = keptHistory(inbox.history, hidden, "owner", proposalRef);
   /* ---- Envoyées */
   const outbox = ownerOutbox(direct, posts, state.proposals, todayISO);
+  const sentHistory = keptHistory(outbox.history, hidden, "owner", (item) => ("sitterId" in item ? requestRef(item) : postRef(item)));
   const publishedId = params.get("published");
   const livePosts = [...outbox.posts].sort((a, b) => Number(b.id === publishedId) - Number(a.id === publishedId));
   /* ---- Validées */
@@ -99,30 +125,56 @@ export default function OwnerRequests() {
       ...direct.filter((r) => r.status === "accepted").map((r) => asItem(requestArrangement(r, todayISO), directCard(r), keepRequest(r))),
       ...posts.filter((p) => p.status === "accepted").map((p) => asItem(postArrangement(p, acceptedOf(p), todayISO), postCard(p), keepPost(p))),
     ],
-    [
-      ...direct.filter((r) => r.status === "cancelled").map((r) => asItem(requestArrangement(r, todayISO), directCard(r), keepRequest(r))),
-      ...posts.filter((p) => p.status === "cancelled").map((p) => asItem(postArrangement(p, acceptedOf(p), todayISO), postCard(p), keepPost(p))),
-    ],
+    keptHistory(
+      [
+        ...direct.filter((r) => r.status === "cancelled").map((r) => asItem(requestArrangement(r, todayISO), historyCard(r), keepRequest(r))),
+        ...posts.filter((p) => p.status === "cancelled").map((p) => asItem(postArrangement(p, acceptedOf(p), todayISO), historyCard(p), keepPost(p))),
+      ],
+      hidden,
+      "owner",
+      (item) => item.ref,
+    ),
     todayISO,
     "owner",
   );
 
+  /* Whether a tab is empty is decided by what is still active in it (and,
+     in Envoyées, the drafts) — never by its History, which is drawn under the
+     empty state instead. */
+  const activeCount: Record<RequestsTab, number> = {
+    received: inbox.toDecide.length,
+    sent: drafts.length + outbox.direct.length + outbox.posts.length,
+    validated: care.actions.length + care.ongoing.length + care.upcoming.length + care.done.length,
+  };
   const tabCount: Record<RequestsTab, number> = {
-    received: proposals.length,
-    sent: direct.length + posts.length,
-    validated: care.actions.length + care.ongoing.length + care.upcoming.length + care.done.length + care.cancelled.length,
+    received: activeCount.received + receivedHistory.length,
+    sent: activeCount.sent + sentHistory.length,
+    validated: activeCount.validated + care.cancelled.length,
   };
   const searchable = tabCount[tab] >= SEARCH_FROM;
   const live = searchable ? query : "";
 
   /* A section is drawn only when it holds something. */
-  const section = (id: string, title: string, nodes: ReactNode[], history = false) =>
+  const section = (id: string, title: string, nodes: ReactNode[]) =>
     nodes.length > 0 && (
-      <HubSection key={id} id={id} title={title} count={nodes.length} defaultOpen={!history}>
+      <HubSection key={id} id={id} title={title} count={nodes.length}>
         <CardGrid>{nodes}</CardGrid>
       </HubSection>
     );
   const filtered = <T,>(items: T[], keep: (item: T) => boolean) => (live ? items.filter(keep) : items);
+  /* The History of a tab — « Tout supprimer » takes all of it, whatever the
+     search shows. */
+  const historySection = (id: string, nodes: ReactNode[], refs: HubRef[]) =>
+    nodes.length > 0 && (
+      <HistorySection key={id} id={id} title={t("requestsHub.section.history")} nodes={nodes} refs={refs} history={history} onRemove={removeRefs} />
+    );
+  /* An empty tab: its illustration, words and action, then its History. */
+  const emptyWithHistory = (empty: ReactNode, historyNode: ReactNode) => (
+    <>
+      {empty}
+      {historyNode && <div className="hub-empty-history">{historyNode}</div>}
+    </>
+  );
 
   const entries = calendarEntries({ requests: direct, posts }, todayISO);
   const entryHref = (entry: CalendarEntry) => (entry.ref.kind === "request" ? hub.hrefFor(entry.ref, `/owner/requests/${entry.ref.id}`) : postTo(entry.ref.id));
@@ -131,8 +183,13 @@ export default function OwnerRequests() {
 
   const content = (): ReactNode => {
     if (tab === "received") {
-      if (proposals.length === 0) {
-        return (
+      const receivedHistorySection = historySection(
+        "history",
+        filtered(receivedHistory, keepProposal).map((p) => proposalCard(p, bin(proposalRef(p), postOf(p.postId)?.pet.name ?? ""))),
+        receivedHistory.map(proposalRef),
+      );
+      if (activeCount.received === 0) {
+        return emptyWithHistory(
           <RequestsEmpty
             tab="received"
             title={t("requestsHub.owner.receivedEmpty.title")}
@@ -150,19 +207,25 @@ export default function OwnerRequests() {
                 </Button>
               )
             }
-          />
+          />,
+          receivedHistorySection,
         );
       }
       const sections = [
-        section("to-decide", t("requestsHub.section.toDecide"), filtered(inbox.toDecide, keepProposal).map(proposalCard)),
-        section("history", t("requestsHub.section.history"), filtered(inbox.history, keepProposal).map(proposalCard), true),
+        section("to-decide", t("requestsHub.section.toDecide"), filtered(inbox.toDecide, keepProposal).map((p) => proposalCard(p))),
+        receivedHistorySection,
       ];
       return sections.some(Boolean) ? sections : <NoResults query={live} />;
     }
 
     if (tab === "sent") {
-      if (drafts.length === 0 && direct.length === 0 && posts.length === 0) {
-        return (
+      const sentHistorySection = historySection(
+        "history",
+        filtered(sentHistory, (item) => ("sitterId" in item ? keepRequest(item) : keepPost(item))).map(historyCard),
+        sentHistory.map((item) => ("sitterId" in item ? requestRef(item) : postRef(item))),
+      );
+      if (activeCount.sent === 0) {
+        return emptyWithHistory(
           <RequestsEmpty
             tab="sent"
             title={t("requestsHub.owner.sentEmpty.title")}
@@ -172,17 +235,15 @@ export default function OwnerRequests() {
                 <Link to="/?view=explore">{t("home.animals.find")}</Link>
               </Button>
             }
-          />
+          />,
+          sentHistorySection,
         );
       }
-      const directSection = section("direct", t("requestsHub.owner.directTitle"), filtered(outbox.direct, keepRequest).map(directCard));
-      const postsSection = section("posts", t("requestsHub.owner.postsTitle"), filtered(livePosts, keepPost).map(postCard));
-      const historyNodes = filtered(outbox.history, (item) => ("sitterId" in item ? keepRequest(item) : keepPost(item))).map((item) =>
-        "sitterId" in item ? directCard(item) : postCard(item),
-      );
+      const directSection = section("direct", t("requestsHub.owner.directTitle"), filtered(outbox.direct, keepRequest).map((r) => directCard(r)));
+      const postsSection = section("posts", t("requestsHub.owner.postsTitle"), filtered(livePosts, keepPost).map((p) => postCard(p)));
       const sections = [
         publishedId && livePosts.some((p) => p.id === publishedId) ? [postsSection, directSection] : [directSection, postsSection],
-        section("history", t("requestsHub.section.history"), historyNodes, true),
+        sentHistorySection,
       ].flat();
       return (
         <>
@@ -197,8 +258,14 @@ export default function OwnerRequests() {
       );
     }
 
-    if (tabCount.validated === 0) {
-      return (
+    const pick = (items: Item[]) => filtered(items, (i) => i.keep).map((i) => i.node);
+    const cancelledSection = historySection(
+      "cancelled",
+      pick(care.cancelled),
+      care.cancelled.map((i) => i.ref),
+    );
+    if (activeCount.validated === 0) {
+      return emptyWithHistory(
         <RequestsEmpty
           tab="validated"
           title={t("requestsHub.validatedEmpty.title")}
@@ -210,16 +277,16 @@ export default function OwnerRequests() {
               </Button>
             )
           }
-        />
+        />,
+        cancelledSection,
       );
     }
-    const pick = (items: Item[]) => filtered(items, (i) => i.keep).map((i) => i.node);
     const sections = [
       section("actions", t("requestsHub.section.actions"), pick(care.actions)),
       section("ongoing", t("requestsHub.section.ongoing"), pick(care.ongoing)),
       section("upcoming", t("requestsHub.section.upcoming"), pick(care.upcoming)),
       section("done", t("requestsHub.section.done"), pick(care.done)),
-      section("cancelled", t("requestsHub.section.history"), pick(care.cancelled), true),
+      cancelledSection,
     ];
     return sections.some(Boolean) ? sections : <NoResults query={live} />;
   };

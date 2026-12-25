@@ -95,8 +95,12 @@ import { restoreRequestDraft, type RequestDraft } from "@/data/request-draft";
 import { canClarify, restoreThread, type ClarificationMessage } from "@/data/clarification";
 import { requiresProof } from "@/data/care-access";
 import { getDemoSitter } from "@/data/demo-sitters";
+import { NO_HIDDEN_HISTORY, restoreHiddenHistory, withDeleted, type HiddenHistory, type HistorySide } from "@/data/history";
+import type { HubRef } from "@/data/requests-hub";
 import {
+  messageHasContent,
   restoreConversations,
+  type CareRef,
   type Conversation,
   type ConversationMessage,
   type ConversationSide,
@@ -282,6 +286,10 @@ export type DemoState = {
   fixtureApplications: Record<string, SitterApplication>;
   /** Reports and moderation of reviews, keyed by review id (ETHALA 1.2). */
   reviewModeration: Record<string, ReviewModeration>;
+  /** Closed requests each side deleted from its own History — the records
+      stay (the other side keeps its History), see `src/data/history.ts`.
+      Added without a version bump: additive, a record without it has none. */
+  hiddenHistory: HiddenHistory;
 };
 
 export const INITIAL_STATE: DemoState = {
@@ -305,6 +313,7 @@ export const INITIAL_STATE: DemoState = {
   blockedSitters: [],
   fixtureApplications: {},
   reviewModeration: {},
+  hiddenHistory: NO_HIDDEN_HISTORY,
 };
 
 /** One « not answered » per key. */
@@ -394,6 +403,9 @@ export type DemoAction =
   | { type: "startConversation"; conversation: Conversation }
   | { type: "addConversationMessage"; id: string; message: ConversationMessage }
   | { type: "markConversationSeen"; id: string; side: ConversationSide; at: string }
+  | { type: "pinConversation"; id: string; side: ConversationSide; at: string | null }
+  | { type: "pinMessage"; id: string; side: ConversationSide; messageId: string; pinned: boolean }
+  | { type: "setConversationCare"; id: string; care: CareRef | null }
   | { type: "startSitterProfile"; id: string }
   | { type: "patchSitterProfile"; patch: Partial<SitterProfile> }
   | { type: "publishSitterProfile" }
@@ -434,6 +446,8 @@ export type DemoAction =
   | { type: "setPreferences"; patch: { notifications?: Partial<Preferences["notifications"]>; reduceMotion?: boolean } }
   | { type: "blockSitter"; id: string }
   | { type: "unblockSitter"; id: string }
+  /* Demandes — deleting closed items from this side's History, for good */
+  | { type: "deleteHistory"; side: HistorySide; refs: HubRef[]; todayISO: string }
   | { type: "reset" };
 
 /**
@@ -623,7 +637,7 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
     /* A message touches only its conversation's thread. An empty one is
        refused rather than stored as a blank bubble. */
     case "addConversationMessage":
-      return action.message.text
+      return messageHasContent(action.message)
         ? {
             ...state,
             conversations: state.conversations.map((c) =>
@@ -645,6 +659,37 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
         ),
       };
     }
+
+    /* A preference of one space: pinned to the top of ITS list, or not. */
+    case "pinConversation":
+      return state.conversations.some((c) => c.id === action.id)
+        ? {
+            ...state,
+            conversations: state.conversations.map((c) =>
+              c.id === action.id ? { ...c, pinned: { ...c.pinned, [action.side]: action.at } } : c,
+            ),
+          }
+        : state;
+
+    /* A pin names a message that exists in that conversation, once. */
+    case "pinMessage":
+      return {
+        ...state,
+        conversations: state.conversations.map((c) => {
+          if (c.id !== action.id || !c.messages.some((m) => m.id === action.messageId)) return c;
+          const list = c.pins[action.side].filter((id) => id !== action.messageId);
+          return { ...c, pins: { ...c.pins, [action.side]: action.pinned ? [...list, action.messageId] : list } };
+        }),
+      };
+
+    /* The care the conversation is about — nothing else moves: no message,
+       date or status is rewritten. Whether the reference is one the two
+       really share is checked by the screen that offers it (`sharedCare`). */
+    case "setConversationCare":
+      return {
+        ...state,
+        conversations: state.conversations.map((c) => (c.id === action.id ? { ...c, care: action.care } : c)),
+      };
 
     case "addClarification":
       /* A question is added to a PENDING request and touches nothing else —
@@ -917,6 +962,11 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
 
     case "unblockSitter":
       return { ...state, blockedSitters: state.blockedSitters.filter((id) => id !== action.id) };
+
+    case "deleteHistory": {
+      const hiddenHistory = withDeleted(state, action.side, action.refs, action.todayISO);
+      return hiddenHistory ? { ...state, hiddenHistory } : state;
+    }
 
     case "setSitterHidden":
       return state.sitter ? { ...state, sitter: { ...state.sitter, hidden: action.hidden } } : state;
@@ -1657,6 +1707,7 @@ function restore(parsed: Record<string, unknown>): DemoState {
       : [],
     fixtureApplications: restoreFixtureApplications(parsed.fixtureApplications),
     reviewModeration: restoreModeration(parsed.reviewModeration),
+    hiddenHistory: restoreHiddenHistory(parsed.hiddenHistory),
   };
 }
 

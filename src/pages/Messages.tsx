@@ -1,57 +1,52 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation, useNavigate, useNavigationType, useParams, useSearchParams } from "react-router-dom";
-import { MessagesSquare } from "lucide-react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
-import AnimalPicture from "@/components/illustrations/AnimalPicture";
-import EmptyState from "@/components/shared/EmptyState";
-import { LIST_GROUP, REGISTER_ROW } from "@/components/shared/register";
+import emptyArt from "@/assets/illustrations/messages/messages-empty.webp";
+import ConversationList from "@/components/messages/ConversationList";
+import "@/components/messages/messenger.css";
 import { Button } from "@/components/ui/button";
-import { lastMessage, unreadCount, type Conversation, type ConversationSide } from "@/data/conversations";
+import type { ConversationSide } from "@/data/conversations";
 import { MESSAGES_PATH, NOTIFICATIONS_PATH } from "@/data/navigation";
-import { conversationsOf, findConversation, sitterNameFor } from "@/data/repository";
-import { useAppLocale } from "@/hooks/use-locale";
-import { useIsWide } from "@/hooks/use-mobile";
-import { cn } from "@/lib/utils";
+import { conversationsOf, findConversation } from "@/data/repository";
+import { useIsWide, useMediaQuery } from "@/hooks/use-mobile";
 import { requestNotificationPanel } from "@/lib/notification-panel";
 import { useDemo } from "@/state/demo/context";
-import { initialsOf } from "@/utils/format";
-import { formatRelativeTime } from "@/utils/dates";
 
-import MessageThread, { ConversationPane } from "./MessageThread";
-
-/* The conversation a phone last opened from the list, so Back lands on its
-   row (OWN-014). View state, this tab only. */
-const LAST_OPENED = "ethala.messages.lastOpened";
+import MessageThread, { ConversationWorkspace } from "./MessageThread";
 
 /**
- * MESSAGES (Nidz 1.4, step 5) — the conversations of the space you are in,
- * and the notifications slot.
+ * MESSAGES (Messenger 2.0) — the conversations of the space you are in.
+ *
+ * Desktop: one surface. The conversations on the left, the open one on the
+ * right, and a contextual panel, closed by default, that joins the row on a
+ * wide screen and slides over the conversation on a compact one. Choosing a
+ * conversation never leaves the page. Phone: the list, then the conversation
+ * as a screen of its own.
  *
  * Which side: the ACTIVE workspace. The owner sees the conversations they
- * started; the sitter, those addressed to their own profile. One person can
- * hold both, as with requests — that is how a conversation gets an answer in a
- * prototype with no server.
+ * started; the sitter, those addressed to their own profile. Unread means
+ * only "this space has not opened it since the other side wrote" — there is
+ * no read receipt anywhere: nothing here could know.
  *
- * Unread is bold plus a count in words ("2 non lus") — never colour alone —
- * and it means only "this space has not opened it since the other side wrote".
- * There is no read receipt anywhere: nothing here could know.
- *
- * Navigation 2026: conversations only. Notifications have their own door —
- * the header's bell from md, the bar's Notifications tab on a phone. The old
- * address of the second view, `/messages?tab=notifications`, is sent there.
+ * Without any conversation, no columns: the illustration on the ground,
+ * centred, with the one action that starts one. With conversations and none
+ * chosen, a quiet line in the conversation's place — nothing opens by
+ * itself, since opening marks a conversation read for this space.
  */
 export default function Messages() {
   const { t } = useTranslation();
   const { state } = useDemo();
   const { id, sitterId } = useParams();
   const wide = useIsWide();
+  const roomy = useMediaQuery("(min-width: 1440px)");
   const navigate = useNavigate();
   const side: ConversationSide = state.activeWorkspace;
   const [params] = useSearchParams();
   const open = Boolean(id || sitterId);
   const legacyNotifications = !open && params.get("tab") === "notifications";
+  const [hub, setHub] = useState<"closed" | "open" | "care">("closed");
 
   useEffect(() => {
     if (!legacyNotifications) return;
@@ -67,14 +62,11 @@ export default function Messages() {
   if (open && !wide) return <MessageThread />;
 
   const conversations = conversationsOf(state, side);
-  /* Side by side once there is something to put beside the list — a
-     conversation, or the door to a first one from a profile. */
   const split = wide && (conversations.length > 0 || open);
-  const selected = id ?? null;
   const paneKey = side === "owner" ? sitterId ?? findConversation(state, id)?.sitterId ?? id : id;
 
   return (
-    <div className={cn("container pb-10 pt-3 md:pb-16 md:pt-6", split && "lg:pb-8")}>
+    <div className="container pb-10 pt-3 md:pb-16 md:pt-6 lg:pb-6">
       {!open && (
         <Helmet>
           <title>
@@ -83,175 +75,59 @@ export default function Messages() {
           <meta name="robots" content="noindex" />
         </Helmet>
       )}
+      <h1 className="sr-only">{t("messages.title")}</h1>
 
-      <div className={cn("mx-auto", split ? "max-w-[1180px]" : "max-w-[720px]")}>
-        <h1 className="sr-only">{t("messages.title")}</h1>
-        {split ? (
-          <div className="grid grid-cols-[21rem_minmax(0,1fr)] items-start gap-6 xl:grid-cols-[23rem_minmax(0,1fr)] xl:gap-8">
-            <div className="min-w-0">
-              <ConversationList conversations={conversations} side={side} selected={selected} rail />
+      {conversations.length === 0 && !open ? (
+        <MessagesEmpty side={side} />
+      ) : split ? (
+        <div
+          className="messenger mx-auto max-w-[1440px]"
+          data-hub={open && hub !== "closed" && roomy ? "inline" : open && hub !== "closed" ? "overlay" : undefined}
+          data-hub-mode={roomy ? "inline" : "overlay"}
+        >
+          <nav aria-label={t("messenger.listLabel")} className="messenger-list">
+            <ConversationList conversations={conversations} side={side} selected={id ?? null} rail />
+          </nav>
+          {open ? (
+            /* One workspace per person: choosing another row remounts it, so
+               a draft, an error or a retry never follows into another
+               conversation; an owner's first message (/to/:sitter → /:id)
+               keeps the same person, the same pane and its focus. */
+            <ConversationWorkspace key={paneKey} hub={hub} onHub={setHub} />
+          ) : (
+            <div className="messenger-thread messenger-ground items-center justify-center overflow-y-auto p-8 text-center">
+              <img src={emptyArt} alt="" width={1100} height={788} className="messages-empty-art w-[min(22rem,80%)]" style={{ aspectRatio: "1100 / 788" }} draggable={false} />
+              <p className="mt-4 text-title font-semibold text-foreground">{t("messages.pane.title")}</p>
+              <p className="mt-1 max-w-[36ch] text-ui text-muted-foreground">{t("messages.pane.body")}</p>
             </div>
-            <div className="sticky top-[calc(var(--header-height)+1.5rem)] h-[calc(100dvh-var(--header-height)-3rem)] max-h-[54rem] min-h-[28rem]">
-              {/* One pane per person: choosing another row remounts it, so a
-                  draft, an error or a retry never follows into another
-                  conversation; an owner's first message (/to/:sitter →
-                  /:id) keeps the same person, the same pane and its focus. */}
-              {open ? <ConversationPane key={paneKey} /> : <PanePrompt />}
-            </div>
-          </div>
-        ) : (
+          )}
+        </div>
+      ) : (
+        <div className="mx-auto max-w-[640px]">
           <ConversationList conversations={conversations} side={side} selected={null} rail={false} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** No conversation yet: the illustration on the ground, nothing around it. */
+function MessagesEmpty({ side }: { side: ConversationSide }) {
+  const { t } = useTranslation();
+  return (
+    <section className="messages-empty" aria-labelledby="messages-empty-title">
+      <div className="flex max-w-[34rem] flex-col items-center text-center">
+        <img src={emptyArt} alt="" width={1100} height={788} className="messages-empty-art w-[min(26rem,82vw)]" style={{ aspectRatio: "1100 / 788" }} draggable={false} />
+        <h2 id="messages-empty-title" className="mt-4 text-title font-semibold text-foreground md:text-h2">
+          {t(`messages.empty.${side}.title`)}
+        </h2>
+        <p className="mt-2 max-w-[38ch] text-ui text-muted-foreground">{t(`messages.empty.${side}.body`)}</p>
+        {side === "owner" && (
+          <Button asChild className="mt-6">
+            <Link to="/search">{t("messages.empty.owner.action")}</Link>
+          </Button>
         )}
       </div>
-    </div>
-  );
-}
-
-/** The pane before a conversation is chosen. Nothing opens by itself: opening
-    one marks it read for this space, and that is the person's choice. */
-function PanePrompt() {
-  const { t } = useTranslation();
-  return (
-    <div className="surface flex h-full flex-col items-center justify-center gap-2 p-8 text-center">
-      <MessagesSquare className="mb-2 size-8 text-muted-foreground" aria-hidden="true" />
-      <p className="text-name font-semibold text-foreground">{t("messages.pane.title")}</p>
-      <p className="max-w-[36ch] text-ui text-muted-foreground">{t("messages.pane.body")}</p>
-    </div>
-  );
-}
-
-function ConversationList({
-  conversations,
-  side,
-  selected,
-  rail,
-}: {
-  conversations: Conversation[];
-  side: ConversationSide;
-  /** The conversation open beside the list (wide screens). */
-  selected: string | null;
-  /** Beside the pane: rows on the ground, the open one outlined in ink and
-      named `aria-current` — the grammar of every rail in ETHALA 1.5. */
-  rail: boolean;
-}) {
-  const { t } = useTranslation();
-  const lng = useAppLocale();
-  const { state } = useDemo();
-  const navigationType = useNavigationType();
-  const { pathname } = useLocation();
-
-  /* A phone back from a conversation (browser Back or the thread's own):
-     focus returns to the row it was opened from (OWN-014). */
-  useEffect(() => {
-    if (rail) return;
-    const last = sessionStorage.getItem(LAST_OPENED);
-    sessionStorage.removeItem(LAST_OPENED);
-    if (!last || navigationType !== "POP" || pathname !== MESSAGES_PATH) return;
-    const frame = window.requestAnimationFrame(() =>
-      document.querySelector<HTMLElement>(`[data-conversation="${CSS.escape(last)}"]`)?.focus({ preventScroll: true }),
-    );
-    return () => window.cancelAnimationFrame(frame);
-  }, [rail, navigationType, pathname]);
-
-  if (conversations.length === 0 && rail) {
-    return <p className="px-1 text-ui text-muted-foreground">{t(`messages.empty.${side}.title`)}</p>;
-  }
-  if (conversations.length === 0) {
-    return (
-      <EmptyState
-        icon={MessagesSquare}
-        title={t(`messages.empty.${side}.title`)}
-        body={t(`messages.empty.${side}.body`)}
-        action={
-          side === "owner" ? (
-            <Button asChild>
-              <Link to="/search">{t("messages.empty.owner.action")}</Link>
-            </Button>
-          ) : undefined
-        }
-      />
-    );
-  }
-
-  return (
-    <ul role="list" className={rail ? "grid gap-1" : LIST_GROUP}>
-      {conversations.map((c) => {
-        const name = side === "owner" ? sitterNameFor(state, c.sitterId) : c.ownerName;
-        const last = lastMessage(c);
-        const unread = unreadCount(c, side);
-        const mine = last?.author === side;
-        const preview = last ? last.text : t("messages.noMessageYet");
-        const current = c.id === selected;
-        return (
-          <li key={c.id}>
-            <Link
-              to={`/messages/${c.id}`}
-              data-conversation={c.id}
-              /* Beside the pane a choice replaces the entry and stays in
-                 place; on a phone it is a new screen, and Back comes back. */
-              replace={rail}
-              state={rail ? { inPlace: true } : undefined}
-              aria-current={current ? "page" : undefined}
-              onClick={rail ? undefined : () => sessionStorage.setItem(LAST_OPENED, c.id)}
-              className={cn(
-                REGISTER_ROW,
-                rail && "rounded-2xl hover:bg-card/60",
-                current && "bg-card shadow-[inset_0_0_0_1.5px_hsl(var(--select-outline))] hover:bg-card",
-              )}
-            >
-              {/* The person, with the animal the conversation is about tucked
-                  against their initial. */}
-              <span aria-hidden="true" className="relative shrink-0">
-                <span className={cn(
-                  "flex size-12 items-center justify-center rounded-full bg-brand-soft font-semibold text-brand",
-                  // The initials keep clear of the animal's corner.
-                  c.context.pet ? "pb-2 pe-2 text-base" : "text-lg",
-                )}>
-                  {initialsOf(name)}
-                </span>
-                {c.context.pet && (
-                  <AnimalPicture
-                    species={c.context.pet.species}
-                    petId={c.context.pet.id}
-                    className="absolute -bottom-1.5 -end-1.5 size-6 rounded-[16%] ring-2 ring-card"
-                  />
-                )}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="flex items-baseline justify-between gap-3">
-                  <bdi className={cn("min-w-0 break-words text-ui text-foreground", unread > 0 ? "font-bold" : "font-semibold")}>
-                    {name}
-                  </bdi>
-                  {last && (
-                    <span className="shrink-0 text-caption text-muted-foreground">{formatRelativeTime(last.createdAt, lng)}</span>
-                  )}
-                </span>
-                {/* The unread pill drops under the preview rather than leave it
-                    a sliver: in Arabic ("رسالة غير مقروءة") the pill alone
-                    took half the row at 320px. */}
-                <span className="mt-0.5 flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-                  {/* The "Vous :" prefix and the message are isolated apart, so a
-                      French note inside Arabic clips at ITS end. Two lines, not
-                      one: beside the unread pill at 320px a one-line preview
-                      was "Bonjour Lina, av…". Still a preview — the thread
-                      holds the message. */}
-                  <span className={cn("flex min-w-[7rem] flex-1 items-baseline gap-1 text-sm", unread > 0 ? "font-medium text-foreground" : "text-muted-foreground")}>
-                    {mine && <span className="shrink-0">{t("messages.youLabel")}</span>}
-                    <bdi dir="auto" className="line-clamp-2 min-w-0 break-words">
-                      {preview}
-                    </bdi>
-                  </span>
-                  {unread > 0 && (
-                    <span className="shrink-0 rounded-full bg-foreground px-2 py-0.5 text-xs font-bold text-background">
-                      {t("messages.unread", { count: unread })}
-                    </span>
-                  )}
-                </span>
-              </span>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+    </section>
   );
 }

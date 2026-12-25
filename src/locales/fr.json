@@ -2013,6 +2013,16 @@
         "startsIn_many": "dans {{count}} jours",
         "startsIn_other": "dans {{count}} jours"
       }
+    },
+    "history": {
+      "remove": "Supprimer la demande pour {{name}} de l’historique",
+      "removeTitle": "Supprimer cette demande de votre historique ?",
+      "removeBody": "Elle disparaîtra définitivement de votre historique. L’autre personne garde le sien, et vos conversations ne changent pas.",
+      "removeConfirm": "Supprimer",
+      "clear": "Tout supprimer",
+      "clearTitle": "Supprimer tout l’historique de cet onglet ?",
+      "clearBody": "Les demandes clôturées de cet onglet disparaîtront définitivement de votre historique. Les demandes en cours, les brouillons, les conversations et l’historique de l’autre personne ne changent pas.",
+      "clearConfirm": "Tout supprimer"
     }
   },
   "explore": {
@@ -3125,5 +3135,119 @@
     "stopFor": "Ne plus partager {{document}}",
     "receivedTitle": "Justificatif vaccinal partagé",
     "receivedBody": "Le propriétaire vous partage ce document avant votre décision. Le reste du carnet de santé s’ouvre une fois la garde confirmée."
+  },
+  "messenger": {
+    "listLabel": "Conversations",
+    "pinned": "Épinglées",
+    "recent": "Récentes",
+    "search": {
+      "label": "Rechercher dans les conversations",
+      "placeholder": "Rechercher une personne, un animal, un message",
+      "clear": "Effacer la recherche",
+      "conversations": "Conversations",
+      "messages_one": "{{count}} message",
+      "messages_many": "{{count}} messages",
+      "messages_other": "{{count}} messages",
+      "none": "Rien ne correspond à « {{query}} »."
+    },
+    "preview": {
+      "photo_one": "Photo",
+      "photo_many": "{{count}} photos",
+      "photo_other": "{{count}} photos",
+      "file_one": "Document",
+      "file_many": "{{count}} documents",
+      "file_other": "{{count}} documents",
+      "share": "Demande partagée"
+    },
+    "day": {
+      "today": "Aujourd'hui",
+      "yesterday": "Hier"
+    },
+    "message": {
+      "details": "Détails"
+    },
+    "pins": {
+      "pin": "Épingler",
+      "unpin": "Désépingler",
+      "pinnedMark": "Message épinglé"
+    },
+    "photo": {
+      "open": "Ouvrir la photo {{index}} sur {{count}}"
+    },
+    "viewer": {
+      "title": "Photo",
+      "position": "Photo {{index}} sur {{count}}",
+      "close": "Fermer la photo",
+      "previous": "Photo précédente",
+      "next": "Photo suivante",
+      "missing": "La photo complète n'est pas sur cet appareil : voici son aperçu."
+    },
+    "file": {
+      "download": "Télécharger {{name}}",
+      "missing": "Fichier absent de cet appareil"
+    },
+    "share": {
+      "direct": "Demande directe",
+      "post": "Demande publiée",
+      "gone": "Cette demande n'est plus disponible."
+    },
+    "care": {
+      "title": "Garde associée",
+      "details": "Détails",
+      "associate": "Associer une demande",
+      "none": "Aucune demande associée à cette conversation.",
+      "noneOption": "Aucune demande associée",
+      "choose": "Choisir la demande associée",
+      "explain": "Seules vos demandes en commun sont proposées. Changer de demande ne modifie ni les messages, ni les dates, ni les statuts."
+    },
+    "hub": {
+      "title": "Infos de la conversation",
+      "close": "Fermer les infos",
+      "related": "Demandes en commun",
+      "pinned": "Messages épinglés",
+      "photos": "Photos partagées",
+      "files": "Documents partagés",
+      "manage": "Gestion de la conversation",
+      "pin": "Épingler la conversation",
+      "unpin": "Désépingler la conversation",
+      "privacy": "Confidentialité et sécurité"
+    },
+    "privacy": {
+      "device": "Les messages, photos et documents restent dans ce navigateur : ce prototype n'a pas de serveur, rien n'est transmis.",
+      "photos": "Les photos sont réduites sur l'appareil et leurs métadonnées, dont la position GPS, sont retirées avant d'être gardées.",
+      "health": "Le carnet de santé et les documents sanitaires ne passent jamais par une conversation : ils restent consultables depuis la garde acceptée."
+    },
+    "thread": {
+      "search": "Rechercher dans la conversation",
+      "searchLabel": "Rechercher dans cette conversation",
+      "searchPlaceholder": "Rechercher un mot",
+      "matchPosition": "{{index}} sur {{count}}",
+      "noMatch": "Aucun résultat",
+      "previousMatch": "Résultat précédent",
+      "nextMatch": "Résultat suivant",
+      "closeSearch": "Fermer la recherche",
+      "info": "Infos de la conversation",
+      "earlier": "Afficher les messages précédents",
+      "first": "Écrivez à {{name}} pour commencer la conversation."
+    },
+    "attach": {
+      "open": "Ajouter une pièce jointe",
+      "photos": "Photos",
+      "camera": "Appareil photo",
+      "files": "Fichiers",
+      "share": "Partager une demande",
+      "shareTitle": "Vos demandes en commun",
+      "tray": "Pièces jointes à ajouter",
+      "remove": "Retirer {{name}}",
+      "comment": "Ajouter un commentaire (facultatif)",
+      "tooMany": "{{count}} pièces jointes au plus par message.",
+      "storeFailed": "Ce navigateur n'a pas pu garder les pièces jointes. Rien n'a été ajouté.",
+      "refused": {
+        "video": "les vidéos ne sont pas acceptées.",
+        "type": "ce format n'est pas accepté.",
+        "read": "le fichier n'a pas pu être lu.",
+        "size": "le fichier dépasse 10 Mo."
+      }
+    }
   }
 }

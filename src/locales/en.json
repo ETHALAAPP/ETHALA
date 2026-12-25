@@ -1980,6 +1980,16 @@
         "startsIn_one": "in {{count}} day",
         "startsIn_other": "in {{count}} days"
       }
+    },
+    "history": {
+      "remove": "Delete the request for {{name}} from your history",
+      "removeTitle": "Delete this request from your history?",
+      "removeBody": "It will be gone from your history for good. The other person keeps theirs, and your conversations stay as they are.",
+      "removeConfirm": "Delete",
+      "clear": "Delete all",
+      "clearTitle": "Delete this tab’s whole history?",
+      "clearBody": "The closed requests in this tab will be gone from your history for good. Active requests, drafts, conversations and the other person’s history stay as they are.",
+      "clearConfirm": "Delete all"
     }
   },
   "explore": {
@@ -3088,5 +3098,116 @@
     "stopFor": "Stop sharing {{document}}",
     "receivedTitle": "Shared vaccination proof",
     "receivedBody": "The owner shares this document with you before your decision. The rest of the health record opens once the stay is confirmed."
+  },
+  "messenger": {
+    "listLabel": "Conversations",
+    "pinned": "Pinned",
+    "recent": "Recent",
+    "search": {
+      "label": "Search conversations",
+      "placeholder": "Search a person, an animal, a message",
+      "clear": "Clear search",
+      "conversations": "Conversations",
+      "messages_one": "{{count}} message",
+      "messages_other": "{{count}} messages",
+      "none": "Nothing matches “{{query}}”."
+    },
+    "preview": {
+      "photo_one": "Photo",
+      "photo_other": "{{count}} photos",
+      "file_one": "Document",
+      "file_other": "{{count}} documents",
+      "share": "Shared request"
+    },
+    "day": {
+      "today": "Today",
+      "yesterday": "Yesterday"
+    },
+    "message": {
+      "details": "Details"
+    },
+    "pins": {
+      "pin": "Pin",
+      "unpin": "Unpin",
+      "pinnedMark": "Pinned message"
+    },
+    "photo": {
+      "open": "Open photo {{index}} of {{count}}"
+    },
+    "viewer": {
+      "title": "Photo",
+      "position": "Photo {{index}} of {{count}}",
+      "close": "Close photo",
+      "previous": "Previous photo",
+      "next": "Next photo",
+      "missing": "The full photo is not on this device: this is its preview."
+    },
+    "file": {
+      "download": "Download {{name}}",
+      "missing": "File not on this device"
+    },
+    "share": {
+      "direct": "Direct request",
+      "post": "Published request",
+      "gone": "This request is no longer available."
+    },
+    "care": {
+      "title": "Linked care",
+      "details": "Details",
+      "associate": "Link a request",
+      "none": "No request is linked to this conversation.",
+      "noneOption": "No linked request",
+      "choose": "Choose the linked request",
+      "explain": "Only the requests you share are offered. Changing it changes no message, date or status."
+    },
+    "hub": {
+      "title": "Conversation info",
+      "close": "Close info",
+      "related": "Shared requests",
+      "pinned": "Pinned messages",
+      "photos": "Shared photos",
+      "files": "Shared documents",
+      "manage": "Manage conversation",
+      "pin": "Pin conversation",
+      "unpin": "Unpin conversation",
+      "privacy": "Privacy and safety"
+    },
+    "privacy": {
+      "device": "Messages, photos and documents stay in this browser: this prototype has no server, nothing is transmitted.",
+      "photos": "Photos are reduced on the device and their metadata, GPS position included, is removed before they are kept.",
+      "health": "The health record and health documents never go through a conversation: they stay available from the accepted care."
+    },
+    "thread": {
+      "search": "Search in conversation",
+      "searchLabel": "Search in this conversation",
+      "searchPlaceholder": "Search a word",
+      "matchPosition": "{{index}} of {{count}}",
+      "noMatch": "No results",
+      "previousMatch": "Previous result",
+      "nextMatch": "Next result",
+      "closeSearch": "Close search",
+      "info": "Conversation info",
+      "earlier": "Show earlier messages",
+      "first": "Write to {{name}} to start the conversation."
+    },
+    "attach": {
+      "open": "Add an attachment",
+      "photos": "Photos",
+      "camera": "Camera",
+      "files": "Files",
+      "share": "Share a request",
+      "shareTitle": "Your shared requests",
+      "tray": "Attachments to add",
+      "remove": "Remove {{name}}",
+      "comment": "Add a comment (optional)",
+      "tooMany": "At most {{count}} attachments per message.",
+      "storeFailed": "This browser could not keep the attachments. Nothing was added.",
+      "refused": {
+        "video": "videos are not accepted.",
+        "type": "this format is not accepted.",
+        "read": "the file could not be read.",
+        "size": "the file is over 10 MB."
+      }
+    }
   }
 }

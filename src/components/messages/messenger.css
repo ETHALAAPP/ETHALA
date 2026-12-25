@@ -1,0 +1,489 @@
+/* ---------------------------------------------------------------------------
+   MESSENGER 2.0 — one surface on a desktop: the conversations, the open one,
+   and a contextual panel that either joins the row (wide screens) or slides
+   over the conversation (compact desktops). On a phone, the list and the
+   thread are two screens, as before.
+
+   Bubble colours are the brief's own and belong to Messages only — the
+   clarification threads in Demandes keep `MessageBubble`.
+   ------------------------------------------------------------------------ */
+
+.messenger {
+  --list-w: 22rem;
+  --hub-w: 22.5rem;
+  --hub-col: 0rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--list-w) minmax(0, 1fr) var(--hub-col);
+  height: calc(100dvh - var(--header-height) - 2.5rem);
+  min-height: 32rem;
+  max-height: 60rem;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  background: hsl(var(--card));
+  box-shadow: 0 1px 2px hsl(var(--shadow) / .06), 0 12px 32px -12px hsl(var(--shadow) / .16);
+  transition: grid-template-columns var(--motion-panel) var(--ease-move);
+}
+@media (min-width: 1280px) { .messenger { --list-w: 24rem; } }
+.messenger[data-hub="inline"] { --hub-col: var(--hub-w); }
+
+.messenger-list {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  border-inline-end: 1px solid hsl(var(--border) / .7);
+}
+.messenger-thread {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+}
+
+/* The panel: one element for both behaviours. Inline, it is the grid's third
+   column, its content kept at full width while the column opens, so nothing
+   inside reflows. Overlay, it floats over the conversation's end and slides. */
+.messenger-hub {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: hsl(var(--card));
+}
+.messenger-hub-inner {
+  display: flex;
+  width: var(--hub-w);
+  height: 100%;
+  flex-direction: column;
+}
+.messenger[data-hub-mode="inline"] .messenger-hub { border-inline-start: 1px solid hsl(var(--border) / .7); }
+.messenger[data-hub-mode="inline"]:not([data-hub]) .messenger-hub { border-inline-start-color: transparent; }
+.messenger[data-hub-mode="overlay"] .messenger-hub {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: var(--hub-w);
+  z-index: 5;
+  border-start-start-radius: 1.5rem;
+  border-end-start-radius: 1.5rem;
+  box-shadow: -18px 0 40px -18px hsl(var(--foreground) / .28);
+  transform: translateX(calc(100% + 2.5rem));
+  transition: transform var(--motion-panel) var(--ease-move), visibility 0s linear var(--motion-panel);
+  visibility: hidden;
+}
+[dir="rtl"] .messenger[data-hub-mode="overlay"] .messenger-hub {
+  transform: translateX(calc(-100% - 2.5rem));
+  box-shadow: 18px 0 40px -18px hsl(var(--foreground) / .28);
+}
+.messenger[data-hub-mode="overlay"][data-hub] .messenger-hub {
+  transform: none;
+  visibility: visible;
+  transition: transform var(--motion-panel) var(--ease-move), visibility 0s;
+}
+
+/* ------------------------------------------------------------ the list */
+
+.convo-row {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 4.5rem;
+  align-items: center;
+  gap: .875rem;
+  border-radius: 1.125rem;
+  padding: .625rem .75rem;
+  color: inherit;
+  transition: background-color var(--motion-fade) var(--ease-out);
+}
+@media (hover: hover) { .convo-row:hover { background: hsl(var(--secondary) / .7); } }
+.convo-row:focus-visible { outline: none; box-shadow: 0 0 0 3px hsl(var(--ring)); }
+.convo-row[aria-current="page"] { background: hsl(var(--primary-soft)); }
+.convo-row[data-compact] { min-height: 3.5rem; padding-block: .375rem; gap: .75rem; }
+
+/* The person, round; the animal tucked into the bottom corner. */
+.convo-avatar { position: relative; flex-shrink: 0; width: var(--avatar, 3.25rem); height: var(--avatar, 3.25rem); }
+.convo-avatar-face {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 999px;
+  background: hsl(var(--brand-soft));
+  color: hsl(var(--brand));
+  font-weight: 600;
+  font-size: calc(var(--avatar, 3.25rem) * .34);
+  object-fit: cover;
+}
+.convo-avatar-pet {
+  position: absolute;
+  inset-inline-end: -.25rem;
+  bottom: -.25rem;
+  width: calc(var(--avatar, 3.25rem) * .46);
+  height: calc(var(--avatar, 3.25rem) * .46);
+  overflow: hidden;
+  border-radius: 32%;
+  background: hsl(var(--sand));
+  box-shadow: 0 0 0 2.5px hsl(var(--card));
+}
+.convo-avatar-pet > * { width: 100%; height: 100%; }
+
+.convo-count {
+  display: inline-flex;
+  min-width: 1.375rem;
+  height: 1.375rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding-inline: .375rem;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-size: .75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.convo-label {
+  padding: 1rem .75rem .375rem;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: hsl(var(--muted-foreground));
+}
+
+/* Phone: pinned people as large faces in a row. */
+.pinned-strip {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  margin-inline: -1rem;
+  padding: .25rem 1rem .5rem;
+}
+.pinned-strip::-webkit-scrollbar { display: none; }
+.pinned-face {
+  --avatar: 4.25rem;
+  position: relative;
+  display: flex;
+  width: 4.75rem;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: .375rem;
+  scroll-snap-align: start;
+  border-radius: 1.25rem;
+  padding-block: .25rem;
+  color: inherit;
+}
+.pinned-face:focus-visible { outline: none; box-shadow: 0 0 0 3px hsl(var(--ring)); }
+.pinned-face .convo-count { position: absolute; top: 0; inset-inline-end: .125rem; box-shadow: 0 0 0 2px hsl(var(--background)); }
+
+/* ------------------------------------------------------------- the thread */
+
+.thread-scroll { overflow-anchor: none; }
+
+.day-mark {
+  display: flex;
+  justify-content: center;
+  padding: 1.25rem 0 .5rem;
+}
+.day-mark > span {
+  border-radius: 999px;
+  padding: .25rem .75rem;
+  background: hsl(var(--secondary));
+  color: hsl(var(--muted-foreground));
+  font-size: .75rem;
+  font-weight: 600;
+}
+
+.msg-group { display: grid; gap: .125rem; padding-top: .625rem; }
+.msg-group[data-mine] { justify-items: end; }
+.msg-group:not([data-mine]) { grid-template-columns: 2rem minmax(0, 1fr); column-gap: .5rem; }
+.msg-group:not([data-mine]) > .msg-face { grid-column: 1; align-self: end; }
+.msg-group:not([data-mine]) > .msg-stack { grid-column: 2; }
+.msg-stack { display: grid; min-width: 0; gap: .125rem; }
+.msg-group[data-mine] .msg-stack { justify-items: end; }
+.msg-group:not([data-mine]) .msg-stack { justify-items: start; }
+.msg-face { --avatar: 2rem; }
+.msg-meta {
+  padding: .25rem .5rem 0;
+  font-size: .75rem;
+  color: hsl(var(--muted-foreground));
+  font-variant-numeric: tabular-nums;
+}
+
+.bubble {
+  --r: 1.25rem;
+  --r-near: .375rem;
+  position: relative;
+  width: fit-content;
+  max-width: min(36rem, 100%);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  border-radius: var(--r);
+  padding: .5rem .875rem;
+  font-size: .9375rem;
+  line-height: 1.45;
+  cursor: default;
+  transition: box-shadow var(--motion-fade) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.bubble:focus-visible { outline: none; box-shadow: 0 0 0 3px hsl(var(--ring)); }
+.bubble[data-mine] { background: #0B4B46; color: #FFFFFF; }
+.bubble:not([data-mine]) { background: #EEF1EF; color: #18211F; }
+.bubble[data-current] { box-shadow: 0 0 0 3px hsl(var(--brand) / .55); }
+.bubble mark { border-radius: .25rem; background: hsl(48 96% 72%); color: #18211F; padding-inline: .0625rem; }
+
+/* Corners: the ones facing the next or previous bubble of the same run are
+   tight; the run reads as one breath. Logical corners, so RTL mirrors. */
+.bubble[data-mine][data-pos="first"] { border-end-end-radius: var(--r-near); }
+.bubble[data-mine][data-pos="middle"] { border-start-end-radius: var(--r-near); border-end-end-radius: var(--r-near); }
+.bubble[data-mine][data-pos="last"] { border-start-end-radius: var(--r-near); }
+.bubble:not([data-mine])[data-pos="first"] { border-end-start-radius: var(--r-near); }
+.bubble:not([data-mine])[data-pos="middle"] { border-start-start-radius: var(--r-near); border-end-start-radius: var(--r-near); }
+.bubble:not([data-mine])[data-pos="last"] { border-start-start-radius: var(--r-near); }
+
+.bubble-photos {
+  display: grid;
+  gap: .25rem;
+  width: min(20rem, 100%);
+  overflow: hidden;
+  border-radius: 1.125rem;
+}
+.bubble-photos[data-count="1"] { width: min(17rem, 100%); }
+.bubble-photos:not([data-count="1"]) { grid-template-columns: 1fr 1fr; }
+.bubble-photos > button {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1;
+  background: hsl(var(--secondary));
+}
+.bubble-photos[data-count="1"] > button { aspect-ratio: auto; }
+.bubble-photos[data-count="3"] > button:first-child { grid-column: span 2; aspect-ratio: 2; }
+.bubble-photos img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.bubble-photos > button:focus-visible { outline: none; box-shadow: inset 0 0 0 3px hsl(var(--ring)); }
+.bubble-photos-more {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: hsl(0 0% 0% / .45);
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.bubble-file {
+  display: flex;
+  width: min(18rem, 100%);
+  align-items: center;
+  gap: .75rem;
+  border-radius: 1rem;
+  padding: .625rem .75rem;
+  background: #EEF1EF;
+  color: #18211F;
+}
+.msg-group[data-mine] .bubble-file { background: hsl(174 30% 92%); }
+.bubble-file-icon {
+  display: flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: .75rem;
+  background: #FFFFFF;
+  color: #0B4B46;
+}
+
+/* « Détails » under a message of photos or files: there for a pointer that
+   hovers or a keyboard that reaches it; always there on touch. */
+@media (hover: hover) {
+  .msg-more { opacity: 0; transition: opacity var(--motion-fade) var(--ease-out); }
+  [data-message]:hover .msg-more, .msg-more:focus-visible, .msg-more[aria-expanded="true"] { opacity: 1; }
+}
+
+.msg-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .75rem;
+  padding: .125rem .375rem .25rem;
+  font-size: .75rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.share-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(19rem, 100%);
+  gap: .625rem;
+  border-radius: 1.125rem;
+  padding: .75rem;
+  background: hsl(var(--card));
+  box-shadow: inset 0 0 0 1px hsl(var(--border));
+  color: hsl(var(--foreground));
+}
+
+/* The care strip under the conversation's head. */
+.care-strip {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  border-radius: 1.125rem;
+  padding: .5rem .625rem;
+  background: hsl(var(--secondary) / .75);
+}
+
+/* ------------------------------------------------------------- composer */
+
+.composer-field {
+  display: flex;
+  min-height: 2.875rem;
+  flex: 1;
+  align-items: flex-end;
+  border-radius: 1.5rem;
+  background: hsl(var(--secondary) / .85);
+  box-shadow: inset 0 0 0 1px hsl(var(--border) / .6);
+  transition: box-shadow var(--motion-fade) var(--ease-out);
+}
+.composer-field:focus-within { box-shadow: inset 0 0 0 1.5px hsl(var(--primary)), 0 0 0 3px hsl(var(--ring) / .35); }
+.composer-field textarea {
+  width: 100%;
+  max-height: 10rem;
+  resize: none;
+  border: 0;
+  background: transparent;
+  padding: .75rem 1rem;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: hsl(var(--foreground));
+  outline: none;
+}
+.composer-field textarea::placeholder { color: hsl(var(--muted-foreground)); }
+
+.composer-menu {
+  position: absolute;
+  bottom: calc(100% + .5rem);
+  inset-inline-start: 0;
+  z-index: 20;
+  display: grid;
+  min-width: 15rem;
+  gap: .125rem;
+  border-radius: 1.25rem;
+  padding: .375rem;
+  background: hsl(var(--card));
+  box-shadow: 0 0 0 1px hsl(var(--border) / .8), 0 16px 40px -12px hsl(var(--foreground) / .25);
+  transform-origin: bottom left;
+  animation: composer-menu-in 180ms var(--ease-out);
+}
+[dir="rtl"] .composer-menu { transform-origin: bottom right; }
+@keyframes composer-menu-in { from { opacity: 0; transform: scale(.94) translateY(4px); } }
+.composer-menu-item {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: .75rem;
+  border-radius: .875rem;
+  padding-inline: .75rem;
+  text-align: start;
+  font-size: .9375rem;
+  font-weight: 500;
+  color: hsl(var(--foreground));
+}
+@media (hover: hover) { .composer-menu-item:hover { background: hsl(var(--secondary)); } }
+.composer-menu-item:focus-visible { outline: none; background: hsl(var(--secondary)); box-shadow: inset 0 0 0 2px hsl(var(--ring)); }
+.composer-plus { transition: transform var(--motion-press) var(--ease-out); }
+.composer-plus[aria-expanded="true"] svg { transform: rotate(45deg); }
+.composer-plus svg { transition: transform var(--motion-panel) var(--ease-move); }
+
+.tray { display: flex; gap: .5rem; overflow-x: auto; padding: .25rem .125rem .625rem; scrollbar-width: thin; }
+.tray-item { position: relative; flex-shrink: 0; }
+.tray-photo { width: 4.5rem; height: 4.5rem; border-radius: .875rem; object-fit: cover; box-shadow: inset 0 0 0 1px hsl(var(--border)); }
+.tray-file {
+  display: flex;
+  height: 4.5rem;
+  width: 11rem;
+  align-items: center;
+  gap: .5rem;
+  border-radius: .875rem;
+  padding: .5rem .75rem;
+  background: hsl(var(--secondary));
+}
+.tray-remove {
+  position: absolute;
+  top: -.375rem;
+  inset-inline-end: -.375rem;
+  display: flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+  box-shadow: 0 0 0 2px hsl(var(--card));
+}
+.tray-remove::before { content: ""; position: absolute; inset: -.5rem; }
+
+/* ------------------------------------------------------------ panel */
+
+.hub-fold + .hub-fold { border-top: 1px solid hsl(var(--border) / .7); }
+.hub-fold-head {
+  display: flex;
+  width: 100%;
+  min-height: 3.25rem;
+  align-items: center;
+  gap: .5rem;
+  padding-inline: 1.25rem;
+  text-align: start;
+  font-size: .9375rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+.hub-fold-head:focus-visible { outline: none; box-shadow: inset 0 0 0 3px hsl(var(--ring)); }
+.hub-media { display: grid; grid-template-columns: repeat(3, 1fr); gap: .25rem; }
+.hub-media > button { aspect-ratio: 1; overflow: hidden; border-radius: .625rem; background: hsl(var(--secondary)); }
+.hub-media img { width: 100%; height: 100%; object-fit: cover; }
+.hub-media > button:focus-visible { outline: none; box-shadow: 0 0 0 3px hsl(var(--ring)); }
+
+/* --------------------------------------------------------- empty state */
+
+.messages-empty {
+  display: grid;
+  min-height: calc(100dvh - var(--header-height) - 9rem);
+  place-items: center;
+  padding-block: 2rem;
+}
+.messages-empty-art { height: auto; object-fit: contain; }
+
+@media (prefers-reduced-motion: reduce) {
+  .messenger, .messenger-hub, .composer-menu, .composer-plus svg { transition: none !important; animation: none !important; }
+}
+html.reduce-motion .messenger,
+html.reduce-motion .messenger-hub,
+html.reduce-motion .composer-menu,
+html.reduce-motion .composer-plus svg { transition: none !important; animation: none !important; }
+
+/* ---- The space's zellige ground, desktop only: behind the messages of an
+   open conversation, and the whole panel while none is chosen. The same
+   texture and opacity as the page (index.css, --zellige-*), composed in one
+   background — a veil of the ground at 1 − opacity over the texture — so it
+   works inside a scrolling box; fixed, so it lines up with the page's. */
+.messenger-ground {
+  --zellige-veil: hsl(var(--background) / calc(1 - var(--zellige-opacity)));
+  background-color: hsl(var(--background));
+  background-image: linear-gradient(var(--zellige-veil), var(--zellige-veil)), var(--zellige-owner);
+  background-repeat: repeat;
+  background-size: auto, var(--zellige-size) var(--zellige-size);
+  background-position: 0 0;
+  background-attachment: fixed;
+}
+[data-space="sitter"] .messenger-ground {
+  background-image: linear-gradient(var(--zellige-veil), var(--zellige-veil)), var(--zellige-sitter);
+}

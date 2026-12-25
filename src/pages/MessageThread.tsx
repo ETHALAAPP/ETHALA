@@ -1,46 +1,51 @@
-import { FeedbackReveal } from "@/components/shared/Disclosure";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
-import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowUp, CalendarDays, MapPin, UserRound } from "lucide-react";
+import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { ChevronDown, ChevronUp, Info, Search, X } from "lucide-react";
 
-import { CARE_ICON } from "@/components/icons/domain-icons";
-import AnimalPicture from "@/components/illustrations/AnimalPicture";
-import MessageBubble from "@/components/messages/MessageBubble";
+import Composer from "@/components/messages/Composer";
+import ConversationHub from "@/components/messages/ConversationHub";
+import MessageList from "@/components/messages/MessageList";
+import { CareStrip } from "@/components/messages/care";
+import { PhotoViewer } from "@/components/messages/media";
+import { DualAvatar, otherParty, topicOf } from "@/components/messages/people";
+import "@/components/messages/messenger.css";
 import BackButton from "@/components/shared/BackButton";
-import { TOP_BAR, TOP_BAR_ROW } from "@/components/shared/top-bar";
 import EmptyState from "@/components/shared/EmptyState";
-import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { communeWithWilaya } from "@/data/algeria";
+import { SaveFeedback } from "@/components/shared/SaveFeedback";
+import { TOP_BAR, TOP_BAR_ROW } from "@/components/shared/top-bar";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { parseCriteria } from "@/data/criteria";
 import {
   EMPTY_CONTEXT,
-  MESSAGE_MAX_LENGTH,
   newConversation,
   newConversationMessage,
+  searchMessages,
+  sharedMedia,
+  type CareRef,
   type Conversation,
   type ConversationContext,
+  type ConversationMessage,
   type ConversationSide,
 } from "@/data/conversations";
-import { forSharing, kindLabel } from "@/data/pets";
+import { resolveShare, sharedCare } from "@/data/messenger";
+import { forSharing } from "@/data/pets";
+import { publicNameOf } from "@/data/publications";
 import { conversationWith, findConversation, findSitter } from "@/data/repository";
+import { useAction } from "@/hooks/use-action";
 import { useDraftField } from "@/hooks/use-form-draft";
-import { useAppLocale } from "@/hooks/use-locale";
-import { useIsWide } from "@/hooks/use-mobile";
 import { useSave } from "@/hooks/use-save";
-import { cn } from "@/lib/utils";
+import { deleteMedia, putMedia } from "@/lib/media-store";
+import { motionReduced } from "@/lib/motion";
 import { useDemo } from "@/state/demo/context";
-import { formatDateRange, formatRelativeTime } from "@/utils/dates";
-import { initialsOf } from "@/utils/format";
+import type { Prepared } from "@/utils/media";
 
 /**
- * ONE CONVERSATION (Nidz 1.4, step 5) — a full-screen thread, like every
- * messaging app, with the care being discussed pinned on top. From 1024 px it
- * is a pane beside the list instead (`ConversationPane`, ETHALA 1.5 D05),
- * at the same address.
+ * ONE CONVERSATION (Messenger 2.0). Below 1024 px it is a screen of its own,
+ * with its own top bar and composer; from 1024 px it is the middle of the
+ * messenger surface, at the same address, beside the list — and its
+ * contextual panel joins the row or slides over it (`Messages`).
  *
  * Two addresses:
  *   /messages/:id             an existing conversation;
@@ -49,23 +54,25 @@ import { initialsOf } from "@/utils/format";
  *                             otherwise the first message creates it, with
  *                             the brief (animal, care, dates) as its context.
  *
- * What a message is: a note kept in this browser ("Ajouter le message", never
- * "Envoyer"). There is no "sent", "delivered", "seen" or typing
- * indicator anywhere: nothing here could know (design system §0.1).
+ * A message is kept in this browser (« Ajouter le message », never
+ * « Envoyer »). No « sent », « delivered », « seen » or typing indicator
+ * anywhere: nothing here could know (design system §0.1).
  */
 export default function MessageThread() {
   return <ConversationScreen />;
 }
 
-/** Everything one conversation needs, for both of its shapes: the screen of
-    its own (below 1024 px) and the pane beside the list (ETHALA 1.5, D05). */
+/* Messages drawn at once; older ones come on request, and a search reaches
+   every message whether drawn or not. */
+const WINDOW = 60;
+
+/** Everything one conversation needs, for both of its shapes. */
 function useConversation() {
   const { t } = useTranslation();
   const { id, sitterId: toSitterId } = useParams();
   const [searchParams] = useSearchParams();
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
-  const wide = useIsWide();
   const { state, dispatch } = useDemo();
 
   const existing = id ? findConversation(state, id) : toSitterId ? conversationWith(state, toSitterId) : null;
@@ -78,7 +85,9 @@ function useConversation() {
     existing && state.activeWorkspace === "sitter" && existing.sitterId === ownSitterId ? "sitter" : "owner";
 
   const sitter = sitterId ? findSitter(state, sitterId).sitter : null;
-  const otherName = side === "owner" ? (sitter?.publicName ?? "") : (existing?.ownerName ?? "");
+  const ownerName = existing?.ownerName ?? (state.account ? publicNameOf(state.account) : "");
+  const pair = { sitterId: sitterId ?? "", ownerName };
+  const party = otherParty(state, pair, side);
 
   const scope = `message-${existing?.id ?? `to-${sitterId ?? "none"}`}`;
   const [text, setText] = useDraftField<string>(scope, "text", () => "");
@@ -96,11 +105,6 @@ function useConversation() {
     dispatch({ type: "markConversationSeen", id: existing.id, side, at: new Date().toISOString() });
   }, [existing?.id, side, messageCount, dispatch]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* The composer shrinks back once its text is gone. */
-  useEffect(() => {
-    if (!text && fieldRef.current) fieldRef.current.style.height = "";
-  }, [text]);
-
   /* One conversation per owner and sitter: the profile's door opens the
      existing thread rather than a second one. */
   const redirect = toSitterId && existing ? `/messages/${existing.id}` : null;
@@ -111,58 +115,76 @@ function useConversation() {
   /* The care being discussed: the conversation's own copy, or — before the
      first message — the brief the owner arrived with. */
   const context: ConversationContext = existing?.context ?? contextFromBrief(state, searchParams);
+  const shell: Conversation = existing ?? {
+    id: "",
+    sitterId: sitterId ?? "",
+    ownerName,
+    createdAt: new Date(0).toISOString(),
+    context,
+    messages: [],
+    seen: { owner: null, sitter: null },
+    pinned: { owner: null, sitter: null },
+    pins: { owner: [], sitter: [] },
+    care: null,
+  };
+  const topic = topicOf(state, shell);
+  const shared = useMemo(() => (sitterId ? sharedCare(state, pair) : []), [state, sitterId, ownerName]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const add = () => {
-    const body = text.trim();
-    if (!body) {
-      setError(t("messages.composer.required"));
-      fieldRef.current?.focus();
-      return;
-    }
-    const message = newConversationMessage(side, body);
-    if (existing) {
-      if (!save.save({ type: "addConversationMessage", id: existing.id, message })) return;
-      /* Saved: the composer starts empty again without writing an empty
-         draft (the same move as the clarification thread). */
-      save.discard();
-      setError(undefined);
-      fieldRef.current?.focus();
-      return;
-    }
+  /** Keep one message: into the existing thread, or as the first of a new one
+      — the conversation and its message in one write. */
+  const write = (message: ConversationMessage): boolean => {
+    if (existing) return Boolean(save.save({ type: "addConversationMessage", id: existing.id, message }));
     const account = state.account;
-    if (!account || !sitterId) return;
-    const conversation: Conversation = newConversation({
-      sitterId,
-      ownerName: `${account.firstName} ${account.lastName.charAt(0).toUpperCase()}.`,
-      context,
-    });
-    /* One write: the conversation and its first message, or neither. */
-    if (
-      !save.save([
-        { type: "startConversation", conversation },
-        { type: "addConversationMessage", id: conversation.id, message },
-      ])
-    )
-      return;
-    save.discard();
+    if (!account || !sitterId) return false;
+    const conversation = newConversation({ sitterId, ownerName: publicNameOf(account), context });
+    if (!save.save([{ type: "startConversation", conversation }, { type: "addConversationMessage", id: conversation.id, message }])) return false;
     /* The same conversation, now with an address of its own: nothing moves —
        no jump to the top, focus stays in the composer. */
     navigate(`/messages/${conversation.id}`, { replace: true, state: { inPlace: true } });
+    return true;
+  };
+
+  const add = async (pending: Prepared[]): Promise<boolean> => {
+    const body = text.trim();
+    if (!body && pending.length === 0) {
+      setError(t("messages.composer.required"));
+      fieldRef.current?.focus();
+      return false;
+    }
+    /* The media first: a message never points at something never kept. */
+    const ids = pending.map((p) => p.attachment.id);
+    if (pending.length && !(await putMedia(pending.map((p) => ({ id: p.attachment.id, blob: p.blob }))))) {
+      setError(t("messenger.attach.storeFailed"));
+      return false;
+    }
+    const message = newConversationMessage(side, body, undefined, { attachments: pending.map((p) => p.attachment) });
+    if (!write(message)) {
+      void deleteMedia(ids);
+      return false;
+    }
+    /* Saved: the composer starts empty again without writing an empty draft
+       (the same move as the clarification thread). */
+    save.discard();
     setError(undefined);
     fieldRef.current?.focus();
+    return true;
+  };
+
+  /** A shared request is a message of its own; the words being typed stay. */
+  const share = (ref: CareRef) => {
+    write(newConversationMessage(side, "", undefined, { share: ref }));
   };
 
   return {
     redirect,
     missing,
     signIn,
-    wide,
     existing,
     sitter,
     side,
-    otherName,
-    context,
-    messageCount,
+    party,
+    topic,
+    shared,
     text,
     setText,
     error,
@@ -170,24 +192,201 @@ function useConversation() {
     save,
     fieldRef,
     add,
+    share,
+    resolveShareFor: (ref: CareRef) => (existing ? resolveShare(state, existing, ref) : null),
+    messageCount,
   };
 }
 
 type ConversationModel = ReturnType<typeof useConversation>;
 
-/** Below 1024 px: the conversation is a screen of its own, with its own top
-    bar and composer, and no site navigation (Nidz 1.4). */
+/* ------------------------------------------------------------------ view */
+
+/** The thread's own state: the targeted search, the drawn window, the open
+    photo, the scroll that keeps its reading place. */
+function useThreadView(model: ConversationModel, scrollRef: React.RefObject<HTMLDivElement>) {
+  const [searchParams] = useSearchParams();
+  const messages = useMemo(() => model.existing?.messages ?? [], [model.existing?.messages]);
+  const [shown, setShown] = useState(WINDOW);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [matchIndex, setMatchIndex] = useState(-1);
+  const [photo, setPhoto] = useState<number | null>(null);
+  const [flash, setFlash] = useState<string | null>(null);
+
+  const matches = useMemo(() => searchMessages(messages, query), [messages, query]);
+  const current = matchIndex >= 0 ? (matches[matchIndex]?.id ?? null) : null;
+  const start = Math.max(0, messages.length - shown);
+  const visible = messages.slice(start);
+  const photos = useMemo(() => sharedMedia(messages).photos.map((p) => p.attachment).reverse(), [messages]);
+
+  /* ---- reading place. Where the reader is, kept on every scroll: stuck to
+     the end, or a message and its offset. A width change (the panel opening
+     beside the thread, the window resized) puts them back at that place. */
+  const anchor = useRef<{ bottom: true } | { id: string; offset: number }>({ bottom: true });
+  const capture = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    if (el.scrollHeight - el.scrollTop - el.clientHeight < 24) {
+      anchor.current = { bottom: true };
+      return;
+    }
+    const top = el.getBoundingClientRect().top;
+    for (const node of el.querySelectorAll<HTMLElement>("[data-message]")) {
+      const rect = node.getBoundingClientRect();
+      if (rect.bottom > top) {
+        anchor.current = { id: node.dataset.message!, offset: rect.top - top };
+        return;
+      }
+    }
+  }, [scrollRef]);
+  const restore = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const a = anchor.current;
+    if ("bottom" in a) {
+      el.scrollTop = el.scrollHeight;
+      return;
+    }
+    const node = el.querySelector<HTMLElement>(`[data-message="${CSS.escape(a.id)}"]`);
+    if (!node) return;
+    el.scrollTop += node.getBoundingClientRect().top - el.getBoundingClientRect().top - a.offset;
+  }, [scrollRef]);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    let width = el.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (el.clientWidth !== width) {
+        width = el.clientWidth;
+        restore();
+      }
+    });
+    observer.observe(el);
+    el.addEventListener("scroll", capture, { passive: true });
+    return () => {
+      observer.disconnect();
+      el.removeEventListener("scroll", capture);
+    };
+  }, [scrollRef, capture, restore, model.existing?.id]);
+
+  /* Opens at the latest message, and follows a new one when the reader was
+     at the end — or wrote it. */
+  const lastId = messages.at(-1)?.id;
+  const lastMine = messages.at(-1)?.author === model.side;
+  useLayoutEffect(() => {
+    if ("bottom" in anchor.current || lastMine) {
+      anchor.current = { bottom: true };
+      const frame = window.requestAnimationFrame(restore);
+      return () => window.cancelAnimationFrame(frame);
+    }
+  }, [lastId, lastMine, restore]);
+
+  /* Older messages added above keep the reader where they were. */
+  const loadEarlier = () => {
+    capture();
+    setShown((n) => n + WINDOW);
+  };
+  useLayoutEffect(() => {
+    if (!("bottom" in anchor.current)) restore();
+  }, [shown, restore]);
+
+  /** Bring a message into view — drawing older ones if needed — and mark it. */
+  const jumpTo = useCallback(
+    (messageId: string) => {
+      const index = messages.findIndex((m) => m.id === messageId);
+      if (index < 0) return;
+      const needed = messages.length - index;
+      if (needed > shown) setShown(Math.ceil(needed / WINDOW) * WINDOW);
+      setFlash(messageId);
+      window.setTimeout(() => {
+        const box = scrollRef.current;
+        const node = box?.querySelector<HTMLElement>(`[data-message="${CSS.escape(messageId)}"]`);
+        if (box && node) {
+          /* Scroll the conversation only — scrollIntoView would move the page too. */
+          const top = node.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+          box.scrollTo({
+            top: top - (box.clientHeight - node.offsetHeight) / 2,
+            behavior: motionReduced() ? "auto" : "smooth",
+          });
+        }
+        window.setTimeout(capture, 400);
+      }, 30);
+    },
+    [messages, shown, scrollRef, capture],
+  );
+
+  /* Arriving from the global search: its words, on its message. */
+  const fromSearch = `${model.existing?.id}|${searchParams.get("q") ?? ""}|${searchParams.get("m") ?? ""}`;
+  useEffect(() => {
+    const q = searchParams.get("q");
+    const m = searchParams.get("m");
+    if (!q || !model.existing) return;
+    setSearchOpen(true);
+    setQuery(q);
+    const found = searchMessages(model.existing.messages, q);
+    const at = m ? found.findIndex((x) => x.id === m) : found.length - 1;
+    setMatchIndex(at >= 0 ? at : found.length - 1);
+    if (m) jumpTo(m);
+  }, [fromSearch]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* A new query starts on its latest match. */
+  const changeQuery = (q: string) => {
+    setQuery(q);
+    const found = searchMessages(messages, q);
+    setMatchIndex(found.length - 1);
+    if (found.length) jumpTo(found[found.length - 1].id);
+  };
+  const step = (delta: number) => {
+    if (!matches.length) return;
+    const next = (matchIndex + delta + matches.length) % matches.length;
+    setMatchIndex(next);
+    jumpTo(matches[next].id);
+  };
+  const closeSearch = () => {
+    setSearchOpen(false);
+    setQuery("");
+    setMatchIndex(-1);
+  };
+
+  return {
+    messages,
+    visible,
+    hasEarlier: start > 0,
+    loadEarlier,
+    searchOpen,
+    setSearchOpen,
+    query,
+    changeQuery,
+    matches,
+    matchIndex,
+    current: current ?? (searchOpen ? null : flash),
+    step,
+    closeSearch,
+    jumpTo,
+    photos,
+    photo,
+    setPhoto,
+    openPhoto: (attachmentId: string) => {
+      const i = photos.findIndex((p) => p.id === attachmentId);
+      if (i >= 0) setPhoto(i);
+    },
+  };
+}
+
+type ThreadView = ReturnType<typeof useThreadView>;
+
+/* ---------------------------------------------------------------- shapes */
+
+/** Below 1024 px: the conversation is a screen of its own, on a card ground,
+    with its own top bar and composer and no site navigation (Nidz 1.4). */
 function ConversationScreen() {
   const { t } = useTranslation();
   const model = useConversation();
-  const endRef = useRef<HTMLDivElement>(null);
-
-  /* Opens at the latest message — after the shell has set the new screen at
-     its top, hence the frame. */
-  useEffect(() => {
-    const frame = window.requestAnimationFrame(() => endRef.current?.scrollIntoView({ block: "end" }));
-    return () => window.cancelAnimationFrame(frame);
-  }, [model.messageCount]);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const view = useThreadView(model, scrollRef);
+  const [hub, setHub] = useState<"closed" | "open" | "care">("closed");
 
   if (model.redirect) return <Navigate to={model.redirect} replace />;
   if (model.signIn) return <Navigate to={model.signIn} replace />;
@@ -209,263 +408,307 @@ function ConversationScreen() {
   }
 
   return (
-    <div data-thread-screen="" className="flex min-h-dvh flex-col">
+    <div data-thread-screen="" className="flex h-dvh flex-col bg-card">
       <ConversationTitle model={model} />
-      <header className={TOP_BAR}>
+      <header className="shrink-0">
         <div className={TOP_BAR_ROW}>
           <BackButton fallback="/messages" label={t("messages.thread.back")} />
-          <ConversationHead model={model} level={1} />
+          <ThreadHead model={model} view={view} level={1} hubOpen={hub !== "closed"} onHub={() => setHub(hub === "closed" ? "open" : "closed")} />
+        </div>
+        <ThreadSearchBar view={view} />
+        <div className="container pb-2">
+          <CareStrip topic={model.topic} side={model.side} canAssociate={Boolean(model.existing) && !model.topic.care && model.shared.length > 0} onAssociate={() => setHub("care")} />
         </div>
       </header>
 
-      <main className="container flex-1 pb-6">
-        <div className="mx-auto max-w-[640px] space-y-3 pt-1">
-          <ConversationBody model={model} />
-          <div ref={endRef} />
+      <main ref={scrollRef} className="thread-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <div className="container pb-3">
+          <ThreadMessages model={model} view={view} />
         </div>
       </main>
 
-      <div
-        data-thread-composer=""
-        className="chrome-dock sticky bottom-0 z-30"
-        style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
-      >
+      <div data-thread-composer="" className="shrink-0 border-t border-border/60 bg-card" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
         <div className="container pt-3">
-          <div className="mx-auto max-w-[640px]">
-            <Composer model={model} />
-          </div>
+          <ThreadComposer model={model} />
         </div>
       </div>
+
+      <PhotoViewer photos={view.photos} index={view.photo} onIndex={view.setPhoto} onClose={() => view.setPhoto(null)} />
+
+      {model.existing && (
+        <Sheet open={hub !== "closed"} onOpenChange={(open) => !open && setHub("closed")}>
+          <SheetContent side="right" aria-describedby={undefined} className="w-full max-w-md p-0 sm:max-w-md [&>button:last-child]:hidden">
+            <SheetTitle className="sr-only">{t("messenger.hub.title")}</SheetTitle>
+            <ConversationHub
+              conversation={model.existing}
+              side={model.side}
+              party={model.party}
+              topic={model.topic}
+              shared={model.shared}
+              focusCare={hub === "care"}
+              onClose={() => setHub("closed")}
+              onSearch={() => {
+                setHub("closed");
+                view.setSearchOpen(true);
+              }}
+              onJump={(id) => {
+                setHub("closed");
+                view.jumpTo(id);
+              }}
+              onOpenPhoto={view.openPhoto}
+            />
+          </SheetContent>
+        </Sheet>
+      )}
     </div>
   );
 }
 
-/** From 1024 px: the conversation beside the list, inside the shell (D05).
-    The pane scrolls on its own and keeps the composer in view; the address is
-    still the conversation's. */
-export function ConversationPane() {
+/**
+ * From 1024 px: the conversation in the messenger surface — the middle
+ * column, and the panel beside it. Returns both grid cells, so the panel can
+ * be the surface's third column (wide screens) or float over this one.
+ */
+export function ConversationWorkspace({
+  hub,
+  onHub,
+}: {
+  hub: "closed" | "open" | "care";
+  onHub: (next: "closed" | "open" | "care") => void;
+}) {
   const { t } = useTranslation();
   const model = useConversation();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const view = useThreadView(model, scrollRef);
+  const hubRef = useRef<HTMLElement>(null);
+  const infoRef = useRef<HTMLButtonElement>(null);
+  const open = hub !== "closed" && Boolean(model.existing);
 
+  /* The panel's first control takes focus when it opens; closing returns it
+     to the info button. */
+  const wasOpen = useRef(open);
   useEffect(() => {
-    const el = scrollRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [model.messageCount, model.existing?.id]);
+    if (open && !wasOpen.current) hubRef.current?.focus({ preventScroll: true });
+    if (!open && wasOpen.current && hubRef.current?.contains(document.activeElement)) infoRef.current?.focus({ preventScroll: true });
+    wasOpen.current = open;
+  }, [open]);
 
   if (model.redirect) return <Navigate to={model.redirect} replace state={{ inPlace: true }} />;
   if (model.signIn) return <Navigate to={model.signIn} replace />;
   if (model.missing || !model.sitter) {
     return (
-      <div className="surface flex h-full items-center justify-center p-6">
+      <div className="messenger-thread items-center justify-center p-6">
         <EmptyState headingLevel="h2" title={t("messages.notFound.title")} body={t("messages.notFound.body")} />
       </div>
     );
   }
 
   return (
-    <section aria-labelledby="conversation-title" className="surface flex h-full min-h-0 flex-col overflow-hidden">
-      <ConversationTitle model={model} />
-      <div className="flex shrink-0 items-center gap-3 border-b border-border px-5 py-3">
-        <ConversationHead model={model} level={2} />
-      </div>
-      <div ref={scrollRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-5 py-4">
-        <ConversationBody model={model} />
-      </div>
-      <div className="shrink-0 border-t border-border px-5 pb-4 pt-3">
-        <Composer model={model} />
-      </div>
-    </section>
+    <>
+      <section aria-labelledby="conversation-title" className="messenger-thread">
+        <ConversationTitle model={model} />
+        <div className="shrink-0 px-5 pt-3">
+          <div className="flex min-h-14 items-center gap-3">
+            <ThreadHead model={model} view={view} level={2} hubOpen={open} onHub={() => onHub(open ? "closed" : "open")} infoRef={infoRef} />
+          </div>
+        </div>
+        <ThreadSearchBar view={view} />
+        <div className="shrink-0 px-5 pb-2 pt-1">
+          <CareStrip topic={model.topic} side={model.side} canAssociate={Boolean(model.existing) && !model.topic.care && model.shared.length > 0} onAssociate={() => onHub("care")} />
+        </div>
+        <div ref={scrollRef} className="thread-scroll messenger-ground min-h-0 flex-1 overflow-y-auto overscroll-contain px-5">
+          <ThreadMessages model={model} view={view} />
+        </div>
+        <div className="shrink-0 px-5 pb-4 pt-2">
+          <ThreadComposer model={model} />
+        </div>
+        <PhotoViewer photos={view.photos} index={view.photo} onIndex={view.setPhoto} onClose={() => view.setPhoto(null)} />
+      </section>
+      <aside ref={hubRef} id="conversation-hub" aria-label={t("messenger.hub.title")} className="messenger-hub outline-none" tabIndex={-1} {...(!open ? { inert: "" } : {})}>
+        <div className="messenger-hub-inner">
+          {model.existing && (
+            <ConversationHub
+              conversation={model.existing}
+              side={model.side}
+              party={model.party}
+              topic={model.topic}
+              shared={model.shared}
+              focusCare={hub === "care"}
+              headingLevel={3}
+              onClose={() => onHub("closed")}
+              onSearch={() => view.setSearchOpen(true)}
+              onJump={view.jumpTo}
+              onOpenPhoto={view.openPhoto}
+            />
+          )}
+        </div>
+      </aside>
+    </>
   );
 }
+
+/* ---------------------------------------------------------------- pieces */
 
 function ConversationTitle({ model }: { model: ConversationModel }) {
   const { t } = useTranslation();
   return (
     <Helmet>
       <title>
-        {t("common.appName")} — {model.otherName}
+        {t("common.appName")} — {model.party.name}
       </title>
       <meta name="robots" content="noindex" />
     </Helmet>
   );
 }
 
-function ConversationHead({ model, level }: { model: ConversationModel; level: 1 | 2 }) {
+const HEAD_BUTTON =
+  "flex size-11 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[expanded=true]:bg-primary-soft";
+
+function ThreadHead({
+  model,
+  view,
+  level,
+  hubOpen,
+  onHub,
+  infoRef,
+}: {
+  model: ConversationModel;
+  view: ThreadView;
+  level: 1 | 2;
+  hubOpen: boolean;
+  onHub: () => void;
+  infoRef?: React.RefObject<HTMLButtonElement>;
+}) {
   const { t } = useTranslation();
-  const { side, otherName, sitter } = model;
   const Heading = level === 1 ? "h1" : "h2";
   return (
     <>
-      <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft font-semibold text-brand">
-        {initialsOf(otherName)}
-      </span>
+      <DualAvatar party={model.party} pet={model.topic.pet} size="2.75rem" />
       <div className="min-w-0 flex-1">
         {/* The full screen's h1 sits in its top bar, outside <main>: marked so
             the shell still focuses it on arrival (Layout). */}
-        <Heading
-          id={level === 2 ? "conversation-title" : undefined}
-          data-screen-heading={level === 1 ? "" : undefined}
-          className="truncate text-name font-semibold text-foreground"
-        >
-          <bdi>{otherName}</bdi>
+        <Heading id={level === 2 ? "conversation-title" : undefined} data-screen-heading={level === 1 ? "" : undefined} className="truncate text-name font-semibold text-foreground">
+          <bdi>{model.party.name}</bdi>
         </Heading>
-        <p className="truncate text-caption text-muted-foreground">
-          {side === "owner" ? t("messages.roleSitter") : t("messages.roleOwner")}
-        </p>
+        <p className="truncate text-caption text-muted-foreground">{model.side === "owner" ? t("messages.roleSitter") : t("messages.roleOwner")}</p>
       </div>
-      {side === "owner" && sitter && (
-        /* Round and icon-only below sm, like every other bar control: as a
-           labelled pill it left the name "Lina…" at 320px. The accessible
-           name is the same at every width. */
-        <Button asChild variant="surface" size="sm" className="size-11 shrink-0 px-0 sm:w-auto sm:px-4">
-          <Link to={`/sitters/${sitter.id}`} aria-label={t("messages.thread.viewProfile", { name: otherName })}>
-            <UserRound className="sm:hidden" aria-hidden="true" />
-            <span className="hidden sm:inline">{t("search.card.viewProfile")}</span>
-          </Link>
-        </Button>
+      {model.existing && (
+        <>
+          <button type="button" className={HEAD_BUTTON} aria-expanded={view.searchOpen} aria-label={t("messenger.thread.search")} onClick={() => (view.searchOpen ? view.closeSearch() : view.setSearchOpen(true))}>
+            <Search className="size-5" aria-hidden="true" />
+          </button>
+          <button ref={infoRef} type="button" className={HEAD_BUTTON} aria-expanded={hubOpen} aria-controls={level === 2 ? "conversation-hub" : undefined} aria-label={t("messenger.thread.info")} onClick={onHub}>
+            <Info className="size-5" aria-hidden="true" />
+          </button>
+        </>
       )}
     </>
   );
 }
 
-function ConversationBody({ model }: { model: ConversationModel }) {
+function ThreadSearchBar({ view }: { view: ThreadView }) {
   const { t } = useTranslation();
-  const lng = useAppLocale();
-  const { context, existing, side, sitter, otherName } = model;
-  if (!sitter) return null;
-  const CareIcon = context.careType ? CARE_ICON[context.careType] : null;
-  const zone = context.communeCode ? communeWithWilaya(context.communeCode, lng) : null;
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (view.searchOpen) inputRef.current?.focus();
+  }, [view.searchOpen]);
+  if (!view.searchOpen) return null;
+  const count = view.matches.length;
+  return (
+    <div role="search" className="container flex shrink-0 items-center gap-2 pb-2 pt-1 lg:px-5">
+      <div className="relative min-w-0 flex-1">
+        <Search aria-hidden="true" className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <input
+          ref={inputRef}
+          type="search"
+          value={view.query}
+          onChange={(e) => view.changeQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              view.step(e.shiftKey ? 1 : -1);
+            }
+            if (e.key === "Escape") {
+              e.preventDefault();
+              view.closeSearch();
+            }
+          }}
+          aria-label={t("messenger.thread.searchLabel")}
+          aria-describedby="thread-search-count"
+          placeholder={t("messenger.thread.searchPlaceholder")}
+          className="h-10 w-full rounded-full bg-secondary/85 pe-3 ps-10 text-[1rem] text-foreground outline-none placeholder:text-muted-foreground focus-visible:shadow-[inset_0_0_0_1.5px_hsl(var(--primary)),0_0_0_3px_hsl(var(--ring)/0.35)] [&::-webkit-search-cancel-button]:hidden"
+        />
+      </div>
+      <span id="thread-search-count" role="status" className="shrink-0 text-caption tabular-nums text-muted-foreground">
+        {view.query.trim() ? (count ? t("messenger.thread.matchPosition", { index: view.matchIndex + 1, count }) : t("messenger.thread.noMatch")) : ""}
+      </span>
+      <button type="button" disabled={count < 2} onClick={() => view.step(-1)} aria-label={t("messenger.thread.previousMatch")} className="flex size-10 items-center justify-center rounded-full hover:bg-secondary disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <ChevronUp className="size-5" aria-hidden="true" />
+      </button>
+      <button type="button" disabled={count < 2} onClick={() => view.step(1)} aria-label={t("messenger.thread.nextMatch")} className="flex size-10 items-center justify-center rounded-full hover:bg-secondary disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <ChevronDown className="size-5" aria-hidden="true" />
+      </button>
+      <button type="button" onClick={view.closeSearch} aria-label={t("messenger.thread.closeSearch")} className="flex size-10 items-center justify-center rounded-full hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <X className="size-5" aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
 
+function ThreadMessages({ model, view }: { model: ConversationModel; view: ThreadView }) {
+  const { t } = useTranslation();
+  const { existing, side } = model;
+  const action = useAction();
+  if (!existing || existing.messages.length === 0) {
+    return <p className="py-10 text-center text-sm text-muted-foreground">{t("messenger.thread.first", { name: model.party.name })}</p>;
+  }
   return (
     <>
-      {/* The care being discussed, as a small pass. */}
-      <section aria-label={t("messages.thread.contextTitle")} className="surface p-3.5">
-        <div className="flex items-center gap-3.5">
-          {context.pet ? (
-            <AnimalPicture species={context.pet.species} petId={context.pet.id} className="size-12 shrink-0 rounded-[16%]" />
-          ) : (
-            <span aria-hidden="true" className="size-12 shrink-0 rounded-[16%] bg-secondary" />
-          )}
-          <div className="min-w-0 flex-1">
-            <p className="break-words text-ui font-semibold text-foreground">
-              {context.pet
-                ? [context.pet.name, t(`species.${context.pet.species}`), kindLabel(context.pet, lng)]
-                    .filter(Boolean)
-                    .map((part, i) => (
-                      <span key={i}>
-                        {i > 0 && <span aria-hidden="true"> · </span>}
-                        <bdi>{part}</bdi>
-                      </span>
-                    ))
-                : t("messages.thread.contextNone")}
-            </p>
-            <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted-foreground">
-              {CareIcon && context.careType && (
-                <span className="inline-flex items-center gap-1">
-                  <CareIcon className="size-3.5" aria-hidden="true" />
-                  {t(`care.${context.careType}`)}
-                </span>
-              )}
-              {context.dates && (
-                <span className="inline-flex items-center gap-1">
-                  <CalendarDays className="size-3.5" aria-hidden="true" />
-                  <bdi>{formatDateRange(context.dates, lng)}</bdi>
-                </span>
-              )}
-              {zone && (
-                <span className="inline-flex items-center gap-1">
-                  <MapPin className="size-3.5" aria-hidden="true" />
-                  <bdi>{zone}</bdi>
-                </span>
-              )}
-            </p>
-            {existing && <p className="mt-0.5 text-caption text-muted-foreground">{t("messages.thread.contextNote")}</p>}
-          </div>
+      {view.hasEarlier && (
+        <div className="flex justify-center pt-4">
+          <button type="button" onClick={view.loadEarlier} className="inline-flex min-h-10 items-center rounded-full bg-secondary px-4 text-sm font-semibold text-foreground hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            {t("messenger.thread.earlier")}
+          </button>
         </div>
-      </section>
-
-      <ol aria-live="polite" className="space-y-3 pt-2">
-        {existing?.messages.map((m) => (
-          <li key={m.id}>
-            <MessageBubble
-              mine={m.author === side}
-              author={m.author === side ? t("messages.you") : otherName}
-              meta={formatRelativeTime(m.createdAt, lng)}
-            >
-              {m.text}
-            </MessageBubble>
-          </li>
-        ))}
-      </ol>
+      )}
+      <MessageList
+        messages={view.visible}
+        side={side}
+        party={model.party}
+        query={view.searchOpen ? view.query : ""}
+        current={view.current}
+        pinned={existing.pins[side]}
+        onTogglePin={(messageId, pin) => action.run({ type: "pinMessage", id: existing.id, side, messageId, pinned: pin })}
+        onOpenPhoto={view.openPhoto}
+        resolveShare={(m: ConversationMessage) => (m.share ? model.resolveShareFor(m.share) : null)}
+      />
+      <SaveFeedback className="mb-2" save={action.save} onRetry={action.retry} />
     </>
   );
 }
 
-function Composer({ model }: { model: ConversationModel }) {
-  const { t } = useTranslation();
-  const { text, setText, error, setError, save, fieldRef, add, otherName } = model;
+function ThreadComposer({ model }: { model: ConversationModel }) {
   return (
-    <form
-      noValidate
-      onSubmit={(e) => {
-        e.preventDefault();
-        add();
-      }}
-    >
-      <DraftNotice className="mb-2 mt-0" save={save} />
-      <SaveFeedback className="mb-3" save={save} onRetry={add} />
-      <label htmlFor="message-field" className="mb-1.5 block px-1 text-caption font-medium text-muted-foreground">
-        {t("messages.composer.label")}
-      </label>
-      <div className="flex items-end gap-2">
-        <Textarea
-          id="message-field"
-          ref={fieldRef}
-          dir="auto"
-          rows={1}
-          maxLength={MESSAGE_MAX_LENGTH}
-          value={text}
-          placeholder={t("messages.composer.placeholder", { name: otherName })}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? "message-error" : undefined}
-          className="max-h-40 min-h-12 resize-none rounded-3xl py-3"
-          onChange={(e) => {
-            setText(e.target.value);
-            setError(undefined);
-            /* Grows with the text, up to the max height. */
-            e.target.style.height = "auto";
-            e.target.style.height = `${Math.min(e.target.scrollHeight, 160)}px`;
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-              e.preventDefault();
-              add();
-            }
-          }}
-        />
-        <Button type="submit" size="icon" className={cn("size-12 shrink-0")} aria-label={t("messages.composer.add")}>
-          <ArrowUp className="!size-5" aria-hidden="true" strokeWidth={2.5} />
-        </Button>
-      </div>
-      <FeedbackReveal>
-        {error && (
-          <p id="message-error" role="alert" className="mt-2 px-1 text-sm font-medium text-destructive">
-            {error}
-          </p>
-        )}
-      </FeedbackReveal>
-    </form>
+    <Composer
+      otherName={model.party.name}
+      text={model.text}
+      setText={model.setText}
+      error={model.error}
+      setError={model.setError}
+      save={model.save}
+      fieldRef={model.fieldRef}
+      onAdd={model.add}
+      shareItems={model.shared}
+      onShare={model.share}
+      side={model.side}
+    />
   );
 }
 
 /** The brief the owner arrived with, as a conversation context: the animal
     named by the brief (a copy, without its private care plan), and the care,
     dates and area from the URL or the saved need. */
-function contextFromBrief(
-  state: ReturnType<typeof useDemo>["state"],
-  params: URLSearchParams,
-): ConversationContext {
+function contextFromBrief(state: ReturnType<typeof useDemo>["state"], params: URLSearchParams): ConversationContext {
   const criteria = parseCriteria(params);
   const petId = params.get("pet") ?? state.need.petId;
   const pet = state.pets.find((p) => p.id === petId) ?? null;
@@ -477,3 +720,4 @@ function contextFromBrief(
     communeCode: criteria.commune ?? state.account?.communeId ?? null,
   };
 }
+
