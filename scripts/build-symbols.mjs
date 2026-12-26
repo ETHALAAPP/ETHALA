@@ -1,5 +1,5 @@
 /**
- * Writes `src/components/icons/symbols.ts` from the owner's icon pack:
+ * Writes `src/components/icons/symbols/`, and the list `symbols.ts`, from the owner's icon pack:
  *
  *   node scripts/build-symbols.mjs <folder with sf-symbols/regular and medium>
  *
@@ -17,10 +17,12 @@
  * `npm run check:icons` compares with what the app draws.
  */
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 
 const pack = process.argv[2];
 if (!pack) { console.error("usage: node scripts/build-symbols.mjs <pack folder>"); process.exit(1); }
+
+const OUT = "src/components/icons";
 
 /** Units of the pack across a 24px slot, and the line everything sits on. */
 const SLOT = 96, MIDDLE = -35.23, SPILL = 1.08;
@@ -122,14 +124,16 @@ const lines = [...new Set(usages.map((u) => u.icon))].map((name) => {
   }
   /* Eight spokes, the last one full: what makes a turn visible. */
   if (name === "progress.indicator") symbol.spokes = pieces(regular.d);
-  return `export const ${pascal(name)} = /* @__PURE__ */ createSymbol("${name}", ${JSON.stringify(symbol)});`;
+  return [name, `export const ${pascal(name)} = /* @__PURE__ */ createSymbol("${name}", ${JSON.stringify(symbol)});`];
 });
 
-writeFileSync("src/components/icons/symbols.ts", `/* Written by scripts/build-symbols.mjs from the owner's icon pack. Do not edit:
+/* One file each: a screen downloads the pictures it shows, not all of them. */
+const NOTE = `/* Written by scripts/build-symbols.mjs from the owner's icon pack. Do not edit:
    the paths are the pack's own, character for character (check:icons). */
-import { createSymbol } from "./symbol";
-
-${lines.join("\n")}
-`);
+`;
+rmSync(`${OUT}/symbols`, { recursive: true, force: true });
+mkdirSync(`${OUT}/symbols`);
+for (const [name, line] of lines) writeFileSync(`${OUT}/symbols/${name}.ts`, `${NOTE}import { createSymbol } from "../symbol";\n\n${line}\n`);
+writeFileSync(`${OUT}/symbols.ts`, `${NOTE}${lines.map(([name]) => `export { ${pascal(name)} } from "./symbols/${name}";\n`).join("")}`);
 writeFileSync("scripts/icon-pack.lock.json", `${JSON.stringify(lock, null, 2)}\n`);
 console.log(`${lines.length} symbols, ${Object.keys(lock).length} files of the pack`);

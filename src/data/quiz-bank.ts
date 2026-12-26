@@ -23,7 +23,7 @@
 
 import type { CareType, Localized, Species } from "./types";
 
-export const QUIZ_BANK_VERSION = "2026.12-v1";
+export { QUIZ_BANK_VERSION } from "./quiz-key";
 
 export type QuizTopic =
   | "emergency"

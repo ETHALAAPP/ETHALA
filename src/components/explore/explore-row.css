@@ -142,7 +142,7 @@
 @media (max-height: 479.98px) {
   .sitter-sheet .sitter-portrait.sitter-portrait { width: 6rem; font-size: 1.75rem; }
   .sitter-sheet .sitter-prices { grid-auto-rows: minmax(40px, auto); gap: 6px; }
-  .sitter-sheet { row-gap: 8px; }
+  .sitter-sheet { row-gap: 8px; padding-block: 12px; }
 }
 .sitter-prices {
   display: grid;

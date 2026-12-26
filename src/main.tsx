@@ -1,7 +1,7 @@
 import "@fontsource-variable/readex-pro";
 import { createRoot } from 'react-dom/client'
 import { HelmetProvider } from 'react-helmet-async'
-import App from './App.tsx'
+import App, { firstScreen } from './App.tsx'
 import './index.css'
 import './wide.css'
 import { ready } from './i18n'
@@ -16,5 +16,6 @@ const start = () =>
     </HelmetProvider>
   );
 
-/* A language file that cannot be fetched must not leave a blank page. */
-ready.then(start, start);
+/* The words and the first screen, side by side. A file that cannot be fetched
+   must not leave a blank page: the app starts and says so itself. */
+Promise.allSettled([ready, firstScreen()]).then(start);

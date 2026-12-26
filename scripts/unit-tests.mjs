@@ -17,6 +17,22 @@ import { createServer } from "vite";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dir = join(root, "tests", "unit");
 
+/* A `describe` that throws while it is being read is printed « not ok », but
+   Node counts none of its tests as failed and exits 0: its tests would vanish
+   unnoticed. The report itself decides. */
+const print = process.stdout.write.bind(process.stdout);
+let broken = false;
+process.stdout.write = (chunk, ...rest) => {
+  if (/^\s*(not ok|✖)/m.test(String(chunk))) broken = true;
+  return print(chunk, ...rest);
+};
+process.on("exit", () => {
+  if (broken && !process.exitCode) {
+    print("\nA suite could not be read: see « not ok » above.\n");
+    process.exitCode = 1;
+  }
+});
+
 const server = await createServer({
   root,
   configFile: false,

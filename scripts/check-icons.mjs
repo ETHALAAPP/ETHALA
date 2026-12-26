@@ -4,7 +4,7 @@
  * `scripts/icon-usages.json` is the validated mapping, one row per usage
  * (Q01–Q93): the owner's decision, not the code's. This checks that
  *
- *  1. every reference has its symbol in `src/components/icons/symbols.ts`,
+ *  1. every reference has its symbol in `src/components/icons/symbols/`,
  *     with a Fill variant where the mapping selects one, and is used;
  *     each path is the pack's, unchanged (`icon-pack.lock.json`);
  *  2. every kept icon still exists and is still used;
@@ -23,11 +23,11 @@ const files = new Map(walk("src").map((f) => [f.replaceAll("\\", "/"), readFileS
 const usages = JSON.parse(readFileSync("scripts/icon-usages.json", "utf8"));
 if (usages.length !== 93) errors.push(`icon-usages.json: ${usages.length} usages, expected 93`);
 
-const SYMBOLS = "src/components/icons/symbols.ts";
+const SYMBOLS = "src/components/icons/symbols/";
 const lock = JSON.parse(readFileSync("scripts/icon-pack.lock.json", "utf8"));
 const sha = (d) => createHash("sha256").update(d).digest("hex").slice(0, 16);
 const drawings = new Map(
-  [...files.get(SYMBOLS).matchAll(/^export const (\w+) = .*createSymbol\("([^"]+)", (\{.*\})\);$/gm)].map(([, name, reference, json]) => {
+  [...[...files].filter(([f]) => f.startsWith(SYMBOLS)).map(([, code]) => code).join("").matchAll(/^export const (\w+) = .*createSymbol\("([^"]+)", (\{.*\})\);$/gm)].map(([, name, reference, json]) => {
     const drawing = JSON.parse(json);
     for (const [part, file] of [["regular", `regular/${reference}`], ["medium", `medium/${reference}`], ["fill", `regular/${reference}.fill`], ["fillMedium", `medium/${reference}.fill`]]) {
       if (drawing[part] && sha(drawing[part].d) !== lock[file]) errors.push(`${name}: its ${part} shape is not the pack's ${file}.svg`);
@@ -35,7 +35,7 @@ const drawings = new Map(
     return [reference, { name, solid: Boolean(drawing.fill) }];
   }),
 );
-const outside = [...files].filter(([f]) => !/\/icons\/(symbol\.tsx|symbols\.ts|ethala-icons\.ts)$/.test(f));
+const outside = [...files].filter(([f]) => !/\/icons\/(symbol\.tsx|symbols\.ts|symbols\/.+|ethala-icons\.ts)$/.test(f));
 const imports = (name, from) => outside.some(([, code]) =>
   [...code.matchAll(/import (?:type )?\{([^}]*)\} from "([^"]+)"/g)].some(([, names, source]) => from.test(source) && names.split(",").some((n) => n.trim().split(/\s+as\s+/)[0] === name)));
 

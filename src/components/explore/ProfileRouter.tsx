@@ -8,6 +8,7 @@ import { motionReduced } from "@/lib/motion";
 import { allOnScreen, findOnScreen, onScreen } from "@/lib/on-screen";
 import { routeSettled } from "@/lib/route-settled";
 import { restoreScroll, settleScroll } from "@/lib/scroll";
+import { isCovered } from "@/lib/start";
 import { isReturn, lastScroll, rememberScreen, viewIn } from "@/lib/view-memory";
 import { stateChangedThisTask } from "@/state/demo/store";
 import "./profile-motion.css";
@@ -300,6 +301,8 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
        not apply, and the caller renders the new screen as it is. */
     const screenMotion = (from: Location, to: Location, backward: boolean) => {
       if (from.pathname === to.pathname || sameScreen(from.pathname, to)) return false;
+      /* Under the cover of a first visit there is no screen to push away. */
+      if (isCovered()) return false;
       const shellFrom = inShell();
       const screenFrom = shellFrom ? null : standaloneScreen();
       if (!shellFrom && !screenFrom) return false;

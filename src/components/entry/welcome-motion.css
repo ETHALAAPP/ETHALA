@@ -99,7 +99,9 @@
     html:not(.reduce-motion) .welcome .entry-hero > div {
       transform-origin: 50% 100%;
       animation: gravity-out-hero auto cubic-bezier(.5,0,.75,.4) forwards;
-      animation-timeline: view();
+      /* Counted from the edge of the screen: with the page's scroll padding
+         the title was already being drawn out at rest on a tablet. */
+      animation-timeline: view(block 0px);
       animation-range: exit -12% exit 92%;
     }
     html:not(.reduce-motion) .welcome-hero-frame {

@@ -39,7 +39,7 @@ export default function EmptyState({
   /** One, and one that really exists. */
   action?: ReactNode;
   icon?: LucideIcon;
-  art?: { src: string; preview: string; width: number; height: number };
+  art?: { src: string; /** The same, 780px wide, for a phone. */ small?: string; preview: string; width: number; height: number };
   page?: boolean;
   /** In a pane: the picture stays above the words at every width. */
   stacked?: boolean;
@@ -69,6 +69,8 @@ export default function EmptyState({
         <ProgressiveImage
           preview={art.preview}
           src={art.src}
+          srcSet={art.small && `${art.small} 780w, ${art.src} ${art.width}w`}
+          sizes={art.small && "(max-width: 767px) 260px, 520px"}
           alt=""
           width={art.width}
           height={art.height}

@@ -8,6 +8,7 @@ import { Plus } from "lucide-react";
 
 import OwnerExplore from "@/components/explore/OwnerExplore";
 import animalsArt from "@/assets/illustrations/home/animals-group.webp";
+import animalsArtSmall from "@/assets/illustrations/home/animals-group-780.webp";
 import AnimalStack from "@/components/owner/AnimalStack";
 import Segmented, { SegmentPanel } from "@/components/shared/Segmented";
 import EmptyState from "@/components/shared/EmptyState";
@@ -93,7 +94,7 @@ function MyAnimals({ pets }: { pets: Pet[] }) {
     <AnimalStack pets={pets}>
       <EmptyState
         className="animal-hero"
-        art={{ src: animalsArt, preview: PREVIEW.animals, width: 1100, height: 826 }}
+        art={{ src: animalsArt, small: animalsArtSmall, preview: PREVIEW.animals, width: 1100, height: 826 }}
         title={t("home.animals.emptyTitle")}
         body={t("home.animals.emptyBody")}
         action={

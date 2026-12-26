@@ -10,105 +10,129 @@ import SpaceTheme from "@/components/layout/SpaceTheme";
 import ErrorBoundary from "@/components/shared/ErrorBoundary";
 import DemoProvider from "@/state/demo/DemoProvider";
 
-import { Suspense, lazy, useEffect } from "react";
+import { Suspense, useEffect } from "react";
 
 import RouteLoading from "@/components/shared/RouteLoading";
-import { Account, Index, Messages, Notifications, OwnerRequests, SitterFeed, SitterRequests } from "@/components/layout/deck/pages";
+import { Account, Index, Messages, Notifications, OwnerRequests, SitterFeed, SitterRequests, DECK_PAGES } from "@/components/layout/deck/pages";
 import { watchFrames } from "@/lib/performance";
+import { screen, type Screen } from "@/lib/screen";
+import { liftCover, screenSettled } from "@/lib/start";
+import { useDemo } from "@/state/demo/context";
 
-/* Every screen is its own chunk (Audit 1.3 LOT 09 — fluidity). The app used
-   to ship one ~840 KB bundle, so a phone on a slow network downloaded every
-   sitter-builder form before it could show the entry screen. Named exports
-   are mapped to `default` for `lazy`. */
-const NotFound = lazy(() => import("./pages/NotFound"));
+/* Every screen is a file of its own (Audit 1.3 LOT 09): a phone on a slow
+   network downloads the one it opens, not every form of the sitter's space.
+   Named exports are mapped to `default` for `screen`. */
+const NotFound = screen(() => import("./pages/NotFound"));
 /* Former addresses that need their query to know where they lead now. */
 const former = (name: "FormerNeed" | "FormerPet" | "FormerProposal" | "FormerRequest" | "FormerSitter") =>
-  lazy(() => import("@/pages/FormerAddresses").then((m) => ({ default: m[name] })));
+  screen(() => import("@/pages/FormerAddresses").then((m) => ({ default: m[name] })));
 const FormerNeed = former("FormerNeed");
 const FormerPet = former("FormerPet");
 const FormerProposal = former("FormerProposal");
 const FormerRequest = former("FormerRequest");
 const FormerSitter = former("FormerSitter");
-const Search = lazy(() => import("@/pages/Search"));
-const SitterProfile = lazy(() => import("@/pages/SitterProfile"));
-const Policies = lazy(() => import("@/pages/Policies"));
-const Help = lazy(() => import("@/pages/Help"));
-const Settings = lazy(() => import("@/pages/Settings"));
-const Welcome = lazy(() => import("@/pages/onboarding/Welcome"));
-const Start = lazy(() => import("@/pages/onboarding/Start"));
+const Search = screen(() => import("@/pages/Search"));
+const SitterProfile = screen(() => import("@/pages/SitterProfile"));
+const Policies = screen(() => import("@/pages/Policies"));
+const Help = screen(() => import("@/pages/Help"));
+const Settings = screen(() => import("@/pages/Settings"));
+const Welcome = screen(() => import("@/pages/onboarding/Welcome"));
+const Start = screen(() => import("@/pages/onboarding/Start"));
 const registerScreen = (name: "RegisterStart" | "RegisterStepScreen" | "Login") =>
-  lazy(() => import("@/pages/onboarding/Register").then((m) => ({ default: m[name] })));
+  screen(() => import("@/pages/onboarding/Register").then((m) => ({ default: m[name] })));
 const RegisterStart = registerScreen("RegisterStart");
 const RegisterStepScreen = registerScreen("RegisterStepScreen");
 const Login = registerScreen("Login");
-const NeedCare = lazy(() => import("@/pages/owner/need/NeedCare"));
-const OwnerPostDetail = lazy(() => import("@/pages/owner/OwnerPostDetail"));
-const SitterPostDetail = lazy(() => import("@/pages/sitter/SitterPostDetail"));
-const Auth = lazy(() => import("@/pages/Auth"));
-const OwnerAccount = lazy(() => import("@/pages/owner/OwnerAccount"));
-const OwnerRequestDetail = lazy(() => import("@/pages/owner/OwnerRequestDetail"));
-const SitterStart = lazy(() => import("@/pages/sitter/SitterStart"));
+const NeedCare = screen(() => import("@/pages/owner/need/NeedCare"));
+const OwnerPostDetail = screen(() => import("@/pages/owner/OwnerPostDetail"));
+const SitterPostDetail = screen(() => import("@/pages/sitter/SitterPostDetail"));
+const Auth = screen(() => import("@/pages/Auth"));
+const OwnerAccount = screen(() => import("@/pages/owner/OwnerAccount"));
+const OwnerRequestDetail = screen(() => import("@/pages/owner/OwnerRequestDetail"));
+const SitterStart = screen(() => import("@/pages/sitter/SitterStart"));
 /* ETHALA 1.2 — the admission application. */
 const applyStep = (name: "ApplyIdentity" | "ApplyContact" | "ApplyArea") =>
-  lazy(() => import("@/pages/sitter/apply/ApplyGeneral").then((m) => ({ default: m[name] })));
+  screen(() => import("@/pages/sitter/apply/ApplyGeneral").then((m) => ({ default: m[name] })));
 const ApplyIdentity = applyStep("ApplyIdentity");
 const ApplyContact = applyStep("ApplyContact");
 const ApplyArea = applyStep("ApplyArea");
-const ApplyQuiz = lazy(() => import("@/pages/sitter/apply/ApplyQuiz"));
-const ApplyDocuments = lazy(() => import("@/pages/sitter/apply/ApplyDocuments"));
-const ApplySubmit = lazy(() => import("@/pages/sitter/apply/ApplySubmit"));
+const ApplyQuiz = screen(() => import("@/pages/sitter/apply/ApplyQuiz"));
+const ApplyDocuments = screen(() => import("@/pages/sitter/apply/ApplyDocuments"));
+const ApplySubmit = screen(() => import("@/pages/sitter/apply/ApplySubmit"));
 /* ETHALA 1.2 — the admin demo. */
 const adminShell = (name: "AdminLayout" | "AdminLogin" | "AdminSettings") =>
-  lazy(() => import("@/pages/admin/AdminShell").then((m) => ({ default: m[name] })));
+  screen(() => import("@/pages/admin/AdminShell").then((m) => ({ default: m[name] })));
 const AdminLayout = adminShell("AdminLayout");
 const AdminLogin = adminShell("AdminLogin");
 const AdminSettings = adminShell("AdminSettings");
 const adminPage = (name: "AdminOverview" | "AdminApplications" | "AdminSitters" | "AdminReviews") =>
-  lazy(() => import("@/pages/admin/AdminPages").then((m) => ({ default: m[name] })));
+  screen(() => import("@/pages/admin/AdminPages").then((m) => ({ default: m[name] })));
 const AdminOverview = adminPage("AdminOverview");
 const AdminApplications = adminPage("AdminApplications");
 const AdminSitters = adminPage("AdminSitters");
 const AdminReviews = adminPage("AdminReviews");
-const AdminDossier = lazy(() => import("@/pages/admin/AdminDossier"));
+const AdminDossier = screen(() => import("@/pages/admin/AdminDossier"));
 const builderStep = (
   name: "StepAbout" | "StepServices" | "StepAnimals" | "StepHousing" | "StepLimits" | "StepAvailability",
-) => lazy(() => import("@/pages/sitter/SitterBuilder").then((m) => ({ default: m[name] })));
+) => screen(() => import("@/pages/sitter/SitterBuilder").then((m) => ({ default: m[name] })));
 const StepAbout = builderStep("StepAbout");
 const StepServices = builderStep("StepServices");
 const StepAnimals = builderStep("StepAnimals");
 const StepHousing = builderStep("StepHousing");
 const StepLimits = builderStep("StepLimits");
 const StepAvailability = builderStep("StepAvailability");
-const SitterProfileHome = lazy(() => import("@/pages/sitter/SitterProfileHome"));
+const SitterProfileHome = screen(() => import("@/pages/sitter/SitterProfileHome"));
 const sectionStep = (name: "SectionCare" | "SectionExperience" | "SectionProfessional") =>
-  lazy(() => import("@/pages/sitter/SitterSections").then((m) => ({ default: m[name] })));
+  screen(() => import("@/pages/sitter/SitterSections").then((m) => ({ default: m[name] })));
 const SectionCare = sectionStep("SectionCare");
 const SectionExperience = sectionStep("SectionExperience");
 const SectionProfessional = sectionStep("SectionProfessional");
-const SitterTrust = lazy(() => import("@/pages/sitter/SitterTrust"));
+const SitterTrust = screen(() => import("@/pages/sitter/SitterTrust"));
 
-/* After the first screen has painted, fetch the others while the browser is
-   idle, so moving between screens does not wait on the network. The first
-   load stays small; the rest arrives in the background. */
-function prefetchScreens() {
-  const load = () => {
-    void import("./pages/Index");
-    void import("@/pages/Search");
-    void import("@/pages/SitterProfile");
-    void import("@/pages/Account");
-    void import("@/pages/Settings");
-    void import("@/pages/Messages");
-    void import("@/pages/Notifications");
-    void import("@/pages/owner/OwnerRequests");
-    void import("@/pages/owner/OwnerRequestDetail");
-    void import("@/pages/sitter/SitterFeed");
-    void import("@/pages/sitter/SitterRequests");
-    void import("@/pages/sitter/SitterProfileHome");
-  };
-  if (typeof window === "undefined") return;
-  const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
-  if (idle) idle(load);
-  else window.setTimeout(load, 1500);
+/** The files the first drawing needs, asked for before it (main.tsx): the
+    screen itself comes up, never its placeholder first. */
+export function firstScreen(): Promise<unknown> {
+  const { pathname } = window.location;
+  const needed: Screen | undefined = { "/welcome": Welcome, "/login": Login, ...DECK_PAGES }[pathname];
+  return needed?.load() ?? Promise.resolve();
+}
+
+/* What a person is likely to open next, most likely first. */
+const SHARED = [Messages, Notifications, Account, Settings];
+const AHEAD = {
+  visitor: [RegisterStart, Login, Start],
+  owner: [Index, Search, SitterProfile, OwnerRequests, ...SHARED, OwnerRequestDetail, OwnerPostDetail],
+  sitter: [SitterFeed, SitterPostDetail, SitterRequests, SitterProfileHome, ...SHARED],
+};
+
+/**
+ * Fetches the other screens of the space in use, one after another, once the
+ * first has everything it shows. The other space is fetched when it is
+ * opened. Then the files kept for offline, for the same reason: nothing may
+ * compete with the screen a person is waiting for. A data saver fetches
+ * nothing it was not asked for.
+ */
+function AheadOfTime() {
+  const { state } = useDemo();
+  const who = !state.account || !state.signedIn ? "visitor" : state.activeWorkspace;
+  useEffect(() => {
+    let stopped = false;
+    const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+    void screenSettled().then(async () => {
+      if (stopped) return;
+      /* The other ground's zellige too: the two crossfade (index.css). */
+      document.documentElement.dataset.settled = "";
+      for (const page of saving ? [] : AHEAD[who]) {
+        if (stopped) return;
+        await page.load().catch(() => undefined);
+      }
+      if (import.meta.env.PROD && "serviceWorker" in navigator) {
+        await navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => undefined);
+      }
+    });
+    return () => { stopped = true; };
+  }, [who]);
+  return null;
 }
 
 /**
@@ -127,8 +151,10 @@ function prefetchScreens() {
 const App = () => {
   const { i18n } = useTranslation();
   useEffect(() => {
-    prefetchScreens();
-    return watchFrames();
+    /* The welcome lifts it itself; any other screen must not wait under it. */
+    const late = window.setTimeout(liftCover, 1500);
+    const stop = watchFrames();
+    return () => { window.clearTimeout(late); stop(); };
   }, []);
   /* Radix reads its own context, not `<html dir>`. Without this the roving
      focus in every radio group has its arrow keys reversed in Arabic, and
@@ -141,6 +167,7 @@ const App = () => {
       <ProfileRouter>
         <DemoProvider>
           <SpaceTheme />
+          <AheadOfTime />
           <Suspense fallback={<RouteLoading />}>
           <SessionGate>
           <ScreenMotion>

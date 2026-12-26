@@ -33,7 +33,7 @@ import type { IdentityMaterials } from "./identity-specimens";
 import { ASSESSMENT_IDS } from "./assessment-questions";
 import { DEMO_ANSWERS } from "./demo-answers";
 import { QUIZ_LENGTH, makeOpenAttempt, readChoiceAttempt, type ChoiceAttempt, type OpenAttempt } from "./quiz";
-import { ADAPTED_QUESTIONS, COMMON_QUESTIONS } from "./quiz-bank";
+import { QUIZ_KEY } from "./quiz-key";
 import type { CareConditions } from "./care-conditions";
 import { SITUATIONS, asLocalized, type CareType, type SitterProfile, type Species } from "./types";
 import { addDays, today } from "@/utils/dates";
@@ -48,21 +48,21 @@ const daysAgo = (n: number, hour = 10) => {
     history of the applications made with it. `wrong` non-critical answers
     are wrong and, optionally, one critical mistake. */
 function archivedAttempt(id: string, at: string, wrong = 1, criticalWrong = false): ChoiceAttempt {
-  const questions = [...COMMON_QUESTIONS, ...ADAPTED_QUESTIONS].slice(0, QUIZ_LENGTH);
+  const questions = Object.entries(QUIZ_KEY).slice(0, QUIZ_LENGTH);
   let left = wrong;
   let critical = criticalWrong;
-  const answers = questions.map((question) => {
-    const other = (question.correct + 1) % question.options.length;
-    if (question.critical) {
-      if (!critical) return question.correct;
+  const answers = questions.map(([, [options, correct, isCritical]]) => {
+    const other = (correct + 1) % options;
+    if (isCritical) {
+      if (!critical) return correct;
       critical = false;
       return other;
     }
-    if (left === 0) return question.correct;
+    if (left === 0) return correct;
     left -= 1;
     return other;
   });
-  return readChoiceAttempt(id, questions.map((q) => q.id), answers, at, at)!;
+  return readChoiceAttempt(id, questions.map(([question]) => question), answers, at, at)!;
 }
 
 /** The ten written answers of a fictional applicant. */

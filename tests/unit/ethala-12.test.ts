@@ -31,7 +31,8 @@ import { DEMO_SITTERS } from "@/data/demo-sitters";
 import { DEMO_REVIEWS } from "@/data/demo-reviews";
 import { sitterDiscoverable, reviewEligibility } from "@/data/eligibility";
 import { latestAttempt, readChoiceAttempt, restoreAttempts } from "@/data/quiz";
-import { getQuestion } from "@/data/quiz-bank";
+import { ALL_QUESTIONS, getQuestion } from "@/data/quiz-bank";
+import { QUIZ_KEY } from "@/data/quiz-key";
 import { RATE_LIMITS, invalidRates, parseRate, rateIssue, ratesValid } from "@/data/rates";
 import { isPubliclyListed, sitterReviews } from "@/data/repository";
 import { summarise } from "@/data/reviews";
@@ -95,6 +96,13 @@ describe("rates — the approved per-unit limits, never clamped", () => {
    more, so the tests of its draw are retired. What stays is its history: the
    attempts already made are read, and re-scored, exactly as before. */
 describe("quiz — ten questions, scored for the reviewer (Updated in pre-beta: history only)", () => {
+  test("the key says what the bank says, in the bank's order", () => {
+    assert.deepEqual(
+      Object.entries(QUIZ_KEY),
+      ALL_QUESTIONS.map((q) => [q.id, [q.options.length, q.correct, q.critical]]),
+    );
+  });
+
   const score = (pick: (id: string) => number) => {
     const attempt = choiceAttempt("q", pick);
     return { score: attempt.score, criticalOk: attempt.criticalOk, criticalMistakes: attempt.criticalMistakes };

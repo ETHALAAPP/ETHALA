@@ -5,6 +5,7 @@ import { PageHead } from "@/components/layout/deck/pane";
 
 import { PREVIEW } from "@/assets/previews";
 import emptyArt from "@/assets/illustrations/messages/messages-empty.webp";
+import emptyArtSmall from "@/assets/illustrations/messages/messages-empty-780.webp";
 import ConversationList from "@/components/messages/ConversationList";
 import "@/components/messages/messenger.css";
 import EmptyState from "@/components/shared/EmptyState";
@@ -111,7 +112,7 @@ export default function Messages() {
   );
 }
 
-const MESSAGES_ART = { src: emptyArt, preview: PREVIEW.messages, width: 1100, height: 788 };
+const MESSAGES_ART = { src: emptyArt, small: emptyArtSmall, preview: PREVIEW.messages, width: 1100, height: 788 };
 
 /** No conversation yet. */
 function MessagesEmpty({ side }: { side: ConversationSide }) {

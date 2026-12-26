@@ -196,7 +196,7 @@ One rule for the same thing, in both spaces. What to respect:
 
 `docs/ETHALA-2.0-DESIGN-SYSTEM.md` holds the rules. They replace the colours, the icon choices and the « ending » treatment described for earlier versions. What to respect:
 
-- **Colours:** twenty-seven, read through tokens; no HEX, `rgb()` or named Tailwind colour outside `src/lib/palette.ts`. Terracotta is gone. Golden amber is never text; `text-tertiary` is for white surfaces only; a disabled control uses `disabled`, never an opacity.
+- **Colours:** twenty-seven, read through tokens; no HEX, `rgb()` or named Tailwind colour outside `src/lib/palette.ts`. Terracotta is gone. Golden amber is never text, except the highlighted word of the welcome (« confiance », the logo's yellow, the owner's decision); `text-tertiary` is for white surfaces only; a disabled control uses `disabled`, never an opacity.
 - **Icons:** `src/components/icons/symbols.ts` is generated from the supplied pack by `scripts/build-symbols.mjs`. Never draw, correct or edit a symbol by hand. The mapping is `scripts/icon-usages.json`. The pack is Apple's SF Symbols: read « Rights » in the document before publishing.
 - **Destructive confirmation** is a `HoldButton` (`AlertDialogAction destructive`); tests hold it with `confirmHold` (`e2e/lib.mjs`).
 - **Swipe** (`SwipeRow`) only repeats an action that already has a button. **Magnetic** (`<Button magnetic>`) is for the one main action of a screen.

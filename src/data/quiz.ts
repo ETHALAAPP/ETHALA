@@ -22,7 +22,7 @@
    ------------------------------------------------------------------------ */
 
 import { ASSESSMENT_IDS, ASSESSMENT_VERSION } from "./assessment-questions";
-import { QUIZ_BANK_VERSION, getQuestion } from "./quiz-bank";
+import { QUIZ_BANK_VERSION, QUIZ_KEY } from "./quiz-key";
 
 export const QUIZ_LENGTH = 10;
 
@@ -96,11 +96,12 @@ export function readChoiceAttempt(
   let score = 0;
   const criticalMistakes: string[] = [];
   for (let i = 0; i < questionIds.length; i++) {
-    const question = getQuestion(questionIds[i]);
-    const answer = answers[i];
-    if (!question || typeof answer !== "number" || answer < 0 || answer >= question.options.length) return null;
-    if (answer === question.correct) score += 1;
-    else if (question.critical) criticalMistakes.push(question.id);
+    const id = questionIds[i], answer = answers[i];
+    if (!Object.prototype.hasOwnProperty.call(QUIZ_KEY, id)) return null;
+    const [options, correct, critical] = QUIZ_KEY[id];
+    if (typeof answer !== "number" || answer < 0 || answer >= options) return null;
+    if (answer === correct) score += 1;
+    else if (critical) criticalMistakes.push(id);
   }
   return {
     kind: "choice",

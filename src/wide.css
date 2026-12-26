@@ -70,10 +70,8 @@
   /* Paramètres keep a line a person can read; the rail takes a little more. */
   html .settings-columns { grid-template-columns: 24rem minmax(0, 60rem); column-gap: 5rem; }
 
-  /* Aide, Politiques: the questions two by two. */
-  html .reading-page { max-width: 72rem; }
-  html .reading-page .reading-list { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem 4rem; }
-  html .reading-page .reading-list > :not([hidden]):not([hidden]) { margin: 0; }
+  /* Aide, Politiques: one column, a little wider for the larger text. */
+  html .reading-page { max-width: 52rem; }
 }
 
 @media (min-width: 2400px) {

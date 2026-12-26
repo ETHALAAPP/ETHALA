@@ -133,9 +133,10 @@
   font-weight: 600;
   letter-spacing: -.048em;
 }
-/* Golden words are read in Dark Amber; Golden Amber is for light and marks. */
+/* The owner's choice: this one word wears the yellow of the logo, by day and
+   by night. Everywhere else golden words stay in Dark Amber, which reads. */
 .welcome mark {
-  color: hsl(var(--warning));
+  color: hsl(var(--highlight));
   background: none;
 }
 .welcome h1 > span { display: block; }
@@ -540,3 +541,18 @@
 
 .welcome-footer-scrim { display: none; }
 @media (max-width: 719px) { .welcome-footer-scrim { display: block; } }
+
+/* The first visit's picture, drawn by index.html over an empty page and lifted
+   off this very screen when it is ready (scripts/first-screen.ts). */
+#first-picture {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+  background: hsl(var(--ivory));
+}
+/* No entrance on a first visit: the words are there with the page itself. */
+:is(#first-picture, .welcome[data-uncovered]) .welcome-paper > main { animation: none; }
+/* As tall as the page under it, so its words answer to the same scroll. */
+#first-picture .welcome { min-height: 200svh; }

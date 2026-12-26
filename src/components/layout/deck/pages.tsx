@@ -1,16 +1,16 @@
-import { lazy, type ComponentType, type LazyExoticComponent } from "react";
+import { screen, type Screen } from "@/lib/screen";
 
 /* The screens a finger moves between. `App.tsx` routes to these very
    components, so a page is the same whether a link or a finger opened it. */
-export const Index = lazy(() => import("@/pages/Index"));
-export const OwnerRequests = lazy(() => import("@/pages/owner/OwnerRequests"));
-export const SitterFeed = lazy(() => import("@/pages/sitter/SitterFeed"));
-export const SitterRequests = lazy(() => import("@/pages/sitter/SitterRequests"));
-export const Messages = lazy(() => import("@/pages/Messages"));
-export const Notifications = lazy(() => import("@/pages/Notifications"));
-export const Account = lazy(() => import("@/pages/Account"));
+export const Index = screen(() => import("@/pages/Index"));
+export const OwnerRequests = screen(() => import("@/pages/owner/OwnerRequests"));
+export const SitterFeed = screen(() => import("@/pages/sitter/SitterFeed"));
+export const SitterRequests = screen(() => import("@/pages/sitter/SitterRequests"));
+export const Messages = screen(() => import("@/pages/Messages"));
+export const Notifications = screen(() => import("@/pages/Notifications"));
+export const Account = screen(() => import("@/pages/Account"));
 
-export const DECK_PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
+export const DECK_PAGES: Record<string, Screen> = {
   "/": Index,
   "/owner/requests": OwnerRequests,
   "/sitter/feed": SitterFeed,

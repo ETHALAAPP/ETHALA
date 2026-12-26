@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate } from "react-router-dom";
@@ -23,12 +23,19 @@ import { useDemo } from "@/state/demo/context";
 import "@/components/entry/welcome.css";
 import "@/components/entry/welcome-motion.css";
 import { motionReduced } from "@/lib/motion";
+import { isCovered, liftCover } from "@/lib/start";
 
 export default function Welcome() {
   const { t } = useTranslation();
   const { state } = useDemo();
   const heading = useRef<HTMLHeadingElement>(null);
+  const picture = useRef<HTMLImageElement>(null);
+  /* index.html drew this very picture before the code came: it does not
+     arrive a second time (no preview, no entrance), it is uncovered. */
+  const [covered] = useState(isCovered);
   const signedIn = hasSession(state);
+
+  useEffect(() => void liftCover(picture.current), []);
 
   useEffect(() => {
     if (signedIn) return;
@@ -52,7 +59,7 @@ export default function Welcome() {
   }
 
   return (
-    <div className="welcome min-h-dvh">
+    <div className="welcome min-h-dvh" data-uncovered={covered || undefined}>
       <Helmet>
         <title>{t("common.appName")} — {t("entry.title")}</title>
         <meta name="description" content={t("entry.welcomeIntro")} />
@@ -81,11 +88,13 @@ export default function Welcome() {
             </div>
             {/* The garden plaque stands behind the people and animals: one
                 frame with the picture's proportions, the plaque under the
-                transparent illustration, so the characters overlap it. */}
+                transparent illustration, so the characters overlap it.
+                The first visit shows the same words and pictures before any
+                code is here: keep `scripts/first-screen.ts` in step. */}
             <span className="entry-hero-art welcome-hero-stage" aria-hidden="true">
               <span className="welcome-hero-frame">
                 <ProgressiveImage
-                  preview={PREVIEW.plaque}
+                  preview={covered ? null : PREVIEW.plaque}
                   src={plaque309}
                   srcSet={`${plaque309} 309w, ${plaque618} 618w`}
                   sizes="(min-width: 720px) min(13vw, 182px), 29vw"
@@ -97,7 +106,8 @@ export default function Welcome() {
                   className="welcome-plaque"
                 />
                 <ProgressiveImage
-                  preview={PREVIEW.welcome}
+                  ref={picture}
+                  preview={covered ? null : PREVIEW.welcome}
                   src={hero960}
                   srcSet={`${hero480} 480w, ${hero720} 720w, ${hero960} 960w, ${hero1327} 1327w`}
                   sizes="(min-width: 720px) min(44vw, 604px), 95vw"

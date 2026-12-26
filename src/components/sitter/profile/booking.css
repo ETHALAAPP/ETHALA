@@ -26,6 +26,10 @@
   border-radius: 0 0 var(--corner-sheet) var(--corner-sheet);
   padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
 }
+/* On a screen too short to spare the room it is the end of the form. */
+@media (max-height: 499.98px) {
+  .booking-actions { position: static; }
+}
 .booking-fields [role="radio"] {
   background: hsl(var(--secondary));
   box-shadow: none;

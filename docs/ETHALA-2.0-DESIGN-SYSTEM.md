@@ -14,7 +14,7 @@ the source; `DESIGN.md` describes the rest of the system.
 |---|---|---|
 | Action, link, selection, focus, main price | Deep Teal `#0B4B46` | `primary` (`-hover`, `-pressed`) |
 | Selected chip or row, my message, icon tile | Soft Teal `#E2E9E9` | `primary-soft`, `accent` |
-| Stars, the current tab's underline, unread dots, lit rail | Golden Amber `#F2A624` | `highlight` — never text |
+| Stars, the current tab's underline, unread dots, lit rail | Golden Amber `#F2A624` | `highlight` — never text, but for « confiance » on the welcome, in the logo's yellow (the owner's choice) |
 | Golden words, warnings | Dark Amber `#795312` on `#FDF2DE` | `warning`, `warning-soft` |
 | Map pins, food provided | Soft Amber `#F7CA7C` | `highlight-soft` |
 | Danger, error, ending something | Functional Red `#B42318` on `#F8E9E8` | `destructive`, `destructive-soft` |

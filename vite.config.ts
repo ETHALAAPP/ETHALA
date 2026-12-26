@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { execSync } from "node:child_process";
 import { VitePWA } from "vite-plugin-pwa";
+import { firstScreen } from "./scripts/first-screen";
 
 /** ETHALA 1.5 (D17): the build identifier shown in Paramètres, injected at
     build time — the UTC date and the short commit (« -dirty » when the tree
@@ -34,8 +35,13 @@ export default defineConfig(({ command }) => ({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      // List-only visits should not download the renderer, its CSS or its worker.
-      workbox: { globIgnores: ["**/node_modules/**/*", "**/MapLibreMap-*", "**/maplibre-gl-worker-*"] },
+      /* Registered by the app once the first screen is complete (App.tsx):
+         keeping files for offline must not slow down the one being opened. */
+      injectRegister: false,
+      /* A new version takes over at once: said here, because the plugin only
+         assumes it when it registers the worker itself. A visit without the
+         map does not download the renderer, its CSS or its worker. */
+      workbox: { skipWaiting: true, clientsClaim: true, globIgnores: ["**/node_modules/**/*", "**/MapLibreMap-*", "**/maplibre-gl-worker-*"] },
       manifest: {
         name: 'ETHALA',
         short_name: 'ETHALA',
@@ -53,6 +59,7 @@ export default defineConfig(({ command }) => ({
         ]
       }
     }),
+    firstScreen(),
   ].filter(Boolean),
   resolve: {
     alias: {
