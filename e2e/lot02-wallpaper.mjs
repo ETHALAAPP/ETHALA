@@ -82,9 +82,11 @@ for (const touch of [true, false]) {
   check(label + " respects reduced motion", !(await cells()).length);
   check("French profile introduction", await page.locator("#journeys > p").textContent() ===
     "Un compte, deux espaces : trouvez une garde ou proposez vos services.");
-  const social = page.locator(".welcome-social a");
+  /* Updated in ETHALA 2.0: on a phone and a tablet the link is in the bar at
+     the bottom (its sheet holds the rest); beside the text on a computer. */
+  const social = page.locator('a[href*="instagram"]').filter({ visible: true }).and(page.locator(":not([inert] *)"));
   check("Only the Instagram profile opens in a new tab", await social.count() === 1 &&
-    await social.innerText() === "ethala.dz" && await social.getAttribute("aria-label") === "Instagram ETHALA" &&
+    ["ethala.dz", ""].includes(await social.innerText()) && await social.getAttribute("aria-label") === "Instagram ETHALA" &&
     await social.getAttribute("href") === "https://www.instagram.com/ethala.dz/" &&
     await social.getAttribute("target") === "_blank" && await social.locator(".lucide-instagram").count() === 1);
   if (await social.count() === 1) {

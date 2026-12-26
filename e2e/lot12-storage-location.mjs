@@ -228,27 +228,37 @@ const sitterState = (sitter = sitterDraft()) =>
   await tabA.waitForTimeout(300);
   check("the first tab shows the second tab's animal without a reload", (await text(tabA)).includes("Rex"));
 
-  /* The same animal edited in both tabs. */
+  /* The same animal edited in both tabs. Updated in ETHALA 2.0: in Mes
+     animaux, one answer at a time (/owner/pets/:id leads there). */
+  const sheet = (tab) => tab.locator("[data-animal-profile]");
+  const change = (tab, key) => tab.locator(`[data-edit-pet=${key}]`).click();
+  const saveSheet = (tab) => sheet(tab).getByRole("button", { name: "Save", exact: true }).click();
+  const nameOf = (tab) => sheet(tab).getByLabel("What is your animal called?");
   const rex = (await storedState(tabA)).pets.find((p) => p.name === "Rex");
   await tabA.goto(`${BASE}/owner/pets/${rex.id}`);
-  await tabA.waitForSelector("h1");
   await tabB.goto(`${BASE}/owner/pets/${rex.id}`);
-  await tabB.waitForSelector("h1");
-  await tabB.getByLabel("What is your animal called?").fill("Rexy");
-  await tabB.getByRole("button", { name: "Save" }).click();
-  await tabB.waitForURL((u) => u.pathname === "/");
-  await tabA.getByRole("checkbox", { name: "I don't know its age" }).uncheck();
-  await tabA.getByLabel("Years").selectOption({ label: "3 years" });
-  await tabA.getByRole("button", { name: "Save" }).click();
+  await change(tabA, "age");
+  await change(tabB, "name");
+  await nameOf(tabB).fill("Rexy");
+  await saveSheet(tabB);
+  await nameOf(tabB).waitFor({ state: "hidden" });
+  const threeYears = async () => {
+    const unknown = sheet(tabA).getByRole("checkbox", { name: "I don't know its age" });
+    if (await unknown.isChecked()) await unknown.click();
+    await sheet(tabA).getByLabel("Years").selectOption("3");
+  };
+  await threeYears();
+  await saveSheet(tabA);
   await tabA.waitForTimeout(300);
   check("same animal edited in two tabs: the second save is a conflict", (await tabA.locator("[data-save-failure=conflict]").isVisible()) && tabA.url().includes(rex.id));
   check("…the other tab's change is still saved", (await storedState(tabA)).pets.find((p) => p.id === rex.id).name === "Rexy");
   await tabA.getByRole("button", { name: "Use the saved version" }).click();
-  check("…'use the saved version' shows it", (await tabA.getByLabel("What is your animal called?").inputValue()) === "Rexy");
-  await tabA.getByRole("checkbox", { name: "I don't know its age" }).uncheck();
-  await tabA.getByLabel("Years").selectOption({ label: "3 years" });
-  await tabA.getByRole("button", { name: "Save" }).click();
-  await tabA.waitForURL((u) => u.pathname === "/");
+  await tabA.waitForTimeout(400);
+  check("…'use the saved version' shows it", (await text(tabA)).includes("Rexy"));
+  if (!(await sheet(tabA).getByLabel("Years").isVisible())) await change(tabA, "age");
+  await threeYears();
+  await saveSheet(tabA);
+  await sheet(tabA).getByLabel("Years").waitFor({ state: "hidden" });
   const final = (await storedState(tabA)).pets.find((p) => p.id === rex.id);
   check("…and both edits end up kept", final.name === "Rexy" && final.ageInfo?.years === 3);
   check("no page errors (two tabs)", tabA.errors.length === 0 && tabB.errors.length === 0, [...tabA.errors, ...tabB.errors].join(" | "));
@@ -293,8 +303,11 @@ const sitterState = (sitter = sitterDraft()) =>
   /* Every wilaya offers its communes — a sample from each era of the map. */
   for (const [wilaya, commune] of [["Adrar", "Reggane"], ["Tindouf", "Tindouf"], ["Aflou", "Sebgag"], ["Bou Saâda", "El Hamel"], ["Djanet", "Djanet"], ["Relizane", "Mazouna"]]) {
     await pickCombobox(page, "Wilaya", wilaya);
-    const trigger = page.getByRole("combobox", { name: /Commune/ });
+    /* Held as an element: the open list hides the rest of the page from
+       assistive technology, the field's own button included. */
+    const trigger = await page.getByRole("combobox", { name: /Commune/ }).elementHandle();
     await trigger.click();
+    await page.waitForFunction((el) => el.getAttribute("aria-expanded") === "true", trigger);
     // A closing wilaya popover can still contain the same label (Tindouf,
     // Djanet). Check only the list opened by the commune field.
     const popup = await trigger.getAttribute("aria-controls");

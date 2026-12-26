@@ -151,7 +151,12 @@ export function useCardStack(
         el.style.zIndex = String(100 - Math.round(distance * 10));
         el.style.visibility = "visible";
       }
-      for (const i of painted) if (!next.has(i)) cards[i].style.visibility = "hidden";
+      for (const i of painted) if (!next.has(i)) {
+        cards[i].style.visibility = "hidden";
+        /* Out of sight in the middle of the stack: left hanging below it, a
+           hidden card made the page scroll over nothing. */
+        cards[i].style.transform = "translateY(-50%) scale(.1)";
+      }
       painted = next;
       if (shown === index) return;
       if (shown >= 0 && cards[shown].contains(document.activeElement)) node.focus({ preventScroll: true });

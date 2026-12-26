@@ -66,11 +66,16 @@ check("opening marked it seen for the sitter space only", st.conversations[0].se
 /* 4. Back in the owner space: the reply is unread there, and a notification. */
 await page.goto(`${BASE}/account`);
 await page.getByRole("button", { name: /Espace propriétaire/ }).click();
+/* Updated in ETHALA 2.0: Notifications is a tab of the phone's bar, and an
+   unread conversation is counted by Messages alone. */
 await page.goto(`${BASE}/messages`);
-await page.getByRole("tab", { name: /Notifications/ }).click();
+await page.waitForSelector("main h1");
+check("the owner's bar counts the reply, in words", await page.getByRole("link", { name: /Messages, 1 conversation non lue/ }).isVisible());
+await page.getByRole("link", { name: /^Notifications/ }).click();
+await page.waitForURL(/\/notifications/);
 text = clean(await page.locator("main").innerText());
-check("owner notification derived from the reply", /a écrit 1 nouveau message/.test(text));
-check("notification settings link without a delivery disclaimer", !text.includes("ni SMS, ni e-mail") && await page.locator('main a[href="/settings/notifications"]').isVisible());
+check("the reply is not counted twice, as a notification too", !/a écrit 1 nouveau message/.test(text));
+check("notification settings link without a delivery disclaimer", !text.includes("ni SMS, ni e-mail") && await page.locator('main a[href="/settings/notifications"]').filter({ visible: true }).count() === 1);
 check("no fake delivery wording anywhere", !FAKE.test(text));
 
 /* 5. An example profile: nobody will read it. */

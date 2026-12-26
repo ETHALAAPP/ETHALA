@@ -33,18 +33,16 @@
   from { opacity: 0; transform: translateY(14px) scale(.98); }
 }
 .animal-workspace[data-creating] .animal-master { filter: blur(1.5px); }
-/* The explorer's one row, to the pixel: 4px, the row, then 8px and the
-   list's own 8px — 48px while Liste / Carte is in it, 44px from lg — so both
-   stages start on the same line, and the optical centre (`opticalTop`) puts
-   both stacks on one. */
+/* The explorer's one row, to the pixel: 4px, the row (44px), then 8px and the
+   list's own 8px, so both stages start on the same line, and the optical
+   centre (`opticalTop`) puts both stacks on one. */
 .animal-toolbar {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding-block: 6px 18px;
+  padding-block: 4px 16px;
 }
 @media (min-width: 1024px) {
-  .animal-toolbar { padding-block: 4px 16px; }
   .animal-workspace {
     --split-motion: var(--navigation-duration) var(--ease-draw);
     --center-offset: calc(70% + 22.4px);

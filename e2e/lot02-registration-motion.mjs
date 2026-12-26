@@ -9,14 +9,21 @@ for (const [lang, width, next] of [["fr", 1440, "/"], ["ar", 1280, "/sitter/star
   const submit = page.locator('button[form="register-step"]');
   const track = page.getByRole("progressbar");
   await first.evaluate(el => Promise.allSettled(el.closest(".page-in").getAnimations().map(a => a.finished)));
+  /* Updated in ETHALA 2.0: one step row in every journey — Back, then the
+     track up to the fields' far edge — and one action bar: full width on a
+     phone, at the end of the fields' column on a larger screen. */
+  const back = await page.getByRole("button", { name: /^(Retour|رجوع)$/ }).first().boundingBox();
   const box = await first.boundingBox();
   const bar = await track.boundingBox();
   const action = await submit.boundingBox();
-  check(lang + width + " track matches fields", Math.abs(bar.x-box.x)<1 && Math.abs(bar.width-box.width)<1 && bar.height===6);
-  check("190px action stays on screen", action.width===190 && action.x>=0 && action.x+190<=width &&
-    (width<1000 || (lang==="ar" ? action.x+190<=box.x : action.x>=box.x+box.width)));
-  const idle = () => submit.evaluate(el => getComputedStyle(el).backgroundColor === getComputedStyle(el.closest(".has-pinned-action")).backgroundColor);
-  check("Incomplete action matches background", await idle());
+  const near = (a, b) => Math.abs(a-b)<1.5;
+  const end = r => lang==="ar" ? r.x : r.x+r.width;
+  const start = r => lang==="ar" ? r.x+r.width : r.x;
+  check(lang + width + " Back and the track span the fields", near(start(back), start(box)) && near(end(bar), end(box)) && bar.height===6);
+  check("the action ends where the fields end, inside the screen", near(end(action), end(box)) && action.x>=0 && action.x+action.width<=width &&
+    (width<640 ? near(action.width, box.width) : action.width<box.width/2));
+  const idle = () => submit.evaluate(el => el.dataset.ready !== "true" && getComputedStyle(el).backgroundColor !== getComputedStyle(document.querySelector("[role=progressbar] > div")).backgroundColor);
+  check("An incomplete action does not wear the action colour", await idle());
   if (lang==="fr") check("Identity question", await page.getByText("Comment souhaitez-vous être identifié sur ETHALA ?").isVisible());
   await first.focus();
   await last.focus();

@@ -13,7 +13,9 @@ for (const [width, reducedMotion] of [[1318, "no-preference"], [390, "no-prefere
       pets: [{ ...pet, care: {} }], requests: [request, { ...request, id: "older", status: "declined", respondedAt: request.createdAt }] }) });
   page.setDefaultTimeout(4000);
   await page.goto(BASE + "/owner/requests?tab=sent");
-  const card = page.locator('a[href="/owner/requests/req-1"]');
+  /* Updated in ETHALA 2.0: from 1024px a request opens in Demandes itself
+     (`&open=`), so its card is found by its name, not by its address. */
+  const card = page.locator('a[data-request-card="request-req-1"]:visible');
   const verify = async direction => {
     const active = await page.waitForFunction(dir =>
       document.documentElement.dataset.profileMotion === dir && document.getAnimations().some(a =>
@@ -32,7 +34,11 @@ for (const [width, reducedMotion] of [[1318, "no-preference"], [390, "no-prefere
   const listKey = await page.evaluate(() => history.state.key);
   await card.click();
   await verify("expand");
-  check("focus screen with back only", await page.locator('header nav:visible, nav.fixed:visible').count() === 0);
+  /* Updated in ETHALA 2.0: a screen of its own on a phone; on a wide one the
+     request opens in Demandes, under the app's own bar, with its way back. */
+  check("focus screen with back only", width >= 1024
+    ? await page.locator('header button:has([data-symbol="chevron.backward"])').isVisible() && await page.locator("header nav:visible").count() === 1
+    : await page.locator('header nav:visible, nav.fixed:visible').count() === 0);
   check("open tracking panel and request sheet", await page.locator(".booking-layout article[data-request-detail]").count() === 1 &&
     await page.locator(".booking-panel[data-booking] #request-panel-title").textContent() === "Votre demande");
   if (width >= 1024) {
@@ -45,7 +51,7 @@ for (const [width, reducedMotion] of [[1318, "no-preference"], [390, "no-prefere
     await page.evaluate(() => history.state.key) === listKey);
   if (width === 1318) {
     await page.getByRole("button", { name: /Historique/ }).click();
-    const older = page.locator('a[href="/owner/requests/older"]');
+    const older = page.locator('a[data-request-card="request-older"]:visible');
     await older.click();
     await verify("expand");
     check("declined ends after sent", await page.locator(".booking-steps li").count() === 2);

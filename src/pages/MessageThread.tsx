@@ -2,7 +2,7 @@ import SearchField from "@/components/shared/SearchField";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
-import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
 import { InfoCircle, Magnifyingglass, Xmark } from "@/components/icons/symbols";
@@ -594,6 +594,13 @@ function ThreadHead({
         </Heading>
         <p className="truncate text-caption text-muted-foreground">{model.side === "owner" ? t("messages.roleSitter") : t("messages.roleOwner")}</p>
       </div>
+      {/* Before the first message there are no details to open: the person's
+          profile is one tap away here, then in the details. */}
+      {!model.existing && model.side === "owner" && model.party.sitterId && (
+        <Link to={`/sitters/${model.party.sitterId}`} className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-secondary px-4 text-sm font-semibold text-foreground hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          {t("search.card.viewProfile")}
+        </Link>
+      )}
       {model.existing && (
         <>
           <button type="button" className={HEAD_BUTTON} aria-expanded={view.searchOpen} aria-label={t("messenger.thread.search")} onClick={() => (view.searchOpen ? view.closeSearch() : view.setSearchOpen(true))}>

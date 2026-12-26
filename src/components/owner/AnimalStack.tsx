@@ -315,7 +315,7 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
         <div ref={masterGhost} className="animal-ghost" aria-hidden="true" />
       </div>
       <SidePanel data-animal-profile="" wide={wide} open={open} unfolds title={title} closeLabel={closeLabel} onClose={requestClose}
-        tall={Boolean(view)} panelRef={panel} sheetRef={sheet} className="mt-2" onFolded={() => setLast(null)}
+        tall={Boolean(view)} panelRef={panel} sheetRef={sheet} onFolded={() => setLast(null)}
         onCloseFocus={() => list.current?.focus({ preventScroll: true })}>
         {content}
         <div ref={panelGhost} className="animal-ghost" aria-hidden="true" />

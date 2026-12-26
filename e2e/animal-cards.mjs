@@ -19,7 +19,9 @@ for (const sitter of [false, true]) {
   await cat.click();
   await page.waitForTimeout(360);
   check(role+" check only",await cat.evaluate(e=>!!e.querySelector("[data-chosen] svg") && !e.querySelector("[data-chosen]").textContent));
-  check(role+" other choices recede",await bird.evaluate(e=>getComputedStyle(e.firstElementChild).filter==="blur(1.5px)" && getComputedStyle(e.firstElementChild).opacity==="0.75"));
+  /* Updated in ETHALA 2.0: the choice is said by its own ring and check; the
+     others stay sharp, they can still be chosen. */
+  check(role+" other choices stay readable",await bird.evaluate(e=>getComputedStyle(e.firstElementChild).filter==="none" && getComputedStyle(e.firstElementChild).opacity==="1"));
   await bird.hover({position:{x:10,y:14}});
   await page.waitForTimeout(350);
   check(role+" hover restores clarity and tilts",await bird.evaluate(e=>{

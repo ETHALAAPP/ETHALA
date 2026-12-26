@@ -29,7 +29,13 @@ const GIVE = {
   },
   map: async (page, sheet) => {
     await sheet.getByRole("button", { name: /^Select on map/ }).click();
-    /* Updated in ETHALA 2.0: pointed at on the explorer's own map. */
+    /* Updated in ETHALA 2.0: pointed at on the explorer's own map, by a press
+       on it (nothing is chosen before that). */
+    const canvas = page.locator(".map-frame .maplibregl-canvas").filter({ visible: true }).first();
+    await canvas.waitFor();
+    await page.waitForTimeout(700);
+    const box = await canvas.boundingBox();
+    await page.mouse.click(box.x + box.width * .4, box.y + box.height * .6);
     await page.getByRole("button", { name: "Confirm location" }).click();
     const show = page.getByRole("dialog").getByRole("button", { name: /^Show / });
     if (await show.waitFor({ timeout: 1500 }).then(() => true, () => false)) await show.click();
@@ -55,7 +61,8 @@ await Promise.all(Object.keys(EXPLORER).map(async (space) => {
     const drawn = await page.locator(".map-me").waitFor({ state: "attached" }).then(() => true, () => false);
     check(`${space}, ${way}: the person's own place is on the map`, drawn);
     const { account } = await storedState(page);
-    check(`${space}, ${way}: it is kept in the settings`, account.wilayaId === (way === "administrative" ? "oran" : "alger")
+    /* On the map, the wilaya is the one the press fell in. */
+    check(`${space}, ${way}: it is kept in the settings`, (way === "map" ? Boolean(account.wilayaId) : account.wilayaId === (way === "administrative" ? "oran" : "alger"))
       && (account.location?.mode ?? "administrative") === way, JSON.stringify([account.wilayaId, account.location]));
     const kept = await storedState(page);
     const { location, ...rest } = kept.account;
@@ -105,7 +112,7 @@ await Promise.all(Object.keys(EXPLORER).map(async (space) => {
   await placeWay(page, "administrative");
   await pickCombobox(page, "Commune", "Hydra");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.waitForURL(/need\/care/);
+  await page.waitForURL(/panel=care/);
   const { need } = await storedState(page);
   check("and keeps only the administrative place", need.publicLocation?.mode === "administrative" && !need.publicLocation.point && need.wilayaCode === "alger", JSON.stringify(need));
   await context.close();

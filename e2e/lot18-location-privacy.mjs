@@ -69,7 +69,7 @@ const mapZoom = (page) => page.evaluate(() => {
 
 {
   const { page, context } = await open({ state: ownerState, reducedMotion: "reduce" });
-  await page.goto(`${BASE}/owner/need/location?pet=${pet.id}`);
+  await page.goto(`${BASE}/owner/need/location?pet=${pet.id}&intent=publish`);
   const { map, confirm, outcome } = place(page);
   await placeWay(page, "map");
   await page.getByRole("button", { name: "Zoom in" }).waitFor();
@@ -85,13 +85,15 @@ const mapZoom = (page) => page.evaluate(() => {
   await outcome.waitFor();
   await confirm.click();
   await button(page, "Continue").click();
-  await page.waitForURL(/need\/care/);
+  /* Updated in ETHALA 2.0: the steps are panels of Mes animaux, and what was
+     just published is shown in the Sent tab. */
+  await page.waitForURL(/panel=care/);
   await button(page, "Publish my request").click();
-  await page.waitForURL(/need\/publish/);
+  await page.waitForURL(/panel=publish/);
   /* Updated: the step that publishes shows the exact point the owner gave. */
   check("the preview says the place is the precise point given", await page.getByText(/Precise location/).first().isVisible() && await page.getByText(/exact point you chose to share/i).isVisible() && await page.getByText(/approximate area/i).count() === 0);
   await button(page, "Publish my request").last().click();
-  await page.waitForURL(/owner\/posts\//);
+  await page.waitForURL(/owner\/requests\?.*published=/);
   const state = await storedState(page);
   const published = state.posts[0]?.publicLocation;
   check("manual request publication stores the confirmed point, never in the address", published?.mode === "map" && published.shared === "precise" && Array.isArray(published.point) && !("cell" in published) && !decodeURIComponent(page.url()).includes(String(published.point[0])));

@@ -54,7 +54,7 @@ for (const intent of ["search", "publish"]) {
     const id = (await storedState(page)).posts[0].id;
     check("published section", url.pathname === "/owner/requests" && url.searchParams.get("tab") === "sent");
     if (url.pathname === "/owner/requests") {
-      const row = page.locator('a[href="/owner/posts/' + id + '"]').first();
+      const row = page.locator('a[data-request-card="post-' + id + '"]:visible').first();
       await row.waitFor();
       check("new post in view", await row.evaluate(el => el.getBoundingClientRect().top < innerHeight));
     }
@@ -64,10 +64,12 @@ for (const intent of ["search", "publish"]) {
   if (intent === "search") {
     await page.locator('#home-tab-explore[aria-selected=true]').waitFor();
     await page.getByRole("button", { name: /Filtres/ }).first().click();
+    /* Updated in ETHALA 2.0: one filter section open at a time. */
+    await page.getByRole("dialog").or(page.locator("[data-filter-panel]")).getByRole("button", { name: /^Dates/ }).first().click();
     await page.locator('[data-date-field=start]').first().waitFor();
     check("restored dates", (await datesOf(page)).join() === [isoIn(2), isoIn(5)].join());
   } else {
-    await page.locator('a[href="/owner/posts/' + url.searchParams.get("published") + '"]').first().waitFor();
+    await page.locator('a[data-request-card="post-' + url.searchParams.get("published") + '"]:visible').first().waitFor();
   }
   await context.close();
 }

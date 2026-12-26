@@ -51,11 +51,13 @@ const next = (page) => booking(page).locator("[data-continue]");
   check("no size question on the animal form", (await page.getByRole("radio", { name: /dogs$/ }).count()) === 0);
   await createAnimal(page, { name: "Milo" });
   await page.waitForURL(/\/sitters\/amina-b\?/);
-  await page.waitForFunction(() => location.search.includes("pet="));
+  await panel.getByRole("radio", { name: /Milo/ }).waitFor();
   check("after adding Milo: back on the request to Amina", await onAmina(page));
   check("Milo is selected", await page.getByRole("radio", { name: /Milo/ }).isChecked());
-  const url = new URL(page.url());
-  check("same service and dates in the URL", url.searchParams.get("care") === "boarding" && url.searchParams.get("from") === FROM && url.searchParams.get("to") === TO);
+  /* Updated: the answers given in the panel are the saved bookmark's (the
+     address keeps the ones the request was opened with). */
+  const kept = new URLSearchParams((await storedState(page)).requestDraft.search);
+  check("same service and dates kept with the request", kept.get("care") === "boarding" && kept.get("from") === FROM && kept.get("to") === TO && Boolean(kept.get("pet")));
 
   /* Reload. */
   await page.reload();
@@ -69,7 +71,7 @@ const next = (page) => booking(page).locator("[data-continue]");
   await page.locator("[data-edit-pet=name]").click();
   await page.getByLabel("What is your animal called?").fill("Milo II");
   await page.getByRole("button", { name: "Save" }).click();
-  await page.getByRole("button", { name: "Back to the request" }).click();
+  await page.getByRole("button", { name: "Back to the request" }).first().click();
   await page.waitForURL(/\/sitters\/amina-b/);
   await panel.getByRole("radio", { name: /Milo II/ }).waitFor();
   check("after editing: back on Amina with the renamed animal", await onAmina(page) && (await page.getByRole("radio", { name: /Milo II/ }).isChecked()));
@@ -94,8 +96,8 @@ const next = (page) => booking(page).locator("[data-continue]");
   /* Updated in ETHALA 1.5 (D07): the draft card is under Sent; an empty
      Received names it and leads there. */
   await page.goto(`${BASE}/owner/requests`);
-  await page.getByRole("button", { name: "See my drafts" }).click();
-  const resume = page.getByRole("link", { name: loose("Your request to Amina B.") });
+  /* Updated in ETHALA 2.0: one draft is resumed from there directly. */
+  const resume = page.getByRole("link", { name: "Resume my draft" });
   check("Requests offers to resume the request to Amina", await resume.isVisible());
   await resume.click();
   /* Updated: a request is prepared on the sitter's own profile, on the step
@@ -184,16 +186,19 @@ const next = (page) => booking(page).locator("[data-continue]");
   await booking(page).getByRole("button", { name: /Care and dates/ }).click();
   await pickDates(booking(page), null, isoIn(8));
   await next(page).click();
-  await page.waitForURL((u) => u.searchParams.get("booking") === "pet" && u.searchParams.get("to") === isoIn(8));
-  check("changing the dates stays on the same request", await onAmina(page));
+  /* Updated in ETHALA 2.0: the address keeps the answers the request was
+     opened with; the ones given since are in the draft it is resumed from. */
+  await booking(page).getByRole("radio", { name: /Rex/ }).waitFor();
+  check("changing the dates stays on the same request", (await onAmina(page))
+    && new URLSearchParams((await storedState(page)).requestDraft.search).get("to") === isoIn(8));
 
   /* need.careType=walk, URL range overlapping Amina's declared days 18–25:
      the walk's single visible day (+15) is free and must be accepted. */
   await page.goto(`${BASE}/owner/request/amina-b/when?from=${isoIn(15)}&to=${isoIn(20)}`);
   await booking(page).getByRole("radio", { name: /Walking/ }).click();
   await next(page).click();
-  await page.waitForURL((u) => u.searchParams.get("booking") === "pet");
-  check("a walk is judged on its one visible day", new URL(page.url()).searchParams.get("to") === isoIn(15));
+  await booking(page).getByRole("radio", { name: /Rex/ }).waitFor();
+  check("a walk is judged on its one visible day", new URLSearchParams((await storedState(page)).requestDraft.search).get("to") === isoIn(15));
 
   await page.goto(`${BASE}/auth?next=%2Fowner%2Frequest%2F%25E0%25A4%25A`);
   await page.waitForSelector("h1");

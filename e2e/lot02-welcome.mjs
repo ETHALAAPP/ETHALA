@@ -189,11 +189,14 @@ for (const c of CASES) {
     check("The hidden heading never covers the mobile cue", await unmasked(cue));
     await page.setViewportSize({ width: 820, height: 1180 });
     await page.reload();
-    check("The introduction waits for scroll on portrait tablets", await page.locator("#journeys h2").evaluate(el =>
-      getComputedStyle(el).opacity === "0"));
+    /* Updated in ETHALA 2.0: the footer made the page taller, and on a
+       portrait tablet the choices already show under the picture: what can be
+       seen is readable, and the cue brings them to the top. */
+    check("On portrait tablets the introduction is readable where it shows", await page.locator("#journeys h2").evaluate(el =>
+      el.getBoundingClientRect().top > innerHeight || Number(getComputedStyle(el).opacity) > .95));
     await cue.click();
-    await page.waitForFunction(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 1);
-    check("Both tablet choices settle by the end of the page", await page.locator("#journeys li").evaluateAll(items =>
+    await page.waitForFunction(() => Math.abs(document.querySelector("#journeys").getBoundingClientRect().top) < 1);
+    check("Both tablet choices settle once there", await page.locator("#journeys li").evaluateAll(items =>
       items.every(el => getComputedStyle(el).opacity === "1")));
     await page.setViewportSize({ width: 320, height: 568 });
     await page.reload();
@@ -240,7 +243,7 @@ for (const appPreference of [true, false]) {
     return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && Number(s.opacity) > 0;
   });
   check("first Tab focuses a visible control", visible);
-  await page.locator("header button").focus();
+  await page.locator("header button").last().focus();
   await page.keyboard.press("Tab");
   check("Tab reaches the labelled scroll cue", await page.evaluate(() => document.activeElement.matches('.entry-hero button[aria-label]')));
   await page.keyboard.press("Enter");
@@ -259,28 +262,29 @@ for (const appPreference of [true, false]) {
 for (const [lang, width, height] of [["fr", 1440, 960], ["fr", 390, 844], ["ar", 390, 844]]) {
   const { page, context } = await open({ lang, viewport: { width, height } });
   await page.goto(BASE + "/welcome");
+  /* Updated in ETHALA 2.0: the choices arrive drawn up from below (a mask and
+     a transform), not faded behind a clipped line. What is guarded is the same:
+     nothing before its turn, the title first, then its line, then the cards,
+     everything settled once there, and the way back is the same way. */
   const stages = await page.evaluate(async () => {
-    const title = document.querySelector("#journeys h2");
-    const intro = document.querySelector("#journeys > p");
-    const card = document.querySelector("#journeys li");
-    const origin = title.getBoundingClientRect().top - new DOMMatrix(getComputedStyle(title).transform).m42 - innerHeight;
+    const parts = [...document.querySelectorAll("#journeys > h2, #journeys > p, #journeys li")];
+    const arrival = (el) => el.getAnimations().find((a) => /^(gravity|card)-in$/.test(a.animationName))?.effect.getComputedTiming().progress ?? 0;
+    const top = document.querySelector("#journeys").offsetTop;
     const samples = [];
-    for (const distance of [.12, .34, .44, .54, .44]) {
-      scrollTo(0, origin + distance * innerHeight);
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      samples.push([title, intro, card].map(el => Number(getComputedStyle(el).opacity)));
+    for (const share of [0, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1, .5]) {
+      scrollTo(0, share * top);
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      samples.push(parts.map(arrival));
     }
     return samples;
   });
-  const [early, alone, follow, breath, reverse] = stages;
-  check(`${lang} ${width}: both lines have a clipping boundary`, await page.evaluate(() =>
-    [...document.querySelectorAll("#journeys > :is(h2,p)")].every(el =>
-      getComputedStyle(el).overflow === "clip" && el.querySelector("span"))));
-  check(`${lang} ${width}: subtitle settles before cards, then reverses`, breath[1] === 1 && breath[2] === 0 &&
-    Math.abs(follow[1] - reverse[1]) < .01);
-  check(`${lang} ${width}: title waits until well inside the viewport`, early[0] === 0);
-  check(`${lang} ${width}: title is readable alone before the subtitle`, alone[0] > .65 && alone[1] === 0);
-  check(`${lang} ${width}: subtitle fades in before the cards`, follow[0] === 1 && follow[1] > 0 && follow[1] < 1 && follow[2] === 0);
+  const way = stages.slice(0, 11);
+  const at = `${lang} ${width}`;
+  check(`${at}: nothing has arrived before the visitor scrolls`, way[0].every((v) => v < .5), way[0].map((v) => v.toFixed(2)).join(" "));
+  check(`${at}: the title leads, its line follows, then the cards`, way.every(([title, line, first, second]) => title >= line - .01 && line >= first - .01 && first >= second - .01)
+    && way.some(([title, , first]) => title > .9 && first < .5), JSON.stringify(way.map((s) => s.map((v) => +v.toFixed(2)))));
+  check(`${at}: everything has settled once there`, way[10].every((v) => v > .99), way[10].join(" "));
+  check(`${at}: the way back is the same way`, stages[11].every((v, i) => Math.abs(v - way[5][i]) < .02));
   await context.close();
 }
 
@@ -302,10 +306,12 @@ for (const [lang, width, height] of [["fr", 1440, 960], ["fr", 390, 844], ["ar",
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const style = selector => getComputedStyle(document.querySelector(selector));
     const transform = style(".entry-hero-art").transform;
+    /* Updated in ETHALA 2.0: leaving and arriving are a mask and a transform. */
+    const gone = (el, name) => el.getAnimations().find((a) => a.animationName === name)?.effect.getComputedTiming().progress ?? 0;
     return {
-      hero: Number(style(".entry-hero > div").opacity),
+      hero: 1 - gone(document.querySelector(".entry-hero > div"), "gravity-out-hero"),
       parallax: transform === "none" ? 0 : new DOMMatrix(transform).m42,
-      cards: [...document.querySelectorAll("#journeys li")].map(el => Number(getComputedStyle(el).opacity)),
+      cards: [...document.querySelectorAll("#journeys li")].map(el => gone(el, "card-in")),
       art: Number(style(".journey-panel img").opacity),
     };
   }, y);
@@ -317,7 +323,7 @@ for (const [lang, width, height] of [["fr", 1440, 960], ["fr", 390, 844], ["ar",
   await first.hover({ position: { x: 55, y: 40 } });
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   check("Hover waits for the card entrance", await panel.evaluate(el =>
-    el.matches(":hover") && getComputedStyle(el).transform === "none" && getComputedStyle(el.querySelector(".journey-glow")).opacity === "0"));
+    el.matches(":hover") && getComputedStyle(el).transform === "none" && getComputedStyle(el.querySelector(".tilt-glow")).opacity === "0"));
   await page.mouse.move(0, 0);
   const end = await sample(scene.height);
   check("Only transforms and opacity run while scrolling", await page.evaluate(() =>
@@ -325,8 +331,8 @@ for (const [lang, width, height] of [["fr", 1440, 960], ["fr", 390, 844], ["ar",
       .every(a => a.effect.getKeyframes().every(frame => Object.keys(frame).every(key =>
         ["offset", "computedOffset", "easing", "composite", "opacity", "transform"].includes(key))))));
   check("Hero fades and artwork scrolls slower", start.hero === 1 && middle.hero > 0 && middle.hero < 1 && middle.parallax > 0);
-  check("Cards rise together with delayed artwork", start.cards[0] === 0 && partial.cards[0] > 0 && partial.cards[0] < 1 &&
-    partial.cards[0] === partial.cards[1] && partial.art < partial.cards[0]);
+  check("Cards rise one just after the other, their artwork last", start.cards[0] === 0 && partial.cards[0] > 0 && partial.cards[0] < 1 &&
+    partial.cards[0] >= partial.cards[1] && partial.art < partial.cards[0], JSON.stringify([start, partial]));
   check("Both cards finish together", end.cards.every(v => v === 1) && end.art === 1);
   const a = await first.boundingBox();
   const b = await cards.last().boundingBox();
@@ -341,7 +347,7 @@ for (const [lang, width, height] of [["fr", 1440, 960], ["fr", 390, 844], ["ar",
   check("Top restores the original hero", restored.hero === 1 && restored.parallax === 0 && restored.cards[0] === 0);
   // Updated in ETHALA 2.0: the full stop wears the same yellow (the owner's choice).
   check("Only confiance and its full stop are highlighted", (await page.locator("h1 mark").textContent()) === "confiance.");
-  await page.locator("header button").focus();
+  await page.locator("header button").last().focus();
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   check("Tab reaches a visible card outline", await first.evaluate(el => el.matches(":focus-visible") && getComputedStyle(el).outlineStyle === "solid"));
@@ -363,7 +369,7 @@ for (const [lang, width, height] of [["fr", 1440, 960], ["fr", 390, 844], ["ar",
     }
   });
   check("A burst of pointer events measures the link at most once per frame", reads <= 1, String(reads));
-  const edge = () => panel.locator(".journey-spot").evaluate(async el => {
+  const edge = () => panel.locator(".tilt-spot").evaluate(async el => {
     await new Promise(requestAnimationFrame);
     await Promise.all(el.getAnimations().map(animation => animation.finished));
     return new DOMMatrix(getComputedStyle(el).transform).m41;
@@ -377,7 +383,7 @@ for (const [lang, width, height] of [["fr", 1440, 960], ["fr", 390, 844], ["ar",
   check("Corner tilt stays within ten degrees", tilt > 0 && tilt <= 10.001, String(tilt));
   await first.hover({ position: { x: a.width - 20, y: 32 } });
   check("Border light follows the mouse", left > 0 && left < 20 && await edge() > a.width - 25 &&
-    await panel.locator(".journey-glow").evaluate(el => getComputedStyle(el).opacity === "1"));
+    await panel.locator(".tilt-glow").evaluate(el => getComputedStyle(el).opacity === "1"));
   check("Desktop hover rotates the panel", await panel.evaluate(el => getComputedStyle(el).transform !== "none"));
   await page.mouse.move(0, 0);
   await page.waitForFunction(() => getComputedStyle(document.querySelector(".journey-panel")).transform === "none");

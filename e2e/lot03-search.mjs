@@ -7,7 +7,8 @@
 import { ACCOUNT, BASE, check, clean, done, open, pickCombobox, seedState } from "./lib.mjs";
 
 const names = async (page) =>
-  (await page.locator("main ul[role=list] > li h2").allInnerTexts()).map((s) => clean(s).trim());
+  /* The cards behind the third are stacked out of sight: read their text. */
+  (await page.locator("main ul[role=list] > li h2").allTextContents()).map((s) => clean(s).trim());
 const mainText = async (page) => clean(await page.locator("main").innerText());
 
 /* 1. A breed the sitter does not take: not a result, and the profile says so.
@@ -75,7 +76,7 @@ const mainText = async (page) => clean(await page.locator("main").innerText());
   await page.goto(`${BASE}/search?species=dog`);
   await page.waitForSelector("h1");
   /* Updated in ETHALA 1.5: the asked rate of a list row (`data-row-rate`). */
-  const priceBlocks = await page.locator("main [data-row-id] [data-row-rate]").allInnerTexts();
+  const priceBlocks = await page.locator("main [data-row-id] [data-row-rate]").allTextContents();
   check("every price carries its unit", priceBlocks.length > 0 && priceBlocks.every((b) => /\/\s*(night|visit|walk|\d+ min)/.test(clean(b))), `${priceBlocks.length} rows`);
   const text = await mainText(page);
   /* No area and no account: nothing to be near, so alphabetical. */
@@ -100,7 +101,7 @@ const mainText = async (page) => clean(await page.locator("main").innerText());
   check("with an area: the order says nearest to the area first", /nearest (to the chosen area )?first/i.test(zoneLine) && !/best match/i.test(zoneLine), zoneLine);
   /* Updated with the card stack: one list, no « Farther away » heading — each
      card names its place, and the area's sitters come before all others. */
-  const places = (await page.locator("main [data-row-id] [data-shared=location]").allInnerTexts()).map((s) => clean(s).trim());
+  const places = (await page.locator("main [data-row-id] [data-shared=location]").allTextContents()).map((s) => clean(s).trim());
   const inArea = places.map((p) => /Algiers/.test(p));
   check("with an area: its sitters come first, the others after them", inArea[0] && inArea.lastIndexOf(true) < (inArea.indexOf(false) < 0 ? Infinity : inArea.indexOf(false)), places.join(" | "));
 
@@ -110,8 +111,10 @@ const mainText = async (page) => clean(await page.locator("main").innerText());
   /* ETHALA 1.0: the order is chosen in « Filters », beside the other
      criteria, rather than in a row of its own above the list. */
   await page.getByRole("button", { name: /^Filters/ }).click();
+  /* Updated in ETHALA 2.0: one filter section open at a time. */
+  await page.getByRole("dialog").getByRole("button", { name: /^Order/ }).click();
   await page.getByRole("radio", { name: "Lowest price" }).click();
-  await page.getByRole("button", { name: "Show results" }).click();
+  await page.getByRole("button", { name: /^Show \d+ results?$/ }).click();
   await page.waitForURL(/sort=price/);
   /* Price within each distance group: the area's sitters stay first (one
      list since the card stack: the group is the wilaya a card names). */

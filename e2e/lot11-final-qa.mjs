@@ -79,7 +79,7 @@ await page.getByRole("button", { name: "Voir les pet-sitters" }).click();
 await page.waitForURL(/view=explore/);
 await shot(page, "resultats-chien");
 const results = (await page.locator("main ul[role=list] > li h2").allInnerTexts()).map(clean);
-check("OWNER: a dog in Algiers, boarding → Amina among the results, nearest first", results.includes("Amina B.") && /^Les plus proches/im.test(await main(page)), results.join(", "));
+check("OWNER: a dog in Algiers, boarding → Amina among the results, nearest first", results.includes("Amina B.") && /Les plus proches/i.test(await page.locator("main p[aria-live]").textContent()), results.join(", "));
 check("OWNER: no dog size anywhere in the results", !/(petits|moyens|grands) chiens/i.test(await main(page)));
 
 await (await frontCard(page, "Amina B.")).getByRole("link", { name: /Voir le profil/ }).click();
@@ -163,7 +163,7 @@ await page.waitForURL(/booking=when/);
 await page.getByRole("radio", { name: /Promenade/ }).click();
 await pickDates(booking, isoIn(6));
 await booking.locator("[data-continue]").click();
-await page.waitForURL(/booking=animal/);
+await booking.getByRole("radio", { name: /Milo/ }).waitFor();
 await booking.locator("[data-continue]").click();
 await page.getByRole("button", { name: "Envoyer ma demande" }).click();
 await booking.locator("[data-success]").waitFor();
@@ -217,8 +217,13 @@ await context.close();
   await page.goto(`${BASE}/search?species=parrot&kind=parrot.macaw`);
   check("EDGE: no result → honest empty state with 'Effacer tous les critères'", (await page.getByText("Aucun pet-sitter ne correspond à ces critères").isVisible()) && (await page.getByRole("button", { name: "Effacer tous les critères" }).isVisible()));
   await page.goto(`${BASE}/owner/request/amina-b?care=walk&from=${isoIn(3)}&to=${isoIn(3)}`);
+  /* Updated in ETHALA 2.0: a request is prepared on the public profile, so a
+     visitor sees it with their service and date; going on asks to sign up. */
+  await page.waitForURL(/\/sitters\/amina-b\?/);
+  check("EDGE: request without an account → the profile, service and date kept", new URL(page.url()).searchParams.get("care") === "walk" && new URL(page.url()).searchParams.get("from") === isoIn(3));
+  await page.locator("[data-booking] [data-continue]").click();
   await page.waitForURL(/\/register\?next=/);
-  check("EDGE: request without an account → sign-up carrying the request", page.url().includes(encodeURIComponent("/owner/request/amina-b")));
+  check("EDGE: going on → sign-up carrying the request", decodeURIComponent(page.url()).includes("/sitters/amina-b"));
   await context.close();
 }
 

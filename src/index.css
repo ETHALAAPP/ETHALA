@@ -576,7 +576,10 @@
     }
     to { opacity: 1; transform: none; }
   }
-  body { overflow-x: clip; }
+  /* On both: with it on the body alone, the browser hands it to the window,
+     and a screen sliding in made the page wider for a moment — a phone then
+     zoomed out and back (the bars grew by 28px at every arrival). */
+  html, body { overflow-x: clip; }
   /* A step's actions: the main one at the end of the column, never outside
      it; what goes with it stands before it. On a phone one action takes the
      width, two share the row or take one each. */

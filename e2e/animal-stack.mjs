@@ -21,7 +21,7 @@ try {
     const current = page.locator(".sitter-list [data-current]");
     const reference = await current.boundingBox();
     const stage = await page.locator(".sitter-list").boundingBox();
-    const filter = await page.getByText("Filtres", { exact: true }).first().boundingBox();
+    const filter = await page.getByRole("button", { name: /^Filtres/ }).first().boundingBox();
     const map = width >= 1024 ? await page.locator(".lg\\:col-span-7").first().boundingBox() : null;
     await page.goto(BASE);
     const add = page.getByRole("link", { name: "Ajouter un animal" });
@@ -30,8 +30,17 @@ try {
     near(center(initial), x);
     // The two views share one stage: switching between them moves nothing.
     near((await page.locator(".sitter-list").boundingBox()).y, stage.y);
-    near(center(await add.boundingBox()), x);
-    near(middle(await add.boundingBox()), middle(filter));
+    /* Updated in ETHALA 2.0: « Ajouter » stands beside the stack on a wide
+       screen, on the cards' own middle line; on a phone it takes the place
+       « Filtres » has in the other view, in the top bar. */
+    const beside = await add.boundingBox();
+    if (map) {
+      near(middle(beside), middle(initial));
+      assert.ok(beside.x + beside.width < initial.x, "add beside the stack");
+    } else {
+      near(center(beside), center(filter));
+      near(middle(beside), middle(filter));
+    }
     assert.match(await current.innerText(), /Mimi/);
     assert.match(await current.getByText("Trouver un pet-sitter").evaluate(e => e.closest("a").href), /pet=pet-0&intent=search/);
     assert.match(await current.getByText("Publier une demande").evaluate(e => e.closest("a").href), /pet=pet-0&intent=publish/);
@@ -55,8 +64,10 @@ try {
     await detail.waitFor({ state: "hidden" });
     await page.waitForTimeout(500);
     near(center(await current.boundingBox()), x);
-    await page.locator(".sitter-list").press("ArrowUp");
-    await page.waitForTimeout(400);
+    /* Updated: the stack has a first and a last card (it no longer loops). */
+    await page.locator(".sitter-list").press("ArrowDown");
+    await page.locator(".sitter-list").press("ArrowDown");
+    await page.waitForTimeout(900);
     assert.match(await current.innerText(), /Luza/);
     assert.deepEqual(page.errors, []);
     console.log("PASS animal stack", width);
