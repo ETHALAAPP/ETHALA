@@ -136,11 +136,10 @@
   aspect-ratio: 1;
   border-radius: 50%;
   object-fit: cover;
-  font-size: clamp(2rem, 9cqi, 3.25rem);
 }
 /* A phone held sideways: the picture gives its height to the actions. */
 @media (max-height: 479.98px) {
-  .sitter-sheet .sitter-portrait.sitter-portrait { width: 6rem; font-size: 1.75rem; }
+  .sitter-sheet .sitter-portrait.sitter-portrait { width: 6rem; }
   .sitter-sheet .sitter-prices { grid-auto-rows: minmax(40px, auto); gap: 6px; }
   .sitter-sheet { row-gap: 8px; padding-block: 12px; }
 }

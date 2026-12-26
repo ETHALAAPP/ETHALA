@@ -36,3 +36,16 @@ export function initialsOf(name: string): string {
   const last = words.length > 1 ? Array.from(words[words.length - 1])[0] : "";
   return (first + last).toLocaleUpperCase();
 }
+
+/** Which of the four portrait grounds is a person's own. Read from the first
+    name and the initial that follows, so « Lina Kaci » on her own account and
+    « Lina K. » seen by others are one person. */
+export function portraitTone(name: string): 0 | 1 | 2 | 3 {
+  const words = name.toLocaleLowerCase().replace(/\./g, " ").trim().split(/\s+/).filter(Boolean);
+  const key = (words[0] ?? "") + (words.length > 1 ? Array.from(words[words.length - 1])[0] : "");
+  /* 293 and 12: the first pair that shares the example people out evenly and
+     keeps apart those who are seen side by side. */
+  let hash = 0;
+  for (const letter of key) hash = (Math.imul(hash, 293) + (letter.codePointAt(0) ?? 0)) >>> 0;
+  return ((hash >>> 12) & 3) as 0 | 1 | 2 | 3;
+}

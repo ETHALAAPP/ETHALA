@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Check, Clock, Minus, Trash2, UserRound } from "lucide-react";
 
+import PersonPortrait from "@/components/shared/PersonPortrait";
 import { BubbleLeft, CalendarBadgeCheckmark, Magnifyingglass, Mappin } from "@/components/icons/symbols";
 import { CARE_ICON } from "@/components/icons/domain-icons";
 import AnimalPicture from "@/components/illustrations/AnimalPicture";
@@ -15,7 +16,7 @@ import { CARE_UNIT_KEY } from "@/data/types";
 import { useAppLocale } from "@/hooks/use-locale";
 import { cn } from "@/lib/utils";
 import { formatDateRange } from "@/utils/dates";
-import { formatDZD, initialsOf } from "@/utils/format";
+import { formatDZD } from "@/utils/format";
 import RequestCardLink from "./RequestCardLink";
 import "./requests-hub.css";
 
@@ -64,16 +65,6 @@ export function RelationLink({ status, className }: { status: StatusKey; classNa
   );
 }
 
-export function PersonPortrait({ person, className }: { person: Person; className?: string }) {
-  return person.photoUrl ? (
-    <img src={person.photoUrl} alt="" draggable={false} className={cn("relation-portrait rounded-full object-cover", className)} />
-  ) : (
-    <span aria-hidden="true" className={cn("relation-portrait flex items-center justify-center rounded-full bg-primary-soft font-semibold text-primary", className)}>
-      {initialsOf(person.name)}
-    </span>
-  );
-}
-
 function PetSide({ pet, hero, caption }: { pet: RelationPet; hero?: boolean; caption?: ReactNode }) {
   const Name = hero ? "h1" : "span";
   return (
@@ -111,7 +102,7 @@ function OtherSide({ other, caption }: { other: Counterpart; caption?: ReactNode
       <span className="relation-party">
         <span className="relation-crowd" aria-hidden="true">
           {shown.map((person, i) => (
-            <PersonPortrait key={person.id ?? i} person={person} className="relation-crowd-face" />
+            <PersonPortrait key={person.id ?? i} name={person.name} photoUrl={person.photoUrl} className="relation-portrait relation-crowd-face" />
           ))}
         </span>
         <span className="relation-name">{t("requestsHub.card.proposals", { count: other.count })}</span>
@@ -120,7 +111,7 @@ function OtherSide({ other, caption }: { other: Counterpart; caption?: ReactNode
   }
   return (
     <span className="relation-party">
-      <PersonPortrait person={other} />
+      <PersonPortrait name={other.name} photoUrl={other.photoUrl} className="relation-portrait" />
       <span className="relation-name">
         <bdi>{other.name}</bdi>
       </span>

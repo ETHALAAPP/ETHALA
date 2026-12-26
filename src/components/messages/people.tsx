@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import AnimalPicture from "@/components/illustrations/AnimalPicture";
+import PersonPortrait from "@/components/shared/PersonPortrait";
 import type { Conversation, ConversationSide } from "@/data/conversations";
 import { associatedCare, type SharedCare } from "@/data/messenger";
 import { findSitter, sitterNameFor } from "@/data/repository";
@@ -8,7 +9,6 @@ import type { CareType, DateRange, SharedPet } from "@/data/types";
 import type { AppLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import type { DemoState } from "@/state/demo/reducer";
-import { initialsOf } from "@/utils/format";
 
 /* Who a conversation is with, and what it is about, read from what is
    stored: the sitter's public name and photo, the owner's public name (an
@@ -61,11 +61,7 @@ export function DualAvatar({
 }) {
   return (
     <span aria-hidden="true" className={cn("convo-avatar", className)} style={{ ["--avatar" as string]: size }}>
-      {party.photoUrl ? (
-        <img src={party.photoUrl} alt="" draggable={false} className="convo-avatar-face" />
-      ) : (
-        <span className="convo-avatar-face">{initialsOf(party.name)}</span>
-      )}
+      <PersonPortrait name={party.name} photoUrl={party.photoUrl} className="size-full" />
       {pet && (
         <span className="convo-avatar-pet">
           <AnimalPicture species={pet.species} petId={pet.id} sizes="32px" className="object-cover" />

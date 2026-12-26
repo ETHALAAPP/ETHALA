@@ -1,3 +1,4 @@
+import PersonPortrait from "@/components/shared/PersonPortrait";
 import { Xmark } from "@/components/icons/symbols";
 import { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useRef, useState } from "react";
@@ -248,9 +249,7 @@ export function StepAbout() {
           shape="circle"
           required
           placeholder={
-            <span className="flex size-full items-center justify-center bg-primary-soft text-h1 font-semibold text-foreground">
-              {(profile?.publicName.trim().charAt(0) || "·").toUpperCase()}
-            </span>
+            <PersonPortrait name={profile?.publicName ?? ""} className="size-full" />
           }
         />
         {/* Required to activate the profile, and distinct from the identity

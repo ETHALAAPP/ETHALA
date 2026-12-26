@@ -1,0 +1,23 @@
+/* A person without a photograph (PersonPortrait.tsx): the space's carved
+   zellige under a pale ground, one star behind the initials. Plain layers and
+   no blending: the stacked cards move these. */
+.person-portrait {
+  --tile: var(--zellige-owner);
+  display: grid;
+  overflow: hidden;
+  place-items: center;
+  container-type: inline-size;
+  border-radius: 50%;
+  background:
+    linear-gradient(hsl(var(--ground) / var(--person-veil)), hsl(var(--ground) / var(--person-veil))),
+    var(--tile) center / 118% 118%,
+    hsl(var(--ground));
+  /* Set down on a ground of its own colour, it keeps an edge. */
+  box-shadow: 0 0 0 2px hsl(var(--card));
+  color: hsl(var(--primary));
+}
+.person-portrait > span { font-size: 27cqi; font-weight: 600; line-height: 1; }
+.person-portrait[data-tone="0"] { --ground: var(--person-1); }
+.person-portrait[data-tone="1"] { --ground: var(--person-2); --tile: var(--zellige-sitter); }
+.person-portrait[data-tone="2"] { --ground: var(--person-3); --tile: var(--zellige-sitter); }
+.person-portrait[data-tone="3"] { --ground: var(--person-4); }

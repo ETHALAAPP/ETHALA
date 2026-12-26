@@ -5,6 +5,7 @@ import { EMPTY_CRITERIA, activeCriteriaCount, criteriaToParams, filterCount, nee
 import { repeatPath } from "@/data/request-draft";
 import { INITIAL_STATE, reducer, stateFromRaw } from "@/state/demo/reducer";
 import { quickRanges } from "@/utils/dates";
+import { portraitTone } from "@/utils/format";
 
 test("a heart is set to the state asked for, once, and leaves with a block", () => {
   let state = reducer(INITIAL_STATE, { type: "setFavoriteSitter", id: "a", on: true });
@@ -45,4 +46,13 @@ test("stored hearts are read as untrusted: whole ids, each once, and none by def
   assert.deepEqual(read(["a", 3, "a", null, "b"]), ["a", "b"]);
   assert.deepEqual(read("a"), []);
   assert.deepEqual(read(undefined), []);
+});
+
+test("a person keeps one portrait ground, on their own account as in others' lists", () => {
+  assert.equal(portraitTone("Lina Kaci"), portraitTone("Lina K."));
+  assert.equal(portraitTone(" lina  k "), portraitTone("Lina K."));
+  assert.notEqual(portraitTone("Amina B."), portraitTone("Yasmine T."));
+  const tones = ["Amina B.", "Karim B.", "Sarah M.", "Youcef H.", "Nadia L.", "Yasmine T.", "Lyna R.", "Mehdi S.", "أمينة ب"].map(portraitTone);
+  assert.equal(new Set(tones).size, 4, String(tones));
+  assert.ok([0, 1, 2, 3].includes(portraitTone("")));
 });

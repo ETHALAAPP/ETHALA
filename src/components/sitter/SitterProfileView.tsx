@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import PersonPortrait from "@/components/shared/PersonPortrait";
 import RatingStar from "@/components/shared/RatingStar";
 import { BubbleLeft, Mappin } from "@/components/icons/symbols";
 import { summarise } from "@/data/reviews";
@@ -21,7 +22,7 @@ import { useAction } from "@/hooks/use-action";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import { useDemo } from "@/state/demo/context";
 import { cn } from "@/lib/utils";
-import { formatDZD, formatList, initialsOf } from "@/utils/format";
+import { formatDZD, formatList } from "@/utils/format";
 
 /**
  * The public sitter profile — ONE component.
@@ -126,21 +127,8 @@ export default function SitterProfileView({
       {/* --------------------------------------------------------- profile */}
       <header className="pb-7 md:pb-8">
         <div className="flex items-center gap-4">
-          {/* The sitter's own photograph when they added one — theirs to
-              publish; otherwise the terracotta monogram. Never a stock
-              portrait (§21, §40). */}
-          {sitter.photoUrl ? (
-            <img data-shared="portrait" src={sitter.photoUrl} alt="" className="sitter-portrait" />
-          ) : (
-            sitter.publicName && (
-              <span
-                aria-hidden="true"
-                data-shared="portrait"
-                className="sitter-portrait grid place-items-center bg-primary-soft font-semibold text-primary"
-              >
-                {initialsOf(sitter.publicName)}
-              </span>
-            )
+          {(sitter.photoUrl || sitter.publicName) && (
+            <PersonPortrait shared name={sitter.publicName} photoUrl={sitter.photoUrl} className="sitter-portrait" />
           )}
           <div className="min-w-0">
             <Heading data-shared="name" className={cn("text-balance font-semibold text-foreground", headingLevel === "h1" ? "text-h1" : "text-title")}>

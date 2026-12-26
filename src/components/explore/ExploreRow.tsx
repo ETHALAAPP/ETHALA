@@ -1,4 +1,5 @@
 import { forwardRef } from "react";
+import PersonPortrait from "@/components/shared/PersonPortrait";
 import RatingStar from "@/components/shared/RatingStar";
 import { Mappin } from "@/components/icons/symbols";
 import { useCardHover } from "@/hooks/use-card-hover";
@@ -16,7 +17,7 @@ import { localized, type CareType } from "@/data/types";
 import { useAppLocale } from "@/hooks/use-locale";
 
 import { FoodBadge, ServiceBadges } from "./SitterBadges";
-import { initialsOf, usePlaceLabel } from "./explore-format";
+import { usePlaceLabel } from "./explore-format";
 
 
 
@@ -64,13 +65,7 @@ const ExploreRow = forwardRef<HTMLLIElement, {
       <article className="sitter-sheet card-face" data-selected={selected || undefined}>
         <span className="card-shine" aria-hidden="true"><span><i /></span></span>
         <div className="sitter-identity">
-          {sitter.photoUrl ? (
-            <img src={sitter.photoUrl} alt="" loading="lazy" data-shared="portrait" className="sitter-portrait" />
-          ) : (
-            <span aria-hidden="true" data-shared="portrait" className="sitter-portrait grid place-items-center bg-primary-soft font-semibold text-primary">
-              {initialsOf(sitter.publicName)}
-            </span>
-          )}
+          <PersonPortrait shared lazy name={sitter.publicName} photoUrl={sitter.photoUrl} className="sitter-portrait" />
           <div className="min-w-0 max-w-full">
             <h2 data-shared="name" className="text-title font-semibold">
               <button type="button" aria-pressed={selected} onClick={() => onSelect(sitter.id)}

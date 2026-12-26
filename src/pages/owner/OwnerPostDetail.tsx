@@ -1,3 +1,4 @@
+import PersonPortrait from "@/components/shared/PersonPortrait";
 import AskAgain from "@/components/request/AskAgain";
 import { BubbleLeft } from "@/components/icons/symbols";
 import { DetailBack, DetailFrame, RequestSheet, SHEET_SECTION, type EmbeddedDetail } from "@/components/requests/RequestDetail";
@@ -45,7 +46,7 @@ import { useAppLocale } from "@/hooks/use-locale";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
 import { formatDate, formatRelativeTime, toISODate, today } from "@/utils/dates";
-import { formatDZD, initialsOf, isolate } from "@/utils/format";
+import { formatDZD, isolate } from "@/utils/format";
 
 /**
  * One of the owner's PUBLISHED requests, as a tracking space (ETHALA 1.0
@@ -442,13 +443,7 @@ function ProposalCard({
   return (
     <li className="py-6 first:pt-2 last:pb-0">
       <div className="flex items-center gap-3">
-        {sitter?.photoUrl ? (
-          <img src={sitter.photoUrl} alt="" className="size-portrait-row shrink-0 rounded-full object-cover" />
-        ) : (
-          <span aria-hidden="true" className="flex size-portrait-row shrink-0 items-center justify-center rounded-full bg-primary-soft text-title font-semibold text-primary">
-            {initialsOf(name)}
-          </span>
-        )}
+        <PersonPortrait name={name} photoUrl={sitter?.photoUrl} className="size-portrait-row shrink-0" />
         <div className="min-w-0 flex-1">
           <p className="break-words font-semibold text-foreground">
             <bdi>{name}</bdi>

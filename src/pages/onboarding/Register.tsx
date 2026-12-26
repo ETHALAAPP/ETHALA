@@ -1,3 +1,4 @@
+import PersonPortrait from "@/components/shared/PersonPortrait";
 import { Eye, PersonCropCircle } from "@/components/icons/symbols";
 import { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useEffect, useRef, useState } from "react";
@@ -550,9 +551,7 @@ export function RegisterStepScreen() {
               shape="circle"
               onChange={(photo) => setDraft((d) => ({ ...d, photo: photo ?? "" }))}
               placeholder={
-                <span className="flex size-full items-center justify-center bg-primary-soft text-h1 font-semibold text-foreground">
-                  {(draft.firstName.trim().charAt(0) || "·").toUpperCase()}
-                </span>
+                <PersonPortrait name={`${draft.firstName} ${draft.lastName}`} className="size-full" />
               }
             />
           )}
@@ -615,13 +614,7 @@ export function Login() {
       >
         {account ? (
           <div className="surface flex items-center gap-4 p-4">
-            {account.photoUrl ? (
-              <img src={account.photoUrl} alt="" className="size-portrait-card shrink-0 rounded-full object-cover" />
-            ) : (
-              <span aria-hidden="true" className="flex size-portrait-card shrink-0 items-center justify-center rounded-full bg-primary-soft text-title font-semibold text-foreground">
-                {account.firstName.charAt(0).toUpperCase()}
-              </span>
-            )}
+            <PersonPortrait name={`${account.firstName} ${account.lastName}`} photoUrl={account.photoUrl} className="size-portrait-card shrink-0" />
             <div className="min-w-0">
               <p className="font-semibold text-foreground">
                 <bdi>

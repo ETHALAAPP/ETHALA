@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link, Navigate } from "react-router-dom";
+import PersonPortrait from "@/components/shared/PersonPortrait";
 import { PageHead } from "@/components/layout/deck/pane";
 import { CalendarX } from "lucide-react";
 import type { ReactNode } from "react";
@@ -65,16 +66,7 @@ export default function Account() {
 
   const identity = account && (
     <section aria-label={t("account.identity.title")} className="surface flex items-center gap-4 p-4">
-      {account.photoUrl ? (
-        <img src={account.photoUrl} alt="" className="size-portrait-card shrink-0 rounded-full object-cover" />
-      ) : (
-        <span
-          aria-hidden="true"
-          className="flex size-portrait-card shrink-0 items-center justify-center rounded-full bg-primary-soft text-h1 font-semibold text-primary"
-        >
-          {account.firstName.charAt(0).toUpperCase()}
-        </span>
-      )}
+      <PersonPortrait name={`${account.firstName} ${account.lastName}`} photoUrl={account.photoUrl} className="size-portrait-card shrink-0" />
       <span className="min-w-0 flex-1">
         <bdi className="block break-words text-name font-semibold text-foreground">
           {account.firstName} {account.lastName}

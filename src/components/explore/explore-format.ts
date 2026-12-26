@@ -6,7 +6,6 @@ import type { Proximity } from "@/data/criteria";
 import { pointWilaya, type LocationPoint } from "@/data/location";
 import { useAppLocale } from "@/hooks/use-locale";
 
-export { initialsOf } from "@/utils/format";
 
 /** A place, the same words in both spaces. Cards show the wilaya first;
     compact labels (a pin) prefer the commune. */

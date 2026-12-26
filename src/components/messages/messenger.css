@@ -104,20 +104,6 @@
 /* The head of a phone's conversation is a bar: the picture stays inside it. */
 @media (max-width: 1023.98px) { .convo-avatar.convo-avatar-bar { --avatar: 2.75rem !important; } }
 .convo-avatar { position: relative; flex-shrink: 0; width: var(--avatar, 3.25rem); height: var(--avatar, 3.25rem); }
-.convo-avatar-face {
-  display: flex;
-  width: 100%;
-  height: 100%;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border-radius: 999px;
-  background: hsl(var(--primary-soft));
-  color: hsl(var(--primary));
-  font-weight: 600;
-  font-size: calc(var(--avatar, 3.25rem) * .34);
-  object-fit: cover;
-}
 .convo-avatar-pet {
   position: absolute;
   inset-inline-end: -.25rem;

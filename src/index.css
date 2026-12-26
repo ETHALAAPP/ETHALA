@@ -169,6 +169,11 @@
 
     /* Roles that read a colour above. */
     --art-ground: var(--owner-ground);  /* the tile an animal's picture stands on */
+    --person-1: var(--owner-ground);    /* a person without a photo: one of four */
+    --person-2: var(--sitter-ground);
+    --person-3: var(--luminous);
+    --person-4: var(--warning-soft);
+    --person-veil: .5;                  /* that ground over its zellige */
     --raised: var(--card);              /* a control that stands off its surface */
     --raised-hover: var(--secondary);
     --veil: .22;                        /* the black over a screen under a sheet */
@@ -258,6 +263,11 @@
     --info-foreground: 175.4 76.5% 6.7%;
 
     --art-ground: 30 24.4% 17.6%;        /* #382D22 lighter than its surface, never a hole in it */
+    --person-1: var(--art-ground);
+    --person-2: var(--success-soft);
+    --person-3: var(--primary-soft);
+    --person-4: var(--secondary-hover);
+    --person-veil: .8;
     --raised: var(--secondary);
     --raised-hover: var(--secondary-hover);
     --veil: .56;
