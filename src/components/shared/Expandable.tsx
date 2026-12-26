@@ -28,7 +28,7 @@ export default function Expandable({ label, line, children, defaultOpen = false,
         onClick={() => setOpen((v) => !v)}
         className={cn(
           "flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 border-transparent px-4 py-3 text-start transition-colors duration-150 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
-          surface ? "bg-card shadow-pill hover:bg-secondary" : "bg-secondary hover:bg-secondary/80",
+          surface ? "bg-raised shadow-pill hover:bg-raised-hover" : "bg-secondary hover:bg-secondary/80",
         )}
       >
         <span className="min-w-0 flex-1">

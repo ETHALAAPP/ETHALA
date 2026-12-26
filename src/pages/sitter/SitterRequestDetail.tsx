@@ -187,7 +187,8 @@ export default function SitterRequestDetail({ embedded }: { embedded: EmbeddedDe
               <p className="text-sm text-muted-foreground">{t("sitterRequests.expiredNote")}</p>
             ) : request.status === "pending" ? (
               <>
-                {waitingForOwner && <p className="text-sm font-medium text-foreground">{t("clarify.waitingOwner")}</p>}
+                {/* Said once: here, or in the step beside the sheet. */}
+                {!wide && waitingForOwner && <p className="text-sm font-medium text-foreground">{t("clarify.waitingOwner")}</p>}
                 {!wide && !asking && (
                   <Button ref={askRef} type="button" variant="outline" onClick={() => setAsking(true)}>
                     {t("clarify.ask")}
@@ -204,7 +205,7 @@ export default function SitterRequestDetail({ embedded }: { embedded: EmbeddedDe
                     answered.current = false;
                   }
                 }}
-                className="max-w-[64ch] rounded-xl bg-card p-4 text-base leading-relaxed text-muted-foreground shadow-card focus:outline-none"
+                className="max-w-[64ch] rounded-xl bg-secondary p-4 text-base leading-relaxed text-foreground focus:outline-none"
               >
                 {confirmedOn ?? t(`sitterRequests.answered.${request.status}`)}
               </p>
@@ -227,7 +228,7 @@ export default function SitterRequestDetail({ embedded }: { embedded: EmbeddedDe
           hints={{
             accepted: request.status !== "pending" ? null : (
               <>
-                {waitingForOwner && <p className={cn(wide && "mb-4")}>{t("clarify.waitingOwner")}</p>}
+                {wide && waitingForOwner && <p className="mb-4">{t("clarify.waitingOwner")}</p>}
                 {wide && decision}
               </>
             ),

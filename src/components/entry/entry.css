@@ -77,8 +77,8 @@
   padding: clamp(28px, 3vw, 44px);
   border-radius: var(--corner-sheet);
 }
-.entry-chapter--owner { grid-column: 1 / span 9; background: hsl(var(--owner-ground)); }
-.entry-chapter--sitter { grid-column: 4 / span 9; background: hsl(var(--sitter-ground)); }
+.entry-chapter--owner { grid-column: 1 / span 9; background: hsl(var(--owner-card)); }
+.entry-chapter--sitter { grid-column: 4 / span 9; background: hsl(var(--sitter-card)); }
 /* The copy is an opaque block of its chapter's ground, above the picture. */
 .entry-ch-copy {
   position: relative;
@@ -209,15 +209,15 @@
 :is(a, button).entry-compact-hit:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 3px; }
 .entry-compact-face {
   /* Each card is the ground of its space, and lights up as on /welcome. */
-  --surface: hsl(var(--owner-ground));
-  --hover-surface: hsl(var(--highlight-soft));
+  --surface: hsl(var(--owner-card));
+  --hover-surface: hsl(var(--owner-lit));
   display: flex;
   flex-direction: column;
   height: 100%;
   padding: 10px 12px 12px;
   border-radius: inherit;
 }
-.entry-chapter--sitter .entry-compact-face { --surface: hsl(var(--sitter-ground)); --hover-surface: hsl(var(--luminous)); }
+.entry-chapter--sitter .entry-compact-face { --surface: hsl(var(--sitter-card)); --hover-surface: hsl(var(--sitter-lit)); }
 .entry-chapter[data-current] .entry-compact-face { box-shadow: inset 0 0 0 2px hsl(var(--primary)); }
 .entry-compact-art {
   display: block;

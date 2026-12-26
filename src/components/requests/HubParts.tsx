@@ -1,3 +1,4 @@
+import SearchField from "@/components/shared/SearchField";
 import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
@@ -89,36 +90,7 @@ export function CardGrid({ children }: { children: ReactNode }) {
 }
 
 export function HubSearch({ value, onChange, label }: { value: string; onChange: (value: string) => void; label: string }) {
-  const { t } = useTranslation();
-  const id = useId();
-  return (
-    <div role="search" className="hub-search">
-      <label htmlFor={id} className="sr-only">
-        {label}
-      </label>
-      <Magnifyingglass className="hub-search-icon size-5" aria-hidden="true" />
-      <Input
-        id={id}
-        type="search"
-        value={value}
-        placeholder={label}
-        autoComplete="off"
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Escape" && value) {
-            e.preventDefault();
-            onChange("");
-          }
-        }}
-      />
-      {value && (
-        <Button type="button" variant="ghost" size="icon" className="hub-search-clear" onClick={() => onChange("")}>
-          <Xmark aria-hidden="true" />
-          <span className="sr-only">{t("requestsHub.search.clear")}</span>
-        </Button>
-      )}
-    </div>
-  );
+  return <SearchField on="ground" value={value} onChange={onChange} label={label} />;
 }
 
 export function NoResults({ query }: { query: string }) {

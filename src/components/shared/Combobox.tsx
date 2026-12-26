@@ -9,6 +9,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
+import { useField, type FieldVariant } from "@/components/ui/field-variant";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
@@ -57,6 +58,7 @@ export default function Combobox({
       imported so this component stays a generic control and the geography
       module keeps its own normalisation rules. */
   fold,
+  variant,
   className,
 }: {
   id?: string;
@@ -72,9 +74,11 @@ export default function Combobox({
   emptyLabel: string;
   disabled?: boolean;
   fold: (value: string) => string;
+  variant?: FieldVariant;
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const field = useField(variant);
   const selected = options.find((o) => o.value === value) ?? null;
 
   return (
@@ -94,10 +98,7 @@ export default function Combobox({
           aria-invalid={invalid || undefined}
           disabled={disabled}
           className={cn(
-            "flex min-h-12 w-full items-center justify-between gap-2 rounded-md border border-input bg-card px-4 py-2.5 text-start text-base",
-            "transition-[box-shadow,border-color,background-color] duration-150 hover:bg-secondary",
-            "focus-visible:border-primary focus-visible:shadow-[inset_0_0_0_1px_hsl(var(--primary))] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15",
-            "aria-[invalid=true]:border-destructive disabled:cursor-not-allowed disabled:border-border disabled:bg-disabled disabled:text-disabled-foreground disabled:hover:bg-disabled",
+            field,
             className,
           )}
         >

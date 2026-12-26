@@ -236,7 +236,7 @@ export async function pickDates(scope, start, end = null) {
     for (let i = 0; i < 24 && !(await day.count()); i++) {
       const first = await scope.locator("button[data-iso]").first().getAttribute("data-iso");
       await scope.locator(`[data-month="${iso < first ? "previous" : "next"}"]`).click();
-      await scope.page().waitForTimeout(60);
+      await (scope.page?.() ?? scope).waitForTimeout(60);
     }
     await day.click();
   };

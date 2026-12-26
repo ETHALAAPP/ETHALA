@@ -45,7 +45,9 @@
     "languageCurrent": "Language: {{name}}",
     "optional": "optional",
     "cancel": "Cancel",
-    "chooseDay": "Choose"
+    "chooseDay": "Choose",
+    "clearSearch": "Clear search",
+    "writeHere": "Write here…"
   },
   "nav": {
     "home": "Home",
@@ -332,11 +334,9 @@
       "add": "Add this period"
     },
     "preview": {
-      "title": "This is what owners will see",
       "edit": "Edit my profile"
     },
     "published": {
-      "requests": "View my requests",
       "viewProfile": "View my profile"
     },
     "sanitary": {
@@ -878,8 +878,7 @@
     "preferences": {
       "a11yTitle": "Accessibility",
       "reduceMotion": "Reduce motion",
-      "reduceMotionLine": "Removes the interface's animations, on top of your device setting.",
-      "appearanceNote": "ETHALA has one appearance (light) for now: a dark mode will be offered only once every screen supports it."
+      "reduceMotionLine": "Removes the interface's animations, on top of your device setting."
     },
     "location": {
       "areaTitle": "Your area",
@@ -1783,7 +1782,6 @@
     }
   },
   "propose": {
-    "title": "Propose my services",
     "intro": "{{name}} will see your proposal and decide freely.",
     "messageLabel": "A message (optional)",
     "messageHelp": "Your experience with this kind of animal, a question about the needs…",
@@ -1888,7 +1886,6 @@
     },
     "search": {
       "label": "Search an animal, a person, a care",
-      "clear": "Clear search",
       "none": "No request matches “{{query}}”."
     },
     "drafts": {
@@ -2588,7 +2585,6 @@
       "afterBody": "You can complete your profile while the application is pending. You can activate it once the application is approved and the profile is complete."
     },
     "preview": {
-      "intro": "This is what owners will see if your application is approved and your profile activated.",
       "back": "Back to my application",
       "notPublic": "This profile is not public: nobody but you and the review team sees it for now.",
       "live": "This is what owners see."
@@ -3067,7 +3063,6 @@
     "search": {
       "label": "Search conversations",
       "placeholder": "Person, animal or message",
-      "clear": "Clear search",
       "conversations": "Conversations",
       "messages_one": "{{count}} message",
       "messages_other": "{{count}} messages",
@@ -3170,6 +3165,18 @@
         "read": "the file could not be read.",
         "size": "the file is over 10 MB."
       }
+    }
+  },
+  "theme": {
+    "dark": "Dark mode",
+    "onLine": "On. Tap to go back to light.",
+    "offLine": "Off. Tap to lower the light.",
+    "title": "Appearance",
+    "note": "Kept on this device.",
+    "choice": {
+      "light": "Light",
+      "dark": "Dark",
+      "auto": "Same as the device"
     }
   }
 }

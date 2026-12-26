@@ -53,7 +53,7 @@ export function CareStrip({
     const record = care.kind === "request" ? care.request : care.post;
     return (
       <section aria-label={t("messenger.care.title")} className={cn("care-strip", className)}>
-        <AnimalPicture species={record.pet.species} petId={record.pet.id} sizes="40px" className="size-10 shrink-0 rounded-[28%]" />
+        <AnimalPicture species={record.pet.species} petId={record.pet.id} sizes="56px" className="size-portrait-note shrink-0 rounded-[16%]" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-foreground">
             <bdi>{record.pet.name}</bdi>
@@ -79,9 +79,9 @@ export function CareStrip({
     return (
       <section aria-label={t("messages.thread.contextTitle")} className={cn("care-strip", className)}>
         {pet ? (
-          <AnimalPicture species={pet.species} petId={pet.id} sizes="40px" className="size-10 shrink-0 rounded-[28%]" />
+          <AnimalPicture species={pet.species} petId={pet.id} sizes="56px" className="size-portrait-note shrink-0 rounded-[16%]" />
         ) : (
-          <span aria-hidden="true" className="size-10 shrink-0 rounded-[28%] bg-card" />
+          <span aria-hidden="true" className="size-portrait-note shrink-0 rounded-[16%] bg-card" />
         )}
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-foreground">
@@ -138,7 +138,7 @@ export function CareOption({ item, side, selected, onSelect }: { item: SharedCar
   const record = item.kind === "request" ? item.request : item.post;
   const body = (
     <>
-      <AnimalPicture species={record.pet.species} petId={record.pet.id} sizes="40px" className="size-10 shrink-0 rounded-[28%]" />
+      <AnimalPicture species={record.pet.species} petId={record.pet.id} sizes="56px" className="size-portrait-note shrink-0 rounded-[16%]" />
       <span className="min-w-0 flex-1 text-start">
         <span className="block truncate text-sm font-semibold text-foreground">
           <bdi>{record.pet.name}</bdi> · {t(`care.${record.careType}`)}

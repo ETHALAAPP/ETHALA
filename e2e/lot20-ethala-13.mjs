@@ -119,7 +119,9 @@ check("both application steps are complete", t.includes("Both application steps 
 
 await page.getByRole("link", { name: "Review and send" }).click();
 await page.waitForURL(/\/apply\/submit/);
-t = await text(page);
+/* Updated in ETHALA 2.0: the application's steps open in a panel over the hub. */
+await page.getByText("While you wait").waitFor();
+t = await body(page);
 check("the submit screen explains profile completion while waiting", t.includes("While you wait") && t.includes("once the application is approved and the profile is complete"));
 check("no publish-on-approval consent remains", !/Publish my profile automatically/.test(t));
 for (const ack of ["I confirm that the information", "I commit to caring for animals", "I have read how my information is used"]) {
@@ -256,7 +258,7 @@ for (const lang of ["fr", "ar"]) {
   await page.goto(`${BASE}/sitter/profile`);
   const duration = await page
     .getByRole("progressbar", { name: "Application progress" })
-    .locator("span > span")
+    .locator("span")
     .first()
     .evaluate((el) => getComputedStyle(el).transitionDuration);
   check("reduced motion: the meter fill does not animate", parseFloat(duration) < 0.001, duration);

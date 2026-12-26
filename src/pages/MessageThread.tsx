@@ -1,3 +1,4 @@
+import SearchField from "@/components/shared/SearchField";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
@@ -584,7 +585,7 @@ function ThreadHead({
   const Heading = level === 1 ? "h1" : "h2";
   return (
     <>
-      <DualAvatar party={model.party} pet={model.topic.pet} size="2.75rem" />
+      <DualAvatar party={model.party} pet={model.topic.pet} size="var(--portrait-note)" className="convo-avatar-bar" />
       <div className="min-w-0 flex-1">
         {/* The full screen's h1 sits in its top bar, outside <main>: marked so
             the shell still focuses it on arrival (Layout). */}
@@ -616,30 +617,27 @@ function ThreadSearchBar({ view }: { view: ThreadView }) {
   if (!view.searchOpen) return null;
   const count = view.matches.length;
   return (
-    <div role="search" className="container flex shrink-0 items-center gap-2 pb-2 pt-1 lg:px-5">
-      <div className="relative min-w-0 flex-1">
-        <Magnifyingglass aria-hidden="true" className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <input
-          ref={inputRef}
-          type="search"
-          value={view.query}
-          onChange={(e) => view.changeQuery(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              view.step(e.shiftKey ? 1 : -1);
-            }
-            if (e.key === "Escape") {
-              e.preventDefault();
-              view.closeSearch();
-            }
-          }}
-          aria-label={t("messenger.thread.searchLabel")}
-          aria-describedby="thread-search-count"
-          placeholder={t("messenger.thread.searchPlaceholder")}
-          className="h-11 w-full rounded-full bg-secondary pe-3 ps-10 text-[1rem] text-foreground outline-none placeholder:text-muted-foreground focus-visible:shadow-[inset_0_0_0_1.5px_hsl(var(--primary)),0_0_0_3px_hsl(var(--ring)/0.35)] [&::-webkit-search-cancel-button]:hidden"
-        />
-      </div>
+    <div className="container flex shrink-0 items-center gap-2 pb-2 pt-1 lg:px-5">
+      <SearchField
+        ref={inputRef}
+        className="min-w-0 flex-1"
+        value={view.query}
+        onChange={view.changeQuery}
+        clearable={false}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            view.step(e.shiftKey ? 1 : -1);
+          }
+          if (e.key === "Escape") {
+            e.preventDefault();
+            view.closeSearch();
+          }
+        }}
+        label={t("messenger.thread.searchLabel")}
+        placeholder={t("messenger.thread.searchPlaceholder")}
+        describedBy="thread-search-count"
+      />
       <span id="thread-search-count" role="status" className="shrink-0 text-caption tabular-nums text-muted-foreground">
         {view.query.trim() ? (count ? t("messenger.thread.matchPosition", { index: view.matchIndex + 1, count }) : t("messenger.thread.noMatch")) : ""}
       </span>

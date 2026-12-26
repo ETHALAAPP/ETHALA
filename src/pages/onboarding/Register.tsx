@@ -24,7 +24,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { AffixInput, Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { LOGIN_PATH, REGISTER_PATH, JOURNEY_START, afterSignInPath, hasSession, workspaceHome } from "@/data/navigation";
 import { publicNameOf } from "@/data/publications";
@@ -472,34 +472,27 @@ export function RegisterStepScreen() {
           {step === "phone" && (
             <FieldShell label={t("register.phone.label")} help={t("register.phone.help")} error={error}>
               {({ id, describedBy, invalid }) => (
-                <div className="flex items-stretch gap-2">
-                  <span
-                    aria-hidden="true"
-                    className="inline-flex h-11 shrink-0 items-center rounded-md bg-secondary px-3 text-sm font-medium text-foreground"
-                  >
-                    <bdi>{PHONE_PREFIX}</bdi>
-                  </span>
-                  <Input
-                    id={id}
-                    ref={phoneRef}
-                    data-valid={stepDone("phone", draft)}
-                    onBlur={() => setError(stepDone("phone", draft) ? undefined : t("request.phone.invalid"))}
-                    type="tel"
-                    inputMode="numeric"
-                    dir="ltr"
-                    value={draft.phone}
-                    autoComplete="tel-national"
-                    placeholder="5XX XX XX XX"
-                    aria-describedby={describedBy}
-                    aria-invalid={invalid || undefined}
-                    onChange={(e) => {
-                      const value = e.target.value;
-                      /* A new number means a new code. */
-                      setDraft((d) => ({ ...d, phone: value, code: "" }));
-                      if (error || !value.trim()) setError(DIGITS.test(value.replace(/\s+/g, "")) ? undefined : t("request.phone.invalid"));
-                    }}
-                  />
-                </div>
+                <AffixInput
+                  start={PHONE_PREFIX}
+                  id={id}
+                  ref={phoneRef}
+                  data-valid={stepDone("phone", draft)}
+                  onBlur={() => setError(stepDone("phone", draft) ? undefined : t("request.phone.invalid"))}
+                  type="tel"
+                  inputMode="numeric"
+                  dir="ltr"
+                  value={draft.phone}
+                  autoComplete="tel-national"
+                  placeholder="5XX XX XX XX"
+                  aria-describedby={describedBy}
+                  aria-invalid={invalid || undefined}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    /* A new number means a new code. */
+                    setDraft((d) => ({ ...d, phone: value, code: "" }));
+                    if (error || !value.trim()) setError(DIGITS.test(value.replace(/\s+/g, "")) ? undefined : t("request.phone.invalid"));
+                  }}
+                />
               )}
             </FieldShell>
           )}
@@ -510,7 +503,7 @@ export function RegisterStepScreen() {
                 <p id="register-code-label" className="text-ui font-medium text-foreground">
                   {t("register.code.label", { phone: `${PHONE_PREFIX} ${draft.phone.replace(/\s+/g, "")}` })}
                 </p>
-                <div dir="ltr" className="mt-3 flex justify-start rtl:justify-end">
+                <div dir="ltr" className="mt-3 max-w-[21rem] rtl:ms-auto">
                   <InputOTP
                     maxLength={6}
                     aria-invalid={!!error}
@@ -528,7 +521,7 @@ export function RegisterStepScreen() {
                   >
                     <InputOTPGroup>
                       {Array.from({ length: 6 }, (_, i) => (
-                        <InputOTPSlot key={i} index={i} className="size-12 text-title" />
+                        <InputOTPSlot key={i} index={i} />
                       ))}
                     </InputOTPGroup>
                   </InputOTP>
@@ -622,9 +615,9 @@ export function Login() {
         {account ? (
           <div className="surface flex items-center gap-4 p-4">
             {account.photoUrl ? (
-              <img src={account.photoUrl} alt="" className="size-14 rounded-full object-cover" />
+              <img src={account.photoUrl} alt="" className="size-portrait-card shrink-0 rounded-full object-cover" />
             ) : (
-              <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-full bg-primary-soft text-title font-semibold text-foreground">
+              <span aria-hidden="true" className="flex size-portrait-card shrink-0 items-center justify-center rounded-full bg-primary-soft text-title font-semibold text-foreground">
                 {account.firstName.charAt(0).toUpperCase()}
               </span>
             )}

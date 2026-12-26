@@ -24,7 +24,7 @@ const inFirstScreen = (locator) =>
   check("accepted animals are visible without opening details", await main.getByText("Accepts dogs").first().isVisible() && await main.getByRole("heading", { name: "Animals accepted" }).isVisible());
   /* 1.0: the service asked for is on the first screen, and its price with
      its unit rides in the pinned action bar beside « Request care ». */
-  const bar = page.locator(".fixed").filter({ has: page.getByRole("link", { name: "Request care" }) });
+  const bar = page.locator(".profile-actions").filter({ has: page.getByRole("link", { name: "Request care" }) });
   check("first screen: the service asked for", await inFirstScreen(main.getByText("Boarding at the sitter's home", { exact: true }).first()));
   check("first screen: its price and unit, in the pinned action bar", (await inFirstScreen(bar.getByText(/DZD\s?1,200/))) && /per night/.test(await bar.innerText()));
   check("the action bar also opens a message", (await bar.getByRole("link", { name: /Amina B\./ }).count()) === 1);
@@ -45,7 +45,7 @@ const inFirstScreen = (locator) =>
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await page.waitForTimeout(200);
   const clear = await page.evaluate(() => {
-    const bar = document.querySelector("main .fixed > div")?.getBoundingClientRect();
+    const bar = document.querySelector(".profile-actions > div")?.getBoundingClientRect();
     const items = [...document.querySelectorAll("main article *")].filter((e) => e.getBoundingClientRect().height > 0);
     return bar ? Math.max(...items.map((e) => e.getBoundingClientRect().bottom)) <= bar.top : false;
   });
@@ -63,7 +63,9 @@ const inFirstScreen = (locator) =>
   const { page, context } = await open({ state: seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: true }, sitter: draft }) });
   await page.goto(`${BASE}/sitter/preview`);
   await page.waitForSelector("h1");
-  const text = clean(await page.locator("main").innerText());
+  /* Updated in ETHALA 2.0: the preview is a panel over the sitter's profile. */
+  await page.locator("[data-side-panel]").waitFor();
+  const text = clean(await page.locator("[data-side-panel]").innerText());
   check("preview shows the same 'at a glance' facts", text.includes("Animals accepted") && text.includes("Services and rates") && /DZD\s?900\s*\/night/.test(text));
   check("own profile carries no example marker", !text.includes("This person does not exist"));
   await context.close();

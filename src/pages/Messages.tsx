@@ -8,7 +8,6 @@ import emptyArt from "@/assets/illustrations/messages/messages-empty.webp";
 import ConversationList from "@/components/messages/ConversationList";
 import "@/components/messages/messenger.css";
 import EmptyState from "@/components/shared/EmptyState";
-import { BubbleLeft } from "@/components/icons/symbols";
 import { Button } from "@/components/ui/button";
 import type { ConversationSide } from "@/data/conversations";
 import { MESSAGES_PATH, NOTIFICATIONS_PATH } from "@/data/navigation";
@@ -35,7 +34,7 @@ import MessageThread, { ConversationWorkspace } from "./MessageThread";
  *
  * Without any conversation, no columns: the illustration on the ground,
  * centred, with the one action that starts one. With conversations and none
- * chosen, a quiet line in the conversation's place — nothing opens by
+ * chosen, the same picture in the conversation's place — nothing opens by
  * itself, since opening marks a conversation read for this space.
  */
 export default function Messages() {
@@ -99,7 +98,7 @@ export default function Messages() {
             <ConversationWorkspace key={paneKey} hub={hub} onHub={setHub} />
           ) : (
             <div className="messenger-thread messenger-ground items-center justify-center overflow-y-auto p-8 text-center">
-              <EmptyState headingLevel="p" icon={BubbleLeft} title={t("messages.pane.title")} body={t("messages.pane.body")} />
+              <EmptyState headingLevel="p" stacked art={MESSAGES_ART} title={t("messages.pane.title")} body={t("messages.pane.body")} />
             </div>
           )}
         </div>

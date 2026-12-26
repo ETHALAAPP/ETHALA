@@ -16,6 +16,7 @@ import WelcomeCards from "@/components/entry/WelcomeCards";
 import WelcomeFooter from "@/components/entry/WelcomeFooter";
 import WelcomePaws from "@/components/entry/WelcomePaws";
 import BrandMark from "@/components/shared/BrandMark";
+import { ThemeToggle } from "@/components/shared/ThemeControls";
 import LanguageSwitcher from "@/components/shared/LanguageSwitcher";
 import { LOGIN_PATH, afterSignInPath, entryChoicePath, hasSession } from "@/data/navigation";
 import { useDemo } from "@/state/demo/context";
@@ -66,6 +67,7 @@ export default function Welcome() {
           <div className="welcome-actions">
             <Link className="welcome-login" to={LOGIN_PATH}>{t("welcome.signIn")}</Link>
             <LanguageSwitcher withCode className="bg-transparent text-primary shadow-none hover:bg-primary-soft" />
+            <ThemeToggle className="text-primary hover:bg-primary-soft" />
           </div>
         </header>
         <main>

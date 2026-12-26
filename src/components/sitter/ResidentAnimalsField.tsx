@@ -75,7 +75,7 @@ export default function ResidentAnimalsField({
                 const field = `${id}-${r.species}`;
                 return (
                   <li key={r.species} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
-                    <AnimalPortrait species={r.species} className="size-11 shrink-0 rounded-[16%]" sizes="44px" />
+                    <AnimalPortrait species={r.species} className="size-portrait-row shrink-0 rounded-[16%]" sizes="64px" />
                     <label htmlFor={field} className="min-w-24 flex-1 text-base font-medium text-foreground">
                       {name}
                       <span className="sr-only"> — {t("sitterFlow.housing.residentsCount")}</span>

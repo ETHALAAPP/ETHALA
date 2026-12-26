@@ -128,9 +128,9 @@ export default function SpaceCard(
       <span className="entry-compact-foot">
         <span className="min-w-0">
           <span className="block text-balance break-words text-ui font-semibold text-foreground">{title}</span>
-          {/* The space in use is named for everyone; the other card's line is
-              a detail kept for wider screens. */}
-          <span className={cn("mt-0.5 text-sm text-muted-foreground", current ? "sr-only sm:not-sr-only sm:block" : "hidden sm:block")}>
+          {/* Drawn from the tablet up, read aloud everywhere: which space is
+              in use, and what the other one holds. */}
+          <span className="sr-only mt-0.5 text-sm text-muted-foreground sm:not-sr-only sm:block">
             {line}
           </span>
         </span>

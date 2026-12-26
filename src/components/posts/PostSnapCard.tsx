@@ -69,7 +69,7 @@ const PostSnapCard = forwardRef<HTMLLIElement, {
       }}
       className="sitter-result card-tilt cursor-pointer"
     >
-      <article className="sitter-sheet animal-card card-face" data-selected={selected || undefined}>
+      <article className="sitter-sheet animal-card post-card card-face" data-selected={selected || undefined}>
         <span className="card-shine" aria-hidden="true"><span><i /></span></span>
         <div className="sitter-identity">
           <AnimalPicture species={post.pet.species} photoUrl={post.pet.photoUrl} petId={post.petId} className="sitter-portrait" sizes="168px" />
@@ -92,7 +92,7 @@ const PostSnapCard = forwardRef<HTMLLIElement, {
         </div>
         <div className="sitter-details min-w-0">
           <div className="min-w-0">
-            <p dir="auto" className="line-clamp-3 text-[15px] leading-[1.5] text-black">{needs.text.replace("\n", " — ")}</p>
+            <p dir="auto" className="line-clamp-3 text-[15px] leading-[1.5] text-foreground">{needs.text.replace("\n", " — ")}</p>
             <VaccinationLines pet={post.pet} className="mt-2" />
           </div>
           <div className="sitter-actions">

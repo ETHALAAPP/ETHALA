@@ -4,7 +4,7 @@ import tailwindcssRtl from "tailwindcss-rtl";
 import plugin from "tailwindcss/plugin";
 
 export default {
-	darkMode: ["class"],
+	darkMode: ["selector", '[data-theme="dark"]'],
 	content: [
 		"./pages/**/*.{ts,tsx}",
 		"./components/**/*.{ts,tsx}",
@@ -90,6 +90,10 @@ export default {
 				},
 				/* The unfilled part of a meter. */
 				track: 'hsl(var(--track))',
+				thumb: 'hsl(var(--thumb))',
+				raised: { DEFAULT: 'hsl(var(--raised))', hover: 'hsl(var(--raised-hover))' },
+				/* Deep teal as a ground: the same in light and dark. */
+				brand: { DEFAULT: 'hsl(var(--brand-ground))', foreground: 'hsl(var(--brand-foreground))' },
 				/* Golden amber: stars, the current tab's underline, unread dots.
 				   Never text, never the only cue. `soft`: pins, food provided. */
 				highlight: {
@@ -102,6 +106,7 @@ export default {
 				/* The two spaces' grounds, addressable together (the split screen
 				   paints both). Everywhere else read `background`. */
 				owner: 'hsl(var(--owner-ground))',
+				art: 'hsl(var(--art-ground))',
 				sitter: 'hsl(var(--sitter-ground))',
 				success: {
 					DEFAULT: 'hsl(var(--success))',
@@ -144,6 +149,13 @@ export default {
 			   3xl 36 · full. Cards are xl, message bubbles 2xl, sheets, the
 			   hero and the composer 3xl, every
 			   button and chip full (the pill). */
+			/* Portraits (src/index.css). */
+			size: {
+				'portrait-note': 'var(--portrait-note)',
+				'portrait-row': 'var(--portrait-row)',
+				'portrait-card': 'var(--portrait-card)',
+				'portrait-head': 'var(--portrait-head)',
+			},
 			borderRadius: {
 				/* Three corners (ETHALA 2.0): 14px for a field and what sits
 				   inside a card, 24px for a card, 32px for a sheet, a map or a

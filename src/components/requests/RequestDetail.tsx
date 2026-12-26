@@ -39,7 +39,7 @@ export function DetailBack({ embedded, fallback, label }: { embedded?: EmbeddedD
     stands beside the sheet. `away`: what it leads to is already on screen. */
 export function DecisionBar({ children, away = false }: { children: ReactNode; away?: boolean }) {
   return (
-    <div data-decision-bar="" data-away={away ? "" : undefined} className="action-bar transition-[opacity,visibility] duration-200 data-[away]:invisible data-[away]:opacity-0 has-pinned-action -mx-4 mt-6 px-4 py-3 pb-[max(.75rem,env(safe-area-inset-bottom))] sm:-mx-6 sm:px-6">
+    <div data-decision-bar="" data-away={away ? "" : undefined} className="action-bar transition-[opacity,visibility] duration-200 data-[away]:invisible data-[away]:opacity-0 has-pinned-action -mx-4 mt-6 px-4 py-3 pb-[max(.75rem,env(safe-area-inset-bottom))]">
       <div className="mx-auto max-w-[47.5rem]">{children}</div>
     </div>
   );

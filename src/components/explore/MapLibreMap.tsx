@@ -179,7 +179,7 @@ export default function MapLibreMap({ context, label, onFailure, explore, picker
       )}
       <div role="status" className="pointer-events-none absolute inset-x-0 bottom-10 flex justify-center">
         {!drawn && !patient && (
-          <span className="flex animate-fade-in items-center gap-2 rounded-full bg-card px-4 py-2 text-sm text-foreground shadow-pill">
+          <span className="flex animate-fade-in items-center gap-2 rounded-full bg-raised px-4 py-2 text-sm text-foreground shadow-pill">
             <ProgressIndicator className="size-4 symbol-spin text-primary" aria-hidden="true" />
             {t("map.loading")}
           </span>
@@ -187,7 +187,7 @@ export default function MapLibreMap({ context, label, onFailure, explore, picker
       </div>
       {map && (
         <div className="absolute end-3 top-3 grid gap-2">
-          <div role="group" aria-label={t("map.zoom")} className="grid overflow-hidden rounded-full bg-card shadow-pill">
+          <div role="group" aria-label={t("map.zoom")} className="grid overflow-hidden rounded-full bg-raised shadow-pill">
             <MapButton label={t("map.zoomIn")} onClick={() => zoom(1)}><Plus /></MapButton>
             <MapButton label={t("map.zoomOut")} onClick={() => zoom(-1)}><Minus /></MapButton>
           </div>
@@ -283,7 +283,7 @@ function Locate({ map, explore }: { map: maplibregl.Map; explore: Explore }) {
   }, [wanted, me, go]);
   return (
     <>
-      <MapButton className="rounded-full bg-card shadow-pill" label={t("map.myPosition")} busy={locating} onClick={() => {
+      <MapButton className="rounded-full bg-raised shadow-pill" label={t("map.myPosition")} busy={locating} onClick={() => {
         if (me) return go(me);
         setWanted(true);
         onLocate();
@@ -293,7 +293,7 @@ function Locate({ map, explore }: { map: maplibregl.Map; explore: Explore }) {
       {/* Always mounted so the message is announced when it appears. */}
       <div role="status" className="pointer-events-none absolute end-0 top-full mt-2 w-max max-w-[min(18rem,70vw)]">
         {locateError && !locating && !me && (
-          <p className="animate-fade-in rounded-2xl bg-card px-3.5 py-2.5 text-sm text-foreground shadow-pill">{t(`needFlow.location.error.${locateError}`)}</p>
+          <p className="animate-fade-in rounded-2xl bg-raised px-3.5 py-2.5 text-sm text-foreground shadow-pill">{t(`needFlow.location.error.${locateError}`)}</p>
         )}
       </div>
     </>

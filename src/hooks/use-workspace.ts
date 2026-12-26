@@ -46,7 +46,7 @@ export function useSwitchWorkspace(): (workspace: Workspace) => void {
         navigate(destination, { state: RETURN });
       };
       const root = document.documentElement;
-      if (typeof document.startViewTransition !== "function" || motionReduced() || root.matches("[data-profile-motion], [data-tab-motion], [data-welcome-motion]")) {
+      if (typeof document.startViewTransition !== "function" || motionReduced() || root.matches("[data-profile-motion], [data-tab-motion], [data-welcome-motion], [data-theme-motion]")) {
         go();
         return;
       }

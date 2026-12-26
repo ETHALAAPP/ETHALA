@@ -1,3 +1,4 @@
+import { FieldVariantProvider } from "@/components/ui/field-variant";
 import * as Dialog from "@radix-ui/react-dialog";
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -43,7 +44,8 @@ export default function ExploreSheet(props: {
   applyDisabled?: boolean;
 }) {
   const desktop = useMediaQuery("(min-width: 768px)");
-  return desktop ? <FilterPopover {...props} /> : <FilterSheet {...props} />;
+  /* Filters look for something: their fields are soft filled. */
+  return <FieldVariantProvider value="soft">{desktop ? <FilterPopover {...props} /> : <FilterSheet {...props} />}</FieldVariantProvider>;
 }
 
 type Props = Parameters<typeof ExploreSheet>[0];

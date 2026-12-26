@@ -60,7 +60,9 @@
   }
   .animal-workspace[data-open] .animal-master { transform: translateX(0); }
 }
-.animal-card .sitter-portrait { border-radius: 16%; width: min(152px, 46%); }
+.animal-card .sitter-portrait { border-radius: 16%; width: min(168px, 57%); }
+/* A request says more beside its animal: breed, age, place. */
+.post-card .sitter-portrait.sitter-portrait { width: min(148px, 46%); }
 .animal-card .sitter-rate { text-align: center; font-weight: 600; }
 .animal-card .animal-care {
   display: grid;
@@ -69,7 +71,7 @@
   gap: 8px;
 }
 @container (max-width: 505px) {
-  .animal-card .sitter-portrait { width: min(112px, 36%); }
+  .animal-card .sitter-portrait { width: min(136px, 40%); }
   .animal-card .sitter-prices { grid-auto-rows: minmax(40px,auto); }
   .animal-card .sitter-actions { grid-column: 1 / -1; grid-row: 3; }
   .animal-card .animal-care a { padding-inline: 6px; font-size: .8125rem; }

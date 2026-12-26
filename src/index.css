@@ -17,6 +17,7 @@
   --motion-page: 360ms;
   --motion-sheet: 430ms;
   --motion-space: 520ms;
+  --motion-theme: 640ms;   /* light and dark: the circle that opens from the finger */
 }
 
 /* Shared geometry for the profile and its lazy-loading placeholder. */
@@ -146,7 +147,31 @@
     --luminous: 177 15% 75%;            /* #B6C9C8 */
     --deep-shadow: 175.4 76.5% 6.7%;    /* #041E1C */
 
+    /* Deep teal as a GROUND (the welcome footer): the same in both themes. */
+    --brand-ground: 175 74% 17%;        /* #0B4B46 */
+    --brand-foreground: 0 0% 100%;
+    --thumb: 0 0% 100%;                 /* the moving part of a switch */
+
+    /* PORTRAITS, one scale for a person and for an animal: they are who the
+       screen is about, so they are the largest thing beside their name. Larger
+       on a computer (src/wide.css). */
+    --portrait-note: 3rem;      /* a line in a panel, a message, a day */
+    --portrait-row: 3.5rem;     /* a row of a list, an option to choose */
+    --portrait-card: 4.75rem;   /* a card, the account */
+    --portrait-head: 6.5rem;    /* the head of a detail */
+    --portrait-hero: 10.5rem;   /* a public profile */
+
     /* Roles that read a colour above. */
+    --art-ground: var(--owner-ground);  /* the tile an animal's picture stands on */
+    --raised: var(--card);              /* a control that stands off its surface */
+    --raised-hover: var(--secondary);
+    --veil: .22;                        /* the black over a screen under a sheet */
+    --veil-light: .14;
+    --veil-gutter: 40%;
+    --owner-card: var(--owner-ground);  /* a space's own card: its ground by day */
+    --sitter-card: var(--sitter-ground);
+    --owner-lit: var(--highlight-soft); /* a space's card under the pointer */
+    --sitter-lit: var(--luminous);
     --thread: var(--highlight);         /* the lit part of a journey rail */
     --select-outline: var(--primary);
     --rail-locked: var(--input);
@@ -160,7 +185,75 @@
   [data-space="owner"] { --background: var(--owner-ground); }
   [data-space="sitter"] { --background: var(--sitter-ground); }
 
-  /* There is deliberately no `.dark` block: dark mode is not part of ETHALA. */
+  @media (max-width: 359.98px) {
+    :root { --portrait-card: 4.25rem; --portrait-head: 5.25rem; }
+  }
+  @media (min-width: 768px) {
+    :root { --portrait-card: 5.5rem; --portrait-head: 8rem; }
+  }
+  @media (min-width: 1024px) {
+    :root { --portrait-note: 3.25rem; --portrait-row: 4rem; --portrait-card: 6rem; --portrait-head: 9rem; --portrait-hero: 13rem; }
+  }
+
+  /* THE DARK APPEARANCE. One attribute on <html>, `data-theme`, set before the
+     first paint (index.html) and by `src/lib/theme.ts`. The same roles, other
+     values (`PALETTE_DARK`): no component names a theme. Depth is light: the
+     ground, then a surface, then what floats, each a step lighter. */
+  [data-theme="dark"][data-space="neutral"] { --background: 42 14% 7.4%; } /* #161410 */
+  [data-theme="dark"] {
+    --ivory: 42 14% 7.4%;                /* #161410 */
+    --owner-ground: 28 24% 8.5%;         /* #1B1510 warm beige, at night */
+    --sitter-ground: 165 30% 7.8%;       /* #0E1A17 pastel sage, at night */
+
+    --card: 60 2.5% 12.8%;               /* #212120 */
+    --popover: 60 2.5% 16%;              /* #2A2A28 what floats */
+    --foreground: 0 0% 100%;
+    --card-foreground: 0 0% 100%;
+    --popover-foreground: 0 0% 100%;
+    --muted-foreground: 60 3% 73%;       /* #BCBCB8 */
+    --tertiary: 60 2.5% 61%;             /* #9E9E99 */
+
+    --primary: 174 42% 62%;              /* #75C7BF deep teal, lifted: 8.2:1 on a surface */
+    --primary-foreground: 175.4 76.5% 6.7%;
+    --primary-hover: 174 46% 70%;        /* #8FD6CF */
+    --primary-pressed: 174 38% 54%;      /* #5DB6AD */
+    --primary-soft: 174 32% 19%;         /* #21403D */
+    --ring: 174 42% 62%;                 /* #75C7BF */
+
+    --secondary: 60 2.5% 19%;            /* #32322F */
+    --secondary-foreground: 0 0% 100%;
+    --secondary-hover: 60 2.5% 25%;      /* #41413E */
+    --muted: 60 2.5% 19%;                /* #32322F */
+    --disabled: 60 2.5% 17.5%;           /* #2E2E2C */
+    --disabled-foreground: 60 2.5% 44%;  /* #73736D */
+    --accent-foreground: 174 42% 62%;    /* #75C7BF */
+
+    --border: 60 2.5% 23%;               /* #3C3C39 */
+    --input: 60 2.5% 49%;                /* #80807A */
+    --track: 60 2.5% 29%;                /* #4C4C48 */
+
+    --success: 142 46% 63%;              /* #75CC95 */
+    --success-foreground: 0 0% 0%;
+    --success-soft: 146 28% 16%;         /* #1D3427 */
+    --warning: 38 75% 65%;               /* #E9B863 */
+    --warning-foreground: 0 0% 0%;
+    --warning-soft: 38 42% 15.5%;        /* #382C17 */
+    --destructive: 5 90% 71%;            /* #F87E72 */
+    --destructive-foreground: 0 0% 0%;
+    --destructive-soft: 4 42% 18%;       /* #411D1B */
+    --info-foreground: 175.4 76.5% 6.7%;
+
+    --art-ground: 30 24.4% 17.6%;        /* #382D22 lighter than its surface, never a hole in it */
+    --raised: var(--secondary);
+    --raised-hover: var(--secondary-hover);
+    --veil: .56;
+    --veil-light: .44;
+    --veil-gutter: 56%;
+    --owner-card: var(--art-ground);     /* the same hues a step lighter, or they sink into the night */
+    --sitter-card: var(--primary-soft);
+    --owner-lit: var(--art-ground);
+    --sitter-lit: var(--primary-soft);
+  }
 }
 
 @layer base {
@@ -229,6 +322,11 @@
   body::after { background-image: var(--zellige-sitter); }
   [data-space="owner"] body::before,
   [data-space="sitter"] body::after { opacity: var(--zellige-opacity); }
+  /* The same carving, lit by night: made from the two textures above. */
+  :root[data-theme="dark"] {
+    --zellige-owner: url("/textures/ethala-zellige-carved-night.webp");
+    --zellige-sitter: url("/textures/ethala-zellige-carved-sitter-night.webp");
+  }
   @media (prefers-reduced-motion: reduce) {
     body::before, body::after { transition: none; }
   }
@@ -266,6 +364,89 @@
     text-wrap: pretty;
   }
 }
+
+/* The same mark by night: its teal lifted, its shapes and its amber untouched. */
+[data-theme="dark"] .brand-mark { content: url("./assets/brand/ethala-logo-night.svg"); }
+
+/* ---------------------------------------------------------------------------
+   FIELDS — one shape, two variants (`components/ui/input.tsx`).
+
+     outline   Rounded Outline: something is FILLED IN. An answer ETHALA keeps,
+               in any form: a name, a price, a place, a description.
+     soft      Soft Filled: something is LOOKED FOR or SAID. Search, filters,
+               a message, a review, a reason written to someone. No edge of its
+               own, so what it is for is always written or drawn inside it.
+
+   A form never mixes the two. Focus, error and disabled read the same in both.
+   ------------------------------------------------------------------------ */
+@layer components {
+  .field {
+    display: flex;
+    width: 100%;
+    height: 3rem;
+    border: 1px solid hsl(var(--input));
+    border-radius: var(--radius);
+    padding: .5rem 1rem;
+    background-color: hsl(var(--card));
+    color: hsl(var(--foreground));
+    font-size: 1rem;
+    line-height: 1.5;
+    text-align: start;
+    transition: border-color var(--motion-press) ease, box-shadow var(--motion-press) ease, background-color var(--motion-press) ease;
+  }
+  .field::placeholder, .field ::placeholder { color: hsl(var(--tertiary)); opacity: 1; }
+  textarea.field { height: auto; min-height: 6rem; padding-block: .75rem; line-height: 1.625; }
+  button.field { height: auto; min-height: 3rem; align-items: center; justify-content: space-between; gap: .5rem; padding-block: .625rem; }
+  /* The phone's own picker (a wheel, a sheet), with an arrow of ours. */
+  select.field {
+    appearance: none;
+    padding-inline: 1rem 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23525252' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right .875rem center;
+    background-size: 1rem;
+    background-repeat: no-repeat;
+    text-overflow: ellipsis;
+  }
+  [dir="rtl"] select.field { background-position: left .875rem center; }
+  [data-theme="dark"] select.field { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23BCBCB8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+  .field-soft { border-color: transparent; background-color: hsl(var(--secondary)); }
+  .field-soft::placeholder, .field-soft ::placeholder { color: hsl(var(--muted-foreground)); }
+  /* One line of it is a capsule; a longer text keeps the corners of a field. */
+  .field-soft:not(textarea) { border-radius: 9999px; }
+  /* Straight on a space's own ground, the fill is the surface's. */
+  .field-soft[data-on="ground"] { background-color: hsl(var(--card)); }
+  @media (hover: hover) {
+    .field:hover { border-color: hsl(var(--muted-foreground)); }
+    .field-soft:hover { border-color: transparent; background-color: hsl(var(--secondary-hover)); }
+    .field-soft[data-on="ground"]:hover { background-color: hsl(var(--card)); border-color: hsl(var(--border)); }
+  }
+  /* A field that holds more than its input (a unit, a prefix, a symbol). */
+  div.field { align-items: center; gap: .5rem; cursor: text; }
+  div.field > input { min-width: 0; flex: 1; border: 0; background: transparent; padding: 0; font: inherit; color: inherit; outline: none; }
+  .field:is(:focus-visible, [data-focus]), div.field:focus-within {
+    outline: none;
+    border-color: hsl(var(--primary));
+    background-color: hsl(var(--card));
+    box-shadow: inset 0 0 0 1px hsl(var(--primary)), 0 0 0 4px hsl(var(--primary) / .15);
+  }
+  .field:is([aria-invalid="true"], :has(> [aria-invalid="true"])) { border-color: hsl(var(--destructive)); }
+  .field:is([aria-invalid="true"], :has(> [aria-invalid="true"])):is(:focus-visible, :focus-within) {
+    box-shadow: inset 0 0 0 1px hsl(var(--destructive)), 0 0 0 4px hsl(var(--destructive) / .15);
+  }
+  .field:is(:disabled, :has(> :disabled)) {
+    cursor: not-allowed;
+    border-color: hsl(var(--border));
+    background-color: hsl(var(--disabled));
+    color: hsl(var(--disabled-foreground));
+  }
+  .field[type="search"]::-webkit-search-cancel-button, .field [type="search"]::-webkit-search-cancel-button { display: none; }
+}
+
+/* The sun and the moon trade places on the spot. */
+.theme-symbol { animation: theme-symbol var(--motion-panel) var(--ease-move) backwards; }
+@keyframes theme-symbol { from { transform: rotate(-60deg) scale(.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .theme-symbol { animation: none; } }
+.reduce-motion .theme-symbol { animation: none; }
 
 /* SYMBOLS START */
 /* ETHALA SYMBOLS (components/icons/, docs/ETHALA-2.0-ICONS.md): the shapes of
@@ -544,7 +725,7 @@
   body { min-height: 100dvh; }
   html:has([data-scrim]) { transition: background-color var(--motion-press) ease; }
   html:has([data-scrim][data-state="open"]) {
-    background-color: color-mix(in srgb, hsl(var(--foreground)) 40%, hsl(var(--background)));
+    background-color: color-mix(in srgb, hsl(var(--shadow)) var(--veil-gutter), hsl(var(--background)));
   }
   html:has(.workspace-tabs:not([data-beside] *)) { scroll-padding-top: 7.75rem; }
   @media (min-width: 768px) {
@@ -691,7 +872,7 @@
      the same blur and tint, so the two read as one family. It fades in and
      out with the overlay (the overlay's opacity carries the blur). */
   .screen-scrim {
-    background-color: hsl(var(--foreground) / .22);
+    background-color: hsl(var(--shadow) / var(--veil));
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
   }
@@ -699,14 +880,14 @@
     position: fixed;
     inset: 0;
     z-index: 70;
-    background-color: hsl(var(--foreground) / 0);
+    background-color: hsl(var(--shadow) / 0);
     -webkit-backdrop-filter: blur(0px);
     backdrop-filter: blur(0px);
     transition: backdrop-filter var(--motion-panel) ease-out, -webkit-backdrop-filter var(--motion-panel) ease-out, background-color var(--motion-panel) ease-out,
       clip-path var(--motion-panel) var(--ease-move);
   }
   .notif-scrim[data-shown] {
-    background-color: hsl(var(--foreground) / .14);
+    background-color: hsl(var(--shadow) / var(--veil-light));
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
     transition-duration: var(--motion-panel), var(--motion-panel), var(--motion-panel), var(--motion-sheet);
@@ -1100,8 +1281,8 @@ html[data-performance="low"] :is(.screen-scrim, .notif-scrim, .notif-scrim[data-
   backdrop-filter: none;
 }
 html[data-performance="low"] .chrome-bar.app-header { background-color: hsl(var(--card)); }
-html[data-performance="low"] .screen-scrim { background-color: hsl(var(--foreground) / .4); }
-html[data-performance="low"] .notif-scrim[data-shown] { background-color: hsl(var(--foreground) / .28); }
+html[data-performance="low"] .screen-scrim { background-color: hsl(var(--shadow) / .55); }
+html[data-performance="low"] .notif-scrim[data-shown] { background-color: hsl(var(--shadow) / .4); }
 html[data-performance="low"] .map-frame[data-map-lift] { animation: none; }
 html[data-performance="low"] .tilt-glow { display: none; }
 

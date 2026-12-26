@@ -530,6 +530,8 @@ export default function AdminDossier() {
                   <label className="block">
                     <span className="text-sm font-medium text-foreground">{t("admin.decision.reasonForSitter")}</span>
                     <Textarea
+                      variant="soft"
+                      placeholder={t("common.writeHere")}
                       className="mt-1"
                       rows={4}
                       dir="auto"
@@ -547,6 +549,8 @@ export default function AdminDossier() {
                     <span className="text-sm font-medium text-foreground">{t("admin.decision.justification")}</span>
                     <span className="mt-0.5 block text-sm text-muted-foreground">{t("admin.decision.justificationHelp")}</span>
                     <Textarea
+                      variant="soft"
+                      placeholder={t("common.writeHere")}
                       className="mt-1"
                       rows={4}
                       dir="auto"
@@ -946,7 +950,7 @@ function AnswerReading({
       <Disclosure compact open={evaluation !== null}>
         <label className="block max-w-[64ch] pt-3">
           <span className="text-sm font-medium text-foreground">{t("admin.answer.note")}</span>
-          <Textarea className="mt-1 min-h-[4.5rem]" rows={2} dir="auto" maxLength={NOTE_MAX} value={note} onChange={(e) => setNote(e.target.value)} />
+          <Textarea variant="soft" placeholder={t("common.writeHere")} className="mt-1 min-h-[4.5rem]" rows={2} dir="auto" maxLength={NOTE_MAX} value={note} onChange={(e) => setNote(e.target.value)} />
         </label>
         {evaluation && note.trim() !== saved && (
           <Button variant="outline" size="sm" className="mt-2" onClick={() => onEvaluate(evaluation.mark, note)}>

@@ -169,9 +169,9 @@
   gap: 8px;
   border-radius: 9999px;
   padding: 6px 10px;
-  background-color: hsl(var(--card));
+  background-color: hsl(var(--raised));
   color: hsl(var(--foreground));
-  box-shadow: 0 2px 8px hsl(var(--foreground) / .12);
+  box-shadow: 0 2px 8px hsl(var(--shadow) / .12);
   font-size: .875rem;
   line-height: 1.25;
 }
@@ -211,9 +211,9 @@ span.sitter-rate { background-color: hsl(var(--secondary)); box-shadow: none; }
 
 :is(a, button).sitter-rate { cursor: pointer; }
 :is(a, button).sitter-rate:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 3px; }
-:is(a, button).sitter-rate:hover { box-shadow: 0 2px 10px hsl(var(--foreground) / .2); }
+:is(a, button).sitter-rate:hover { box-shadow: 0 2px 10px hsl(var(--shadow) / .2); }
 .profile-content { container-type: inline-size; }
-.profile-content .sitter-portrait { width: min(48%, var(--portrait-size, 168px)); }
+.profile-content .sitter-portrait { width: min(48%, max(var(--portrait-size, 0px), var(--portrait-hero))); }
 .profile-content .sitter-rate {
   width: min(100%, var(--rate-width, clamp(168px, 34cqi, 184px)));
   min-height: var(--rate-height, 48px);

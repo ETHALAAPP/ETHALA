@@ -1,3 +1,4 @@
+import SearchField from "@/components/shared/SearchField";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigationType } from "react-router-dom";
@@ -137,7 +138,7 @@ export default function ConversationList({
     <div className={rail ? "flex min-h-0 flex-1 flex-col" : undefined}>
       <div className={rail ? "shrink-0 px-4 pb-2 pt-5" : "pb-3"}>
         {rail && <h2 className="mb-3 px-1 text-title font-semibold text-foreground">{t("messages.title")}</h2>}
-        <GlobalSearch value={query} onChange={setQuery} />
+        <SearchField value={query} onChange={setQuery} label={t("messenger.search.label")} placeholder={t("messenger.search.placeholder")} on={rail ? "surface" : "ground"} />
       </div>
 
       <div className={rail ? "min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-4" : undefined}>
@@ -198,39 +199,6 @@ export default function ConversationList({
   );
 }
 
-function GlobalSearch({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const { t } = useTranslation();
-  return (
-    <div role="search" className="relative">
-      <Magnifyingglass aria-hidden="true" className="pointer-events-none absolute start-3.5 top-1/2 size-[1.125rem] -translate-y-1/2 text-muted-foreground" />
-      <input
-        type="search"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Escape" && value) {
-            e.preventDefault();
-            onChange("");
-          }
-        }}
-        aria-label={t("messenger.search.label")}
-        placeholder={t("messenger.search.placeholder")}
-        className="h-11 w-full rounded-full bg-card pe-11 ps-10 text-[1rem] text-foreground shadow-[inset_0_0_0_1px_hsl(var(--border)/0.6)] outline-none transition-shadow placeholder:text-tertiary focus-visible:shadow-[inset_0_0_0_1.5px_hsl(var(--primary)),0_0_0_3px_hsl(var(--ring)/0.35)] [&::-webkit-search-cancel-button]:hidden"
-      />
-      {value && (
-        <button
-          type="button"
-          onClick={() => onChange("")}
-          aria-label={t("messenger.search.clear")}
-          className="absolute end-0 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground"
-        >
-          <Xmark className="size-4" aria-hidden="true" />
-        </button>
-      )}
-    </div>
-  );
-}
-
 type LinkProps = {
   to: string;
   "data-conversation": string;
@@ -263,7 +231,7 @@ function ConversationRow({ row, side, current, compact, linkProps }: { row: Row;
   const topicLine = useTopicLine(row.topic);
   return (
     <Link {...linkProps} aria-current={current ? "page" : undefined} className="convo-row" data-compact={compact ? "" : undefined}>
-      <DualAvatar party={row} pet={row.pet} size={compact ? "2.625rem" : "3.25rem"} />
+      <DualAvatar party={row} pet={row.pet} size={compact ? "var(--portrait-note)" : "var(--portrait-row)"} />
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline justify-between gap-3">
           <bdi className={`min-w-0 truncate text-ui text-foreground ${unread > 0 ? "font-semibold" : "font-semibold"}`}>{row.name}</bdi>
@@ -289,7 +257,7 @@ function PinnedFace({ row, side, linkProps }: { row: Row; side: ConversationSide
   const unread = unreadCount(row.conversation, side);
   return (
     <Link {...linkProps} className="pinned-face">
-      <DualAvatar party={row} pet={row.pet} size="4.25rem" />
+      <DualAvatar party={row} pet={row.pet} size="var(--portrait-card)" />
       <bdi className={`w-full truncate text-center text-caption ${unread > 0 ? "font-semibold text-foreground" : "font-medium text-foreground"}`}>{row.name.split(" ")[0]}</bdi>
       <span className="sr-only">{row.name}</span>
       {unread > 0 && (
@@ -371,7 +339,7 @@ function SearchResults({
                   className="convo-row"
                   data-compact=""
                 >
-                  <DualAvatar party={row} pet={row.pet} size="2.625rem" />
+                  <DualAvatar party={row} pet={row.pet} size="var(--portrait-note)" />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-3">
                       <bdi className="min-w-0 truncate text-ui font-semibold text-foreground">{row.name}</bdi>

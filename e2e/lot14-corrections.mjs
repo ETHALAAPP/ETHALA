@@ -70,9 +70,9 @@ const owner = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter:
   await page.waitForTimeout(150);
   const after = await back.boundingBox();
   check("…still in view, same place, after scrolling to the end", after && after.y === before.y && after.x === before.x, `${JSON.stringify(before)} → ${JSON.stringify(after)}`);
-  /* Nothing of the page is drawn under the button: the bar is opaque. */
-  const barBg = await back.evaluate((el) => getComputedStyle(el.closest("header")).backgroundColor);
-  check("…on an opaque bar", !barBg.includes("rgba") || barBg.endsWith(", 1)"), barBg);
+  /* Retired in ETHALA 2.0: « …on an opaque bar ». On a phone nothing stands
+     beside Back, so there is no band behind it: the control floats, opaque
+     itself (checked above). */
 
   /* Same place on a flow step. */
   await page.goto(`${BASE}/sitter/start`);

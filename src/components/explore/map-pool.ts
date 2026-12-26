@@ -2,9 +2,10 @@ import * as maplibregl from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 
+import { onTheme } from "@/lib/theme";
 import { readMapView, writeMapView } from "@/lib/view-memory";
 
-import { ALGERIA_MAP_BOUNDS, MAP_CAMERA, MAP_STYLE } from "./map-config";
+import { ALGERIA_MAP_BOUNDS, MAP_CAMERA, lightMap, mapStyle } from "./map-config";
 import { classifyMapError, type MapFailure } from "./map-support";
 
 /* ---------------------------------------------------------------------------
@@ -53,6 +54,9 @@ export type MapInstance = {
 };
 
 const parked: MapInstance[] = [];
+/** Every map alive, parked ones included, takes the light of the page. */
+const alive = new Set<MapInstance>();
+onTheme(() => alive.forEach(({ map }) => lightMap(map)));
 let live = 0;
 
 function create(host: HTMLElement, context: string, view: Opening, attributionLabel: string): MapInstance {
@@ -63,7 +67,7 @@ function create(host: HTMLElement, context: string, view: Opening, attributionLa
   try {
     map = new maplibregl.Map({
       container: el,
-      style: MAP_STYLE,
+      style: mapStyle(),
       ...view,
       minZoom: MAP_CAMERA.minZoom,
       maxZoom: MAP_CAMERA.maxZoom,
@@ -86,6 +90,7 @@ function create(host: HTMLElement, context: string, view: Opening, attributionLa
   map.keyboard.disableRotation();
 
   const instance: MapInstance = { map, el, context, ready: false, drawn: false, listener: null };
+  alive.add(instance);
   let failed = false;
   let tileSeen = false;
   let tileErrors = 0;
@@ -109,6 +114,7 @@ function create(host: HTMLElement, context: string, view: Opening, attributionLa
   });
   map.on("style.load", () => {
     instance.ready = true;
+    lightMap(map);
     instance.listener?.onReady();
   });
   map.on("load", () => {
@@ -163,5 +169,6 @@ export function releaseMap(instance: MapInstance) {
     return;
   }
   live -= 1;
+  alive.delete(instance);
   map.remove();
 }

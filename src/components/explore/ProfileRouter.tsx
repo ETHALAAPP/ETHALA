@@ -395,7 +395,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
       // The welcome push (onboarding/welcome-motion.ts), the space crossfade
       // (hooks/use-workspace.ts) and the finger, which has already moved the
       // pages (layout/deck), own their navigations.
-      if (root.matches("[data-welcome-motion], [data-space-motion], [data-deck-motion]")) {
+      if (root.matches("[data-welcome-motion], [data-space-motion], [data-deck-motion], [data-theme-motion]")) {
         setRoute(next);
         return;
       }

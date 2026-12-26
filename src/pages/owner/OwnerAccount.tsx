@@ -12,7 +12,7 @@ import { FieldShell } from "@/components/shared/fields";
 import PlaceField from "@/components/explore/PlaceField";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { AffixInput, Input } from "@/components/ui/input";
 import { checkLocation } from "@/data/algeria";
 import { accountPlace, restoreGivenPlace, type PublicLocation } from "@/data/location";
 import { REGISTER_PATH } from "@/data/navigation";
@@ -308,31 +308,24 @@ export default function OwnerAccount() {
             error={errors.phone}
           >
             {({ id, describedBy, invalid }) => (
-              <div className="flex items-stretch gap-2">
-                {/* An inert constant, not a selector: nothing here does anything
-                    with a country, so a control that changes nothing would be
-                    worse than an honest label. */}
-                <span
-                  aria-hidden="true"
-                  className="inline-flex h-11 shrink-0 items-center rounded-md bg-secondary px-3 text-sm font-medium text-foreground"
-                >
-                  {PHONE_PREFIX}
-                </span>
-                <Input
-                  id={id}
-                  ref={phoneRef}
-                  type="tel"
-                  inputMode="numeric"
-                  value={phone}
+              <AffixInput
+                /* An inert constant, not a selector: nothing here does anything
+                   with a country. */
+                start={PHONE_PREFIX}
+                dir="ltr"
+                id={id}
+                ref={phoneRef}
+                type="tel"
+                inputMode="numeric"
+                value={phone}
                 {...live.field("phone", phone, found.phone)}
-                  autoComplete="tel-national"
-                  aria-describedby={describedBy}
-                  aria-invalid={invalid || undefined}
-                  onChange={(e) => {
-                    set({ phone: e.target.value });
-                  }}
-                />
-              </div>
+                autoComplete="tel-national"
+                aria-describedby={describedBy}
+                aria-invalid={invalid || undefined}
+                onChange={(e) => {
+                  set({ phone: e.target.value });
+                }}
+              />
             )}
           </FieldShell>
           <SaveFeedback save={save} onRetry={() => submit()} onKeepMine={() => submit(true)} />

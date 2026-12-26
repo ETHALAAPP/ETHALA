@@ -74,7 +74,7 @@ export default function MessageList({
               const author = mine ? t("messages.you") : party.name;
               return (
                 <li key={group.key} className="msg-group" data-mine={mine ? "" : undefined}>
-                  {!mine && <DualAvatar party={party} size="2rem" className="msg-face" />}
+                  {!mine && <DualAvatar party={party} size="var(--msg-face)" className="msg-face" />}
                   <div className="msg-stack">
                     <span className="sr-only">
                       {author}, {timeOf(group.messages[0].createdAt, lng)}
@@ -242,7 +242,7 @@ export function ShareCard({ share, side }: { share: SharedCare | null; side: Con
   return (
     <div className="share-card">
       <div className="flex items-center gap-3">
-        <AnimalPicture species={record.pet.species} petId={record.pet.id} sizes="44px" className="size-11 shrink-0 rounded-[28%]" />
+        <AnimalPicture species={record.pet.species} petId={record.pet.id} sizes="64px" className="size-portrait-row shrink-0 rounded-[16%]" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-ui font-semibold">
             <bdi>{record.pet.name}</bdi>

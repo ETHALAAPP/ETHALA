@@ -28,11 +28,17 @@ const state = seedState({
 });
 const FAKE = /message sent|delivered|has been notified|meeting confirmed|rendez-vous confirmé|message envoyé/i;
 
+/* Updated in ETHALA 2.0: Received is a list of cards; a request is read, then
+   answered, on its own sheet inside Demandes. */
+const openReceived = async (page) => {
+  await page.goto(`${BASE}/sitter/requests?tab=received&open=${encodeURIComponent("request:req-1")}`);
+  await page.locator('[data-request-detail="req-1"]').waitFor();
+};
+
 const { page, context } = await open({ state });
 
 /* Sitter: three choices, and a question changes nothing about the status. */
-await page.goto(`${BASE}/sitter/requests`);
-await page.waitForSelector("h1");
+await openReceived(page);
 check("sitter sees Accept, Ask a question and Decline", (await page.getByRole("button", { name: "Accept the request" }).isVisible()) && (await page.getByRole("button", { name: "Ask a question" }).isVisible()) && (await page.getByRole("button", { name: "Decline" }).isVisible()));
 await page.getByRole("button", { name: "Ask a question" }).click();
 await page.getByRole("button", { name: /Could we meet before the stay/ }).click();
@@ -72,7 +78,7 @@ check("no claim of delivery, notification or confirmed meeting (owner)", !FAKE.t
 await page.goto(`${BASE}/account`);
 await page.getByRole("button", { name: /Sitter space/ }).click();
 await page.waitForURL(/\/sitter\/feed/);
-await page.goto(`${BASE}/sitter/requests`);
+await openReceived(page);
 await page.getByRole("button", { name: "Accept the request" }).click();
 st = await storedState(page);
 check("accepting is what changes the status", st.requests[0].status === "accepted");
@@ -97,7 +103,7 @@ await context.close();
   /* ETHALA 1.0: the reason is now the timeline's waiting step — said once. */
   check("example sitter: request details remain accessible", await page.getByText(/Your request details stay available at any time/).isVisible());
 
-  await page.goto(`${BASE}/sitter/requests`);
+  await openReceived(page);
   await page.getByRole("button", { name: "Ask a question" }).click();
   check("opening the composer focuses the field", await page.evaluate(() => document.activeElement?.tagName === "TEXTAREA"));
   await page.getByRole("button", { name: "Cancel" }).click();

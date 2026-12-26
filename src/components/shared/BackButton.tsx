@@ -68,8 +68,8 @@ export function BackControl(props: { label?: string; className?: string } & (
 
   const icon = <ChevronBackward className="size-5 rtl:-scale-x-100" strokeWidth={2.25} aria-hidden="true" />;
   const appearance = cn(
-    "w-fit shrink-0 justify-self-start whitespace-nowrap rounded-full bg-card text-foreground shadow-pill",
-    "transition-[transform,background-color] duration-150 ease-out hover:bg-secondary active:scale-[0.97]",
+    "w-fit shrink-0 justify-self-start whitespace-nowrap rounded-full bg-raised text-foreground shadow-pill",
+    "transition-[transform,background-color] duration-150 ease-out hover:bg-raised-hover active:scale-[0.97]",
     "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-[3px]",
     props.className,
   );

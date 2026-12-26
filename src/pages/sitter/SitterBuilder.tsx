@@ -26,7 +26,7 @@ import { FieldShell } from "@/components/shared/fields";
 import PhotoField from "@/components/shared/PhotoField";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { AffixInput, Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
   CARE_TYPES,
@@ -473,31 +473,27 @@ export function StepServices() {
               })}
             >
               {({ id, describedBy }) => (
-                <div className="flex items-center gap-2">
-                  <Input
-                    id={id}
-                    ref={(node) => {
-                      rateRefs.current[service] = node;
-                    }}
-                    type="number"
-                    min={RATE_LIMITS[service].min}
-                    max={RATE_LIMITS[service].max}
-                    step={1}
-                    inputMode="numeric"
-                    className="max-w-[10rem] tabular-nums"
-                    value={rates[service] ?? ""}
-                    aria-describedby={describedBy}
-                    onChange={(e) => {
-                      setRates((r) => ({ ...r, [service]: e.target.value }));
-                      setError(undefined);
-                    }}
-                  />
-                  {/* The same currency the profile and the cards render, so a
-                      sitter does not type one unit and read another. */}
-                  <span className="text-base text-muted-foreground">
-                    {formatDZD(0, lng).replace(/[\d\s\u00a0\u202f.,]/g, "")}
-                  </span>
-                </div>
+                <AffixInput
+                  /* The same currency the profile and the cards render, so a
+                     sitter does not type one unit and read another. */
+                  end={formatDZD(0, lng).replace(/[\d\s\u00a0\u202f.,]/g, "")}
+                  id={id}
+                  ref={(node) => {
+                    rateRefs.current[service] = node;
+                  }}
+                  type="number"
+                  min={RATE_LIMITS[service].min}
+                  max={RATE_LIMITS[service].max}
+                  step={1}
+                  inputMode="numeric"
+                  className="max-w-[12rem] tabular-nums"
+                  value={rates[service] ?? ""}
+                  aria-describedby={describedBy}
+                  onChange={(e) => {
+                    setRates((r) => ({ ...r, [service]: e.target.value }));
+                    setError(undefined);
+                  }}
+                />
               )}
             </FieldShell>
             {needsDuration(service) && (
@@ -506,27 +502,25 @@ export function StepServices() {
                 help={t("admission.duration.help", { min: DURATION_LIMITS.min, max: DURATION_LIMITS.max })}
               >
                 {({ id, describedBy }) => (
-                  <div className="flex items-center gap-2">
-                    <Input
-                      id={id}
-                      ref={(node) => {
-                        durationRefs.current[service] = node;
-                      }}
-                      type="number"
-                      min={DURATION_LIMITS.min}
-                      max={DURATION_LIMITS.max}
-                      step={5}
-                      inputMode="numeric"
-                      className="max-w-[8rem] tabular-nums"
-                      value={durations[service] ?? ""}
-                      aria-describedby={describedBy}
-                      onChange={(e) => {
-                        setDurations((d) => ({ ...d, [service]: e.target.value }));
-                        setError(undefined);
-                      }}
-                    />
-                    <span className="text-base text-muted-foreground">{t("admission.duration.minutes")}</span>
-                  </div>
+                  <AffixInput
+                    end={t("admission.duration.minutes")}
+                    id={id}
+                    ref={(node) => {
+                      durationRefs.current[service] = node;
+                    }}
+                    type="number"
+                    min={DURATION_LIMITS.min}
+                    max={DURATION_LIMITS.max}
+                    step={5}
+                    inputMode="numeric"
+                    className="max-w-[12rem] tabular-nums"
+                    value={durations[service] ?? ""}
+                    aria-describedby={describedBy}
+                    onChange={(e) => {
+                      setDurations((d) => ({ ...d, [service]: e.target.value }));
+                      setError(undefined);
+                    }}
+                  />
                 )}
               </FieldShell>
             )}
@@ -641,7 +635,7 @@ export function StepAnimals() {
               const isLifted = lifted.includes(species);
               return (
                 <li key={species} id={`recorded-${species}`} tabIndex={-1} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-card p-3 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
-                  <AnimalPortrait species={species} className="size-11 shrink-0 rounded-[16%]" sizes="44px" />
+                  <AnimalPortrait species={species} className="size-portrait-row shrink-0 rounded-[16%]" sizes="64px" />
                   <p className="min-w-36 flex-1 break-words text-sm text-foreground">
                     {isLifted
                       ? t("sitterFlow.animals.legacyLifted", { animals: t(`speciesPlural.${species}`) })

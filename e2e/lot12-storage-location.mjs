@@ -192,16 +192,20 @@ const sitterState = (sitter = sitterDraft()) =>
   const st = await storedState(page);
   await page.evaluate((s) => localStorage.setItem("nidz.demo", JSON.stringify(s)), { ...st, pets: [{ id: "pet-rex", name: "Rex", age: "", sex: "unknown", notes: "", species: "dog", details: { size: "medium" } }] });
   await page.goto(`${BASE}/owner/request/sitter-local?care=boarding&from=2031-03-01&to=2031-03-03&pet=pet-rex`);
-  await page.waitForSelector("h1");
+  /* Updated in ETHALA 2.0: the request is prepared on the sitter's profile, in
+     its panel; its confirmation takes the panel's place, at the same address. */
+  const booking = page.locator("[data-booking]");
+  await booking.waitFor();
   /* Pre-beta: an animal saved before the health questions answers them first. */
   await completeCareDetails(page);
+  while (!(await page.getByRole("button", { name: "Send my request" }).count())) { await booking.locator("[data-continue]").click(); await page.waitForTimeout(250); }
   await breakStorage(page);
   await page.getByRole("button", { name: "Send my request" }).click();
   await page.waitForTimeout(300);
-  check("refused request: not reported as sent", !page.url().includes("/sent") && ((await storedState(page)).requests ?? []).length === 0);
+  check("refused request: not reported as sent", (await booking.locator("[data-success]").count()) === 0 && ((await storedState(page)).requests ?? []).length === 0);
   await repairStorage(page);
   await page.getByRole("button", { name: "Try again" }).click();
-  await page.waitForURL(/\/sent/);
+  await booking.locator("[data-success]").waitFor();
   check("…retry sends exactly one", (await storedState(page)).requests.length === 1);
   await context.close();
 }

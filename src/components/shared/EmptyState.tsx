@@ -28,6 +28,7 @@ export default function EmptyState({
   icon: Icon = Magnifyingglass,
   art,
   page = false,
+  stacked = false,
   className,
   headingLevel: Heading = "h2",
   id,
@@ -40,6 +41,8 @@ export default function EmptyState({
   icon?: LucideIcon;
   art?: { src: string; preview: string; width: number; height: number };
   page?: boolean;
+  /** In a pane: the picture stays above the words at every width. */
+  stacked?: boolean;
   className?: string;
   /** `h1` when this state IS the page: its outline then starts at level 1. */
   headingLevel?: "h1" | "h2" | "p";
@@ -61,7 +64,7 @@ export default function EmptyState({
   }, [page]);
 
   return (
-    <div ref={box} {...rest} data-art={art ? "" : undefined} data-page={page ? "" : undefined} className={cn("empty-state", className)}>
+    <div ref={box} {...rest} data-art={art ? "" : undefined} data-page={page ? "" : undefined} data-stacked={stacked ? "" : undefined} className={cn("empty-state", className)}>
       {art ? (
         <ProgressiveImage
           preview={art.preview}

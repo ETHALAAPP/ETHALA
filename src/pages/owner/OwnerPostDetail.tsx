@@ -193,7 +193,7 @@ export default function OwnerPostDetail({ embedded }: { embedded?: EmbeddedDetai
   const pet = state.pets.find((p) => p.id === post.petId) ?? null;
   const acceptable = careConfirmable(state.pets, post.petId);
   const proposalCards = (list: Proposal[]) => (
-    <ul role="list" className="mt-4 grid gap-3">
+    <ul role="list" className="mt-4 divide-y divide-border">
       {list.map((proposal) => (
         <ProposalCard
           key={proposal.id}
@@ -230,7 +230,7 @@ export default function OwnerPostDetail({ embedded }: { embedded?: EmbeddedDetai
         <DetailBack embedded={embedded} fallback={requestsPath("owner", "sent")} />
         <RequestSheet id={post.id}>
         {params.get("published") === "1" && post.status === "open" && (
-          <div role="status" className="mb-5 flex items-start gap-3 rounded-2xl bg-card p-4 shadow-card">
+          <div role="status" className="mb-5 flex items-start gap-3 rounded-2xl bg-secondary p-4">
             <CircleCheck className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
             <div>
               <p className="font-semibold text-foreground">{t("ownerPost.publishedTitle")}</p>
@@ -438,12 +438,12 @@ function ProposalCard({
   const status = proposalStatusKey(proposal, post);
   const meta: ReactNode[] = [place && <bdi key="p">{place}</bdi>, formatRelativeTime(proposal.createdAt, locale)].filter(Boolean);
   return (
-    <li className="rounded-2xl bg-card p-4 shadow-card md:p-5">
+    <li className="py-6 first:pt-2 last:pb-0">
       <div className="flex items-center gap-3">
         {sitter?.photoUrl ? (
-          <img src={sitter.photoUrl} alt="" className="size-12 shrink-0 rounded-full object-cover" />
+          <img src={sitter.photoUrl} alt="" className="size-portrait-row shrink-0 rounded-full object-cover" />
         ) : (
-          <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary-soft text-title font-semibold text-primary">
+          <span aria-hidden="true" className="flex size-portrait-row shrink-0 items-center justify-center rounded-full bg-primary-soft text-title font-semibold text-primary">
             {initialsOf(name)}
           </span>
         )}

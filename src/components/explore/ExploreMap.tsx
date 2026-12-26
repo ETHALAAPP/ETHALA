@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { ListBullet, MappinSlash } from "@/components/icons/symbols";
 import { Button } from "@/components/ui/button";
+import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 import { MAP_LAND } from "./map-config";
@@ -46,6 +47,7 @@ export default function ExploreMap({
   onFailureChange?: (failed: boolean) => void;
 }) {
   const { t } = useTranslation();
+  const theme = useTheme();
   const [failure, setFailure] = useState<MapFailure | null>(() => mapPrecondition());
   useEffect(() => {
     onFailureChange?.(failure !== null);
@@ -61,7 +63,7 @@ export default function ExploreMap({
   };
 
   return (
-    <div className={cn("relative overflow-hidden rounded-3xl", failure && "bg-muted", className)} style={failure ? undefined : { backgroundColor: MAP_LAND }}>
+    <div className={cn("relative overflow-hidden rounded-3xl", failure && "bg-muted", className)} style={failure ? undefined : { backgroundColor: MAP_LAND[theme] }}>
       {failure ? (
         <div role="status" className="flex size-full animate-fade-in flex-col items-center justify-center gap-3 p-6 text-center">
           <span className="flex size-12 items-center justify-center rounded-full bg-card text-muted-foreground shadow-pill">

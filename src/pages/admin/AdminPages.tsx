@@ -1,3 +1,5 @@
+import SearchField from "@/components/shared/SearchField";
+import NativeSelect from "@/components/shared/NativeSelect";
 import { FluidText } from "@/components/shared/FluidText";
 import RatingStar from "@/components/shared/RatingStar";
 import { ArrowUturnBackward, ChevronForward, DocumentBadgeClock, Eye, Magnifyingglass, Nosign, Pencil, PersonTextRectangle, Tray } from "@/components/icons/symbols";
@@ -68,9 +70,6 @@ function PageTitle({ title, intro }: { title: string; intro?: string }) {
     </>
   );
 }
-
-const SELECT =
-  "h-11 w-full rounded-full border border-input bg-card px-4 text-base text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring";
 
 /** The assessment as a list may summarise it: how far its reading is, and
     whether something in it needs attention. Never a score — an application
@@ -287,50 +286,40 @@ export function AdminApplications() {
   return (
     <>
       <PageTitle title={t("admin.nav.applications")} intro={t("admin.applications.intro")} />
-      <form role="search" className="mt-6 grid gap-3 md:grid-cols-3 xl:grid-cols-[2fr_1fr_1fr_1fr]" onSubmit={(e) => e.preventDefault()}>
-        <label className="relative block md:col-span-3 xl:col-span-1">
-          <span className="sr-only">{t("admin.applications.search")}</span>
-          <Magnifyingglass className="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-          <Input
-            type="search"
-            value={q}
-            placeholder={t("admin.applications.search")}
-            className="rounded-full ps-10"
-            onChange={(e) => set("q", e.target.value)}
-          />
-        </label>
+      <form className="mt-6 grid gap-3 md:grid-cols-3 xl:grid-cols-[2fr_1fr_1fr_1fr]" onSubmit={(e) => e.preventDefault()}>
+        <SearchField on="ground" className="md:col-span-3 xl:col-span-1" value={q} onChange={(value) => set("q", value)} label={t("admin.applications.search")} />
         <label>
           <span className="sr-only">{t("admin.applications.status")}</span>
-          <select className={SELECT} value={status} onChange={(e) => set("status", e.target.value)}>
+          <NativeSelect variant="soft" data-on="ground" value={status} onChange={(e) => set("status", e.target.value)}>
             <option value="">{t("admin.applications.allStatuses")}</option>
             {[...STATUSES, "suspended"].map((s) => (
               <option key={s} value={s}>
                 {t(`admission.status.${s}`)}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </label>
         <label>
           <span className="sr-only">{t("admin.applications.wilaya")}</span>
-          <select className={SELECT} value={wilaya} onChange={(e) => set("wilaya", e.target.value)}>
+          <NativeSelect variant="soft" data-on="ground" value={wilaya} onChange={(e) => set("wilaya", e.target.value)}>
             <option value="">{t("admin.applications.allWilayas")}</option>
             {wilayas.map((w) => (
               <option key={w} value={w}>
                 {wilayaName(w, lng)}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </label>
         <label>
           <span className="sr-only">{t("admin.applications.service")}</span>
-          <select className={SELECT} value={service} onChange={(e) => set("service", e.target.value)}>
+          <NativeSelect variant="soft" data-on="ground" value={service} onChange={(e) => set("service", e.target.value)}>
             <option value="">{t("admin.applications.allServices")}</option>
             {CARE_TYPES.map((c) => (
               <option key={c} value={c}>
                 {t(`care.${c}`)}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </label>
       </form>
 
@@ -609,6 +598,8 @@ function ReviewRow({ id, sitter, author, rating, body }: { id: string; sitter: s
           {t("admin.decision.reasonMin", { min: REASON_MIN })} {t("admin.reviews.ratingStays")}
         </p>
         <Textarea
+          variant="soft"
+          placeholder={t("common.writeHere")}
           id={field}
           rows={2}
           dir="auto"

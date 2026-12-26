@@ -18,6 +18,8 @@
      page     360 ms  move       one screen replacing another
      sheet    430 ms  move       a large surface arriving over the screen
      space    520 ms  standard   the theme crossfade between the two spaces
+     theme    640 ms  spread     the circle of light or dark opening from the
+                                 finger to the farthest corner
 
    There is no other duration. A panel opens with its content already in it.
    (The icons' own animations keep the times of the approved icon system.)
@@ -29,7 +31,10 @@
 
 export const EASE_MOVE = "cubic-bezier(.22,.8,.24,1)";
 
-export const MOTION = { press: 150, change: 180, reveal: 200, panel: 300, page: 360, sheet: 430 } as const;
+/** A circle growing over the whole screen: its start is seen, its end is soft. */
+export const EASE_SPREAD = "cubic-bezier(.45,.05,.2,1)";
+
+export const MOTION = { press: 150, change: 180, reveal: 200, panel: 300, page: 360, sheet: 430, theme: 640 } as const;
 
 const QUERY = "(prefers-reduced-motion: reduce)";
 

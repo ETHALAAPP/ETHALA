@@ -82,7 +82,7 @@ function PetSide({ pet, hero, caption }: { pet: RelationPet; hero?: boolean; cap
         species={pet.species}
         petId={pet.id}
         className="relation-portrait shrink-0 rounded-[16%]"
-        sizes={hero ? "96px" : "64px"}
+        sizes={hero ? "144px" : "96px"}
         eager={hero}
       />
       <Name className={cn("relation-name", hero && "text-h1")}>

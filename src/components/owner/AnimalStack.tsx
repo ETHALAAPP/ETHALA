@@ -70,7 +70,7 @@ function AnimalCard({ pet, expanded, toggle }: { pet: Pet; expanded: boolean; to
           </div>
         </div>
         <div className="sitter-details min-w-0">
-          <p dir="auto" className="line-clamp-3 text-[15px] leading-[1.5] text-black">{description}</p>
+          <p dir="auto" className="line-clamp-3 text-[15px] leading-[1.5] text-foreground">{description}</p>
           <div className="sitter-actions">
             <span className="flex items-center gap-1.5 text-sm">
               <svg viewBox="0 0 20 20" className="size-4 shrink-0 -rotate-90 text-primary" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
@@ -113,7 +113,7 @@ function AnimalProfile({ pet, onRemoved, back }: { pet: Pet; onRemoved: () => vo
   return (
     <div className="animate-fade-in space-y-4 [overflow-wrap:anywhere]">
       <div className="flex items-center gap-5 pe-9">
-        <AnimalPicture species={pet.species} photoUrl={pet.photoUrl} className="aspect-square w-1/3 max-w-28 shrink-0 rounded-[16%] object-cover" sizes="168px" />
+        <AnimalPicture species={pet.species} photoUrl={pet.photoUrl} className="size-portrait-head max-w-[40%] shrink-0 rounded-[16%] object-cover" sizes="168px" />
         <div className="min-w-0">
           <h2 className="text-h1 font-semibold"><bdi>{pet.name}</bdi></h2>
           <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>

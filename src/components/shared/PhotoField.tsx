@@ -69,7 +69,7 @@ export default function PhotoField({
   };
 
   const frame = cn(
-    "relative size-24 shrink-0 overflow-hidden bg-secondary shadow-card",
+    "relative size-24 shrink-0 md:size-portrait-head overflow-hidden bg-secondary shadow-card",
     shape === "circle" ? "rounded-full" : "rounded-[16%]",
   );
 

@@ -1,4 +1,5 @@
 import { ChevronForward, Pencil } from "@/components/icons/symbols";
+import { ThemeChoices } from "@/components/shared/ThemeControls";
 import Disclosure, { FeedbackReveal } from "@/components/shared/Disclosure";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -373,6 +374,9 @@ function Preferences() {
           options={LANGUAGE_OPTIONS.map((lng) => ({ value: lng, label: t(LOCALE_LABEL_KEY[lng]) }))}
         />
       </Block>
+      <Block id="pref-theme" title={t("theme.title")} note={t("theme.note")}>
+        <ThemeChoices labelledBy="pref-theme" />
+      </Block>
       <Block id="pref-a11y" title={t("settings.preferences.a11yTitle")}>
         <div className={LIST_GROUP}>
           <SwitchRow
@@ -383,7 +387,6 @@ function Preferences() {
             onChange={(value) => action.run({ type: "setPreferences", patch: { reduceMotion: value } })}
           />
         </div>
-        <p className="mt-3 px-1 text-sm text-muted-foreground">{t("settings.preferences.appearanceNote")}</p>
       </Block>
     </>
   );
@@ -540,6 +543,7 @@ function HelpSection() {
             ]}
           />
           <Textarea
+            variant="soft"
             aria-label={t("settings.help.textLabel")}
             rows={5}
             value={text}

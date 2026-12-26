@@ -224,7 +224,7 @@ export default function Composer({
           )}
         </div>
 
-        <div className="composer-field">
+        <div className="field field-soft composer-field">
           <textarea
             id="message-field"
             ref={fieldRef}

@@ -22,6 +22,9 @@
   html {
     --page-inner: 100rem;
     --split-list: 36rem;
+    --portrait-card: 6.5rem;
+    --portrait-head: 10rem;
+    --portrait-hero: 15rem;
   }
   html .container { max-width: calc(var(--page-inner) + 4rem); }
 

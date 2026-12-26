@@ -355,6 +355,22 @@ html[data-screen-enter="from-shell"] .has-pinned-action:has(> main) > :not(main)
 html[data-space-motion] *,
 html[data-space-motion] *::before,
 html[data-space-motion] *::after { view-transition-name: none !important; }
+html[data-theme-motion] *,
+html[data-theme-motion] *::before,
+html[data-theme-motion] *::after { view-transition-name: none !important; transition: none !important; }
+html[data-theme-motion] { view-transition-name: root !important; }
+/* Light and dark (src/lib/theme.ts): the old screen lies still, the new one
+   opens over it in a circle, drawn by the script from the finger's place. */
+html[data-theme-motion]::view-transition { pointer-events: none; }
+html[data-theme-motion="spread"]::view-transition-group(root),
+html[data-theme-motion="spread"]::view-transition-image-pair(root) { animation: none; isolation: auto; }
+html[data-theme-motion="spread"]::view-transition-old(root),
+html[data-theme-motion="spread"]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html[data-theme-motion="spread"]::view-transition-old(root) { z-index: 0; }
+html[data-theme-motion="spread"]::view-transition-new(root) { z-index: 1; clip-path: circle(0); }
+html[data-theme-motion="fade"]::view-transition-group(root),
+html[data-theme-motion="fade"]::view-transition-old(root),
+html[data-theme-motion="fade"]::view-transition-new(root) { animation-duration: var(--motion-reveal); }
 html[data-space-motion] body { transition: none; }
 html[data-space-motion]::view-transition { pointer-events: none; }
 html[data-space-motion]::view-transition-group(root) { animation-duration: var(--motion-space); }

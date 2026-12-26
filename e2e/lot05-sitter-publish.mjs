@@ -33,6 +33,18 @@
 import { ACCOUNT, BASE, check, clean, done, open, publishedSitter, seedState, storedState } from "./lib.mjs";
 
 const text = async (page) => clean(await page.locator("main").innerText());
+/* Updated in ETHALA 2.0: a section, a step or the preview opens in a panel
+   over the hub (`SidePanel`), so what it says is read there. */
+const panel = (page) => page.locator("[data-side-panel]");
+const panelText = async (page) => {
+  await panel(page).waitFor();
+  return clean(await panel(page).innerText());
+};
+/** The hub, with nothing open over it any more. */
+const hub = async (page) => {
+  await page.waitForURL(/\/sitter\/profile$/);
+  await panel(page).waitFor({ state: "detached" });
+};
 const draft = publishedSitter(
   { services: [], rates: {}, acceptedSpecies: [], acceptedKinds: {}, housing: { type: null, outdoor: null, residentPets: [], canSeparateAnimals: "unknown", conditions: null } },
   { application: null },
@@ -56,7 +68,7 @@ check("application omits the simulation banner", !/review is simulated/i.test(t)
 
   /* The preview publishes nothing and says so. */
   await page.goto(`${BASE}/sitter/preview`);
-  const preview0 = await text(page);
+  const preview0 = await panelText(page);
   check("the preview is reachable before approval and says it is not public", /not public/i.test(preview0));
   check("the preview offers no publication", (await page.getByRole("button", { name: /Publish/i }).count()) === 0);
 
@@ -78,7 +90,7 @@ check("application omits the simulation banner", !/review is simulated/i.test(t)
   await page.getByRole("spinbutton").fill("900");
   await page.getByRole("radio", { name: "Yes", exact: true }).click();
   await page.getByRole("button", { name: "Save" }).click();
-  await page.waitForURL(/\/sitter\/profile$/);
+  await hub(page);
   t = await text(page);
   check("boarding adds the home to the care step", (await page.getByRole("link", { name: "Home — to do" }).count()) === 1, t.match(/Care and safety[\s\S]{0,200}/)?.[0]);
   await page.goBack();
@@ -97,7 +109,7 @@ check("application omits the simulation banner", !/review is simulated/i.test(t)
   await page.waitForURL(/\/sitter\/profile$/);
 
   await page.goto(`${BASE}/sitter/preview`);
-  const preview = await text(page);
+  const preview = await panelText(page);
   /* ETHALA 1.0: the profile lists accepted animals by category name (« Dog »). */
   /* Updated in ETHALA 1.3: no price before approval, so the preview shows none
      (« per night » was dropped from this check). */
@@ -126,7 +138,7 @@ check("application omits the simulation banner", !/review is simulated/i.test(t)
   await page.getByLabel("Boarding at the sitter's home").last().fill("450");
   await page.getByRole("button", { name: "Save" }).click();
   await page.getByText(/below the minimum/).first().waitFor({ timeout: 5000 }).catch(() => {});
-  const t = await text(page);
+  const t = await panelText(page);
   check("a rate under the minimum is refused with the limit, and the page stays", page.url().includes("/services") && /below the minimum \(DZD\s500\)/.test(t), page.url());
   check("…and the typed value is kept, never clamped", (await page.getByLabel("Boarding at the sitter's home").last().inputValue()) === "450");
   await context.close();
@@ -141,8 +153,10 @@ check("application omits the simulation banner", !/review is simulated/i.test(t)
   await page.goto(`${BASE}/sitters/sitter-local`);
   check("lost essential: public profile is not served", (await text(page)).includes("This profile does not exist"));
   await page.goto(`${BASE}/owner/request/sitter-local`);
-  await page.waitForURL(/\/search/);
-  check("lost essential: no request flow", page.url().includes("/search"));
+  /* Updated in ETHALA 2.0: a request is prepared on the sitter's profile, and
+     there is no profile here to prepare it on. */
+  await page.waitForURL(/\/sitters\/sitter-local/);
+  check("lost essential: no request flow", (await text(page)).includes("This profile does not exist") && (await page.locator("[data-booking]").count()) === 0);
   await page.goto(`${BASE}/settings`);
   check("lost essential: no test request offered", (await page.getByText("Test tools for this demonstration").count()) === 0);
   await context.close();
@@ -150,12 +164,14 @@ check("application omits the simulation banner", !/review is simulated/i.test(t)
 {
   const { page, context } = await open({ state: seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: true }, sitter: { ...publishedSitter(), published: false } }) });
   await page.goto(`${BASE}/sitter/preview`);
-  const levels = await page.locator("main h1, main h2, main h3, main h4").evaluateAll((els) => els.map((e) => Number(e.tagName[1])));
+  const levels = await panel(page).locator("h1, h2, h3, h4").and(page.locator(":not(.sr-only)")).evaluateAll((els) => els.map((e) => Number(e.tagName[1])));
   const jumpsUp = levels.slice(levels.indexOf(2) + 1).some((l) => l <= 2);
   check("preview outline: nothing climbs back to h2 after the name", !jumpsUp, levels.join(","));
-  await page.getByRole("button", { name: "Back to my application" }).click();
-  await page.waitForURL(/\/sitter\/profile$/);
-  check("« Back to my application » returns to the dashboard", true);
+  /* Retired in ETHALA 2.0: « Back to my application » — the preview is a
+     panel over the application, and its close control does that. */
+  await panel(page).getByRole("button", { name: "Close" }).click();
+  await hub(page);
+  check("closing the preview returns to the dashboard", true);
   await context.close();
 }
 

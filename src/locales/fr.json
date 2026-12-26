@@ -45,7 +45,9 @@
     "languageCurrent": "Langue : {{name}}",
     "optional": "facultatif",
     "cancel": "Annuler",
-    "chooseDay": "Choisir"
+    "chooseDay": "Choisir",
+    "clearSearch": "Effacer la recherche",
+    "writeHere": "Écrivez ici…"
   },
   "nav": {
     "home": "Accueil",
@@ -336,11 +338,9 @@
       "add": "Ajouter cette période"
     },
     "preview": {
-      "title": "Voici ce que les propriétaires verront",
       "edit": "Modifier mon profil"
     },
     "published": {
-      "requests": "Voir mes demandes",
       "viewProfile": "Voir mon profil"
     },
     "sanitary": {
@@ -896,8 +896,7 @@
     "preferences": {
       "a11yTitle": "Accessibilité",
       "reduceMotion": "Réduire les animations",
-      "reduceMotionLine": "Supprime les animations de l'interface, en plus du réglage de votre appareil.",
-      "appearanceNote": "ETHALA n'a qu'une apparence (claire) pour l'instant : un mode sombre ne sera proposé que lorsque tous les écrans le prendront en charge."
+      "reduceMotionLine": "Supprime les animations de l'interface, en plus du réglage de votre appareil."
     },
     "location": {
       "areaTitle": "Votre zone",
@@ -1808,7 +1807,6 @@
     }
   },
   "propose": {
-    "title": "Proposer mes services",
     "intro": "{{name}} verra votre proposition et décidera librement.",
     "messageLabel": "Un message (facultatif)",
     "messageHelp": "Votre expérience avec ce type d'animal, une question sur les besoins…",
@@ -1917,7 +1915,6 @@
     },
     "search": {
       "label": "Rechercher un animal, une personne, une garde",
-      "clear": "Effacer la recherche",
       "none": "Aucune demande ne correspond à « {{query}} »."
     },
     "drafts": {
@@ -2622,7 +2619,6 @@
       "afterBody": "Vous pouvez compléter votre profil pendant l’examen de votre candidature. Vous pourrez l’activer une fois la candidature acceptée et le profil complet."
     },
     "preview": {
-      "intro": "Voici ce que les propriétaires verront si votre candidature est acceptée et votre profil activé.",
       "back": "Revenir à ma candidature",
       "notPublic": "Ce profil n’est pas public : personne d’autre que vous et l’équipe d’examen ne le voit pour l’instant.",
       "live": "C’est ce que voient les propriétaires."
@@ -3103,7 +3099,6 @@
     "search": {
       "label": "Rechercher dans les conversations",
       "placeholder": "Personne, animal ou message",
-      "clear": "Effacer la recherche",
       "conversations": "Conversations",
       "messages_one": "{{count}} message",
       "messages_many": "{{count}} messages",
@@ -3209,6 +3204,18 @@
         "read": "le fichier n'a pas pu être lu.",
         "size": "le fichier dépasse 10 Mo."
       }
+    }
+  },
+  "theme": {
+    "dark": "Mode sombre",
+    "onLine": "Activé. Touchez pour revenir au clair.",
+    "offLine": "Désactivé. Touchez pour baisser la lumière.",
+    "title": "Apparence",
+    "note": "Gardée sur cet appareil.",
+    "choice": {
+      "light": "Clair",
+      "dark": "Sombre",
+      "auto": "Comme l’appareil"
     }
   }
 }

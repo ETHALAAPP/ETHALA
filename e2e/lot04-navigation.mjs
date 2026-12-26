@@ -148,8 +148,10 @@ const owner = seedState({
   await page.waitForURL((u) => u.pathname === "/");
   await page.goto(`${BASE}/account`);
   await page.getByRole("button", { name: /continue it/ }).click();
-  await page.waitForURL(/\/sitter\/profile$/);
-  check("…and from the owner side, its row resumes the profile", page.url().endsWith("/sitter/profile"));
+  /* Updated: a change of space always lands on its Accueil, which offers to
+     resume the profile (`workspaceAccueil`). */
+  await page.waitForURL(/\/sitter\/feed$/);
+  check("…and from the owner side, its card opens the space, where the profile resumes", (await page.locator('main a[href="/sitter/profile"]').count()) >= 1);
   await context.close();
 }
 
@@ -159,7 +161,8 @@ const owner = seedState({
   await page.goto(`${BASE}/`);
   await page.waitForSelector("h1");
   const labels = await barNames(page);
-  check("AR 320: four labelled tabs", labels.length === 4 && labels.every((l) => l.trim().length > 0), labels.join("|"));
+  /* Updated: the notifications have their own tab, five in all. */
+  check("AR 320: five labelled tabs", labels.length === 5 && labels.every((l) => l.trim().length > 0), labels.join("|"));
   check("AR 320: no horizontal scroll", await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   const smallest = await barLinks(page).evaluateAll((els) => Math.min(...els.map((e) => Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height))));
   check("AR 320: every tab is at least 44px", smallest >= 44, `${Math.round(smallest)}px`);

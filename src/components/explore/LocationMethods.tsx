@@ -61,7 +61,7 @@ export default function LocationMethods({ value, open, onToggle, panels, expandM
             aria-controls={panels[mode] ? `location-${mode}` : undefined}
             onClick={() => onToggle(mode)}
             className={cn(
-              "surface surface-press flex min-h-14 w-full items-center gap-3 rounded-xl border-2 px-3 text-start text-sm font-semibold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+              "surface surface-press bg-raised flex min-h-14 w-full items-center gap-3 rounded-xl border-2 px-3 text-start text-sm font-semibold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
               value === mode || open === mode ? "border-primary" : "border-transparent",
             )}
           >

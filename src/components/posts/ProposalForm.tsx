@@ -57,6 +57,7 @@ export default function ProposalForm({ post, profile, onSent }: { post: CarePost
       <FieldShell label={t("propose.messageLabel")} help={t("propose.messageHelp")}>
         {({ id: field, describedBy }) => (
           <Textarea
+            variant="soft"
             id={field}
             rows={5}
             maxLength={PROPOSAL_MESSAGE_MAX}

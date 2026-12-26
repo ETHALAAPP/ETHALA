@@ -35,10 +35,9 @@
   grid-template-columns: minmax(min-content, 1fr) minmax(2.5rem, 7rem) minmax(min-content, 1fr);
   align-items: start;
   justify-content: center;
-  --portrait: 3.5rem;
+  --portrait: var(--portrait-card);
 }
-.relation-row[data-hero] { --portrait: 5.5rem; }
-@media (min-width: 768px) { .relation-row[data-hero] { --portrait: 6rem; } }
+.relation-row[data-hero] { --portrait: var(--portrait-head); }
 .relation-card .relation-row { max-width: 30rem; width: 100%; margin-inline: auto; }
 
 .relation-party {
@@ -115,12 +114,16 @@
   box-shadow: none;
 }
 .relation-crowd { display: flex; height: var(--portrait); align-items: center; justify-content: center; }
-.relation-crowd-face {
-  width: calc(var(--portrait) * .78);
-  height: calc(var(--portrait) * .78);
+.relation-crowd { --face: calc(var(--portrait) * .78); }
+.relation-crowd:has(> :nth-child(3)) { --face: calc(var(--portrait) * .62); }
+/* They touch, but never hide each other's initials. */
+.relation-crowd-face.relation-crowd-face {
+  width: var(--face);
+  height: var(--face);
+  font-size: calc(var(--face) * .34);
   box-shadow: 0 0 0 2.5px hsl(var(--card));
 }
-.relation-crowd-face + .relation-crowd-face { margin-inline-start: calc(var(--portrait) * -.22); }
+.relation-crowd-face + .relation-crowd-face { margin-inline-start: calc(var(--face) * -.16); }
 
 .relation-foot {
   display: flex;
@@ -197,16 +200,6 @@
   padding-top: 1rem;
   border-top: 1px solid hsl(var(--border) / .7);
 }
-
-/* ---- Search. */
-.hub-search {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-.hub-search input { padding-inline: 2.75rem; }
-.hub-search .hub-search-icon { position: absolute; inset-inline-start: 1rem; color: hsl(var(--muted-foreground)); pointer-events: none; }
-.hub-search .hub-search-clear { position: absolute; inset-inline-end: .25rem; }
 
 /* ---- The calendar. */
 .hub-cal { padding: 1rem; border-radius: var(--corner-card); }

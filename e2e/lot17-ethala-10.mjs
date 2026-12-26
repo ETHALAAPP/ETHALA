@@ -150,10 +150,13 @@ const lone = (page) => page.locator("[data-pin]:not([aria-hidden]):not([data-pin
   await page.waitForFunction(() => location.search.includes("area="));
   const area = params(page).get("area");
   check("area: the bounding box is in the address, rounded to 2 decimals", /^-?\d+(\.\d{1,2})?(,-?\d+(\.\d{1,2})?){3}$/.test(area ?? ""), area);
-  check("area: a removable « Map area » chip shows", (await page.getByRole("button", { name: /Map area/ }).count()) === 1);
-  await page.getByRole("button", { name: /Map area/ }).click();
+  /* Updated in ETHALA 2.0: the area is named beside the count and taken off
+     where every criterion is, in « Filters ». */
+  check("area: « Map area » is named beside the count", /Map area/.test(clean(await page.locator("main").innerText())));
+  await page.getByRole("button", { name: /^Filters/ }).click();
+  await page.locator("[data-side-panel], [role=dialog]").getByRole("button", { name: "Clear the area" }).click();
   await page.waitForFunction(() => !location.search.includes("area="));
-  check("area: removing the chip removes the area", !params(page).has("area"));
+  check("area: taking it off in « Filters » removes the area", !params(page).has("area"));
   await context.close();
 }
 

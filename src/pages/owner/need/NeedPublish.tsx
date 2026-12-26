@@ -141,7 +141,7 @@ export default function NeedPublish() {
             {t("publish.previewTitle")}
           </h2>
           <div className="surface mt-3 flex gap-3.5 p-3.5">
-            <AnimalPicture species={pet.species} photoUrl={pet.photoUrl} className="size-16 shrink-0 rounded-[16%]" sizes="64px" />
+            <AnimalPicture species={pet.species} photoUrl={pet.photoUrl} className="size-portrait-card shrink-0 rounded-[16%]" sizes="96px" />
             <div className="min-w-0 text-sm">
               <p className="text-ui font-semibold text-foreground">
                 <bdi>{pet.name}</bdi> · {animal}

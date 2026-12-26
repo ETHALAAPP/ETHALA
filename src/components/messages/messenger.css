@@ -66,14 +66,14 @@
   z-index: 5;
   border-start-start-radius: 1.5rem;
   border-end-start-radius: 1.5rem;
-  box-shadow: -18px 0 40px -18px hsl(var(--foreground) / .28);
+  box-shadow: -18px 0 40px -18px hsl(var(--shadow) / .28);
   transform: translateX(calc(100% + 2.5rem));
   transition: transform var(--motion-panel) var(--ease-move), visibility 0s linear var(--motion-panel);
   visibility: hidden;
 }
 [dir="rtl"] .messenger[data-hub-mode="overlay"] .messenger-hub {
   transform: translateX(calc(-100% - 2.5rem));
-  box-shadow: 18px 0 40px -18px hsl(var(--foreground) / .28);
+  box-shadow: 18px 0 40px -18px hsl(var(--shadow) / .28);
 }
 .messenger[data-hub-mode="overlay"][data-hub] .messenger-hub {
   transform: none;
@@ -101,6 +101,8 @@
 .convo-row[data-compact] { min-height: 3.5rem; padding-block: .375rem; gap: .75rem; }
 
 /* The person, round; the animal tucked into the bottom corner. */
+/* The head of a phone's conversation is a bar: the picture stays inside it. */
+@media (max-width: 1023.98px) { .convo-avatar.convo-avatar-bar { --avatar: 2.75rem !important; } }
 .convo-avatar { position: relative; flex-shrink: 0; width: var(--avatar, 3.25rem); height: var(--avatar, 3.25rem); }
 .convo-avatar-face {
   display: flex;
@@ -124,7 +126,7 @@
   height: calc(var(--avatar, 3.25rem) * .46);
   overflow: hidden;
   border-radius: 32%;
-  background: hsl(var(--owner-ground));
+  background: hsl(var(--art-ground));
   box-shadow: 0 0 0 2.5px hsl(var(--card));
 }
 .convo-avatar-pet > * { width: 100%; height: 100%; }
@@ -165,10 +167,9 @@
 }
 .pinned-strip::-webkit-scrollbar { display: none; }
 .pinned-face {
-  --avatar: 4.25rem;
   position: relative;
   display: flex;
-  width: 4.75rem;
+  width: calc(var(--portrait-card) + .5rem);
   flex-shrink: 0;
   flex-direction: column;
   align-items: center;
@@ -201,13 +202,14 @@
 
 .msg-group { display: grid; gap: .125rem; padding-top: .625rem; }
 .msg-group[data-mine] { justify-items: end; }
-.msg-group:not([data-mine]) { grid-template-columns: 2rem minmax(0, 1fr); column-gap: .5rem; }
+.msg-group { --msg-face: 2.25rem; }
+@media (min-width: 1024px) { .msg-group { --msg-face: 2.75rem; } }
+.msg-group:not([data-mine]) { grid-template-columns: var(--msg-face) minmax(0, 1fr); column-gap: .5rem; }
 .msg-group:not([data-mine]) > .msg-face { grid-column: 1; align-self: end; }
 .msg-group:not([data-mine]) > .msg-stack { grid-column: 2; }
 .msg-stack { display: grid; min-width: 0; gap: .125rem; }
 .msg-group[data-mine] .msg-stack { justify-items: end; }
 .msg-group:not([data-mine]) .msg-stack { justify-items: start; }
-.msg-face { --avatar: 2rem; }
 .msg-meta {
   padding: .25rem .5rem 0;
   font-size: .8125rem;
@@ -235,7 +237,7 @@
 .bubble[data-mine] { background: hsl(var(--primary-soft)); color: hsl(var(--foreground)); }
 .bubble:not([data-mine]) { background: hsl(var(--secondary)); color: hsl(var(--foreground)); }
 .bubble[data-current] { box-shadow: 0 0 0 3px hsl(var(--highlight)); }
-.bubble mark { border-radius: .25rem; background: hsl(var(--highlight-soft)); color: hsl(var(--foreground)); padding-inline: .0625rem; }
+.bubble mark { border-radius: .25rem; background: hsl(var(--highlight-soft)); color: hsl(var(--highlight-foreground)); padding-inline: .0625rem; }
 
 /* Corners: the ones facing the next or previous bubble of the same run are
    tight; the run reads as one breath. Logical corners, so RTL mirrors. */
@@ -342,17 +344,8 @@
 
 /* ------------------------------------------------------------- composer */
 
-.composer-field {
-  display: flex;
-  min-height: 2.875rem;
-  flex: 1;
-  align-items: flex-end;
-  border-radius: var(--corner-card);
-  background: hsl(var(--secondary) / .85);
-  box-shadow: inset 0 0 0 1px hsl(var(--border) / .6);
-  transition: box-shadow var(--motion-reveal) var(--ease-out);
-}
-.composer-field:focus-within { box-shadow: inset 0 0 0 1.5px hsl(var(--primary)), 0 0 0 3px hsl(var(--ring) / .35); }
+/* The soft field, growing with the message: a capsule for one line. */
+.composer-field { height: auto; min-height: 3rem; flex: 1; align-items: flex-end; border-radius: 1.5rem; padding: 0; }
 .composer-field textarea {
   width: 100%;
   max-height: 10rem;
@@ -365,7 +358,6 @@
   color: hsl(var(--foreground));
   outline: none;
 }
-.composer-field textarea::placeholder { color: hsl(var(--muted-foreground)); }
 
 .composer-menu {
   position: absolute;
@@ -378,7 +370,7 @@
   border-radius: var(--corner-card);
   padding: .375rem;
   background: hsl(var(--card));
-  box-shadow: 0 0 0 1px hsl(var(--border) / .8), 0 16px 40px -12px hsl(var(--foreground) / .25);
+  box-shadow: 0 0 0 1px hsl(var(--border) / .8), 0 16px 40px -12px hsl(var(--shadow) / .25);
   transform-origin: bottom left;
   animation: composer-menu-in var(--motion-change) var(--ease-out);
 }

@@ -36,7 +36,7 @@ function AnimalStep({ booking }: { booking: ProfileBooking }) {
             value: pet.id,
             label: pet.name,
             description: (booking.incomplete && pet.id === pets.resolvedPetId ? null : fitMessage(fit, pet)) ?? t(`species.${pet.species}`),
-            art: <AnimalPicture species={pet.species} photoUrl={pet.photoUrl} className="size-11 rounded-[16%]" />,
+            art: <AnimalPicture species={pet.species} photoUrl={pet.photoUrl} sizes="64px" className="size-portrait-row rounded-[16%]" />,
             disabled: fit.level === "incompatible" || !allowed(pet),
           }))}
         />

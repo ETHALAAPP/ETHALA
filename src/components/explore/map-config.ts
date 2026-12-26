@@ -1,8 +1,9 @@
-import { PALETTE } from "@/lib/palette";
-import type { Map, RasterSourceSpecification, StyleSpecification } from "maplibre-gl";
+import { PALETTE, PALETTE_DARK } from "@/lib/palette";
+import type { Map, RasterLayerSpecification, RasterSourceSpecification, StyleSpecification } from "maplibre-gl";
 
 import type { PublicPoint } from "@/data/location";
 import { motionReduced } from "@/lib/motion";
+import { currentTheme, type Theme } from "@/lib/theme";
 
 /* ---------------------------------------------------------------------------
    THE MAP CONFIGURATION — one basemap, one camera policy, for every map in
@@ -47,16 +48,38 @@ export const MAP_SOURCE: RasterSourceSpecification = {
 /** The paper under the tiles while they arrive: the palette's neutral, a
     shade away from the Standard layer's own land colour, so a tile completes
     the ground instead of flashing over white. */
-export const MAP_LAND = PALETTE.neutralHover;
+export const MAP_LAND: Record<Theme, string> = { light: PALETTE.neutralHover, dark: PALETTE_DARK.surfaceDark };
 
-export const MAP_STYLE: StyleSpecification = {
+/** The same tiles by night: the graphics card turns their light upside down
+    and their hues back (water stays blue, woods stay green), then calms both.
+    No other tile is asked for, and the names stay readable. */
+const MAP_LIGHT: Record<Theme, NonNullable<RasterLayerSpecification["paint"]>> = {
+  light: { "raster-brightness-min": 0, "raster-brightness-max": 1, "raster-hue-rotate": 0, "raster-saturation": 0, "raster-contrast": 0 },
+  dark: { "raster-brightness-min": 0.92, "raster-brightness-max": 0.09, "raster-hue-rotate": 180, "raster-saturation": -0.45, "raster-contrast": 0 },
+};
+
+export const mapStyle = (theme: Theme = currentTheme()): StyleSpecification => ({
   version: 8,
   sources: { basemap: MAP_SOURCE },
   layers: [
-    { id: "ground", type: "background", paint: { "background-color": MAP_LAND } },
-    { id: "basemap", type: "raster", source: "basemap", paint: { "raster-fade-duration": 180 } },
+    { id: "ground", type: "background", paint: { "background-color": MAP_LAND[theme] } },
+    { id: "basemap", type: "raster", source: "basemap", paint: { "raster-fade-duration": 180, ...MAP_LIGHT[theme] } },
   ],
-};
+});
+
+type PaintName = Parameters<Map["setPaintProperty"]>[1];
+
+/** Light or dark on a map already drawn, in its next frame. */
+export function lightMap(map: Map, theme: Theme = currentTheme()) {
+  if (!map.getLayer("basemap")) return;
+  /* At once: the page itself changes in one frame (`src/lib/theme.ts`). */
+  const paint = (layer: string, name: string, value: unknown) => {
+    map.setPaintProperty(layer, `${name}-transition` as PaintName, { duration: 0, delay: 0 });
+    map.setPaintProperty(layer, name as PaintName, value as never);
+  };
+  paint("ground", "background-color", MAP_LAND[theme]);
+  for (const [name, value] of Object.entries(MAP_LIGHT[theme])) paint("basemap", name, value);
+}
 
 export const ALGERIA_MAP_BOUNDS: [[number, number], [number, number]] = [[-14, 14], [18, 44]];
 

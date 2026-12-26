@@ -1,4 +1,11 @@
-import { PALETTE } from "@/lib/palette";
+import { PALETTE, PALETTE_DARK } from "@/lib/palette";
+import { currentTheme } from "@/lib/theme";
+
+/** The paper's pixels: teal pressed into ivory by day, light on it by night. */
+const INKS = {
+  light: { grid: PALETTE.deepTeal, gridAlpha: 0.018, glow: PALETTE.luminousTeal, glowAlpha: 0.4, low: PALETTE.deepShadowTeal, high: PALETTE.deepTeal },
+  dark: { grid: PALETTE.luminousTeal, gridAlpha: 0.022, glow: PALETTE.luminousTeal, glowAlpha: 0.14, low: PALETTE.deepTeal, high: PALETTE_DARK.liftedTeal },
+};
 
 export const SIZE = 10;
 export const STEP = SIZE + 2;
@@ -7,8 +14,10 @@ export type Ripple = { x: number; y: number; start: number };
 
 export function paintGrid(ctx: CanvasRenderingContext2D) {
   const { width, height } = ctx.canvas;
-  ctx.fillStyle = PALETTE.deepTeal;
-  ctx.globalAlpha = .018;
+  const ink = INKS[currentTheme()];
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = ink.grid;
+  ctx.globalAlpha = ink.gridAlpha;
   for (let y = 0; y < height; y += STEP) {
     for (let x = 0; x < width; x += STEP) ctx.fillRect(x, y, SIZE, SIZE);
   }
@@ -28,11 +37,12 @@ export function paintPixel(
   if (shoulder < .018) return;
   const seed = Math.imul(x + 1, 73856093) ^ Math.imul(y + 1, 19349663);
   const grain = ((seed ^ (seed >>> 16)) & 255) / 255;
-  ctx.fillStyle = PALETTE.luminousTeal;
-  ctx.globalAlpha = shoulder * .4;
+  const ink = INKS[currentTheme()];
+  ctx.fillStyle = ink.glow;
+  ctx.globalAlpha = shoulder * ink.glowAlpha;
   ctx.fillRect(x - left, y - top, SIZE, SIZE);
   if (crest < .02 || grain < .26) return;
-  ctx.fillStyle = grain > .955 ? PALETTE.goldenAmber : grain < .32 ? PALETTE.deepShadowTeal : PALETTE.deepTeal;
+  ctx.fillStyle = grain > .955 ? PALETTE.goldenAmber : grain < .32 ? ink.low : ink.high;
   ctx.globalAlpha = crest * (grain > .955 ? .72 : grain * .37);
   ctx.fillRect(x - left, y - top, SIZE, SIZE);
 }
@@ -70,7 +80,9 @@ export function listenForTaps(paper: HTMLElement, emit: (wave: Ripple) => void) 
   let press: (Ripple & { id: number }) | null = null;
   const cancel = () => { press = null; };
   const down = (e: PointerEvent) => {
-    press = e.isPrimary && e.button === 0
+    /* Light and dark spread their own circle from the same finger. */
+    const themed = e.target instanceof Element && e.target.closest("[data-theme-toggle]");
+    press = e.isPrimary && e.button === 0 && !themed
       ? { x: e.clientX, y: e.clientY, start: e.timeStamp, id: e.pointerId }
       : null;
   };

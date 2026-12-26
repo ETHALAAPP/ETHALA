@@ -40,7 +40,7 @@ export default function BrandMark({
         width={size === "welcome" ? 57 : size === "lg" ? 44 : 34}
         height={size === "welcome" ? 57 : size === "lg" ? 44 : 34}
         decoding="async"
-        className={cn("shrink-0 object-contain", size === "welcome" ? "size-[57px]" : size === "lg" ? "size-11" : "size-[2.125rem]")}
+        className={cn("brand-mark shrink-0 object-contain", size === "welcome" ? "size-[57px]" : size === "lg" ? "size-11" : "size-[2.125rem]")}
       />
       {withName && (
         <span

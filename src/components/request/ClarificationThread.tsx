@@ -179,6 +179,8 @@ export default function ClarificationThread({
             {side === "sitter" ? t("clarify.labelSitter") : t("clarify.labelOwner")}
           </label>
           <Textarea
+            variant="soft"
+            placeholder={t("common.writeHere")}
             id={`${ids}-field`}
             ref={fieldRef}
             rows={3}

@@ -91,7 +91,7 @@ export default function ConversationHub({
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-6">
         {/* The person, always in view at the top of the panel. */}
         <div className="flex flex-col items-center px-5 pb-5 pt-2 text-center">
-          <DualAvatar party={party} size="5.5rem" />
+          <DualAvatar party={party} size="var(--portrait-head)" />
           <p className="mt-3 text-title font-semibold text-foreground">
             <bdi>{party.name}</bdi>
           </p>

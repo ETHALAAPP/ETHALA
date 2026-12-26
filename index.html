@@ -20,8 +20,22 @@
     <meta name="twitter:card" content="summary" />
     <!-- Updated at runtime by SpaceTheme to the active space's ground. -->
     <meta name="theme-color" content="#F2F2F2" />
-    <!-- A reload keeps the ground it had, without a flash of the neutral one. -->
-    <script>try { document.documentElement.dataset.space = sessionStorage.getItem("ethala.space") || "neutral"; } catch (e) { /* neutral */ }</script>
+    <meta name="color-scheme" content="light dark" />
+    <!-- Before the first paint: light or dark (the rule of src/lib/theme.ts) and
+         the ground a reload had, so neither flashes. SpaceTheme takes over. -->
+    <script>
+      (function (root) {
+        var kept = null, space = null;
+        try { kept = localStorage.getItem("ethala.theme"); } catch (e) { /* the device's own */ }
+        try { space = sessionStorage.getItem("ethala.space"); } catch (e) { /* neutral */ }
+        var dark = kept === "dark" || (kept !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        root.dataset.theme = dark ? "dark" : "light";
+        root.style.colorScheme = root.dataset.theme;
+        root.dataset.space = space || "neutral";
+        var bar = dark ? { owner: "#1B1510", sitter: "#0E1A17", neutral: "#161410" } : { owner: "#F5E7D6", sitter: "#E3EEE9", neutral: "#F2F2F2" };
+        document.querySelector('meta[name="theme-color"]').content = bar[root.dataset.space] || bar.neutral;
+      })(document.documentElement);
+    </script>
   </head>
 
   <body>

@@ -35,3 +35,39 @@ export const PALETTE = {
   luminousTeal: "#B6C9C8",
   deepShadowTeal: "#041E1C",
 } as const;
+
+/* ---------------------------------------------------------------------------
+   THE DARK APPEARANCE — the same roles once the light goes down. Deep teal
+   cannot be read on a dark ground, so the action colour is the same hue,
+   lifted; each ground keeps its space's hue; surfaces grow lighter as they
+   come forward instead of casting a shadow. Golden amber, soft amber,
+   luminous teal, deep shadow teal, black and white are the same in both.
+   Only the `[data-theme="dark"]` tokens of `src/index.css` read these.
+   ------------------------------------------------------------------------ */
+export const PALETTE_DARK = {
+  warmNight: "#1B1510",
+  artNight: "#382D22",
+  sageNight: "#0E1A17",
+  ivoryNight: "#161410",
+  surfaceDark: "#212120",
+  raisedDark: "#2A2A28",
+  fillDark: "#32322F",
+  fillDarkHover: "#41413E",
+  hairlineDark: "#3C3C39",
+  controlBoundaryDark: "#80807A",
+  trackDark: "#4C4C48",
+  disabledSurfaceDark: "#2E2E2C",
+  disabledLabelDark: "#73736D",
+  secondaryLabelDark: "#BCBCB8",
+  tertiaryLabelDark: "#9E9E99",
+  liftedTeal: "#75C7BF",
+  liftedTealHover: "#8FD6CF",
+  liftedTealPressed: "#5DB6AD",
+  softTealDark: "#21403D",
+  successDark: "#75CC95",
+  successSurfaceDark: "#1D3427",
+  warningDark: "#E9B863",
+  warningSurfaceDark: "#382C17",
+  errorDark: "#F87E72",
+  errorSurfaceDark: "#411D1B",
+} as const;

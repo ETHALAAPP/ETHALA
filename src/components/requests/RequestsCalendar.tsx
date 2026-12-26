@@ -137,7 +137,7 @@ function NextDeadline({ deadline, hrefFor }: { deadline: Deadline | null; hrefFo
           to={hrefFor(deadline.entry)}
           className="mt-2 flex items-center gap-3 rounded-2xl p-1.5 -mx-1.5 transition-colors duration-200 ease-out hover:bg-secondary/70 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
         >
-          <AnimalPicture species={deadline.entry.species} petId={deadline.entry.petId} className="size-12 shrink-0 rounded-[16%]" sizes="48px" />
+          <AnimalPicture species={deadline.entry.species} petId={deadline.entry.petId} className="size-portrait-row shrink-0 rounded-[16%]" sizes="64px" />
           <span className="min-w-0 flex-1">
             <span className="block break-words text-ui font-semibold text-foreground">
               <DeadlineLine deadline={deadline} />
@@ -264,7 +264,7 @@ function MonthView({ entries, hrefFor }: { entries: CalendarEntry[]; hrefFor: (e
                   to={hrefFor(entry)}
                   className="-mx-1.5 flex items-center gap-3 rounded-2xl p-1.5 transition-colors duration-200 ease-out hover:bg-secondary/70 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
                 >
-                  <AnimalPicture species={entry.species} petId={entry.petId} className="size-10 shrink-0 rounded-[16%]" sizes="40px" />
+                  <AnimalPicture species={entry.species} petId={entry.petId} className="size-portrait-note shrink-0 rounded-[16%]" sizes="56px" />
                   <span className="min-w-0 flex-1">
                     <span className="block break-words font-semibold text-foreground">
                       <bdi>{entry.petName}</bdi>

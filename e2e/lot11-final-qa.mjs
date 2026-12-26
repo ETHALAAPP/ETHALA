@@ -34,6 +34,12 @@ async function toSpace(page, space) {
   }
   if (space === "sitter") await page.goto(`${BASE}/sitter/requests`);
 }
+/* Updated in ETHALA 2.0: Received is a list of cards; the request is answered
+   on its own sheet, inside Demandes. */
+async function openReceived(page, id) {
+  await page.goto(`${BASE}/sitter/requests?tab=received&open=${encodeURIComponent(`request:${id}`)}`);
+  await page.locator(`[data-request-detail="${id}"]`).waitFor();
+}
 
 const { page, context } = await open({ lang: "fr", viewport: { width: 390, height: 844 } });
 
@@ -73,7 +79,7 @@ await page.getByRole("button", { name: "Voir les pet-sitters" }).click();
 await page.waitForURL(/view=explore/);
 await shot(page, "resultats-chien");
 const results = (await page.locator("main ul[role=list] > li h2").allInnerTexts()).map(clean);
-check("OWNER: a dog in Algiers, boarding → Amina among the results, nearest first", results.includes("Amina B.") && /les plus proches d.abord/i.test(await main(page)), results.join(", "));
+check("OWNER: a dog in Algiers, boarding → Amina among the results, nearest first", results.includes("Amina B.") && /^Les plus proches/im.test(await main(page)), results.join(", "));
 check("OWNER: no dog size anywhere in the results", !/(petits|moyens|grands) chiens/i.test(await main(page)));
 
 await (await frontCard(page, "Amina B.")).getByRole("link", { name: /Voir le profil/ }).click();
@@ -105,7 +111,9 @@ await page.goto(`${BASE}/`);
 await tab(page, "Demandes").click();
 await page.waitForURL(/\/owner\/requests/);
 await page.getByRole("tab", { name: /Envoyées/ }).click();
-check("OWNER: Envoyées lists Milo · Amina B.", /Milo\s*·\s*Amina B\./.test(await main(page)));
+/* Updated in ETHALA 2.0: a card names the animal, then the sitter. */
+const sentTo = (name) => page.locator("main a, main li").filter({ hasText: "Milo" }).filter({ hasText: name });
+check("OWNER: Envoyées lists Milo and Amina B. on one card", (await sentTo("Amina B.").count()) > 0);
 
 /* =========================================================== SITTER */
 await tab(page, "Compte").click();
@@ -150,16 +158,20 @@ check("SITTER: preview shows the walking rate and unit", /Promenade[\s\S]*500\s?
 /* A request reaches the sitter: through the separated test tool. */
 await page.goto(`${BASE}/settings/account`);
 await page.getByRole("link", { name: "M'adresser une demande d'essai" }).click();
-await page.waitForURL(/\/when/);
+/* Updated in ETHALA 2.0: a request is prepared on the sitter's profile. */
+await page.waitForURL(/booking=when/);
 await page.getByRole("radio", { name: /Promenade/ }).click();
-await page.getByLabel("Date de la promenade").fill(isoIn(6));
-await page.getByRole("button", { name: "Voir ma demande" }).click();
-await page.waitForURL((u) => /^\/owner\/request\/[^/]+$/.test(u.pathname));
+await pickDates(booking, isoIn(6));
+await booking.locator("[data-continue]").click();
+await page.waitForURL(/booking=animal/);
+await booking.locator("[data-continue]").click();
 await page.getByRole("button", { name: "Envoyer ma demande" }).click();
-await page.waitForURL(/\/sent\?id=/);
+await booking.locator("[data-success]").waitFor();
 
 await toSpace(page, "sitter");
 check("SITTER: the request is received", (await main(page)).includes("Milo"));
+const received = (await storedState(page)).requests.find((r) => r.sitterId === "sitter-local");
+await openReceived(page, received.id);
 await page.getByRole("button", { name: "Poser une question" }).click();
 await page.getByRole("button", { name: /Pourrions-nous nous rencontrer/ }).click();
 await page.getByRole("button", { name: "Ajouter à la demande" }).click();
@@ -179,6 +191,7 @@ await page.getByLabel("Votre message au pet-sitter").fill("Oui, samedi matin.");
 await page.getByRole("button", { name: "Ajouter à la demande" }).click();
 
 await toSpace(page, "sitter");
+await openReceived(page, selfReq.id);
 await page.getByRole("button", { name: "Accepter la demande" }).click();
 st = await storedState(page);
 check("SITTER: accepting changes the status", st.requests.find((r) => r.id === selfReq.id).status === "accepted");
@@ -188,7 +201,7 @@ await page.goto(`${BASE}/owner/requests/${selfReq.id}`);
 await shot(page, "statut-proprietaire");
 check("OWNER: accepted status without booking disclaimer", (await main(page)).includes("Acceptée") && !/pas une réservation|ni réservation|ni une réservation/i.test(await main(page)));
 await page.goto(`${BASE}/owner/requests?tab=sent`);
-check("OWNER: the request to Amina is still « En attente » (nobody answers examples)", /Milo\s*·\s*Amina B\.[\s\S]*?En attente/.test(await main(page)));
+check("OWNER: the request to Amina is still « En attente » (nobody answers examples)", (await sentTo("Amina B.").filter({ hasText: "En attente" }).count()) > 0);
 check("no page errors across both journeys", page.errors.length === 0, page.errors.slice(0, 2).join(" | "));
 await context.close();
 

@@ -11,6 +11,7 @@ import { TOP_BAR, TOP_BAR_ROW } from "@/components/shared/top-bar";
 import { navBadge, hasSession, WELCOME_PATH, workspaceHome } from "@/data/navigation";
 import type { Workspace } from "@/data/workspace";
 import BrandMark from "@/components/shared/BrandMark";
+import { ThemeToggle } from "@/components/shared/ThemeControls";
 import SpaceBadge from "@/components/shared/SpaceBadge";
 import NotificationBell from "@/components/notifications/NotificationBell";
 import { TabBadge } from "./WorkspaceNav";
@@ -171,6 +172,8 @@ export default function Header({
 
         <div className="flex items-center gap-1 md:col-start-3 md:justify-self-end lg:gap-2">
           {actions}
+          {/* A computer's bar has the room; on a phone it is in Compte. */}
+          <span data-desktop-only="" className="hidden md:contents"><ThemeToggle /></span>
           {signedIn && navigable && <NotificationBell workspace={workspace} />}
           {signedIn && navigable && <SpaceBadge workspace={workspace} data-desktop-only="" className="hidden md:inline-flex" />}
           {!signedIn && (

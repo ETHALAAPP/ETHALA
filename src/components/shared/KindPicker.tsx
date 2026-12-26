@@ -1,3 +1,4 @@
+import SearchField from "@/components/shared/SearchField";
 import { Magnifyingglass } from "@/components/icons/symbols";
 import Disclosure, { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useId, useMemo, useRef, useState } from "react";
@@ -84,23 +85,7 @@ export default function KindPicker({
         <InfoTip topic={label}>{t("needFlow.breed.note")}</InfoTip>
       </div>
 
-      <div className="relative">
-        <Magnifyingglass className="pointer-events-none absolute start-4 top-1/2 size-[1.125rem] -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-        <Input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t(`catalogue.search.${classification}`)}
-          aria-label={t(`catalogue.search.${classification}`)}
-          className="ps-11"
-          autoComplete="off"
-          enterKeyHint="search"
-          /* Enter in a search box inside a form would submit the step. */
-          onKeyDown={(e) => {
-            if (e.key === "Enter") e.preventDefault();
-          }}
-        />
-      </div>
+      <SearchField value={query} onChange={setQuery} label={t(`catalogue.search.${classification}`)} />
 
       <ChipGroup
         className="mt-3"

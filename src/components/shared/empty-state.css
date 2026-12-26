@@ -30,6 +30,9 @@
   .empty-state[data-art] .empty-state-copy { max-width: 26rem; }
   .empty-state[data-art] .empty-state-action { justify-content: flex-start; }
 }
+/* A pane beside a list: the picture above, both on the pane's own axis. */
+.empty-state[data-art][data-stacked] { flex-direction: column; gap: 1.25rem; text-align: center; }
+.empty-state[data-art][data-stacked] .empty-state-art { width: min(26rem, 80%, 40svh * var(--ratio, 1)); }
 /* A phone held sideways: the picture stays small enough for the action. */
 @media (max-height: 479.98px) {
   .empty-state[data-art] { flex-direction: row; justify-content: center; gap: 1.5rem; padding-block: .5rem 1rem; text-align: start; }

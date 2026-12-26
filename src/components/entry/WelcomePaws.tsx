@@ -1,4 +1,6 @@
 import { useEffect, useRef } from "react";
+import { onTheme } from "@/lib/theme";
+
 import { listenForTaps, paintGrid, paintPixel, paintRipple, RIPPLE_MS, SIZE, STEP, type Ripple } from "./welcome-ripple";
 
 // Keep the mouse's original rise and trailing fade. Its
@@ -198,6 +200,11 @@ export default function WelcomePaws() {
       waves.push(wave);
       request();
     });
+    /* The page changes theme in one frame: so does its paper. */
+    const stopTheme = onTheme(() => {
+      if (base.width && base.height) paintGrid(baseCtx);
+      request();
+    });
     const observer = new ResizeObserver(relayout);
     observer.observe(paper);
     observer.observe(canvas);
@@ -212,6 +219,7 @@ export default function WelcomePaws() {
 
     return () => {
       stopTaps();
+      stopTheme();
       hover.removeEventListener("change", onBlur);
       reducedQuery.removeEventListener("change", onBlur);
       cancelAnimationFrame(frame);

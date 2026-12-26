@@ -81,7 +81,7 @@ const ExploreRow = forwardRef<HTMLLIElement, {
           </div>
         </div>
         <div className="sitter-details flex min-w-0 flex-col items-start">
-          <p data-shared="headline" className="line-clamp-3 text-[15px] leading-[1.5] text-black">{localized(sitter.headline, lng)}</p>
+          <p data-shared="headline" className="line-clamp-3 text-[15px] leading-[1.5] text-foreground">{localized(sitter.headline, lng)}</p>
           <div className="sitter-actions">
             <div className="flex min-w-0 flex-col items-start">
               <FoodBadge sitter={sitter} />

@@ -76,8 +76,8 @@ export function AcceptedAnimals({ sitter, heading }: { sitter: SitterProfile; he
         className="flex snap-x gap-3 overflow-x-auto overscroll-x-contain pb-1 [scrollbar-width:none] [article_&]:-mx-5 [article_&]:px-5 md:flex-wrap md:overflow-visible md:[article_&]:mx-0 md:[article_&]:px-0"
       >
         {sitter.acceptedSpecies.map((sp) => (
-          <li key={sp} className="w-[5.5rem] shrink-0 snap-start text-center">
-            <AnimalPortrait species={sp} sizes="88px" className="size-[5.5rem] rounded-[16%]" />
+          <li key={sp} className="w-24 md:w-32 shrink-0 snap-start text-center">
+            <AnimalPortrait species={sp} sizes="(min-width: 768px) 128px, 96px" className="aspect-square w-full rounded-[16%]" />
             <span className="mt-2 block text-caption font-medium leading-tight text-foreground">{t(`species.${sp}`)}</span>
           </li>
         ))}

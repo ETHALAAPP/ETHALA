@@ -85,9 +85,9 @@ export default function RequestSummary({
       {/* The animal, first: it is what the request is about. */}
       <div className="flex items-center gap-3.5 pb-4">
         {pet ? (
-          <AnimalPicture species={pet.species} photoUrl={pet.photoUrl} petId={pet.id} className="size-14 shrink-0 rounded-[16%]" />
+          <AnimalPicture species={pet.species} photoUrl={pet.photoUrl} petId={pet.id} sizes="96px" className="size-portrait-card shrink-0 rounded-[16%]" />
         ) : (
-          <span aria-hidden="true" className="size-14 shrink-0 rounded-[16%] bg-secondary" />
+          <span aria-hidden="true" className="size-portrait-card shrink-0 rounded-[16%] bg-secondary" />
         )}
         <div className="min-w-0 flex-1">
           {pet ? (
@@ -96,9 +96,7 @@ export default function RequestSummary({
                 <bdi>{pet.name}</bdi>
               </p>
               {/* Each part isolated: a breed or an age is the owner's own text
-                  ("3 ans") and may be Latin inside Arabic. Wraps rather than
-                  truncating: beside the status badge at 320px it read
-                  "Chien · …". */}
+                  ("3 ans") and may be Latin inside Arabic. Wraps, never cut. */}
               <p className="break-words text-sm text-muted-foreground">
                 {[t(`species.${pet.species}`), kind, pet.age].filter(Boolean).map((part, i) => (
                   <span key={i}>

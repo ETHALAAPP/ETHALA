@@ -278,7 +278,7 @@ export function CareReview({
   }, [review, draftScope]);
 
   return (
-    <section aria-labelledby={`${id}-title`} className="rounded-2xl bg-card p-4 shadow-card md:p-5">
+    <section aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`} ref={headingRef} tabIndex={-1} className="text-title font-semibold text-foreground focus:outline-none">
         {t("tracking.review.title")}
       </h2>
@@ -357,6 +357,8 @@ export function CareReview({
             {t("tracking.review.bodyLabel")}
           </label>
           <Textarea
+            variant="soft"
+            placeholder={t("common.writeHere")}
             id={`${id}-body`}
             dir="auto"
             value={body}

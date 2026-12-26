@@ -91,12 +91,12 @@ export default function OptionGroup<T extends string>({
                      contrast floor, and the reason is the point of showing it. */
                   "cursor-not-allowed border border-dashed border-input/60"
                 : selected
-                  ? "bg-card shadow-[inset_0_0_0_2px_hsl(var(--primary)),0_8px_24px_-8px_hsl(var(--shadow)/0.14)]"
-                  : "bg-card shadow-card active:scale-[0.99] [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-raised",
+                  ? "bg-raised shadow-[inset_0_0_0_2px_hsl(var(--primary)),0_8px_24px_-8px_hsl(var(--shadow)/0.14)]"
+                  : "bg-raised shadow-card active:scale-[0.99] [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-raised",
             )}
           >
             {option.art ? (
-              <span aria-hidden="true" className="size-11 shrink-0 overflow-hidden rounded-[16%]">
+              <span aria-hidden="true" className="shrink-0 overflow-hidden rounded-[16%]">
                 {option.art}
               </span>
             ) : Icon && (

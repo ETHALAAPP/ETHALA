@@ -44,7 +44,7 @@ const buttonVariants = cva(
         outline:
           "bg-card text-foreground shadow-[inset_0_0_0_1px_hsl(var(--input))] hover:bg-secondary active:bg-secondary-hover",
         /* The resting secondary action on the ground: white, soft shadow. */
-        surface: "bg-card text-foreground shadow-pill hover:bg-secondary active:bg-secondary-hover",
+        surface: "bg-raised text-foreground shadow-pill hover:bg-raised-hover active:bg-secondary-hover",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary-hover active:bg-secondary-hover",
         ghost: "hover:bg-secondary hover:text-foreground active:bg-secondary-hover disabled:bg-transparent",
         link: "rounded-md text-primary underline-offset-4 hover:underline active:scale-100 disabled:bg-transparent",

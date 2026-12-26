@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { ChevronForward, Eye, Gearshape, PersonCropCircle, QuestionmarkCircle, Scroll } from "@/components/icons/symbols";
 import SpaceCard from "@/components/entry/SpaceCard";
 import { HomeHeart } from "@/components/icons/ethala-icons";
+import { ThemeSwitch } from "@/components/shared/ThemeControls";
 import { LIST_GROUP, REGISTER_ROW, ROW_ICON } from "@/components/shared/register";
 import { SETTINGS_PATH, ACCOUNT_PATH } from "@/components/layout/workspace-nav";
 import { communeWithWilaya, getWilaya } from "@/data/algeria";
@@ -65,11 +66,11 @@ export default function Account() {
   const identity = account && (
     <section aria-label={t("account.identity.title")} className="surface flex items-center gap-4 p-4">
       {account.photoUrl ? (
-        <img src={account.photoUrl} alt="" className="size-16 shrink-0 rounded-full object-cover" />
+        <img src={account.photoUrl} alt="" className="size-portrait-card shrink-0 rounded-full object-cover" />
       ) : (
         <span
           aria-hidden="true"
-          className="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-soft text-h1 font-semibold text-primary"
+          className="flex size-portrait-card shrink-0 items-center justify-center rounded-full bg-primary-soft text-h1 font-semibold text-primary"
         >
           {account.firstName.charAt(0).toUpperCase()}
         </span>
@@ -103,6 +104,7 @@ export default function Account() {
         line={t("account.settingsLine")}
         neutral
       />
+      <ThemeSwitch className={REGISTER_ROW} iconClassName={cn(ROW_ICON, "bg-foreground/[0.05]")} />
     </div>
   );
 

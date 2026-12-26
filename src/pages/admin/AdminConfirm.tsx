@@ -126,6 +126,8 @@ export default function AdminConfirm({
               </span>
             </p>
             <Textarea
+              variant="soft"
+              placeholder={t("common.writeHere")}
               id={`${id}-reason`}
               ref={field}
               rows={3}
