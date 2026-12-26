@@ -66,7 +66,7 @@ export default function SitterPostDetail({ embedded }: { embedded?: EmbeddedDeta
   const { state } = useDemo();
   const post = findPost(state, id);
   const needs = useNeedsText(post);
-  const petCaption = usePetCaption(post?.pet ?? ({ name: "", species: "other" } as unknown as NonNullable<typeof post>["pet"]));
+  const petCaption = usePetCaption(post?.pet);
   /* Withdrawing and cancelling are saved like a form (A-02), checked
      against what another tab may have decided meanwhile. */
   const action = useAction((s) =>

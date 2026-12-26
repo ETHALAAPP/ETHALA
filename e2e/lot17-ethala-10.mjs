@@ -21,11 +21,15 @@ const lone = (page) => page.locator("[data-pin]:not([aria-hidden]):not([data-pin
   check("explorer: no « Hello, Lina » greeting", !/Hello,? Lina/.test(main));
   check("explorer: the two views stay (My animals / Explore sitters)", (await page.getByRole("tab", { name: "My animals" }).count()) === 1 && (await page.getByRole("tab", { name: "Explore sitters" }).count()) === 1);
   /* Updated in ETHALA 2.0: the place is asked in « Filters »; the row is
-     List / Map and « Filters ». */
-  check("explorer: List / Map and « Filters » on one row", await (async () => {
-    const view = await page.getByRole("button", { name: "List" }).boundingBox();
+     List / Map and « Filters ». On a phone « Filters » stands beside the two
+     views (the bars have no names there) and List / Map just under it. */
+  check("explorer: « Filters » beside the two views, List / Map just under it", await (async () => {
+    const middle = (b) => b.y + b.height / 2;
+    const views = await page.getByRole("tab", { name: "Explore sitters" }).boundingBox();
+    const view = await page.getByRole("button", { name: "Map", exact: true }).boundingBox();
     const filters = await page.getByRole("button", { name: /^Filters/ }).boundingBox();
-    return view && filters && Math.abs(view.y + view.height / 2 - filters.y - filters.height / 2) < 4;
+    return views && view && filters && Math.abs(middle(views) - middle(filters)) < 4 && view.y >= filters.y + filters.height
+      && Math.abs(view.x + view.width - filters.x - filters.width) < 6;
   })());
   check("explorer: « Detailed search » is gone, « Filters » replaces it", !/Detailed search/i.test(main) && (await page.getByRole("button", { name: /^Filters/ }).count()) === 1);
   check("explorer: List is the default view", (await page.getByRole("button", { name: "List" }).getAttribute("aria-pressed")) === "true");
@@ -154,7 +158,8 @@ const lone = (page) => page.locator("[data-pin]:not([aria-hidden]):not([data-pin
      where every criterion is, in « Filters ». */
   check("area: « Map area » is named beside the count", /Map area/.test(clean(await page.locator("main").innerText())));
   await page.getByRole("button", { name: /^Filters/ }).click();
-  await page.locator("[data-side-panel], [role=dialog]").getByRole("button", { name: "Clear the area" }).click();
+  await page.locator("[data-side-panel], [role=dialog]").getByRole("button", { name: "Remove the map area" }).click();
+  await page.getByRole("button", { name: /^Show / }).click();
   await page.waitForFunction(() => !location.search.includes("area="));
   check("area: taking it off in « Filters » removes the area", !params(page).has("area"));
   await context.close();

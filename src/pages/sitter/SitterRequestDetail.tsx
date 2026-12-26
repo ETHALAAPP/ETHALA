@@ -24,15 +24,12 @@ import { requestsPath } from "@/data/navigation";
 import { careConfirmable } from "@/data/pets";
 import { requestAwaitsSitter } from "@/data/publications";
 import { requestsReceived } from "@/data/repository";
-import type { SharedPet } from "@/data/types";
 import { useSave } from "@/hooks/use-save";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useIsWide } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
 import { formatDate, toISODate, today } from "@/utils/dates";
-
-const FALLBACK_PET = { name: "", species: "other" } as unknown as SharedPet;
 
 /**
  * One request a sitter received, opened inside Demandes (the workspace on a
@@ -51,7 +48,7 @@ export default function SitterRequestDetail({ embedded }: { embedded: EmbeddedDe
   const { state } = useDemo();
   const wide = useIsWide();
   const request = requestsReceived(state).find((r) => r.id === embedded.id) ?? null;
-  const petCaption = usePetCaption(request?.pet ?? FALLBACK_PET);
+  const petCaption = usePetCaption(request?.pet);
   const needs = useNeedsText(request ? { pet: request.pet } : null);
   /* A decision is recorded only once storage confirms it, and only on a
      request still pending as stored (A-02 / A-19). */

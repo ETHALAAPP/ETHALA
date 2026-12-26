@@ -72,7 +72,7 @@ export default function OwnerPostDetail({ embedded }: { embedded?: EmbeddedDetai
   const { state } = useDemo();
   const post = findPost(state, id);
   const needs = useNeedsText(post);
-  const petCaption = usePetCaption(post?.pet ?? ({ name: "", species: "other" } as unknown as CarePost["pet"]));
+  const petCaption = usePetCaption(post?.pet);
   const acceptedSitter = post?.acceptedProposalId ? state.proposals.find((p) => p.id === post.acceptedProposalId)?.sitterId : null;
   const sitterPlace = useSitterPlace(acceptedSitter);
   const [showOthers, setShowOthers] = useState(false);

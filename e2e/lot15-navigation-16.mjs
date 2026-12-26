@@ -188,14 +188,14 @@ const FIVE = JSON.stringify(["Accueil", "Demandes", "Messages", "Notifications",
   const { page, context } = await open({ lang: "fr", state });
   await page.goto(`${BASE}/sitter/published`);
   const text = clean(await page.locator("main").innerText());
-  check("NAV-02 a hidden profile is not announced as published", !text.includes("Votre profil est publié") && text.includes("n'est plus visible"));
+  /* Updated in ETHALA 2.0: the confirmation is the profile's own page, whose
+     heading says whether owners can find it. */
+  check("NAV-02 a hidden profile is not announced as published", !text.includes("Profil actif") && text.includes("Profil non visible"));
   check("NAV-02 no link to a public page owners cannot open", (await page.locator("a[href^='/sitters/']").count()) === 0);
-  check("NAV-02 the missing essential is a link", (await page.getByRole("link", { name: /Services et tarifs/ }).count()) === 1);
-  await page.getByRole("link", { name: "Voir ma candidature" }).click();
-  await page.waitForURL(/\/sitter\/profile$/);
-  check("NAV-02 the action leads to the dashboard", page.url().endsWith("/sitter/profile"));
+  check("NAV-02 the missing essential is a link", (await page.getByRole("link", { name: /Services et tarifs/ }).count()) >= 1);
+  check("NAV-02 the old confirmation address leads to the dashboard", new URL(page.url()).pathname === "/sitter/profile");
   /* Updated in ETHALA 1.2: the application dashboard states it. */
-  check("the dashboard says not visible, and why", (await page.locator("main").innerText()).includes("Non visible pour le moment") && (await page.locator("main").innerText()).includes("information essentielle manque"));
+  check("the dashboard says not visible, and why", text.includes("ne peuvent pas le trouver") && text.includes("information essentielle manque"));
   await page.goto(`${BASE}/sitter/requests`);
   check("the inbox says it no longer appears, with no public link", /n.apparaît pas/.test(await page.locator("main").innerText()) && (await page.locator("main a[href^='/sitters/']").count()) === 0);
   await page.goto(`${BASE}/account`);
@@ -206,7 +206,7 @@ const FIVE = JSON.stringify(["Accueil", "Demandes", "Messages", "Notifications",
   const state = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: true }, activeWorkspace: "sitter", sitter: publishedSitter() });
   const { page, context } = await open({ lang: "fr", state });
   await page.goto(`${BASE}/sitter/published`);
-  check("a listed profile is confirmed as published", (await page.locator("main").innerText()).includes("Votre profil est publié"));
+  check("a listed profile is confirmed as published", /Profil actif[\s\S]*Visible par les propriétaires/.test(await page.locator("main").innerText()));
   await page.goto(`${BASE}/account`);
   check("Compte links the public profile while listed", (await page.getByRole("link", { name: /Mon profil public/ }).count()) === 1);
   await context.close();
@@ -269,12 +269,23 @@ const FIVE = JSON.stringify(["Accueil", "Demandes", "Messages", "Notifications",
   });
   const { page, context } = await open({ lang: "fr", state });
   await page.goto(`${BASE}/owner/request/amina-b/sent?id=req-1`);
-  await page.waitForURL(/\/owner\/request\/karim-b\/sent\?id=req-1/);
-  check("NAV-04 a contradictory path is replaced by the request's own sitter", page.url().endsWith("/owner/request/karim-b/sent?id=req-1"));
+  /* Updated in ETHALA 2.0: the old confirmation address opens the request
+     itself, which can only name its own sitter. */
+  await page.waitForURL(/\/owner\/requests\/req-1/);
+  check("NAV-04 a contradictory path is replaced by the request's own screen", new URL(page.url()).pathname === "/owner/requests/req-1");
   check("NAV-04 the screen names that sitter", clean(await page.locator("main").innerText()).includes("Karim"));
-  await page.goto(`${BASE}/owner/request/karim-b/sent?id=nope`);
-  await page.waitForURL(/\/owner\/requests$/);
-  check("NAV-04 an unknown request opens the list", page.url().endsWith("/owner/requests"));
+  /* Updated in ETHALA 2.0: it is said, with a way back, instead of a silent
+     change of screen; and no address of an item that is not here breaks. */
+  for (const path of ["/owner/request/karim-b/sent?id=nope", "/owner/requests/nope", "/owner/requests?open=request%3Anope"]) {
+    await page.goto(`${BASE}${path}`);
+    await page.getByText("Cette demande n'existe pas").first().waitFor();
+    check(`NAV-04 an unknown request says so and leads back (${path})`, (await page.getByRole("link", { name: /demandes|Retour/i }).count()) + (await page.getByRole("button", { name: /Retour/ }).count()) > 0);
+  }
+  for (const path of ["/owner/posts/nope", "/sitter/posts/nope"]) {
+    await page.goto(`${BASE}${path}`);
+    await page.locator("main").waitFor();
+    check(`NAV-04 an unknown published request does not break (${path})`, !(await page.locator("body").innerText()).includes("Something went wrong"));
+  }
   await context.close();
 }
 

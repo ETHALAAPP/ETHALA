@@ -189,55 +189,27 @@ const pressedCarts = (page) => page.locator("[data-pin]:not([aria-hidden])[aria-
   await context.close();
 }
 
-/* 6. The request summary beside its steps (UX architecture: the prototype's
-   steps list rendered as the summary with edit links, no new route). */
+/* 6 and part of 7 are retired in ETHALA 2.0: a request is prepared on the
+   sitter's profile, so there is no request page with its own steps, summary
+   and date form. The same rules are checked where they now live, in
+   lot24-booking and booking-draft: three steps, each one's state in words, one
+   action, going back to change the dates, an end that cannot come first. The
+   old address still leads there: */
 {
   const dog = { id: "pet-rex", name: "Rex", age: "", sex: "unknown", notes: "", care: {}, species: "dog", details: {} };
   const q = `care=boarding&from=${isoIn(3)}&to=${isoIn(6)}&species=dog`;
-  const { page, context } = await open({ lang: "en", state: seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false }, pets: [dog] }), viewport: { width: 1440, height: 900 } });
-  await page.goto(`${BASE}/owner/request/amina-b?${q}`);
-  const steps = page.getByRole("navigation", { name: "Request steps" });
-  check("request wide: the steps stand beside the stage", await steps.isVisible() && (await box(steps)).x + (await box(steps)).width <= (await box(page.locator("h1"))).x);
-  const states = await steps.locator("[data-rail-step]").evaluateAll((els) => els.map((e) => e.getAttribute("data-rail-step")));
-  check("request wide: care and animal done, sending current", states.join(",") === "done,done,current", states.join(","));
-  check("request wide: each state is said in words", (await steps.innerText()).includes("Done") && (await steps.innerText()).includes("In progress"));
-  const send = page.getByRole("button", { name: "Send my request" });
-  check("request wide: one send button, in the stage after the summary", (await send.count()) === 1 && (await box(send)).y > (await box(page.locator("h1"))).y);
-  await steps.getByRole("link", { name: "Change the service or dates" }).click();
-  await page.waitForURL(/\/owner\/request\/amina-b\/when/);
-  check("request wide: « Edit » goes back to service and dates", (await page.getByRole("navigation", { name: "Request steps" }).locator("[data-rail-step=current]").innerText()).includes("Care and dates"));
-  check("request wide: no page errors", page.errors.length === 0, page.errors.join(" | "));
-  await context.close();
-}
-{
-  const dog = { id: "pet-rex", name: "Rex", age: "", sex: "unknown", notes: "", care: {}, species: "dog", details: {} };
-  const q = `care=boarding&from=${isoIn(3)}&to=${isoIn(6)}&species=dog`;
-  const { page, context } = await open({ lang: "en", state: seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false }, pets: [dog] }), viewport: { width: 390, height: 844 } });
-  await page.goto(`${BASE}/owner/request/amina-b?${q}`);
-  check("request phone: no steps column; the capsule carries the context", !(await page.getByRole("navigation", { name: "Request steps" }).isVisible()) && (await page.getByRole("link", { name: "Change the service or dates" }).first().isVisible()));
-  check("request phone: one send button, pinned", (await page.getByRole("button", { name: "Send my request" }).count()) === 1);
-  await context.close();
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    const { page, context } = await open({ lang: "en", state: seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false }, pets: [dog] }), viewport });
+    await page.goto(`${BASE}/owner/request/amina-b?${q}`);
+    await page.waitForURL(/\/sitters\/amina-b\?/);
+    const kept = new URL(page.url()).searchParams;
+    check(`request ${viewport.width}: the old address opens the request on the profile, with its answers`, kept.get("care") === "boarding" && kept.get("from") === isoIn(3) && kept.get("to") === isoIn(6));
+    check(`request ${viewport.width}: no page errors`, page.errors.length === 0, page.errors.join(" | "));
+    await context.close();
+  }
 }
 
-/* 7. Forms say what went wrong and what an action does (OWN-005, OWN-006). */
-{
-  const { page, context } = await open({ lang: "en", state: seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false } }), viewport: { width: 390, height: 844 } });
-  await page.goto(`${BASE}/owner/request/amina-b/when?species=dog`);
-  await page.getByRole("radio", { name: /Boarding/ }).click();
-  await page.getByLabel("Start date").fill(isoIn(6));
-  await page.getByLabel("End date").fill(isoIn(3));
-  check("dates: a reversed period disables the action", await page.getByRole("button", { name: "See my request" }).isDisabled());
-  await page.locator("#request-when").evaluate(form => form.requestSubmit());
-  const end = page.getByLabel("End date");
-  const described = await end.getAttribute("aria-describedby");
-  check("dates: an end before the start is refused on the end field", (await end.getAttribute("aria-invalid")) === "true" && described && (await page.locator(`[id="${described}"]`).innerText()).includes("can't be before the start date"));
-  check("dates: focus moves to the end field and nothing is carried on", (await end.evaluate((e) => e === document.activeElement)) && !page.url().includes("from="));
-  await end.fill(isoIn(8));
-  /* The message folds away before it leaves. */
-  await page.locator("form [role=alert]").waitFor({ state: "detached" }).catch(() => {});
-  check("dates: the message goes once the end is after the start", (await end.getAttribute("aria-invalid")) === "false" && !await page.locator("form [role=alert]").count());
-  await context.close();
-}
+/* 7. Forms say what an action does (OWN-006). */
 {
   const pet = { id: "pet-1", name: "Mimi", species: "cat", details: {}, care: {} };
   const { page, context } = await open({ lang: "en", state: seedState({ /* Updated: a place given by hand needs its commune. */ account: { ...ACCOUNT, communeId: "hydra" }, pets: [pet] }), viewport: { width: 390, height: 844 } });

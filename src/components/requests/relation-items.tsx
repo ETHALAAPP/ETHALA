@@ -38,10 +38,11 @@ export function useSitterPlace(sitterId: string | null | undefined): string | nu
 }
 
 /** « Chien · Berger allemand » — the animal's category and breed. */
-export function usePetCaption(pet: SharedPet): string {
+export function usePetCaption(pet: SharedPet | undefined): string {
   const { t } = useTranslation();
   const lng = useAppLocale();
-  return [categoryText(pet, t), kindLabel(pet, lng)].filter(Boolean).join(" · ");
+  /* Nothing to describe at an address whose item is not here. */
+  return pet ? [categoryText(pet, t), kindLabel(pet, lng)].filter(Boolean).join(" · ") : "";
 }
 
 /** The words a search reads on a card. */

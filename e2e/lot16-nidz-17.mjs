@@ -85,7 +85,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
      her dog and cat) is the hero's own image, whole, starting in the first
      screen, the full width of a phone. Retired in ETHALA 1.5: « the
      illustration fills the screen edge to edge, behind the text » (1.0). */
-  const art = await page.locator("img.entry-hero-art").boundingBox();
+  const art = await page.locator(".entry-hero-art").boundingBox();
   check(`welcome @${viewport.width}: the signature picture starts in the first screen, full width`, Boolean(art) && art.y < viewport.height && art.width >= viewport.width * 0.9, JSON.stringify(art));
   await context.close();
 }
@@ -148,10 +148,9 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   await btn(page, "Continue").click();
   await page.waitForURL(/\/register\/code/);
   await page.reload();
-  await page.goto(`${BASE}/register`);
-  check("an interrupted sign-up offers to resume", await page.getByRole("link", { name: "Resume" }).isVisible());
-  await page.getByRole("link", { name: "Resume" }).click();
-  check("…at the step it reached", /\/register\/code/.test(page.url()));
+  /* Retired in ETHALA 2.0: the « Resume » link (the first screen offers the
+     providers only). What was typed is kept: the step reached opens again. */
+  check("an interrupted sign-up keeps its step after a reload", /\/register\/code/.test(page.url()));
   await page.goto(`${BASE}/register/photo`);
   check("a bookmark past an unanswered step goes back to it", /\/register\/code/.test(page.url()));
   await context.close();

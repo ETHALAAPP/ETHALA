@@ -15,7 +15,8 @@ const button = (page, name) => page.getByRole("button", { name, exact: true });
   }
   check("location step no longer repeats « Continue » under another name", (await button(page, "Publish my request").count()) === 0);
   await button(page, "See the sitters").click();
-  await page.waitForURL(/\/search\?/);
+  /* Updated in ETHALA 2.0: the results are My animals' second view. */
+  await page.waitForURL(/view=explore/);
   const params = new URL(page.url()).searchParams;
   check("direct browsing uses the pet and location without carrying stale care or dates", params.get("species") === "cat" && params.get("commune") === "hydra" && ["care", "from", "to"].every((key) => !params.has(key)));
   check("the results list shows sitter food declarations", await page.getByText(/^(Food provided|Food not provided)$/).first().isVisible());

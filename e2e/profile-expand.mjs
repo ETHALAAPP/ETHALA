@@ -21,7 +21,11 @@ for (const [width, lang, reducedMotion] of [[1440,"fr","no-preference"],[390,"ar
   await page.locator("main article h1").waitFor();
   if (reducedMotion !== "reduce") await page.waitForFunction(()=>document.getAnimations().some(a=>
     a.effect?.pseudoElement==="::view-transition-group(sitter-sheet)" && a.currentTime>95));
-  check("Portrait and rate sizes " + width, JSON.stringify(before) === JSON.stringify(await page.locator("article[data-profile-id]").evaluate(sizes)));
+  /* Updated in ETHALA 2.0 (larger portraits): the portrait is the profile's
+     first thing and grows with the sheet; the rates do not move. */
+  const after = await page.locator("article[data-profile-id]").evaluate(sizes);
+  check("The portrait grows, the rates keep their size " + width,
+    after[0][0] >= before[0][0] && after[0][0] === after[0][1] && JSON.stringify(before[1]) === JSON.stringify(after[1]), JSON.stringify([before, after]));
   const groups = await motion();
   const shared = ["sheet","portrait","name","headline"].every(k=>groups.includes("::view-transition-group(sitter-"+k+")"));
   check("Profile and shared elements "+width+" "+lang,page.url().includes("/sitters/"+id) &&

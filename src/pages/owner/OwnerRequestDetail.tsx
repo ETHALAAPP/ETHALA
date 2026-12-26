@@ -29,10 +29,6 @@ import { useAppLocale } from "@/hooks/use-locale";
 import { useDemo } from "@/state/demo/context";
 import { formatDate, toISODate, today } from "@/utils/dates";
 import { isolate } from "@/utils/format";
-import type { SharedPet } from "@/data/types";
-
-/* Hooks run before the missing-request early return. */
-const FALLBACK_PET = { name: "", species: "other" } as unknown as SharedPet;
 
 /**
  * One DIRECT request, as a tracking space (ETHALA 1.0 §5.3): the animal and
@@ -69,7 +65,7 @@ export default function OwnerRequestDetail({ embedded }: { embedded?: EmbeddedDe
 
   const request = findRequest(state, id);
   const needs = useNeedsText(request ? { pet: request.pet } : null);
-  const petCaption = usePetCaption(request?.pet ?? FALLBACK_PET);
+  const petCaption = usePetCaption(request?.pet);
   const sitterPlace = useSitterPlace(request?.sitterId);
   /* A question from the sitter, waiting for the owner (Audit 1.3 LOT 07). */
   const questionForYou = request ? awaitingReplyFrom(request) === "owner" : false;
