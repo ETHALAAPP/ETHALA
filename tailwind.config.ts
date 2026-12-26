@@ -4,6 +4,8 @@ import tailwindcssRtl from "tailwindcss-rtl";
 import plugin from "tailwindcss/plugin";
 
 export default {
+	/* `!field` in a script is a condition, not the class with « important ». */
+	blocklist: ["!field"],
 	darkMode: ["selector", '[data-theme="dark"]'],
 	content: [
 		"./pages/**/*.{ts,tsx}",
