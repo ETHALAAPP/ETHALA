@@ -59,7 +59,7 @@ npm run preview    # preview the production build locally
 npm run lint       # run ESLint over the repo
 npm run typecheck  # tsc -b --force — see the warning below
 npm run check:locales  # three-locale parity, plural completeness, key usage
-npm run check:palette  # only the 27 colours of Color Palette 2.0 in src/
+npm run check:palette  # only the 27 colours of Color Palette 2.0 and the 25 of the dark theme in src/
 npm run check:icons    # the 93 mapped icon usages, each path identical to the supplied pack
 npm run test:unit  # domain unit tests (node:test via Vite's loader) — tests/unit/
 npm run test:e2e   # Playwright browser checks per Audit 1.3 lot — needs a dev server on :8080
@@ -196,12 +196,19 @@ One rule for the same thing, in both spaces. What to respect:
 
 `docs/ETHALA-2.0-DESIGN-SYSTEM.md` holds the rules. They replace the colours, the icon choices and the « ending » treatment described for earlier versions. What to respect:
 
-- **Colours:** twenty-seven, read through tokens; no HEX, `rgb()` or named Tailwind colour outside `src/lib/palette.ts`. Terracotta is gone. Golden amber is never text, except the highlighted word of the welcome (« confiance », the logo's yellow, the owner's decision); `text-tertiary` is for white surfaces only; a disabled control uses `disabled`, never an opacity.
+- **Colours:** twenty-seven, plus the dark theme's own, read through tokens; no HEX, `rgb()` or named Tailwind colour outside `src/lib/palette.ts`. Terracotta is gone. `text-tertiary` is for white surfaces only; a disabled control uses `disabled`, never an opacity.
+- **Golden amber marks what is new or now, and stays rare:** stars, the current tab's underline, today, unread counts and dots, once per fact on a screen. What waits is paler (`highlight-soft` for dates, `warning` on `warning-soft` for « À vous de répondre » and a tab's count). Never an action, never behind an icon, never text, except « confiance » and its full stop on the welcome (the logo's yellow, the owner's decision).
+- **Dark theme:** `html[data-theme]` swaps the tokens (`src/lib/theme.ts`). No component names a theme; check every new screen in both.
 - **Icons:** `src/components/icons/symbols.ts` is generated from the supplied pack by `scripts/build-symbols.mjs`. Never draw, correct or edit a symbol by hand. The mapping is `scripts/icon-usages.json`. The pack is Apple's SF Symbols: read « Rights » in the document before publishing.
 - **Destructive confirmation** is a `HoldButton` (`AlertDialogAction destructive`); tests hold it with `confirmHold` (`e2e/lib.mjs`).
 - **Swipe** (`SwipeRow`) only repeats an action that already has a button. **Magnetic** (`<Button magnetic>`) is for the one main action of a screen.
 - **Form errors** follow the typing through `useLiveErrors`; do not keep a second copy of the errors in state.
 - **Text that changes in place** is `FluidText`; an illustration is a `ProgressiveImage`; effects that cost ask `performanceTier()`.
+- **Fields:** « Rounded Outline » for what is filled in, « Soft Filled » for what is looked for or said; a form never mixes them. Portraits use the five `portrait-*` sizes.
+- **What opens beside a list** is a `SidePanel` (a panel from 1024px, a sheet below), in both spaces, with its state in the address. An animal is edited beside its card in Mes animaux and nowhere else. A request is prepared in the pet-sitter's profile. Old addresses go through `src/pages/FormerAddresses.tsx`.
+- **Phone bars are icons only**, five tabs; on a large screen notifications are the bell's panel, never a page.
+- **Neighbouring screens follow the finger** (`src/components/layout/deck/`). A new gesture claims its axis through `gesture-axis.ts`.
+- **Opening:** `src/lib/start.ts` decides what is fetched first; `scripts/first-screen.ts` copies the welcome's first view and has to stay in step with `Welcome.tsx`.
 - **Large screens** are composed in `src/wide.css` only.
 - `e2e/ethala-20.mjs` covers these rules.
 

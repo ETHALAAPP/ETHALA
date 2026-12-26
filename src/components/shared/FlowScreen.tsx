@@ -19,10 +19,10 @@ import { cn } from "@/lib/utils";
  * the question, the fields, and one dominant action.
  *
  * Layout notes:
- *  - `min-h-dvh` flex column with the action bar last: on a short step the bar
- *    sits under the content, on a long one it pins to the bottom edge, so the
- *    primary action is always in thumb reach without ever overlaying a field
- *    (§15, §30).
+ *  - `min-h-dvh` flex column with the action bar last: on a phone it stands at
+ *    the bottom edge, in thumb reach, without ever overlaying a field (§15,
+ *    §30). On a large screen a short step keeps its action right under its
+ *    answer (`.flow-screen`, index.css).
  *  - The back control is `BackButton`, shared with the browsable shell so both
  *    sides of the app have one back affordance rather than two that drift. It
  *    sits at the inline start, which is top-right in Arabic (§34).
@@ -177,7 +177,7 @@ export default function FlowScreen({
     /* `has-pinned-action` is what src/index.css keys the bottom scroll padding
        on — the document is the scroll container, but only a screen with a
        pinned action bar needs the room under it. */
-    <div className={cn("has-pinned-action flex min-h-dvh flex-col", guided && "flow-steps", wide && "flow-wide")}>
+    <div className={cn("flow-screen has-pinned-action flex min-h-dvh flex-col", guided && "flow-steps", wide && "flow-wide")}>
       {hasTopBar && (
         /* The same bar geometry as the browsable header (`TOP_BAR_ROW`), so
            the back control does not move between a flow step and a profile. */

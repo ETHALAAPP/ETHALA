@@ -237,6 +237,8 @@ for (const [when, over] of [
   const sent = request({ pet: { ...rest, vaccination: { rabies: "no", others: "no", otherIds: [] } } });
   const { page, context } = await open({ state: sitterSide({ pets: [{ ...rex, vaccination: { rabies: "no", others: "no", otherIds: [] }, health: { entries: [], documents: [], antiparasiticOn: null } }], requests: [sent] }) });
   await page.goto(`${BASE}/sitter/requests`);
+  /* Updated in ETHALA 2.0: a request opens from its card. */
+  await page.getByRole("link", { name: /Rex/ }).first().click();
   const accept = page.getByRole("button", { name: /^Accept/ }).first();
   await accept.waitFor();
   check("a sitter cannot accept it either, and reads why", (await accept.isDisabled()) && (await main(page)).includes("Not vaccinated against rabies: care is not possible"));
@@ -248,9 +250,10 @@ for (const [when, over] of [
   const { page, context } = await open({ lang: "ar", viewport: { width: 320, height: 720 }, state: seedState({ account: ACCOUNT, pets: [{ id: "pet-old", name: "Rex", species: "dog", sex: "male", details: {}, incomplete: true }] }) });
   for (const path of ["/owner/pets/pet-old", `/owner/request/karim-b?care=boarding&from=${isoIn(5)}&to=${isoIn(6)}&pet=pet-old`]) {
     await page.goto(`${BASE}${path}`);
-    await page.locator("[data-vaccination]").first().waitFor();
+    /* Updated in ETHALA 2.0: the sheet shows its answers, and a field opens on a tap. */
+    await page.locator("[data-vaccination], [data-edit-pet=vaccination]").first().waitFor();
     check(`AR 320: no horizontal overflow on ${path.split("?")[0]}`, await page.evaluate(() => document.documentElement.dir === "rtl" && document.documentElement.scrollWidth <= document.documentElement.clientWidth));
-    check(`AR 320: no raw key on ${path.split("?")[0]}`, !/\b(health|vaccination|careDetails|sheet|privateCare)\.[a-z]/.test(await page.locator("main").innerText()));
+    check(`AR 320: no raw key on ${path.split("?")[0]}`, !/\b(health|vaccination|careDetails|sheet|privateCare)\.[a-z]/.test(await page.locator("body").innerText()));
   }
   await context.close();
 }

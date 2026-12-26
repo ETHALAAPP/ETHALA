@@ -56,11 +56,11 @@ function Footer({ onApply, onReset, applyLabel, resetDisabled, applyDisabled, cl
     <div className={cn("shrink-0 px-5 pt-3 shadow-chrome-t md:px-6", className)} style={style}>
       <div className="mx-auto flex max-w-[640px] items-center gap-2">
         {onReset && (
-          <Button type="button" variant="ghost" size="lg" className="text-muted-foreground" onClick={onReset} disabled={resetDisabled}>
+          <Button type="button" variant="ghost" size="lg" className="px-3 text-muted-foreground" onClick={onReset} disabled={resetDisabled}>
             {t("explore.sheet.reset")}
           </Button>
         )}
-        <Button type="button" size="lg" className="flex-1" onClick={onApply} disabled={applyDisabled}>
+        <Button type="button" size="lg" className="flex-1 px-4" onClick={onApply} disabled={applyDisabled}>
           {applyLabel ?? t("explore.sheet.apply")}
         </Button>
       </div>

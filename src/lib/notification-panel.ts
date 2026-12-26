@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from "react";
 
 /**
- * A request to open the notifications panel from outside the bell — the old
- * address `/messages?tab=notifications` (bookmarks, links already shared)
- * lands on Messages and asks for the panel instead. The bell reads the
+ * A request to open the notifications panel from outside the bell: on a large
+ * screen the address `/notifications` (a bookmark, a phone's link) asks for the
+ * panel instead of being a page. The bell reads the
  * request and clears it; nothing is persisted.
  */
 let pending = false;

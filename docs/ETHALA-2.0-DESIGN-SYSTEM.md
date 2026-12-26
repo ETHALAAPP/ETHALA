@@ -5,10 +5,12 @@ mapping, the icon rendering decisions, the thirteen interaction rules) as they
 are built. `src/index.css`, `tailwind.config.ts` and the files named below are
 the source; `DESIGN.md` describes the rest of the system.
 
-## Colours: twenty-seven, no more
+## Colours: twenty-seven, and their night versions
 
-`src/lib/palette.ts` lists them, `src/index.css` gives them roles, and
-`npm run check:palette` refuses any other colour in `src/`.
+`src/lib/palette.ts` lists the twenty-seven colours of the brief and the
+twenty-five of the dark theme, `src/index.css` gives them roles, and
+`npm run check:palette` refuses any other colour in `src/`. The table is the
+light theme; a role keeps its meaning in the dark one.
 
 | Role | Colour | Read through |
 |---|---|---|
@@ -29,6 +31,22 @@ the source; `DESIGN.md` describes the rest of the system.
 Grounds: Warm Beige for the owner, Pastel Sage for the pet-sitter, `#F2F2F2`
 for sign-in and account opening, Balanced Ivory for the welcome page alone.
 Cards, fields, bars, sheets and dialogs are white in every space.
+
+## Dark theme
+
+`html[data-theme]` swaps the tokens; **no component names a theme**. Until the
+person chooses, ETHALA follows the device. The choice (`src/lib/theme.ts`,
+`ThemeControls`) is kept on the device, and `index.html` applies it before the
+first paint.
+
+- The new theme opens in a circle from the exact point touched, on the live
+  page: nothing typed, scrolled or opened is lost. Reduced motion swaps at once.
+- Surfaces get lighter as they come forward: ground, card, raised control.
+  Each space keeps its own hue, warm for the owner and sage for the pet-sitter.
+- `--art-ground` is the tile an animal's picture stands on, `--raised` a
+  control that stands off its surface, `--veil` the black under a sheet.
+- The logo has a night file of its own. The sun and the moon come from Lucide:
+  the supplied pack has neither.
 
 ## Icons: the supplied pack, exactly
 
@@ -61,6 +79,64 @@ has to be settled before the app is published or the files are made public.
 If the answer is no, only `symbols.ts` changes: every screen reads the icons
 by name.
 
+## One form for each thing
+
+**Corners.** 14px for a field and what sits inside a card, 24px for a card,
+32px for a sheet, a map or a large panel. An action is a full pill.
+
+**Text.** `h1` once per screen, `title` 20px, `name` 17px, body 16px, `ui`
+15px, `caption` 13px.
+
+**Buttons.** 52px for the main action, 44px for the rest, 36px inside a card
+with a 44px touch area (`tap-44`). A main action that cannot be used yet keeps
+its place on a solid disabled ground, with a line saying what is missing.
+
+**Fields** (`src/index.css`, « FIELDS »). *Rounded Outline* when something is
+filled in; *Soft Filled* (`field-soft`, `SearchField`) when something is looked
+for or said: a search, a message, a reason. A form never mixes the two.
+
+**Choices.** A few words to tick are chips; a choice that needs a sentence is
+an option row; animals are pictures.
+
+**Portraits** have five sizes, tokens again: `portrait-note`, `-row`, `-card`,
+`-head`, `-hero`. A person is round, an animal is a rounded square.
+
+**Status** (`status-tone.ts`, `StatusBadge`). Waiting for someone else is
+neutral, waiting for you is Dark Amber on cream, agreed is green, ended is
+grey. Red is never a status.
+
+**Nothing here** (`EmptyState`). A picture on the main tabs, an icon
+elsewhere, a title, one sentence, one action, at the optical centre.
+
+**What opens** (`SidePanel`). A panel beside the list from 1024px, a sheet from
+the bottom below. The list stays where it was and the address says what is
+open. Both spaces work this way: animals, search and publication for the
+owner; requests, proposals and every section of the profile for the
+pet-sitter. `StillScreen` keeps a sheet that is leaving on its own address.
+
+**One place for each thing.** An animal is edited beside its card in Mes
+animaux and nowhere else (`ANIMAL_VISIT`, `src/data/navigation.ts`). A request
+is prepared in three steps in the pet-sitter's profile (`bookingPath`). An
+address from before these moves is sent on by `FormerAddresses.tsx`.
+
+**Phone bars are icons only**, each with its name for a screen reader. Five
+tabs: Accueil, Demandes, Messages, Notifications, Compte. On a large screen
+the bar carries names, and notifications are the bell's panel, never a page:
+`/notifications` opens that panel over Accueil.
+
+**A step on a large screen** keeps its action right under the answer
+(`.flow-screen`): the two are one group, a little above the middle, at the same
+height from step to step. On a phone the action stays at the bottom edge.
+
+**Moving between neighbouring screens** follows the finger
+(`components/layout/deck/`): the next tab is already drawn beside the current
+one, comes with the hand, and can be let go or taken back halfway. A vertical
+scroll, a stack of cards, a map or a slider keeps its own gesture
+(`gesture-axis.ts`).
+
+**Calendars.** One month grid (`MonthCalendar`) everywhere. Today is gold,
+chosen dates are teal, dates still waiting are Soft Amber.
+
 ## Interactions
 
 | Rule | Where it lives |
@@ -87,6 +163,11 @@ only the words that differ move.
 draws the app once `ready` (`src/i18n.ts`) resolves.
 
 **Calendars** all start on Saturday (`WEEK_START`, `src/utils/dates.ts`).
+
+**Opening the app.** `src/lib/start.ts` decides what is fetched first, and
+`src/lib/screen.tsx` loads a screen's code with its skeleton. The welcome's
+first view is drawn before any code arrives: `scripts/first-screen.ts` writes a
+copy of it into the page, to be kept in step with `Welcome.tsx`.
 
 ## Checks
 

@@ -408,6 +408,11 @@
     text-align: start;
     transition: border-color var(--motion-press) ease, box-shadow var(--motion-press) ease, background-color var(--motion-press) ease;
   }
+  /* What a person writes follows its own language, letter by letter, and
+     stays on the side of the page: French inside an Arabic form keeps its
+     full stop at the end. */
+  .field:not([dir]) { unicode-bidi: plaintext; }
+  [dir="rtl"] .field:not([dir]) { text-align: right; }
   .field::placeholder, .field ::placeholder { color: hsl(var(--tertiary)); opacity: 1; }
   textarea.field { height: auto; min-height: 6rem; padding-block: .75rem; line-height: 1.625; }
   button.field { height: auto; min-height: 3rem; align-items: center; justify-content: space-between; gap: .5rem; padding-block: .625rem; }
@@ -647,6 +652,20 @@
   @media (max-height: 499.98px) {
     .action-bar { position: static; }
     .action-bar::after { display: none; }
+  }
+
+  /* A STEP ON A LARGE SCREEN — the question and its action are one group: the
+     action follows the answer instead of waiting at the far edge of the
+     window. The group keeps one height from step to step, so the action does
+     not move, and it stands a little above the middle. A long step pins its
+     action as before. */
+  @media (min-width: 1024px) and (min-height: 700px) {
+    .flow-screen > main { flex: 0 0 auto; min-height: 25rem; order: 2; }
+    .flow-screen > .action-bar { order: 3; }
+    /* What the window leaves: one part above, two below. A long step leaves
+       nothing, and starts at the top. */
+    .flow-screen::before, .flow-screen::after { content: ""; flex: 1 1 0; order: 1; }
+    .flow-screen::after { flex-grow: 2; order: 4; }
   }
 
   /* 44px under the finger for a control drawn smaller: the extra is invisible

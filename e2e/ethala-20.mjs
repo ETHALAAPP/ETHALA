@@ -1,7 +1,7 @@
 /* ETHALA 2.0 — the global interaction rules, in the real app: live field
    errors, hold to confirm, swipe to action, magnetic buttons, fluid text,
    one language at a time, reduced motion and the light tier. */
-import { ACCOUNT, BASE, check, done, isoIn, open, seedState } from "./lib.mjs";
+import { ACCOUNT, BASE, check, done, isoIn, open, publishedSitter, seedState } from "./lib.mjs";
 
 const only = process.env.E2E_ONLY ? new RegExp(process.env.E2E_ONLY) : /./;
 const part = async (name, run) => { if (only.test(name)) await run(); };
@@ -205,6 +205,45 @@ await part("light-tier", async () => {
   await page.evaluate(() => { document.documentElement.dataset.performance = "low"; });
   const blurred = await page.evaluate(() => [...document.querySelectorAll("*")].filter((el) => getComputedStyle(el).backdropFilter !== "none").length);
   check("the light tier has no backdrop blur left", blurred === 0, String(blurred));
+  await context.close();
+});
+
+await part("notifications", async () => {
+  const sides = [["owner", "/"], ["sitter", "/sitter/feed"]];
+  for (const [side, home] of sides) {
+    const state = seedState({ account: ACCOUNT, activeWorkspace: side, capabilities: { owner: true, sitter: true }, pets: [rex], need, sitter: publishedSitter() });
+    const { page, context } = await open({ state, viewport: { width: 1280, height: 800 } });
+    for (const from of ["/notifications", "/messages?tab=notifications"]) {
+      await page.goto(BASE + from);
+      const panel = page.getByRole("dialog", { name: "Notifications" });
+      await panel.waitFor();
+      check(`large screen, ${side}: ${from} opens the bell over the home, not a page`, new URL(page.url()).pathname === home);
+      await page.keyboard.press("Escape");
+      await panel.waitFor({ state: "detached" });
+    }
+    await context.close();
+  }
+  const { page, context } = await open({ state: owner(), viewport: { width: 390, height: 844 } });
+  await page.goto(`${BASE}/notifications`);
+  await page.locator('main a[href="/settings/notifications"]').waitFor();
+  check("phone: Notifications stays a tab of its own", new URL(page.url()).pathname === "/notifications" && !(await page.getByRole("dialog").count()));
+  await context.close();
+});
+
+await part("steps", async () => {
+  const { page, context } = await open({ state: null, viewport: { width: 1440, height: 900 } });
+  await page.goto(`${BASE}/register`);
+  await page.getByRole("button", { name: /Google/ }).click();
+  const box = async (name) => (await page.locator(name).first().boundingBox());
+  await page.locator('[autocomplete="given-name"]').waitFor();
+  await page.waitForTimeout(500);
+  const action = await box(".action-bar"), title = await box("h1");
+  check("large screen: a short step keeps its action beside its answer, above the middle",
+    action.y - title.y < 460 && action.y < 720 && title.y > 120, `${Math.round(title.y)} ${Math.round(action.y)}`);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(300);
+  const low = await box(".action-bar");
+  check("phone: the action stands at the bottom edge", Math.abs(low.y + low.height - 844) <= 2, `${low.y + low.height}`);
   await context.close();
 });
 

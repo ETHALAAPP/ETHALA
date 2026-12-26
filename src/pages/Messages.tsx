@@ -11,10 +11,9 @@ import "@/components/messages/messenger.css";
 import EmptyState from "@/components/shared/EmptyState";
 import { Button } from "@/components/ui/button";
 import type { ConversationSide } from "@/data/conversations";
-import { MESSAGES_PATH, NOTIFICATIONS_PATH } from "@/data/navigation";
+import { NOTIFICATIONS_PATH } from "@/data/navigation";
 import { conversationsOf, findConversation } from "@/data/repository";
 import { useIsWide, useMediaQuery } from "@/hooks/use-mobile";
-import { requestNotificationPanel } from "@/lib/notification-panel";
 import { useDemo } from "@/state/demo/context";
 
 import MessageThread, { ConversationWorkspace } from "./MessageThread";
@@ -53,12 +52,7 @@ export default function Messages() {
 
   useEffect(() => {
     if (!legacyNotifications) return;
-    if (window.matchMedia("(min-width: 768px)").matches) {
-      navigate(MESSAGES_PATH, { replace: true });
-      requestNotificationPanel();
-    } else {
-      navigate(NOTIFICATIONS_PATH, { replace: true });
-    }
+    navigate(NOTIFICATIONS_PATH, { replace: true });
   }, [legacyNotifications, navigate]);
 
   /* Below 1024 px a conversation is a screen of its own (D05). */

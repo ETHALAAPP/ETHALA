@@ -265,7 +265,8 @@ function PublicProfile({ sitter, search, isOwnProfile }: { sitter: Profile; sear
           </article>
           {/* Safety (Nidz 1.7 §24): an owner can stop seeing a sitter. */}
           {canBlock && (
-            <div className="mt-6 px-1">
+            /* Not above the steps while a request is being prepared. */
+            <div className={cn("mt-6 px-1", booking.open && "max-lg:hidden")}>
               <BlockControl sitterId={sitter.id} name={sitter.publicName} />
             </div>
           )}

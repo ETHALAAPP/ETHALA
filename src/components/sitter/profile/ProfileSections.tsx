@@ -185,7 +185,7 @@ export function HostingConditions({ sitter, heading }: { sitter: SitterProfile; 
         ))}
       </dl>
 
-      {conditions && <p className="mt-4 max-w-[64ch] text-ui font-medium">{conditions}</p>}
+      {conditions && <p className="mt-4 max-w-[64ch] text-ui font-medium"><bdi>{conditions}</bdi></p>}
       {blocks.length > 0 && (
         <ProfileDetails id="profile-hosting-details" label={t("profile.page.showDetails")}>
           <CareBlocks blocks={blocks} />

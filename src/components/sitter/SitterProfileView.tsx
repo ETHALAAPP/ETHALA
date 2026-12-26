@@ -176,7 +176,7 @@ export default function SitterProfileView({
             )}
           </div>
         </div>
-        {headline && <p data-shared="headline" className="mt-5 max-w-[60ch] text-name font-normal leading-relaxed text-foreground">{headline}</p>}
+        {headline && <p data-shared="headline" className="mt-5 max-w-[60ch] text-name font-normal leading-relaxed text-foreground"><bdi>{headline}</bdi></p>}
       </header>
 
       {/* Two columns on a very large screen (`src/wide.css`), one after the
@@ -233,11 +233,11 @@ export default function SitterProfileView({
 
       <ProfileSection id="profile-about" heading={Section} title={t("booking.experience")}>
         {!hasAbout && !portfolio.length && <p className="text-muted-foreground">{t("profile.page.notDeclared")}</p>}
-        {about && <p className="max-w-[64ch] leading-relaxed">{splitAt < 0 ? about : about.slice(0, splitAt) + "…"}</p>}
+        {about && <p className="max-w-[64ch] leading-relaxed"><bdi>{splitAt < 0 ? about : about.slice(0, splitAt) + "…"}</bdi></p>}
         {experienceLine && <p className="mt-3 leading-relaxed text-muted-foreground">{experienceLine}</p>}
         {(splitAt >= 0 || hasProfession || experienceFacts.length > 0 || willing.length > 0 || qualifications.length > 0) && (
           <ProfileDetails id="profile-experience-details" label={t("booking.moreExperience")}>
-            {splitAt >= 0 && <p className="leading-relaxed">{about.slice(splitAt + 1)}</p>}
+            {splitAt >= 0 && <p className="leading-relaxed"><bdi>{about.slice(splitAt + 1)}</bdi></p>}
             {/* A DECLARED profession (§40): naming one is not a credential, and
                 there is no check behind it (§68). */}
             {hasProfession && (
@@ -253,7 +253,7 @@ export default function SitterProfileView({
                 </p>
                 {localized(sitter.professional.detail, lng) && (
                   <p className="mt-1 max-w-[64ch] text-base leading-relaxed text-muted-foreground">
-                    {localized(sitter.professional.detail, lng)}
+                    <bdi>{localized(sitter.professional.detail, lng)}</bdi>
                   </p>
                 )}
               </div>

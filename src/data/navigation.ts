@@ -237,8 +237,7 @@ export function unseenNotifications(state: DemoState, workspace: Workspace, seen
 export const MESSAGES_PATH = "/messages";
 
 /** Notifications as a screen of their own: the phone's tab (navigation
-    2026). From md the header's bell opens the same list in a panel. The old
-    `/messages?tab=notifications` lands here, or on the panel. */
+    2026). From md there is no such page: the address opens the bell's panel. */
 export const NOTIFICATIONS_PATH = "/notifications";
 
 /** A conversation's own address: `/messages/:id` or the owner's door from a

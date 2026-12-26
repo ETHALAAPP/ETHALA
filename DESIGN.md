@@ -121,11 +121,10 @@ typography:
 rounded:
   sm: "10px"
   md: "14px"
-  lg: "18px"
-  xl: "22px"
-  loop-card: "24px"
-  2xl: "28px"
-  3xl: "36px"
+  lg: "14px"
+  xl: "24px"
+  2xl: "24px"
+  3xl: "32px"
   full: "9999px"
 spacing:
   gutter: "16px"
@@ -177,13 +176,11 @@ components:
     padding: "8px 20px"
     height: "44px"
   button-ending:
-    backgroundColor: "{colors.destructive}"
-    textColor: "{colors.card}"
+    backgroundColor: "{colors.destructive-soft}"
+    textColor: "{colors.destructive}"
     rounded: "{rounded.full}"
     padding: "8px 20px"
     height: "44px"
-  button-ending-hover:
-    backgroundColor: "{colors.destructive}"
   link-ending:
     textColor: "{colors.destructive}"
     rounded: "{rounded.full}"
@@ -231,12 +228,12 @@ components:
     rounded: "{rounded.full}"
     padding: "6px"
   tab-active:
-    backgroundColor: "{colors.primary-soft}"
-    textColor: "{colors.primary}"
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.primary-foreground}"
     rounded: "{rounded.full}"
   count-badge:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.card}"
+    backgroundColor: "{colors.highlight}"
+    textColor: "{colors.ink}"
     typography: "{typography.label}"
     rounded: "{rounded.full}"
     height: "20px"
@@ -318,12 +315,12 @@ sage, and the door into both (welcome, sign-in, account opening, the admin
 demo) on a neutral ground. Surfaces are white in all of them. Components read the same
 tokens; one attribute on `<html>` swaps them. Colour does a few precise jobs:
 deep teal `#0B4B46` is what you press and what is selected; golden amber is
-light (stars, underlines, dots, the lit rail); red ends something; counts are
-black. One family, Readex Pro, carries Latin and Arabic.
+what is new or now; red ends something. Every space has a light and a dark
+theme. One family, Readex Pro, carries Latin and Arabic.
 
 **Honesty shapes the surface.** ETHALA is a prototype with no backend, and the
 interface may not imply a capability that does not exist: no trust badges,
-public ratings, verified marks, response times, online dots, payment or
+verified marks, response times, online dots, payment or
 booking UI. Every claim about a sitter wears a provenance byline; simulated
 actions carry a full-weight `DemoNotice`.
 
@@ -331,7 +328,7 @@ actions carry a full-weight `DemoNotice`.
 - Three grounds by space: owner beige `#F5E7D6`, sitter sage `#E3EEE9`, neutral `#F2F2F2` on sign-in and admin, ivory on the welcome page. White surfaces everywhere.
 - Deep teal `#0B4B46` is the only action colour and every action is a pill.
 - Golden amber is light, never text; red is for danger and endings, and is held to confirm.
-- Counts are black; a selection is teal plus `aria-current` / `aria-pressed`.
+- A selection is teal plus `aria-current` / `aria-pressed`. The main bar's counts are golden, a screen's own counts Dark Amber on cream.
 - Icons are the supplied pack's own files, generated and locked (`npm run check:icons`).
 - Readex Pro Variable, self-hosted, one family for both scripts; a bold/light split display on the entry only.
 - Persuade (entry) gets the picture, the paw wallpaper and editorial chapters; Operate screens get only the rail.
@@ -339,8 +336,8 @@ actions carry a full-weight `DemoNotice`.
 
 ## Colors
 
-Twenty-seven colours since ETHALA 2.0 (Color Palette 2.0). Their roles, the
-grounds and the rules are in
+Twenty-seven colours since ETHALA 2.0 (Color Palette 2.0), and a night version
+of the roles that need one. Their roles, the grounds and the rules are in
 [docs/ETHALA-2.0-DESIGN-SYSTEM.md](docs/ETHALA-2.0-DESIGN-SYSTEM.md);
 `npm run check:palette` keeps any other colour out of `src/`. Where a later
 section still names terracotta, cream surfaces or ink outlines, that file wins.
@@ -380,7 +377,7 @@ together, so both scripts share weight, x-height and rhythm. Self-hosted via
 700, OFL): no third-party font request, and the PWA has it offline.
 
 ### Hierarchy
-The Operate scale has nine steps; the entry alone adds the Persuade steps.
+The Operate scale is below; the entry alone adds the Persuade steps.
 Each key is registered in `src/lib/utils.ts` so `cn()` treats it as a size,
 never a colour.
 - **Display Entry** (600 lead, 300 continuation; `display-entry` below lg,
@@ -484,14 +481,11 @@ border so forced-colours mode, which drops shadows, still draws an edge.
 
 ## Shapes
 
-Soft and generous. The radius scale is built on `--radius` (14px): `sm` 10px,
-`md` 14px (inputs, selects, menu items), `lg` 18px (popovers, inset tiles,
-the entry copy block), `xl` 22px (cards, option rows, the full DemoNotice),
-`loop-card` 24px (the cards of the loop, the map beside them),
-`2xl` 28px (message bubbles, rail steps, compact notices, phone entry
-chapters), `3xl` 36px (desktop entry chapters, sheets, the composer, the
-admission stage card), and `full` for every button, chip, badge, tab,
-pin, capsule, avatar and icon tile.
+Three corners, plus the pill. `--radius` 14px (`md`, `lg`) for a field and what
+sits inside a card; `--corner-card` 24px (`xl`, `2xl`) for a card; `--corner-sheet`
+32px (`3xl`) for a sheet, a map or a large panel; `full` for every action,
+chip, badge, tab, pin and a person's portrait. `sm` (10px) is for the small
+parts of a control.
 
 The rail's forms: a 3px round-capped line; a 16px knot (a 5-radius ring,
 2px stroke) that is filled when done, half-filled from below when current,
@@ -501,8 +495,9 @@ writer's side.
 **The Pill Rule.** Every action is a capsule. One shape for everything
 pressable means the eye learns it once.
 
-**The Round Tile Rule.** Icons and portraits sit in circles: 40px in list rows, 44px in option rows and explore rows, 64px
-in empty states.
+**The Round Tile Rule.** Icons and people sit in circles, animals in rounded
+squares. A portrait takes one of five sizes (`portrait-note`, `-row`, `-card`,
+`-head`, `-hero`), never one of its own.
 
 ## Components
 
@@ -517,21 +512,22 @@ an optional 18px leading icon.
   with a 1.5px inset teal ring and teal label.
 - **Secondary / Ghost:** `secondary` fill, or transparent with a `secondary`
   hover.
-- **Ending:** terracotta fill, white label, hover `brand-hover`. Only the
-  commit inside a `ConfirmAction tone="brand"` dialog, never a page's primary.
-- **Destructive:** red fill, destruction only.
-- **Sizes:** default at least 44px (20px sides, 15px label, wraps to two
-  balanced lines rather than overflow); `sm` 36px, dense secondary only;
-  `lg` at least 52px (56px on the welcome hero from lg); `icon` 44 × 44.
+- **Destructive:** a pale red ground with red words, in a confirmation only,
+  and held (`HoldButton`), not pressed. The control that opens the
+  confirmation is red text on a plain ground.
+- **Sizes:** `lg` 52px for the main action; default 44px (20px sides, 15px
+  label, wraps to two balanced lines rather than overflow); `sm` 36px inside a
+  card, with a 44px touch area (`tap-44`); `icon` 44 × 44.
 - **States:** press `scale(0.97)` over 150ms ease-out. Focus: a 3px `--ring`
   outline, 3px offset (an outline, so it survives forced colours and reads on
-  any fill). Disabled: 50% opacity, no pointer events.
+  any fill). Disabled: `disabled-foreground` on a solid `disabled` ground, with a
+  line that says what is missing.
 
 ### Text actions
 `src/components/shared/link-styles.ts`. `ACTION_LINK`: a standalone teal
 semibold text action, 44px tall. `INLINE_LINK`: underlined at rest (teal
-against body text is only 2.97:1). `ENDING_ACTION`: the terracotta ghost
-trigger of an ending.
+against body text is only 2.97:1). `ENDING_ACTION`: the red text that opens
+the confirmation of an ending.
 
 ### Chips and option rows
 - **Chip** (`Chip.tsx`): card pill, 44px, 15px label, 1px inset control-edge
@@ -544,12 +540,11 @@ trigger of an ending.
   check. Disabled options stay visible with a dashed edge and say why.
 
 ### Selection on objects
-A chosen **object** (an animal card, a Messages conversation, a Paramètres
-section, an admin nav item) carries the **ink outline** (`--select-outline`,
-1.5 to 2px inset) plus `aria-current` or `aria-pressed`. In the card loop the
-front card is the selection: real size, full contrast, `aria-pressed`, and its
-pin open on the map. Hover is a lighter edition: a `secondary` fill, behind
-`(hover: hover) and (pointer: fine)`.
+A chosen **object** (a conversation, a section of the profile or of
+Paramètres) takes the `primary-soft` tint or the white ground of its list, plus
+`aria-current` or `aria-pressed`. In the card loop the front card is the
+selection: real size, full contrast, `aria-pressed`, and its pin open on the
+map. Hover is a lighter edition, behind `(hover: hover) and (pointer: fine)`.
 
 ### One main action
 A screen or a step has one filled teal pill. What is secondary is an outline,
@@ -563,15 +558,12 @@ they fit, and take a full row each when they do not, the main one first.
 
 ### Segmented views
 `Segmented.tsx`: the one control for two or three views of one place
-(Mes animaux / Explorer, Reçues / Envoyées / Validées, Conversations /
-Notifications). A card pill (`p-1`, `pill` shadow) with one `primary-soft`
-capsule that slides under the selected label (transform and width,
-`--motion-panel` on `--ease-move`; it moves without animation on a re-measure and jumps under
-reduced motion). Selected label teal semibold. Equal segments never narrower
-than their label. Counts are ink pills. Tabs semantics, arrows mirrored in
-Arabic, the view kept in the address. Should the labels not fit (a large
-text size), the row scrolls inside its capsule (no scrollbar) instead of
-widening the page; the capsule scrolls with it.
+(Mes animaux / Explorer, Reçues / Envoyées / Validées). On a phone, a white
+capsule of icons where a teal one slides under the current view; the names are
+read to a screen reader, and the screen's own action sits beside it. On a
+large screen, names under the bar, the current one underlined in gold like the
+main tabs. A view's count is Dark Amber on cream. Tabs semantics, arrows
+mirrored in Arabic, the view kept in the address.
 
 ### Explore sheet (filters and place)
 `ExploreSheet.tsx`: one dialog for « Filtres » and the place, owner and
@@ -585,7 +577,7 @@ dialog, stays inside it, and returns to the chip that opened it on close —
 the dialog is opened from state, so it keeps its opener itself.
 
 ### Cards / Containers
-- **Corner Style:** `xl` (22px).
+- **Corner Style:** `xl` (24px).
 - **Background:** `card` on the ground (`.surface`).
 - **Shadow Strategy:** `card` at rest; `.surface-press` adds press
   `scale(0.98)` and `raised` on fine-pointer hover.
@@ -593,22 +585,33 @@ the dialog is opened from state, so it keeps its opener itself.
 - **Internal Padding:** 16px, 20px from md.
 
 ### Inputs / Fields
-48px tall, `md` radius, `card` fill, 1px `--input` edge, 16px text. Focus:
-teal edge plus an inset 1px teal shadow and a 4px teal halo at 15%. Error:
-`aria-invalid` turns the edge red with an icon and words below. Labels always
-visible; placeholders are light example text.
+48px tall, 16px text, always a visible label. Two variants of one shape
+(`src/index.css`, « FIELDS »):
+- **Rounded Outline:** something is filled in. White, 14px corners, a 1px
+  `--input` edge.
+- **Soft Filled** (`field-soft`, `SearchField`): something is looked for or
+  said. A neutral fill with no edge, a capsule when it is one line.
+
+A form never mixes the two. Focus is the teal edge and a soft halo; an error
+turns the edge red, with an icon and words below.
+
+### What opens beside a list
+`SidePanel.tsx`: from 1024px a panel beside the list, below it a sheet from the
+bottom edge. The list keeps its place and the address says what is open. Mes
+animaux, the search, the publication, the requests, the proposals and each
+section of the pet-sitter's profile all open this way.
 
 ### The Rail (signature, Operate)
 `src/components/shared/Rail.tsx`, used by the admission hub
 (`SitterProfileHome`), request tracking (`tracking.tsx`, `RequestSteps.tsx`)
 and the sitter's start (`SitterStart`). An `ol` of steps in a 2rem knot
 column. Knot states:
-- **done:** a filled terracotta disc; **current:** a terracotta ring with its
+- **done:** a filled golden disc; **current:** a golden ring with its
   lower half filled, the row tinted `secondary` and `aria-current="step"`;
   **upcoming:** an empty `rail-locked` ring, label in medium muted text.
 - **locked** is defined in the type and drawn like upcoming, but **no screen
   produces it today** (`RequestSteps` maps it to the upcoming wording).
-- A segment is a 3px terracotta line once the step after it is reached,
+- A segment is a 3px golden line once the step after it is reached,
   otherwise a 2px basted (dotted: 3px on, 4px off) line in `rail-locked`,
   `GrayText` in forced colours.
 - An **ending** (cancelled, withdrawn, expired) replaces the steps that will
@@ -665,23 +668,18 @@ ground, shown only when the wait is felt; the content replaces it in place,
 with no white screen and no jump. A map shows its land colour under its tiles.
 
 ### Navigation
-- **Mobile tab bar** (`WorkspaceNav.tsx`): a floating card pill inset 12px,
-  `raised`, max 448px, above the safe area. Tabs at least 56px with a 22px
-  icon over a 12px label. The current tab sits on a `primary-soft` capsule
-  that slides between tabs (transform, 200ms ease-out, direction-multiplied
-  by `--nav-dir` in Arabic); label semibold teal, icon stroke 2.25,
-  `aria-current`. Count badges are ink (18px, ringed in the bar's card
-  colour, « 9+ » above nine), spoken in the tab's name. Four equal shares
-  whatever the text size: a label too long for its share ends in « … »;
-  the tab's name is unchanged.
-- **Header** (`Header.tsx`), from md: the same four tabs. From lg the
-  tabs sit at the true centre of the bar; between md and lg they are centred
-  in the room the wordmark group leaves (a true centre left that group
-  ~170px at 768, and a back control, the lockup and the space badge ran
-  under the tabs). The wordmark is not a
-  link: Accueil has its tab. The tabs sit in one centred card pill (`pill` shadow), 44px
-  items, the current one on a `primary-soft` capsule with a teal semibold
-  label; a count sits inline after its label as a 20px ink pill.
+- **Mobile tab bar** (`WorkspaceNav.tsx`): a floating white pill inset 12px,
+  `raised`, max 448px, above the safe area. Five icons without words (Accueil,
+  Demandes, Messages, Notifications, Compte), each named for a screen reader;
+  a teal capsule slides under the current one, whose icon is white and filled.
+- **Header** (`Header.tsx`), on large screens: the wordmark, four tabs with
+  their names at the true centre of the bar, then the theme, the bell and the
+  space. The current tab has a filled icon and a golden underline.
+- **Counts** are golden with black figures, « 9+ » above nine, spoken in the
+  tab's name.
+- **Neighbouring screens** (`components/layout/deck/`) follow the finger on a
+  phone: the next one is already drawn, comes with the hand, and can be taken
+  back halfway.
 - **Flow screens** (`FlowScreen.tsx`): no site chrome, a sticky bar with back
   and progress, the action bar pinned.
 - **Back button** (`BackButton.tsx`): one 44px card round pill with a
@@ -708,15 +706,16 @@ with no white screen and no jump. A map shows its land colour under its tiles.
     shadow; forced colours restore a 1px outline.
   Neutral, never teal or sand: it informs and is not pressable.
 - **DemoLine / DraftNotice:** one-line muted notes with an icon.
-- **Status badges** (`StatusBadge.tsx`): 28px pills, icon plus word. Pending
-  and open on `sand`; accepted and done on `success` at 10%; every ended state
-  on `secondary` with muted text, told apart by icon and word. Never red.
+- **Status badges** (`StatusBadge.tsx`, `status-tone.ts`): 28px pills, icon plus
+  word. Waiting for someone else is neutral; « À vous de répondre » is Dark
+  Amber on cream; accepted and done are green; every ended state is grey, told
+  apart by icon and word. Never red.
 
 ### Messages
 Bubbles: mine at the inline end on `primary-soft`, theirs at the start on
 `muted`, `2xl`, one logical corner cut to `md`; author and time in words, no
-read receipt. Conversations / Notifications is a stretched `Segmented`; the
-current conversation on desktop carries the ink outline.
+read receipt. Notifications have a screen of their own (the bell on a large
+screen, a tab on a phone).
 
 ### Motion
 One scale, in `src/index.css` for CSS and `src/lib/motion.ts` for scripts.
@@ -771,16 +770,17 @@ Choose by what the interaction is, never by taste.
   the entry arrow gets a 2px `LinkText` border, chapters a 1px `CanvasText`
   border; a nested notice
   regains a 1px outline.
-- No dark mode: there is deliberately no `.dark` palette.
+- **Dark theme:** `html[data-theme=dark]` swaps the tokens. Check every new
+  screen in both, and never name a theme in a component.
 
 ## Do's and Don'ts
 
 ### Do:
 - **Do** read `--background` / `--card` / `--border` / `--secondary` / `--shadow` / `--input-edge` and let `html[data-space]` choose the ground; only the entry chapters address `owner` / `sitter` directly.
 - **Do** make every action a pill, and make deep teal `#0B4B46` the only filled action colour on a screen.
-- **Do** give an ending (cancel, withdraw, refuse, suspend) a terracotta ghost trigger and a `ConfirmAction tone="brand"` dialog whose commit is the filled `ending` pill.
-- **Do** mark a chosen object with the ink outline (`--select-outline`, 1.5 to 2px) plus `aria-current` or `aria-pressed`.
-- **Do** draw counts as ink pills and say them in words in the accessible name.
+- **Do** give an ending (cancel, withdraw, refuse, suspend) a red text trigger and a confirmation whose red button is held.
+- **Do** mark a chosen object with `aria-current` or `aria-pressed` as well as its tint.
+- **Do** say a count in words in the accessible name.
 - **Do** use the Rail for any sequence of steps, with a word for every state.
 - **Do** take a duration and an easing from the motion scale, and reuse the animation of the interaction that already does the same thing.
 - **Do** register any new type size or shadow key in `src/lib/utils.ts` as well as `tailwind.config.ts`.
@@ -789,13 +789,11 @@ Choose by what the interaction is, never by taste.
 - **Do** isolate user text with `<bdi>` or `dir="auto"` and test every screen in Arabic and in forced colours.
 
 ### Don't:
-- **Don't** use terracotta, `brand-soft`, sand or sky for a primary action, a focus ring, a link or a selection on its own.
-- **Don't** draw a teal count badge: counts are ink.
+- **Don't** use golden amber for an action, a link, a selection or the ground behind an icon.
 - **Don't** start a map, a marker or a card stack of your own: pass items to `Explorer`.
-- **Don't** use destructive red for an ending; red is for destruction and errors.
 - **Don't** nest a card inside a card; inside a card use a tint.
 - **Don't** put detail cards on the map: the pin says the name and the area, the list holds the details.
-- **Don't** render a trust badge, public rating, verified mark, response time, online dot, payment total or booking calendar; there is no mechanism behind any of them.
+- **Don't** render a trust badge, verified mark, response time, online dot, payment total or booking calendar; there is no mechanism behind any of them.
 - **Don't** show "sent", "delivered", "read" or "seen" in Messages, or "available" for a sitter who has not declared themselves busy.
 - **Don't** use uppercase or letter-spacing on running labels, a second typeface, or text below 12px.
 - **Don't** mirror the entry art or the map in Arabic.

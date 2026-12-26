@@ -130,7 +130,7 @@ export default function NotificationBell({ workspace }: { workspace: Workspace }
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  /* The old address of the list (`/messages?tab=notifications`) asks for it. */
+  /* The list's own address (`/notifications`) asks for it. */
   useEffect(() => {
     if (!requested) return;
     clearNotificationPanelRequest();

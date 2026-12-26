@@ -13,7 +13,7 @@ const chipClass = (selected: boolean) =>
        min-h-11 holds the ETHALA ~44px floor (§17). */
     /* The transparent border is for forced-colours mode, which drops box
        shadows: the system then draws the chip's edge itself. */
-    "inline-flex min-h-11 select-none items-center rounded-full border border-transparent px-4 text-ui transition-[transform,background-color,box-shadow,color] duration-150 ease-out active:scale-[0.97]",
+    "inline-flex min-h-11 select-none items-center rounded-full border border-transparent px-4 py-2 text-ui transition-[transform,background-color,box-shadow,color] duration-150 ease-out active:scale-[0.97]",
     "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-[3px]",
     selected
       ? "bg-primary-soft text-primary shadow-[inset_0_0_0_1.5px_hsl(var(--primary))]"

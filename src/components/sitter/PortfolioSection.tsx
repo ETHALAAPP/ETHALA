@@ -87,7 +87,7 @@ export default function PortfolioSection({
                 </p>
                 {item.imageUrl && <img loading="lazy" src={item.imageUrl} alt={localized(item.caption, locale)}
                   className="my-2 aspect-[4/3] w-full rounded-lg object-cover" />}
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{localized(item.caption, locale)}</p>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground"><bdi>{localized(item.caption, locale)}</bdi></p>
                 <p className="mt-1 text-caption text-muted-foreground">{formatDate(item.createdAt, locale)}</p>
               </div>
             </li>
