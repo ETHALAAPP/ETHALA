@@ -1,0 +1,58 @@
+/* One composition for « nothing here » and « not found » (EmptyState.tsx). */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 2.5rem 1rem;
+  text-align: center;
+}
+.empty-state-icon {
+  display: flex;
+  width: 4rem;
+  height: 4rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: hsl(var(--card));
+  color: hsl(var(--primary));
+  box-shadow: 0 1px 2px hsl(var(--shadow) / .05), 0 8px 24px -6px hsl(var(--shadow) / .08);
+}
+.empty-state-copy { max-width: 40ch; }
+.empty-state-action { display: flex; justify-content: center; margin-top: 1.5rem; }
+.empty-state[data-art] { padding-block: 1.5rem 2rem; }
+/* The box is known before the picture: nothing moves as it arrives. */
+.empty-state-art { width: min(20rem, 78vw, 15rem * var(--ratio, 1)); height: auto; flex-shrink: 0; object-fit: contain; user-select: none; }
+@media (min-width: 768px) {
+  .empty-state[data-art] { flex-direction: row; justify-content: center; gap: clamp(2rem, 4vw, 4rem); padding-block: 2.5rem; text-align: start; }
+  .empty-state[data-art] .empty-state-art { width: min(26rem, 46%, 20rem * var(--ratio, 1)); }
+  .empty-state[data-art] .empty-state-copy { max-width: 26rem; }
+  .empty-state[data-art] .empty-state-action { justify-content: flex-start; }
+}
+/* A phone held sideways: the picture stays small enough for the action. */
+@media (max-height: 479.98px) {
+  .empty-state[data-art] { flex-direction: row; justify-content: center; gap: 1.5rem; padding-block: .5rem 1rem; text-align: start; }
+  .empty-state[data-art] .empty-state-art { width: min(38%, 11rem * var(--ratio, 1)); }
+  .empty-state[data-art] .empty-state-action { justify-content: flex-start; margin-top: 1rem; }
+}
+/* The whole screen: 44 % of the free height above, 56 % below. */
+.empty-state[data-page] { justify-content: center; }
+.empty-state[data-page]::before, .empty-state[data-page]::after { content: ""; display: block; }
+.empty-state[data-page]:not([data-art])::before { flex: 44 1 0; }
+.empty-state[data-page]:not([data-art])::after { flex: 56 1 0; }
+.empty-state[data-page]:not([data-art]) { padding-block: 1rem; gap: 0; }
+.empty-state[data-page] > .empty-state-icon { margin-bottom: 1.25rem; }
+@media (max-width: 767.98px) and (min-height: 480px) {
+  .empty-state[data-page][data-art] { padding-block: 1rem; gap: 0; }
+  .empty-state[data-page][data-art]::before { flex: 44 1 0; }
+  .empty-state[data-page][data-art]::after { flex: 56 1 0; }
+  .empty-state[data-page][data-art] > .empty-state-art { margin-bottom: 1.25rem; }
+}
+@media (min-width: 768px) and (min-height: 480px) {
+  .empty-state[data-page][data-art] { padding-block: 1rem 7svh; }
+  .empty-state[data-page][data-art]::before, .empty-state[data-page][data-art]::after { content: none; }
+}
+@media (max-height: 479.98px) {
+  .empty-state[data-page][data-art]::before, .empty-state[data-page][data-art]::after { content: none; }
+}

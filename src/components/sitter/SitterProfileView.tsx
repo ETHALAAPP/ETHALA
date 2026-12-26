@@ -143,7 +143,7 @@ export default function SitterProfileView({
             )
           )}
           <div className="min-w-0">
-            <Heading data-shared="name" className={cn("text-balance font-semibold text-foreground", headingLevel === "h1" ? "text-h1 md:text-h1-lg" : "text-title")}>
+            <Heading data-shared="name" className={cn("text-balance font-semibold text-foreground", headingLevel === "h1" ? "text-h1" : "text-title")}>
               <bdi>{sitter.publicName}</bdi>
             </Heading>
             {location && (
@@ -176,7 +176,7 @@ export default function SitterProfileView({
             )}
           </div>
         </div>
-        {headline && <p data-shared="headline" className="mt-5 max-w-[60ch] text-lg leading-relaxed text-foreground">{headline}</p>}
+        {headline && <p data-shared="headline" className="mt-5 max-w-[60ch] text-name font-normal leading-relaxed text-foreground">{headline}</p>}
       </header>
 
       {/* Two columns on a very large screen (`src/wide.css`), one after the

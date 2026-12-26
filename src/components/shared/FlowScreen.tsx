@@ -119,14 +119,10 @@ export default function FlowScreen({
     <>
       {footNote && <div className="mb-3 text-sm text-muted-foreground">{footNote}</div>}
       {/* DOM order is primary then secondary, so assistive technology
-          and the tab order reach the dominant action first. Reversed
-          on mobile so it is also the one closest to the thumb. */}
+          and the tab order reach the dominant action first; drawn at the
+          end of the column, always inside it (`.step-actions`, index.css). */}
       <div
-        className={cn(
-          "step-actions flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center",
-          /* Full width on mobile, intrinsic on desktop (§17). */
-          "[&>*]:w-full sm:[&>*]:w-auto",
-        )}
+        className="step-actions"
       >
         {action}
         {secondaryAction}
@@ -165,7 +161,7 @@ export default function FlowScreen({
       </div>
       <div ref={content} key={stepKey ?? title} className="page-in">
         <div className="flex items-center gap-2">
-          <h2 ref={heading} tabIndex={-1} className="text-2xl font-bold tracking-tight outline-none">{title}</h2>
+          <h2 ref={heading} tabIndex={-1} className="text-h1 font-semibold outline-none">{title}</h2>
           {titleAdornment}
         </div>
         {intro && <p id={introId} className="mt-2 text-muted-foreground">{intro}</p>}
@@ -185,12 +181,11 @@ export default function FlowScreen({
         /* The same bar geometry as the browsable header (`TOP_BAR_ROW`), so
            the back control does not move between a flow step and a profile. */
         <div className={TOP_BAR}>
-          <div className={cn(TOP_BAR_ROW, guided && "step-row")}>
-            {backTo ? (
-              <BackButton fallback={backTo} label={backLabel} />
-            ) : (
-              <span className="size-11 shrink-0" aria-hidden="true" />
-            )}
+          <div className={TOP_BAR_ROW}>
+           {/* Back stands at the start of the column, the way the main action
+               stands at its end: one measure for the whole step. */}
+           <div className={cn("mx-auto flex w-full items-center gap-3", measure, aside && "lg:max-w-[1040px]")}>
+            {backTo && <BackButton fallback={backTo} label={backLabel} />}
 
             {track}
 
@@ -198,7 +193,8 @@ export default function FlowScreen({
                 focused step keeps to its question. Paramètres lives behind
                 the gear of Compte; a step that needs something at the end of
                 the bar (the language, on the account steps) passes it. */}
-            {topEnd ?? <span className="size-11 shrink-0" aria-hidden="true" />}
+            {topEnd}
+           </div>
           </div>
         </div>
       )}
@@ -216,7 +212,7 @@ export default function FlowScreen({
               <h1
                 ref={heading}
                 tabIndex={-1}
-                className="text-h1 font-semibold text-foreground focus:outline-none md:text-h1-lg"
+                className="text-h1 font-semibold text-foreground focus:outline-none"
               >
                 {title}
               </h1>
@@ -238,12 +234,12 @@ export default function FlowScreen({
 
       {hasActions && (
         <div
-          className={cn("chrome-dock sticky bottom-0 z-30", aside && "lg:hidden")}
+          className={cn("action-bar", aside && "lg:hidden")}
           /* The iOS home indicator overlaps a bottom-pinned bar and erodes the
              44px target underneath it. */
           style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         >
-          <div className="container py-3 md:py-4">
+          <div className="container py-3">
             <div className={cn("mx-auto", measure)}>{actions}</div>
           </div>
         </div>

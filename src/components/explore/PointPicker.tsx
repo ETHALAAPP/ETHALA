@@ -106,7 +106,7 @@ export default function PointPicker({
         <p role="status" className="min-h-5 text-sm text-muted-foreground">{outcome}</p>
       )}
       {chosen && purpose !== "search" && (
-        <div className="flex gap-2 rounded-xl bg-secondary p-3 text-sm text-foreground">
+        <div className="flex gap-2 rounded-lg bg-secondary p-3 text-sm text-foreground">
           <Shield className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
           <div className="space-y-1">
             <p>{t(`locationPicker.disclosure.${purpose}`)}</p>

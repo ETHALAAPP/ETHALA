@@ -565,7 +565,7 @@
       },
       "restrictedRooms": "Interdit : {{rooms}}",
       "sleeping": {
-        "sitterRoom": "Dort dans la chambre du gardien.",
+        "sitterRoom": "Dort dans la chambre du pet-sitter.",
         "livingSpace": "Dort dans le séjour.",
         "ownQuietRoom": "Dort dans une pièce calme rien que pour lui.",
         "outdoorShelter": "Dort dehors, dans un abri."
@@ -573,15 +573,15 @@
       "containment": {
         "never": "Aucune caisse, aucun enclos, aucune cage.",
         "shortPeriods": "Une caisse, un enclos ou une cage est utilisé pour de courtes périodes.",
-        "whenAlone": "Une caisse, un enclos ou une cage est utilisé quand le gardien s’absente.",
+        "whenAlone": "Une caisse, un enclos ou une cage est utilisé quand le pet-sitter s’absente.",
         "atNight": "Une caisse, un enclos ou une cage est utilisé la nuit.",
         "mostOfTheDay": "Une caisse, un enclos ou une cage est utilisé la majeure partie de la journée."
       },
       "presence": {
         "alwaysSomeone": "Il y a quelqu’un à la maison toute la journée.",
-        "mostOfDay": "Le gardien est là la plus grande partie de la journée.",
-        "morningsEvenings": "Le gardien est là matins et soirs.",
-        "shortVisits": "Le gardien vient en visite."
+        "mostOfDay": "Le pet-sitter est là la plus grande partie de la journée.",
+        "morningsEvenings": "Le pet-sitter est là matins et soirs.",
+        "shortVisits": "Le pet-sitter vient en visite."
       },
       "maxHoursAlone_one": "Seul au maximum {{count}} heure lors d’une journée normale.",
       "maxHoursAlone_many": "Seul au maximum {{count}} heures lors d’une journée normale.",
@@ -592,7 +592,7 @@
         "limited": "Ne prend pas en charge un régime particulier."
       },
       "dog": {
-        "walks_zero": "Aucune promenade — le gardien l’a indiqué.",
+        "walks_zero": "Aucune promenade — le pet-sitter l’a indiqué.",
         "walks_one": "{{count}} promenade par jour.",
         "walks_many": "{{count}} promenades par jour.",
         "walks_other": "{{count}} promenades par jour.",
@@ -1278,7 +1278,7 @@
       "ownQuietRoom": "Dans une pièce calme rien que pour lui",
       "outdoorShelter": "Dehors, dans un abri"
     },
-    "containmentIntro": "Certains gardiens utilisent une caisse, un enclos ou une cage, d’autres jamais. Ni l’un ni l’autre n’est un problème ici : rester flou en est un. Un propriétaire doit le savoir avant la garde, pas le jour même.",
+    "containmentIntro": "Certains pet-sitters utilisent une caisse, un enclos ou une cage, d’autres jamais. Ni l’un ni l’autre n’est un problème ici : rester flou en est un. Un propriétaire doit le savoir avant la garde, pas le jour même.",
     "containmentLabel": "Utilisez-vous une caisse, un enclos ou une cage ?",
     "containment": {
       "never": "Jamais",
@@ -1551,7 +1551,8 @@
     "open": "Publiée",
     "notRetained": "Non retenue",
     "outdated": "Demande modifiée",
-    "done": "Garde effectuée"
+    "done": "Garde effectuée",
+    "awaiting": "À vous de répondre"
   },
   "requestKind": {
     "post": "Demande publiée",
@@ -2808,7 +2809,7 @@
       "service": "Service",
       "allServices": "Tous les services",
       "shown": "Candidatures affichées : {{n}} sur {{total}}",
-      "empty": "Aucune candidature ne correspond à ces filtres.",
+      "empty": "Aucune candidature trouvée",
       "clear": "Effacer les filtres",
       "fictional": "Exemple fictif",
       "thisDevice": "Candidature personnelle",
@@ -2817,7 +2818,8 @@
       "colAssessment": "Évaluation",
       "colSent": "Envoyée le",
       "colName": "Nom",
-      "open": "Ouvrir le dossier"
+      "open": "Ouvrir le dossier",
+      "emptyBody": "Aucune ne correspond à ces filtres."
     },
     "dossier": {
       "back": "Toutes les candidatures",
@@ -2922,7 +2924,7 @@
     },
     "sitters": {
       "intro": "Les candidatures acceptées. Suspendre retire le profil des recherches et bloque les nouvelles demandes ; les gardes en cours sont conservées.",
-      "empty": "Aucun pet-sitter accepté.",
+      "empty": "Aucun pet-sitter accepté",
       "suspend": "Suspendre",
       "reinstate": "Rétablir",
       "confirmSuspend": "Confirmer la suspension",
@@ -2940,11 +2942,12 @@
       "suspendTitle": "Suspendre ce profil ?",
       "reinstateTitle": "Rétablir ce profil ?",
       "suspendBody": "Le profil sort des recherches et ne peut plus recevoir de nouvelle demande. Les gardes déjà acceptées sont conservées. Le motif est inscrit dans l’historique.",
-      "reinstateBody": "Le profil retrouve la visibilité qu’il avait avant la suspension, sauf si le pet-sitter l’a masqué lui-même. Le motif est inscrit dans l’historique."
+      "reinstateBody": "Le profil retrouve la visibilité qu’il avait avant la suspension, sauf si le pet-sitter l’a masqué lui-même. Le motif est inscrit dans l’historique.",
+      "emptyBody": "Ceux dont vous acceptez la candidature apparaîtront ici."
     },
     "reviews": {
       "intro": "Les avis signalés par des lecteurs. Masquer un commentaire ne change jamais la note de son auteur.",
-      "empty": "Aucun avis signalé.",
+      "empty": "Aucun avis signalé",
       "about": "Avis de {{author}} sur {{sitter}}",
       "rating": "{{rating}} sur 5",
       "noComment": "Sans commentaire.",
@@ -2954,7 +2957,8 @@
       "hide": "Masquer le commentaire",
       "keep": "Conserver",
       "ratingStays": "La note reste comptée dans tous les cas.",
-      "decided": "Déjà décidés"
+      "decided": "Déjà décidés",
+      "emptyBody": "Un avis signalé par un pet-sitter apparaîtra ici."
     },
     "settings": {
       "identity": "Identité fictive",

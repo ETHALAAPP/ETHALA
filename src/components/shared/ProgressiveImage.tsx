@@ -1,6 +1,6 @@
 import { forwardRef, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type ImgHTMLAttributes } from "react";
 
-import { EASE_MOVE, motionReduced } from "@/lib/motion";
+import { EASE_MOVE, MOTION, motionReduced } from "@/lib/motion";
 import { performanceTier } from "@/lib/performance";
 
 /**
@@ -30,7 +30,7 @@ export const ProgressiveImage = forwardRef<HTMLImageElement, ImgHTMLAttributes<H
           if (!arrived) {
             setArrived(true);
             if (!motionReduced() && performanceTier() === "full") {
-              e.currentTarget.animate([{ filter: "blur(8px)" }, { filter: "blur(0)" }], { duration: 420, easing: EASE_MOVE });
+              e.currentTarget.animate([{ filter: "blur(8px)" }, { filter: "blur(0)" }], { duration: MOTION.sheet, easing: EASE_MOVE });
             }
           }
           onLoad?.(e);

@@ -54,7 +54,7 @@ export default function Start() {
             <>
               <h1 ref={heading} tabIndex={-1} className="text-balance text-persuade-2 font-semibold text-foreground focus:outline-none">
                 <span className="block">{t("start.hello", { name })}</span>
-                <span id="journeys-title" className="block font-light">
+                <span id="journeys-title" className="block font-normal">
                   {t("start.choose")}
                 </span>
               </h1>

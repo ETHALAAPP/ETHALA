@@ -167,8 +167,8 @@ export default function Composer({
                 <span className="tray-file">
                   <FileText className="size-5 shrink-0 text-primary" aria-hidden="true" />
                   <span className="min-w-0">
-                    <bdi dir="auto" className="block truncate text-xs font-semibold text-foreground">{p.attachment.name}</bdi>
-                    <span className="block text-xs text-muted-foreground">{formatBytes(p.attachment.size, lng)}</span>
+                    <bdi dir="auto" className="block truncate text-caption font-semibold text-foreground">{p.attachment.name}</bdi>
+                    <span className="block text-caption text-muted-foreground">{formatBytes(p.attachment.size, lng)}</span>
                   </span>
                 </span>
               )}

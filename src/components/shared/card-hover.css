@@ -10,7 +10,7 @@
   border-radius: inherit;
   filter: drop-shadow(0 0 5px hsl(var(--highlight)));
   opacity: 0;
-  transition: opacity 160ms ease-out;
+  transition: opacity var(--motion-press) ease-out;
 }
 .card-shine > span {
   overflow: hidden;
@@ -36,6 +36,6 @@
   html:not(.reduce-motion) .card-shine i { transition: transform 32ms ease-out; }
   html:not(.reduce-motion) .card-tilt[data-mouse]:hover .card-face {
     transform: var(--card-tilt);
-    transition-duration: 140ms;
+    transition-duration: var(--motion-press);
   }
 }

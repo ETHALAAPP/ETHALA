@@ -5,14 +5,14 @@
   width: 100%;
   flex: 1;
   border-radius: inherit;
-  transition: transform var(--motion-sheet) var(--ease-move), opacity var(--motion-fade) ease, filter var(--motion-fade) ease;
+  transition: transform var(--motion-sheet) var(--ease-move), opacity var(--motion-reveal) ease, filter var(--motion-reveal) ease;
 }
 .animal-content {
   flex: 1;
   border-radius: inherit;
   overflow: hidden;
   background: hsl(var(--card));
-  transition: opacity var(--motion-fade) ease;
+  transition: opacity var(--motion-reveal) ease;
 }
 .animal-face::after {
   content: "";
@@ -21,7 +21,7 @@
   inset: 0;
   border-radius: inherit;
   box-shadow: inset 0 0 0 2px transparent;
-  transition: box-shadow var(--motion-fade) ease;
+  transition: box-shadow var(--motion-reveal) ease;
 }
 .animal-card[data-selected] .animal-face::after { box-shadow: inset 0 0 0 2px hsl(var(--primary)); }
 .animal-card .card-shine { z-index: 1; }
@@ -38,7 +38,7 @@
 .animal-check svg {
   scale: .65;
   opacity: 0;
-  transition: scale var(--motion-reveal) var(--ease-move), opacity var(--motion-fade) ease;
+  transition: scale var(--motion-reveal) var(--ease-move), opacity var(--motion-reveal) ease;
 }
 .animal-check path {
   stroke-dasharray: 25;
@@ -47,10 +47,6 @@
 }
 .animal-card[data-selected] .animal-check svg { scale: 1; opacity: 1; }
 .animal-card[data-selected] .animal-check path { stroke-dashoffset: 0; }
-.animal-grid:has(> [data-selected]) > .animal-card:not([data-selected], :focus-visible, [data-mouse]) .animal-face {
-  filter: blur(1.5px);
-  opacity: .75;
-}
 @media (hover:hover) and (pointer:fine) {
   .animal-card[data-mouse]:hover .animal-face { background: hsl(var(--primary)); }
   .animal-card[data-mouse]:hover .animal-content { opacity: .9; }

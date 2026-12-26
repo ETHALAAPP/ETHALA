@@ -290,27 +290,25 @@ export default function OwnerExplore({
         before={before}
         empty={
           <EmptyState
-            className="bg-transparent shadow-none"
+            page
             icon={SearchX}
             title={t("search.results.emptyTitle")}
             body={t(area ? "explore.emptyArea" : "explore.emptyBody")}
             action={
-              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-                {area ? (
-                  <Button type="button" onClick={() => write(criteria, { area: null })}>
-                    {t("explore.area.clear")}
-                  </Button>
-                ) : (
-                  <Button type="button" onClick={() => openFilters()}>
-                    {t("explore.filters.edit")}
-                  </Button>
-                )}
-                {activeCount(criteria, manualPoint, area) > 0 && (
-                  <Button type="button" variant="ghost" className="text-muted-foreground" onClick={() => { setSearchPoint(null); write(EMPTY_CRITERIA, { area: null }); }}>
-                    {t("search.filters.clear")}
-                  </Button>
-                )}
-              </div>
+              /* The one way out of what empties the list; « Filtres » is above. */
+              area ? (
+                <Button type="button" onClick={() => write(criteria, { area: null })}>
+                  {t("explore.area.clear")}
+                </Button>
+              ) : activeCount(criteria, manualPoint, area) > 0 ? (
+                <Button type="button" onClick={() => { setSearchPoint(null); write(EMPTY_CRITERIA, { area: null }); }}>
+                  {t("search.filters.clear")}
+                </Button>
+              ) : (
+                <Button type="button" onClick={() => openFilters()}>
+                  {t("explore.filters.edit")}
+                </Button>
+              )
             }
           />
         }

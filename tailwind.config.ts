@@ -45,9 +45,7 @@ export default {
 					display: ['2.125rem', { lineHeight: '1.08', letterSpacing: '-0.03em' }],
 					'display-lg': ['3.25rem', { lineHeight: '1.04', letterSpacing: '-0.035em' }],
 					h1: ['clamp(1.5rem, 1.2vw + 1.125rem, 1.875rem)', { lineHeight: '1.14', letterSpacing: '-0.025em' }],
-					/* Alias of h1 since 1.5: one page-title size, fluid. */
-					'h1-lg': ['clamp(1.5rem, 1.2vw + 1.125rem, 1.875rem)', { lineHeight: '1.14', letterSpacing: '-0.025em' }],
-					title: ['1.25rem', { lineHeight: '1.25', letterSpacing: '-0.015em' }],
+						title: ['1.25rem', { lineHeight: '1.25', letterSpacing: '-0.015em' }],
 					price: ['1.25rem', { lineHeight: '1.2', letterSpacing: '-0.02em' }],
 					name: ['1.0625rem', { lineHeight: '1.3', letterSpacing: '-0.01em' }],
 					ui: ['0.9375rem', { lineHeight: '1.4' }],
@@ -147,10 +145,14 @@ export default {
 			   hero and the composer 3xl, every
 			   button and chip full (the pill). */
 			borderRadius: {
-				'3xl': 'calc(var(--radius) + 22px)',
-				'2xl': 'calc(var(--radius) + 14px)',
-				xl: 'calc(var(--radius) + 8px)',
-				lg: 'calc(var(--radius) + 4px)',
+				/* Three corners (ETHALA 2.0): 14px for a field and what sits
+				   inside a card, 24px for a card, 32px for a sheet, a map or a
+				   large panel. An action is a full pill. `sm` is for the small
+				   parts of a control. */
+				'3xl': 'var(--corner-sheet)',
+				'2xl': 'var(--corner-card)',
+				xl: 'var(--corner-card)',
+				lg: 'var(--radius)',
 				md: 'var(--radius)',
 				sm: 'calc(var(--radius) - 4px)'
 			},

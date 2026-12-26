@@ -2,7 +2,7 @@ import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
 
 import { EASE_MOVE, MOTION, motionReduced } from "@/lib/motion";
 import { armAt, follow, release, SWIPE_ROW } from "@/lib/swipe-row";
-import { lockAxis } from "@/lib/swipe-views";
+import { lockAxis } from "@/lib/gesture-axis";
 import { cn } from "@/lib/utils";
 
 import "./swipe-row.css";
@@ -83,6 +83,8 @@ export default function SwipeRow({ action, className, children }: { action: Swip
     if (!d || d.id !== e.pointerId || d.axis === "y") return;
     if (d.axis === "pending") {
       d.axis = lockAxis(e.clientX - d.x, e.clientY - d.y);
+      /* Nothing to uncover on that side: the finger is moving the page. */
+      if (d.axis === "x" && d.from <= 0 && (e.clientX - d.x) * d.side < 0) d.axis = "y";
       if (d.axis !== "x") return;
       row.current!.setPointerCapture(e.pointerId);
       /* From here, so the row does not jump by what was needed to decide. */

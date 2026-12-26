@@ -729,7 +729,7 @@ function AccountManagement() {
           other users, the only way to see the sitter side receive a request
           or a message is to address one to your own profile. */}
       {state.sitter && isPubliclyListed(state, state.sitter.profile) && (
-        <section aria-labelledby="settings-tools" className="rounded-xl border border-dashed border-input p-4">
+        <section aria-labelledby="settings-tools" className="rounded-lg border border-dashed border-input p-4">
           <BlockHeading id="settings-tools">{t("settings.tools.title")}</BlockHeading>
           <p className="mt-2 max-w-[64ch] text-sm leading-relaxed text-muted-foreground">{t("settings.tools.body")}</p>
           <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">

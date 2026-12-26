@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { EthalaSymbol } from "@/components/icons/symbol";
+import { usePaneId } from "@/components/layout/deck/pane";
 import { cn } from "@/lib/utils";
 
 /* ---------------------------------------------------------------------------
@@ -22,9 +23,10 @@ import { cn } from "@/lib/utils";
    Navigation 2026: the same control takes two shapes from where it stands.
    Inside a screen's secondary bar (`.workspace-tabs`) it is, from md, a row
    of words on the space's ground with a 3px yellow underline sliding under
-   the chosen label, and on a phone a white pill of icons (an item's `icon`)
-   with a deep-green capsule — the label stays its accessible name. Elsewhere
-   it keeps its soft capsule. One measurement feeds both shapes (CSS
+   the chosen label, and on a phone a white pill of icons with a deep-green
+   capsule: no names, so the row keeps room for Back at its start and for one
+   action (« + », « Filtres ») at its end. The label stays the accessible
+   name. Elsewhere it keeps its soft capsule. One measurement feeds both shapes (CSS
    variables on the list; index.css draws them), so nothing here branches.
    ------------------------------------------------------------------------ */
 
@@ -34,7 +36,7 @@ export type SegmentItem<K extends string> = {
   /** A number of things waiting, announced in words by `countLabel`. */
   count?: number;
   countLabel?: string;
-  /** Drawn instead of the label in a phone's secondary bar. */
+  /** Drawn before the words in a screen's secondary bar, and alone on a phone. */
   icon?: EthalaSymbol;
 };
 
@@ -43,7 +45,7 @@ export default function Segmented<K extends string>({
   value,
   onChange,
   label,
-  idPrefix,
+  idPrefix: id,
   className,
   stretch = false,
   equal = true,
@@ -61,6 +63,7 @@ export default function Segmented<K extends string>({
   stretch?: boolean;
   equal?: boolean;
 }) {
+  const idPrefix = usePaneId(id);
   const list = useRef<HTMLDivElement>(null);
   type Place = { x: number; width: number; lx: number; lw: number };
   const [indicator, setIndicator] = useState<(Place & { instant: boolean }) | null>(null);
@@ -115,6 +118,7 @@ export default function Segmented<K extends string>({
       style={
         indicator
           ? ({
+              "--seg-n": items.length,
               "--seg-x": `${indicator.x}px`,
               "--seg-w": `${indicator.width}px`,
               "--seg-lx": `${indicator.lx}px`,
@@ -143,8 +147,21 @@ export default function Segmented<K extends string>({
           aria-hidden="true"
           className="seg-indicator"
           data-instant={indicator.instant || undefined}
-          style={{ transitionDuration: idPrefix === "home" ? "var(--navigation-duration)" : undefined }}
-        />
+          style={{ transitionDuration: id === "home" ? "var(--navigation-duration)" : undefined }}
+        >
+          {/* A phone's views bar: the capsule carries the solid white icons and
+              shows the one it is over, as the bottom bar's does. */}
+          {items.some((i) => i.icon) && (
+            <span className="seg-carried symbol-medium">
+              {items.map((item) => (
+                <span key={item.key}>
+                  {item.icon && <item.icon className="size-[1.375rem]" filled />}
+                  {!!item.count && <span data-seg-count="" className="flex items-center justify-center rounded-full bg-foreground font-semibold text-card">{item.count}</span>}
+                </span>
+              ))}
+            </span>
+          )}
+        </span>
       )}
       {items.map((item, index) => {
         const selected = item.key === value;
@@ -188,7 +205,7 @@ export default function Segmented<K extends string>({
                 <span
                   aria-hidden="true"
                   data-seg-count=""
-                  className="flex min-w-5 shrink-0 items-center justify-center rounded-full bg-foreground px-1.5 text-xs font-bold text-card"
+                  className="flex min-w-5 shrink-0 items-center justify-center rounded-full bg-foreground px-1.5 text-xs font-semibold text-card"
                 >
                   {item.count}
                 </span>
@@ -204,7 +221,7 @@ export default function Segmented<K extends string>({
 
 /** The panel a `Segmented` controls. */
 export function SegmentPanel({
-  idPrefix,
+  idPrefix: id,
   activeKey,
   children,
   className,
@@ -218,6 +235,7 @@ export function SegmentPanel({
      (right of the old one: from the right), never a cut. The direction is read
      from where the two tabs sit, so it is right in Arabic too. First draw and
      reduced motion: no movement. */
+  const idPrefix = usePaneId(id);
   const shown = useRef({ key: activeKey, from: 0, swapped: false });
   if (shown.current.key !== activeKey) {
     const at = (key: string) => document.getElementById(`${idPrefix}-tab-${key}`)?.getBoundingClientRect().left ?? 0;

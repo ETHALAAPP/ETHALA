@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
-import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { PageHead } from "@/components/layout/deck/pane";
 
 import { CardGrid, DraftCollection, HubSearch, HubSection, NoResults, RequestsEmpty } from "@/components/requests/HubParts";
 import { HistorySection, RemoveFromHistory, useHistoryDelete } from "@/components/requests/HistoryParts";
@@ -12,7 +12,7 @@ import { useDrafts } from "@/components/requests/use-drafts";
 import { REQUEST_TAB_ICON } from "@/components/shared/request-tab-icons";
 import Segmented, { SegmentPanel } from "@/components/shared/Segmented";
 import { Button } from "@/components/ui/button";
-import { REQUEST_TABS, WELCOME_PATH, hasSession, postPath, requestsTabFrom, type RequestsTab } from "@/data/navigation";
+import { REQUEST_TABS, WELCOME_PATH, hasSession, ownerRequestsOpening, postPath, requestsTabFrom, type RequestsTab } from "@/data/navigation";
 import { keptHistory } from "@/data/history";
 import { proposalAwaitsOwner, type CarePost, type Proposal } from "@/data/publications";
 import { findPost, postsPublished, proposalsReceived, requestsSent } from "@/data/repository";
@@ -66,8 +66,7 @@ export default function OwnerRequests() {
 
   /* Only what the owner can still decide (the same rule as the badge). */
   const pendingProposals = proposals.filter((p) => proposalAwaitsOwner(p, postOf(p.postId), todayISO)).length;
-  const fallback: RequestsTab = pendingProposals > 0 || (direct.length === 0 && posts.length === 0) ? "received" : "sent";
-  const tab = requestsTabFrom(params, fallback);
+  const tab = requestsTabFrom(params, ownerRequestsOpening(state));
   const hub = useHubWorkspace(tab);
   const history = useHistoryDelete("owner");
 
@@ -301,12 +300,12 @@ export default function OwnerRequests() {
 
   return (
     <>
-      <Helmet>
+      <PageHead>
         <title>
           {t("common.appName")} — {t("ownerRequests.title")}
         </title>
-      </Helmet>
-      <h1 className="sr-only">{t("ownerRequests.title")}</h1>
+      </PageHead>
+      {!detail && <h1 className="sr-only">{t("ownerRequests.title")}</h1>}
       <HubLayout
         tabs={
           <div className="workspace-tabs">

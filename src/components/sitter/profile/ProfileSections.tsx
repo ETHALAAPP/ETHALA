@@ -251,7 +251,7 @@ export function Restrictions({ sitter, heading }: { sitter: SitterProfile; headi
       <ul role="list" className="mt-4 space-y-3">
         {[...items, ...required].map(({ text, icon: Icon }, i) => (
           <li key={i} className="flex items-start gap-3">
-            <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+            <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
               <Icon className="size-5" />
             </span>
             <span className="min-w-0 pt-2 text-base leading-snug text-foreground">{text}</span>

@@ -21,7 +21,7 @@ import { awaitingReplyFrom } from "./clarification";
 import { notificationsFor, unreadThreads } from "./notifications";
 import { unseenCount } from "@/lib/notifications-seen";
 import { proposalAwaitsOwner, requestAwaitsSitter } from "./publications";
-import { findPost, isPubliclyListed, proposalsReceived, requestsReceived, requestsSent } from "./repository";
+import { findPost, isPubliclyListed, postsPublished, proposalsReceived, requestsReceived, requestsSent } from "./repository";
 import { toISODate, today } from "@/utils/dates";
 
 const todayISO = () => toISODate(today());
@@ -283,6 +283,15 @@ export type RequestsTab = (typeof REQUEST_TABS)[number];
 export function requestsTabFrom(params: URLSearchParams, fallback: RequestsTab = "received"): RequestsTab {
   const value = params.get("tab");
   return (REQUEST_TABS as readonly string[]).includes(value ?? "") ? (value as RequestsTab) : fallback;
+}
+
+/** The section the owner's Demandes opens on when its address names none: what
+    waits for an answer, else what they sent. */
+export function ownerRequestsOpening(state: DemoState): RequestsTab {
+  const todayISO = toISODate(today());
+  const proposals = proposalsReceived(state);
+  if (proposals.some((p) => proposalAwaitsOwner(p, findPost(state, p.postId), todayISO))) return "received";
+  return requestsSent(state).length === 0 && postsPublished(state).length === 0 ? "received" : "sent";
 }
 
 export function requestsPath(workspace: Workspace, tab?: RequestsTab): string {

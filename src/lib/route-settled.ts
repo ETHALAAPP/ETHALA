@@ -10,10 +10,11 @@
    the first render is captured as the final screen, not the hop.
    ------------------------------------------------------------------------ */
 
+import { findOnScreen } from "./on-screen";
+
 const TICK_MS = 16;
 
-const loading = () =>
-  [...document.querySelectorAll("[data-route-loading]")].some((el) => el.getClientRects().length > 0);
+const loading = () => findOnScreen("[data-route-loading]") !== null;
 
 /** Resolves when the screen has settled, or after `limit` ms whatever its state. */
 export function routeSettled(accept: () => boolean = () => true, limit = 1200): Promise<void> {

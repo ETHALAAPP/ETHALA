@@ -238,7 +238,7 @@ export function AdminSettings() {
         </title>
       </Helmet>
       <h1 className="text-h1 font-semibold text-foreground">{t("admin.nav.settings")}</h1>
-      <section className="mt-6 max-w-xl rounded-3xl bg-card p-6 shadow-card">
+      <section className="mt-6 max-w-xl rounded-2xl bg-card p-6 shadow-card">
         <dl className="space-y-4">
           <div>
             <dt className="text-sm text-muted-foreground">{t("admin.settings.identity")}</dt>

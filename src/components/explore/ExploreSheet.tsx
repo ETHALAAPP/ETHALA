@@ -8,6 +8,7 @@ import { useLayoutGlide } from "@/hooks/use-layout-glide";
 import { useMediaQuery } from "@/hooks/use-mobile";
 import { motionReduced } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { findOnScreen } from "@/lib/on-screen";
 
 import { useMapPick } from "./map-pick";
 import { PopoverPanel } from "./popover-panel";
@@ -167,7 +168,7 @@ function SharpAnchor({ place }: { place: Placement | null }) {
 
 /** The « Filtres » button on screen — the popover's anchor. */
 const anchorButton = () =>
-  [...document.querySelectorAll<HTMLElement>("[data-filters-trigger]")].find((el) => el.getClientRects().length > 0) ?? null;
+  findOnScreen("[data-filters-trigger]");
 
 /**
  * DESKTOP — a popover under « Filtres », its end on the button's end,

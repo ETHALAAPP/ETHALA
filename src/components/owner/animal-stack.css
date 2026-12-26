@@ -1,4 +1,4 @@
-.animal-master { transition: filter var(--motion-fade) ease; }
+.animal-master { transition: filter var(--motion-reveal) ease; }
 /* Keep the keyboard cue on the current animal, not around the entire list. */
 .animal-master .sitter-list:focus-visible {
   outline: none;
@@ -18,25 +18,6 @@
   pointer-events: none;
 }
 .animal-ghost:empty { display: none; }
-/* « Aucun animal » stands where the stack would, on the zellige itself — no
-   card around it. Phone: the animals above the words, all centred. */
-.animal-hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.25rem;
-  text-align: center;
-}
-.animal-hero-art {
-  width: min(100%, 24rem);
-  height: auto;
-  aspect-ratio: 1100 / 826;
-  object-fit: contain;
-  user-select: none;
-}
-.animal-hero-copy { display: flex; flex-direction: column; align-items: center; max-width: 34rem; }
-.animal-hero-title { font-size: 1.375rem; line-height: 1.2; letter-spacing: -0.02em; }
-.animal-hero-body { font-size: 1rem; line-height: 1.5; max-width: 40ch; }
 .animal-ghost * { animation: none !important; transition: none !important; }
 .animal-ghost[data-leaving] {
   transform-origin: 50% 30%;
@@ -46,7 +27,7 @@
   to { opacity: 0; transform: scale(.94); filter: blur(6px); }
 }
 .animal-workspace[data-swap] .animal-master > :not(.animal-ghost) {
-  animation: animal-arrive var(--motion-sheet) var(--ease-drawer) 220ms both;
+  animation: animal-arrive var(--motion-sheet) var(--ease-drawer) var(--motion-reveal) both;
 }
 @keyframes animal-arrive {
   from { opacity: 0; transform: translateY(14px) scale(.98); }
@@ -57,7 +38,7 @@
 }
 [data-map-slot] { position: relative; }
 [data-map-slot] > button {
-  transition: translate var(--map-motion), border-color var(--motion-fade) ease;
+  transition: translate var(--map-motion), border-color var(--motion-reveal) ease;
 }
 [data-map-slot] > #location-map {
   position: absolute;
@@ -83,7 +64,7 @@
 .map-picker-body > :empty[role="status"] { display: none; }
 [data-panel-flow]:has([data-map-slot]) :is(.page-in > :not(:has([data-map-slot])), .sticky, [data-map-slot] ~ div),
 [data-panel-flow] form:has([data-map-slot]) :is([role="group"] > div:not([data-map-slot]), form > p) {
-  transition: opacity var(--motion-fade) ease, visibility var(--motion-fade);
+  transition: opacity var(--motion-reveal) ease, visibility var(--motion-reveal);
 }
 [data-panel-flow]:has([data-map-slot="open"], .map-picker-body) > .page-in { overflow: visible; }
 [data-panel-flow]:has([data-map-slot="open"]) { height: 100%; display: grid; }
@@ -178,7 +159,10 @@
 @container (max-width: 360px) {
   .animal-card .animal-care svg { display: none; }
   .animal-card .sitter-actions { gap: 6px; }
-  .animal-card .sitter-actions button { padding-inline: 10px; max-width: 138px; }
+  .animal-card .sitter-actions button { padding-inline: 12px; }
+}
+@container (max-width: 300px) {
+  .animal-card .sitter-actions button { max-width: 7.5rem; white-space: normal; }
 }
 
 /* ---- Mes animaux, around the stack (nothing here moves a card).
@@ -198,28 +182,38 @@
   border-radius: 9999px;
 }
 .animal-master > .animal-add.animal-add svg { width: 1.375rem; height: 1.375rem; }
-@media (max-width: 359.98px) {
-  /* The phone pill keeps its width: the « + » fits in what is left, drawn at
-     36px inside a 44px target. */
-  .animal-master > .animal-add.animal-add {
-    width: 2.75rem;
-    height: 2.75rem;
-    inset-inline-end: -.125rem;
-    top: calc(var(--header-height) + .5rem);
-    border: .25rem solid transparent;
-    background-clip: padding-box;
-    box-shadow: none;
-  }
-}
 @media (min-width: 768px) {
   /* The tablet's row of words, 50px under the header. */
   .animal-master > .animal-add.animal-add { top: calc(var(--header-height) + (3.125rem - 2.75rem) / 2); width: 2.75rem; height: 2.75rem; inset-inline-end: 1.5rem; }
 }
 
-/* The bed and the bowls: desktop only, in the room on each side of the
-   centred stack (70% of the column plus a gutter — the same reckoning as
-   `--center-offset`), sitting on the line of the front card's bottom. */
-.animal-master > .animal-decor.animal-decor { display: none; }
+/* The bed and the bowls frame the stack at every size. Two different shapes
+   weigh the same when they cover the same area and stand at the same distance
+   from the middle: the bowls, taller, are drawn at .78 of the bed's width.
+   Phone and tablet: they rest on the front card's top edge, a quarter of the
+   way in on each side, behind the cards — a card passing above hides them.
+   Desktop: in the room on each side of the centred stack (70% of the column
+   plus a gutter — the same reckoning as `--center-offset`), on the line of
+   the front card's bottom. */
+.animal-master { --decor-w: min(34%, 13rem); }
+.animal-master > .animal-decor.animal-decor {
+  display: block;
+  position: absolute;
+  z-index: 0;
+  top: calc(var(--stack-center, 50%) - var(--card-half, 0px));
+  width: var(--decor-w);
+  height: auto;
+  opacity: .4;
+  translate: 0 -100%;
+  pointer-events: none;
+  user-select: none;
+}
+.animal-master > .animal-decor.animal-decor[data-side="end"] { width: calc(var(--decor-w) * .78); }
+.animal-master > .animal-decor[data-side="start"] { inset-inline-start: calc(25% - var(--decor-w) / 2); }
+.animal-master > .animal-decor[data-side="end"] { inset-inline-end: calc(25% - var(--decor-w) * .39); }
+@media (max-width: 1023.98px) and (max-height: 559.98px) {
+  .animal-master > .animal-decor.animal-decor { display: none; }
+}
 
 @media (min-width: 1024px) {
   .animal-master {
@@ -239,24 +233,14 @@
   }
   .animal-master > .animal-add.animal-add svg { width: 1.5rem; height: 1.5rem; }
   .animal-master > .animal-decor.animal-decor {
-    display: block;
-    position: absolute;
-    z-index: 0;
     top: calc(var(--stack-center, 50%) + var(--card-half, 0px));
-    width: var(--decor-w);
-    height: auto;
-    opacity: .4;
-    translate: 0 -100%;
-    pointer-events: none;
-    user-select: none;
     transition: opacity var(--split-motion), visibility var(--split-motion);
   }
   .animal-master > .animal-decor[data-side="start"] {
-    inset-inline-end: calc(100% + 5.5rem + (var(--side) - 6.5rem - var(--decor-w)) / 2);
+    inset-inline: auto calc(100% + 5.5rem + (var(--side) - 6.5rem - var(--decor-w)) / 2);
   }
   .animal-master > .animal-decor[data-side="end"] {
-    inset-inline-start: calc(100% + 5.5rem + (var(--side) - 6.5rem - var(--decor-w)) / 2);
-    width: calc(var(--decor-w) * .82);
+    inset-inline: calc(100% + 5.5rem + (var(--side) - 6.5rem - var(--decor-w) * .78) / 2) auto;
   }
   /* A panel open beside the stack takes that room: the decoration steps
      away, and the « + » waits above the stack, where the old button was. */
@@ -273,15 +257,7 @@
     --hero-w: min(60rem, calc(240% + 44.8px - 3rem));
     width: var(--hero-w);
     margin-inline-start: calc((100% - var(--hero-w)) / 2);
-    flex-direction: row;
-    justify-content: center;
-    gap: clamp(2rem, 4vw, 4rem);
-    text-align: start;
   }
-  .animal-workspace:not([data-open]) .animal-hero-art { width: min(30rem, 54%); flex-shrink: 0; }
-  .animal-workspace:not([data-open]) .animal-hero-copy { align-items: flex-start; max-width: 26rem; }
-  .animal-workspace:not([data-open]) .animal-hero-title { font-size: clamp(1.625rem, 1.2vw + 1.1rem, 2rem); line-height: 1.12; letter-spacing: -0.025em; }
-  .animal-workspace:not([data-open]) .animal-hero-body { font-size: 1.0625rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .animal-master > :is(.animal-add, .animal-decor) { transition: none; }

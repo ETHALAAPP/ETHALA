@@ -17,7 +17,7 @@ export function FoodBadge({ sitter }: { sitter: SitterProfile }) {
   const offer = foodOffer(sitter);
   return (
     <span data-food={offer} className={cn(
-      "inline-flex max-w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-foreground",
+      "inline-flex max-w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-caption font-medium text-foreground",
       /* Provided: the map pins' soft amber. Not provided or not said: neutral. */
       offer === "provided" ? "bg-highlight-soft" : "bg-secondary",
     )}>
@@ -81,7 +81,7 @@ export function RateBadge({ sitter, service, primary, search, onRate }: {
       <span className="sr-only">{t(`search.card.${service}`)} </span>
       <span className="tabular-nums">
         <strong className="font-medium">{formatDZD(amount, lng)}</strong>
-        <span className="inline-block whitespace-nowrap text-xs">{service === "walk" && walkMinutes
+        <span className="inline-block whitespace-nowrap text-caption">{service === "walk" && walkMinutes
           ? `/${walkMinutes} ${t("admission.duration.minutes")}`
           : `/${t(`search.card.${service}Unit`)}`}</span>
       </span>

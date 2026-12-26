@@ -2,7 +2,7 @@
 .swipe-row {
   position: relative;
   min-width: 0;
-  border-radius: var(--swipe-radius, 1.125rem);
+  border-radius: var(--swipe-radius, var(--corner-card));
   /* The page still scrolls under a vertical finger. */
   touch-action: pan-y;
 }
@@ -40,7 +40,7 @@
   flex-direction: column;
   align-items: center;
   gap: .25rem;
-  font-size: .75rem;
+  font-size: .8125rem;
   font-weight: 600;
   line-height: 1.1;
   opacity: var(--reach, 0);

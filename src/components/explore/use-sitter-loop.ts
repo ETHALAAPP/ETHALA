@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 
 import { attachWheelStack } from "@/lib/wheel-stack";
+import { scrolledBy } from "@/lib/on-screen";
 
 /* THE CARD STACK — every stacked card carousel (pet-sitters, animals, and any
    later one) is drawn here and moved by the wheel stack engine
@@ -60,7 +61,7 @@ const handover = (f: number) => smooth(Math.max(0, 1 - Math.abs(f - 0.5) / HANDO
 export function roomBelow(node: HTMLElement): number {
   const main = node.closest("main");
   const nav = main ? parseFloat(getComputedStyle(main).paddingBottom) : 0;
-  return innerHeight - node.getBoundingClientRect().top - scrollY - Math.max(12, nav);
+  return innerHeight - node.getBoundingClientRect().top - scrolledBy(node) - Math.max(12, nav);
 }
 
 /** Share of the free height left above the stack: a little less than half,

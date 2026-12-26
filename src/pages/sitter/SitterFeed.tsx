@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
-import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { PageHead } from "@/components/layout/deck/pane";
 
 import { ChevronForward, Megaphone, Pawprint } from "@/components/icons/symbols";
 import type { ExploreDisplay } from "@/components/explore/ExploreBar";
@@ -197,24 +197,19 @@ export default function SitterFeed() {
   const empty =
     criteria.tab === "forYou" && undeclared ? (
       <EmptyState
-        className="bg-transparent shadow-none"
+        page
         icon={Pawprint}
         title={t("feed.empty.undeclaredTitle")}
         body={t("feed.empty.undeclaredBody")}
         action={
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-            <Button type="button" onClick={() => write({ ...criteria, tab: "all" }, { area: null })}>
-              {t("feed.empty.seeAll")}
-            </Button>
-            <Button asChild variant="ghost">
-              <Link to="/sitter/profile/animals">{t("feed.empty.declare")}</Link>
-            </Button>
-          </div>
+          <Button asChild>
+            <Link to="/sitter/profile/animals">{t("feed.empty.declare")}</Link>
+          </Button>
         }
       />
     ) : (
       <EmptyState
-        className="bg-transparent shadow-none"
+        page
         icon={Megaphone}
         title={t(criteria.tab === "forYou" ? "feed.empty.forYouTitle" : "feed.empty.title")}
         body={t(
@@ -227,20 +222,16 @@ export default function SitterFeed() {
                 : "feed.empty.body",
         )}
         action={
-          (widened || feedFilterCount(criteria) > 0 || (criteria.tab === "forYou" && counts.all > 0)) && (
-            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-              {(widened || feedFilterCount(criteria) > 0) && (
-                <Button type="button" onClick={() => write({ ...EMPTY_FEED, tab: criteria.tab, near: criteria.near, wilaya: criteria.wilaya, commune: criteria.commune }, { area: null })}>
-                  {t(widened ? "feed.empty.widen" : "search.filters.clear")}
-                </Button>
-              )}
-              {criteria.tab === "forYou" && (
-                <Button type="button" variant={widened || feedFilterCount(criteria) > 0 ? "ghost" : "default"} onClick={() => write({ ...criteria, tab: "all" })}>
-                  {t("feed.empty.seeAll")}
-                </Button>
-              )}
-            </div>
-          )
+          /* One way out: what narrows the list first, then the tab itself. */
+          widened || feedFilterCount(criteria) > 0 ? (
+            <Button type="button" onClick={() => write({ ...EMPTY_FEED, tab: criteria.tab, near: criteria.near, wilaya: criteria.wilaya, commune: criteria.commune }, { area: null })}>
+              {t(widened ? "feed.empty.widen" : "search.filters.clear")}
+            </Button>
+          ) : criteria.tab === "forYou" && counts.all > 0 ? (
+            <Button type="button" onClick={() => write({ ...criteria, tab: "all" })}>
+              {t("feed.empty.seeAll")}
+            </Button>
+          ) : null
         }
       />
     );
@@ -264,12 +255,12 @@ export default function SitterFeed() {
 
   return (
     <div className="container md:pb-2 [--explore-top:var(--header-height)]">
-      <Helmet>
+      <PageHead>
         <title>
           {t("common.appName")} — {t("feed.title")}
         </title>
         <meta name="robots" content="noindex" />
-      </Helmet>
+      </PageHead>
       <h1 className="sr-only">{t("feed.title")}</h1>
       {/* From 1024px the cards and the map share the container's width. */}
       <div className="mx-auto max-w-[1080px] lg:max-w-none">

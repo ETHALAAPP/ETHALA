@@ -22,8 +22,8 @@ function BookingSkeleton({ profile }: { profile: boolean }) {
   const rows = (
     <div className="space-y-4">
       <Skeleton className="h-5 w-1/3" />
-      <Skeleton className="h-16 rounded-xl" />
-      <Skeleton className="h-16 rounded-xl" />
+      <Skeleton className="h-16 rounded-2xl" />
+      <Skeleton className="h-16 rounded-2xl" />
     </div>
   );
   return profile ? (
@@ -61,8 +61,8 @@ function BookingSkeleton({ profile }: { profile: boolean }) {
           <Skeleton className="h-9 w-3/4" />
           <Skeleton className="h-5 w-5/6" />
           {rows}
-          <Skeleton className="h-12 rounded-xl" />
-          <Skeleton className="h-12 rounded-xl" />
+          <Skeleton className="h-12 rounded-2xl" />
+          <Skeleton className="h-12 rounded-2xl" />
           <Skeleton className="h-14 w-full rounded-full sm:w-48" />
         </div>
       </div>

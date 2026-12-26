@@ -1,4 +1,4 @@
-import { Eye } from "@/components/icons/symbols";
+import { Eye, PersonCropCircle } from "@/components/icons/symbols";
 import { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import { REGISTER_STEPS, REGISTER_STEP_IDS, isProviderId, type AuthProviderId, type RegisterStep } from "@/auth/providers";
+import EmptyState from "@/components/shared/EmptyState";
 import FlowScreen from "@/components/shared/FlowScreen";
 import LanguageSwitcher from "@/components/shared/LanguageSwitcher";
 import PhotoField from "@/components/shared/PhotoField";
@@ -527,7 +528,7 @@ export function RegisterStepScreen() {
                   >
                     <InputOTPGroup>
                       {Array.from({ length: 6 }, (_, i) => (
-                        <InputOTPSlot key={i} index={i} className="size-12 text-lg" />
+                        <InputOTPSlot key={i} index={i} className="size-12 text-title" />
                       ))}
                     </InputOTPGroup>
                   </InputOTP>
@@ -556,7 +557,7 @@ export function RegisterStepScreen() {
               shape="circle"
               onChange={(photo) => setDraft((d) => ({ ...d, photo: photo ?? "" }))}
               placeholder={
-                <span className="flex size-full items-center justify-center bg-primary-soft text-2xl font-semibold text-foreground">
+                <span className="flex size-full items-center justify-center bg-primary-soft text-h1 font-semibold text-foreground">
                   {(draft.firstName.trim().charAt(0) || "·").toUpperCase()}
                 </span>
               }
@@ -611,13 +612,9 @@ export function Login() {
         title={t("login.title")}
         topEnd={<LanguageSwitcher />}
         action={
-          account ? (
+          account && (
             <Button type="button" size="lg" onClick={signIn}>
               {t("login.continueAs", { name: publicNameOf(account) })}
-            </Button>
-          ) : (
-            <Button asChild size="lg">
-              <Link to={`${REGISTER_PATH}${nextQuery(next)}`}>{t("welcome.createAccount")}</Link>
             </Button>
           )
         }
@@ -627,7 +624,7 @@ export function Login() {
             {account.photoUrl ? (
               <img src={account.photoUrl} alt="" className="size-14 rounded-full object-cover" />
             ) : (
-              <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-full bg-primary-soft text-xl font-semibold text-foreground">
+              <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-full bg-primary-soft text-title font-semibold text-foreground">
                 {account.firstName.charAt(0).toUpperCase()}
               </span>
             )}
@@ -643,10 +640,17 @@ export function Login() {
             </div>
           </div>
         ) : (
-          <div className="surface p-4">
-            <p className="font-semibold text-foreground">{t("login.noneTitle")}</p>
-            <p className="mt-1 text-sm text-muted-foreground">{t("login.noneBody")}</p>
-          </div>
+          <EmptyState
+            page
+            icon={PersonCropCircle}
+            title={t("login.noneTitle")}
+            body={t("login.noneBody")}
+            action={
+              <Button asChild size="lg">
+                <Link to={`${REGISTER_PATH}${nextQuery(next)}`}>{t("welcome.createAccount")}</Link>
+              </Button>
+            }
+          />
         )}
         {failed && (
           <p role="alert" className="mt-4 text-sm font-medium text-destructive">

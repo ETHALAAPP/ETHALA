@@ -61,7 +61,7 @@ function AnimalCard({ pet, expanded, toggle }: { pet: Pet; expanded: boolean; to
         <div className="sitter-identity">
           <AnimalPicture species={pet.species} photoUrl={pet.photoUrl} className="sitter-portrait" sizes="168px" />
           <div className="min-w-0">
-            <h2 className="text-[1.375rem] font-bold leading-tight tracking-tight">
+            <h2 className="text-title font-semibold">
               <button type="button" aria-expanded={expanded} onClick={toggle}
                 className="-my-2 min-h-11 max-w-full rounded-md text-start focus-visible:outline-ring">
                 <bdi className="line-clamp-2">{pet.name}</bdi>
@@ -118,7 +118,7 @@ function AnimalProfile({ pet, onRemoved }: { pet: Pet; onRemoved: () => void }) 
       <div className="flex items-center gap-5 pe-9">
         <AnimalPicture species={pet.species} photoUrl={pet.photoUrl} className="aspect-square w-1/3 max-w-28 shrink-0 rounded-[16%] object-cover" sizes="168px" />
         <div className="min-w-0">
-          <h2 className="text-2xl font-bold"><bdi>{pet.name}</bdi></h2>
+          <h2 className="text-h1 font-semibold"><bdi>{pet.name}</bdi></h2>
           <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
           <p className="mt-4 text-sm font-medium text-primary">{progress}</p>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary" aria-hidden="true">
@@ -287,7 +287,7 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
     <div ref={workspace} className="split-view animal-workspace lg:grid lg:grid-cols-12 lg:gap-x-8" data-open={open ? "" : undefined}
       data-creating={creating ? "" : undefined}
       onKeyDown={event => { if (wide && open && !event.defaultPrevented && event.key === "Escape") requestClose(); }}>
-      <div ref={master} className="animal-master relative lg:col-span-5">
+      <div ref={master} className="animal-master stack-column relative lg:col-span-5">
         {!pets.length ? <>
           {/* The empty state sits exactly where an animal card would: same
               toolbar row above, same stage height, same centre. */}
@@ -302,11 +302,12 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
               was; the « + » stands beside the stack (desktop) or beside the
               view switch at the top (phone, tablet). */}
           <div ref={bar} className="animal-toolbar"><span className="block min-h-11" /></div>
-          <Button asChild variant="surface" size="icon" className="animal-add">
+          <Button asChild variant="surface" size="icon" className="animal-add" data-view-action="">
             <Link to="/?panel=add" preventScrollReset aria-label={t("home.animals.add")}><Plus aria-hidden="true" /></Link>
           </Button>
-          {/* Decoration only: a bed and two bowls framing the stack where
-              there is room for them (desktop), never pressable. */}
+          {/* Decoration only: a bed and two bowls framing the stack — beside
+              it on a desktop, resting on the front card elsewhere — never
+              pressable. */}
           <ProgressiveImage preview={PREVIEW.bed} src={petBed} alt="" width={700} height={336} draggable={false} decoding="async" className="animal-decor" data-side="start" />
           <ProgressiveImage preview={PREVIEW.bowls} src={petBowls} alt="" width={700} height={561} draggable={false} decoding="async" className="animal-decor" data-side="end" />
           <ul role="list" tabIndex={0} ref={list} aria-label={t("home.views.animals")} className="sitter-list">

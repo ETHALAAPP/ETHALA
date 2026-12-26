@@ -9,7 +9,7 @@ import ClarificationThread from "@/components/request/ClarificationThread";
 import RequestSummary from "@/components/request/RequestSummary";
 import { CareTimeline } from "@/components/request/tracking";
 import { RelationHero } from "@/components/requests/RelationCard";
-import { DetailBack, DetailFrame, RequestSheet, SHEET_SECTION, type EmbeddedDetail } from "@/components/requests/RequestDetail";
+import { DecisionBar, DetailBack, DetailFrame, RequestSheet, SHEET_SECTION, type EmbeddedDetail } from "@/components/requests/RequestDetail";
 import { usePetCaption } from "@/components/requests/relation-items";
 import ConfirmAction from "@/components/shared/ConfirmAction";
 import EmptyState from "@/components/shared/EmptyState";
@@ -27,6 +27,8 @@ import { requestsReceived, sitterNameFor } from "@/data/repository";
 import type { SharedPet } from "@/data/types";
 import { useSave } from "@/hooks/use-save";
 import { useAppLocale } from "@/hooks/use-locale";
+import { useIsWide } from "@/hooks/use-mobile";
+import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
 import { formatDate, toISODate, today } from "@/utils/dates";
 
@@ -47,6 +49,7 @@ export default function SitterRequestDetail({ embedded }: { embedded: EmbeddedDe
   const { t } = useTranslation();
   const lng = useAppLocale();
   const { state } = useDemo();
+  const wide = useIsWide();
   const request = requestsReceived(state).find((r) => r.id === embedded.id) ?? null;
   const petCaption = usePetCaption(request?.pet ?? FALLBACK_PET);
   /* A decision is recorded only once storage confirms it, and only on a
@@ -69,7 +72,7 @@ export default function SitterRequestDetail({ embedded }: { embedded: EmbeddedDe
       <DetailFrame embedded={embedded}>
         <div className="mx-auto max-w-[720px]">
           <DetailBack embedded={embedded} fallback={requestsPath("sitter", "received")} />
-          <EmptyState headingLevel="h1" title={t("ownerRequests.notFoundTitle")} body={t("ownerRequests.notFoundBody")} />
+          <EmptyState page headingLevel="h1" title={t("ownerRequests.notFoundTitle")} body={t("ownerRequests.notFoundBody")} />
         </div>
       </DetailFrame>
     );
@@ -102,6 +105,39 @@ export default function SitterRequestDetail({ embedded }: { embedded: EmbeddedDe
     ? t("sitterRequests.ownerConfirmed", { date: formatDate(toISODate(new Date(request.completion.confirmedAt)), lng) })
     : null;
 
+  /* THE decision, where the sitter is looking: in the step « Votre réponse »
+     beside the sheet, and in the bar at the thumb where there is no column
+     beside it. Drawn once, never at the end of the page. */
+  const decision = request.status === "pending" && awaiting && (
+    <div data-decision="">
+      {!acceptable && (
+        <p id={`sheet-missing-${request.id}`} className="mb-3 text-sm text-foreground">
+          {t(rabiesForbidsCare(request.pet) ? "compat.sitter.incompatible.rabies" : "sitterRequests.sheetMissing")}
+        </p>
+      )}
+      <div className={cn(wide ? "flex flex-col gap-2.5" : "step-actions")}>
+        <Button
+          type="button"
+          size="lg"
+          disabled={!acceptable}
+          aria-describedby={acceptable ? undefined : `sheet-missing-${request.id}`}
+          onClick={() => decide("accepted")}
+        >
+          {t("sitterRequests.accept")}
+        </Button>
+        {wide && !asking && (
+          <Button ref={askRef} type="button" variant="outline" onClick={() => setAsking(true)}>
+            {t("clarify.ask")}
+          </Button>
+        )}
+        <Button type="button" size={wide ? "default" : "lg"} variant="outline" className="text-destructive" onClick={() => decide("declined")}>
+          {t("sitterRequests.decline")}
+        </Button>
+      </div>
+      <SaveFeedback className="mt-3" save={save} onRetry={() => decide(lastDecision.current)} />
+    </div>
+  );
+
   return (
     <DetailFrame embedded={embedded}>
       <Helmet>
@@ -114,7 +150,7 @@ export default function SitterRequestDetail({ embedded }: { embedded: EmbeddedDe
         <RequestSheet id={request.id}>
           <div className="mt-2 pb-7 md:pb-8">
             <RelationHero
-              status={requestStatusKey(request)}
+              status={requestStatusKey(request, "sitter")}
               kind="direct"
               pet={{ name: request.pet.name, species: request.pet.species, id: request.pet.id }}
               petCaption={petCaption}
@@ -146,31 +182,11 @@ export default function SitterRequestDetail({ embedded }: { embedded: EmbeddedDe
             ) : request.status === "pending" ? (
               <>
                 {waitingForOwner && <p className="text-sm font-medium text-foreground">{t("clarify.waitingOwner")}</p>}
-                {!acceptable && (
-                  <p id={`sheet-missing-${request.id}`} className="text-sm text-foreground">
-                    {t(rabiesForbidsCare(request.pet) ? "compat.sitter.incompatible.rabies" : "sitterRequests.sheetMissing")}
-                  </p>
+                {!wide && !asking && (
+                  <Button ref={askRef} type="button" variant="outline" onClick={() => setAsking(true)}>
+                    {t("clarify.ask")}
+                  </Button>
                 )}
-                <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
-                  <Button
-                    type="button"
-                    size="lg"
-                    disabled={!acceptable}
-                    aria-describedby={acceptable ? undefined : `sheet-missing-${request.id}`}
-                    onClick={() => decide("accepted")}
-                  >
-                    {t("sitterRequests.accept")}
-                  </Button>
-                  {!asking && (
-                    <Button ref={askRef} type="button" variant="outline" onClick={() => setAsking(true)}>
-                      {t("clarify.ask")}
-                    </Button>
-                  )}
-                  <Button type="button" variant="outline" className="text-destructive" onClick={() => decide("declined")}>
-                    {t("sitterRequests.decline")}
-                  </Button>
-                </div>
-                <SaveFeedback save={save} onRetry={() => decide(lastDecision.current)} />
               </>
             ) : (
               <p
@@ -203,7 +219,12 @@ export default function SitterRequestDetail({ embedded }: { embedded: EmbeddedDe
           kind="direct"
           side="sitter"
           hints={{
-            accepted: request.status === "pending" && waitingForOwner ? t("clarify.waitingOwner") : null,
+            accepted: request.status !== "pending" ? null : (
+              <>
+                {waitingForOwner && <p className={cn(wide && "mb-4")}>{t("clarify.waitingOwner")}</p>}
+                {wide && decision}
+              </>
+            ),
             done: confirmedOn,
           }}
           endingBody={
@@ -228,6 +249,7 @@ export default function SitterRequestDetail({ embedded }: { embedded: EmbeddedDe
           {request.status !== "pending" && <SaveFeedback className="mt-6" save={save} onRetry={cancelArrangement} />}
         </CareTimeline>
       </div>
+      {!wide && decision && <DecisionBar>{decision}</DecisionBar>}
     </DetailFrame>
   );
 }

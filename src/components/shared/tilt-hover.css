@@ -21,18 +21,18 @@
   position: relative;
   border: 1px solid hsl(var(--primary) / .09);
   background: var(--surface);
-  transition: transform var(--reveal-duration, 430ms) var(--ease-move);
+  transition: transform var(--reveal-duration, var(--motion-sheet)) var(--ease-move);
 }
 .tilt-face img {
   transform-origin: center 80%;
-  transition: scale 260ms ease-out, translate 260ms ease-out;
-  transition-duration: var(--reveal-duration, 260ms);
+  transition: scale var(--motion-panel) ease-out, translate var(--motion-panel) ease-out;
+  transition-duration: var(--reveal-duration, var(--motion-panel));
 }
 .tilt-face::before {
   content: "";
   background: var(--hover-surface);
   z-index: -1;
-  transition: opacity var(--reveal-duration, 200ms) ease;
+  transition: opacity var(--reveal-duration, var(--motion-reveal)) ease;
 }
 .tilt-face::before,
 .tilt-glow {
@@ -47,7 +47,7 @@
 .tilt-glow {
   inset: -1px;
   filter: drop-shadow(0 0 5px hsl(var(--highlight)));
-  transition: opacity var(--reveal-duration, 320ms) ease-out;
+  transition: opacity var(--reveal-duration, var(--motion-panel)) ease-out;
 }
 .tilt-glow > span {
   position: absolute;
@@ -76,7 +76,7 @@
   .tilt-link[data-mouse]:hover .tilt-face::before { opacity: var(--reveal-glow, 1); }
   .tilt-link[data-mouse]:hover .tilt-glow {
     opacity: var(--reveal-glow, 1);
-    transition-duration: var(--reveal-duration, 140ms);
+    transition-duration: var(--reveal-duration, var(--motion-press));
   }
 }
 @media (min-width: 900px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -86,7 +86,7 @@
   }
   html:not(.reduce-motion) .tilt-link[data-mouse]:hover .tilt-face {
     transform: var(--reveal-tilt, var(--journey-tilt, none));
-    transition-duration: var(--reveal-duration, 140ms);
+    transition-duration: var(--reveal-duration, var(--motion-press));
   }
 }
 @media (forced-colors: active) {

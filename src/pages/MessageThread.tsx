@@ -401,7 +401,7 @@ function ConversationScreen() {
         </div>
         <main className="container flex-1 pb-6 pt-1 md:pt-3">
           <div className="mx-auto max-w-[640px]">
-            <EmptyState headingLevel="h1" title={t("messages.notFound.title")} body={t("messages.notFound.body")} />
+            <EmptyState page headingLevel="h1" title={t("messages.notFound.title")} body={t("messages.notFound.body")} />
           </div>
         </main>
       </div>

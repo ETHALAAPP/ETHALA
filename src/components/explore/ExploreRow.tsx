@@ -70,7 +70,7 @@ const ExploreRow = forwardRef<HTMLLIElement, {
             </span>
           )}
           <div className="min-w-0 max-w-full">
-            <h2 data-shared="name" className="text-[1.375rem] font-bold leading-tight tracking-tight">
+            <h2 data-shared="name" className="text-title font-semibold">
               <button type="button" aria-pressed={selected} onClick={() => onSelect(sitter.id)}
                 className="-my-2 inline-flex min-h-11 max-w-full items-center rounded-md text-start focus-visible:outline-ring">
                 <bdi>{sitter.publicName}</bdi>
@@ -89,7 +89,7 @@ const ExploreRow = forwardRef<HTMLLIElement, {
               <div className="mt-3 flex items-center gap-1.5 text-sm">
                 <RatingStar filled={Boolean(summary)} className="size-4" />
                 {summary && <strong aria-label={t("reviews.ratingLabel", {value: summary.average})}>{summary.average.toLocaleString(lng, {minimumFractionDigits: 1})}</strong>}
-                <span className="text-xs text-muted-foreground">({t("reviews.count", {count: summary?.count ?? 0})})</span>
+                <span className="text-caption text-muted-foreground">({t("reviews.count", {count: summary?.count ?? 0})})</span>
               </div>
             </div>
             <Link state={{ resultsKey }} to={{ pathname: `/sitters/${sitter.id}`, search }} onClick={event => {

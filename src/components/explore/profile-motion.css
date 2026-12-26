@@ -56,7 +56,7 @@ html[data-profile-motion]::view-transition-new(sitter-location) {
 html[data-profile-motion]::view-transition-group(sitter-sheet) {
   z-index: 1;
   overflow: clip;
-  border-radius: 24px;
+  border-radius: var(--corner-card);
   background: hsl(var(--background));
   box-shadow: 0 6px 22px hsl(var(--shadow) / .07);
 }
@@ -109,7 +109,7 @@ html[data-profile-shared] [data-request-detail][data-morph=""] [data-tracking-he
 html[data-profile-shared]::view-transition-group(sitter-portrait) { border-radius: 16%; }
 /* A rate pill growing into the request panel: the panel's card shape. */
 html:has([data-morph="rate"])::view-transition-group(sitter-sheet) {
-  border-radius: 1.75rem;
+  border-radius: var(--corner-sheet);
   background: hsl(var(--card));
 }
 [data-morph=""] [data-shared="portrait"] { view-transition-name: sitter-portrait; }
@@ -161,7 +161,7 @@ html[data-tab-motion]::view-transition-group(tab-subnav) {
    default plus-lighter blend keeps identical pixels whole). */
 html[data-tab-motion=page]::view-transition-old(tab-subnav),
 html[data-tab-motion=page]::view-transition-new(tab-subnav) {
-  animation-duration: 220ms;
+  animation-duration: var(--motion-reveal);
   animation-timing-function: ease-in-out;
 }
 /* ETHALA 1.6: a views bar only ONE of the two pages has (Demandes → the
@@ -248,7 +248,7 @@ html[data-welcome-motion] [data-welcome-flow] > :not(main):last-child { view-tra
 html[data-welcome-motion] .workspace-shell > main { view-transition-name: welcome-page; }
 html[data-welcome-motion] .workspace-shell > header { view-transition-name: welcome-header; }
 html[data-welcome-motion] .workspace-shell > .workspace-bar { view-transition-name: welcome-bar; }
-html[data-welcome-motion] .workspace-shell .workspace-tabs { view-transition-name: welcome-views; }
+html[data-welcome-motion] .workspace-shell .workspace-tabs:not([data-beside] *) { view-transition-name: welcome-views; }
 html[data-welcome-motion]::view-transition { pointer-events: none; }
 html[data-welcome-motion]::view-transition-group(*) { animation: none; }
 html[data-welcome-motion]::view-transition-old(*),
@@ -295,7 +295,7 @@ html[data-screen-motion] [data-screen-flow] > :not(main):first-child { view-tran
 html[data-screen-motion] [data-screen-flow] > :not(main):last-child { view-transition-name: screen-actions; }
 html[data-screen-motion] .workspace-shell > header { view-transition-name: screen-header; }
 html[data-screen-motion] .workspace-shell > .workspace-bar { view-transition-name: screen-bar; }
-html[data-screen-motion] .workspace-shell .workspace-tabs { view-transition-name: screen-views; }
+html[data-screen-motion] .workspace-shell .workspace-tabs:not([data-beside] *) { view-transition-name: screen-views; }
 html[data-screen-motion]::view-transition { pointer-events: none; }
 html[data-screen-motion]::view-transition-group(*) {
   animation-duration: var(--navigation-duration);

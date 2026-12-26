@@ -1,11 +1,12 @@
-import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Outlet, useLocation, useNavigationType } from "react-router-dom";
 
 import { hasSession, isConversationPath, isFocusScreen, splitPageKey } from "@/data/navigation";
-import { useIsWide } from "@/hooks/use-mobile";
-import { useSwipeViews } from "@/hooks/use-swipe-views";
+import { useIsWide, useMediaQuery } from "@/hooks/use-mobile";
 import { resolveWorkspace, type Workspace } from "@/data/workspace";
 import { bookingOrigin } from "@/data/booking-animal";
+import { findOnScreen } from "@/lib/on-screen";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
 
@@ -13,6 +14,8 @@ import { BackSlotContext } from "@/components/shared/top-bar";
 import RouteLoading from "@/components/shared/RouteLoading";
 import Header from "./Header";
 import WorkspaceNav from "./WorkspaceNav";
+import Deck from "./deck/Deck";
+import { deckSlots, slotAt } from "./deck/deck-slots";
 import { isNavigable, workspaceDestinations, type NavContext } from "./workspace-nav";
 
 /**
@@ -54,8 +57,6 @@ export default function Layout() {
      chose. The page decides whether its pane needs to come into view. */
   const inPlace = Boolean((location.state as { inPlace?: unknown } | null)?.inPlace);
   const wide = useIsWide();
-  /* Phone: a horizontal swipe on the content moves between the views bar's tabs. */
-  useSwipeViews();
   /* ETHALA 1.5 (D05): below 1024 px a conversation is a screen of its own. */
   const bare = !wide && isConversationPath(pathname);
   /* One key per screen as the person sees it: a wide master–detail page is
@@ -88,9 +89,7 @@ export default function Layout() {
       /* VISIBLE heading only: while the new screen's code loads, React keeps
          the previous screen mounted but hidden, and focusing its heading
          silently fails. */
-      const heading = [...document.querySelectorAll<HTMLElement>("main h1, h1[data-screen-heading]")].find(
-        (h) => h.getClientRects().length > 0,
-      );
+      const heading = findOnScreen("main h1, h1[data-screen-heading]");
       if (heading) {
         if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
         heading.classList.add("focus:outline-none");
@@ -119,9 +118,25 @@ export default function Layout() {
        that would all lead back to the welcome screen. */
     entered: hasSession(state),
     sitterSpace: Boolean(state.sitter),
-    focus: isFocusScreen(pathname),
+    /* A phone opens a received request inside Demandes (`?open=`): the same
+       focused screen as a request with an address of its own. */
+    focus: isFocusScreen(pathname) || (!wide && /\/requests\/?$/.test(pathname) && new URLSearchParams(location.search).has("open")),
   };
   const hasBar = isNavigable(workspaceDestinations(workspace, navContext));
+
+  /* Under a finger, the pages of the bar lie side by side (`Deck`). A screen
+     under a tab — a profile, a request, Paramètres — is not one of them, and
+     neither is a space the account is not in. */
+  const touch = useMediaQuery("(pointer: coarse) and (max-width: 1023.98px)");
+  const phone = useMediaQuery("(max-width: 767.98px)");
+  const { i18n } = useTranslation();
+  const { entered, sitterSpace } = navContext;
+  const mine = touch && workspace === state.activeWorkspace && !bookingOrigin(location);
+  const slots = useMemo(() => {
+    const destinations = mine ? workspaceDestinations(workspace, { entered, sitterSpace }) : [];
+    return isNavigable(destinations) ? deckSlots(workspace, destinations, phone) : [];
+  }, [mine, workspace, entered, sitterSpace, phone]);
+  const at = slotAt(slots, location, state);
 
   if (bare) {
     return (
@@ -148,6 +163,9 @@ export default function Layout() {
             screen's code loads — only the page area waits. Keyed on the path
             so each arrival plays the one entrance (`page-in`: 6px rise, 220ms
             ease-out, from an almost-visible first frame). */}
+        {at >= 0 ? (
+          <Deck key={workspace} slots={slots} at={at} location={location} enabled={!navContext.focus} rtl={i18n.dir() === "rtl"} backSlot={backSlot} />
+        ) : (
         <div key={pageKey} className="page-in" ref={el => {
           if (el && document.documentElement.matches("[data-profile-motion], [data-tab-motion], [data-welcome-motion], [data-space-motion]")) el.style.animation = "none";
         }}>
@@ -158,6 +176,7 @@ export default function Layout() {
             </Suspense>
           </BackSlotContext.Provider>
         </div>
+        )}
       </main>
       <WorkspaceNav workspace={workspace} context={navContext} />
     </div>

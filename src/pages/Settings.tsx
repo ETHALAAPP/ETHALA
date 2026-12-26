@@ -95,7 +95,7 @@ export default function Settings() {
       {wide ? (
         <div className="settings-page">
           <BackButton fallback={ACCOUNT_PATH} />
-          <h1 className="text-h1 font-semibold text-foreground md:text-h1-lg">{t("settings.title")}</h1>
+          <h1 className="text-h1 font-semibold text-foreground">{t("settings.title")}</h1>
           <div className="settings-columns mt-8 grid grid-cols-[19rem_minmax(0,1fr)] items-start gap-10 xl:grid-cols-[20rem_minmax(0,1fr)] xl:gap-16">
             <div className="sticky top-24">
               <SectionRail current={shown} />
@@ -115,7 +115,7 @@ export default function Settings() {
       ) : (
         <div className="mx-auto max-w-[720px]">
           <BackButton fallback={ACCOUNT_PATH} />
-          <h1 className="text-h1 font-semibold text-foreground md:text-h1-lg">{t("settings.title")}</h1>
+          <h1 className="text-h1 font-semibold text-foreground">{t("settings.title")}</h1>
           <SectionIndex />
           <VersionLines className="mt-6 px-1" />
         </div>
@@ -130,7 +130,7 @@ function SectionHead({ id, level }: { id: SettingsSectionId; level: 1 | 2 }) {
   return (
     <>
       {level === 1 ? (
-        <h1 className="text-h1 font-semibold text-foreground md:text-h1-lg">{title}</h1>
+        <h1 className="text-h1 font-semibold text-foreground">{title}</h1>
       ) : (
         <h2 id="settings-section-title" className="text-[1.5rem] font-semibold leading-tight tracking-[-0.01em] text-foreground">
           {title}
@@ -199,7 +199,7 @@ function SectionPane({ shown }: { shown: SettingsSectionId }) {
         { opacity: taken.opacity, transform: taken.transform === "none" ? "none" : taken.transform },
         { opacity: 0, transform: `translateY(${direction.current === "advance" ? -16 : 16}px)` },
       ],
-      { duration: MOTION.fade, easing: EASE_MOVE, fill: "forwards" },
+      { duration: MOTION.reveal, easing: EASE_MOVE, fill: "forwards" },
     );
     leave.finished.then(() => ghost.remove(), () => ghost.remove());
   }, [shown]);

@@ -66,12 +66,13 @@ export default function SitterProfile() {
         </Helmet>
         <div className="mx-auto max-w-[720px]">
           <EmptyState
+            page
             /* This state IS the page, so it carries its heading. */
             headingLevel="h1"
             title={t("profile.notFoundTitle")}
             body={t("profile.notFoundBody")}
             action={
-              <Button asChild variant="outline">
+              <Button asChild>
                 <Link to="/search">{t("profile.backToSearch")}</Link>
               </Button>
             }

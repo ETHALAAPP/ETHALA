@@ -248,7 +248,7 @@ export function StepAbout() {
           shape="circle"
           required
           placeholder={
-            <span className="flex size-full items-center justify-center bg-primary-soft text-2xl font-semibold text-foreground">
+            <span className="flex size-full items-center justify-center bg-primary-soft text-h1 font-semibold text-foreground">
               {(profile?.publicName.trim().charAt(0) || "·").toUpperCase()}
             </span>
           }

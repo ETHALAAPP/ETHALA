@@ -129,7 +129,7 @@ export default function AvailabilityCalendar({
 
       <div ref={grid} className="mt-2 grid grid-cols-7 gap-y-1 text-center" role="group" aria-label={monthLabel}>
         {weekdays.map((w) => (
-          <abbr key={w.long} title={w.long} className="pb-1 text-xs font-medium text-muted-foreground no-underline">
+          <abbr key={w.long} title={w.long} className="pb-1 text-caption font-medium text-muted-foreground no-underline">
             {w.short}
           </abbr>
         ))}

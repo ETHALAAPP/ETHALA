@@ -17,8 +17,8 @@ import type { Topic } from "./people";
    request's REAL one, read live: for a published request, the status of this
    sitter's proposal on it — what binds these two people. */
 
-export function careStatusKey(item: SharedCare): StatusKey {
-  return item.kind === "request" ? requestStatusKey(item.request) : proposalStatusKey(item.proposal, item.post);
+export function careStatusKey(item: SharedCare, side?: ConversationSide): StatusKey {
+  return item.kind === "request" ? requestStatusKey(item.request, side) : proposalStatusKey(item.proposal, item.post, side);
 }
 
 /** Where a request's details are, from the side looking at it. */
@@ -64,7 +64,7 @@ export function CareStrip({
             <bdi>{formatDateRange(record.dates, lng)}</bdi>
           </p>
         </div>
-        <StatusBadge status={careStatusKey(care)} className="max-sm:hidden" />
+        <StatusBadge status={careStatusKey(care, side)} className="max-sm:hidden" />
         <Link
           to={careHref(care, side)}
           className="inline-flex min-h-10 shrink-0 items-center rounded-full bg-card px-3.5 text-sm font-semibold text-foreground shadow-[inset_0_0_0_1px_hsl(var(--border))] hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -147,7 +147,7 @@ export function CareOption({ item, side, selected, onSelect }: { item: SharedCar
           {t(item.kind === "request" ? "messenger.share.direct" : "messenger.share.post")} · <bdi>{formatDateRange(record.dates, lng)}</bdi>
         </span>
       </span>
-      <StatusBadge status={careStatusKey(item)} className="h-6 shrink-0 px-2" />
+      <StatusBadge status={careStatusKey(item, side)} className="px-2.5" />
     </>
   );
   const row = "flex w-full min-h-14 items-center gap-3 rounded-2xl px-2.5 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";

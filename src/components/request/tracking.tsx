@@ -107,7 +107,7 @@ export function ChosenSitter({
         {sitter?.photoUrl ? (
           <img src={sitter.photoUrl} alt="" className="size-14 shrink-0 rounded-full object-cover" />
         ) : (
-          <span aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xl font-semibold text-primary">
+          <span aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary-soft text-title font-semibold text-primary">
             {initialsOf(name)}
           </span>
         )}
@@ -396,7 +396,7 @@ export function CareReview({
   }, [review, draftScope]);
 
   return (
-    <section aria-labelledby={`${id}-title`} className="rounded-3xl bg-card p-4 shadow-card md:p-5">
+    <section aria-labelledby={`${id}-title`} className="rounded-2xl bg-card p-4 shadow-card md:p-5">
       <h2 id={`${id}-title`} ref={headingRef} tabIndex={-1} className="text-title font-semibold text-foreground focus:outline-none">
         {t("tracking.review.title")}
       </h2>

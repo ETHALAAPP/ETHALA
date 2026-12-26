@@ -2,6 +2,7 @@ import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
+import { Puzzlepiece } from "@/components/icons/symbols";
 import EmptyState from "@/components/shared/EmptyState";
 import BackButton from "@/components/shared/BackButton";
 import { Button } from "@/components/ui/button";
@@ -31,11 +32,13 @@ export default function NotAvailable() {
       <div className="mx-auto max-w-[720px]">
         <BackButton fallback="/" />
         <EmptyState
+          page
           headingLevel="h1"
+          icon={Puzzlepiece}
           title={t("notAvailable.title")}
           body={t("notAvailable.body")}
           action={
-            <Button asChild variant="outline">
+            <Button asChild>
               <Link to="/">{t("notAvailable.home")}</Link>
             </Button>
           }

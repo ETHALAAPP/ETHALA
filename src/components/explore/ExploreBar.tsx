@@ -16,8 +16,12 @@ export type ResultOrder = "me" | "zone" | "home" | "alpha" | "price" | "priceNea
  * same in both spaces, one row above the cards (`Explorer`):
  *
  *   desktop   n résultats · lieu                           [ Filtres ⓝ ]
- *   phone     n résultats              [ Liste | Carte ]  [⚙ⓝ]
+ *   phone     n résultats                                    [ ≡ | ▥ ]
  *             lieu
+ *
+ * On a phone « Filtres » is the top row's one action, beside the screen's
+ * views and where « + » stands in Mes animaux (index.css); a screen without
+ * views keeps it at the end of this row.
  *
  * The place is said only when a specific one is chosen; « Filtres » opens
  * the one panel holding the place and every other criterion.
@@ -61,7 +65,9 @@ export function ExploreSummary({
   );
 }
 
-/** Liste / Carte: two views of the same results. */
+/** Liste / Carte: two views of the same results. The quieter version of the
+    screen's own switch (`Segmented`): the same white pill, 4px lower, and a
+    soft capsule that slides. Icons alone on a phone, like every bar there. */
 export function DisplayToggle({
   display,
   onDisplay,
@@ -73,7 +79,14 @@ export function DisplayToggle({
 }) {
   const { t } = useTranslation();
   return (
-    <div role="group" aria-label={t("explore.display.label")} className={cn("inline-flex min-w-0 shrink-0 rounded-full bg-secondary p-0.5", className)}>
+    <div role="group" aria-label={t("explore.display.label")} className={cn("relative isolate inline-grid shrink-0 grid-cols-2 rounded-full bg-card px-0.5 shadow-pill", className)}>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-y-0.5 start-0.5 -z-10 w-[calc(50%-.125rem)] rounded-full bg-primary-soft transition-transform duration-300 ease-move motion-reduce:transition-none",
+          display === "map" && "translate-x-full rtl:-translate-x-full",
+        )}
+      />
       {(["list", "map"] as const).map((key) => {
         const Icon = key === "list" ? ListBullet : MapIcon;
         const active = display === key;
@@ -87,12 +100,12 @@ export function DisplayToggle({
             onPointerEnter={key === "map" ? prefetchMap : undefined}
             onFocus={key === "map" ? prefetchMap : undefined}
             className={cn(
-              "inline-flex min-h-11 min-w-0 items-center gap-1.5 rounded-full px-3.5 text-caption font-semibold transition-[color,background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
-              active ? "bg-card text-primary shadow-pill ring-1 ring-inset ring-primary/60" : "text-muted-foreground",
+              "inline-flex h-11 min-w-12 items-center justify-center gap-1.5 rounded-full px-3 text-caption font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring md:px-4",
+              active ? "symbol-medium text-primary" : "text-muted-foreground hover:text-foreground",
             )}
           >
-            <Icon className="size-4 shrink-0" aria-hidden="true" />
-            <span className="truncate max-[359px]:sr-only">{t(`explore.display.${key}`)}</span>
+            <Icon className="size-5 shrink-0 md:size-4" filled={active} aria-hidden="true" />
+            <span className="sr-only md:not-sr-only">{t(`explore.display.${key}`)}</span>
           </button>
         );
       })}
@@ -117,6 +130,7 @@ export function FiltersButton({
       type="button"
       onClick={onClick}
       data-filters-trigger=""
+      data-view-action=""
       aria-label={count > 0 ? t("explore.filters.buttonCount", { count }) : t("explore.filters.button")}
       className={cn(
         "relative inline-flex size-11 shrink-0 items-center justify-center gap-2 rounded-full text-sm font-semibold text-primary transition-[transform,background-color,box-shadow] duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
@@ -132,7 +146,7 @@ export function FiltersButton({
         <span
           aria-hidden="true"
           className={cn(
-            "flex h-5 min-w-5 animate-pop items-center justify-center rounded-full bg-highlight px-1 text-xs font-bold leading-none text-highlight-foreground",
+            "flex h-5 min-w-5 animate-pop items-center justify-center rounded-full bg-highlight px-1 text-xs font-semibold leading-none text-highlight-foreground",
             /* Icon alone: the count rides its corner, ringed off the bar. */
             "absolute -end-1 -top-1 ring-2 ring-background",
             "md:static md:ring-0",

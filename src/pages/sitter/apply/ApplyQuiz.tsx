@@ -334,6 +334,7 @@ export default function ApplyQuiz() {
           <Button
             size="lg"
             /* SIT-003: focusable while unanswered, with the reason in words. */
+            data-waiting=""
             aria-disabled={empty || undefined}
             aria-describedby={empty ? "quiz-need-answer" : undefined}
             onClick={() => {

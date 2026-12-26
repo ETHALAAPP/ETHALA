@@ -119,7 +119,7 @@ export default function BookingPanel({ booking, summary }: { booking: ProfileBoo
                 </p>
               )}
               <div key={current + ":" + (booking.editing ?? "")} className="page-in pb-4" data-step-motion={direction}>
-                <h3 data-panel-heading="" tabIndex={-1} className="mb-4 flex flex-wrap items-center gap-2 text-lg font-semibold outline-none">
+                <h3 data-panel-heading="" tabIndex={-1} className="mb-4 flex flex-wrap items-center gap-2 text-name font-semibold outline-none">
                   <span dir="ltr" className="text-sm font-medium tabular-nums text-muted-foreground">{current + 1} / 3</span>
                   {title}
                 </h3>

@@ -74,7 +74,7 @@ const PostSnapCard = forwardRef<HTMLLIElement, {
         <div className="sitter-identity">
           <AnimalPicture species={post.pet.species} photoUrl={post.pet.photoUrl} petId={post.petId} className="sitter-portrait" sizes="168px" />
           <div className="min-w-0">
-            <h2 className="text-[1.375rem] font-bold leading-tight tracking-tight">
+            <h2 className="text-title font-semibold">
               <button type="button" aria-pressed={selected} onClick={() => onSelect(post.id)}
                 className="-my-2 min-h-11 max-w-full rounded-md text-start focus-visible:outline-ring">
                 <bdi className="line-clamp-2">{post.pet.name}</bdi>

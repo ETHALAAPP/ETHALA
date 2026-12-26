@@ -111,7 +111,7 @@ export default function ApplySubmit() {
               <Link to="/sitter/profile">{t("admission.preview.back")}</Link>
             </Button>
           ) : (
-            <Button size="lg" onClick={submit} aria-disabled={!ready || undefined}>
+            <Button size="lg" onClick={submit} data-waiting="" aria-disabled={!ready || undefined}>
               {app.status === "approved" ? t("admission.next.submitChanges") : t("admission.submit.send")}
             </Button>
           )
@@ -175,7 +175,7 @@ export default function ApplySubmit() {
             </section>
           )}
 
-          {app.status === "approved" && <section aria-labelledby="submit-summary" className="rounded-3xl bg-card p-5 shadow-card">
+          {app.status === "approved" && <section aria-labelledby="submit-summary" className="rounded-2xl bg-card p-5 shadow-card">
             <h2 id="submit-summary" className="text-name font-semibold text-foreground">
               {t("admission.submit.summary")}
             </h2>

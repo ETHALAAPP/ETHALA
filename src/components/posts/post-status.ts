@@ -2,7 +2,8 @@ import { useTranslation } from "react-i18next";
 
 import { needsText } from "@/components/request/pet-facts";
 import type { StatusKey } from "@/components/shared/StatusBadge";
-import { isPast, type CarePost, type Proposal } from "@/data/publications";
+import { awaitingReplyFrom } from "@/data/clarification";
+import { isPast, proposalAwaitsOwner, requestAwaitsSitter, type CarePost, type Proposal } from "@/data/publications";
 import { demoNotesOf } from "@/data/demo-posts";
 import { localized, type CareRequest } from "@/data/types";
 import { useAppLocale } from "@/hooks/use-locale";
@@ -11,8 +12,10 @@ import { toISODate, today } from "@/utils/dates";
 const todayISO = () => toISODate(today());
 
 /** What to show for a post: a post still « open » whose dates have started is
-    past — derived, never stored. */
-export function postStatusKey(post: CarePost): StatusKey {
+    past — derived, never stored. A side given, what waits for THAT side's
+    answer is « awaiting »: the same rules as the sections and the badges. */
+export function postStatusKey(post: CarePost, proposals: readonly Proposal[] = []): StatusKey {
+  if (proposals.some((p) => p.postId === post.id && proposalAwaitsOwner(p, post, todayISO()))) return "awaiting";
   if (post.status === "open" && isPast(post.dates, todayISO())) return "expired";
   /* The owner's « garde effectuée » (ETHALA 1.0): a statement, shown as the
      arrangement's state — never stored as a status. */
@@ -20,13 +23,15 @@ export function postStatusKey(post: CarePost): StatusKey {
   return post.status;
 }
 
-export function proposalStatusKey(proposal: Proposal, post: CarePost | null): StatusKey {
+export function proposalStatusKey(proposal: Proposal, post: CarePost | null, side?: "owner" | "sitter"): StatusKey {
+  if (side === "owner" && proposalAwaitsOwner(proposal, post, todayISO())) return "awaiting";
   if (proposal.status === "pending" && post && isPast(post.dates, todayISO())) return "expired";
   if (proposal.status === "accepted" && post?.completion) return "done";
   return proposal.status;
 }
 
-export function requestStatusKey(request: CareRequest): StatusKey {
+export function requestStatusKey(request: CareRequest, side?: "owner" | "sitter"): StatusKey {
+  if (side && requestAwaitsSitter(request, todayISO()) && (awaitingReplyFrom(request) ?? "sitter") === side) return "awaiting";
   if (request.status === "pending" && isPast(request.dates, todayISO())) return "expired";
   if (request.status === "accepted" && request.completion) return "done";
   return request.status;

@@ -1,12 +1,15 @@
 import { FluidText } from "@/components/shared/FluidText";
 import RatingStar from "@/components/shared/RatingStar";
-import { ChevronForward, Magnifyingglass } from "@/components/icons/symbols";
+import { ArrowUturnBackward, ChevronForward, DocumentBadgeClock, Eye, Magnifyingglass, Nosign, Pencil, PersonTextRectangle, Tray } from "@/components/icons/symbols";
+import EmptyState from "@/components/shared/EmptyState";
+import { StatusCapsule } from "@/components/shared/StatusBadge";
+import type { StatusTone } from "@/components/shared/status-tone";
 import { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
-import { AlertTriangle, Check } from "lucide-react";
+import { AlertTriangle, Check, Star, X, type LucideIcon } from "lucide-react";
 
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import { Button } from "@/components/ui/button";
@@ -33,25 +36,22 @@ import { STATUSES, matchesStatus, rowsOf, type Row } from "./admin-rows";
 
 /* ------------------------------------------------------------- shared */
 
+/* What waits for the team is amber, like what waits for a person in the app. */
+const APPLICATION_STATUS: Record<SitterApplication["status"] | "suspended", { tone: StatusTone; icon: LucideIcon }> = {
+  draft: { tone: "quiet", icon: Pencil },
+  submitted: { tone: "attention", icon: Tray },
+  inReview: { tone: "attention", icon: Eye },
+  correction: { tone: "quiet", icon: DocumentBadgeClock },
+  approved: { tone: "agreed", icon: Check },
+  rejected: { tone: "quiet", icon: X },
+  withdrawn: { tone: "quiet", icon: ArrowUturnBackward },
+  suspended: { tone: "quiet", icon: Nosign },
+};
+
 export function StatusPill({ app }: { app: SitterApplication }) {
   const { t } = useTranslation();
   const key = app.suspension ? "suspended" : app.status;
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-sm font-medium",
-        key === "approved"
-          ? "bg-primary-soft text-primary"
-          : key === "suspended" || key === "rejected"
-            ? "bg-warning-soft text-warning"
-            : key === "submitted" || key === "inReview"
-              ? "bg-card text-foreground ring-1 ring-inset ring-border"
-              : "bg-muted text-muted-foreground",
-      )}
-    >
-      {t(`admission.status.${key}`)}
-    </span>
-  );
+  return <StatusCapsule {...APPLICATION_STATUS[key]}>{t(`admission.status.${key}`)}</StatusCapsule>;
 }
 
 function PageTitle({ title, intro }: { title: string; intro?: string }) {
@@ -63,7 +63,7 @@ function PageTitle({ title, intro }: { title: string; intro?: string }) {
           {t("common.appName")} — {title}
         </title>
       </Helmet>
-      <h1 className="text-h1 font-semibold text-foreground md:text-h1-lg">{title}</h1>
+      <h1 className="text-h1 font-semibold text-foreground">{title}</h1>
       {intro && <p className="mt-2 max-w-[70ch] text-base leading-relaxed text-muted-foreground">{intro}</p>}
     </>
   );
@@ -142,9 +142,9 @@ export function AdminOverview() {
           {(["submitted", "inReview"] as const).map((status) => {
             const list = queue(status);
             return (
-              <section key={status} aria-labelledby={`q-${status}`} className="flex flex-col rounded-3xl bg-card px-5 pb-2 pt-5 shadow-card">
+              <section key={status} aria-labelledby={`q-${status}`} className="flex flex-col rounded-2xl bg-card px-5 pb-2 pt-5 shadow-card">
                 <h3 id={`q-${status}`} className="flex items-baseline gap-3 text-ui font-semibold text-foreground">
-                  <span className="text-h1-lg font-semibold leading-none tabular-nums">{list.length}</span>
+                  <span className="text-h1 font-semibold leading-none tabular-nums">{list.length}</span>
                   {t(`admin.overview.tile.${status}`)}
                 </h3>
                 {list.length === 0 ? (
@@ -346,14 +346,13 @@ export function AdminApplications() {
       </div>
 
       {shown.length === 0 ? (
-        <div className="mt-2 rounded-3xl bg-card p-6 shadow-card">
-          <p className="text-base text-foreground">{t("admin.applications.empty")}</p>
-          <Button variant="outline" className="mt-3" onClick={clear}>
-            {t("admin.applications.clear")}
-          </Button>
-        </div>
+        <EmptyState
+          title={t("admin.applications.empty")}
+          body={t("admin.applications.emptyBody")}
+          action={<Button onClick={clear}>{t("admin.applications.clear")}</Button>}
+        />
       ) : (
-        <div className="mt-2 rounded-3xl bg-card px-4 shadow-card xl:px-2">
+        <div className="mt-2 rounded-2xl bg-card px-4 shadow-card xl:px-2">
           <table className="w-full border-collapse text-ui max-xl:block">
             <caption className="sr-only">{t("admin.nav.applications")}</caption>
             <thead className="max-xl:hidden">
@@ -425,9 +424,9 @@ export function AdminSitters() {
     <>
       <PageTitle title={t("admin.nav.sitters")} intro={t("admin.sitters.intro")} />
       {rows.length === 0 ? (
-        <p className="mt-6 rounded-3xl bg-card p-6 text-base text-muted-foreground shadow-card">{t("admin.sitters.empty")}</p>
+        <EmptyState icon={PersonTextRectangle} title={t("admin.sitters.empty")} body={t("admin.sitters.emptyBody")} />
       ) : (
-        <ul className="mt-6 divide-y divide-border rounded-3xl bg-card px-5 shadow-card">
+        <ul className="mt-6 divide-y divide-border rounded-2xl bg-card px-5 shadow-card">
           {rows.map((r) => (
             <SitterRow key={r.app.id} row={r} lng={lng} />
           ))}
@@ -536,7 +535,7 @@ export function AdminReviews() {
     <>
       <PageTitle title={t("admin.nav.reviews")} intro={t("admin.reviews.intro")} />
       {reviews.length === 0 ? (
-        <p className="mt-6 rounded-3xl bg-card p-6 text-base text-muted-foreground shadow-card">{t("admin.reviews.empty")}</p>
+        <EmptyState icon={Star} title={t("admin.reviews.empty")} body={t("admin.reviews.emptyBody")} />
       ) : (
         <>
           <section id="awaiting" aria-labelledby="awaiting-h" className="mt-8 scroll-mt-6">
@@ -583,7 +582,7 @@ function ReviewRow({ id, sitter, author, rating, body }: { id: string; sitter: s
   };
 
   return (
-    <li className="rounded-3xl bg-card p-5 shadow-card">
+    <li className="rounded-2xl bg-card p-5 shadow-card">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <p className="font-semibold text-foreground">
           {t("admin.reviews.about", { sitter: isolate(sitter), author: isolate(author) })}

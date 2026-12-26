@@ -241,7 +241,7 @@ export default function OwnerPostDetail({ embedded }: { embedded?: EmbeddedDetai
 
         <div className="mt-2 pb-7 md:pb-8">
           <RelationHero
-            status={postStatusKey(post)}
+            status={postStatusKey(post, state.proposals)}
             kind="post"
             pet={{ name: post.pet.name, species: post.pet.species, id: post.petId }}
             petCaption={petCaption}
@@ -401,7 +401,7 @@ export default function OwnerPostDetail({ embedded }: { embedded?: EmbeddedDetai
 function SimulatedTag({ className }: { className?: string }) {
   const { t } = useTranslation();
   return (
-    <p className={cn("inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-foreground", className)}>
+    <p className={cn("inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 text-caption font-semibold text-foreground", className)}>
       <FlaskConical className="size-3.5" aria-hidden="true" />
       {t("proposals.simulated")}
     </p>
@@ -438,12 +438,12 @@ function ProposalCard({
   const status = proposalStatusKey(proposal, post);
   const meta: ReactNode[] = [place && <bdi key="p">{place}</bdi>, formatRelativeTime(proposal.createdAt, locale)].filter(Boolean);
   return (
-    <li className="rounded-3xl bg-card p-4 shadow-card md:p-5">
+    <li className="rounded-2xl bg-card p-4 shadow-card md:p-5">
       <div className="flex items-center gap-3">
         {sitter?.photoUrl ? (
           <img src={sitter.photoUrl} alt="" className="size-12 shrink-0 rounded-full object-cover" />
         ) : (
-          <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary-soft text-lg font-semibold text-primary">
+          <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary-soft text-title font-semibold text-primary">
             {initialsOf(name)}
           </span>
         )}

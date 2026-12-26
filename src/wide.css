@@ -65,9 +65,6 @@
   /* Messages: the list, the conversation and its details, all in the room. */
   html .messenger { --list-w: 27rem; --hub-w: 25rem; max-width: none; max-height: 76rem; }
 
-  /* Compte: its own things, its spaces, and the help, side by side. */
-  html .account-columns { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3.5fr); }
-
   /* Paramètres keep a line a person can read; the rail takes a little more. */
   html .settings-columns { grid-template-columns: 24rem minmax(0, 60rem); column-gap: 5rem; }
 

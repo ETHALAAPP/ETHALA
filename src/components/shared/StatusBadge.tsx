@@ -1,8 +1,12 @@
+import type { ReactNode } from "react";
 import { Check, Clock, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { ArrowUturnBackward, CalendarBadgeCheckmark, CalendarBadgeExclamationmark, DocumentBadgeClock, Megaphone, Nosign } from "@/components/icons/symbols";
+import type { LucideIcon } from "lucide-react";
+
+import { ArrowUturnBackward, CalendarBadgeCheckmark, CalendarBadgeExclamationmark, DocumentBadgeClock, ExclamationmarkCircle, Megaphone, Nosign } from "@/components/icons/symbols";
 import { cn } from "@/lib/utils";
+import { STATUS_TONE, type StatusTone } from "./status-tone";
 
 /**
  * The status of a request, a published request or a proposal (Nidz 1.7).
@@ -15,12 +19,17 @@ import { cn } from "@/lib/utils";
  * danger, error and destruction (§12.1). They share the neutral surface and
  * differ by icon and word.
  *
- * Waiting (a clock) and « Publiée » (a megaphone) are neutral too: an
- * unfinished state is not a warning (palette 2.0). Only an acceptance is
- * green — and it means two people agreed, nothing more.
+ * Waiting for someone else (a clock) and « Publiée » (a megaphone) are
+ * neutral too: an unfinished state is not a warning (palette 2.0). Only what
+ * waits for the person looking is amber (« À vous de répondre »), and only an
+ * acceptance is green — it means two people agreed, nothing more. The tones
+ * are one map (`status-tone.ts`), shared with the team's space.
  */
 export type StatusKey =
   | "pending"
+  /* Pending, and the answer is this person's: derived for the side that is
+     looking (post-status.ts), never stored. */
+  | "awaiting"
   | "accepted"
   | "declined"
   | "withdrawn"
@@ -33,29 +42,34 @@ export type StatusKey =
      Derived from `completion`, never stored as a status. */
   | "done";
 
-const STYLES: Record<StatusKey, { className: string; icon: typeof Check }> = {
-  pending: { className: "bg-secondary text-muted-foreground", icon: Clock },
-  open: { className: "bg-secondary text-muted-foreground", icon: Megaphone },
-  accepted: { className: "bg-success-soft text-success", icon: Check },
-  declined: { className: "bg-secondary text-muted-foreground", icon: X },
-  notRetained: { className: "bg-secondary text-muted-foreground", icon: X },
-  withdrawn: { className: "bg-secondary text-muted-foreground", icon: ArrowUturnBackward },
-  cancelled: { className: "bg-secondary text-muted-foreground", icon: Nosign },
-  expired: { className: "bg-secondary text-muted-foreground", icon: CalendarBadgeExclamationmark },
+const STYLES: Record<StatusKey, { tone: StatusTone; icon: LucideIcon }> = {
+  pending: { tone: "quiet", icon: Clock },
+  awaiting: { tone: "attention", icon: ExclamationmarkCircle },
+  open: { tone: "quiet", icon: Megaphone },
+  accepted: { tone: "agreed", icon: Check },
+  declined: { tone: "quiet", icon: X },
+  notRetained: { tone: "quiet", icon: X },
+  withdrawn: { tone: "quiet", icon: ArrowUturnBackward },
+  cancelled: { tone: "quiet", icon: Nosign },
+  expired: { tone: "quiet", icon: CalendarBadgeExclamationmark },
   /* The owner changed the request after this proposal: neutral, like the
      other ended states — it says what happened, not a fault. */
-  outdated: { className: "bg-secondary text-muted-foreground", icon: DocumentBadgeClock },
-  done: { className: "bg-success-soft text-success", icon: CalendarBadgeCheckmark },
+  outdated: { tone: "quiet", icon: DocumentBadgeClock },
+  done: { tone: "agreed", icon: CalendarBadgeCheckmark },
 };
+
+/** The capsule itself, for a status with its own words (an application's). */
+export function StatusCapsule({ tone, icon: Icon, className, children }: { tone: StatusTone; icon: LucideIcon; className?: string; children: ReactNode }) {
+  return (
+    <span className={cn("inline-flex min-h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-caption font-semibold", STATUS_TONE[tone], className)}>
+      <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+      {children}
+    </span>
+  );
+}
 
 export default function StatusBadge({ status, className }: { status: StatusKey; className?: string }) {
   const { t } = useTranslation();
-  const { className: tone, icon: Icon } = STYLES[status];
-
-  return (
-    <span className={cn("inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold", tone, className)}>
-      <Icon className="size-3.5 shrink-0" aria-hidden="true" />
-      {t(`status.${status}`)}
-    </span>
-  );
+  const { tone, icon } = STYLES[status];
+  return <StatusCapsule tone={tone} icon={icon} className={className}>{t(`status.${status}`)}</StatusCapsule>;
 }

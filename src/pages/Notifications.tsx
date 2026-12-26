@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
-import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { PageHead, usePaneActive } from "@/components/layout/deck/pane";
 import { SlidersHorizontal } from "lucide-react";
 
 import NotificationList from "@/components/notifications/NotificationList";
@@ -24,18 +24,20 @@ export default function Notifications() {
   const side = state.activeWorkspace;
   const items = useMemo(() => notificationsFor(state, side).filter((n) => n.kind !== "message"), [state, side]);
 
+  /* Laid out beside the page being read, it has not been looked at yet. */
+  const active = usePaneActive();
   useEffect(() => {
-    markNotificationsSeen(side, items);
-  }, [side, items]);
+    if (active) markNotificationsSeen(side, items);
+  }, [active, side, items]);
 
   return (
     <div className="container pb-10 pt-3 md:pb-16 md:pt-8">
-      <Helmet>
+      <PageHead>
         <title>
           {t("common.appName")} — {t("notifications.title")}
         </title>
         <meta name="robots" content="noindex" />
-      </Helmet>
+      </PageHead>
       <div className="mx-auto max-w-[720px]">
         <div className="mb-3 flex items-center justify-between gap-3 px-1">
           <h1 className="text-title font-semibold text-foreground">{t("notifications.title")}</h1>
@@ -48,9 +50,9 @@ export default function Notifications() {
             <span className="sr-only">{t("notifications.preferences")}</span>
           </Link>
         </div>
-        <div className={LIST_GROUP}>
-          <NotificationList items={items} />
-        </div>
+        {items.length ? (
+          <div className={LIST_GROUP}><NotificationList items={items} /></div>
+        ) : <NotificationList items={items} page />}
       </div>
     </div>
   );

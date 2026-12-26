@@ -143,7 +143,7 @@ export default function Header({
                       {...tab(destination)}
                       aria-label={badge > 0 && badgeLabelKey ? t(badgeLabelKey, { count: badge }) : label}
                       className={cn(
-                        "flex items-center whitespace-nowrap rounded-lg px-2 text-[0.90625rem] transition-colors duration-200 ease-out lg:px-4",
+                        "flex items-center whitespace-nowrap rounded-lg px-2 text-ui transition-colors duration-200 ease-out lg:px-4",
                         "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring",
                         isActive ? "symbol-medium text-primary" : "text-muted-foreground hover:text-primary",
                       )}
@@ -156,7 +156,7 @@ export default function Header({
                         </span>
                         {/* The semibold width is the footprint, chosen or not:
                             choosing a tab never moves the others. */}
-                        <span className="grid">
+                        <span data-tab-label="" className="grid">
                           <span className="invisible col-start-1 row-start-1 font-semibold">{label}</span>
                           <span className={cn("col-start-1 row-start-1", isActive ? "font-semibold" : "font-medium")}>{label}</span>
                         </span>

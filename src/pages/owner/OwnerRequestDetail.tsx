@@ -90,7 +90,7 @@ export default function OwnerRequestDetail({ embedded }: { embedded?: EmbeddedDe
         </Helmet>
         <div className="mx-auto max-w-[720px]">
           <DetailBack embedded={embedded} fallback="/owner/requests" label={t("common.backToRequests")} />
-          <EmptyState headingLevel="h1" title={t("ownerRequests.notFoundTitle")} body={t("ownerRequests.notFoundBody")} />
+          <EmptyState page headingLevel="h1" title={t("ownerRequests.notFoundTitle")} body={t("ownerRequests.notFoundBody")} />
         </div>
       </DetailFrame>
     );
@@ -155,7 +155,7 @@ export default function OwnerRequestDetail({ embedded }: { embedded?: EmbeddedDe
 
         <div className="mt-2 pb-7 md:pb-8">
           <RelationHero
-            status={requestStatusKey(request)}
+            status={requestStatusKey(request, "owner")}
             kind="direct"
             pet={{ name: request.pet.name, species: request.pet.species, id: request.pet.id }}
             petCaption={petCaption}

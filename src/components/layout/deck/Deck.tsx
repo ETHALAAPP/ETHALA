@@ -1,0 +1,226 @@
+import {
+  Suspense, memo, startTransition, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState,
+  type ContextType, type RefObject,
+} from "react";
+import { flushSync } from "react-dom";
+import {
+  UNSAFE_LocationContext as LocationContext, UNSAFE_NavigationContext as NavigationContext, useNavigate, useNavigationType, type Location,
+} from "react-router-dom";
+
+import RouteLoading from "@/components/shared/RouteLoading";
+import { BackSlotContext } from "@/components/shared/top-bar";
+import { RETURN, lastScroll } from "@/lib/view-memory";
+import { restingSearch, slotAddress, type DeckSlot } from "./deck-slots";
+import { handOver } from "./followers";
+import { DECK_PAGES } from "./pages";
+import { PaneContext } from "./pane";
+import { useDeckGesture, type DeckControl } from "./use-deck-gesture";
+import "./deck.css";
+
+/**
+ * THE DECK — on a touch screen, the pages of the bar lie side by side and a
+ * finger moves between them (docs/ETHALA-2.0-DESIGN-SYSTEM.md, « Le geste »).
+ *
+ * Every page is the real screen, with its own address, laid out and drawn
+ * before it is needed: the ones next to the current page are mounted while
+ * the browser is idle, and keep what they hold — scroll, filters, a typed
+ * search, an unfolded section — for as long as they stay close. Passing from
+ * one to the other mounts nothing and unmounts nothing: the page that waited
+ * becomes the document, the one that was read waits in its turn.
+ *
+ * A page that waits is `inert`, cannot navigate, and does not speak for the
+ * app (`usePaneActive`): one page is on screen, whatever is ready beside it.
+ *
+ * Links, tabs, Back and Forward are untouched: they change the address, the
+ * router plays its own transition, and the deck follows.
+ */
+
+/** Mounted next to the current page; kept a little further once visited. */
+const NEXT = 1;
+const KEPT = 2;
+
+type Navigation = ContextType<typeof NavigationContext>;
+const nowhere = () => {};
+const quiet = (navigation: Navigation): Navigation => ({
+  ...navigation,
+  navigator: { ...navigation.navigator, createHref: (to) => navigation.navigator.createHref(to), go: nowhere, push: nowhere, replace: nowhere },
+});
+
+/** Beside the page's content, inside its Suspense: runs once its code is
+    there, in the frame it is laid out. */
+function Arrived({ onArrive }: { onArrive: () => void }) {
+  useLayoutEffect(onArrive, [onArrive]);
+  return null;
+}
+
+type PaneProps = {
+  slot: DeckSlot;
+  location: Location;
+  /** Null for the page on screen; else which side it waits on. */
+  beside: "before" | "after" | null;
+  backSlot: HTMLElement | null;
+};
+
+const Pane = memo(function Pane({ slot, location, beside, backSlot }: PaneProps) {
+  const Page = DECK_PAGES[slot.path];
+  const scroller = useRef<HTMLDivElement>(null);
+  const waiting = beside !== null;
+  const navigation = useContext(NavigationContext);
+  const type = useNavigationType();
+  const place = useMemo(() => ({ location, navigationType: type }), [location, type]);
+  const navigator = useMemo(() => (waiting ? quiet(navigation) : navigation), [waiting, navigation]);
+  const pane = useMemo(() => ({ beside: waiting ? slot.key : null }), [waiting, slot.key]);
+
+  /* Waiting, it stands where it was left — and where it will be read. */
+  const address = location.pathname + location.search;
+  const stand = useCallback(() => {
+    if (waiting && scroller.current) scroller.current.scrollTop = lastScroll(location);
+    else if (document.documentElement.matches("[data-profile-motion], [data-tab-motion]")) document.dispatchEvent(new Event("profile-route-ready"));
+  }, [waiting, address]); // eslint-disable-line react-hooks/exhaustive-deps -- the address is what the memory is kept by
+  useLayoutEffect(stand, [stand]);
+
+  /* Laid out beside, or shown by a transition: no entrance of its own, then or later. */
+  const [still] = useState(() => waiting || document.documentElement.matches("[data-profile-motion], [data-tab-motion], [data-welcome-motion], [data-space-motion]"));
+
+  return (
+    <div className="deck-pane" data-pane={slot.key} data-beside={beside ?? undefined} {...{ inert: waiting ? "" : undefined }}>
+      <div ref={scroller} className="deck-scroll">
+        <div className="page-in" style={still ? { animation: "none" } : undefined}>
+          <PaneContext.Provider value={pane}>
+            <NavigationContext.Provider value={navigator}>
+              <LocationContext.Provider value={place}>
+                <BackSlotContext.Provider value={waiting ? null : backSlot}>
+                  <Suspense fallback={<RouteLoading />}>
+                    <Page />
+                    <Arrived onArrive={stand} />
+                  </Suspense>
+                </BackSlotContext.Provider>
+              </LocationContext.Provider>
+            </NavigationContext.Provider>
+          </PaneContext.Provider>
+        </div>
+      </div>
+    </div>
+  );
+});
+
+/** The pages waiting beside this one are laid out when nothing else is going on. */
+function whenIdle(run: () => void): () => void {
+  if (typeof window.requestIdleCallback === "function") {
+    const id = window.requestIdleCallback(run, { timeout: 1200 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = window.setTimeout(run, 250);
+  return () => window.clearTimeout(id);
+}
+
+export default function Deck({ slots, at, location, enabled, rtl, backSlot }: {
+  slots: DeckSlot[];
+  /** The current page among them. */
+  at: number;
+  location: Location;
+  /** False while something open over the page owns the gesture. */
+  enabled: boolean;
+  rtl: boolean;
+  backSlot: HTMLElement | null;
+}) {
+  const navigate = useNavigate();
+  const root = useRef<HTMLDivElement>(null);
+  const current = slots[at];
+
+  /* The pages laid out. The current one always is. */
+  const [laid, setLaid] = useState<string[]>([current.key]);
+  const near = (index: number, distance: number) => Math.abs(index - at) <= distance;
+  const shown = slots.filter((slot, index) => index === at || (near(index, KEPT) && laid.includes(slot.key)));
+  const wanted = slots.filter((_, index) => near(index, NEXT)).map((slot) => slot.key);
+  const missing = wanted.filter((key) => key !== current.key && !laid.includes(key));
+
+  /* What is far now is let go of; it comes back as the memory left it. */
+  useEffect(() => {
+    const close = slots.filter((_, index) => Math.abs(index - at) <= KEPT).map((slot) => slot.key);
+    setLaid((before) => {
+      const kept = before.filter((key) => key !== current.key && close.includes(key));
+      return [...kept, current.key];
+    });
+  }, [at, current.key, slots]);
+
+  /* One at a time, the way one is likelier to go first. */
+  const next = missing[missing.length - 1];
+  useEffect(() => {
+    if (!next) return;
+    return whenIdle(() => startTransition(() => setLaid((before) => (before.includes(next) ? before : [...before, next]))));
+  }, [next, location]);
+
+  /* Each page keeps its address. The current one's is the router's; a page
+     left keeps the last it had, with nothing open over it. */
+  const places = useRef(new Map<string, Location>());
+  const placeOf = (slot: DeckSlot): Location => {
+    const kept = places.current.get(slot.key);
+    if (slot === current) {
+      places.current.set(slot.key, location);
+      return location;
+    }
+    const search = kept && restingSearch(slot, kept.search);
+    if (kept && search === kept.search) return kept;
+    const resting: Location = { hash: "", state: null, key: `beside ${slot.key}`, ...(kept ? { pathname: kept.pathname, search: search! } : slotAddress(slot)) };
+    places.current.set(slot.key, resting);
+    return resting;
+  };
+
+  const control = useRef<DeckControl | null>(null);
+  control.current = {
+    enabled,
+    order: rtl ? [...slots].reverse() : slots,
+    current: current.key,
+    ready() {
+      if (missing.length) flushSync(() => setLaid((before) => [...new Set([...before, ...wanted])]));
+    },
+    go(key) {
+      const slot = slots.find((s) => s.key === key);
+      if (!slot) return;
+      const { pathname, search } = placeOf(slot);
+      /* Exactly what a tap does: a view replaces its neighbour in the
+         history, a tab is a new step that comes back as it was left. */
+      flushSync(() => {
+        if (pathname === location.pathname) navigate({ pathname, search }, { replace: true, preventScrollReset: true });
+        else navigate({ pathname, search }, { state: RETURN });
+      });
+    },
+  };
+  useDeckGesture(root, control as RefObject<DeckControl>);
+
+  /* The page changed by a tap, a link or Back. */
+  const before = useRef(current);
+  useLayoutEffect(() => {
+    const from = before.current;
+    before.current = current;
+    if (from.key === current.key || !root.current) return;
+    const pane = (key: string) => root.current!.querySelector<HTMLElement>(`:scope > [data-pane="${CSS.escape(key)}"]`);
+    const old = pane(from.key), now = pane(current.key);
+    if (!document.documentElement.hasAttribute("data-deck-motion")) {
+      root.current.dispatchEvent(new Event("deck-abandon"));
+      if (old && now && from.path === current.path) handOver(old, now);
+    }
+    /* The bar's focus stays on the bar: the same tabs, on the new page. */
+    if (old?.contains(document.activeElement) && document.activeElement?.closest("[role=tablist]")) {
+      now?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
+    }
+  }, [current]);
+
+  return (
+    <div ref={root} className="deck">
+      {shown.map((slot) => {
+        const index = slots.indexOf(slot);
+        return (
+          <Pane
+            key={slot.key}
+            slot={slot}
+            location={placeOf(slot)}
+            beside={index === at ? null : index < at ? "before" : "after"}
+            backSlot={backSlot}
+          />
+        );
+      })}
+    </div>
+  );
+}

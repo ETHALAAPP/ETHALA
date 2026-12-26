@@ -3,6 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 
+import { MappinSlash } from "@/components/icons/symbols";
 import EmptyState from "@/components/shared/EmptyState";
 import BackButton from "@/components/shared/BackButton";
 import { Button } from "@/components/ui/button";
@@ -34,11 +35,13 @@ export default function NotFound() {
       <div className="mx-auto max-w-[720px]">
         <BackButton fallback="/" />
         <EmptyState
+          page
           headingLevel="h1"
+          icon={MappinSlash}
           title={t("notFound.title")}
           body={t("notFound.body")}
           action={
-            <Button asChild variant="outline">
+            <Button asChild>
               <Link to="/">{t("notAvailable.home")}</Link>
             </Button>
           }

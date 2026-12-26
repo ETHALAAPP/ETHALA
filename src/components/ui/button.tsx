@@ -35,7 +35,9 @@ const buttonVariants = cva(
       variant: {
         /* The one action colour. */
         default: "symbol-medium bg-primary text-primary-foreground shadow-pill hover:bg-primary-hover active:bg-primary-pressed",
-        destructive: "bg-destructive text-destructive-foreground shadow-pill symbol-medium",
+        /* The last word before something ends: the red a held button rests in
+           (HoldButton), filling as it is pressed. */
+        destructive: "symbol-medium bg-destructive-soft text-destructive hover:bg-destructive hover:text-destructive-foreground active:bg-destructive active:text-destructive-foreground",
         destructiveGhost: "text-destructive hover:bg-destructive-soft hover:text-destructive disabled:bg-transparent",
         /* A white pill. On the mist ground it lifts on its own shadow; inside
            a white card the input-coloured ring carries the boundary. */

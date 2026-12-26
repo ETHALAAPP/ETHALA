@@ -2,6 +2,7 @@ import { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { HoldButton } from "@/components/shared/HoldButton";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import {
   AlertDialog,
@@ -36,6 +37,7 @@ export default function AdminConfirm({
   subject,
   children,
   reason,
+  asked = !!reason,
   confirm,
   tone = "default",
   onConfirm,
@@ -52,6 +54,8 @@ export default function AdminConfirm({
   children: React.ReactNode;
   /** When set, the dialog asks for the reason itself. */
   reason?: ReasonField;
+  /** The decision was already explained, here or on the screen before. */
+  asked?: boolean;
   confirm: string;
   /** « ending »: red, for a refusal or a suspension. */
   tone?: "default" | "ending";
@@ -98,8 +102,8 @@ export default function AdminConfirm({
 
   return (
     <AlertDialog open={open} onOpenChange={close}>
-      <AlertDialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto text-start">
-        <AlertDialogHeader className="text-start sm:text-start">
+      <AlertDialogContent>
+        <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           {subject && (
             <p className="text-ui font-medium text-foreground">
@@ -144,11 +148,17 @@ export default function AdminConfirm({
           </div>
         )}
         {save && onRetry && <SaveFeedback save={save} onRetry={onRetry} />}
-        <AlertDialogFooter className="gap-2 sm:space-x-0">
-          <AlertDialogCancel className="mt-0">{t("common.cancel")}</AlertDialogCancel>
-          <Button type="button" variant={tone === "ending" ? "destructive" : "default"} onClick={commit}>
-            {confirm}
-          </Button>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+          {/* Held when nothing else was asked; a typed reason is already the
+              second thought, so then a press is enough. */}
+          {tone === "ending" && !asked ? (
+            <HoldButton onClick={commit}>{confirm}</HoldButton>
+          ) : (
+            <Button type="button" size="lg" variant={tone === "ending" ? "destructive" : "default"} onClick={commit}>
+              {confirm}
+            </Button>
+          )}
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

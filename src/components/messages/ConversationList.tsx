@@ -22,6 +22,7 @@ import { MESSAGES_PATH } from "@/data/navigation";
 import { useAction } from "@/hooks/use-action";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useDemo } from "@/state/demo/context";
+import { usePaneActive } from "@/components/layout/deck/pane";
 import { DualAvatar, otherParty, shortWhen, topicOf, useTopicLine } from "./people";
 import "./messenger.css";
 
@@ -64,8 +65,9 @@ export default function ConversationList({
   };
 
   /* A phone back from a conversation: focus returns to its row (OWN-014). */
+  const active = usePaneActive();
   useEffect(() => {
-    if (rail) return;
+    if (rail || !active) return;
     const last = sessionStorage.getItem(LAST_OPENED);
     sessionStorage.removeItem(LAST_OPENED);
     if (!last || navigationType !== "POP" || pathname !== MESSAGES_PATH) return;
@@ -73,7 +75,7 @@ export default function ConversationList({
       document.querySelector<HTMLElement>(`[data-conversation="${CSS.escape(last)}"]`)?.focus({ preventScroll: true }),
     );
     return () => window.cancelAnimationFrame(frame);
-  }, [rail, navigationType, pathname]);
+  }, [rail, active, navigationType, pathname]);
 
   const rows: Row[] = useMemo(
     () =>
@@ -264,7 +266,7 @@ function ConversationRow({ row, side, current, compact, linkProps }: { row: Row;
       <DualAvatar party={row} pet={row.pet} size={compact ? "2.625rem" : "3.25rem"} />
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline justify-between gap-3">
-          <bdi className={`min-w-0 truncate text-ui text-foreground ${unread > 0 ? "font-bold" : "font-semibold"}`}>{row.name}</bdi>
+          <bdi className={`min-w-0 truncate text-ui text-foreground ${unread > 0 ? "font-semibold" : "font-semibold"}`}>{row.name}</bdi>
           {last && <span className="shrink-0 text-caption text-muted-foreground">{shortWhen(last.createdAt, lng)}</span>}
         </span>
         {!compact && topicLine && <span className="block truncate text-caption text-muted-foreground"><bdi>{topicLine}</bdi></span>}
@@ -288,7 +290,7 @@ function PinnedFace({ row, side, linkProps }: { row: Row; side: ConversationSide
   return (
     <Link {...linkProps} className="pinned-face">
       <DualAvatar party={row} pet={row.pet} size="4.25rem" />
-      <bdi className={`w-full truncate text-center text-caption ${unread > 0 ? "font-bold text-foreground" : "font-medium text-foreground"}`}>{row.name.split(" ")[0]}</bdi>
+      <bdi className={`w-full truncate text-center text-caption ${unread > 0 ? "font-semibold text-foreground" : "font-medium text-foreground"}`}>{row.name.split(" ")[0]}</bdi>
       <span className="sr-only">{row.name}</span>
       {unread > 0 && (
         <span className="convo-count">

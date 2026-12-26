@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
-import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { PageHead } from "@/components/layout/deck/pane";
 
 import { CardGrid, HubSearch, HubSection, NoResults, RequestsEmpty } from "@/components/requests/HubParts";
 import { HistorySection, RemoveFromHistory, useHistoryDelete } from "@/components/requests/HistoryParts";
@@ -298,13 +298,13 @@ export default function SitterRequests() {
 
   return (
     <>
-      <Helmet>
+      <PageHead>
         <title>
           {t("common.appName")} — {t("ownerRequests.title")}
         </title>
-      </Helmet>
+      </PageHead>
       {/* No back control: this is the ROOT of the sitter workspace (§86). */}
-      <h1 className="sr-only">{t("ownerRequests.title")}</h1>
+      {!detail && <h1 className="sr-only">{t("ownerRequests.title")}</h1>}
       <HubLayout
         tabs={
           <div className="workspace-tabs">

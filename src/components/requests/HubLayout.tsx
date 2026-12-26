@@ -69,7 +69,8 @@ export function HubLayout({ tabs, calendar, detail, children }: {
   const wide = useIsWide();
   return (
     <div className="container pb-10 md:pb-16">
-      {tabs}
+      {/* An opened request is one screen: its own Back, no tabs above it. */}
+      {!detail && tabs}
       {detail ? (
         <div className="hub-layout" data-open="">
           {detail}

@@ -149,7 +149,7 @@ function SlotPicker({
                       selected && "ring-2 ring-[hsl(var(--select-outline))]",
                     )}
                   >
-                    <Specimen specimen={s} className="rounded-xl" />
+                    <Specimen specimen={s} className="rounded-lg" />
                     {/* Selection is not only a ring: focus draws one too. */}
                     {selected && (
                       <span className="absolute end-1 top-1 flex size-6 items-center justify-center rounded-full bg-foreground text-card shadow-card">
@@ -235,6 +235,7 @@ export default function ApplyDocuments() {
           <Button
             size="lg"
             onClick={() => submit()}
+            data-waiting=""
             aria-disabled={missing.length > 0 || undefined}
             aria-describedby={missing.length > 0 ? "identity-missing" : undefined}
           >

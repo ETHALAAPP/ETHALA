@@ -8,6 +8,7 @@ import { useAction } from "@/hooks/use-action";
 import type { HistorySide } from "@/data/history";
 import type { HubRef } from "@/data/requests-hub";
 import { toISODate, today } from "@/utils/dates";
+import { findOnScreen } from "@/lib/on-screen";
 import { CardGrid, HubSection } from "./HubParts";
 
 /* ---------------------------------------------------------------------------
@@ -32,8 +33,7 @@ export function useHistoryDelete(side: HistorySide) {
 /* The trigger disappears with what it deleted: focus goes to what remains of
    the History, else to the tab the person is on. */
 const focusAfterDelete = () =>
-  document.querySelector<HTMLElement>("[data-history-clear] button") ??
-  document.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+  findOnScreen("[data-history-clear] button") ?? findOnScreen('[role="tab"][aria-selected="true"]');
 
 /** The bin on one card of the History. */
 export function RemoveFromHistory({ label, onConfirm }: { label: string; onConfirm: () => void }) {

@@ -21,6 +21,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import EmptyState from "@/components/shared/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { RequestsTab } from "@/data/navigation";
@@ -132,22 +133,9 @@ export function NoResults({ query }: { query: string }) {
 
 const ART: Record<RequestsTab, string> = { received: receivedArt, sent: sentArt, validated: validatedArt };
 
-/**
- * A tab with nothing in it: its illustration directly on the ground — no
- * card — what is missing, why, and at most one action that really exists.
- * Desktop sets the picture beside the words; a phone centres them.
- */
+/** A tab of Demandes with nothing in it, with its own illustration. */
 export function RequestsEmpty({ tab, title, body, action }: { tab: RequestsTab; title: string; body: string; action?: ReactNode }) {
-  return (
-    <div className="hub-empty" data-empty-tab={tab}>
-      <ProgressiveImage preview={PREVIEW[tab]} src={ART[tab]} alt="" draggable={false} decoding="async" className="hub-empty-art" />
-      <div className="hub-empty-copy">
-        <h2 className="text-h2 font-semibold text-foreground">{title}</h2>
-        <p className="mt-2 text-base leading-relaxed text-muted-foreground">{body}</p>
-        {action && <div className="hub-empty-action mt-6">{action}</div>}
-      </div>
-    </div>
-  );
+  return <EmptyState page data-empty-tab={tab} art={{ src: ART[tab], preview: PREVIEW[tab], width: 1, height: 1 }} title={title} body={body} action={action} />;
 }
 
 /** One unfinished request: who or what it is for, that nothing was sent, the

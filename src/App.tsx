@@ -14,13 +14,13 @@ import DemoProvider from "@/state/demo/DemoProvider";
 import { Suspense, lazy, useEffect } from "react";
 
 import RouteLoading from "@/components/shared/RouteLoading";
+import { Account, Index, Messages, Notifications, OwnerRequests, SitterFeed, SitterRequests } from "@/components/layout/deck/pages";
 import { watchFrames } from "@/lib/performance";
 
 /* Every screen is its own chunk (Audit 1.3 LOT 09 — fluidity). The app used
    to ship one ~840 KB bundle, so a phone on a slow network downloaded every
    sitter-builder form before it could show the entry screen. Named exports
    are mapped to `default` for `lazy`. */
-const Index = lazy(() => import("./pages/Index"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Search = lazy(() => import("@/pages/Search"));
 const SitterProfile = lazy(() => import("@/pages/SitterProfile"));
@@ -28,9 +28,6 @@ const NotAvailable = lazy(() => import("@/pages/NotAvailable"));
 const Policies = lazy(() => import("@/pages/Policies"));
 const Help = lazy(() => import("@/pages/Help"));
 const Settings = lazy(() => import("@/pages/Settings"));
-const Account = lazy(() => import("@/pages/Account"));
-const Messages = lazy(() => import("@/pages/Messages"));
-const Notifications = lazy(() => import("@/pages/Notifications"));
 const Welcome = lazy(() => import("@/pages/onboarding/Welcome"));
 const Start = lazy(() => import("@/pages/onboarding/Start"));
 const registerScreen = (name: "RegisterStart" | "RegisterStepScreen" | "Login") =>
@@ -43,7 +40,6 @@ const NeedLocation = lazy(() => import("@/pages/owner/need/NeedLocation"));
 const NeedCare = lazy(() => import("@/pages/owner/need/NeedCare"));
 const NeedPublish = lazy(() => import("@/pages/owner/need/NeedPublish"));
 const OwnerPostDetail = lazy(() => import("@/pages/owner/OwnerPostDetail"));
-const SitterFeed = lazy(() => import("@/pages/sitter/SitterFeed"));
 const SitterPostDetail = lazy(() => import("@/pages/sitter/SitterPostDetail"));
 const SitterPropose = lazy(() => import("@/pages/sitter/SitterPropose"));
 const Auth = lazy(() => import("@/pages/Auth"));
@@ -52,7 +48,6 @@ const PetEdit = lazy(() => import("@/pages/owner/PetEdit"));
 const RequestReview = lazy(() => import("@/pages/owner/request/RequestReview"));
 const RequestWhen = lazy(() => import("@/pages/owner/request/RequestWhen"));
 const RequestSent = lazy(() => import("@/pages/owner/request/RequestSent"));
-const OwnerRequests = lazy(() => import("@/pages/owner/OwnerRequests"));
 const OwnerRequestDetail = lazy(() => import("@/pages/owner/OwnerRequestDetail"));
 const SitterStart = lazy(() => import("@/pages/sitter/SitterStart"));
 /* ETHALA 1.2 — the admission application. */
@@ -95,7 +90,6 @@ const SectionProfessional = sectionStep("SectionProfessional");
 const SitterTrust = lazy(() => import("@/pages/sitter/SitterTrust"));
 const SitterPreview = lazy(() => import("@/pages/sitter/SitterPreview"));
 const SitterPublished = lazy(() => import("@/pages/sitter/SitterPublished"));
-const SitterRequests = lazy(() => import("@/pages/sitter/SitterRequests"));
 
 /* After the first screen has painted, fetch the others while the browser is
    idle, so moving between screens does not wait on the network. The first
@@ -108,6 +102,7 @@ function prefetchScreens() {
     void import("@/pages/Account");
     void import("@/pages/Settings");
     void import("@/pages/Messages");
+    void import("@/pages/Notifications");
     void import("@/pages/owner/request/RequestReview");
     void import("@/pages/owner/request/RequestWhen");
     void import("@/pages/owner/OwnerRequests");

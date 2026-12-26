@@ -1,6 +1,6 @@
-import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate } from "react-router-dom";
+import { PageHead } from "@/components/layout/deck/pane";
 import { CalendarX } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -13,7 +13,7 @@ import { communeWithWilaya, getWilaya } from "@/data/algeria";
 import { WELCOME_PATH, hasSession, sitterVisibility } from "@/data/navigation";
 import { localized } from "@/data/types";
 import { useAppLocale } from "@/hooks/use-locale";
-import { useIsRoomy, useIsWide } from "@/hooks/use-mobile";
+import { useIsWide } from "@/hooks/use-mobile";
 import { useSwitchWorkspace } from "@/hooks/use-workspace";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
@@ -38,9 +38,10 @@ const EDIT_ACCOUNT = `/owner/account?next=${encodeURIComponent(ACCOUNT_PATH)}`;
  * Browsing without an account is stated as a normal state, with what an
  * account is for — never as a wall (public discovery needs nothing).
  *
- * Layout (2026): on a wide screen, two columns — the person on the left
- * (identity, « Mon compte », help and safety), the two spaces and the
- * sitter profile on the right, wider. On a phone, one column with the
+ * Layout (2026): on a wide screen, two columns that start and end on the
+ * same lines — the person on the left (identity, « Mon compte », then the
+ * sitter profile, or help and safety), the two spaces on the right, wider,
+ * their pictures growing to the left column's height. On a phone, one column with the
  * spaces right after the person. Each layout is rendered in its own order
  * so the reading order is the visual order.
  */
@@ -50,7 +51,6 @@ export default function Account() {
   const { state } = useDemo();
   const switchWorkspace = useSwitchWorkspace();
   const wide = useIsWide();
-  const roomy = useIsRoomy();
   const active = state.activeWorkspace === "sitter" && state.sitter ? "sitter" : "owner";
   const account = state.account;
   const visibility = sitterVisibility(state);
@@ -69,7 +69,7 @@ export default function Account() {
       ) : (
         <span
           aria-hidden="true"
-          className="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-soft text-2xl font-semibold text-primary"
+          className="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-soft text-h1 font-semibold text-primary"
         >
           {account.firstName.charAt(0).toUpperCase()}
         </span>
@@ -111,11 +111,11 @@ export default function Account() {
      NAV-01) — or its first step when it does not exist yet, or the step
      where an unfinished profile stopped. Nothing is erased by switching. */
   const spaces = (
-    <section aria-labelledby="account-spaces">
+    <section aria-labelledby="account-spaces" className="flex flex-1 flex-col">
       <h2 id="account-spaces" className="text-title font-semibold text-foreground">
         {t("account.spaces.title")}
       </h2>
-      <ul className="entry-chapters--compact mt-3">
+      <ul className="entry-chapters--compact flex-1">
         {(["owner", "sitter"] as const).map((space) => (
           <SpaceCard
             key={space}
@@ -207,31 +207,30 @@ export default function Account() {
 
   return (
     <div data-screen-push="" className="container pb-10 pt-3 md:pb-16 md:pt-8">
-      <Helmet>
+      <PageHead>
         <title>
           {t("common.appName")} — {t("account.title")}
         </title>
         <meta name="robots" content="noindex" />
-      </Helmet>
+      </PageHead>
 
       <h1 className="sr-only">{t("account.title")}</h1>
       {wide ? (
-        <div className="account-columns grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start gap-10">
-          <div>
+        <div className="account-columns mx-auto grid max-w-[75rem] grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-10">
+          <div className="flex flex-col gap-8">
             {identity}
-            <section aria-labelledby="account-mine" className={account ? "mt-8" : undefined}>
+            <section aria-labelledby="account-mine">
               <h2 id="account-mine" className="text-title font-semibold text-foreground">
                 {t("account.mine.title")}
               </h2>
               <div className="mt-3">{mine}</div>
             </section>
-            {!roomy && <div className="mt-8">{help}</div>}
+            {sitter || help}
           </div>
-          <div>
+          <div className="flex flex-col gap-8">
             {spaces}
-            {sitter && <div className="mt-8">{sitter}</div>}
+            {sitter && help}
           </div>
-          {roomy && help}
         </div>
       ) : (
         <div className="mx-auto max-w-[720px]">

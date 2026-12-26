@@ -8,6 +8,7 @@ import { positionError } from "@/hooks/use-device-position";
 import { useIsWide } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { readExploreView, writeExploreView } from "@/lib/view-memory";
+import { scrolledBy } from "@/lib/on-screen";
 
 import { DisplayToggle, ExploreSummary, FiltersButton, type ExploreDisplay, type ResultOrder } from "./ExploreBar";
 import ExploreMap from "./ExploreMap";
@@ -216,7 +217,7 @@ export default function Explorer<T extends { id: string }>({
         {/* One row above the cards, in both spaces: the count and the place,
             then Liste / Carte (until list and map stand side by side) and
             « Filtres » — its word from md, the icon alone below. */}
-        <div ref={barRef} className="chrome-bar sticky top-[var(--explore-top)] z-20 -mx-4 px-4 pb-2 pt-1 md:mx-0 md:px-0">
+        <div ref={barRef} className="chrome-bar explore-tools sticky top-[var(--explore-top)] z-20 -mx-4 px-4 pb-2 pt-1 md:mx-0 md:px-0">
           <div className="flex min-h-11 items-center gap-2">
             <ExploreSummary countText={bar.countText} placeText={bar.placeText} order={bar.order} inline="md" className="flex-1" />
             <DisplayToggle display={display} onDisplay={showDisplay} className="lg:hidden" />
@@ -225,7 +226,7 @@ export default function Explorer<T extends { id: string }>({
           {own.unsaved && <p role="status" className="mt-2 text-caption text-muted-foreground">{t("explore.place.unsaved")}</p>}
         </div>
         {showList && (
-          <div className={cn("mt-2", slide.className)} style={slide.style}>
+          <div className={cn("stack-column mt-2", slide.className)} style={slide.style}>
             {before}
             {items.length === 0 ? <div className="empty-results" {...entrance}>{empty}</div> : (
               <>
@@ -334,7 +335,7 @@ function useMapColumn(shown: boolean) {
     const measure = () => {
       /* Side by side the column sticks: its row says where it starts. */
       const beside = getComputedStyle(column).position === "sticky";
-      const top = (beside ? row.getBoundingClientRect().top + 4 : column.getBoundingClientRect().top) + window.scrollY;
+      const top = (beside ? row.getBoundingClientRect().top + 4 : column.getBoundingClientRect().top) + scrolledBy(column);
       column.style.setProperty("--map-top", `${Math.ceil(top)}px`);
     };
     measure();

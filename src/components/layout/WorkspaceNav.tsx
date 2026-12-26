@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 
@@ -18,11 +19,12 @@ import { isDestinationActive, isNavigable, workspaceDestinations, type NavContex
  *
  * A floating pill at the BOTTOM of the screen, in reach of the thumb, inset
  * from the edges on its own raised shadow; the page fades into the ground
- * under it (`.workspace-bar`). The current tab sits on a soft teal capsule
- * that SLIDES between tabs — the movement of the desktop pill and of every
- * `Segmented` — so moving between places reads as one control changing state
- * rather than four links repainting. Three cues mark the current tab, never colour alone (§12.2):
- * the capsule, the solid icon, and `aria-current`.
+ * under it (`.workspace-bar`). A deep-green capsule marks the current tab and
+ * SLIDES between tabs, or follows the finger that moves the pages
+ * (`layout/deck`). It carries the solid white icons with it, one under each
+ * tab, and shows the one it is over: an icon turns exactly where the capsule
+ * passes, whatever its speed. Three cues mark the current tab, never colour
+ * alone (§12.2): the capsule, the solid icon, and `aria-current`.
  *
  * Navigation 2026: icons only, the current tab included — each tab's name is
  * its accessible name — and the bar sits as low as the screen allows, on the
@@ -64,20 +66,8 @@ export default function WorkspaceNav({
     >
       <ul
         role="list"
-        className="relative flex rounded-full bg-card p-1.5 shadow-raised"
+        className="flex rounded-full bg-card p-1.5 shadow-raised"
       >
-        {active >= 0 && (
-          <span
-            aria-hidden="true"
-            className="absolute inset-y-1.5 start-1.5 rounded-full bg-primary transition-transform duration-300 ease-move motion-reduce:transition-none"
-            style={{
-              width: `calc((100% - 0.75rem) / ${count})`,
-              /* Logical direction: in Arabic the bar runs right to left, so the
-                 capsule travels the other way. */
-              transform: `translateX(calc(${active * 100}% * var(--nav-dir, 1)))`,
-            }}
-          />
-        )}
         {destinations.map((destination, index) => {
           const { to, labelKey, badgeLabelKey, icon: Icon } = destination;
           const isActive = index === active;
@@ -89,14 +79,13 @@ export default function WorkspaceNav({
                 aria-label={badge > 0 && badgeLabelKey ? t(badgeLabelKey, { count: badge }) : t(labelKey)}
                 className={cn(
                   /* 48px: above the ~44px ETHALA floor (§17). */
-                  "relative flex min-h-12 items-center justify-center rounded-full transition-colors duration-200",
-                  "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring",
-                  /* Navigation 2026: deep-green selection, its icon white and solid; the others wait in grey. */
-                  isActive ? "symbol-medium text-primary-foreground" : "text-muted-foreground active:text-primary",
+                  "relative flex min-h-12 items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 active:text-primary",
+                  /* Around the tab, not in it: the capsule covers the current one. */
+                  "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
                 )}
               >
                 <span className="relative">
-                  <Icon className="size-[1.375rem] shrink-0" aria-hidden="true" filled={isActive} />
+                  <Icon className="size-[1.375rem] shrink-0" aria-hidden="true" />
                   {badge > 0 && <TabBadge count={badge} />}
                 </span>
               </Link>
@@ -104,6 +93,23 @@ export default function WorkspaceNav({
           );
         })}
       </ul>
+      {active >= 0 && (
+        <span aria-hidden="true" className="nav-capsule" style={{ "--nav-pos": active, "--nav-count": count } as CSSProperties}>
+          <span className="nav-capsule-icons">
+            {destinations.map(({ to, icon: Icon }) => {
+              const badge = navBadge(state, workspace, to, seen);
+              return (
+                <span key={to} className="symbol-medium">
+                  <span className="relative">
+                    <Icon className="size-[1.375rem] shrink-0" filled />
+                    {badge > 0 && <TabBadge count={badge} />}
+                  </span>
+                </span>
+              );
+            })}
+          </span>
+        </span>
+      )}
     </nav>
   );
 }
@@ -117,7 +123,7 @@ export function TabBadge({ count, className }: { count: number; className?: stri
     <span
       aria-hidden="true"
       className={cn(
-        "absolute -end-2 -top-2 flex h-4 min-w-4 animate-pop items-center justify-center rounded-full bg-foreground px-1 text-[0.6875rem] font-bold leading-none text-card ring-2 ring-card",
+        "absolute -end-2 -top-2 flex h-4 min-w-4 animate-pop items-center justify-center rounded-full bg-foreground px-1 text-[0.6875rem] font-semibold leading-none text-card ring-2 ring-card",
         className,
       )}
     >

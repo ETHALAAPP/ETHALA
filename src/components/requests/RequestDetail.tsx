@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import BackButton, { BackControl } from "@/components/shared/BackButton";
 import { VerticalStepper } from "@/components/sitter/profile/BookingSteps";
 import type { KnotState } from "@/components/shared/Rail";
+import { BackSlotContext } from "@/components/shared/top-bar";
 import { useAnimatedStack } from "@/hooks/use-animated-stack";
 import "@/components/sitter/profile/booking.css";
 
@@ -26,12 +28,20 @@ export function DetailFrame({ embedded, children }: { embedded?: EmbeddedDetail;
 
 /** Back: to the list in place when embedded, else the screen's own Back. */
 export function DetailBack({ embedded, fallback, label }: { embedded?: EmbeddedDetail; fallback: string; label?: string }) {
-  return embedded ? (
-    <div className="col-span-full mb-3">
-      <BackControl onClick={embedded.onBack} label={label} />
+  const slot = useContext(BackSlotContext);
+  if (!embedded) return <BackButton fallback={fallback} label={label} />;
+  const back = <BackControl onClick={embedded.onBack} label={label} />;
+  /* The same place as when the request has a screen of its own: the bar. */
+  return slot ? createPortal(back, slot) : <div className="col-span-full mb-3">{back}</div>;
+}
+
+/** What a request asks of this person now, pinned at the thumb where nothing
+    stands beside the sheet. */
+export function DecisionBar({ children }: { children: ReactNode }) {
+  return (
+    <div data-decision-bar="" className="action-bar has-pinned-action -mx-4 mt-6 px-4 py-3 pb-[max(.75rem,env(safe-area-inset-bottom))] sm:-mx-6 sm:px-6">
+      <div className="mx-auto max-w-[47.5rem]">{children}</div>
     </div>
-  ) : (
-    <BackButton fallback={fallback} label={label} />
   );
 }
 
@@ -109,7 +119,7 @@ export function TrackingPanel({ title, steps, initial, footer }: {
         </div>
         <div data-stack-group="" className="relative mx-5 border-t border-border pb-6 pt-4 sm:mx-6">
           <div key={step.key} className="page-in" data-step-motion={direction} data-tracking-step={step.key}>
-            <h3 data-panel-heading="" tabIndex={-1} className="mb-4 flex flex-wrap items-center gap-2 text-lg font-semibold outline-none">
+            <h3 data-panel-heading="" tabIndex={-1} className="mb-4 flex flex-wrap items-center gap-2 text-name font-semibold outline-none">
               <span dir="ltr" className="text-sm font-medium tabular-nums text-muted-foreground">
                 {index + 1} / {steps.length}
               </span>

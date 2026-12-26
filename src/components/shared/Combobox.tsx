@@ -103,7 +103,7 @@ export default function Combobox({
         >
           {/* The chosen place wraps: « Je préfère ne pas le préciser » or a long
               commune is never cut at 320px. */}
-          <span className={cn("min-w-0 break-words", !selected && "font-light text-muted-foreground")}>
+          <span className={cn("min-w-0 break-words", !selected && "font-normal text-muted-foreground")}>
             {selected ? selected.label : placeholder}
           </span>
           <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />

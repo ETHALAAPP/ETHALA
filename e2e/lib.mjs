@@ -115,9 +115,11 @@ export async function launch() {
  * the app's first script runs — and only once, so a reload inside the test
  * reads what the app itself saved rather than the seed again.
  */
-export async function open({ viewport = { width: 390, height: 844 }, lang = "en", state = null, reducedMotion, map = "mock" } = {}) {
+export async function open({ viewport = { width: 390, height: 844 }, lang = "en", state = null, reducedMotion, map = "mock", touch = Boolean(process.env.E2E_TOUCH) } = {}) {
   const b = await launch();
-  const context = await b.newContext({ viewport, deviceScaleFactor: 1, reducedMotion, serviceWorkers: "block" });
+  /* `touch` (or `E2E_TOUCH=1` for a whole run): the device has a finger and no
+     mouse, and the pages of the bar lie side by side (`layout/deck`). */
+  const context = await b.newContext({ viewport, deviceScaleFactor: 1, reducedMotion, serviceWorkers: "block", ...(touch ? { hasTouch: true, isMobile: true } : {}) });
   /* Routine tests render a local style. Only the dedicated smoke uses live tiles. */
   if (map === "mock") await mockMapTiles(context);
   else if (typeof map === "function") await map(context);
@@ -166,6 +168,28 @@ export async function open({ viewport = { width: 390, height: 844 }, lang = "en"
   });
   page.errors = errors;
   return { context, page };
+}
+
+/** A finger, through the browser's own input: real touch events, so what the
+    browser itself does with them (scroll, cancel) happens too. */
+export async function fingerOn(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const send = (type, points) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: points.map(([x, y]) => ({ x, y })) });
+  const finger = {
+    at: [0, 0],
+    down: (x, y) => send("touchStart", [(finger.at = [x, y])]),
+    move: (x, y = finger.at[1]) => send("touchMove", [(finger.at = [x, y])]),
+    lift: () => send("touchEnd", []),
+    cancel: () => send("touchCancel", []),
+    async glide(x, { y = finger.at[1], steps = 8, ms = 12 } = {}) {
+      const [fromX, fromY] = finger.at;
+      for (let i = 1; i <= steps; i += 1) {
+        await finger.move(fromX + ((x - fromX) * i) / steps, fromY + ((y - fromY) * i) / steps);
+        await page.waitForTimeout(ms);
+      }
+    },
+  };
+  return finger;
 }
 
 /** One 256 px tile standing for every OpenStreetMap tile: nothing is asked of

@@ -90,7 +90,7 @@ export default function SpaceCard(
         <Title id={titleId} className="text-persuade-3 font-semibold text-foreground">
           {title}
         </Title>
-        <p className="text-lead font-light text-muted-foreground">{body}</p>
+        <p className="text-lead font-normal text-muted-foreground">{body}</p>
         <Link to={door.to} onClick={door.onClick} aria-labelledby={titleId} className="entry-go">
           <ChevronForward aria-hidden="true" strokeWidth={2} />
         </Link>

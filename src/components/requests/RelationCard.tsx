@@ -43,7 +43,7 @@ export type RelationPet = { name: string; species: PetCategory; id: string | nul
 export type LinkState = "waiting" | "agreed" | "done" | "ended";
 
 export function linkStateOf(status: StatusKey): LinkState {
-  if (status === "pending" || status === "open") return "waiting";
+  if (status === "pending" || status === "awaiting" || status === "open") return "waiting";
   if (status === "accepted") return "agreed";
   if (status === "done") return "done";
   return "ended";

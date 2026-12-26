@@ -46,7 +46,7 @@ export default function BrandMark({
         <span
           className={cn(
             "font-semibold tracking-[0.06em]",
-            size === "welcome" ? "text-[1.59375rem]" : size === "lg" ? "text-xl" : "text-[1.0625rem]",
+            size === "welcome" ? "text-[1.59375rem]" : size === "lg" ? "text-title" : "text-[1.0625rem]",
             tone === "light" ? "text-white" : size === "welcome" ? "text-primary" : "text-foreground",
             nameClassName,
           )}

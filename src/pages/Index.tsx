@@ -1,6 +1,6 @@
-import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
+import { PageHead } from "@/components/layout/deck/pane";
 import { ProgressiveImage } from "@/components/shared/ProgressiveImage";
 import { PREVIEW } from "@/assets/previews";
 import { LocationNorthLine, Pawprint } from "@/components/icons/symbols";
@@ -11,6 +11,7 @@ import OwnerExplore from "@/components/explore/OwnerExplore";
 import animalsArt from "@/assets/illustrations/home/animals-group.webp";
 import AnimalStack from "@/components/owner/AnimalStack";
 import Segmented, { SegmentPanel } from "@/components/shared/Segmented";
+import EmptyState from "@/components/shared/EmptyState";
 import { Button } from "@/components/ui/button";
 import { HOME_VIEWS, WELCOME_PATH, hasSession, homeViewFrom, workspaceHome, type HomeView } from "@/data/navigation";
 import { type Pet } from "@/data/pets";
@@ -53,12 +54,12 @@ export default function Index() {
 
   return (
     <div className="container md:pb-3 [--explore-top:calc(var(--header-height)+var(--tabs-height))]">
-      <Helmet>
+      <PageHead>
         <title>
           {t("common.appName")} — {t("nav.home")}
         </title>
         <meta name="description" content={t("entry.subtitle")} />
-      </Helmet>
+      </PageHead>
       {/* Explorer: from 1024px the list and the map share the container's width. */}
       <div className="mx-auto max-w-[1080px] lg:max-w-none">
         {/* ETHALA 1.0 §5.1: no greeting — the two views are the header. */}
@@ -91,22 +92,20 @@ function MyAnimals({ pets }: { pets: Pet[] }) {
 
   return (
     <AnimalStack pets={pets}>
-      {/* Phone: the animals above the words, all centred. Desktop: the
-          animals on the left, the words and the action on the right — on the
-          zellige ground itself, no card around them (animal-stack.css). */}
-      <div className="animal-hero">
-        <ProgressiveImage preview={PREVIEW.animals} src={animalsArt} alt="" width={1100} height={826} draggable={false} decoding="async" className="animal-hero-art" />
-        <div className="animal-hero-copy">
-          <h2 className="animal-hero-title font-semibold text-foreground">{t("home.animals.emptyTitle")}</h2>
-          <p className="animal-hero-body mt-2 text-muted-foreground">{t("home.animals.emptyBody")}</p>
-          <Button asChild magnetic size="lg" className="mt-6">
+      <EmptyState
+        className="animal-hero"
+        art={{ src: animalsArt, preview: PREVIEW.animals, width: 1100, height: 826 }}
+        title={t("home.animals.emptyTitle")}
+        body={t("home.animals.emptyBody")}
+        action={
+          <Button asChild magnetic size="lg">
             <Link to="/?panel=add" preventScrollReset>
               <Plus aria-hidden="true" />
               {t("home.animals.add")}
             </Link>
           </Button>
-        </div>
-      </div>
+        }
+      />
     </AnimalStack>
   );
 }

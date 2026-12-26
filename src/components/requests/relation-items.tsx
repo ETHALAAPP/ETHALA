@@ -71,7 +71,7 @@ export function DirectCard({ request, to, side, removal }: { request: CareReques
     <RelationCard
       card={`request-${request.id}`}
       to={to}
-      status={requestStatusKey(request)}
+      status={requestStatusKey(request, side)}
       kind="direct"
       pet={{ name: request.pet.name, species: request.pet.species, id: request.pet.id }}
       other={other}
@@ -110,7 +110,7 @@ export function PostCard({ post, to, removal }: { post: CarePost; to: string; re
     <RelationCard
       card={`post-${post.id}`}
       to={to}
-      status={postStatusKey(post)}
+      status={postStatusKey(post, state.proposals)}
       kind="post"
       pet={{ name: post.pet.name, species: post.pet.species, id: post.petId }}
       other={other.type === "person" ? { ...other, role: t("requestsHub.card.chosen") } : other}
@@ -147,7 +147,7 @@ export function ProposalItem({
     <RelationCard
       card={`proposal-${proposal.id}`}
       to={to}
-      status={proposalStatusKey(proposal, post)}
+      status={proposalStatusKey(proposal, post, side)}
       kind="proposal"
       pet={{ name: post.pet.name, species: post.pet.species, id: post.petId }}
       other={other}
@@ -163,7 +163,7 @@ export function ProposalItem({
               </span>
             )}
             {proposal.simulated && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-0.5 text-xs text-foreground">
+              <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-0.5 text-caption text-foreground">
                 <FlaskConical className="size-3.5" aria-hidden="true" />
                 {t("proposals.simulated")}
               </span>

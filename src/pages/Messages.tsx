@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
-import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { PageHead } from "@/components/layout/deck/pane";
 
 import { ProgressiveImage } from "@/components/shared/ProgressiveImage";
 import { PREVIEW } from "@/assets/previews";
 import emptyArt from "@/assets/illustrations/messages/messages-empty.webp";
 import ConversationList from "@/components/messages/ConversationList";
 import "@/components/messages/messenger.css";
+import EmptyState from "@/components/shared/EmptyState";
+import { BubbleLeft } from "@/components/icons/symbols";
 import { Button } from "@/components/ui/button";
 import type { ConversationSide } from "@/data/conversations";
 import { MESSAGES_PATH, NOTIFICATIONS_PATH } from "@/data/navigation";
@@ -70,12 +72,12 @@ export default function Messages() {
   return (
     <div className="container pb-10 pt-3 md:pb-16 md:pt-6 lg:pb-6">
       {!open && (
-        <Helmet>
+        <PageHead>
           <title>
             {t("common.appName")} — {t("messages.title")}
           </title>
           <meta name="robots" content="noindex" />
-        </Helmet>
+        </PageHead>
       )}
       <h1 className="sr-only">{t("messages.title")}</h1>
 
@@ -98,9 +100,7 @@ export default function Messages() {
             <ConversationWorkspace key={paneKey} hub={hub} onHub={setHub} />
           ) : (
             <div className="messenger-thread messenger-ground items-center justify-center overflow-y-auto p-8 text-center">
-              <ProgressiveImage preview={PREVIEW.messages} src={emptyArt} alt="" width={1100} height={788} className="messages-empty-art w-[min(22rem,80%)]" style={{ aspectRatio: "1100 / 788" }} draggable={false} />
-              <p className="mt-4 text-title font-semibold text-foreground">{t("messages.pane.title")}</p>
-              <p className="mt-1 max-w-[36ch] text-ui text-muted-foreground">{t("messages.pane.body")}</p>
+              <EmptyState headingLevel="p" icon={BubbleLeft} title={t("messages.pane.title")} body={t("messages.pane.body")} />
             </div>
           )}
         </div>
@@ -113,23 +113,22 @@ export default function Messages() {
   );
 }
 
-/** No conversation yet: the illustration on the ground, nothing around it. */
+const MESSAGES_ART = { src: emptyArt, preview: PREVIEW.messages, width: 1100, height: 788 };
+
+/** No conversation yet. */
 function MessagesEmpty({ side }: { side: ConversationSide }) {
   const { t } = useTranslation();
   return (
-    <section className="messages-empty" aria-labelledby="messages-empty-title">
-      <div className="flex max-w-[34rem] flex-col items-center text-center">
-        <ProgressiveImage preview={PREVIEW.messages} src={emptyArt} alt="" width={1100} height={788} className="messages-empty-art w-[min(26rem,82vw)]" style={{ aspectRatio: "1100 / 788" }} draggable={false} />
-        <h2 id="messages-empty-title" className="mt-4 text-title font-semibold text-foreground md:text-h2">
-          {t(`messages.empty.${side}.title`)}
-        </h2>
-        <p className="mt-2 max-w-[38ch] text-ui text-muted-foreground">{t(`messages.empty.${side}.body`)}</p>
-        {side === "owner" && (
-          <Button asChild className="mt-6">
-            <Link to="/search">{t("messages.empty.owner.action")}</Link>
-          </Button>
-        )}
-      </div>
-    </section>
+    <EmptyState
+      page
+      art={MESSAGES_ART}
+      title={t(`messages.empty.${side}.title`)}
+      body={t(`messages.empty.${side}.body`)}
+      action={side === "owner" && (
+        <Button asChild>
+          <Link to="/search">{t("messages.empty.owner.action")}</Link>
+        </Button>
+      )}
+    />
   );
 }

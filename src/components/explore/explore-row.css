@@ -1,3 +1,11 @@
+/* The stack's three moving values are written on its cards at every frame.
+   Registered as not inherited, a new value restyles the one layer it draws
+   (`inherit`, below) and none of the words, icons and pictures inside the
+   card: the movement keeps up with a 120 Hz screen. The veil and the lift are
+   layers of the card itself for the same reason. */
+@property --depth-veil { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --stack-shade { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --stack-lift { syntax: "<number>"; inherits: false; initial-value: 0; }
 .sitter-list {
   --snap-accent: hsl(var(--primary));
   position: relative;
@@ -15,7 +23,7 @@
 /* …but always UNDER what stands around it: a card moving out passes behind
    the buttons and words beside the stack (« Ajouter un animal », the count,
    a notice), never over them, and never takes their presses. */
-:is(:has(~ .sitter-list), .sitter-list ~ *):not(.sr-only, .animal-ghost, .sticky, .chrome-bar) {
+.stack-column:has(> .sitter-list) > :not(.sitter-list, .sr-only, .animal-ghost, .sticky, .chrome-bar) {
   position: relative;
   z-index: 1;
 }
@@ -26,14 +34,14 @@
 .empty-results[data-entering] { animation-delay: 60ms; }
 @keyframes stack-in { from { opacity: 0; transform: translateY(18px) scale(.98); } }
 @media (prefers-reduced-motion: reduce) {
-  :is(.sitter-list, .empty-results)[data-entering] { animation-name: stack-fade; animation-duration: var(--motion-fade); }
+  :is(.sitter-list, .empty-results)[data-entering] { animation-name: stack-fade; animation-duration: var(--motion-reveal); }
 }
-.reduce-motion :is(.sitter-list, .empty-results)[data-entering] { animation-name: stack-fade; animation-duration: var(--motion-fade); }
+.reduce-motion :is(.sitter-list, .empty-results)[data-entering] { animation-name: stack-fade; animation-duration: var(--motion-reveal); }
 @keyframes stack-fade { from { opacity: 0; } }
 .sitter-list:focus-visible {
   outline: 2px solid var(--snap-accent);
   outline-offset: -3px;
-  border-radius: 24px;
+  border-radius: var(--corner-card);
 }
 .sitter-list:has(> li:nth-child(2)) {
   touch-action: pan-x pinch-zoom;
@@ -57,21 +65,23 @@
   position: absolute;
   inset: 4px 2px 0;
   z-index: -1;
-  border-radius: 24px;
+  border-radius: var(--corner-card);
   box-shadow: 0 14px 34px hsl(var(--shadow) / .16), 0 4px 10px hsl(var(--shadow) / .08);
+  --stack-lift: inherit;
   opacity: var(--stack-lift, 0);
   pointer-events: none;
 }
 /* Depth falloff: the cards behind fade into the ground under a veil of its
    colour (`--depth-veil`, set by the loop), staying solid so the layer
    further back never shows through. Not pressable, not announced. */
-.sitter-list .sitter-sheet::after {
+.sitter-list .sitter-result::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 2;
-  border-radius: inherit;
+  border-radius: var(--corner-card);
   background: hsl(var(--background));
+  --depth-veil: inherit;
   opacity: var(--depth-veil, 0);
   pointer-events: none;
 }
@@ -79,6 +89,9 @@
    offers to press keeps its 44 px. */
 .sitter-result :is(a, button) { position: relative; }
 .sitter-result :is(a, button)::after { content: ""; position: absolute; inset: -4px 0; border-radius: inherit; }
+/* While it moves, a card is one picture that is moved and scaled, not drawn
+   again at every size; at rest it is drawn at its real size, sharp. */
+.sitter-list:is([data-moving], [data-dragging]) .sitter-result { will-change: transform; }
 .sitter-list:is([data-moving], [data-dragging]) .sitter-sheet {
   transform: none !important;
 }
@@ -88,12 +101,13 @@
   grid-template-columns: minmax(0,1fr) clamp(168px,34cqi,184px);
   gap: 16px 28px;
   padding: clamp(16px,4cqi,24px);
-  border-radius: 24px;
+  border-radius: var(--corner-card);
   background: hsl(var(--card));
+  --stack-shade: inherit;
   /* `--stack-shade` (wheel stack) lets a card leaving the back of the stack
      take its shadow with it; 1 everywhere else. */
   box-shadow: 0 2px 7px hsl(var(--shadow) / calc(.06 * var(--stack-shade, 1))), 0 8px 24px hsl(var(--shadow) / calc(.055 * var(--stack-shade, 1)));
-  transition: transform var(--motion-sheet) var(--ease-move), background-color var(--motion-fade) ease;
+  transition: transform var(--motion-sheet) var(--ease-move), background-color var(--motion-reveal) ease;
   overflow-wrap: anywhere;
 }
 .sitter-sheet[data-selected] { box-shadow: 0 3px 12px hsl(var(--primary) / .18), 0 10px 30px hsl(var(--primary) / .12); }
@@ -123,6 +137,12 @@
   border-radius: 50%;
   object-fit: cover;
   font-size: clamp(2rem, 9cqi, 3.25rem);
+}
+/* A phone held sideways: the picture gives its height to the actions. */
+@media (max-height: 479.98px) {
+  .sitter-sheet .sitter-portrait.sitter-portrait { width: 6rem; font-size: 1.75rem; }
+  .sitter-sheet .sitter-prices { grid-auto-rows: minmax(40px, auto); gap: 6px; }
+  .sitter-sheet { row-gap: 8px; }
 }
 .sitter-prices {
   display: grid;
@@ -155,8 +175,11 @@
   font-size: .875rem;
   line-height: 1.25;
 }
+/* Information is flat and grey; only what opens something is raised. */
+span.sitter-rate { background-color: hsl(var(--secondary)); box-shadow: none; }
+.sitter-result:is([data-hot], [data-mouse]:hover) span.sitter-rate { background-color: hsl(var(--foreground) / .06); }
 .sitter-rate[data-primary] { color: hsl(var(--primary)); }
-.sitter-rate[data-primary] strong { font-size: 1.125rem; font-weight: 750; }
+.sitter-rate[data-primary] strong { font-size: 1.125rem; font-weight: 600; }
 @container (max-width: 505px) {
   .sitter-identity { grid-column: 1 / -1; }
   .sitter-portrait { width: min(168px, 42%); }
@@ -175,10 +198,10 @@
   .sitter-sheet a:not(.sitter-rate) { padding-inline: 12px; }
 }
 @container (max-width: 340px) {
-  :where(.sitter-sheet, .profile-content:not([data-rate-layout="row"] *)) .sitter-rate { flex-direction: column; gap: 2px; font-size: .75rem; }
+  :where(.sitter-sheet, .profile-content:not([data-rate-layout="row"] *)) .sitter-rate { flex-direction: column; gap: 2px; font-size: .8125rem; }
   :where(.sitter-sheet, .profile-content:not([data-rate-layout="row"] *)) .sitter-rate[data-primary] strong { font-size: .8125rem; }
   .sitter-prices { grid-auto-rows: minmax(54px,auto); }
-  .sitter-sheet span[data-food] { gap: .25rem; padding-inline: .5rem; font-size: .75rem; }
+  .sitter-sheet span[data-food] { gap: .25rem; padding-inline: .5rem; font-size: .8125rem; }
 }
 /* One line beside the button where there is room for it: a 320px phone keeps
    two, or the words would run under « Voir le profil ». */

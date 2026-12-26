@@ -120,7 +120,7 @@ export default function SitterPropose() {
           </FieldShell>
         </div>
 
-        <div className="mt-6 rounded-xl bg-secondary p-4 text-sm">
+        <div className="mt-6 rounded-lg bg-secondary p-4 text-sm">
           <p className="font-semibold text-foreground">{t("propose.rateTitle")}</p>
           <p className="mt-1 text-foreground">
             {rate ? `${formatDZD(rate.amount, locale)} / ${t(CARE_UNIT_KEY[rate.careType])}` : t("propose.noRate")}

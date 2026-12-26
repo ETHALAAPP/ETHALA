@@ -30,8 +30,8 @@
   padding: .375rem 1.5rem;
   text-align: center;
 }
-.hold-hint { font-size: .75rem; font-weight: 400; }
-.hold-hint[data-nudge] { animation: hold-nudge 320ms var(--ease-out); }
+.hold-hint { font-size: .8125rem; font-weight: 400; }
+.hold-hint[data-nudge] { animation: hold-nudge var(--motion-panel) var(--ease-out); }
 @keyframes hold-nudge { 30% { transform: scale(1.07); } }
 
 .hold-fill {
@@ -42,7 +42,7 @@
   color: hsl(var(--destructive-foreground));
   clip-path: inset(0 100% 0 0);
   /* Letting go: back at once. */
-  transition: clip-path var(--motion-fade) var(--ease-out);
+  transition: clip-path var(--motion-reveal) var(--ease-out);
 }
 .hold-fill:dir(rtl) { clip-path: inset(0 0 0 100%); }
 /* Holding: exactly as long as it takes. */

@@ -5,6 +5,7 @@ import { createBrowserHistory, type Location } from "@remix-run/router";
 import { bookingOrigin } from "@/data/booking-animal";
 import { isConversationPath, splitPageKey } from "@/data/navigation";
 import { motionReduced } from "@/lib/motion";
+import { allOnScreen, findOnScreen, onScreen } from "@/lib/on-screen";
 import { routeSettled } from "@/lib/route-settled";
 import { restoreScroll, settleScroll } from "@/lib/scroll";
 import { isReturn, lastScroll, rememberScreen, viewIn } from "@/lib/view-memory";
@@ -70,7 +71,7 @@ function profilePair(from: Location, to: Location) {
   const rate = `[data-row-id="${key}"] .sitter-rate` + (care ? `[data-service="${CSS.escape(care)}"]` : "[data-primary]");
   if (matchMedia("(max-width: 1023px)").matches) {
     if (opening && care && (to.state as { fromRate?: boolean } | null)?.fromRate &&
-        document.querySelector(rate)?.getClientRects().length) {
+        findOnScreen(rate)) {
       return { opening, id: "rate:" + id, rate: true, card: rate, sheet: panel };
     }
     /* Back while the request is what the screen shows: the panel shrinks into
@@ -118,7 +119,6 @@ function mark(sheet: HTMLElement, edge: "from" | "to") {
    bars: they stay live and fixed, their capsule sliding. */
 type TabMove = { kind: "page" | "animal" | "conversation"; dir: number } | { kind: "view"; from: DOMRect };
 
-const visible = (el: Element) => el.getClientRects().length > 0;
 function tabMove(from: Location, to: Location): TabMove | null {
   if (from.pathname !== to.pathname) {
     const openingProfile = isConversationPath(from.pathname);
@@ -138,7 +138,7 @@ function tabMove(from: Location, to: Location): TabMove | null {
     if (origin && (profile === "/sitters/" + origin.sitterId || profile === "/owner/request/" + origin.sitterId)) {
       return { kind: "animal", dir: entering ? -1 : 1 };
     }
-    const links = [...document.querySelectorAll<HTMLAnchorElement>("header nav a[href], .workspace-bar a[href]")].filter(visible);
+    const links = [...document.querySelectorAll<HTMLAnchorElement>("header nav a[href], .workspace-bar a[href]")].filter(onScreen);
     const current = links.find((a) => a.getAttribute("aria-current") === "page");
     const target = links.find((a) => new URL(a.href).pathname === to.pathname);
     if (!current || !target || current === target) return null;
@@ -147,7 +147,7 @@ function tabMove(from: Location, to: Location): TabMove | null {
   }
   const a = new URLSearchParams(from.search), b = new URLSearchParams(to.search);
   if (a.get("view") === b.get("view") && a.get("tab") === b.get("tab")) return null;
-  const selected = [...document.querySelectorAll("main [role=tab][aria-selected=true]")].find(visible);
+  const selected = [...document.querySelectorAll("main [role=tab][aria-selected=true]")].find(onScreen);
   return selected ? { kind: "view", from: selected.getBoundingClientRect() } : null;
 }
 /** Where the page stands on screen in one state, and which
@@ -157,7 +157,7 @@ function markTab(edge: "from" | "to") {
   const main = document.querySelector("main");
   if (main) root.style.setProperty(`--tab-${edge}`, main.getBoundingClientRect().top + "px");
   document.querySelectorAll("[data-tab-subnav]").forEach((el) => el.removeAttribute("data-tab-subnav"));
-  [...document.querySelectorAll(".workspace-tabs")].find(visible)?.setAttribute("data-tab-subnav", "");
+  [...document.querySelectorAll(".workspace-tabs")].find(onScreen)?.setAttribute("data-tab-subnav", "");
 }
 
 /* ---- Any other change of screen ---------------------------------------
@@ -184,7 +184,7 @@ function sameScreen(from: string, to: Location) {
   }
   return isConversationPath(from) && isConversationPath(to.pathname);
 }
-const inShell = () => [...document.querySelectorAll(".workspace-shell")].some(visible);
+const inShell = () => [...document.querySelectorAll(".workspace-shell")].some(onScreen);
 /** A screen outside the shell (a journey step, the entry): what holds its <main>. */
 /** The element a route renders at the top (a child of #root): all of a
     standalone screen, its decoration included. */
@@ -194,7 +194,7 @@ function routeRoot(el: HTMLElement): HTMLElement {
   return at;
 }
 function standaloneScreen(): HTMLElement | null {
-  const parent = [...document.querySelectorAll("main")].find(visible)?.parentElement;
+  const parent = [...document.querySelectorAll("main")].find(onScreen)?.parentElement;
   if (!parent || parent === document.body || parent.id === "root" || parent.classList.contains("workspace-shell")) return null;
   return parent;
 }
@@ -227,7 +227,7 @@ function rememberOpener(key: string) {
   const el = document.activeElement;
   if (!el?.matches(FOCUSABLE) || !el.closest("main")) return openers.delete(key);
   const kind = openerKind(el);
-  openers.set(key, { kind, at: [...document.querySelectorAll(FOCUSABLE)].filter((other) => openerKind(other) === kind).indexOf(el) });
+  openers.set(key, { kind, at: allOnScreen(FOCUSABLE).filter((other) => openerKind(other) === kind).indexOf(el as HTMLElement) });
 }
 async function focusOpener(key: string) {
   const opener = openers.get(key);
@@ -235,7 +235,7 @@ async function focusOpener(key: string) {
   openers.delete(key);
   await routeSettled();
   if (document.activeElement && document.activeElement !== document.body) return;
-  const same = [...document.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => openerKind(el) === opener.kind && visible(el));
+  const same = allOnScreen(FOCUSABLE).filter((el) => openerKind(el) === opener.kind);
   (same[opener.at] ?? same[0])?.focus({ preventScroll: true });
 }
 
@@ -307,7 +307,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
       /* A shell screen marked `data-screen-push` (Compte) pushes to and from
          the screens under it — Paramètres like Informations personnelles —
          though it has no views bar. */
-      const pushes = () => [...document.querySelectorAll("[data-screen-push]")].some(visible);
+      const pushes = () => [...document.querySelectorAll("[data-screen-push]")].some(onScreen);
       const pushFrom = pushes();
 
       root.dataset.screenMotion = "out";
@@ -328,7 +328,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
         const shellTo = inShell();
         const screenTo = shellTo ? null : standaloneScreen();
         const ownEntrance = shellFrom && shellTo && !pushFrom && !pushes()
-          && ![...document.querySelectorAll(".workspace-shell .workspace-tabs")].some(visible);
+          && ![...document.querySelectorAll(".workspace-shell .workspace-tabs")].some(onScreen);
         if (ownEntrance || (!shellTo && !screenTo)) return transition.skipTransition();
         screenTo?.setAttribute("data-screen-flow", "");
         root.dataset.screenMotion = "in";
@@ -393,9 +393,10 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
       const idx = historyIdx();
       const backward = retreat || (next.action === "POP" && idx !== null && lastIdx !== null && idx < lastIdx);
       lastIdx = idx;
-      // The welcome push (onboarding/welcome-motion.ts) and the space
-      // crossfade (hooks/use-workspace.ts) own their navigations.
-      if (root.matches("[data-welcome-motion], [data-space-motion]")) {
+      // The welcome push (onboarding/welcome-motion.ts), the space crossfade
+      // (hooks/use-workspace.ts) and the finger, which has already moved the
+      // pages (layout/deck), own their navigations.
+      if (root.matches("[data-welcome-motion], [data-space-motion], [data-deck-motion]")) {
         setRoute(next);
         return;
       }
@@ -440,7 +441,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
           const ready = new Promise<void>(resolve => { resolveReady = resolve; });
           flushSync(() => setRoute(next));
           if (move.kind === "conversation") await routeSettled();
-          else if (document.querySelector("main .page-in > [aria-busy=true]")) await ready;
+          else if (findOnScreen("main .page-in > [aria-busy=true]")) await ready;
           if (running?.transition !== transition) return;
           settleScroll();
           if (move.kind === "animal") {
@@ -451,7 +452,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
           }
           markTab("to");
           if (move.kind === "view") {
-            const selected = [...document.querySelectorAll("main [role=tab][aria-selected=true]")].find(visible);
+            const selected = [...document.querySelectorAll("main [role=tab][aria-selected=true]")].find(onScreen);
             const dir = selected ? Math.sign(selected.getBoundingClientRect().left - move.from.left) : 0;
             if (!dir) return transition.skipTransition();
             root.style.setProperty("--tab-dir", String(dir));
@@ -477,7 +478,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
         });
         return;
       }
-      const source = enabled && document.querySelector<HTMLElement>(pair.opening ? pair.card : pair.sheet);
+      const source = enabled && findOnScreen(pair.opening ? pair.card : pair.sheet);
       if (!source || !pair || !source.getClientRects().length) {
         if (motionAllowed && stateChangedThisTask()) enterMotion(from, next.location, backward);
         else if (motionAllowed && screenMotion(from, next.location, backward)) return;
@@ -494,10 +495,10 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
         // before the browser takes the second snapshot.
         const ready = new Promise<void>(resolve => { resolveReady = resolve; });
         flushSync(() => setRoute(next));
-        if (document.querySelector("main .page-in > [aria-busy=true]")) await ready;
+        if (findOnScreen("main .page-in > [aria-busy=true]")) await ready;
         if (running?.transition !== transition) return;
         settleScroll();
-        const target = document.querySelector<HTMLElement>(pair.opening ? pair.sheet : pair.card);
+        const target = findOnScreen(pair.opening ? pair.sheet : pair.card);
         if (!target) return transition.skipTransition();
         if (target.hasAttribute("data-request-card")) {
           target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });

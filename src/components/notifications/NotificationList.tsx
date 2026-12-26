@@ -6,6 +6,7 @@ import { Bell, BubbleLeft, CheckmarkCircle, Megaphone, QuestionmarkBubble, TrayA
 import { REGISTER_ROW } from "@/components/shared/register";
 import type { LocalNotification } from "@/data/notifications";
 import { useAppLocale } from "@/hooks/use-locale";
+import EmptyState from "@/components/shared/EmptyState";
 import { cn } from "@/lib/utils";
 import { isolate } from "@/utils/format";
 import { formatDate, formatRelativeTime } from "@/utils/dates";
@@ -28,19 +29,13 @@ const NOTIFICATION_ICON: Record<LocalNotification["kind"], LucideIcon> = {
  * the panel closes as the page changes. Read-only: looking is what marks
  * them seen, and the panel does that, not the rows.
  */
-export default function NotificationList({ items }: { items: LocalNotification[] }) {
+export default function NotificationList({ items, page = false }: { items: LocalNotification[]; page?: boolean }) {
   const { t } = useTranslation();
   const lng = useAppLocale();
 
   if (items.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-2 px-6 pb-8 pt-4 text-center">
-        <span aria-hidden="true" className="mb-1 flex size-12 items-center justify-center rounded-full bg-primary-soft text-primary">
-          <Bell className="size-5" mode="gradient" />
-        </span>
-        <p className="text-ui font-semibold text-foreground">{t("notifications.empty.title")}</p>
-        <p className="max-w-[32ch] text-sm text-muted-foreground">{t("notifications.empty.body")}</p>
-      </div>
+      <EmptyState page={page} icon={Bell} title={t("notifications.empty.title")} body={t("notifications.empty.body")} />
     );
   }
 

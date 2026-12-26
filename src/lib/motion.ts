@@ -7,15 +7,20 @@
    what the interaction IS, not by taste:
 
      press    150 ms  ease-out   a control answering a press or a hover
-     reveal   190 ms  move       a control opening on its own name
-                                 (the Back button, a map pin)
-     fade     200 ms  ease-out   a colour, an outline, an opacity in place
+     change   180 ms  ease-out   a small thing changing where it stands
+                                 (an icon, a word, a dot)
+     reveal   200 ms  move       something opening on itself (the Back
+                                 button, a map pin); a colour, an outline or
+                                 an opacity
      panel    300 ms  move       something unfolding or sliding in place
                                  (disclosures, tabs' capsule, rows)
      cards    wheel      the stacked card carousels (`src/lib/wheel-stack.ts`)
      page     360 ms  move       one screen replacing another
      sheet    430 ms  move       a large surface arriving over the screen
      space    520 ms  standard   the theme crossfade between the two spaces
+
+   There is no other duration. A panel opens with its content already in it.
+   (The icons' own animations keep the times of the approved icon system.)
 
    Anything a person can trigger twice quickly must be retargetable: a CSS
    transition, or a script that starts from the state on screen. Keyframes are
@@ -24,7 +29,7 @@
 
 export const EASE_MOVE = "cubic-bezier(.22,.8,.24,1)";
 
-export const MOTION = { press: 150, reveal: 190, fade: 200, panel: 300, page: 360, sheet: 430 } as const;
+export const MOTION = { press: 150, change: 180, reveal: 200, panel: 300, page: 360, sheet: 430 } as const;
 
 const QUERY = "(prefers-reduced-motion: reduce)";
 

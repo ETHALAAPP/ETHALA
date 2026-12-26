@@ -140,7 +140,7 @@ export function FileChip({ attachment, className }: { attachment: ConversationAt
       </span>
       <span className="min-w-0 flex-1">
         <bdi dir="auto" className="block truncate text-sm font-semibold">{attachment.name}</bdi>
-        <span className="block text-xs opacity-75">{missing ? t("messenger.file.missing") : formatBytes(attachment.size, lng)}</span>
+        <span className="block text-caption opacity-75">{missing ? t("messenger.file.missing") : formatBytes(attachment.size, lng)}</span>
       </span>
       <button
         type="button"

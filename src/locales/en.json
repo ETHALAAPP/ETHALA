@@ -1528,7 +1528,8 @@
     "open": "Published",
     "notRetained": "Not chosen",
     "outdated": "Request changed",
-    "done": "Care completed"
+    "done": "Care completed",
+    "awaiting": "Awaiting your reply"
   },
   "requestKind": {
     "post": "Published request",
@@ -2773,7 +2774,7 @@
       "service": "Service",
       "allServices": "All services",
       "shown": "Applications shown: {{n}} of {{total}}",
-      "empty": "No application matches these filters.",
+      "empty": "No application found",
       "clear": "Clear filters",
       "fictional": "Fictional example",
       "thisDevice": "Personal application",
@@ -2782,7 +2783,8 @@
       "colAssessment": "Assessment",
       "colSent": "Sent",
       "colName": "Name",
-      "open": "Open the dossier"
+      "open": "Open the dossier",
+      "emptyBody": "None matches these filters."
     },
     "dossier": {
       "back": "All applications",
@@ -2885,7 +2887,7 @@
     },
     "sitters": {
       "intro": "Approved applications. Suspending removes the profile from searches and blocks new requests; ongoing care is kept.",
-      "empty": "No approved sitter.",
+      "empty": "No accepted sitter",
       "suspend": "Suspend",
       "reinstate": "Reinstate",
       "confirmSuspend": "Confirm suspension",
@@ -2903,11 +2905,12 @@
       "suspendTitle": "Suspend this profile?",
       "reinstateTitle": "Reinstate this profile?",
       "suspendBody": "The profile leaves the searches and can receive no new request. Care already accepted is kept. The reason goes into the history.",
-      "reinstateBody": "The profile gets back the visibility it had before the suspension, unless the sitter hid it themselves. The reason goes into the history."
+      "reinstateBody": "The profile gets back the visibility it had before the suspension, unless the sitter hid it themselves. The reason goes into the history.",
+      "emptyBody": "Those whose application you accept will appear here."
     },
     "reviews": {
       "intro": "Reviews reported by readers. Hiding a comment never changes its author’s rating.",
-      "empty": "No reported review.",
+      "empty": "No reported review",
       "about": "Review by {{author}} of {{sitter}}",
       "rating": "{{rating}} out of 5",
       "noComment": "No comment.",
@@ -2917,7 +2920,8 @@
       "hide": "Hide the comment",
       "keep": "Keep",
       "ratingStays": "The rating still counts either way.",
-      "decided": "Already decided"
+      "decided": "Already decided",
+      "emptyBody": "A review reported by a sitter will appear here."
     },
     "settings": {
       "identity": "Fictional identity",

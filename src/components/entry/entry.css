@@ -75,7 +75,7 @@
   align-items: end;
   min-height: clamp(300px, 34vh, 380px);
   padding: clamp(28px, 3vw, 44px);
-  border-radius: calc(var(--radius) + 22px);
+  border-radius: var(--corner-sheet);
 }
 .entry-chapter--owner { grid-column: 1 / span 9; background: hsl(var(--owner-ground)); }
 .entry-chapter--sitter { grid-column: 4 / span 9; background: hsl(var(--sitter-ground)); }
@@ -92,7 +92,7 @@
   max-width: 100%;
   gap: 12px;
   background: inherit;
-  border-radius: 18px;
+  border-radius: var(--radius);
   padding-block: 4px;
   padding-inline: 0 8px;
 }
@@ -111,11 +111,11 @@
   background: hsl(var(--primary));
   color: hsl(var(--primary-foreground));
   box-shadow: 0 1px 2px hsl(var(--primary) / 0.12), 0 6px 16px -6px hsl(var(--primary) / 0.4);
-  transition: background-color 180ms var(--ease-out), transform 150ms var(--ease-out);
+  transition: background-color var(--motion-change) var(--ease-out), transform var(--motion-press) var(--ease-out);
 }
 .entry-go:active { transform: scale(0.97); }
 .entry-go:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 3px; }
-.entry-go svg { width: 24px; height: 24px; transition: transform 200ms var(--ease-out); }
+.entry-go svg { width: 24px; height: 24px; transition: transform var(--motion-reveal) var(--ease-out); }
 [dir="rtl"] .entry-go svg { transform: scaleX(-1); }
 @media (hover: hover) and (pointer: fine) {
   .entry-go:hover { background: hsl(var(--primary-hover)); }
@@ -130,7 +130,7 @@
 
 /* A short rise as each picture's section arrives (12px, 560ms). The pictures
    start visible; nothing waits for them. */
-.entry-rise { transform: translateY(var(--entry-rise, 0px)); transition: transform 560ms var(--ease-out), opacity 420ms var(--ease-out); }
+.entry-rise { transform: translateY(var(--entry-rise, 0px)); transition: transform var(--motion-sheet) var(--ease-out), opacity var(--motion-sheet) var(--ease-out); }
 .entry-rise[data-waiting] { --entry-rise: 12px; }
 .entry-ch-art.entry-rise[data-waiting] { opacity: 0.55; }
 @media (prefers-reduced-motion: reduce) {
@@ -161,7 +161,7 @@
   .entry-journeys { padding-block: 72px; }
   .entry-j-head { width: auto; padding-inline-end: 22px; }
   .entry-chapters { grid-template-columns: minmax(0, 1fr); row-gap: 104px; margin-block-start: 96px; margin-inline-end: 22px; }
-  .entry-chapter { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 0 22px 26px; border-radius: calc(var(--radius) + 14px); }
+  .entry-chapter { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 0 22px 26px; border-radius: var(--corner-card); }
   .entry-chapter--owner, .entry-chapter--sitter { grid-column: 1 / -1; }
   .entry-chapter .entry-ch-art {
     position: relative;
@@ -175,13 +175,13 @@
 }
 
 /* ---------- Compact: Compte → « Vos deux espaces » (SpaceCard compact).
-   The same two grounds and pictures, side by side at every width; the whole
-   card is the control. Its face carries the welcome cards' hover (the shared
-   `tilt-hover.css`: 3D tilt, darker ground, amber edge following the
-   pointer). The space in use is marked by the check alone — no ring. */
+   The same two pictures, side by side at every width; the
+   whole card is the control, on the ground of the space it opens. Its face
+   carries the welcome cards' hover (the shared `tilt-hover.css`: 3D tilt,
+   lighter ground, amber edge following the pointer). The space in use is marked by a teal outline and the check. */
 .entry-chapters--compact {
   list-style: none;
-  margin: 0;
+  margin: .75rem 0 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -193,7 +193,7 @@
   min-height: 0;
   padding: 0;
   background: none;
-  border-radius: calc(var(--radius) + 14px);
+  border-radius: var(--corner-card);
 }
 .entry-compact-hit {
   position: relative;
@@ -203,11 +203,12 @@
   border-radius: inherit;
   text-align: start;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 150ms var(--ease-out);
+  transition: transform var(--motion-press) var(--ease-out);
 }
 :is(a, button).entry-compact-hit:active { transform: scale(0.97); }
 :is(a, button).entry-compact-hit:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 3px; }
 .entry-compact-face {
+  /* Each card is the ground of its space, and lights up as on /welcome. */
   --surface: hsl(var(--owner-ground));
   --hover-surface: hsl(var(--highlight-soft));
   display: flex;
@@ -217,6 +218,7 @@
   border-radius: inherit;
 }
 .entry-chapter--sitter .entry-compact-face { --surface: hsl(var(--sitter-ground)); --hover-surface: hsl(var(--luminous)); }
+.entry-chapter[data-current] .entry-compact-face { box-shadow: inset 0 0 0 2px hsl(var(--primary)); }
 .entry-compact-art {
   display: block;
   width: 100%;
@@ -251,6 +253,12 @@
   .entry-chapters--compact { gap: 16px; }
   .entry-compact-face { padding: 14px 18px 18px; }
   .entry-compact-art { height: 132px; }
+}
+/* Beside the other column, the cards take its height and the pictures grow
+   with them: the two columns start and end on the same lines. */
+@media (min-width: 1024px) {
+  .entry-compact-art { flex: 1 1 132px; min-height: 132px; max-height: 20rem; margin-block: auto; object-position: center; }
+  .entry-compact-foot { flex: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .entry-compact-hit { transition: none; }

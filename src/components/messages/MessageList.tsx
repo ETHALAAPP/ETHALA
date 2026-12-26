@@ -222,7 +222,7 @@ function PhotoGrid({ photos, onOpen }: { photos: ConversationAttachment[]; onOpe
               style={photos.length === 1 && photo.width && photo.height ? { aspectRatio: `${photo.width} / ${photo.height}` } : undefined}
             />
           ) : (
-            <span className="flex h-full min-h-24 items-center justify-center text-xs text-muted-foreground">{photo.name}</span>
+            <span className="flex h-full min-h-24 items-center justify-center text-caption text-muted-foreground">{photo.name}</span>
           )}
           {i === shown.length - 1 && extra > 0 && <span className="bubble-photos-more" aria-hidden="true">+{extra}</span>}
         </button>
@@ -255,7 +255,7 @@ export function ShareCard({ share, side }: { share: SharedCare | null; side: Con
         </div>
       </div>
       <div className="flex items-center justify-between gap-2">
-        <StatusBadge status={careStatusKey(share)} />
+        <StatusBadge status={careStatusKey(share, side)} />
         <Link to={careHref(share, side)} className="inline-flex min-h-10 items-center rounded-full bg-secondary px-4 text-sm font-semibold text-foreground hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           {t("messenger.care.details")}
         </Link>

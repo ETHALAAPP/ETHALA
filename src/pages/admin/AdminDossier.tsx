@@ -316,7 +316,7 @@ export default function AdminDossier() {
       </Helmet>
       <BackControl to={ADMIN.applications} label={t("admin.dossier.back")} className="mb-3" />
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-h1 font-semibold text-foreground md:text-h1-lg">
+        <h1 className="text-h1 font-semibold text-foreground">
           <bdi>{name || app.id}</bdi>
         </h1>
         <StatusPill app={app} />
@@ -331,7 +331,7 @@ export default function AdminDossier() {
       <div className="mt-4 grid gap-x-8 gap-y-10 lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-10 lg:col-start-1 lg:row-start-1">
           {/* --------------------------------------------- private info */}
-          <section aria-labelledby="d-private" className="rounded-3xl bg-card p-5 shadow-card">
+          <section aria-labelledby="d-private" className="rounded-2xl bg-card p-5 shadow-card">
             <h2 id="d-private" tabIndex={-1} className={heading}>
               {t("admin.dossier.private")}
             </h2>
@@ -363,7 +363,7 @@ export default function AdminDossier() {
                 const s = getSpecimen(identity[slot]);
                 return (
                   <figure key={slot} className="rounded-2xl bg-card p-3 shadow-card">
-                    {s ? <Specimen specimen={s} className="rounded-xl" /> : <div className="grid aspect-[3/2] place-items-center rounded-xl bg-muted text-sm text-muted-foreground">{t("admission.identity.missing")}</div>}
+                    {s ? <Specimen specimen={s} className="rounded-lg" /> : <div className="grid aspect-[3/2] place-items-center rounded-lg bg-muted text-sm text-muted-foreground">{t("admission.identity.missing")}</div>}
                     <figcaption className="mt-2 space-y-0.5 text-sm">
                       <span className="block font-medium text-foreground">
                         {slot === "selfie" ? t("admission.identity.selfieTitle") : t(`admission.identity.slot.${slot}`)}
@@ -432,7 +432,7 @@ export default function AdminDossier() {
               <p className="mt-1 text-sm text-muted-foreground">{t("admin.dossier.previewNote")}</p>
               {/* Between 1024 and 1280 px the rail leaves this column too narrow for
                   four fact tiles abreast: two, as on a phone. */}
-              <div className="mt-4 rounded-3xl border border-dashed border-border p-4 md:p-6 lg:max-xl:[&_[data-facts]]:grid-cols-2">
+              <div className="mt-4 rounded-2xl border border-dashed border-border p-4 md:p-6 lg:max-xl:[&_[data-facts]]:grid-cols-2">
                 <SitterProfileView sitter={submitted} hasCriteria={false} reasons={[]} mismatches={[]} petName={null} headingLevel="h2" />
               </div>
             </section>
@@ -441,7 +441,7 @@ export default function AdminDossier() {
 
         {/* ------------------------------------------------- decision rail */}
         <aside aria-labelledby="d-decision" className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <div className="space-y-5 rounded-3xl bg-card p-5 shadow-card lg:sticky lg:top-16 lg:max-h-[calc(100dvh-5rem)] lg:overflow-y-auto lg:overscroll-contain">
+          <div className="space-y-5 rounded-2xl bg-card p-5 shadow-card lg:sticky lg:top-16 lg:max-h-[calc(100dvh-5rem)] lg:overflow-y-auto lg:overscroll-contain">
             <h2 id="d-decision" tabIndex={-1} className={heading}>
               {t("admin.dossier.decision")}
             </h2>
@@ -675,6 +675,8 @@ export default function AdminDossier() {
           subject={name || app.id}
           confirm={t(`admin.decision.confirm.${mode}`)}
           tone={mode === "reject" ? "ending" : "default"}
+          /* The reason was written on the screen before: a tap confirms. */
+          asked
           onConfirm={decide}
           save={action.save}
           onRetry={action.retry}
@@ -850,8 +852,8 @@ function EvaluationSummary({ app, attempt }: { app: Parameters<typeof submittedA
 function AttemptShell({ number, open, summary, detail, children }: { number: number; open: boolean; summary: ReactNode; detail: ReactNode; children: ReactNode }) {
   const { t } = useTranslation();
   return (
-    <details open={open} className="group/attempt rounded-3xl bg-card shadow-card">
-      <summary className="flex min-h-11 cursor-pointer list-none items-start justify-between gap-4 rounded-3xl px-5 py-4 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+    <details open={open} className="group/attempt rounded-2xl bg-card shadow-card">
+      <summary className="flex min-h-11 cursor-pointer list-none items-start justify-between gap-4 rounded-2xl px-5 py-4 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 space-y-0.5">
           <span className="block text-base font-medium text-foreground">
             {t("admin.dossier.attempt", { n: number })} · {summary}
@@ -983,7 +985,7 @@ function ChoiceAnswers({ attempt, locale }: { attempt: ChoiceAttempt; locale: Ap
                   <span className="sr-only">{right ? t("admission.quiz.correct") : t("admission.quiz.incorrect")} — </span>
                   {localized(q.scenario, locale)}
                   {q.critical && (
-                    <span className="ms-2 inline-block rounded-full bg-secondary px-2 py-0.5 align-middle text-xs font-medium text-foreground">
+                    <span className="ms-2 inline-block rounded-full bg-secondary px-2 py-0.5 align-middle text-caption font-medium text-foreground">
                       {t("admission.quiz.critical")}
                     </span>
                   )}

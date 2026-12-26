@@ -23,7 +23,7 @@
   margin-block-start: auto;
   position: sticky;
   bottom: 0;
-  border-radius: 0 0 1.75rem 1.75rem;
+  border-radius: 0 0 var(--corner-sheet) var(--corner-sheet);
   padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
 }
 .booking-fields [role="radio"] {
@@ -104,7 +104,7 @@
     opacity: 0;
     visibility: hidden;
     translate: 0 -8px;
-    transition: opacity var(--motion-fade) var(--ease-out), translate var(--motion-panel) var(--ease-move), visibility 0s var(--motion-fade);
+    transition: opacity var(--motion-reveal) var(--ease-out), translate var(--motion-panel) var(--ease-move), visibility 0s var(--motion-reveal);
   }
   .booking-steps ol {
     position: relative;
@@ -220,7 +220,7 @@
   content: "";
   inset: 0 1.25rem;
   z-index: -2;
-  border-radius: 1rem;
+  border-radius: var(--corner-card);
   background: hsl(var(--card));
   box-shadow: 0 2px 5px hsl(var(--shadow) / .09);
   transform: translateY(10px);

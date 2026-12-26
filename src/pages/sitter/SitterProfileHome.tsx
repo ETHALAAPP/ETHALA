@@ -168,12 +168,12 @@ export default function SitterProfileHome() {
       </Helmet>
       <div className="mx-auto max-w-[720px]">
         <BackButton fallback={ACCOUNT_PATH} />
-        <h1 ref={heading} tabIndex={-1} className="text-h1 font-semibold text-foreground focus:outline-none md:text-h1-lg">
+        <h1 ref={heading} tabIndex={-1} className="text-h1 font-semibold text-foreground focus:outline-none">
           {title}
         </h1>
 
         {stage === "pending" && profileSteps}
-        <section aria-labelledby="app-status" className="mt-5 rounded-3xl bg-card p-5 shadow-card md:p-7">
+        <section aria-labelledby="app-status" className="mt-5 rounded-2xl bg-card p-5 shadow-card md:p-7">
           <h2 id="app-status" className="text-title font-semibold text-foreground">
             {stage === "pending" ? t("admission.hub.application") : t(`admission.stage.${stage}.title`)}
           </h2>
@@ -224,7 +224,7 @@ export default function SitterProfileHome() {
 
         {/* ------------------------------ approved: changes to review */}
         {changes.length > 0 && (
-          <section aria-labelledby="app-changes" className="mt-6 rounded-3xl bg-card p-5 shadow-card md:p-6">
+          <section aria-labelledby="app-changes" className="mt-6 rounded-2xl bg-card p-5 shadow-card md:p-6">
             <h2 id="app-changes" className="text-name font-semibold text-foreground">
               {t("admission.changes.title")}
             </h2>
@@ -334,7 +334,7 @@ function StepMeter({
           <span key={i} className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-track">
             <span
               className={cn(
-                "absolute inset-0 origin-left rounded-full bg-primary transition-transform ease-out [transition-duration:240ms] motion-reduce:transition-none rtl:origin-right",
+                "absolute inset-0 origin-left rounded-full bg-primary transition-transform ease-out duration-300 motion-reduce:transition-none rtl:origin-right",
                 i < progress.done ? "scale-x-100" : "scale-x-0",
               )}
             />
@@ -467,7 +467,7 @@ function StepList<S extends AdmissionStep | PublicationStep>({
                   data-hub-row={sub.id}
                   aria-label={`${t(`admission.row.${sub.id}.label`)} — ${sub.done ? t("sitterSections.answeredState") : t("admission.hub.toDo")}`}
                   onClick={() => rememberRow(sub.id)}
-                  className="group/row flex min-h-11 items-center gap-2.5 rounded-xl px-2 py-1.5 text-base text-foreground transition-colors duration-150 hover:bg-foreground/[0.05] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+                  className="group/row flex min-h-11 items-center gap-2.5 rounded-lg px-2 py-1.5 text-base text-foreground transition-colors duration-150 hover:bg-foreground/[0.05] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
                 >
                   {sub.done ? (
                     <Check className="size-4 shrink-0 text-primary" strokeWidth={2.5} aria-hidden="true" />
@@ -492,7 +492,7 @@ function StepList<S extends AdmissionStep | PublicationStep>({
     };
   });
   return (
-    <div className="rounded-3xl bg-card p-2 shadow-card md:p-3">
+    <div className="rounded-2xl bg-card p-2 shadow-card md:p-3">
       <Rail steps={railSteps} />
     </div>
   );

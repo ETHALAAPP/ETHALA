@@ -1,0 +1,40 @@
+/* THE DECK (Deck.tsx) — the pages of the bar, side by side on a touch screen. */
+
+/* The page scrolls under a vertical finger, and is pinched; the horizontal is
+   the deck's. Read closer, every direction moves around the page again. */
+main:has(> .deck) { touch-action: pan-y pinch-zoom; }
+main:has(> .deck[data-zoomed]) { touch-action: auto; }
+
+/* At rest the current page is the document: none of this applies to it, so
+   its own fixed bars and the browser's toolbar behave as on any page.
+   STAGED — waiting beside, or any page while they move — it stands in a box
+   the size of the screen. The box is moved, and is what the page's fixed bars
+   are fixed to; inside it, the scroller keeps the page's place. */
+.deck-pane[data-beside],
+.deck[data-moving] > .deck-pane {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  contain: layout style;
+  will-change: transform;
+}
+.deck-pane[data-beside] > .deck-scroll,
+.deck[data-moving] > .deck-pane > .deck-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding-bottom: var(--nav-space);
+}
+.deck-pane[data-beside] > .deck-scroll > .page-in,
+.deck[data-moving] > .deck-pane > .deck-scroll > .page-in { margin-top: var(--header-height); }
+
+.deck-pane[data-beside="after"], [dir="rtl"] .deck-pane[data-beside="before"] { transform: translate3d(100%, 0, 0); }
+.deck-pane[data-beside="before"], [dir="rtl"] .deck-pane[data-beside="after"] { transform: translate3d(-100%, 0, 0); }
+/* The bar of the page being left stays above the one arriving. */
+.deck[data-moving] > .deck-pane:not([data-beside]) { z-index: 1; }
+
+/* A picture of the page (view transitions) is of the page on screen only. */
+html:is([data-tab-motion], [data-profile-motion], [data-screen-motion], [data-space-motion], [data-welcome-motion]) .deck-pane[data-beside] { opacity: 0; }
+
+/* What follows the finger has no movement of its own meanwhile. */
+[data-held], [data-held] * { transition: none !important; }

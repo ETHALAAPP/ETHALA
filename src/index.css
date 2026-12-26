@@ -11,8 +11,8 @@
   --ease-drawer: cubic-bezier(.32, .72, 0, 1);   /* sheets */
   --ease-draw: cubic-bezier(.65, 0, .35, 1);     /* a line being drawn, two halves splitting */
   --motion-press: 150ms;
-  --motion-reveal: 190ms;
-  --motion-fade: 200ms;    /* a colour, an outline or an opacity changing in place */
+  --motion-change: 180ms;  /* a small thing changing where it stands: an icon, a word, a dot */
+  --motion-reveal: 200ms;  /* something opening on itself; a colour, an outline or an opacity */
   --motion-panel: 300ms;
   --motion-page: 360ms;
   --motion-sheet: 430ms;
@@ -152,7 +152,9 @@
     --rail-locked: var(--input);
     --shadow: 0 0% 0%;                  /* shadows and scrims are black */
 
-    --radius: 0.875rem;                 /* 14px — see the scale in tailwind.config.ts */
+    --radius: 0.875rem;                 /* 14px: a field — see the scale in tailwind.config.ts */
+    --corner-card: 1.5rem;              /* 24px: a card */
+    --corner-sheet: 2rem;               /* 32px: a sheet, a map, a large panel */
   }
 
   [data-space="owner"] { --background: var(--owner-ground); }
@@ -274,7 +276,7 @@
 :root {
   --symbol-weight: 1.75;
   --symbol-medium: 2.1;
-  --motion-symbol: 180ms;
+  --motion-symbol: var(--motion-change);
   --ease-symbol: cubic-bezier(.2, .75, .2, 1);
 }
 :where(svg.lucide[stroke-width="2"]) { stroke-width: var(--symbol-weight); }
@@ -387,50 +389,66 @@
     to { opacity: 1; transform: none; }
   }
   body { overflow-x: clip; }
-  .flow-steps { --form-width: 560px; }
-  .flow-steps.flow-wide { --form-width: 720px; }
-  .flow-steps .step-row {
-    display: grid;
-    grid-template-columns: 1fr minmax(0, var(--form-width)) 1fr;
-    column-gap: 12px;
-    max-width: none;
-    padding-inline: clamp(16px, min(15.5%, (100% - var(--form-width)) / 2 - 56px), 50%);
-  }
-  .flow-steps .step-row > :last-child { justify-self: end; }
-  .flow-steps .step-actions {
-    flex-direction: row-reverse;
-    flex-wrap: wrap;
+  /* A step's actions: the main one at the end of the column, never outside
+     it; what goes with it stands before it. On a phone one action takes the
+     width, two share the row or take one each. */
+  .step-actions {
+    display: flex;
+    flex-flow: row-reverse wrap;
     align-items: center;
     justify-content: flex-start;
+    gap: .625rem;
   }
-  .flow-steps .step-actions > :is(button,a) { width: auto; flex-shrink: 0; max-width: 100%; }
-  .flow-steps .step-actions > :first-child:is(button,a) { min-width: min(190px, 100%); }
-  @media (max-width: 639px) {
-    /* Two actions share the row, or take one each: never a ragged column. */
-    .flow-steps .step-actions:has(> :nth-child(2)) > :is(button,a) { min-width: 0; flex: 1 1 auto; }
+  .step-actions > * { max-width: 100%; }
+  @media (max-width: 639.98px) {
+    .step-actions > :is(button, a) { flex: 1 1 auto; }
   }
-  @media (min-width: 1024px) {
-    .flow-steps:not(.flow-wide) .step-actions { margin-inline-end: -206px; }
+  @media (min-width: 640px) {
+    .step-actions > :first-child:is(button, a) { min-width: min(12rem, 100%); }
   }
-  @media (min-width: 1196px) {
-    .flow-steps.flow-wide .step-actions { margin-inline-end: -206px; }
+
+  /* THE ACTION BAR — what a screen pins at its bottom edge. It stands in the
+     page's flow, so the content always ends above it, and it is painted with
+     the space's own ground and zellige: nothing shows through or prints over
+     it, and at rest it cannot be seen at all. On a screen too short to spare
+     the room (a phone held sideways) it is simply the end of the page. */
+  .action-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 30;
+    isolation: isolate;
+    background-color: hsl(var(--background));
   }
-  @media (max-width: 727px) {
-    .flow-steps .step-row:has([role=progressbar]) {
-      grid-template-columns: 1fr 1fr;
-      height: auto;
-      grid-template-rows: 56px 6px;
-      padding-inline: 1rem;
-      padding-bottom: 10px;
-    }
-    .flow-steps .step-row > [role=progressbar] {
-      grid-area: 2 / 1 / 3 / -1;
-      max-width: var(--form-width);
-    }
-    .flow-steps .step-row:has([role=progressbar]) > :last-child { grid-area: 1 / 2; }
+  .action-bar::before,
+  .workspace-tabs::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-repeat: repeat;
+    background-size: var(--zellige-size) var(--zellige-size);
+    background-position: 0 0;
+    background-attachment: fixed;
+    opacity: var(--zellige-opacity);
   }
-  @media (min-width: 640px) and (max-width: 727px) {
-    .flow-steps .step-row:has([role=progressbar]) { padding-inline: 1.5rem; }
+  [data-space="owner"] :is(.action-bar, .workspace-tabs)::before { background-image: var(--zellige-owner); }
+  [data-space="sitter"] :is(.action-bar, .workspace-tabs)::before { background-image: var(--zellige-sitter); }
+  /* iOS scrolls a « fixed » background: a pattern out of step would show. */
+  @supports (-webkit-touch-callout: none) {
+    .action-bar::before { display: none; }
+  }
+  .action-bar::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 100%;
+    height: 1.25rem;
+    pointer-events: none;
+    background: linear-gradient(to top, hsl(var(--background)), hsl(var(--background) / 0));
+  }
+  @media (max-height: 499.98px) {
+    .action-bar { position: static; }
+    .action-bar::after { display: none; }
   }
 
   /* Direction multiplier for transform-driven indicators (the tab bar's
@@ -448,7 +466,10 @@
      a 96px dead gap under focus scrolling on every screen that pins nothing.
      Both the flow shell and the sitter profile use this hook. */
   html:has(.has-pinned-action) {
-    scroll-padding-bottom: 6rem;
+    scroll-padding-bottom: 7rem;
+  }
+  @media (max-height: 499.98px) {
+    html:has(.has-pinned-action) { scroll-padding-bottom: 1rem; }
   }
 
   /* Same rule for a bar that is pinned only below a breakpoint. `:has()`
@@ -486,14 +507,12 @@
   .workspace-bar { bottom: max(.5rem, env(safe-area-inset-bottom)); }
   /* Its selection is deep green; a count on it keeps a white ring. */
 
-  /* WORKSPACE CHROME (ETHALA 1.6) — a top bar (`chrome-bar`) or a pinned
-     bottom dock (`chrome-dock`) is a transparent row: no full-width surface,
-     band or shadow, so the ground and its zellige stay continuous. The row
-     itself lets pointer input through to the page; only the controls it
-     holds take it. */
-  .chrome-bar, .chrome-dock { pointer-events: none; background: none; }
-  .chrome-bar :is(a, button, input, textarea, select, label, ul, [role], [tabindex]),
-  .chrome-dock :is(a, button, input, textarea, select, label, form, [role], [tabindex]) { pointer-events: auto; }
+  /* WORKSPACE CHROME (ETHALA 1.6) — a top bar (`chrome-bar`) is a transparent
+     row: no full-width surface, band or shadow, so the ground and its zellige
+     stay continuous. The row itself lets pointer input through to the page;
+     only the controls it holds take it. */
+  .chrome-bar { pointer-events: none; background: none; }
+  .chrome-bar :is(a, button, input, textarea, select, label, ul, [role], [tabindex]) { pointer-events: auto; }
   html:has(.workspace-shell) { scroll-padding-top: 4.5rem; }
   /* A sheet, drawer or dialog never moves the page under it. The scrollbar's
      room is always reserved, so the scroll lock must not compensate for it a
@@ -506,9 +525,9 @@
   html:has([data-scrim][data-state="open"]) {
     background-color: color-mix(in srgb, hsl(var(--foreground)) 40%, hsl(var(--background)));
   }
-  html:has(.workspace-tabs) { scroll-padding-top: 7.75rem; }
+  html:has(.workspace-tabs:not([data-beside] *)) { scroll-padding-top: 7.75rem; }
   @media (min-width: 768px) {
-    html:has(.workspace-tabs) { scroll-padding-top: 8.625rem; }
+    html:has(.workspace-tabs:not([data-beside] *)) { scroll-padding-top: 8.625rem; }
   }
   /* Reserve the 52px control and its insets. A transformed page would
      otherwise become the containing block for the fixed bar on arrival. */
@@ -534,6 +553,36 @@
   }
   .seg-indicator[data-instant] { transition: none; }
   .seg-icon { display: none; }
+  .seg-carried { display: none; }
+
+  /* The phone's bottom bar: its capsule, and the white icons it carries. The
+     capsule moves by its own width, the icons back by as much: together they
+     stand still, and only the window over them travels. */
+  .nav-capsule {
+    position: absolute;
+    inset-block: .375rem;
+    inset-inline-start: .375rem;
+    z-index: 1;
+    width: calc((100% - .75rem) / var(--nav-count));
+    overflow: hidden;
+    border-radius: 9999px;
+    pointer-events: none;
+    color: hsl(var(--primary-foreground));
+    background: hsl(var(--primary));
+    transform: translateX(calc(var(--nav-pos) * 100% * var(--nav-dir, 1)));
+  }
+  .nav-capsule-icons {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: calc(100% * var(--nav-count));
+    display: flex;
+    transform: translateX(calc(var(--nav-pos) * -100% / var(--nav-count) * var(--nav-dir, 1)));
+  }
+  .nav-capsule-icons > span { display: grid; flex: 1; place-items: center; }
+  .nav-capsule, .nav-capsule-icons { transition: transform var(--motion-panel) var(--ease-move); }
+  @media (prefers-reduced-motion: reduce) { .nav-capsule, .nav-capsule-icons { transition: none; } }
+  .reduce-motion :is(.nav-capsule, .nav-capsule-icons) { transition: none; }
 
   /* THE HEADER (navigation 2026). Phone: the transparent chrome row (Back,
      the bell). From md: one continuous bar across the screen — white at
@@ -581,9 +630,9 @@
     background: hsl(var(--highlight));
     width: var(--u-w);
     transform: translateX(var(--u-x));
-    transition: transform var(--motion-panel) var(--ease-move), width var(--motion-panel) var(--ease-move), opacity var(--motion-fade) ease-out;
+    transition: transform var(--motion-panel) var(--ease-move), width var(--motion-panel) var(--ease-move), opacity var(--motion-reveal) ease-out;
   }
-  .header-underline[data-instant] { transition: opacity var(--motion-fade) ease-out; }
+  .header-underline[data-instant] { transition: opacity var(--motion-reveal) ease-out; }
   .header-underline[data-hidden] { opacity: 0; }
 
   /* The space's signature: its pictogram, and a quiet label on hover. */
@@ -601,7 +650,7 @@
     opacity: 0;
     transform: translateY(-2px);
     pointer-events: none;
-    transition: opacity 150ms ease-out, transform 150ms ease-out;
+    transition: opacity var(--motion-press) ease-out, transform var(--motion-press) ease-out;
   }
   .space-signature:hover .space-tip {
     opacity: 1;
@@ -632,14 +681,14 @@
     background-color: hsl(var(--foreground) / 0);
     -webkit-backdrop-filter: blur(0px);
     backdrop-filter: blur(0px);
-    transition: backdrop-filter 260ms ease-out, -webkit-backdrop-filter 260ms ease-out, background-color 260ms ease-out,
-      clip-path 320ms cubic-bezier(.55, 0, .3, 1);
+    transition: backdrop-filter var(--motion-panel) ease-out, -webkit-backdrop-filter var(--motion-panel) ease-out, background-color var(--motion-panel) ease-out,
+      clip-path var(--motion-panel) var(--ease-move);
   }
   .notif-scrim[data-shown] {
     background-color: hsl(var(--foreground) / .14);
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
-    transition-duration: 380ms, 380ms, 380ms, 440ms;
+    transition-duration: var(--motion-panel), var(--motion-panel), var(--motion-panel), var(--motion-sheet);
     transition-timing-function: ease-out, ease-out, ease-out, var(--ease-move);
   }
   /* The map being picked on (« Choisir sur la carte »): the pins step back,
@@ -655,12 +704,12 @@
   /* The map's column is sticky, so it is a layer of its own: it is the one
      that rises (it holds nothing else visible on desktop). */
   .explore-map-column:has(.map-frame[data-map-lift]) { z-index: 72; }
-  .map-frame[data-map-lift="on"] { animation: map-unblur 440ms var(--ease-move) 40ms backwards; }
-  .map-frame[data-map-lift="off"] { animation: map-reblur 320ms cubic-bezier(.55, 0, .3, 1) forwards; }
+  .map-frame[data-map-lift="on"] { animation: map-unblur var(--motion-sheet) var(--ease-move) backwards; }
+  .map-frame[data-map-lift="off"] { animation: map-reblur var(--motion-panel) var(--ease-move) forwards; }
   @keyframes map-unblur { from { filter: blur(10px) brightness(.9); } }
   @keyframes map-reblur { to { filter: blur(10px) brightness(.9); } }
   .map-frame[data-picking] .maplibregl-canvas { cursor: crosshair; }
-  .map-pick-mark { animation: map-pick-land 260ms var(--ease-move); }
+  .map-pick-mark { animation: map-pick-land var(--motion-reveal) var(--ease-move); }
   .map-pick-bar { animation: map-pick-bar-in var(--motion-panel) var(--ease-move); }
   @keyframes map-pick-bar-in {
     from { opacity: 0; translate: 0 6px; }
@@ -681,12 +730,12 @@
     transform-origin: var(--origin, 100% 0);
     transform: scale(.12);
     filter: drop-shadow(0 10px 28px hsl(var(--shadow) / 0));
-    transition: filter 300ms ease-out, transform 320ms cubic-bezier(.55, 0, .3, 1);
+    transition: filter var(--motion-panel) ease-out, transform var(--motion-panel) var(--ease-move);
   }
   .notif-frame[data-shown] {
     transform: none;
     filter: drop-shadow(0 18px 40px hsl(var(--shadow) / .24));
-    transition: filter 300ms ease-out, transform 440ms var(--ease-move) 40ms;
+    transition: filter var(--motion-panel) ease-out, transform var(--motion-sheet) var(--ease-move);
   }
   .notif-panel {
     display: flex;
@@ -695,12 +744,12 @@
     max-height: inherit;
     overflow: hidden;
     background: hsl(var(--card));
-    border-radius: 1.5rem;
+    border-radius: var(--corner-card);
     /* Closed: a point under the bell's centre — nothing is left to see, so
        no disc lingers there before the panel is gone. */
     clip-path: inset(0 calc(var(--bell) / 2) 100% calc(100% - var(--bell) / 2) round 0);
     opacity: 0;
-    transition: clip-path 320ms cubic-bezier(.55, 0, .3, 1), opacity 120ms ease-out 200ms;
+    transition: clip-path var(--motion-panel) var(--ease-move), opacity var(--motion-press) ease-out var(--motion-press);
   }
   .notif-panel[data-side="left"] {
     clip-path: inset(0 calc(100% - var(--bell) / 2) 100% calc(var(--bell) / 2) round 0);
@@ -709,18 +758,16 @@
   .notif-panel[data-shown][data-side="left"] {
     clip-path: inset(0 0 0 0 round 1.5rem);
     opacity: 1;
-    transition: clip-path 440ms var(--ease-move) 40ms, opacity 120ms ease-out 40ms;
+    transition: clip-path var(--motion-sheet) var(--ease-move), opacity var(--motion-press) ease-out;
   }
   .notif-panel:focus { outline: none; }
   .notif-panel:focus-visible { box-shadow: inset 0 0 0 3px hsl(var(--ring)); }
-  .notif-content { opacity: 0; transition: opacity 100ms ease-out; }
   /* The bell gives the list out as it leaves, and swallows it as it comes
      back (two names, so a quick reversal restarts the pulse). */
-  .notif-bell[data-pulse="out"] { animation: notif-gulp-out 260ms var(--ease-move); }
-  .notif-bell[data-pulse="in"] { animation: notif-gulp 260ms var(--ease-move) 170ms; }
+  .notif-bell[data-pulse="out"] { animation: notif-gulp-out var(--motion-panel) var(--ease-move); }
+  .notif-bell[data-pulse="in"] { animation: notif-gulp var(--motion-panel) var(--ease-move) var(--motion-press); }
   @keyframes notif-gulp-out { 40% { transform: scale(1.12); } }
   @keyframes notif-gulp { 50% { transform: scale(1.12); } }
-  .notif-panel[data-shown] .notif-content { opacity: 1; transition: opacity 220ms ease-out 120ms; }
   @media (prefers-reduced-motion: reduce) {
     .notif-frame, .notif-frame[data-shown] { transform: none; }
     .notif-bell[data-pulse] { animation: none; }
@@ -745,10 +792,13 @@
   }
   .workspace-tabs > :is([role="tablist"], a) { width: 100%; }
   @media (max-width: 767.98px) {
-    /* One width for every icon bar (two views or three), so moving between
-       Accueil and Demandes keeps the pill still and only its icons change
-       (their crossfade: profile-motion.css, `tab-subnav`). */
-    .workspace-tabs:has(> [data-icons]) { width: min(100% - 2rem, 15rem); }
+    .workspace-tabs::before { content: none; }
+    /* Icons alone, never a name: one width for every bar (two views or
+       three), and the same room kept on either side — Back at the start, one
+       round action at the end (« + », « Filtres »). Moving between Accueil
+       and Demandes keeps the pill still and only its icons change (their
+       crossfade: profile-motion.css, `tab-subnav`). */
+    .workspace-tabs:has(> [data-icons]) { width: min(100% - 9rem, 15rem); }
     .workspace-tabs [data-icons] { grid-auto-columns: minmax(0, 1fr); }
     .workspace-tabs [data-icons] [role="tab"] { padding-inline: 0; }
     .workspace-tabs [data-icons] .seg-label {
@@ -757,16 +807,33 @@
     }
     .workspace-tabs [data-icons] .seg-icon { display: block; }
     .workspace-tabs [data-icons] [data-seg-count] {
-      position: absolute; top: .3125rem; inset-inline-end: .3125rem;
+      position: absolute; top: .25rem; inset-inline-start: calc(50% + .25rem);
       height: 1.125rem; min-width: 1.125rem; padding-inline: .25rem;
       font-size: .6875rem; line-height: 1;
       box-shadow: 0 0 0 2px hsl(var(--card));
     }
-    /* The phone's selection: deep green, the icon white on it. */
-    .workspace-tabs .seg-indicator { background: hsl(var(--primary)); }
+    /* The phone's selection: a deep green capsule over the icons, carrying
+       their solid white ones; it shows the one it stands on (`Segmented`). */
+    .workspace-tabs .seg-indicator { z-index: 1; overflow: hidden; pointer-events: none; background: hsl(var(--primary)); }
     .workspace-tabs [role="tab"],
-    .workspace-tabs [role="tab"]:hover { color: hsl(var(--primary)); }
-    .workspace-tabs [role="tab"][aria-selected="true"] { color: hsl(var(--primary-foreground)); }
+    .workspace-tabs [role="tab"]:is(:hover, [aria-selected="true"]) { color: hsl(var(--primary)); }
+    .workspace-tabs .seg-carried {
+      position: absolute; inset-block: 0; left: 0;
+      width: calc(var(--seg-w) * var(--seg-n)); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+      color: hsl(var(--primary-foreground));
+      transform: translateX(calc(.25rem - var(--seg-x)));
+      transition: inherit;
+    }
+    .workspace-tabs .seg-carried > span { position: relative; display: grid; place-items: center; }
+    /* The row's one action: a 48px circle on the pill's centre line, at the
+       same place whatever the view. */
+    .page-in:has(.workspace-tabs) .explore-tools [data-filters-trigger] {
+      position: fixed;
+      top: calc(var(--header-height) + .375rem);
+      inset-inline-end: 1rem;
+      width: 3rem;
+      height: 3rem;
+    }
   }
   @media (min-width: 768px) {
     .workspace-tabs {
@@ -780,19 +847,6 @@
       background-color: hsl(var(--background));
       transition: background-color var(--motion-panel) ease;
     }
-    .workspace-tabs::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      background-repeat: repeat;
-      background-size: var(--zellige-size) var(--zellige-size);
-      background-position: 0 0;
-      background-attachment: fixed;
-      opacity: var(--zellige-opacity);
-    }
-    [data-space="owner"] .workspace-tabs::before { background-image: var(--zellige-owner); }
-    [data-space="sitter"] .workspace-tabs::before { background-image: var(--zellige-sitter); }
     .workspace-tabs > :is([role="tablist"], a) { width: auto; }
     .workspace-tabs > [role="tablist"] {
       height: 100%;
@@ -810,7 +864,7 @@
       font-size: .9375rem;
       background: none;
       color: hsl(var(--primary) / .72);
-      transition: color var(--motion-fade) ease-out;
+      transition: color var(--motion-reveal) ease-out;
     }
     .workspace-tabs [role="tab"]:hover,
     .workspace-tabs [role="tab"][aria-selected="true"] { color: hsl(var(--primary)); }
@@ -826,6 +880,55 @@
       width: var(--seg-lw);
       transform: translateX(var(--seg-lx));
     }
+  }
+
+  /* A PHONE HELD SIDEWAYS (under 480px high) — one line for the header, the
+     screen's views (icons alone, as upright) and its tools: what is left is
+     for the content. */
+  @media (max-height: 479.98px) and (max-width: 767.98px) {
+    .workspace-tabs { margin-inline: 1rem auto; }
+    .workspace-tabs:has(> [data-icons]) { width: 11rem; }
+    .page-in:has(.workspace-tabs) .explore-tools {
+      top: var(--header-height);
+      z-index: 31;
+      margin-top: calc(-1 * var(--tabs-height));
+      margin-inline: 12.5rem 4.5rem;
+      padding-inline: 0;
+    }
+  }
+  @media (max-height: 479.98px) and (min-width: 768px) and (max-width: 1023.98px) {
+    .workspace-shell { --header-height: 3.25rem; }
+    .page-in:has(.workspace-tabs) { --tabs-height: 0px; }
+    .app-header > div { height: 3.25rem; }
+    .workspace-shell:has(:is(.workspace-tabs, .explore-tools):not([data-beside] *)) .app-header {
+      & > div { grid-template-columns: auto auto minmax(0, 1fr); }
+      & .header-start > a { display: none; }
+      & [data-tab-label] { display: none; }
+      & nav a { padding-inline: .5rem; }
+    }
+    .workspace-tabs {
+      z-index: 41;
+      top: 0;
+      height: 3.25rem;
+      inset-inline: 15rem auto;
+      background: none;
+    }
+    .workspace-tabs::before { content: none; }
+    .workspace-tabs > [role="tablist"] { gap: 1rem; }
+    .workspace-tabs [role="tab"] { min-width: 2.75rem; }
+    .workspace-tabs .seg-label {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip-path: inset(50%); white-space: nowrap;
+    }
+    .workspace-shell .explore-tools {
+      position: fixed;
+      z-index: 41;
+      top: 0;
+      inset-inline-end: 7rem;
+      margin: 0;
+      padding: .25rem 0;
+    }
+    .workspace-shell .animal-master > .animal-add.animal-add { top: .25rem; inset-inline-end: 7rem; z-index: 41; }
   }
 
   /* The sitter profile's pinned price-and-action bar, which exists below lg
@@ -862,22 +965,22 @@
     overflow: clip;
     block-size: 0;
     opacity: 0;
-    transition: block-size var(--motion-panel) var(--ease-move), opacity var(--motion-fade) ease-out, content-visibility var(--motion-panel) allow-discrete;
+    transition: block-size var(--motion-panel) var(--ease-move), opacity var(--motion-reveal) ease-out, content-visibility var(--motion-panel) allow-discrete;
   }
   details[open]::details-content { block-size: auto; opacity: 1; }
 }
 .detail-reveal {
   display: grid;
   grid-template-rows: 1fr;
-  transition: grid-template-rows var(--motion-panel) var(--ease-move), opacity var(--motion-fade) ease-out, visibility 0s;
+  transition: grid-template-rows var(--motion-panel) var(--ease-move), opacity var(--motion-reveal) ease-out, visibility 0s;
 }
 .detail-reveal[aria-hidden="true"] {
   grid-template-rows: 0fr;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition-duration: var(--motion-fade), var(--motion-press), 0s;
-  transition-delay: 0s, 0s, var(--motion-fade);
+  transition-duration: var(--motion-reveal), var(--motion-press), 0s;
+  transition-delay: 0s, 0s, var(--motion-reveal);
 }
 
 .expanding-button {
@@ -952,17 +1055,17 @@ html.reduce-motion *::after {
    makes it scrollable, so every Arabic form with a radio group scrolled
    ~340px sideways at 390px. Mirroring the shift keeps it off the unreachable
    edge in both directions (Audit 1.3, RTL). */
-[dir="rtl"] input[aria-hidden="true"][style*="translateX(-100%)"] {
+[dir="rtl"] input[aria-hidden="true"]:is([type="checkbox"], [type="radio"]) {
   transform: translateX(100%) !important;
 }
 
-/* An incomplete step can explain missing answers without suggesting readiness. */
-.step-actions button:is([data-ready="false"], :disabled, [aria-disabled="true"]) {
-  background: hsl(var(--background));
+/* A main action that waits for an answer. It keeps its shape on the palette's
+   unavailable ground, and its words read (6.6:1): pressing it says what is
+   missing. One that cannot be pressed at all is `disabled` (button.tsx). */
+button:is([data-ready="false"], [data-waiting][aria-disabled="true"]) {
+  background: hsl(var(--disabled));
   color: hsl(var(--muted-foreground));
-  /* Still the step's main action: its outline stays while it waits. */
-  box-shadow: inset 0 0 0 1.5px hsl(var(--border));
-  opacity: 1;
+  box-shadow: inset 0 0 0 1px hsl(var(--input) / .4);
 }
 input[data-valid="true"]:not(:focus) {
   border-color: hsl(var(--primary) / .55);

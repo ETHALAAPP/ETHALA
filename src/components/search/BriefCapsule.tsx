@@ -88,7 +88,7 @@ export default function BriefCapsule({
         <SliderHorizontal3 className="size-4" />
         <span className="hidden min-[360px]:inline">{actionText}</span>
         {count > 0 && (
-          <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+          <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
             {count}
           </span>
         )}
