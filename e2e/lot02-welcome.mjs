@@ -339,7 +339,8 @@ for (const [lang, width, height] of [["fr", 1440, 960], ["fr", 390, 844], ["ar",
   check("Scrolling back restores the same progress", Math.abs(reverse.cards[0] - partial.cards[0]) < .01);
   const restored = await sample(0);
   check("Top restores the original hero", restored.hero === 1 && restored.parallax === 0 && restored.cards[0] === 0);
-  check("Only confiance is highlighted", (await page.locator("h1 mark").textContent()) === "confiance");
+  // Updated in ETHALA 2.0: the full stop wears the same yellow (the owner's choice).
+  check("Only confiance and its full stop are highlighted", (await page.locator("h1 mark").textContent()) === "confiance.");
   await page.locator("header button").focus();
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");

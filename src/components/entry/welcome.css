@@ -133,8 +133,8 @@
   font-weight: 600;
   letter-spacing: -.048em;
 }
-/* The owner's choice: this one word wears the yellow of the logo, by day and
-   by night. Everywhere else golden words stay in Dark Amber, which reads. */
+/* The owner's choice: this one word and its full stop wear the yellow of the
+   logo, by day and by night. Everywhere else golden words stay in Dark Amber, which reads. */
 .welcome mark {
   color: hsl(var(--highlight));
   background: none;

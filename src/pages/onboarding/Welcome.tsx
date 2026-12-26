@@ -46,8 +46,9 @@ export default function Welcome() {
   if (signedIn) return <Navigate to={afterSignInPath(state)} replace />;
 
   const choices = { owner: entryChoicePath(state, "owner"), sitter: entryChoicePath(state, "sitter") };
-  const highlight = t("entry.highlight");
-  const [before, after] = t("entry.titleRest").split(highlight);
+  /* The word and what closes the sentence after it, in one colour. */
+  const rest = t("entry.titleRest");
+  const at = rest.indexOf(t("entry.highlight"));
 
   function showJourneys() {
     const section = document.getElementById("journeys");
@@ -82,7 +83,7 @@ export default function Welcome() {
             <div>
               <h1 ref={heading} id="entry-title" tabIndex={-1} className="focus:outline-none">
                 <span>{t("entry.titleLead")}</span>{" "}
-                <span>{before}{after !== undefined && <mark>{highlight}</mark>}{after}</span>
+                <span>{at < 0 ? rest : <>{rest.slice(0, at)}<mark>{rest.slice(at)}</mark></>}</span>
               </h1>
               <p>{t("entry.welcomeIntro")}</p>
             </div>

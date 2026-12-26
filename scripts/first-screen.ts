@@ -102,7 +102,7 @@ export function firstScreen(): Plugin {
         };
         const words = Object.fromEntries(LANGUAGES.map((l) => {
           const { common, entry } = JSON.parse(readFileSync(`src/locales/${l}.json`, "utf8"));
-          return [l, { name: common.appName, lead: entry.titleLead, rest: entry.titleRest.replace(entry.highlight, `<mark>${entry.highlight}</mark>`), intro: entry.welcomeIntro }];
+          return [l, { name: common.appName, lead: entry.titleLead, rest: entry.titleRest.replace(new RegExp(`${entry.highlight}.*`), "<mark>$&</mark>"), intro: entry.welcomeIntro }];
         }));
         const set = (stem: string, widths: number[]) => widths.map((w) => `${asset(`${stem}-${w}.webp`)} ${w}w`).join(", ");
         const art = {
