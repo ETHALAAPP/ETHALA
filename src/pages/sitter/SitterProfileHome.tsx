@@ -1,7 +1,7 @@
-import { useEffect, useRef } from "react";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useOutlet, type Location } from "react-router-dom";
 import { Check, ChevronDown } from "lucide-react";
 
 import { ChevronForward } from "@/components/icons/symbols";
@@ -10,8 +10,12 @@ import BackButton from "@/components/shared/BackButton";
 import { ACTION_LINK } from "@/components/shared/link-styles";
 import { LIST_GROUP, REGISTER_ROW } from "@/components/shared/register";
 import { Rail, type RailStep } from "@/components/shared/Rail";
+import { PanelFlow } from "@/components/shared/panel-flow";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
+import SidePanel from "@/components/shared/SidePanel";
+import SitterPath from "@/components/sitter/SitterPath";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   ADMISSION_STEPS,
   APPLY,
@@ -31,14 +35,17 @@ import {
 } from "@/data/admission";
 import { sitterVisibility } from "@/data/navigation";
 import { publicationFlags } from "@/data/repository";
-import { FROM_DASHBOARD } from "@/data/sitter-sections";
+import { FROM_DASHBOARD, SITTER_DASHBOARD, cameFromDashboard } from "@/data/sitter-sections";
 import { useAction } from "@/hooks/use-action";
 import { useAppLocale } from "@/hooks/use-locale";
+import { useIsWide } from "@/hooks/use-mobile";
 import { GUIDED } from "@/hooks/use-return-to-dashboard";
+import { StillScreen } from "@/lib/still-screen";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
 import { formatDate, toISODate, today } from "@/utils/dates";
 import type { AppLocale } from "@/i18n";
+import SitterPreview from "./SitterPreview";
 
 /**
  * « Mon profil pet-sitter » — the sitter's application and public profile.
@@ -50,6 +57,12 @@ import type { AppLocale } from "@/i18n";
  * draws each list as a rail whose screens are always visible (SIT-008) and
  * brings the sitter back to the row they left from (SIT-009).
  *
+ * ETHALA 2.0: divided like « Mes animaux ». This page holds every address of
+ * the profile and the application (App.tsx): a section opens beside the list
+ * — in a sheet over it on a phone — and the list stays. On a wide screen the
+ * panel is never empty: with nothing open it shows the public profile, so a
+ * saved section is answered by what owners will see of it.
+ *
  * No review time is promised anywhere, because none can be. Completeness is
  * administrative (§118): it says what is answered, never how good or how
  * safe a sitter is.
@@ -57,15 +70,107 @@ import type { AppLocale } from "@/i18n";
 
 type Sub = { id: string; path: string; done: boolean };
 
+const PREVIEW_PATH = "/sitter/preview";
+
+/** The row each address belongs to, for the panel's name and the row's mark. */
+const ROW_OF: Record<string, string> = {
+  [APPLY.identity]: "identity",
+  [APPLY.contact]: "contact",
+  [APPLY.area]: "area",
+  [APPLY.about]: "presentation",
+  [APPLY.animals]: "animals",
+  [APPLY.services]: "services",
+  [APPLY.experience]: "experience",
+  [APPLY.professional]: "professional",
+  [APPLY.housing]: "housing",
+  [APPLY.care]: "care",
+  [APPLY.limits]: "limits",
+  [APPLY.availability]: "availability",
+  [APPLY.quiz]: "quiz",
+  [APPLY.documents]: "documents",
+};
+
+/** Where the public profile shows what a section holds. */
+const SHOWN_AT: Record<string, string> = {
+  services: "profile-services",
+  animals: "profile-compatibility",
+  limits: "profile-compatibility",
+  housing: "profile-compatibility",
+  care: "profile-compatibility",
+  availability: "profile-availability",
+  experience: "profile-about",
+  professional: "profile-about",
+};
+
+const historyIdx = () => (window.history.state as { idx?: number } | null)?.idx ?? 0;
+
+/** The panel's contents hold no navigation of their own (`FlowScreen`). */
+const IN_PANEL = {};
+
 export default function SitterProfileHome() {
   const { t } = useTranslation();
   const lng = useAppLocale();
   const { state } = useDemo();
   const heading = useRef<HTMLHeadingElement>(null);
   const action = useAction((s) => s.sitter?.application ?? null);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const wide = useIsWide();
+  const outlet = useOutlet();
+  const panel = useRef<HTMLElement>(null);
 
-  useEffect(() => {
+  /* The section open, by its address. On a wide screen the preview is what
+     the panel shows by itself. */
+  const pathname = location.pathname.replace(/\/+$/, "");
+  const section = pathname === SITTER_DASHBOARD || (wide && pathname === PREVIEW_PATH) ? null : pathname;
+  /* What a sheet held stays in it, still, while it slides away. */
+  const last = useRef<Location | null>(null);
+  if (section) last.current = location;
+
+  const focusBack = useCallback(() => {
     if (!restoreRow()) heading.current?.focus({ preventScroll: true });
+  }, []);
+  const before = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    const from = before.current;
+    before.current = section;
+    if (section || from === null) return;
+    /* A closing sheet gives the focus back itself (`onCloseFocus`). */
+    if (from === undefined || wide) focusBack();
+  }, [section, wide, focusBack]);
+
+  /* Closing returns to this page where it was opened from, however many
+     sections were passed through since; the list's own entry is remembered. */
+  const home = useRef<number | null>(null);
+  useEffect(() => {
+    if (!section) home.current = historyIdx();
+  }, [section, location.key]);
+  const close = () => {
+    const back = home.current === null ? 0 : home.current - historyIdx();
+    if (back < 0) navigate(back);
+    else navigate(SITTER_DASHBOARD, { replace: true });
+  };
+
+  /* A section starts at its top; the profile stands at what was just seen to. */
+  useLayoutEffect(() => {
+    const node = panel.current;
+    if (!node) return;
+    const row = last.current && ROW_OF[last.current.pathname];
+    const shown = !section && row && SHOWN_AT[row] ? node.querySelector<HTMLElement>("#" + SHOWN_AT[row]) : null;
+    node.scrollTop = shown ? shown.getBoundingClientRect().top - node.getBoundingClientRect().top - 32 : 0;
+  }, [section, wide]);
+
+  /* The sections' code, once the list is there. */
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      void import("./SitterBuilder");
+      void import("./SitterSections");
+      void import("./apply/ApplyGeneral");
+      void import("./apply/ApplyQuiz");
+      void import("./apply/ApplyDocuments");
+      void import("./apply/ApplySubmit");
+    }, 600);
+    return () => window.clearTimeout(id);
   }, []);
 
   const workspace = state.sitter;
@@ -85,6 +190,10 @@ export default function SitterProfileHome() {
   const approved = app.status === "approved";
   /* An application until it is approved, then the profile Compte names. */
   const title = t(approved ? "account.sitterProfile.title" : "admission.hub.title");
+  const row = ROW_OF[(section ?? last.current?.pathname) || ""];
+  const panelTitle = wide && !section ? t("admission.hub.preview")
+    : row ? t(`admission.row.${row}.label`)
+    : pathname === PREVIEW_PATH ? t("admission.hub.preview") : t("admission.submit.title");
   const editable = stage === "preparing" || stage === "correction" || stage === "rejected";
   const correctionSections = app.status === "correction" ? (app.correction?.sections ?? []) : [];
 
@@ -128,6 +237,14 @@ export default function SitterProfileHome() {
       { id: "availability", path: APPLY.availability, done: pubOk("availability") },
     ],
   };
+  /* From one section to another the list keeps its place in the history. */
+  const link: RowLink = {
+    current: section ?? (wide ? PREVIEW_PATH : null),
+    replace: section !== null,
+    state: !section || cameFromDashboard(location.state) ? FROM_DASHBOARD : null,
+  };
+  const showsProfile = approved || stage === "pending" || stage === "correction";
+
   const profileSteps = (
     <section aria-labelledby="pub-steps" className="mt-8">
       <h2 id="pub-steps" className="text-title font-semibold text-foreground">{t("admission.hub.publicProfile")}</h2>
@@ -135,22 +252,24 @@ export default function SitterProfileHome() {
         {t(stage === "pending" ? "ethala14.profilePendingHint" : stage === "active" ? "admission.hub.publicProfileActiveHint" : "admission.hub.publicProfileHint")}
       </p>
       <div className="mt-3">
-        <StepList steps={PUBLICATION_STEPS} subs={publicationSubs} requirements={publication} flagged={flagged} />
+        <StepList link={link} steps={PUBLICATION_STEPS} subs={publicationSubs} requirements={publication} flagged={flagged} />
       </div>
-      {approved && <div className={`mt-3 ${LIST_GROUP}`}>
-        <Link to="/sitter/preview" state={FROM_DASHBOARD} className={REGISTER_ROW}>
+      <div className={`mt-3 ${LIST_GROUP}`}>
+        <Link to={PREVIEW_PATH} replace={link.replace} state={link.state} data-hub-row="preview" onClick={() => rememberRow("preview")}
+          aria-current={link.current === PREVIEW_PATH ? "true" : undefined} className={cn(REGISTER_ROW, "aria-[current]:bg-primary-soft")}>
           <span className="min-w-0">
             <span className="block font-medium text-foreground">{t("admission.hub.preview")}</span>
             <span className="mt-0.5 block text-sm text-muted-foreground">{t("admission.hub.previewHint")}</span>
           </span>
           <ChevronForward className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
         </Link>
-      </div>}
+      </div>
     </section>
   );
 
   const applicationList = (
     <StepList
+      link={link}
       steps={ADMISSION_STEPS}
       subs={admissionSubs}
       requirements={admission}
@@ -166,7 +285,9 @@ export default function SitterProfileHome() {
         </title>
         <meta name="robots" content="noindex" />
       </Helmet>
-      <div className="mx-auto max-w-[720px]">
+      <div className="split-view sitter-workspace lg:grid lg:grid-cols-12 lg:gap-x-8" data-open={section ? "" : undefined}
+        onKeyDown={(event) => { if (wide && section && !event.defaultPrevented && event.key === "Escape") close(); }}>
+      <div className="mx-auto min-w-0 max-w-[720px] lg:col-span-5 lg:mx-0 lg:max-w-none">
         <BackButton fallback={ACCOUNT_PATH} />
         <h1 ref={heading} tabIndex={-1} className="text-h1 font-semibold text-foreground focus:outline-none">
           {title}
@@ -218,7 +339,7 @@ export default function SitterProfileHome() {
             </ul>
           )}
 
-          <PrimaryAction next={next} guided={guided} onActivate={() => action.run({ type: "publishSitterProfile" })} />
+          <PrimaryAction next={next} guided={guided} replace={link.replace} onActivate={() => action.run({ type: "publishSitterProfile" })} />
           <SaveFeedback className="mt-3" save={action.save} onRetry={action.retry} />
         </section>
 
@@ -236,7 +357,7 @@ export default function SitterProfileHome() {
             </ul>
             <div className="mt-4 flex flex-wrap gap-3">
               <Button asChild>
-                <Link to={APPLY.submit} state={FROM_DASHBOARD}>
+                <Link to={APPLY.submit} replace={link.replace} state={link.state} data-hub-row="submit" onClick={() => rememberRow("submit")}>
                   {t("admission.next.submitChanges")}
                 </Link>
               </Button>
@@ -280,11 +401,62 @@ export default function SitterProfileHome() {
         {app.history.length > 0 && <History events={app.history} locale={lng} />}
 
       </div>
+
+      <SidePanel
+        wide={wide}
+        open={section !== null}
+        closable={section !== null}
+        tall={pathname !== PREVIEW_PATH}
+        title={panelTitle}
+        closeLabel={t("explore.sheet.close")}
+        onClose={close}
+        onCloseFocus={focusBack}
+        panelRef={panel}
+        className="sticky top-[calc(var(--header-height)+1rem)] self-start"
+      >
+        {(section ?? (wide ? null : last.current?.pathname)) === PREVIEW_PATH || (wide && !section && showsProfile) ? (
+          <SitterPreview />
+        ) : wide && !section ? (
+          <SitterPath stacked className="page-in min-h-full content-center pb-8" />
+        ) : (
+          <StillScreen at={section ? null : last.current}>
+            <PanelFlow.Provider value={IN_PANEL}>
+              <Suspense fallback={<SectionLoading />}>{outlet}</Suspense>
+            </PanelFlow.Provider>
+          </StillScreen>
+        )}
+      </SidePanel>
+      </div>
     </div>
   );
 }
 
 /* ------------------------------------------------------------- pieces */
+
+/** A section's code still on its way: nothing for a moment, then its shape. */
+function SectionLoading() {
+  const { t } = useTranslation();
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setVisible(true), 300);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return (
+    <div aria-busy="true" className="min-h-[60dvh] pt-2">
+      <p role="status" className="sr-only">{visible ? t("common.loading") : null}</p>
+      {visible && (
+        <div aria-hidden="true" className="animate-fade-in space-y-6">
+          <Skeleton className="h-8 w-3/5" />
+          <Skeleton className="h-4 w-4/5" />
+          {[0, 1, 2].map((row) => <Skeleton key={row} className="h-14 rounded-2xl" />)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** What every row's link shares: the address open, and how it is entered. */
+type RowLink = { current: string | null; replace: boolean; state: typeof FROM_DASHBOARD | null };
 
 function TeamMessage({ text, extra }: { text: string | null; extra: string | null }) {
   const { t } = useTranslation();
@@ -345,10 +517,12 @@ function StepMeter({
 function PrimaryAction({
   next,
   guided,
+  replace,
   onActivate,
 }: {
   next: ReturnType<typeof nextAction>;
   guided: string | null;
+  replace: boolean;
   onActivate: () => void;
 }) {
   const { t } = useTranslation();
@@ -361,7 +535,7 @@ function PrimaryAction({
     case "finishProfile":
       return wrap(
         <Button asChild size="lg" className="w-full sm:w-auto">
-          <Link to={guided ?? APPLY.submit} state={GUIDED}>
+          <Link to={guided ?? APPLY.submit} replace={replace} state={GUIDED} data-hub-row="next" onClick={() => rememberRow("next")}>
             {t(`admission.next.${next}`)}
             <ChevronForward className="size-4 rtl:-scale-x-100" aria-hidden="true" />
           </Link>
@@ -376,7 +550,7 @@ function PrimaryAction({
     case "wait":
       return wrap(
         <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
-          <Link to={APPLY.submit} state={FROM_DASHBOARD}>
+          <Link to={APPLY.submit} replace={replace} state={FROM_DASHBOARD} data-hub-row="next" onClick={() => rememberRow("next")}>
             {t("admission.next.wait")}
           </Link>
         </Button>,
@@ -411,7 +585,7 @@ function restoreRow(): boolean {
   const row = document.querySelector<HTMLElement>(`[data-hub-row="${CSS.escape(id)}"]`);
   if (!row) return false;
   row.focus({ preventScroll: true });
-  row.scrollIntoView({ block: "center" });
+  row.scrollIntoView({ block: "nearest" });
   return true;
 }
 
@@ -422,11 +596,13 @@ function restoreRow(): boolean {
  * hub focuses it). Every row says its state in words; the tick is extra.
  */
 function StepList<S extends AdmissionStep | PublicationStep>({
+  link,
   steps,
   subs,
   requirements,
   flagged,
 }: {
+  link: RowLink;
   steps: readonly S[];
   subs: Record<S, Sub[]>;
   requirements: readonly Requirement[];
@@ -457,11 +633,13 @@ function StepList<S extends AdmissionStep | PublicationStep>({
               <li key={sub.id}>
                 <Link
                   to={sub.path}
-                  state={FROM_DASHBOARD}
+                  replace={link.replace}
+                  state={link.state}
+                  aria-current={link.current === sub.path ? "true" : undefined}
                   data-hub-row={sub.id}
                   aria-label={`${t(`admission.row.${sub.id}.label`)} — ${sub.done ? t("sitterSections.answeredState") : t("admission.hub.toDo")}`}
                   onClick={() => rememberRow(sub.id)}
-                  className="group/row flex min-h-11 items-center gap-2.5 rounded-lg px-2 py-1.5 text-base text-foreground transition-colors duration-150 hover:bg-foreground/[0.05] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+                  className="group/row flex min-h-11 items-center gap-2.5 rounded-lg px-2 py-1.5 text-base text-foreground transition-colors duration-150 hover:bg-foreground/[0.05] aria-[current]:bg-primary-soft aria-[current]:font-medium aria-[current]:text-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
                 >
                   {sub.done ? (
                     <Check className="size-4 shrink-0 text-primary" strokeWidth={2.5} aria-hidden="true" />

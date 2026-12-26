@@ -18,7 +18,7 @@ export function PetField({ field, label, children }: { field: string; label: str
   useLayoutEffect(() => {
     if (!open || !row.current) return;
     const el = row.current;
-    const panel = el.closest<HTMLElement>("[data-animal-profile]");
+    const panel = el.closest<HTMLElement>("[data-side-panel]");
     if (!panel) return;
     const offset = el.getBoundingClientRect().top - panel.getBoundingClientRect().top;
     if (offset < 0 || offset > panel.clientHeight - 280) {

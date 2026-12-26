@@ -1,21 +1,23 @@
 import PrivateCare from "@/components/health/PrivateCare";
 import { SharedProof } from "@/components/health/ProofShare";
 import { sharedProofFor } from "@/data/care-access";
-import { DetailBack, DetailFrame, RequestSheet, SHEET_SECTION, TrackingPanel, type EmbeddedDetail } from "@/components/requests/RequestDetail";
+import { DecisionBar, DetailBack, DetailFrame, RequestSheet, SHEET_SECTION, TrackingPanel, type EmbeddedDetail } from "@/components/requests/RequestDetail";
 import { RelationHero } from "@/components/requests/RelationCard";
 import { usePetCaption } from "@/components/requests/relation-items";
 import { CareFacts } from "@/components/request/tracking";
+import { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
-import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
-import { CircleCheck } from "lucide-react";
+import { Link, Navigate, useParams } from "react-router-dom";
 
+import ProposalForm from "@/components/posts/ProposalForm";
 import { CompatLine } from "@/components/posts/post-ui";
 import { postStatusKey, proposalStatusKey, useNeedsText } from "@/components/posts/post-status";
 import ConfirmAction from "@/components/shared/ConfirmAction";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import { ENDING_ACTION } from "@/components/shared/link-styles";
 import StatusBadge from "@/components/shared/StatusBadge";
+import SuccessMark from "@/components/shared/SuccessMark";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -38,6 +40,8 @@ import { acceptsProposals, standingProposal } from "@/data/publications";
 import { findPost } from "@/data/repository";
 import { useAction } from "@/hooks/use-action";
 import { useAppLocale } from "@/hooks/use-locale";
+import { useIsWide } from "@/hooks/use-mobile";
+import { motionReduced } from "@/lib/motion";
 import { useDemo } from "@/state/demo/context";
 import { formatDate, toISODate, today } from "@/utils/dates";
 
@@ -48,7 +52,8 @@ import { formatDate, toISODate, today } from "@/utils/dates";
  * period, the approximate area, and how it fits the sitter's own
  * declarations, item by item.
  *
- * One action: « Proposer mes services », offered only when it can mean
+ * One action: « Proposer mes services », written in the panel beside the
+ * request and offered only when it can mean
  * something — a profile owners can find, an animal the sitter does not
  * exclude, a post still open, and no live proposal already (no duplicates).
  * Otherwise the screen says why. A pending proposal can be withdrawn.
@@ -58,7 +63,6 @@ export default function SitterPostDetail({ embedded }: { embedded?: EmbeddedDeta
   const locale = useAppLocale();
   const { id: routeId } = useParams();
   const id = embedded?.id ?? routeId;
-  const [params] = useSearchParams();
   const { state } = useDemo();
   const post = findPost(state, id);
   const needs = useNeedsText(post);
@@ -68,6 +72,34 @@ export default function SitterPostDetail({ embedded }: { embedded?: EmbeddedDeta
   const action = useAction((s) =>
     s.proposals.filter((p) => p.postId === id && p.sitterId === s.sitter?.profile.id).map((p) => [p.id, p.status]),
   );
+
+  /* Said once, where the form was: a proposal has just been sent. */
+  const [sent, setSent] = useState(false);
+  const receipt = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (sent) receipt.current?.focus({ preventScroll: true });
+  }, [sent]);
+
+  /* With no column beside the sheet the form comes after it: the bar at the
+     thumb leads there, and steps aside once it is on screen. */
+  const wide = useIsWide();
+  const layout = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  const [asked, setAsked] = useState(0);
+  const present = Boolean(post);
+  useEffect(() => {
+    const panel = layout.current?.querySelector(".request-tracking");
+    if (wide || !panel) return;
+    const observer = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), { rootMargin: "0px 0px -35% 0px" });
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, [wide, present, asked]);
+  useEffect(() => {
+    if (!asked) return;
+    const panel = layout.current?.querySelector(".request-tracking");
+    panel?.scrollIntoView({ block: "start", behavior: motionReduced() ? "auto" : "smooth" });
+    panel?.querySelector<HTMLElement>("[data-panel-heading]")?.focus({ preventScroll: true });
+  }, [asked]);
 
   if (!hasSession(state)) return <Navigate to={WELCOME_PATH} replace />;
   if (!state.sitter) return <Navigate to="/sitter/start" replace />;
@@ -100,21 +132,9 @@ export default function SitterPostDetail({ embedded }: { embedded?: EmbeddedDeta
         </title>
         <meta name="robots" content="noindex" />
       </Helmet>
-      <div className="booking-layout">
+      <div ref={layout} className="booking-layout">
         <DetailBack embedded={embedded} fallback={SITTER_HOME} />
         <RequestSheet id={post.id}>
-          {params.get("proposed") === "1" && mine?.status === "pending" && (
-            <div role="status" className="mb-5 flex items-start gap-3 rounded-2xl bg-card p-4 shadow-card">
-              <CircleCheck className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
-              <div>
-                <p className="font-semibold text-foreground">{t("postDetail.proposedTitle")}</p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {post.isDemoFixture ? t("postDetail.proposedExample") : t("postDetail.proposedOwn")}
-                </p>
-              </div>
-            </div>
-          )}
-
           <div className="mt-2 pb-7 md:pb-8">
             <RelationHero
               status={mine ? proposalStatusKey(mine, post) : postStatusKey(post)}
@@ -147,6 +167,7 @@ export default function SitterPostDetail({ embedded }: { embedded?: EmbeddedDeta
           )}
         </RequestSheet>
         <TrackingPanel
+          key={asked}
           title={t("postDetail.panelTitle")}
           initial={mine || canPropose ? 1 : 0}
           footer={<SaveFeedback className="mt-6" save={action.save} onRetry={action.retry} />}
@@ -198,9 +219,20 @@ export default function SitterPostDetail({ embedded }: { embedded?: EmbeddedDeta
                   hint: t(`status.${proposalStatusKey(mine, post)}`),
                   body: (
                     <div className="flex flex-col gap-3">
-                      <div className="flex items-center gap-2 text-sm text-foreground">
-                        {t("postDetail.yourProposal")} <StatusBadge status={proposalStatusKey(mine, post)} />
-                      </div>
+                      {sent && mine.status === "pending" && (
+                        <div role="status" className="mb-2 text-center">
+                          <SuccessMark sent />
+                          <h4 ref={receipt} tabIndex={-1} className="mt-3 text-title font-semibold outline-none">{t("postDetail.proposedTitle")}</h4>
+                          <p className="mt-1 text-sm text-muted-foreground">
+                            {post.isDemoFixture ? t("postDetail.proposedExample") : t("postDetail.proposedOwn")}
+                          </p>
+                        </div>
+                      )}
+                      {!(sent && mine.status === "pending") && (
+                        <div className="flex items-center gap-2 text-sm text-foreground">
+                          {t("postDetail.yourProposal")} <StatusBadge status={proposalStatusKey(mine, post)} />
+                        </div>
+                      )}
                       {/* The owner's statement, said as theirs (ETHALA 1.0 §5.3). */}
                       {mine.status === "accepted" && post.completion && (
                         <p className="text-sm text-muted-foreground">
@@ -251,15 +283,16 @@ export default function SitterPostDetail({ embedded }: { embedded?: EmbeddedDeta
                   label: t("postDetail.propose"),
                   state: canPropose ? "current" : "upcoming",
                   locked: !canPropose,
-                  body: (
-                    <Button asChild size="lg" className="w-full">
-                      <Link to={`/sitter/posts/${encodeURIComponent(post.id)}/propose`}>{t("postDetail.propose")}</Link>
-                    </Button>
-                  ),
+                  body: canPropose && <ProposalForm post={post} profile={profile} onSent={() => setSent(true)} />,
                 },
           ]}
         />
       </div>
+      {!wide && canPropose && (
+        <DecisionBar away={near}>
+          <Button type="button" size="lg" className="w-full" onClick={() => setAsked((n) => n + 1)}>{t("postDetail.propose")}</Button>
+        </DecisionBar>
+      )}
     </DetailFrame>
   );
 }

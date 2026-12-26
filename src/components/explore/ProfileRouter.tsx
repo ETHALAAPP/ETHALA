@@ -178,11 +178,10 @@ function historyIdx(): number | null {
     (Layout's page key), or a navigation marked `inPlace`. */
 function sameScreen(from: string, to: Location) {
   if ((to.state as { inPlace?: unknown } | null)?.inPlace) return true;
-  if (matchMedia("(min-width: 1024px)").matches) {
-    const key = splitPageKey(from);
-    return key !== null && key === splitPageKey(to.pathname);
-  }
-  return isConversationPath(from) && isConversationPath(to.pathname);
+  const wide = matchMedia("(min-width: 1024px)").matches;
+  const key = splitPageKey(from, wide);
+  if (key !== null && key === splitPageKey(to.pathname, wide)) return true;
+  return !wide && isConversationPath(from) && isConversationPath(to.pathname);
 }
 const inShell = () => [...document.querySelectorAll(".workspace-shell")].some(onScreen);
 /** A screen outside the shell (a journey step, the entry): what holds its <main>. */

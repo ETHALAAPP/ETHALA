@@ -93,7 +93,7 @@ export default function FlowScreen({
   const guided = Boolean(progress) || /^\/(register|login|owner\/need|sitter\/apply)(\/|$)/.test(pathname);
 
   useEffect(() => {
-    if (embedded) heading.current?.closest("[data-animal-profile]")?.scrollTo({ top: 0 });
+    if (embedded) heading.current?.closest("[data-side-panel]")?.scrollTo({ top: 0 });
     /* The next question of this same screen starts at its top. Arriving on
        a screen is the router's (`placeScreen`). */
     else if (shown.current === pathname) window.scrollTo({ top: 0, behavior: "instant" });
@@ -147,18 +147,24 @@ export default function FlowScreen({
     <span className="flex-1" />
   );
 
+  /* In a panel: a header line that stays (back and progress — or, with
+     neither, the question itself), the content that scrolls, the action. */
+  const titleRow = (
+    <div className="flex min-w-0 items-center gap-2">
+      <h2 ref={heading} tabIndex={-1} className="text-h1 font-semibold outline-none"><Unbroken>{title}</Unbroken></h2>
+      {titleAdornment}
+    </div>
+  );
+  const stepping = Boolean(panel?.back || progress);
   if (panel) return (
     <div data-panel-flow="" className={progress ? "flow-steps" : undefined}>
-      <div className="mb-4 flex min-h-11 items-center gap-4 pe-14">
-        <BackControl onClick={panel.back} className="shadow-none" />
+      <div className={cn("flex min-h-11 items-center gap-4 pe-14", stepping && "mb-4")}>
+        {panel.back && <BackControl onClick={panel.back} className="shadow-none" />}
         {panel.label && <span className="min-w-0 truncate text-sm font-medium text-primary animate-fade-in">{panel.label}</span>}
-        {track}
+        {stepping ? track : titleRow}
       </div>
       <div ref={content} key={stepKey ?? title} className="page-in">
-        <div className="flex items-center gap-2">
-          <h2 ref={heading} tabIndex={-1} className="text-h1 font-semibold outline-none"><Unbroken>{title}</Unbroken></h2>
-          {titleAdornment}
-        </div>
+        {stepping && titleRow}
         {intro && <p id={introId} className="mt-2 text-muted-foreground">{intro}</p>}
         {headerExtra}
         <div className="mt-5 pb-3">{children}</div>

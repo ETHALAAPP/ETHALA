@@ -83,7 +83,7 @@ export default function BookingPanel({ booking, summary }: { booking: ProfileBoo
                 {t(receipt.duplicate ? "booking.duplicate" : "booking.saved")}
               </h2>
             </div>
-            <RequestSummary bare request={receipt.request} sitterName={sitter.publicName} headingLevel="h3" />
+            <RequestSummary request={receipt.request} sitterName={sitter.publicName} headingLevel="h3" />
             <div className="grid gap-1">
               <Button asChild size="lg"><Link to={`/owner/requests/${receipt.request.id}`}>{t("request.sent.viewRequest")}</Link></Button>
               <Button asChild variant="ghost"><Link to="/">{t("request.sent.home")}</Link></Button>
@@ -118,7 +118,7 @@ export default function BookingPanel({ booking, summary }: { booking: ProfileBoo
                 {current === 1 && <AnimalStep booking={booking} />}
                 {current === 2 && preview && (
                   <>
-                    <RequestSummary bare request={{ ...preview, id: "preview", createdAt: "" }}
+                    <RequestSummary request={{ ...preview, id: "preview", createdAt: "" }}
                       sitterName={sitter.publicName} headingLevel="h4" />
                     <SaveFeedback save={save} className="mt-4" onRetry={send} />
                   </>

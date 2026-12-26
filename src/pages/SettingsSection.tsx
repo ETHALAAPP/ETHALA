@@ -7,7 +7,7 @@ import { Copy, Download, LogOut, Trash2 } from "lucide-react";
 
 import ConfirmAction from "@/components/shared/ConfirmAction";
 import Expandable from "@/components/shared/Expandable";
-import OptionGroup from "@/components/shared/OptionGroup";
+import { ChipGroup } from "@/components/shared/Chip";
 import { LIST_GROUP, REGISTER_ROW } from "@/components/shared/register";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import PlaceField from "@/components/explore/PlaceField";
@@ -366,7 +366,7 @@ function Preferences() {
         title={t("settings.language.title")}
         note={explicit ? t("settings.language.chosen") : t("settings.language.following")}
       >
-        <OptionGroup
+        <ChipGroup
           labelledBy="pref-language"
           value={locale}
           onChange={setLocale}
@@ -527,7 +527,7 @@ function HelpSection() {
       <Block id="help-contact" title={t("settings.help.contactTitle")}>
         <Expandable label={t("settings.help.contactOpen")} line={t("settings.help.contactNote")}>
         <div className="surface space-y-4 p-4">
-          <OptionGroup
+          <ChipGroup
             labelledBy="help-contact"
             value={kind}
             onChange={(v) => {

@@ -7,11 +7,10 @@ import { Navigate } from "react-router-dom";
 import type { ReactNode } from "react";
 import { Plus } from "lucide-react";
 
-import { Chip, } from "@/components/shared/Chip";
+import { Chip, ChipGroup } from "@/components/shared/Chip";
 import DeclaredField from "@/components/shared/DeclaredField";
 import FlowScreen from "@/components/shared/FlowScreen";
 import { useGuidedProgress, useReturnToDashboard } from "@/hooks/use-return-to-dashboard";
-import OptionGroup from "@/components/shared/OptionGroup";
 import { FieldShell } from "@/components/shared/fields";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
 import { Button } from "@/components/ui/button";
@@ -416,7 +415,7 @@ export function SectionProfessional() {
         <p id="prof-kind" className="mb-3 text-sm font-medium text-foreground">
           {t("sitterProfessional.kindLabel")}
         </p>
-        <OptionGroup
+        <ChipGroup
           labelledBy="prof-kind"
           value={kind}
           onChange={(next) => setKind(next as ProfessionalBackground["kind"])}
@@ -556,7 +555,7 @@ function CountField({
   );
 }
 
-/** A single-choice row list under its own visible question. */
+/** One answer among a few short ones, under its own visible question. */
 function ChoiceField<T extends string>({
   id,
   label,
@@ -577,7 +576,7 @@ function ChoiceField<T extends string>({
       <p id={id} className="mb-3 text-sm font-medium text-foreground">
         {label}
       </p>
-      <OptionGroup
+      <ChipGroup
         labelledBy={id}
         value={value}
         onChange={onChange}

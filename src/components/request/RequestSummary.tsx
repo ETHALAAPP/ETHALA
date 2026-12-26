@@ -6,7 +6,6 @@ import { CARE_ICON } from "@/components/icons/domain-icons";
 import AnimalPicture from "@/components/illustrations/AnimalPicture";
 import { HealthFacts } from "@/components/health/VaccinationStatus";
 import { needsText, petFacts } from "@/components/request/pet-facts";
-import StatusBadge from "@/components/shared/StatusBadge";
 import { communeWithWilaya } from "@/data/algeria";
 import { kindLabel } from "@/data/pets";
 import { CARE_UNIT_KEY, type CareRequest, type SharedPet } from "@/data/types";
@@ -18,10 +17,10 @@ import { formatDZD, isolate } from "@/utils/format";
 /**
  * What is being asked, and of whom.
  *
- * The same component backs the pre-send summary, the success screen, the
- * owner's request detail and the sitter's incoming request — §4.4 says not to
- * make someone remember what they were shown elsewhere, and four hand-written
- * versions of one list would drift apart.
+ * The same component backs the summary before sending and the confirmation
+ * after it — §4.4 says not to make someone remember what they were shown
+ * elsewhere. A request already sent is read through `CareFacts`, in both
+ * spaces.
  *
  * The price is what was displayed when the request was made. It is not a
  * total, not a charge and not a commitment: nothing here moves money, and
@@ -30,8 +29,6 @@ import { formatDZD, isolate } from "@/utils/format";
 export default function RequestSummary({
   request,
   sitterName,
-  showStatus = false,
-  bare = false,
   className,
   /** The needs block is a real content group; give it a heading level that
       fits the page it lands on. */
@@ -43,9 +40,6 @@ export default function RequestSummary({
       request always has one. */
   request: Omit<CareRequest, "pet"> & { pet: SharedPet | null };
   sitterName: string;
-  showStatus?: boolean;
-  /** No card of its own — for a caller that already puts it on one. */
-  bare?: boolean;
   className?: string;
   headingLevel?: "h2" | "h3" | "h4";
 }) {
@@ -87,9 +81,9 @@ export default function RequestSummary({
   const kind = pet ? kindLabel(pet, lng) : null;
 
   return (
-    <div className={cn(!bare && "surface overflow-hidden", className)}>
+    <div className={className}>
       {/* The animal, first: it is what the request is about. */}
-      <div className={cn("flex items-center gap-3.5", bare ? "pb-4" : "p-5 pb-4")}>
+      <div className="flex items-center gap-3.5 pb-4">
         {pet ? (
           <AnimalPicture species={pet.species} photoUrl={pet.photoUrl} petId={pet.id} className="size-14 shrink-0 rounded-[16%]" />
         ) : (
@@ -117,25 +111,13 @@ export default function RequestSummary({
           ) : (
             <p className="text-sm text-muted-foreground">{t("request.summary.pet")}</p>
           )}
-          {/* Under the animal on a phone, where beside it the badge left the
-              name a 60px column; at the end of the row from sm. */}
-          {showStatus && <StatusBadge status={request.status} className="mt-2 sm:hidden" />}
         </div>
-        {showStatus && <StatusBadge status={request.status} className="hidden shrink-0 sm:inline-flex" />}
       </div>
 
-      {/* The tear line of a pass: a dashed rule with a notch at each end. */}
-      <div aria-hidden="true" className={cn("relative", !bare && "mx-5")}>
-        <div className="border-t-2 border-dashed border-border" />
-        {!bare && (
-          <>
-            <span className="absolute -start-8 -top-3 size-6 rounded-full bg-background" />
-            <span className="absolute -end-8 -top-3 size-6 rounded-full bg-background" />
-          </>
-        )}
-      </div>
+      {/* The tear line of a pass. */}
+      <div aria-hidden="true" className="border-t-2 border-dashed border-border" />
 
-      <dl className={cn("grid grid-cols-2 gap-x-4 gap-y-4", bare ? "py-4" : "p-5")}>
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 py-4">
         {segments.map(({ key, label, value, icon: Icon }) => (
           <div key={key} className="min-w-0">
             <dt className="flex items-center gap-1.5 text-caption text-muted-foreground">
@@ -153,7 +135,7 @@ export default function RequestSummary({
           under an explicit promise that it helps a sitter judge whether they
           can take it — so it has to arrive. */}
       {pet && (
-        <div className={cn("space-y-4 rounded-lg bg-muted p-4", !bare && "mx-5 mb-5")}>
+        <div className="space-y-4 rounded-lg bg-muted p-4">
           {facts.length > 0 && (
             <div>
               <Heading className="text-ui font-semibold text-foreground">

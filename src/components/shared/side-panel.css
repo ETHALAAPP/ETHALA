@@ -1,0 +1,93 @@
+/* THE PANEL BESIDE A LIST (`SidePanel`): what a card or a row opens, in both
+   spaces — beside it from 1024px, a sheet from the bottom edge below. A step
+   shown inside (`FlowScreen` in a `PanelFlow`) keeps its header and its action
+   in place; only its content scrolls. */
+@media (min-width: 1024px) {
+  .side-panel {
+    /* The explorer's map, to the pixel: one frame for the two views. */
+    height: max(20rem, calc(100dvh - var(--explore-top, var(--header-height)) - 2rem));
+  }
+  /* Beside a stack that makes room for it. */
+  .side-panel[data-unfolds] {
+    opacity: 0;
+    visibility: hidden;
+    clip-path: inset(0 0 0 100% round 24px);
+    transition: opacity var(--split-motion), clip-path var(--split-motion), visibility var(--navigation-duration);
+  }
+  .side-panel[data-unfolds]:dir(rtl) { clip-path: inset(0 100% 0 0 round 24px); }
+  .split-view[data-open] .side-panel[data-unfolds] {
+    visibility: visible;
+    clip-path: inset(0 round 24px);
+    opacity: 1;
+  }
+}
+/* Keep the meter and the primary action in place, even for the long species picker. */
+[data-side-panel]:has(> [data-panel-flow]) { padding-block-start: 1rem; }
+[data-side-panel][role="dialog"][data-flow] { height: 90dvh; }
+[data-side-panel][role="dialog"][data-state] { animation-duration: var(--navigation-duration); }
+[data-panel-flow] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+}
+[data-panel-flow] > .page-in {
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin-inline: -8px;
+  padding: 4px 8px;
+}
+[data-panel-flow].flow-steps .step-actions { margin-inline-end: 0; flex-wrap: wrap; }
+[data-panel-flow] [role="progressbar"] { max-width: var(--form-width); }
+@media (max-height: 560px) {
+  [data-panel-flow] { display: block; height: auto; }
+  [data-panel-flow] > .page-in { overflow: visible; }
+  [data-panel-flow] > .sticky { position: static; }
+}
+[data-panel-flow] .step-actions > * { max-width: 100%; }
+[data-panel-flow] .animal-grid { padding: 4px; max-width: 38rem; margin-inline: auto; }
+[data-side-panel] { overflow-x: hidden; scroll-padding-block: 1rem 6rem; }
+
+/* Keep the trigger in its original slot while the picker opens over the form. */
+[data-panel-flow]:has([data-map-slot]) {
+  --map-motion: var(--motion-sheet) var(--ease-drawer);
+}
+[data-map-slot] { position: relative; }
+[data-map-slot] > button {
+  transition: translate var(--map-motion), border-color var(--motion-reveal) ease;
+}
+[data-map-slot] > #location-map {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  transition: translate var(--map-motion), grid-template-rows var(--map-motion), opacity var(--map-motion);
+}
+[data-map-slot="open"] { z-index: 12; }
+[data-map-slot="open"] > button, [data-map-slot="open"] > #location-map {
+  translate: 0 var(--map-rise);
+}
+/* --map-space is what lies under the risen bar; the disclosure's own
+   12px + 8px padding comes out of it. */
+[data-map-slot] .map-picker-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: max(18rem, calc(var(--map-space) - 20px));
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-map-slot] > button, [data-map-slot] > #location-map { transition: none; }
+}
+.map-picker-body > :empty[role="status"] { display: none; }
+[data-panel-flow]:has([data-map-slot]) :is(.page-in > :not(:has([data-map-slot])), .sticky, [data-map-slot] ~ div),
+[data-panel-flow] form:has([data-map-slot]) :is([role="group"] > div:not([data-map-slot]), form > p) {
+  transition: opacity var(--motion-reveal) ease, visibility var(--motion-reveal);
+}
+[data-panel-flow]:has([data-map-slot="open"], .map-picker-body) > .page-in { overflow: visible; }
+[data-panel-flow]:has([data-map-slot="open"]) { height: 100%; display: grid; }
+[data-panel-flow]:has([data-map-slot="open"]) :is(.page-in > :not(:has([data-map-slot])), .sticky),
+[data-panel-flow] form:has([data-map-slot="open"]) > :not(:has([data-map-slot])),
+[data-panel-flow]:has([data-map-slot="open"]) [data-place-row],
+[data-panel-flow] [role="group"]:has(> [data-map-slot="open"]) > :not([data-map-slot]) {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}

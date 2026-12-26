@@ -4,10 +4,9 @@ import { useTranslation } from "react-i18next";
 
 import PrivateCare from "@/components/health/PrivateCare";
 import { SharedProof } from "@/components/health/ProofShare";
-import { requestStatusKey } from "@/components/posts/post-status";
+import { requestStatusKey, useNeedsText } from "@/components/posts/post-status";
 import ClarificationThread from "@/components/request/ClarificationThread";
-import RequestSummary from "@/components/request/RequestSummary";
-import { CareTimeline } from "@/components/request/tracking";
+import { CareFacts, CareTimeline } from "@/components/request/tracking";
 import { RelationHero } from "@/components/requests/RelationCard";
 import { DecisionBar, DetailBack, DetailFrame, RequestSheet, SHEET_SECTION, type EmbeddedDetail } from "@/components/requests/RequestDetail";
 import { usePetCaption } from "@/components/requests/relation-items";
@@ -16,6 +15,7 @@ import EmptyState from "@/components/shared/EmptyState";
 import { ENDING_ACTION } from "@/components/shared/link-styles";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import { Button } from "@/components/ui/button";
+import { communeWithWilaya } from "@/data/algeria";
 import { sharedProofFor } from "@/data/care-access";
 import { canCancelArrangement, trackingOf } from "@/data/care-completion";
 import { awaitingReplyFrom } from "@/data/clarification";
@@ -23,7 +23,7 @@ import { rabiesForbidsCare } from "@/data/health";
 import { requestsPath } from "@/data/navigation";
 import { careConfirmable } from "@/data/pets";
 import { requestAwaitsSitter } from "@/data/publications";
-import { requestsReceived, sitterNameFor } from "@/data/repository";
+import { requestsReceived } from "@/data/repository";
 import type { SharedPet } from "@/data/types";
 import { useSave } from "@/hooks/use-save";
 import { useAppLocale } from "@/hooks/use-locale";
@@ -52,6 +52,7 @@ export default function SitterRequestDetail({ embedded }: { embedded: EmbeddedDe
   const wide = useIsWide();
   const request = requestsReceived(state).find((r) => r.id === embedded.id) ?? null;
   const petCaption = usePetCaption(request?.pet ?? FALLBACK_PET);
+  const needs = useNeedsText(request ? { pet: request.pet } : null);
   /* A decision is recorded only once storage confirms it, and only on a
      request still pending as stored (A-02 / A-19). */
   const save = useSave({ watch: (s) => s.requests.find((r) => r.id === embedded.id)?.status ?? null });
@@ -159,11 +160,16 @@ export default function SitterRequestDetail({ embedded }: { embedded: EmbeddedDe
             />
           </div>
 
-          {/* The same summary the owner confirmed — everything the sitter
-              needs in order to answer honestly. */}
-          <div className={SHEET_SECTION}>
-            <RequestSummary request={request} sitterName={sitterNameFor(state, request.sitterId)} headingLevel="h2" />
-          </div>
+          {/* What the owner confirmed, laid out as on their side — everything
+              the sitter needs in order to answer honestly. */}
+          <CareFacts
+            pet={request.pet}
+            careType={request.careType}
+            dates={request.dates}
+            area={communeWithWilaya(request.communeCode, lng)}
+            needs={needs.text}
+            needsTitle={t("needFlow.needs.title")}
+          />
 
           <div className="space-y-3 pb-7 md:pb-8">
             <ClarificationThread

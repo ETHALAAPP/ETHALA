@@ -2,7 +2,8 @@ import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import { useTranslation } from "react-i18next";
 import { Outlet, useLocation, useNavigationType } from "react-router-dom";
 
-import { hasSession, isConversationPath, isFocusScreen, splitPageKey } from "@/data/navigation";
+import { hasSession, isConversationPath, isFocusScreen, isSitterProfilePath, splitPageKey } from "@/data/navigation";
+import { SITTER_DASHBOARD } from "@/data/sitter-sections";
 import { useIsWide, useMediaQuery } from "@/hooks/use-mobile";
 import { resolveWorkspace, type Workspace } from "@/data/workspace";
 import { isAnimalVisit } from "@/data/booking-animal";
@@ -62,7 +63,7 @@ export default function Layout() {
   /* One key per screen as the person sees it: a wide master–detail page is
      one screen whichever row is open; so is a phone's conversation when its
      address settles from the profile's door (`/messages/to/…`) to its own. */
-  const pageKey = bare ? "/messages/:conversation" : (wide && splitPageKey(pathname)) || pathname;
+  const pageKey = bare ? "/messages/:conversation" : splitPageKey(pathname, wide) ?? pathname;
   const { state } = useDemo();
   /* The header's back slot, as state so screens re-render into it once the
      header has mounted. */
@@ -75,9 +76,13 @@ export default function Layout() {
   /* Null until the first run: arriving in the shell from a flow screen is a new screen too. */
   const shownPath = useRef<string | null>(null);
   useEffect(() => {
-    if (shownPath.current === pathname) return;
+    const from = shownPath.current;
+    if (from === pathname) return;
     shownPath.current = pathname;
     if (navigationType === "POP" || inPlace) return;
+    /* A section of the sitter's profile takes the focus itself, and gives it
+       back to its row. */
+    if (isSitterProfilePath(pathname) && (pathname !== SITTER_DASHBOARD || (from && isSitterProfilePath(from)))) return;
     /* The focus moves to its heading, as FlowScreen does for every step: a
        screen-reader user hears where they arrived instead of nothing, and a
        keyboard user's next Tab starts in the new screen. Screens load on

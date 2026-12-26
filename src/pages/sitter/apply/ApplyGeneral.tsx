@@ -92,6 +92,8 @@ function GeneralStep({
   footNote?: ReactNode;
 }) {
   const { t } = useTranslation();
+  /* Opened from its row: one section to save, not a step of the first pass. */
+  const alone = cameFromDashboard(useLocation().state);
   return (
     <>
       <Helmet>
@@ -104,11 +106,11 @@ function GeneralStep({
         backTo={backTo}
         title={title}
         intro={intro}
-        progress={{ current: step, total: TOTAL, label: t("admission.general.progress", { current: step, total: TOTAL }) }}
+        progress={alone ? undefined : { current: step, total: TOTAL, label: t("admission.general.progress", { current: step, total: TOTAL }) }}
         headerExtra={<DraftNotice save={save} />}
         action={
           <Button type="submit" form={formId} size="lg" data-ready={ready}>
-            {t("common.continue")}
+            {t(alone ? "sitterSections.save" : "common.continue")}
           </Button>
         }
         footNote={footNote}

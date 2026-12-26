@@ -151,7 +151,7 @@ function shapeOf(pathname: string) {
   if (/^\/sitter\/feed/.test(pathname)) return <ExploreSkeleton tabs={false} />;
   if (/^\/(owner\/requests|sitter\/requests|messages)\/?$/.test(pathname)) return <RowsSkeleton tabs />;
   if (/^\/(welcome|start|login|register|auth|admin)/.test(pathname)) return null;
-  if (/^\/(owner\/(need|pets\/)|sitter\/(start|join|apply|profile\/|trust|posts\/[^/]+\/propose))/.test(pathname)) return <StepSkeleton />;
+  if (/^\/(owner\/(need|pets\/)|sitter\/(start|join|apply|profile\/|trust))/.test(pathname)) return <StepSkeleton />;
   return <RowsSkeleton tabs={/^\/account/.test(pathname)} />;
 }
 

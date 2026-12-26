@@ -2452,7 +2452,7 @@
       "invalid": "Indiquez une durée de référence pour « {{service}} », entre {{min}} et {{max}} minutes."
     },
     "presentation": {
-      "photoHelp": "Requise pour envoyer votre candidature : une photo nette de votre visage. Elle devient publique après acceptation et n’a rien à voir avec votre pièce d’identité.",
+      "photoHelp": "Requise pour activer votre profil : une photo nette de votre visage, vue par les propriétaires. Elle n’a rien à voir avec votre pièce d’identité.",
       "counter": "{{n}} / {{max}} caractères",
       "counterOptional": "{{n}} / {{max}} caractères — facultatif"
     },
@@ -2624,7 +2624,8 @@
     "preview": {
       "intro": "Voici ce que les propriétaires verront si votre candidature est acceptée et votre profil activé.",
       "back": "Revenir à ma candidature",
-      "notPublic": "Ce profil n’est pas public : personne d’autre que vous et l’équipe d’examen ne le voit pour l’instant."
+      "notPublic": "Ce profil n’est pas public : personne d’autre que vous et l’équipe d’examen ne le voit pour l’instant.",
+      "live": "C’est ce que voient les propriétaires."
     },
     "stage": {
       "preparing": {

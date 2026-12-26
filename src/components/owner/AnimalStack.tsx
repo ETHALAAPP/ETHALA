@@ -1,6 +1,6 @@
 import { ProgressiveImage } from "@/components/shared/ProgressiveImage";
 import { PREVIEW } from "@/assets/previews";
-import { BirthdayCake, Magnifyingglass, Megaphone, Pawprint, Xmark } from "@/components/icons/symbols";
+import { BirthdayCake, Magnifyingglass, Megaphone, Pawprint } from "@/components/icons/symbols";
 import { AnimalCarePanel } from "./AnimalCarePanel";
 import AnimalCreation from "./AnimalCreation";
 import PetSheet from "./PetSheet";
@@ -13,7 +13,7 @@ import { opticalTop, roomBelow, useSitterLoop } from "@/components/explore/use-s
 import AnimalPicture from "@/components/illustrations/AnimalPicture";
 import { ageText, categoryText } from "@/components/request/pet-facts";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import SidePanel from "@/components/shared/SidePanel";
 import { answeredCount, kindLabel, needsAnswered, type Pet } from "@/data/pets";
 import { useCardHover } from "@/hooks/use-card-hover";
 import { useAppLocale } from "@/hooks/use-locale";
@@ -314,26 +314,12 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
         </>}
         <div ref={masterGhost} className="animal-ghost" aria-hidden="true" />
       </div>
-      {wide ? (
-        <aside ref={panel} data-animal-profile="" aria-label={title} aria-hidden={!open}
-          onTransitionEnd={event => { if (!open && event.target === event.currentTarget) setLast(null); }}
-          className="animal-detail relative col-span-7 mt-2 overflow-y-auto overscroll-contain rounded-3xl bg-card px-8 pt-8">
-          <Button type="button" variant="ghost" size="icon" aria-label={closeLabel}
-            className="absolute end-4 top-4 z-30" onClick={requestClose}><Xmark aria-hidden="true" /></Button>
-          {content}
-          <div ref={panelGhost} className="animal-ghost" aria-hidden="true" />
-        </aside>
-      ) : (
-        <Sheet open={open} onOpenChange={open => { if (!open) requestClose(); }}>
-          <SheetContent ref={sheet} side="bottom" data-animal-profile="" aria-describedby={undefined}
-            data-flow={view ? "" : undefined} closeLabel={closeLabel} className="max-h-[90dvh] overflow-y-auto bg-card pb-0"
-            onCloseAutoFocus={event => { event.preventDefault(); list.current?.focus({ preventScroll: true }); }}>
-            <SheetTitle className="sr-only">{title}</SheetTitle>
-            {content}
-            <div ref={panelGhost} className="animal-ghost" aria-hidden="true" />
-          </SheetContent>
-        </Sheet>
-      )}
+      <SidePanel data-animal-profile="" wide={wide} open={open} unfolds title={title} closeLabel={closeLabel} onClose={requestClose}
+        tall={Boolean(view)} panelRef={panel} sheetRef={sheet} className="mt-2" onFolded={() => setLast(null)}
+        onCloseFocus={() => list.current?.focus({ preventScroll: true })}>
+        {content}
+        <div ref={panelGhost} className="animal-ghost" aria-hidden="true" />
+      </SidePanel>
     </div>
   );
 }

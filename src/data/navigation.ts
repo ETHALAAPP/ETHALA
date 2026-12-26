@@ -248,13 +248,22 @@ export function isConversationPath(pathname: string): boolean {
   return /^\/messages\/(to\/)?[^/]+\/?$/.test(pathname);
 }
 
+/** « Mon profil pet-sitter » and everything opened beside it: its sections,
+    the application's steps, the public preview (ETHALA 2.0). One page at every
+    width — a section is a panel over it on a phone, never another screen. */
+export function isSitterProfilePath(pathname: string): boolean {
+  return /^\/sitter\/(profile(\/[^/]+)?|apply\/[^/]+|preview)\/?$/.test(pathname);
+}
+
 /**
  * The addresses that are one master–detail page on a wide screen — the list
  * or rail stays mounted while the pane beside it changes (ETHALA 1.5, D05 and
  * D06). The shell keys the page on this rather than on the path, so choosing
  * a row neither remounts the page nor replays its entrance. Null elsewhere.
  */
-export function splitPageKey(pathname: string): string | null {
+export function splitPageKey(pathname: string, wide = true): string | null {
+  if (isSitterProfilePath(pathname)) return SITTER_DASHBOARD;
+  if (!wide) return null;
   if (/^\/settings(\/[^/]+)?\/?$/.test(pathname)) return "/settings";
   if (pathname === MESSAGES_PATH || isConversationPath(pathname)) return MESSAGES_PATH;
   return null;

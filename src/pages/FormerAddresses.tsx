@@ -34,6 +34,12 @@ export function FormerPet() {
   return <Navigate to={id ? animalPath(id) : "/?panel=add"} replace />;
 }
 
+/** A proposal is written beside the request it answers. */
+export function FormerProposal() {
+  const { id = "" } = useParams();
+  return <Navigate to={postPath("sitter", id)} replace />;
+}
+
 /** A request is prepared on the sitter's profile; its former pages lead to the
     same step there, and the confirmation to the request itself. */
 export function FormerRequest() {

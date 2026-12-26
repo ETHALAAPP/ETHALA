@@ -1,22 +1,19 @@
-import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
-import { Link, Navigate } from "react-router-dom";
 
-import FlowScreen from "@/components/shared/FlowScreen";
+import { Eye } from "@/components/icons/symbols";
 import SitterProfileView from "@/components/sitter/SitterProfileView";
-import { Button } from "@/components/ui/button";
 import { sitterVisibility } from "@/data/navigation";
-import { useReturnToDashboard } from "@/hooks/use-return-to-dashboard";
 import { useDemo } from "@/state/demo/context";
 
 /**
- * "Voici ce que les propriétaires verront."
+ * The sitter's own profile, as owners see it — beside « Mon profil
+ * pet-sitter » on a wide screen, where it answers every section that is saved,
+ * and in a sheet over it on a phone.
  *
- * Literally: this renders `SitterProfileView`, the same component the owner's
- * `/sitters/:id` renders. The audit requires "exactement le même profil", and
- * the only way to guarantee that is to have one implementation — a preview
- * built separately would drift within a release and start showing the sitter
- * something owners never see.
+ * Literally as owners see it: this renders `SitterProfileView`, the same
+ * component the owner's `/sitters/:id` renders. The audit requires
+ * "exactement le même profil", and the only way to guarantee that is to have
+ * one implementation.
  *
  * No criteria here: there is no visitor and no search, so the compatibility
  * section is absent rather than filled with a generic claim.
@@ -24,52 +21,17 @@ import { useDemo } from "@/state/demo/context";
 export default function SitterPreview() {
   const { t } = useTranslation();
   const { state } = useDemo();
-  const returnToDashboard = useReturnToDashboard();
-
   const profile = state.sitter?.profile;
-  if (!state.sitter || !profile) return <Navigate to="/sitter/start" replace />;
-  /* ETHALA 1.2: the preview no longer publishes. It is what the reviewer and,
-     after approval, owners will see — reachable at every stage of the
-     application; activation is on the application screen, and only once the
-     application is approved. */
+  if (!profile) return null;
   const listed = sitterVisibility(state) === "listed";
 
   return (
-    <>
-      <Helmet>
-        <title>
-          {t("common.appName")} — {t("sitterFlow.preview.title")}
-        </title>
-      </Helmet>
-      <FlowScreen
-        wide
-        backTo="/sitter/profile"
-        title={t("sitterFlow.preview.title")}
-        intro={t("admission.preview.intro")}
-        action={
-          listed ? (
-            <Button asChild size="lg">
-              <Link to="/sitter/requests">{t("sitterFlow.published.requests")}</Link>
-            </Button>
-          ) : (
-            <Button type="button" size="lg" onClick={returnToDashboard}>
-              {t("admission.preview.back")}
-            </Button>
-          )
-        }
-      >
-        {!listed && <p className="mb-8 text-sm text-muted-foreground">{t("admission.preview.notPublic")}</p>}
-
-        {/* `headingLevel="h2"`: the screen's own h1 belongs to FlowScreen. */}
-        <SitterProfileView
-          sitter={profile}
-          hasCriteria={false}
-          reasons={[]}
-          mismatches={[]}
-          petName={null}
-          headingLevel="h2"
-        />
-      </FlowScreen>
-    </>
+    <div className="page-in pb-8">
+      <p className="mb-6 flex min-h-11 items-center gap-2.5 pe-14 text-sm text-muted-foreground lg:mb-7 lg:min-h-0 lg:pe-0">
+        <Eye className="size-5 shrink-0 text-primary" aria-hidden="true" />
+        {t(listed ? "admission.preview.live" : "admission.preview.notPublic")}
+      </p>
+      <SitterProfileView sitter={profile} hasCriteria={false} reasons={[]} mismatches={[]} petName={null} headingLevel="h2" />
+    </div>
   );
 }

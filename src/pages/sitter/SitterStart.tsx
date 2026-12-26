@@ -1,13 +1,9 @@
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { ProgressiveImage } from "@/components/shared/ProgressiveImage";
-import { PREVIEW } from "@/assets/previews";
-import sitterArt600 from "@/assets/illustrations/journeys/sitter-600.webp";
-import sitterArt1200 from "@/assets/illustrations/journeys/sitter-1200.webp";
 import FlowScreen from "@/components/shared/FlowScreen";
-import { Rail, type RailStep } from "@/components/shared/Rail";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
+import SitterPath from "@/components/sitter/SitterPath";
 import { Button } from "@/components/ui/button";
 import { useSave } from "@/hooks/use-save";
 import { guidedNextPath } from "@/data/admission";
@@ -24,12 +20,6 @@ import { useDemo } from "@/state/demo/context";
  * suggests demand: none of those numbers exist, and inventing them is the
  * §38 "gamification before validation" failure in its most tempting form.
  */
-/* ETHALA 1.5 (SIT-001): the entrance shows the real path, in the order the
-   domain imposes (`admission.ts`): the application, the team's review, the
-   public profile, and the activation only the sitter decides. Nothing is
-   promised about income, demand or how long a review takes. */
-const PATH = ["apply", "review", "profile", "activate"] as const;
-
 export default function SitterStart() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -77,37 +67,7 @@ export default function SitterStart() {
           </Button>
         }
       >
-        <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_15rem] md:items-start md:gap-10">
-          <ProgressiveImage
-            preview={PREVIEW.sitter}
-            src={sitterArt1200}
-            srcSet={`${sitterArt600} 600w, ${sitterArt1200} 1200w`}
-            sizes="(min-width: 768px) 15rem, min(22rem, 92vw)"
-            width={1200}
-            height={992}
-            alt=""
-            aria-hidden="true"
-            decoding="async"
-            draggable={false}
-            className="mx-auto h-auto w-full max-w-[22rem] select-none md:order-2 md:max-w-none"
-          />
-          <section aria-labelledby="sitter-path" className="md:order-1">
-            <h2 id="sitter-path" className="text-name font-semibold text-foreground">
-              {t("sitterFlow.start.pathTitle")}
-            </h2>
-            <Rail
-              className="mt-3 [--knot-ground:var(--background)]"
-              steps={PATH.map(
-                (key, i): RailStep => ({
-                  key,
-                  state: i === 0 ? "current" : "upcoming",
-                  label: t(`sitterFlow.start.path.${key}.label`),
-                  hint: t(`sitterFlow.start.path.${key}.hint`),
-                }),
-              )}
-            />
-          </section>
-        </div>
+        <SitterPath />
         <SaveFeedback className="mt-8" save={save} onRetry={start} />
       </FlowScreen>
     </>

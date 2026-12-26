@@ -2418,7 +2418,7 @@
       "invalid": "Enter a reference length for “{{service}}”, between {{min}} and {{max}} minutes."
     },
     "presentation": {
-      "photoHelp": "Required to send your application: a clear photo of your face. It becomes public after approval and has nothing to do with your identity document.",
+      "photoHelp": "Required to activate your profile: a clear photo of your face, seen by owners. It has nothing to do with your identity document.",
       "counter": "{{n}} / {{max}} characters",
       "counterOptional": "{{n}} / {{max}} characters — optional"
     },
@@ -2590,7 +2590,8 @@
     "preview": {
       "intro": "This is what owners will see if your application is approved and your profile activated.",
       "back": "Back to my application",
-      "notPublic": "This profile is not public: nobody but you and the review team sees it for now."
+      "notPublic": "This profile is not public: nobody but you and the review team sees it for now.",
+      "live": "This is what owners see."
     },
     "stage": {
       "preparing": {

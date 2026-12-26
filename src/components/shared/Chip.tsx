@@ -118,12 +118,15 @@ export function ChipGroup<T extends string>({
   label,
   labelledBy,
   describedBy,
+  groupRef,
   value,
   onChange,
   options,
   className,
   layout = "wrap",
 }: {
+  /** Where the focus goes when a save is refused for want of this answer. */
+  groupRef?: React.Ref<HTMLDivElement>;
   /** `grid`: two equal columns of equal tiles, softly rounded, text at the
       start — for long lists of names (breeds) where pills of every width
       read as noise. */
@@ -145,6 +148,7 @@ export function ChipGroup<T extends string>({
 }) {
   return (
     <RadioGroupPrimitive.Root
+      ref={groupRef}
       aria-label={labelledBy ? undefined : label}
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}

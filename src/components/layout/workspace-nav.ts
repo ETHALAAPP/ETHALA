@@ -85,7 +85,7 @@ const ACCOUNT: NavDestination = {
   to: ACCOUNT_PATH,
   labelKey: "nav.account",
   icon: PersonCropCircle,
-  owns: [SETTINGS_PATH, `${SETTINGS_PATH}/*`, "/account/*", "/help", "/policies", "/sitter/profile"],
+  owns: [SETTINGS_PATH, `${SETTINGS_PATH}/*`, "/account/*", "/help", "/policies", "/sitter/profile/*", "/sitter/apply/*", "/sitter/preview"],
 };
 
 const OWNER: NavDestination[] = [

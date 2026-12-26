@@ -266,11 +266,12 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   const postId = s.posts[0].id;
   await page.goto(`${BASE}/sitter/posts/${postId}`);
   check("the sitter reads the needs before proposing", await page.getByText("Hay at will.").isVisible());
-  await page.getByRole("link", { name: "Propose my services" }).click();
+  /* Updated in ETHALA 2.0: the proposal is written in the panel beside the
+     request, and its confirmation takes the form's place. */
   await btn(page, "Send my proposal").click();
-  await page.waitForURL(/proposed=1/);
+  await page.getByRole("heading", { name: "Proposal added" }).waitFor();
   await page.goto(`${BASE}/sitter/posts/${postId}`);
-  check("no second proposal: the action is replaced by its status", (await page.getByRole("link", { name: "Propose my services" }).count()) === 0);
+  check("no second proposal: the action is replaced by its status", (await page.getByRole("button", { name: "Send my proposal" }).count()) === 0);
   await page.goto(`${BASE}/sitter/requests?tab=sent`);
   check("the proposal is in the sitter's Sent", await page.getByText("Noisette").first().isVisible());
   await page.evaluate((k) => { const x = JSON.parse(localStorage.getItem(k)); x.activeWorkspace = "owner"; localStorage.setItem(k, JSON.stringify(x)); }, STORAGE);

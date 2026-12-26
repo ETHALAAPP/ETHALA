@@ -1,6 +1,6 @@
 import {
   Suspense, memo, startTransition, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState,
-  type ContextType, type RefObject,
+  type RefObject,
 } from "react";
 import { flushSync } from "react-dom";
 import {
@@ -9,6 +9,7 @@ import {
 
 import RouteLoading from "@/components/shared/RouteLoading";
 import { BackSlotContext } from "@/components/shared/top-bar";
+import { quietNavigation } from "@/lib/still-screen";
 import { RETURN, lastScroll } from "@/lib/view-memory";
 import { restingSearch, slotAddress, type DeckSlot } from "./deck-slots";
 import { handOver } from "./followers";
@@ -39,13 +40,6 @@ import "./deck.css";
 const NEXT = 1;
 const KEPT = 2;
 
-type Navigation = ContextType<typeof NavigationContext>;
-const nowhere = () => {};
-const quiet = (navigation: Navigation): Navigation => ({
-  ...navigation,
-  navigator: { ...navigation.navigator, createHref: (to) => navigation.navigator.createHref(to), go: nowhere, push: nowhere, replace: nowhere },
-});
-
 /** Beside the page's content, inside its Suspense: runs once its code is
     there, in the frame it is laid out. */
 function Arrived({ onArrive }: { onArrive: () => void }) {
@@ -68,7 +62,7 @@ const Pane = memo(function Pane({ slot, location, beside, backSlot }: PaneProps)
   const navigation = useContext(NavigationContext);
   const type = useNavigationType();
   const place = useMemo(() => ({ location, navigationType: type }), [location, type]);
-  const navigator = useMemo(() => (waiting ? quiet(navigation) : navigation), [waiting, navigation]);
+  const navigator = useMemo(() => (waiting ? quietNavigation(navigation) : navigation), [waiting, navigation]);
   const pane = useMemo(() => ({ beside: waiting ? slot.key : null }), [waiting, slot.key]);
 
   /* Waiting, it stands where it was left — and where it will be read. */

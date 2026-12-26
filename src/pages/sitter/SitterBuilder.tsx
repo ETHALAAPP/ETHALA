@@ -21,7 +21,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { DECLARED_OPTIONS, type Declared } from "@/data/pets";
 import FlowScreen from "@/components/shared/FlowScreen";
 import { useGuidedProgress, useReturnToDashboard } from "@/hooks/use-return-to-dashboard";
-import OptionGroup from "@/components/shared/OptionGroup";
 import DateRangeField from "@/components/shared/DateRangeField";
 import { FieldShell } from "@/components/shared/fields";
 import PhotoField from "@/components/shared/PhotoField";
@@ -452,10 +451,9 @@ export function StepServices() {
         <div className="space-y-5">
           <div>
             <p id="food-offer" className="mb-3 text-ui font-medium text-foreground">{t("ethala14.food.question")}</p>
-            <OptionGroup
+            <ChipGroup
               labelledBy="food-offer"
               groupRef={foodRef}
-              className="grid-cols-2"
               value={food}
               onChange={(value) => { setFood(value); setError(undefined); }}
               options={[
@@ -816,7 +814,7 @@ export function StepHousing() {
         <p id="housing-type-label" className="mb-3 text-sm font-medium text-foreground">
           {t("sitterFlow.housing.typeLabel")}
         </p>
-        <OptionGroup
+        <ChipGroup
           labelledBy="housing-type-label"
           groupRef={typeRef}
           value={type}
@@ -836,7 +834,7 @@ export function StepHousing() {
         <p id="housing-outdoor-label" className="mb-3 text-sm font-medium text-foreground">
           {t("sitterFlow.housing.outdoorLabel")}
         </p>
-        <OptionGroup
+        <ChipGroup
           labelledBy="housing-outdoor-label"
           groupRef={outdoorRef}
           value={outdoor}

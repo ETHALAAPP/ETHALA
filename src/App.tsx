@@ -22,10 +22,11 @@ import { watchFrames } from "@/lib/performance";
    are mapped to `default` for `lazy`. */
 const NotFound = lazy(() => import("./pages/NotFound"));
 /* Former addresses that need their query to know where they lead now. */
-const former = (name: "FormerNeed" | "FormerPet" | "FormerRequest" | "FormerSitter") =>
+const former = (name: "FormerNeed" | "FormerPet" | "FormerProposal" | "FormerRequest" | "FormerSitter") =>
   lazy(() => import("@/pages/FormerAddresses").then((m) => ({ default: m[name] })));
 const FormerNeed = former("FormerNeed");
 const FormerPet = former("FormerPet");
+const FormerProposal = former("FormerProposal");
 const FormerRequest = former("FormerRequest");
 const FormerSitter = former("FormerSitter");
 const Search = lazy(() => import("@/pages/Search"));
@@ -43,7 +44,6 @@ const Login = registerScreen("Login");
 const NeedCare = lazy(() => import("@/pages/owner/need/NeedCare"));
 const OwnerPostDetail = lazy(() => import("@/pages/owner/OwnerPostDetail"));
 const SitterPostDetail = lazy(() => import("@/pages/sitter/SitterPostDetail"));
-const SitterPropose = lazy(() => import("@/pages/sitter/SitterPropose"));
 const Auth = lazy(() => import("@/pages/Auth"));
 const OwnerAccount = lazy(() => import("@/pages/owner/OwnerAccount"));
 const OwnerRequestDetail = lazy(() => import("@/pages/owner/OwnerRequestDetail"));
@@ -86,7 +86,6 @@ const SectionCare = sectionStep("SectionCare");
 const SectionExperience = sectionStep("SectionExperience");
 const SectionProfessional = sectionStep("SectionProfessional");
 const SitterTrust = lazy(() => import("@/pages/sitter/SitterTrust"));
-const SitterPreview = lazy(() => import("@/pages/sitter/SitterPreview"));
 
 /* After the first screen has painted, fetch the others while the browser is
    idle, so moving between screens does not wait on the network. The first
@@ -161,7 +160,7 @@ const App = () => {
             <Route path="/owner/need/breed" element={<Navigate to="/?panel=add" replace />} />
             <Route path="/owner/need/about" element={<Navigate to="/?panel=add" replace />} />
             <Route path="/owner/need/:step" element={<FormerNeed />} />
-            <Route path="/sitter/posts/:id/propose" element={<SitterPropose />} />
+            <Route path="/sitter/posts/:id/propose" element={<FormerProposal />} />
             {/* The sign-in gateway and the quick owner account. Both are flow
                 screens: they own the viewport and carry their own action bar,
                 and neither should sit under site chrome offering to navigate
@@ -180,12 +179,6 @@ const App = () => {
             <Route path="/sitter/join/phone" element={<Navigate to="/sitter/apply/contact" replace />} />
             <Route path="/sitter/join/verify" element={<Navigate to="/sitter/apply/contact" replace />} />
             <Route path="/sitter/join/location" element={<Navigate to="/sitter/apply/area" replace />} />
-            <Route path="/sitter/apply/identity" element={<ApplyIdentity />} />
-            <Route path="/sitter/apply/contact" element={<ApplyContact />} />
-            <Route path="/sitter/apply/area" element={<ApplyArea />} />
-            <Route path="/sitter/apply/quiz" element={<ApplyQuiz />} />
-            <Route path="/sitter/apply/documents" element={<ApplyDocuments />} />
-            <Route path="/sitter/apply/submit" element={<ApplySubmit />} />
             {/* The admin demo: its own session and layout, no site chrome. */}
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin" element={<AdminLayout />}>
@@ -196,21 +189,7 @@ const App = () => {
               <Route path="reviews" element={<AdminReviews />} />
               <Route path="settings" element={<AdminSettings />} />
             </Route>
-            {/* The dashboard (§51) moved INSIDE the layout at Audit 1.3 LOT 04
-                (see below): it is the sitter's "Mon profil" tab. Its section
-                editors stay here — each is a full-screen form that returns to
-                it. */}
-            <Route path="/sitter/profile/about" element={<StepAbout />} />
-            <Route path="/sitter/profile/experience" element={<SectionExperience />} />
-            <Route path="/sitter/profile/professional" element={<SectionProfessional />} />
-            <Route path="/sitter/profile/services" element={<StepServices />} />
-            <Route path="/sitter/profile/animals" element={<StepAnimals />} />
-            <Route path="/sitter/profile/housing" element={<StepHousing />} />
-            <Route path="/sitter/profile/care" element={<SectionCare />} />
-            <Route path="/sitter/profile/limits" element={<StepLimits />} />
-            <Route path="/sitter/profile/availability" element={<StepAvailability />} />
             <Route path="/sitter/trust" element={<SitterTrust />} />
-            <Route path="/sitter/preview" element={<SitterPreview />} />
             <Route path="/sitter/published" element={<Navigate to="/sitter/profile" replace />} />
 
             <Route element={<Layout />}>
@@ -226,9 +205,29 @@ const App = () => {
               <Route path="/sitter/feed" element={<SitterFeed />} />
               <Route path="/sitter/posts/:id" element={<SitterPostDetail />} />
               <Route path="/sitter/requests" element={<SitterRequests />} />
-              {/* "Mon profil": the sitter's sections dashboard, a tab of the
-                  sitter space once published (Audit 1.3 LOT 04). */}
-              <Route path="/sitter/profile" element={<SitterProfileHome />} />
+              {/* « Mon profil pet-sitter »: one page. Its sections, the steps
+                  of the application and the preview keep their addresses, and
+                  open beside the list — a sheet over it on a phone — the way
+                  an animal's sheet does (ETHALA 2.0). */}
+              <Route element={<SitterProfileHome />}>
+                <Route path="/sitter/profile" element={null} />
+                <Route path="/sitter/apply/identity" element={<ApplyIdentity />} />
+                <Route path="/sitter/apply/contact" element={<ApplyContact />} />
+                <Route path="/sitter/apply/area" element={<ApplyArea />} />
+                <Route path="/sitter/apply/quiz" element={<ApplyQuiz />} />
+                <Route path="/sitter/apply/documents" element={<ApplyDocuments />} />
+                <Route path="/sitter/apply/submit" element={<ApplySubmit />} />
+                <Route path="/sitter/profile/about" element={<StepAbout />} />
+                <Route path="/sitter/profile/experience" element={<SectionExperience />} />
+                <Route path="/sitter/profile/professional" element={<SectionProfessional />} />
+                <Route path="/sitter/profile/services" element={<StepServices />} />
+                <Route path="/sitter/profile/animals" element={<StepAnimals />} />
+                <Route path="/sitter/profile/housing" element={<StepHousing />} />
+                <Route path="/sitter/profile/care" element={<SectionCare />} />
+                <Route path="/sitter/profile/limits" element={<StepLimits />} />
+                <Route path="/sitter/profile/availability" element={<StepAvailability />} />
+                <Route path="/sitter/preview" element={null} />
+              </Route>
               <Route path="/book/:listingId" element={<Navigate to="/search" replace />} />
               <Route path="/chat/:bookingId" element={<Navigate to="/messages" replace />} />
               <Route path="/owner/requests" element={<OwnerRequests />} />

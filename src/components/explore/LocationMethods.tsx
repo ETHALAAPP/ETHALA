@@ -25,7 +25,7 @@ export default function LocationMethods({ value, open, onToggle, panels, expandM
   const mapSlot = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const slot = mapSlot.current;
-    const panel = slot?.closest<HTMLElement>("[data-animal-profile] [data-panel-flow]");
+    const panel = slot?.closest<HTMLElement>("[data-side-panel] [data-panel-flow]");
     if (!slot || !panel) return;
     /* The open bar lands just under the panel's header line (back · « Publier
        une demande · rex »), and the map takes everything below it. Measured
