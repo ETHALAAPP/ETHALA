@@ -178,8 +178,12 @@
   :where(.sitter-sheet, .profile-content:not([data-rate-layout="row"] *)) .sitter-rate { flex-direction: column; gap: 2px; font-size: .75rem; }
   :where(.sitter-sheet, .profile-content:not([data-rate-layout="row"] *)) .sitter-rate[data-primary] strong { font-size: .8125rem; }
   .sitter-prices { grid-auto-rows: minmax(54px,auto); }
-  /* One line beside the button on the smallest phones. */
-  .sitter-sheet span[data-food] { gap: .25rem; padding-inline: .5rem; font-size: .75rem; white-space: nowrap; }
+  .sitter-sheet span[data-food] { gap: .25rem; padding-inline: .5rem; font-size: .75rem; }
+}
+/* One line beside the button where there is room for it: a 320px phone keeps
+   two, or the words would run under « Voir le profil ». */
+@container (min-width: 300px) and (max-width: 340px) {
+  .sitter-sheet span[data-food] { white-space: nowrap; }
 }
 
 :is(a, button).sitter-rate { cursor: pointer; }
