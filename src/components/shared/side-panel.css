@@ -30,7 +30,10 @@
   grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100%;
 }
+/* Positioned: what is hidden inside (a check box's own input) scrolls with the
+   answers, and never stretches the sheet around them. */
 [data-panel-flow] > .page-in {
+  position: relative;
   overflow: auto;
   overscroll-behavior: contain;
   margin-inline: -8px;

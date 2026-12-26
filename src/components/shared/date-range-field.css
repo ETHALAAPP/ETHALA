@@ -1,0 +1,13 @@
+/* THE TWO DATE FIELDS (`DateRangeField`): a date is never cut. Side by side
+   while each has 8rem, one under the other below. In half a phone the weekday
+   goes first; a date far enough to need its year takes the icon's place. */
+.date-pair { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
+.date-field { container-type: inline-size; }
+@container (max-width: 10.25rem) {
+  .date-field-row { gap: 6px; padding-inline: 10px; }
+  .date-field-row[data-far] > svg { display: none; }
+}
+@container (max-width: 8.75rem) {
+  .date-field-row > bdi > span { display: none; }
+  .date-field-row[data-far] { font-size: .9375rem; }
+}

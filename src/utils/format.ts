@@ -21,6 +21,16 @@ export function isolate(value: string): string {
   return `\u2068${value}\u2069`;
 }
 
+/** `isolate`, only where it is needed: Latin words that begin or end with
+    something else than a letter or a digit. What is isolated already begins
+    with U+2068 and stays as it is. `src/i18n.ts` applies it to every value of
+    an Arabic sentence. */
+export function isolateLatin(value: string): string {
+  return EDGED_LATIN.test(value) && !ARABIC.test(value) ? isolate(value) : value;
+}
+const EDGED_LATIN = /^(?!\u2068)(?=.*\p{Script=Latin})(?:[^\p{L}\p{N}].*|.*[^\p{L}\p{N}])$/su;
+const ARABIC = /\p{Script=Arabic}/u;
+
 /** A locale-aware "a, b and c". Falls back to a plain comma list on an engine
     without `Intl.ListFormat` rather than throwing in the middle of a render. */
 export function formatList(items: string[], locale: 'en' | 'fr' | 'ar' = 'en'): string {

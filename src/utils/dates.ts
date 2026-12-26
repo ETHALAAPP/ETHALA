@@ -53,17 +53,19 @@ export function formatDate(iso: string, locale: AppLocale): string {
 /** The locale of the calendars: Western digits in Arabic, as everywhere. */
 export const intlDates = (locale: AppLocale) => (locale === "ar" ? "ar-DZ-u-nu-latn" : locale === "fr" ? "fr-DZ" : "en-GB");
 
-/** "sam. 26 déc." — a chosen day in a field. In another year, "2 janv. 2027":
-    the year takes the weekday's place, so half a phone's width holds it. */
-export function formatFieldDay(iso: string, locale: AppLocale): string {
+const HALF_YEAR = 182 * 86_400_000;
+
+/** "sam. " and "26 déc." — a chosen day in a field, the weekday apart because
+    a narrow field does without it. 2 January needs no year while it can only be
+    the coming one; in another year and half a year away or more, "26 juin 2027"
+    (`far`): the year takes the weekday's place. */
+export function fieldDay(iso: string, locale: AppLocale, now: Date = new Date()): { weekday: string; day: string; far: boolean } {
   const date = fromISODate(iso);
-  const thisYear = date.getFullYear() === new Date().getFullYear();
-  return new Intl.DateTimeFormat(intlDates(locale), {
-    weekday: locale === "ar" || !thisYear ? undefined : "short",
-    day: "numeric",
-    month: "short",
-    year: thisYear ? undefined : "numeric",
-  }).format(date);
+  const far = date.getFullYear() !== now.getFullYear() && Math.abs(date.getTime() - now.getTime()) >= HALF_YEAR;
+  const write = (weekday?: "short") => new Intl.DateTimeFormat(intlDates(locale), { weekday, day: "numeric", month: "short", year: far ? "numeric" : undefined }).format(date);
+  const day = write();
+  const whole = far || locale === "ar" ? day : write("short");
+  return { weekday: whole.endsWith(day) ? whole.slice(0, -day.length) : "", day, far };
 }
 
 const FULL_DATE_FORMATS: Record<AppLocale, Intl.DateTimeFormat> = {

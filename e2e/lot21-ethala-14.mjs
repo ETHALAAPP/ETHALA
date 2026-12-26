@@ -95,7 +95,8 @@ const button = (page, name) => page.getByRole("button", { name, exact: true });
   const state = await storedState(page);
   check("evaluation and identity submit with an otherwise untouched profile", state.sitter.application.status === "submitted" && state.sitter.profile.services.length === 0 && state.sitter.published === false);
   const screen = await page.locator("main").innerText();
-  check("all three profile steps precede the Pending application status", ["Personal details", "Experience and services", "Care and safety"].every((label) => screen.indexOf(label) >= 0 && screen.indexOf(label) < screen.indexOf("Pending")));
+  /* Updated in ETHALA 2.0: the state comes first, then the steps left to complete. */
+  check("the application's state comes first, all three profile steps after it", ["Personal details", "Experience and services", "Care and safety"].every((label) => screen.indexOf("Application sent") >= 0 && screen.indexOf(label) > screen.indexOf("Application sent")));
   check("a pending sitter cannot activate", await button(page, "Activate my profile").count() === 0);
 
   /* Updated in ETHALA 1.5: the screens are listed on the hub's rail, no fold to open. */

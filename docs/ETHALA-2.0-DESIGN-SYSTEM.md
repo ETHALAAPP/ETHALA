@@ -146,6 +146,12 @@ one, comes with the hand, and can be let go or taken back halfway. A vertical
 scroll, a stack of cards, a map or a slider keeps its own gesture
 (`gesture-axis.ts`).
 
+**A date is never cut** (`date-range-field.css`). In half a phone the weekday
+goes first; a date far enough to need its year takes the icon's place; under
+8rem the two fields stand one under the other.
+
+**In a sheet, only the answers scroll.** Its title and its action stay.
+
 **Calendars.** One month grid (`MonthCalendar`) everywhere. Today is gold,
 chosen dates are teal, dates still waiting are Soft Amber.
 
@@ -195,7 +201,8 @@ only the words that differ move.
 `src/assets/previews.ts` (`python3 scripts/build-previews.py`).
 
 **Languages.** Each locale is a file of its own, loaded alone; `main.tsx`
-draws the app once `ready` (`src/i18n.ts`) resolves.
+draws the app once `ready` (`src/i18n.ts`) resolves. In Arabic, a Latin value
+put in a sentence is isolated there, so « Karim B. » keeps its full stop.
 
 **Calendars** all start on Saturday (`WEEK_START`, `src/utils/dates.ts`).
 

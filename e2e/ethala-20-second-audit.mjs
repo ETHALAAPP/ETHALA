@@ -280,4 +280,45 @@ for (const viewport of [phone, desk]) {
   await finish(`F4 ${viewport.width}`, s);
 }
 
+/* -------------------------------------- seen while looking at the above */
+/* A date is never cut, whatever the phone and the language. */
+for (const width of [320, 360, 390]) for (const lang of ["fr", "ar"]) {
+  const s = await open({ lang, viewport: { width, height: 800 }, state: owner() });
+  await s.page.goto(BASE + "/sitters/amina-b?care=boarding&booking=when");
+  await s.page.locator("[data-booking] [data-date-field=start]").click();
+  await s.page.locator("[data-quick-dates=week]").click();
+  const cut = await s.page.locator("[data-date-field] bdi").evaluateAll((all) => all.filter((n) => !n.innerText.trim() || n.scrollWidth > n.clientWidth).length);
+  check(`a chosen date is whole in its field, ${width} ${lang}`, cut === 0 && (await datesOf(s.page)).every(Boolean));
+  await finish(`dates ${width} ${lang}`, s);
+}
+
+/* In a sheet, only the answers scroll: its title never leaves by the top. */
+for (const path of ["experience", "limits", "animals"]) {
+  const s = await start({ viewport: { width: 360, height: 640 }, state: seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: true }, activeWorkspace: "sitter", sitter: publishedSitter({}, {}) }) });
+  await s.page.goto(`${BASE}/sitter/profile/${path}`);
+  const sheet = s.page.locator('[data-side-panel][role="dialog"]');
+  await sheet.locator("[data-panel-flow]").waitFor();
+  check(`the sheet of « ${path} » stays still around its answers`, await sheet.evaluate((n) => { n.scrollTop = 999; return n.scrollTop === 0; }));
+  await finish(`sheet ${path}`, s);
+}
+
+/* « Karim B. » in an Arabic sentence: the full stop stays after the B. */
+{
+  const s = await open({ lang: "ar", viewport: phone, state: owner() });
+  await s.page.goto(BASE + "/messages/to/karim-b");
+  await s.page.locator("[data-first-question]").first().waitFor();
+  const kept = await s.page.evaluate(() => {
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const at = (node, i) => { const r = document.createRange(); r.setStart(node, i); r.setEnd(node, i + 1); return r.getBoundingClientRect(); };
+    const seen = [];
+    while (walk.nextNode()) {
+      const node = walk.currentNode, i = node.data.indexOf("Karim B.");
+      if (i < 0 || !/[\u0600-\u06ff]/.test(node.data) || !node.parentElement.checkVisibility()) continue;
+      seen.push(at(node, i + 7).left >= at(node, i + 6).right - 1);
+    }
+    return seen;
+  });
+  check("a name keeps its full stop on its own side in Arabic", kept.length > 0 && kept.every(Boolean), JSON.stringify(kept));
+  await finish("Arabic name", s);
+}
 await done();

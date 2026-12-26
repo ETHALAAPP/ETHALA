@@ -2,6 +2,8 @@ import i18n, { type BackendModule } from "i18next";
 import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 
+import { isolateLatin } from "@/utils/format";
+
 /* One language travels with the visit, not three: the words are a file of
    their own, fetched for the language in use and again only when another is
    chosen. The page is drawn once they are there (`ready`, main.tsx), so a raw
@@ -126,8 +128,11 @@ export const ready = i18n
     load: "languageOnly",
     react: { useSuspense: false },
     supportedLngs: SUPPORTED_LOCALES as unknown as string[],
+    /* Nothing to escape, React does it; `escape` is where a name is kept whole
+       in an Arabic sentence, for every sentence. */
     interpolation: {
-      escapeValue: false,
+      escapeValue: true,
+      escape: (value: string) => (i18n.resolvedLanguage === "ar" ? isolateLatin(value) : value),
     },
     detection: {
       /* Exactly two sources, and that is deliberate.

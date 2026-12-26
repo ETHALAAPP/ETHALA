@@ -10,7 +10,8 @@ import type { DateRange } from "@/data/types";
 import { useAppLocale } from "@/hooks/use-locale";
 import { MOTION, motionReduced } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import { formatFieldDay, quickRanges, toISODate, today } from "@/utils/dates";
+import { fieldDay, quickRanges, toISODate, today } from "@/utils/dates";
+import "./date-range-field.css";
 
 type End = "start" | "end";
 
@@ -128,35 +129,41 @@ export default function DateRangeField({
     setActive(singleDay || inline ? "start" : "end");
   };
 
-  const field = (which: End, label: string, day: string | null, ref: Ref<HTMLButtonElement> | undefined, wiring: { id: string; describedBy?: string; invalid: boolean }) => (
-    <button
-      type="button"
-      id={wiring.id}
-      ref={ref}
-      data-date-field={which}
-      data-value={day ?? ""}
-      data-active={active === which || undefined}
-      aria-label={`${label}, ${day ? formatFieldDay(day, lng) : t("common.chooseDay")}`}
-      aria-expanded={inline ? undefined : active !== null}
-      aria-controls={panel}
-      aria-describedby={wiring.describedBy}
-      data-invalid={wiring.invalid || undefined}
-      onClick={() => open(which)}
-      className={cn(
-        "flex h-12 w-full items-center gap-2 rounded-md border bg-card px-3 text-start text-base tabular-nums transition-[box-shadow,border-color] duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15",
-        wiring.invalid ? "border-destructive" : active === which ? "border-primary shadow-[inset_0_0_0_1px_hsl(var(--primary))]" : "border-input",
-      )}
-    >
-      <CalendarDays className="size-5 shrink-0 text-primary" aria-hidden="true" />
-      <bdi className={cn("min-w-0 truncate", day ? "text-foreground" : "text-tertiary")}>{day ? formatFieldDay(day, lng) : t("common.chooseDay")}</bdi>
-    </button>
-  );
+  const field = (which: End, label: string, day: string | null, ref: Ref<HTMLButtonElement> | undefined, wiring: { id: string; describedBy?: string; invalid: boolean }) => {
+    const shown = day ? fieldDay(day, lng) : null;
+    return (
+      <div className="date-field">
+        <button
+          type="button"
+          id={wiring.id}
+          ref={ref}
+          data-date-field={which}
+          data-value={day ?? ""}
+          data-active={active === which || undefined}
+          aria-label={`${label}, ${shown ? shown.weekday + shown.day : t("common.chooseDay")}`}
+          data-far={shown?.far || undefined}
+          aria-expanded={inline ? undefined : active !== null}
+          aria-controls={panel}
+          aria-describedby={wiring.describedBy}
+          data-invalid={wiring.invalid || undefined}
+          onClick={() => open(which)}
+          className={cn(
+            "date-field-row flex h-12 w-full items-center gap-2 rounded-md border bg-card px-3 text-start text-base tabular-nums transition-[box-shadow,border-color] duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15",
+            wiring.invalid ? "border-destructive" : active === which ? "border-primary shadow-[inset_0_0_0_1px_hsl(var(--primary))]" : "border-input",
+          )}
+        >
+          <CalendarDays className="size-5 shrink-0 text-primary" aria-hidden="true" />
+          <bdi className={cn("min-w-0 truncate", day ? "text-foreground" : "text-tertiary")}>{shown ? <><span>{shown.weekday}</span>{shown.day}</> : t("common.chooseDay")}</bdi>
+        </button>
+      </div>
+    );
+  };
   const dayLabel = (date: string, state: DayState) =>
     state === "unavailable" ? t("profile.calendar.dayLabelUnavailable", { date }) : date;
 
   return (
     <div ref={root} className="scroll-mb-28 scroll-mt-20">
-      <div className={cn("grid items-start gap-3", !singleDay && "grid-cols-2")}>
+      <div className={cn("grid items-start gap-3", !singleDay && "date-pair")}>
         <FieldShell label={singleDay ? singleLabel : startLabel} feedback={feedback?.start} error={feedback?.start.error ?? error}>
           {(wiring) => field("start", singleDay ? singleLabel : startLabel, start, startRef, wiring)}
         </FieldShell>
