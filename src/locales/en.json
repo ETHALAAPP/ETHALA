@@ -1381,7 +1381,8 @@
     "pane": {
       "title": "Choose a conversation",
       "body": "It opens here, beside the list."
-    }
+    },
+    "draft": "Draft, nothing sent yet"
   },
   "notifications": {
     "empty": {
@@ -3195,6 +3196,11 @@
         "read": "the file could not be read.",
         "size": "the file is over 10 MB."
       }
+    },
+    "first": {
+      "meet": "Hello, could we meet before the care?",
+      "news": "Hello, do you send news during the care?",
+      "animals": "Hello, are there other animals at your home?"
     }
   },
   "theme": {
@@ -3229,5 +3235,10 @@
       "weekend": "This weekend",
       "week": "7 days"
     }
+  },
+  "agenda": {
+    "add": "Add to my calendar",
+    "saved": "Calendar file downloaded",
+    "event": "{{care}} · {{pet}} · {{name}}"
   }
 }

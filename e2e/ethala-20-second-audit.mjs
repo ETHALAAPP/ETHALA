@@ -213,4 +213,71 @@ for (const viewport of [phone, desk]) {
   await finish("E5", s);
 }
 
+/* ---------------------------------------------------------------- F1 */
+{
+  const s = await start({ state: owner({ account: { ...ACCOUNT, firstName: "Lina", lastName: "Kaci" } }) });
+  const { page } = s;
+  const tone = (scope) => scope.locator(".person-portrait").first().getAttribute("data-tone");
+  await page.goto(BASE + "/?view=explore");
+  const tones = await page.locator("[data-row-id]").evaluateAll((all) => Object.fromEntries(all.map((n) => [n.dataset.rowId, n.querySelector(".person-portrait")?.dataset.tone])));
+  check("F1 the grounds are shared out, and neighbours are told apart", new Set(Object.values(tones)).size === 4 && tones["amina-b"] !== tones["yasmine-t"], JSON.stringify(tones));
+  await page.goto(BASE + "/sitters/amina-b");
+  check("F1 a person keeps theirs from the card to the profile", (await tone(page)) === tones["amina-b"]);
+  await page.goto(BASE + "/messages/to/amina-b");
+  check("F1 and in a conversation", (await tone(page)) === tones["amina-b"]);
+  const [letters, face] = await page.locator(".person-portrait").first().evaluate((n) => [parseFloat(getComputedStyle(n.firstElementChild).fontSize), n.getBoundingClientRect().width]);
+  check("F1 the letters leave the ground to be seen", letters / face < 0.3, `${letters} / ${face}`);
+  await finish("F1", s);
+}
+
+/* ---------------------------------------------------------------- F3 */
+for (const [space, path] of [["owner", "/owner/requests/r4"], ["sitter", "/sitter/requests?tab=validated&open=request%3Ar4"]]) {
+  const s = await start({ viewport: desk, state: both({ activeWorkspace: space, requests: [care({ id: "r4", sitterId: space === "owner" ? "amina-b" : "sitter-local", ownerName: "Samir K.", dates: { start: isoIn(5), end: isoIn(7) } })] }) });
+  const { page } = s;
+  await page.goto(BASE + path);
+  const [download] = await Promise.all([page.waitForEvent("download"), page.locator("[data-add-calendar]").click()]);
+  const file = readFileSync(await download.path(), "utf8").replace(/\r\n /g, "");
+  const flat = (iso) => iso.replace(/-/g, "");
+  check(`F3 ${space}: the days, the end excluded`, file.includes(`DTSTART;VALUE=DATE:${flat(isoIn(5))}`) && file.includes(`DTEND;VALUE=DATE:${flat(isoIn(8))}`) && /\.ics$/.test(download.suggestedFilename()));
+  const title = /SUMMARY:(.*)\r/.exec(file)[1];
+  check(`F3 ${space}: the animal and the other person's first name, nothing private`, title === `Garde chez le pet-sitter · Rex · ${space === "owner" ? "Amina" : "Samir"}` && !/Hydra|\+213|0\d{8}|DESCRIPTION|LOCATION/.test(file), title);
+  check(`F3 ${space}: the button says so`, (await text(page.locator("[data-add-calendar]"))).startsWith(fr.agenda.saved));
+  await finish(`F3 ${space}`, s);
+}
+for (const [label, extra] of [["waiting", { status: "pending", respondedAt: null, dates: { start: isoIn(5), end: isoIn(7) } }], ["over", {}]]) {
+  const s = await start({ state: owner({ requests: [care({ ...extra })] }) });
+  await s.page.goto(BASE + "/owner/requests/r1");
+  await s.page.locator(".relation-hero").waitFor();
+  check(`F3 ${label}: nothing to add`, (await s.page.locator("[data-add-calendar]").count()) === 0);
+  await finish(`F3 ${label}`, s);
+}
+
+/* ---------------------------------------------------------------- F4 */
+for (const viewport of [phone, desk]) {
+  const talk = { id: "c1", sitterId: "amina-b", ownerName: "Lina K.", createdAt: `${isoIn(-3)}T10:00:00.000Z`, context: { pet: null, careType: null, dates: null, communeCode: null, note: "" }, messages: [{ id: "m1", author: "owner", text: "Bonjour Amina", createdAt: `${isoIn(-3)}T10:00:00.000Z` }], seen: { owner: null, sitter: null }, pinned: { owner: null, sitter: null }, pins: { owner: [], sitter: [] }, care: null };
+  const s = await start({ viewport, state: owner({ conversations: [talk] }) });
+  const { page } = s;
+  await page.goto(BASE + "/messages/to/karim-b");
+  const chips = page.locator("[data-first-question]"), field = page.locator("#message-field");
+  await chips.first().waitFor();
+  if (viewport === desk) {
+    const rows = page.locator(".messenger-list .convo-row");
+    check("F4 the person is the first line of the list, marked as a draft", (await rows.count()) === 2 && (await text(rows.first())).includes("Karim B.") && (await text(rows.first())).includes(fr.messages.draft), await text(rows.first()));
+  }
+  check(`F4 ${viewport.width}: three questions`, (await chips.count()) === 3);
+  await chips.nth(0).click();
+  await page.waitForTimeout(150);
+  const first = await chips.nth(0).innerText();
+  check(`F4 ${viewport.width}: a tap writes it in the field and sends nothing`, (await field.inputValue()) === first && (await storedState(page)).conversations.length === 1 && (await field.evaluate((n) => n === document.activeElement)));
+  await chips.nth(1).click();
+  check(`F4 ${viewport.width}: another tap changes the question`, (await field.inputValue()) === (await chips.nth(1).innerText()));
+  await field.fill("Je m'appelle Lina.");
+  await chips.nth(2).click();
+  check(`F4 ${viewport.width}: words already typed stay`, (await field.inputValue()) === `Je m'appelle Lina. ${await chips.nth(2).innerText()}`, await field.inputValue());
+  await page.getByRole("button", { name: fr.messages.composer.add }).click();
+  await page.waitForURL(/\/messages\/(?!to\/)/);
+  check(`F4 ${viewport.width}: the first message makes it a conversation`, (await storedState(page)).conversations.length === 2 && (await chips.count()) === 0 && (await page.locator("[data-conversation-draft]").count()) === 0);
+  await finish(`F4 ${viewport.width}`, s);
+}
+
 await done();

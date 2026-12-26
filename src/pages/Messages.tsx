@@ -7,12 +7,13 @@ import { PREVIEW } from "@/assets/previews";
 import emptyArt from "@/assets/illustrations/messages/messages-empty.webp";
 import emptyArtSmall from "@/assets/illustrations/messages/messages-empty-780.webp";
 import ConversationList from "@/components/messages/ConversationList";
+import { otherParty } from "@/components/messages/people";
 import "@/components/messages/messenger.css";
 import EmptyState from "@/components/shared/EmptyState";
 import { Button } from "@/components/ui/button";
 import type { ConversationSide } from "@/data/conversations";
 import { NOTIFICATIONS_PATH } from "@/data/navigation";
-import { conversationsOf, findConversation } from "@/data/repository";
+import { conversationWith, conversationsOf, findConversation, findSitter } from "@/data/repository";
 import { useIsWide, useMediaQuery } from "@/hooks/use-mobile";
 import { useDemo } from "@/state/demo/context";
 
@@ -60,6 +61,11 @@ export default function Messages() {
 
   const conversations = conversationsOf(state, side);
   const split = wide && (conversations.length > 0 || open);
+  /* A conversation being started: its person is the first line of the list,
+     marked as a draft, until the first message makes it one. */
+  const starting = wide && side === "owner" && sitterId && !conversationWith(state, sitterId) && findSitter(state, sitterId).sitter
+    ? otherParty(state, { sitterId, ownerName: "" }, "owner")
+    : null;
   const paneKey = side === "owner" ? sitterId ?? findConversation(state, id)?.sitterId ?? id : id;
 
   return (
@@ -83,7 +89,7 @@ export default function Messages() {
           data-hub-mode={roomy ? "inline" : "overlay"}
         >
           <nav aria-label={t("messenger.listLabel")} className="messenger-list">
-            <ConversationList conversations={conversations} side={side} selected={id ?? null} rail />
+            <ConversationList conversations={conversations} side={side} selected={id ?? null} starting={starting} rail />
           </nav>
           {open ? (
             /* One workspace per person: choosing another row remounts it, so

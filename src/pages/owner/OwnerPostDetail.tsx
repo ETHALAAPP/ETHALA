@@ -211,7 +211,8 @@ export default function OwnerPostDetail({ embedded }: { embedded?: EmbeddedDetai
   );
 
   const facts = (
-    <CareFacts pet={post.pet} careType={post.careType} dates={post.dates} area={area} needs={needs.text}>
+    <CareFacts pet={post.pet} careType={post.careType} dates={post.dates} area={area} needs={needs.text}
+      agenda={arranged && !post.completion ? { id: post.id, otherName: sitterName } : null}>
       {editable && (
         <Button asChild variant="outline" className="mt-5">
           <Link to={`${postPath("owner", post.id)}/edit`}>{t("ownerPost.edit")}</Link>

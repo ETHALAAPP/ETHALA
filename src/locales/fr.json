@@ -1402,7 +1402,8 @@
     "pane": {
       "title": "Choisissez une conversation",
       "body": "Elle s'ouvre ici, à côté de la liste."
-    }
+    },
+    "draft": "Brouillon, rien n’est envoyé"
   },
   "notifications": {
     "empty": {
@@ -3240,6 +3241,11 @@
         "read": "le fichier n'a pas pu être lu.",
         "size": "le fichier dépasse 10 Mo."
       }
+    },
+    "first": {
+      "meet": "Bonjour, peut-on se rencontrer avant la garde ?",
+      "news": "Bonjour, donnez-vous des nouvelles pendant la garde ?",
+      "animals": "Bonjour, y a-t-il d’autres animaux chez vous ?"
     }
   },
   "theme": {
@@ -3274,5 +3280,10 @@
       "weekend": "Ce week-end",
       "week": "7 jours"
     }
+  },
+  "agenda": {
+    "add": "Ajouter à mon agenda",
+    "saved": "Fichier d’agenda téléchargé",
+    "event": "{{care}} · {{pet}} · {{name}}"
   }
 }

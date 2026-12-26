@@ -166,6 +166,7 @@ export default function SitterRequestDetail({ embedded }: { embedded: EmbeddedDe
             area={communeWithWilaya(request.communeCode, lng)}
             needs={needs.text}
             needsTitle={t("needFlow.needs.title")}
+            agenda={request.status === "accepted" && !request.completion ? { id: request.id, otherName: request.ownerName } : null}
           />
 
           <div className="space-y-3 pb-7 md:pb-8">

@@ -226,6 +226,7 @@ export default function OwnerRequestDetail({ embedded }: { embedded?: EmbeddedDe
           dates={request.dates}
           area={communeWithWilaya(request.communeCode, lng)}
           needs={needs.text}
+          agenda={request.status === "accepted" && !request.completion ? { id: request.id, otherName: sitterName } : null}
         />
 
         {/* The sitter requires a proof before committing: one document, to

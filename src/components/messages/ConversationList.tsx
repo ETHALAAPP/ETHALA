@@ -24,7 +24,7 @@ import { useAction } from "@/hooks/use-action";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useDemo } from "@/state/demo/context";
 import { usePaneActive } from "@/components/layout/deck/pane";
-import { DualAvatar, otherParty, shortWhen, topicOf, useTopicLine } from "./people";
+import { DualAvatar, otherParty, shortWhen, topicOf, useTopicLine, type Party } from "./people";
 import "./messenger.css";
 
 /* The conversation a phone last opened from the list, so Back lands on its
@@ -47,11 +47,14 @@ export default function ConversationList({
   conversations,
   side,
   selected,
+  starting = null,
   rail,
 }: {
   conversations: Conversation[];
   side: ConversationSide;
   selected: string | null;
+  /** The person a first message is being written to. */
+  starting?: Pick<Party, "name" | "photoUrl"> | null;
   /** Inside the desktop messenger, beside the open conversation. */
   rail: boolean;
 }) {
@@ -147,6 +150,15 @@ export default function ConversationList({
           <SearchResults found={found} query={q} side={side} selected={selected} linkProps={linkProps} />
         ) : (
           <>
+            {starting && (
+              <div data-conversation-draft="" aria-current="page" className="convo-row mb-0.5">
+                <DualAvatar party={starting} size="var(--portrait-row)" />
+                <span className="min-w-0 flex-1">
+                  <bdi className="block truncate text-ui font-semibold text-foreground">{starting.name}</bdi>
+                  <span className="block truncate text-sm text-muted-foreground">{t("messages.draft")}</span>
+                </span>
+              </div>
+            )}
             {pinned.length > 0 &&
               (rail ? (
                 <section aria-labelledby="pinned-label">

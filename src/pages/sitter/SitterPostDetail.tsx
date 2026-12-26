@@ -164,6 +164,7 @@ export default function SitterPostDetail({ embedded }: { embedded?: EmbeddedDeta
             area={area}
             needs={needs.text}
             needsTitle={t("needFlow.needs.title")}
+            agenda={mine?.status === "accepted" && !post.completion ? { id: post.id, otherName: post.ownerName } : null}
           />
           {/* Only for the sitter whose proposal was accepted. */}
           {mine?.status === "accepted" || wasMine ? (

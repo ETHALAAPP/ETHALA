@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { CalendarDays, X, type LucideIcon } from "lucide-react";
 
 import { CARE_ICON } from "@/components/icons/domain-icons";
+import AddToCalendar from "@/components/request/AddToCalendar";
 import { petFacts } from "@/components/request/pet-facts";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -22,7 +23,8 @@ import { RATINGS, type Rating } from "@/data/reviews";
 import type { ReviewBlock } from "@/data/eligibility";
 import { type CareType, type DateRange, type SharedPet } from "@/data/types";
 import { useAppLocale } from "@/hooks/use-locale";
-import { formatDate, formatDateRange, toISODate } from "@/utils/dates";
+import { isPast } from "@/data/publications";
+import { formatDate, formatDateRange, toISODate, today } from "@/utils/dates";
 import { isolate } from "@/utils/format";
 import { DraftNotice } from "@/components/shared/SaveFeedback";
 import { clearDraft, discardDraft, hasDraftFromEarlierVisit, useDraftField } from "@/hooks/use-form-draft";
@@ -47,6 +49,7 @@ export function CareFacts({
   children,
   extra,
   needsTitle,
+  agenda,
 }: {
   pet: SharedPet;
   careType: CareType;
@@ -59,6 +62,8 @@ export function CareFacts({
   /** Something more about the care (who published it), under its facts. */
   extra?: ReactNode;
   needsTitle?: string;
+  /** An accepted care still to come: the other person, for the calendar. */
+  agenda?: { id: string; otherName: string } | null;
 }) {
   const { t } = useTranslation();
   const lng = useAppLocale();
@@ -87,6 +92,11 @@ export function CareFacts({
                 <dd className="mt-0.5 break-words text-ui font-semibold text-foreground">
                   <bdi>{value}</bdi>
                 </dd>
+                {key === "dates" && agenda && !isPast(dates, toISODate(today())) && (
+                  <dd>
+                    <AddToCalendar id={agenda.id} pet={pet.name} careType={careType} dates={dates} otherName={agenda.otherName} />
+                  </dd>
+                )}
               </div>
             </div>
           ))}

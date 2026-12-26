@@ -40,6 +40,7 @@ import { useDraftField } from "@/hooks/use-form-draft";
 import { useSave } from "@/hooks/use-save";
 import { deleteMedia, putMedia } from "@/lib/media-store";
 import { motionReduced } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
 import type { Prepared } from "@/utils/media";
 
@@ -424,7 +425,7 @@ function ConversationScreen() {
       </header>
 
       <main ref={scrollRef} className="thread-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className="container pb-3">
+        <div className={cn("container pb-3", !model.messageCount && "flex min-h-full flex-col")}>
           <ThreadMessages model={model} view={view} />
         </div>
       </main>
@@ -666,7 +667,7 @@ function ThreadMessages({ model, view }: { model: ConversationModel; view: Threa
   const { existing, side } = model;
   const action = useAction();
   if (!existing || existing.messages.length === 0) {
-    return <p className="py-10 text-center text-sm text-muted-foreground">{t("messenger.thread.first", { name: model.party.name })}</p>;
+    return <FirstWords model={model} />;
   }
   return (
     <>
@@ -690,6 +691,51 @@ function ThreadMessages({ model, view }: { model: ConversationModel; view: Threa
       />
       <SaveFeedback className="mb-2" save={action.save} onRetry={action.retry} />
     </>
+  );
+}
+
+const FIRST_QUESTIONS = ["meet", "news", "animals"] as const;
+
+/** Nothing said yet: three questions people start with. One tap writes it in
+    the field, where it is still theirs to change; nothing leaves by itself.
+    Another tap changes the question, and never what the person typed. */
+function FirstWords({ model }: { model: ConversationModel }) {
+  const { t } = useTranslation();
+  const { text, setText, setError, fieldRef } = model;
+  const questions = FIRST_QUESTIONS.map((key) => t(`messenger.first.${key}`));
+  const write = (question: string) => {
+    const typed = questions.includes(text.trim()) ? "" : text.trim();
+    const next = typed.includes(question) ? typed : [typed, question].filter(Boolean).join(" ");
+    setText(next);
+    setError(undefined);
+    window.requestAnimationFrame(() => {
+      const field = fieldRef.current;
+      if (!field) return;
+      field.focus();
+      field.setSelectionRange(next.length, next.length);
+      field.style.height = "auto";
+      field.style.height = `${Math.min(field.scrollHeight, 160)}px`;
+    });
+  };
+  return (
+    <div className="flex min-h-full flex-1 flex-col justify-end gap-3 py-4">
+      <p id="first-words" className="text-center text-sm text-muted-foreground">{t("messenger.thread.first", { name: model.party.name })}</p>
+      {model.side === "owner" && (
+        <div role="group" aria-labelledby="first-words" className="flex flex-wrap justify-center gap-2">
+          {questions.map((question) => (
+            <button
+              key={question}
+              type="button"
+              data-first-question=""
+              onClick={() => write(question)}
+              className="min-h-11 rounded-full bg-primary-soft px-4 py-2 text-sm font-medium text-foreground [text-wrap:balance] transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+            >
+              {question}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
