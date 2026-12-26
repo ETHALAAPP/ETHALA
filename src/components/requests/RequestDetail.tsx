@@ -60,6 +60,18 @@ export type PanelStep = {
   body: ReactNode;
 };
 
+/** The same place when there is nothing to do there: one sentence, no steps. */
+export function PanelNotice({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <aside data-booking="" data-panel-notice="" aria-labelledby="request-panel-title" className="booking-panel request-tracking">
+      <div className="rounded-[1.75rem] bg-card px-5 pb-6 pt-4 shadow-raised sm:px-6">
+        <h2 id="request-panel-title" className="flex min-h-11 items-center text-title font-semibold">{title}</h2>
+        <p className="mt-1 text-base leading-relaxed text-foreground">{children}</p>
+      </div>
+    </aside>
+  );
+}
+
 /**
  * The right-hand panel of a request: the booking panel's grammar — one step
  * at a time, the vertical stepper beside it, the same vertical slide and

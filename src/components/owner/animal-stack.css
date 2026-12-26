@@ -61,6 +61,21 @@
 .animal-card .sitter-portrait { border-radius: 16%; width: min(168px, 57%); }
 /* A request says more beside its animal: breed, age, place. */
 @media (min-height: 480px) { .post-card .sitter-portrait.sitter-portrait { width: min(148px, 46%); } }
+/* What was found out about the request, then the way to it. In a narrow card
+   the findings take the whole width: beside the button they ran one word to
+   a line. */
+.post-card .sitter-actions {
+  grid-template-areas: "health health" "notes open" "source open";
+  row-gap: 4px;
+}
+.post-card .post-health { grid-area: health; }
+.post-card .post-notes { grid-area: notes; display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 4px; }
+.post-card .post-notes:empty { display: none; }
+.post-card .post-source { grid-area: source; }
+.post-card .sitter-actions > a { grid-area: open; }
+@container (max-width: 505px) {
+  .post-card .sitter-actions { grid-template-areas: "health health" "notes notes" "source open"; row-gap: 6px; }
+}
 .animal-card .sitter-rate { text-align: center; font-weight: 600; }
 .animal-card .animal-care {
   display: grid;

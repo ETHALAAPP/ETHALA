@@ -231,7 +231,8 @@
     "when": {
       "unavailableHelp": "{{sitter}} has declared these periods unavailable: {{periods}}.",
       "unavailable": "This period overlaps one {{sitter}} has declared unavailable. Choose other dates."
-    }
+    },
+    "again": "Ask {{name}} again"
   },
   "sitterFlow": {
     "start": {
@@ -1064,6 +1065,12 @@
       "reactive": "Reactive or aggressive",
       "anxious": "Anxious",
       "disability": "Disability or reduced mobility"
+    },
+    "fill": {
+      "start": "Fill in what is missing for {{name}}",
+      "saveNext": "Save and continue",
+      "skip": "Skip",
+      "stop": "Stop here"
     }
   },
   "reviews": {
@@ -1169,14 +1176,10 @@
     },
     "situationsTitle": "Situations you accept",
     "optionalTitle": "Optional",
-    "answer": {
-      "experienced": "I accept, with experience",
-      "willing": "I accept, without experience",
-      "declined": "I do not accept"
-    },
     "disability": {
       "fact": "Animals with a disability"
-    }
+    },
+    "doneBefore": "I have done it before"
   },
   "sitterProfessional": {
     "intro": "Describe your work or studies related to animals.",
@@ -1754,6 +1757,16 @@
     },
     "place": {
       "profile": "My area ({{place}})"
+    },
+    "where": {
+      "nobody": "No requests in {{place}}",
+      "here_one": "{{count}} request in {{place}}",
+      "here_other": "{{count}} requests in {{place}}",
+      "only_one": "{{count}} request elsewhere",
+      "only_other": "{{count}} requests elsewhere",
+      "also_one": "{{count}} elsewhere",
+      "also_other": "{{count}} elsewhere",
+      "byDistance": ", nearest first"
     }
   },
   "postDetail": {
@@ -1775,7 +1788,6 @@
     "cannot": {
       "notListed": "Your profile must be visible to propose.",
       "closed": "This request no longer accepts proposals.",
-      "animal": "This animal is outside what you accept.",
       "service": "You do not offer this service."
     }
   },
@@ -2012,6 +2024,17 @@
       "alpha": "In alphabetical order",
       "price": "From the lowest price",
       "priceNear": "By area, then from the lowest price"
+    },
+    "where": {
+      "nobody": "Nobody in {{place}}",
+      "here_one": "{{count}} sitter in {{place}}",
+      "here_other": "{{count}} sitters in {{place}}",
+      "only_one": "{{count}} sitter elsewhere",
+      "only_other": "{{count}} sitters elsewhere",
+      "also_one": "{{count}} elsewhere",
+      "also_other": "{{count}} elsewhere",
+      "byDistance": ", nearest first",
+      "byPrice": ", lowest price first"
     }
   },
   "compat": {
@@ -3184,6 +3207,27 @@
       "light": "Light",
       "dark": "Dark",
       "auto": "Same as the device"
+    }
+  },
+  "favorites": {
+    "mark": "Favourite: {{name}}",
+    "add": "Add to favourites",
+    "remove": "Remove from favourites",
+    "only": "My favourites only"
+  },
+  "share": {
+    "action": "Share",
+    "copied": "Link copied",
+    "failed": "Link not copied",
+    "profileTitle": "{{name}}, pet-sitter on ETHALA"
+  },
+  "dates": {
+    "quick": {
+      "label": "Quick choices",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "weekend": "This weekend",
+      "week": "7 days"
     }
   }
 }

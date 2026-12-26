@@ -18,6 +18,7 @@ import { answeredCount, kindLabel, needsAnswered, type Pet } from "@/data/pets";
 import { useCardHover } from "@/hooks/use-card-hover";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useIsWide } from "@/hooks/use-mobile";
+import { cn } from "@/lib/utils";
 import "@/components/explore/explore-row.css";
 import "./animal-stack.css";
 import petBed from "@/assets/illustrations/home/pet-bed.webp";
@@ -34,14 +35,29 @@ function useAnimalInfo(pet: Pet) {
   return {
     subtitle: [categoryText(pet, t), kindLabel(pet, locale)].filter(Boolean).join(" · "),
     description: pet.notes.trim() || (pet.needsStatus === "nothing" ? t("needFlow.needs.nothing") : t("home.animals.noDescription")),
-    progress: t("pets.answered", { answered, total }),
     fraction: answered / total,
   };
 }
 
+/** How many answers are given and, while some are missing, the way to give
+    them: the sheet opens on the first one, then on the next. */
+function Progress({ pet, className, children }: { pet: Pet; className?: string; children?: React.ReactNode }) {
+  const { t } = useTranslation();
+  const { answered, total } = answeredCount(pet);
+  const words = t("pets.answered", { answered, total });
+  if (answered === total) return <span className={className}>{children}{words}</span>;
+  return (
+    <Link replace preventScrollReset to={{ pathname: "/", search: new URLSearchParams({ animal: pet.id, fill: "1" }).toString() }}
+      data-fill-sheet="" className={cn("-my-3 rounded-md !px-0 py-3 underline decoration-foreground/30 decoration-1 underline-offset-4 transition-colors duration-150 hover:decoration-current focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring", className)}>
+      {children}{words}
+      <span className="sr-only"> — {t("pets.fill.start", { name: pet.name })}</span>
+    </Link>
+  );
+}
+
 function AnimalCard({ pet, expanded, toggle }: { pet: Pet; expanded: boolean; toggle: () => void }) {
   const { t } = useTranslation();
-  const { subtitle, description, progress, fraction } = useAnimalInfo(pet);
+  const { subtitle, description, fraction } = useAnimalInfo(pet);
   const [hot, setHot] = useState(false);
   const hover = useCardHover(() => setHot(false));
 
@@ -72,13 +88,12 @@ function AnimalCard({ pet, expanded, toggle }: { pet: Pet; expanded: boolean; to
         <div className="sitter-details min-w-0">
           <p dir="auto" className="line-clamp-3 text-[15px] leading-[1.5] text-foreground">{description}</p>
           <div className="sitter-actions">
-            <span className="flex items-center gap-1.5 text-sm">
+            <Progress pet={pet} className="flex items-center gap-1.5 text-sm">
               <svg viewBox="0 0 20 20" className="size-4 shrink-0 -rotate-90 text-primary" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
                 <circle cx="10" cy="10" r="8" opacity=".16" />
                 <circle cx="10" cy="10" r="8" pathLength="1" strokeDasharray={`${fraction} 1`} />
               </svg>
-              {progress}
-            </span>
+            </Progress>
             {/* One main action on a card: finding care. */}
             <Button type="button" variant="surface" onClick={toggle} aria-expanded={expanded} className="grid text-sm">
               <span className="col-start-1 row-start-1" style={{ visibility: expanded ? "hidden" : "visible" }}>{t("home.animals.viewProfile")}</span>
@@ -108,8 +123,12 @@ function AnimalCard({ pet, expanded, toggle }: { pet: Pet; expanded: boolean; to
   );
 }
 
-function AnimalProfile({ pet, onRemoved, back }: { pet: Pet; onRemoved: () => void; back?: () => void }) {
-  const { subtitle, progress, fraction } = useAnimalInfo(pet);
+function AnimalProfile({ pet, onRemoved, back, filling, onFilled }: {
+  pet: Pet; onRemoved: () => void; back?: () => void;
+  /** Giving the missing answers one after the other. */
+  filling: boolean; onFilled: () => void;
+}) {
+  const { subtitle, fraction } = useAnimalInfo(pet);
   return (
     <div className="animate-fade-in space-y-4 [overflow-wrap:anywhere]">
       <div className="flex items-center gap-5 pe-9">
@@ -117,13 +136,13 @@ function AnimalProfile({ pet, onRemoved, back }: { pet: Pet; onRemoved: () => vo
         <div className="min-w-0">
           <h2 className="text-h1 font-semibold"><bdi>{pet.name}</bdi></h2>
           <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
-          <p className="mt-4 text-sm font-medium text-primary">{progress}</p>
+          <p className="mt-4 text-sm font-medium text-primary"><Progress pet={pet} /></p>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary" aria-hidden="true">
             <div className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out" style={{ width: (100 * fraction) + "%" }} />
           </div>
         </div>
       </div>
-      <PetSheet id={pet.id} onProfileRemoved={onRemoved} back={back} />
+      <PetSheet id={pet.id} onProfileRemoved={onRemoved} back={back} filling={filling} onFilled={onFilled} />
     </div>
   );
 }
@@ -276,7 +295,8 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
   const content = view === "add" ? <AnimalCreation closing={!creating} close={close} created={origin ? close : select}
     origin={origin} exitRef={askToExit} />
     : detail && query && view ? <AnimalCarePanel key={detail.id + intent} pet={detail} query={query} profile={() => select(detail.id)} />
-    : detail ? <AnimalProfile key={detail.id} pet={detail} onRemoved={removed} back={visit ? close : undefined} /> : null;
+    : detail ? <AnimalProfile key={detail.id} pet={detail} onRemoved={removed} back={visit ? close : undefined}
+      filling={query?.has("fill") ?? false} onFilled={() => select(detail.id)} /> : null;
   const title = view === "add" ? t("home.animals.add") : detail?.name;
   const closeLabel = view ? t("common.cancel") : t(visit ? "home.animals.backToRequest" : "home.animals.closeProfile");
   return (

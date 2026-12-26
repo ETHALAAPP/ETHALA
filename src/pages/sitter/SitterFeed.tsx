@@ -5,7 +5,7 @@ import { PageHead } from "@/components/layout/deck/pane";
 
 import { ChevronForward, Megaphone, Pawprint } from "@/components/icons/symbols";
 import type { ExploreDisplay } from "@/components/explore/ExploreBar";
-import { usePlaceLabel } from "@/components/explore/explore-format";
+import { usePlaceLabel, useWhere } from "@/components/explore/explore-format";
 import Explorer from "@/components/explore/Explorer";
 import ExploreSheet from "@/components/explore/ExploreSheet";
 import { FilterSection, PlaceSection } from "@/components/explore/FilterPanel";
@@ -125,6 +125,13 @@ export default function SitterFeed() {
   /* The predefined illustration, even when the owner added a photograph:
      that one belongs to the card. */
   const placeOf = usePlaceLabel();
+  const where = useWhere("feed");
+  /* The place the order starts from, when one was chosen. */
+  const asked = {
+    wilaya: area || criteria.near ? null : criteria.wilaya,
+    commune: area || criteria.near ? null : criteria.commune,
+    point: area ? null : criteria.near ? point : manualPoint,
+  };
   const describe = useCallback(({ post }: Item) => {
     const place = placeOf(post);
     const who = `${post.pet.name} (${categoryText(post.pet, t)}), ${t(`care.${post.careType}`)}, ${formatDateRange(post.dates, lng)}`;
@@ -272,8 +279,8 @@ export default function SitterFeed() {
           describe={describe}
           icon={Pawprint}
           bar={{
-            countText: t("feed.count", { count: shown.length }),
-            placeText: placeText(criteria, manualPoint, area),
+            ...where(shown, asked, { label: placeText(criteria, manualPoint, area) }),
+            total: t("feed.count", { count: shown.length }),
             order,
             filterCount: activeCount(criteria, manualPoint, area),
             onFilters: () => (filtersOpen ? setFiltersOpen(false) : openFilters()),

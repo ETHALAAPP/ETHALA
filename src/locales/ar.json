@@ -243,7 +243,8 @@
     "when": {
       "unavailableHelp": "فترات أُعلنت غير متاحة في ملف {{sitter}}: {{periods}}.",
       "unavailable": "تتداخل هذه الفترة مع فترة أُعلنت غير متاحة في ملف {{sitter}}. اختر تواريخ أخرى."
-    }
+    },
+    "again": "اطلب من {{name}} مجددًا"
   },
   "sitterFlow": {
     "start": {
@@ -1135,6 +1136,12 @@
       "reactive": "سريع الانفعال أو عدواني",
       "anxious": "قلق",
       "disability": "إعاقة أو صعوبة في الحركة"
+    },
+    "fill": {
+      "start": "أكمل ما ينقص عن {{name}}",
+      "saveNext": "حفظ ومتابعة",
+      "skip": "تخطٍّ",
+      "stop": "التوقف هنا"
     }
   },
   "reviews": {
@@ -1252,14 +1259,10 @@
     },
     "situationsTitle": "الحالات التي تقبلها",
     "optionalTitle": "اختياري",
-    "answer": {
-      "experienced": "أقبل، ولدي خبرة",
-      "willing": "أقبل، دون خبرة",
-      "declined": "لا أقبل"
-    },
     "disability": {
       "fact": "حيوانات ذات إعاقة"
-    }
+    },
+    "doneBefore": "سبق أن قمت بذلك"
   },
   "sitterProfessional": {
     "intro": "اذكر عملك أو دراستك في مجال الحيوانات.",
@@ -1853,6 +1856,28 @@
     },
     "place": {
       "profile": "منطقتي ({{place}})"
+    },
+    "where": {
+      "nobody": "لا طلبات في {{place}}",
+      "here_zero": "لا طلبات في {{place}}",
+      "here_one": "طلب واحد في {{place}}",
+      "here_two": "طلبان في {{place}}",
+      "here_few": "{{count}} طلبات في {{place}}",
+      "here_many": "{{count}} طلبًا في {{place}}",
+      "here_other": "{{count}} طلب في {{place}}",
+      "only_zero": "لا طلبات في أماكن أخرى",
+      "only_one": "طلب واحد في مكان آخر",
+      "only_two": "طلبان في أماكن أخرى",
+      "only_few": "{{count}} طلبات في أماكن أخرى",
+      "only_many": "{{count}} طلبًا في أماكن أخرى",
+      "only_other": "{{count}} طلب في أماكن أخرى",
+      "also_zero": "لا طلبات في أماكن أخرى",
+      "also_one": "واحد في مكان آخر",
+      "also_two": "اثنان في أماكن أخرى",
+      "also_few": "{{count}} في أماكن أخرى",
+      "also_many": "{{count}} في أماكن أخرى",
+      "also_other": "{{count}} في أماكن أخرى",
+      "byDistance": "، من الأقرب إلى الأبعد"
     }
   },
   "postDetail": {
@@ -1874,7 +1899,6 @@
     "cannot": {
       "notListed": "يجب أن يكون ملفك ظاهرًا لتقديم عرض.",
       "closed": "هذا الطلب لم يعد يقبل العروض.",
-      "animal": "هذا الحيوان خارج ما تقبله.",
       "service": "أنت لا تقدم هذا النوع من الرعاية."
     }
   },
@@ -2150,6 +2174,29 @@
       "alpha": "بالترتيب الأبجدي",
       "price": "من الأقل سعراً إلى الأعلى",
       "priceNear": "حسب المنطقة، ثم من الأقل سعراً"
+    },
+    "where": {
+      "nobody": "لا أحد في {{place}}",
+      "here_zero": "لا أحد في {{place}}",
+      "here_one": "حاضن واحد في {{place}}",
+      "here_two": "حاضنان في {{place}}",
+      "here_few": "{{count}} حاضنين في {{place}}",
+      "here_many": "{{count}} حاضنًا في {{place}}",
+      "here_other": "{{count}} حاضن في {{place}}",
+      "only_zero": "لا أحد في أماكن أخرى",
+      "only_one": "حاضن واحد في مكان آخر",
+      "only_two": "حاضنان في أماكن أخرى",
+      "only_few": "{{count}} حاضنين في أماكن أخرى",
+      "only_many": "{{count}} حاضنًا في أماكن أخرى",
+      "only_other": "{{count}} حاضن في أماكن أخرى",
+      "also_zero": "لا أحد في أماكن أخرى",
+      "also_one": "واحد في مكان آخر",
+      "also_two": "اثنان في أماكن أخرى",
+      "also_few": "{{count}} في أماكن أخرى",
+      "also_many": "{{count}} في أماكن أخرى",
+      "also_other": "{{count}} في أماكن أخرى",
+      "byDistance": "، من الأقرب إلى الأبعد",
+      "byPrice": "، من الأقل سعراً إلى الأعلى"
     }
   },
   "compat": {
@@ -3348,6 +3395,27 @@
       "light": "فاتح",
       "dark": "داكن",
       "auto": "مثل الجهاز"
+    }
+  },
+  "favorites": {
+    "mark": "المفضلة: {{name}}",
+    "add": "إضافة إلى المفضلة",
+    "remove": "إزالة من المفضلة",
+    "only": "مفضلتي فقط"
+  },
+  "share": {
+    "action": "مشاركة",
+    "copied": "تم نسخ الرابط",
+    "failed": "لم يُنسخ الرابط",
+    "profileTitle": "{{name}}، راعي حيوانات على ETHALA"
+  },
+  "dates": {
+    "quick": {
+      "label": "اختيارات سريعة",
+      "today": "اليوم",
+      "tomorrow": "غدًا",
+      "weekend": "نهاية هذا الأسبوع",
+      "week": "7 أيام"
     }
   }
 }

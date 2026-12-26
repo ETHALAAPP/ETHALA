@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { readExploreView, writeExploreView } from "@/lib/view-memory";
 import { scrolledBy } from "@/lib/on-screen";
 
+import type { Where } from "./explore-format";
 import { DisplayToggle, ExploreSummary, FiltersButton, type ExploreDisplay, type ResultOrder } from "./ExploreBar";
 import ExploreMap from "./ExploreMap";
 import type { MapPin, MapPinsConfig } from "./MapPins";
@@ -64,9 +65,9 @@ export default function Explorer<T extends { id: string }>({
   renderCard: (item: T, card: CardProps) => ReactNode;
   icon: MapPinsConfig["icon"];
   bar: {
-    countText: string;
-    /** The place searched, only when a specific one is chosen. */
-    placeText: string | null;
+    /** Every result counted, wherever it is: the list's name. */
+    total: string;
+  } & Where & {
     order: ResultOrder | null;
     /** Active criteria, the place included when it is not the default. */
     filterCount: number;
@@ -219,7 +220,7 @@ export default function Explorer<T extends { id: string }>({
             « Filtres » — its word from md, the icon alone below. */}
         <div ref={barRef} className="chrome-bar explore-tools sticky top-[var(--explore-top)] z-20 -mx-4 px-4 pb-2 pt-1 md:mx-0 md:px-0">
           <div className="flex min-h-11 items-center gap-2">
-            <ExploreSummary countText={bar.countText} placeText={bar.placeText} order={bar.order} inline="md" className="flex-1" />
+            <ExploreSummary countText={bar.countText} placeText={bar.placeText} order={bar.order} split={bar.split} inline="md" className="flex-1" />
             <DisplayToggle display={display} onDisplay={showDisplay} className="lg:hidden" />
             <FiltersButton count={bar.filterCount} onClick={bar.onFilters} />
           </div>
@@ -230,7 +231,7 @@ export default function Explorer<T extends { id: string }>({
             {before}
             {items.length === 0 ? <div className="empty-results" {...entrance}>{empty}</div> : (
               <>
-                <ul role="list" aria-label={bar.countText} tabIndex={0} ref={list} className="sitter-list" {...entrance}>
+                <ul role="list" aria-label={bar.total} tabIndex={0} ref={list} className="sitter-list" {...entrance}>
                   {items.map((item) => renderCard(item, {
                     ref: (node) => { if (node) cards.current.set(item.id, node); else cards.current.delete(item.id); },
                     selected: item.id === selected,

@@ -65,6 +65,9 @@ export type SearchCriteria = {
   minPrice: number | null;
   maxPrice: number | null;
   dates: DateRange | null;
+  /** Only the sitters this person marked with a heart (`saved=1`). The ids
+      stay on the device: a shared link shows its reader's own. */
+  saved: boolean;
   /** An ordering preference, not a filter: never counted as a criterion. */
   sort: SortOrder;
 };
@@ -79,6 +82,7 @@ export const EMPTY_CRITERIA: SearchCriteria = {
   minPrice: null,
   maxPrice: null,
   dates: null,
+  saved: false,
   sort: "default",
 };
 
@@ -134,6 +138,7 @@ export function parseCriteria(params: URLSearchParams): SearchCriteria {
     minPrice: (PRICE_STEPS as readonly number[]).includes(min) ? min : null,
     maxPrice: (PRICE_STEPS as readonly number[]).includes(max) ? max : null,
     dates: isISODate(from) && isISODate(to) && from <= to ? { start: from, end: to } : null,
+    saved: params.get("saved") === "1",
     sort: params.get("sort") === "price" ? "price" : "default",
   });
 }
@@ -152,6 +157,7 @@ export function criteriaToParams(c: SearchCriteria): Record<string, string> {
     out.from = c.dates.start;
     out.to = c.dates.end;
   }
+  if (c.saved) out.saved = "1";
   if (c.sort === "price") out.sort = "price";
   return out;
 }
@@ -167,6 +173,7 @@ export function criteriaFromNeed(need: OwnerNeed): SearchCriteria {
     minPrice: need.minPrice,
     maxPrice: need.maxPrice,
     dates: need.dates,
+    saved: false,
     sort: "default",
   });
 }
@@ -175,6 +182,8 @@ export function criteriaFromNeed(need: OwnerNeed): SearchCriteria {
  * The reverse direction, so adjusting the filters updates the brief the request
  * summary will later quote. Round-trips exactly: every field of
  * `SearchCriteria` has a counterpart here.
+ *
+ * `saved` narrows a list on this device and is no part of a need.
  *
  * `petId` is deliberately absent — it is not a filter, it is not in the URL,
  * and clearing the filters must not throw away the animal the owner described.
@@ -194,7 +203,7 @@ export function needPatchFromCriteria(c: SearchCriteria): Partial<OwnerNeed> {
 }
 
 export function activeCriteriaCount(c: SearchCriteria): number {
-  return [c.species, c.kind, c.care, c.near || (c.commune ?? c.wilaya), c.minPrice, c.maxPrice, c.dates].filter(
+  return [c.species, c.kind, c.care, c.near || (c.commune ?? c.wilaya), c.minPrice, c.maxPrice, c.dates, c.saved || null].filter(
     (v) => v !== null && v !== undefined,
   ).length;
 }
@@ -202,7 +211,7 @@ export function activeCriteriaCount(c: SearchCriteria): number {
 /** What the « Filtres » button counts (ETHALA 1.0): everything but the place,
     which has its own control. */
 export function filterCount(c: SearchCriteria): number {
-  return [c.species, c.kind, c.care, c.minPrice, c.maxPrice, c.dates].filter((v) => v !== null && v !== undefined).length;
+  return [c.species, c.kind, c.care, c.minPrice, c.maxPrice, c.dates, c.saved || null].filter((v) => v !== null && v !== undefined).length;
 }
 
 /**

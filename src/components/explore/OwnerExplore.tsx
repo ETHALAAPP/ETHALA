@@ -1,7 +1,7 @@
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
-import { SearchX } from "lucide-react";
+import { Heart, SearchX } from "lucide-react";
 
 import sitterPin from "@/assets/illustrations/sitter-pin.webp";
 import { ChipGroup } from "@/components/shared/Chip";
@@ -11,6 +11,7 @@ import DateRangeField from "@/components/shared/DateRangeField";
 import { SPECIES_ICON } from "@/components/shared/species";
 import { useReasonLabel } from "@/components/sitter/use-reason-label";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { placeName } from "@/data/algeria";
 import { classificationOf, servicesFor } from "@/data/animal-catalogue";
 import { pointWilaya, publicPoint, type LocationPoint } from "@/data/location";
@@ -28,6 +29,7 @@ import {
   type SearchCriteria,
   type SearchResult,
 } from "@/data/criteria";
+import { hasSession } from "@/data/navigation";
 import { publicSitters } from "@/data/repository";
 import { CARE_TYPES, CARE_UNIT_KEY, SPECIES, type CareType, type PetCategory } from "@/data/types";
 import { useDevicePoint } from "@/hooks/use-device-position";
@@ -43,7 +45,7 @@ import ExploreRow from "./ExploreRow";
 import ExploreSheet from "./ExploreSheet";
 import { FilterSection, PlaceSection } from "./FilterPanel";
 import { givenPlace, samePlace, useSections, type Place } from "./place-draft";
-import { usePlaceLabel } from "./explore-format";
+import { usePlaceLabel, useWhere } from "./explore-format";
 import { bboxFromParam, bboxToParam, type Bbox } from "./map-support";
 import type { ExploreDisplay } from "./ExploreBar";
 import { inArea } from "./zones";
@@ -53,6 +55,7 @@ function SitterPin() {
 }
 
 const ANY = "any";
+const NO_IDS: string[] = [];
 type Item = SearchResult & { id: string };
 const placed = (item: Item) => item.sitter;
 
@@ -135,13 +138,21 @@ export default function OwnerExplore({
       ? { wilayaCode: state.need.wilayaCode, communeCode: state.need.communeCode }
       : null;
   const pool = useMemo(() => publicSitters(state, { excludeOwn: !syncNeed }), [state, syncNeed]);
+  /* « Mes favoris seulement »: a heart taken back leaves its card where it
+     is, so a slip of the finger is one tap to undo; it is gone the next time
+     the list is asked for. */
+  const hearts = hasSession(state) ? state.favoriteSitters : NO_IDS;
+  const asSaved = useRef(new Set<string>());
+  if (!criteria.saved) asSaved.current = new Set();
+  else hearts.forEach((id) => asSaved.current.add(id));
   /* One search, for what the page shows and for what the panel's draft would
      show (« Afficher n résultats »). */
   const search = (c: SearchCriteria, chosen: LocationPoint | null, a: Bbox | null) => {
     const mp = c.near || c.wilaya || c.commune ? null : chosen;
     const nl = syncNeed && c.wilaya === state.need.wilayaCode && c.commune === state.need.communeCode ? state.need.publicLocation : null;
     const np = nl && nl.mode !== "administrative" ? publicPoint({ publicLocation: nl })?.point ?? null : null;
-    const found = matchSitters(pool, mp || (np && !c.near) ? {
+    const from = c.saved ? pool.filter((s) => hearts.includes(s.id) || asSaved.current.has(s.id)) : pool;
+    const found = matchSitters(from, mp || (np && !c.near) ? {
       ...c, near: true, wilaya: mp ? pointWilaya(mp) : c.wilaya,
     } : c, home, lng, mp ?? (c.near ? point : np));
     return { results: found.filter((r) => inArea(a, r.sitter)), needPoint: np };
@@ -172,6 +183,13 @@ export default function OwnerExplore({
   const order = results.length < 2 ? null : byPrice ? (orderFrom ? "priceNear" : "price") : orderFrom ?? "alpha";
 
   const placeOf = usePlaceLabel();
+  const where = useWhere("explore");
+  /* The place the order starts from, when one was chosen. */
+  const asked = {
+    wilaya: area || criteria.near ? null : criteria.wilaya,
+    commune: area || criteria.near ? null : criteria.commune,
+    point: area ? null : criteria.near ? point : manualPoint,
+  };
   const describe = useCallback(({ sitter }: Item) => {
     const place = placeOf(sitter);
     const precise = publicPoint(sitter)?.precision === "precise";
@@ -271,8 +289,8 @@ export default function OwnerExplore({
         describe={describe}
         icon={SitterPin}
         bar={{
-          countText: t("explore.count", { count: results.length }),
-          placeText: placeText(criteria, manualPoint, area),
+          ...where(results, asked, { label: placeText(criteria, manualPoint, area), byPrice }),
+          total: t("explore.count", { count: results.length }),
           order,
           filterCount: activeCount(criteria, manualPoint, area),
           onFilters: () => (filtersOpen ? setFiltersOpen(false) : openFilters()),
@@ -348,6 +366,13 @@ export default function OwnerExplore({
         />
 
         <div>
+          {(hearts.length > 0 || dc.saved) && (
+            <label className="flex min-h-14 cursor-pointer items-center gap-3 border-t border-border/70 py-2">
+              <Heart className="size-5 shrink-0 fill-favorite text-favorite" aria-hidden="true" />
+              <span className="min-w-0 flex-1 text-ui font-semibold text-foreground">{t("favorites.only")}</span>
+              <Switch checked={dc.saved} onCheckedChange={(saved) => edit({ saved })} />
+            </label>
+          )}
           <FilterSection
             title={t("explore.animal")}
             summary={dc.species ? [dc.species === "other" ? t("catalogue.other") : t(`species.${dc.species}`), kindName].filter(Boolean).join(" · ") : t("explore.anyAnimal")}

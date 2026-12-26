@@ -7,6 +7,8 @@ import { Link, useLocation, useParams, useSearchParams } from "react-router-dom"
 import { BubbleLeft } from "@/components/icons/symbols";
 import BackButton from "@/components/shared/BackButton";
 import EmptyState from "@/components/shared/EmptyState";
+import ShareButton from "@/components/shared/ShareButton";
+import FavoriteButton from "@/components/sitter/FavoriteButton";
 import { useBriefText } from "@/components/search/use-brief-text";
 import SitterProfileView, { QuotedRate } from "@/components/sitter/SitterProfileView";
 import BookingPanel from "@/components/sitter/profile/BookingPanel";
@@ -27,6 +29,7 @@ import { offeredServices, rateFor } from "@/data/offer";
 import { communeName, getWilaya } from "@/data/algeria";
 import { CARE_UNIT_KEY, localized } from "@/data/types";
 import { useAppLocale } from "@/hooks/use-locale";
+import { useFavorite } from "@/hooks/use-favorite";
 import { useSitter } from "@/hooks/use-sitter";
 import { useDemo } from "@/state/demo/context";
 import { cn } from "@/lib/utils";
@@ -91,6 +94,7 @@ function PublicProfile({ sitter, search, isOwnProfile }: { sitter: Profile; sear
   const lng = useAppLocale();
   const { state } = useDemo();
   const card = useLocation().state;
+  const favorite = useFavorite(sitter);
   /* Your own profile takes no request, except the trial one the settings'
      test tools open: its address carries the step. */
   const own = isOwnProfile && !new URLSearchParams(search).has("booking");
@@ -248,7 +252,13 @@ function PublicProfile({ sitter, search, isOwnProfile }: { sitter: Profile; sear
             "--portrait-size": card?.portraitSize ? card.portraitSize + "px" : undefined,
             "--rate-width": card?.rateWidth ? card.rateWidth + "px" : undefined,
             "--rate-height": card?.rateHeight ? card.rateHeight + "px" : undefined,
-          } as React.CSSProperties} className="-mx-4 rounded-[2rem] bg-card px-5 pb-4 pt-7 shadow-raised sm:mx-0 md:px-10 md:pt-10">
+          } as React.CSSProperties} className="relative -mx-4 rounded-[2rem] bg-card px-5 pb-4 pt-7 shadow-raised sm:mx-0 md:px-10 md:pt-10">
+            {/* The heart is where it is on the card. */}
+            <div className="absolute end-2 top-2 flex items-center md:end-4 md:top-4">
+              <ShareButton path={`/sitters/${sitter.id}`} title={t("share.profileTitle", { name: sitter.publicName })} />
+              {favorite && <FavoriteButton favorite={favorite} />}
+            </div>
+            {favorite?.feedback}
             <SitterProfileView
               allowReport
               care={selectedCare}

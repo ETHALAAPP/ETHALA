@@ -420,24 +420,67 @@ export function withSpecies(pet: Pet, species: PetCategory): Pet {
  * cannot see about their animal, so they can decide whether to say more.
  */
 export function answeredCount(pet: Pet): { answered: number; total: number } {
-  const shared = [
-    pet.ageInfo || pet.age.trim() ? "x" : "",
-    pet.sex !== "unknown" ? "x" : "",
-    pet.kindId || pet.kindOther.trim() ? "x" : "",
-    needsAnswered(pet) ? "x" : "",
-    pet.photoUrl ? "x" : "",
-    ...(vaccinationConcerns(pet.species) ? [vaccinationAnswered(pet.species, pet.vaccination) ? "x" : ""] : []),
+  const questions = questionsOf(pet);
+  return { answered: questions.filter((q) => q.answered).length, total: questions.length };
+}
+
+/** The questions of an animal's sheet still without an answer, in the order
+    the sheet asks them. */
+export function missingAnswers(pet: Pet): string[] {
+  return questionsOf(pet).filter((q) => !q.answered).map((q) => q.field);
+}
+
+/* Where each species-specific answer is on the sheet, in its order. The
+   retired dog size is not a question any more, so it is not listed: it counts
+   neither as answered nor as missing. */
+const DETAIL_FIELDS: Record<"dog" | "cat" | "bird" | "habitat", readonly (readonly [string, string])[]> = {
+  dog: [
+    ["neutered", "neutered"],
+    ["goodWithDogs", "withDogs"],
+    ["goodWithCats", "withCats"],
+    ["goodWithChildren", "withChildren"],
+    ["walksPerDay", "walks"],
+    ["offLeashAgreed", "offLeash"],
+    ["leashNotes", "leash"],
+  ],
+  cat: [
+    ["living", "living"],
+    ["neutered", "neutered"],
+    ["goodWithCats", "withCats"],
+    ["goodWithDogs", "withDogs"],
+    ["escapeRisk", "escape"],
+    ["litterNotes", "litter"],
+  ],
+  bird: [
+    ["housing", "housing"],
+    ["handling", "handling"],
+    ["escapeRisk", "escape"],
+    ["outOfCageNotes", "outOfCage"],
+    ["socialNotes", "social"],
+  ],
+  habitat: [["habitat", "habitat"]],
+};
+
+function questionsOf(pet: Pet): { field: string; answered: boolean }[] {
+  const details = pet.details as Record<string, unknown>;
+  const own = pet.species === "dog" || pet.species === "cat" || pet.species === "bird" ? pet.species : "habitat";
+  return [
+    /* « Autre » is named in the owner's words, not chosen in a list. */
+    pet.species === "other"
+      ? { field: "other", answered: Boolean(pet.otherCategory.trim()) }
+      : { field: "kind", answered: Boolean(pet.kindId || pet.kindOther.trim()) },
+    { field: "age", answered: Boolean(pet.ageInfo || pet.age.trim()) },
+    { field: "sex", answered: pet.sex !== "unknown" },
+    { field: "photo", answered: Boolean(pet.photoUrl) },
+    { field: "notes", answered: needsAnswered(pet) },
+    ...(vaccinationConcerns(pet.species)
+      ? [{ field: "vaccination", answered: vaccinationAnswered(pet.species, pet.vaccination) }]
+      : []),
+    ...DETAIL_FIELDS[own].map(([key, field]) => {
+      const value = details[key];
+      return { field, answered: value !== null && value !== undefined && value !== "unknown" && String(value).trim() !== "" };
+    }),
   ];
-  /* The retired dog size is not a question any more, so it counts neither
-     as answered nor as missing. */
-  const { size: _size, ...rest } = pet.details as Record<string, unknown>;
-  const detail = Object.values(pet.species === "dog" ? rest : (pet.details as Record<string, unknown>)).map((value) => {
-    if (value === null || value === "unknown") return "";
-    if (typeof value === "string") return value.trim();
-    return String(value);
-  });
-  const all = [...shared, ...detail];
-  return { answered: all.filter(Boolean).length, total: all.length };
 }
 
 /** The breed or species in words, in the interface language — the listed

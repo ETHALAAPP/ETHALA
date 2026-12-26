@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { useParams, useSearchParams } from "react-router-dom";
 
 import { requestStatusKey, useNeedsText } from "@/components/posts/post-status";
+import AskAgain from "@/components/request/AskAgain";
 import ClarificationThread from "@/components/request/ClarificationThread";
 import { CareFacts, CareReview, CareTimeline } from "@/components/request/tracking";
 import ConfirmAction from "@/components/shared/ConfirmAction";
@@ -160,7 +161,9 @@ export default function OwnerRequestDetail({ embedded }: { embedded?: EmbeddedDe
             rate={request.displayedRate}
             rateNote
             sitterId={findSitter(state, request.sitterId).sitter?.id ?? null}
-          />
+          >
+            {request.completion && <AskAgain sitterId={request.sitterId} petId={request.pet.id} careType={request.careType} />}
+          </RelationHero>
         </div>
 
         {request.completion && (
@@ -183,9 +186,9 @@ export default function OwnerRequestDetail({ embedded }: { embedded?: EmbeddedDe
           </div>
         )}
 
-        {/* Questions on this request, before a decision: they follow the
-            sitter they are for, with the sheet's own room under them. */}
-        {(questionForYou || threadOf(request).length > 0 || (canClarify(request) && sitterCanRead)) && (
+        {/* What the sitter asked before deciding, and the way to answer it.
+            To write first there is one way only: « Écrire ». */}
+        {threadOf(request).length > 0 && (
         <div className="space-y-4 pb-7 md:pb-8">
         {questionForYou && !asking && <p className="text-base font-medium text-foreground">{t("clarify.questionForYou")}</p>}
         <ClarificationThread
@@ -199,9 +202,9 @@ export default function OwnerRequestDetail({ embedded }: { embedded?: EmbeddedDe
           }}
           headingLevel="h2"
         />
-        {canClarify(request) && !asking && sitterCanRead && (
+        {questionForYou && canClarify(request) && !asking && sitterCanRead && (
             <Button ref={askRef} type="button" variant="outline" onClick={() => setAsking(true)}>
-              {questionForYou ? t("clarify.reply") : t("clarify.ask")}
+              {t("clarify.reply")}
             </Button>
         )}
         </div>

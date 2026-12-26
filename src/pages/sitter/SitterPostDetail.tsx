@@ -1,7 +1,7 @@
 import PrivateCare from "@/components/health/PrivateCare";
 import { SharedProof } from "@/components/health/ProofShare";
 import { sharedProofFor } from "@/data/care-access";
-import { DecisionBar, DetailBack, DetailFrame, RequestSheet, SHEET_SECTION, TrackingPanel, type EmbeddedDetail } from "@/components/requests/RequestDetail";
+import { DecisionBar, DetailBack, DetailFrame, RequestSheet, SHEET_SECTION, PanelNotice, TrackingPanel, type EmbeddedDetail } from "@/components/requests/RequestDetail";
 import { RelationHero } from "@/components/requests/RelationCard";
 import { usePetCaption } from "@/components/requests/relation-items";
 import { CareFacts } from "@/components/request/tracking";
@@ -117,6 +117,17 @@ export default function SitterPostDetail({ embedded }: { embedded?: EmbeddedDeta
   /* One proof the owner chose to share with this proposal, before deciding. */
   const sharedProof = sharedProofFor(state.pets, post.petId, mine?.sharedProofId, mine?.status === "pending" && open);
   const canPropose = listed && open && !mine && compat.level !== "incompatible" && serviceOk;
+  /* Nothing this sitter can do here, whatever they answer: the reason, once.
+     (A profile not visible yet is not one of these: it can be made visible.) */
+  const refusal = mine
+    ? null
+    : !open
+      ? t("postDetail.cannot.closed")
+      : compat.level === "incompatible"
+        ? `${t(`compat.sitter.incompatible.${compat.reason}`)}.`
+        : !serviceOk
+          ? t("postDetail.cannot.service")
+          : null;
 
   const area = placeName({ wilayaCode: post.wilayaCode, communeCode: post.communeCode }, locale);
 
@@ -166,127 +177,121 @@ export default function SitterPostDetail({ embedded }: { embedded?: EmbeddedDeta
             </>
           )}
         </RequestSheet>
-        <TrackingPanel
-          key={asked}
-          title={t("postDetail.panelTitle")}
-          initial={mine || canPropose ? 1 : 0}
-          footer={<SaveFeedback className="mt-6" save={action.save} onRetry={action.retry} />}
-          steps={[
-            {
-              key: "fit",
-              label: t("postDetail.fitTitle"),
-              state: mine || canPropose ? "done" : "current",
-              body: (
-                <div className="grid gap-2">
-                  {profile.acceptedSpecies.length > 0 ? (
-                    <CompatLine compat={compat} />
-                  ) : (
-                    <p className="text-sm text-muted-foreground">{t("feed.undeclared")}</p>
-                  )}
-                  <p className="text-sm text-foreground">
-                    {serviceOk ? t("postDetail.serviceOk") : t("feed.outside.service")}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {declaredBusy ? t("feed.outside.unavailable") : t("postDetail.notDeclaredBusy")}
-                  </p>
-                  <p className="text-sm text-muted-foreground">{t("postDetail.breedNotBehaviour")}</p>
-                  {!mine && !canPropose && (
-                    <div className="mt-4 flex flex-col gap-3">
-                      <p className="text-sm text-muted-foreground" role="note">
-                        {!listed
-                          ? t("postDetail.cannot.notListed")
-                          : !open
-                            ? t("postDetail.cannot.closed")
-                            : compat.level === "incompatible"
-                              ? t("postDetail.cannot.animal")
-                              : t("postDetail.cannot.service")}
-                      </p>
-                      {!listed && (
+        {refusal ? (
+          <PanelNotice title={t("postDetail.panelTitle")}>{refusal}</PanelNotice>
+        ) : (
+          <TrackingPanel
+            key={asked}
+            title={t("postDetail.panelTitle")}
+            initial={mine || canPropose ? 1 : 0}
+            footer={<SaveFeedback className="mt-6" save={action.save} onRetry={action.retry} />}
+            steps={[
+              {
+                key: "fit",
+                label: t("postDetail.fitTitle"),
+                state: mine || canPropose ? "done" : "current",
+                body: (
+                  <div className="grid gap-2">
+                    {profile.acceptedSpecies.length > 0 ? (
+                      <CompatLine compat={compat} />
+                    ) : (
+                      <p className="text-sm text-muted-foreground">{t("feed.undeclared")}</p>
+                    )}
+                    <p className="text-sm text-foreground">
+                      {t(serviceOk ? "postDetail.serviceOk" : "feed.outside.service")}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {declaredBusy ? t("feed.outside.unavailable") : t("postDetail.notDeclaredBusy")}
+                    </p>
+                    <p className="text-sm text-muted-foreground">{t("postDetail.breedNotBehaviour")}</p>
+                    {!mine && !canPropose && (
+                      <div className="mt-4 flex flex-col gap-3">
+                        <p className="text-sm text-muted-foreground" role="note">{t("postDetail.cannot.notListed")}</p>
                         <Button asChild variant="surface">
                           <Link to="/sitter/profile">{t("feed.notListed.action")}</Link>
                         </Button>
-                      )}
-                    </div>
-                  )}
-                </div>
-              ),
-            },
-            mine
-              ? {
-                  key: "proposal",
-                  label: t("postDetail.panelTitle"),
-                  state: proposalStatusKey(mine, post) === "pending" ? "current" : "done",
-                  hint: t(`status.${proposalStatusKey(mine, post)}`),
-                  body: (
-                    <div className="flex flex-col gap-3">
-                      {sent && mine.status === "pending" && (
-                        <div role="status" className="mb-2 text-center">
-                          <SuccessMark sent />
-                          <h4 ref={receipt} tabIndex={-1} className="mt-3 text-title font-semibold outline-none">{t("postDetail.proposedTitle")}</h4>
-                          <p className="mt-1 text-sm text-muted-foreground">
-                            {post.isDemoFixture ? t("postDetail.proposedExample") : t("postDetail.proposedOwn")}
+                      </div>
+                    )}
+                  </div>
+                ),
+              },
+              mine
+                ? {
+                    key: "proposal",
+                    label: t("postDetail.panelTitle"),
+                    state: proposalStatusKey(mine, post) === "pending" ? "current" : "done",
+                    hint: t(`status.${proposalStatusKey(mine, post)}`),
+                    body: (
+                      <div className="flex flex-col gap-3">
+                        {sent && mine.status === "pending" && (
+                          <div role="status" className="mb-2 text-center">
+                            <SuccessMark sent />
+                            <h4 ref={receipt} tabIndex={-1} className="mt-3 text-title font-semibold outline-none">{t("postDetail.proposedTitle")}</h4>
+                            <p className="mt-1 text-sm text-muted-foreground">
+                              {post.isDemoFixture ? t("postDetail.proposedExample") : t("postDetail.proposedOwn")}
+                            </p>
+                          </div>
+                        )}
+                        {!(sent && mine.status === "pending") && (
+                          <div className="flex items-center gap-2 text-sm text-foreground">
+                            {t("postDetail.yourProposal")} <StatusBadge status={proposalStatusKey(mine, post)} />
+                          </div>
+                        )}
+                        {/* The owner's statement, said as theirs (ETHALA 1.0 §5.3). */}
+                        {mine.status === "accepted" && post.completion && (
+                          <p className="text-sm text-muted-foreground">
+                            {t("sitterRequests.ownerConfirmed", { date: formatDate(toISODate(new Date(post.completion.confirmedAt)), locale) })}
                           </p>
-                        </div>
-                      )}
-                      {!(sent && mine.status === "pending") && (
-                        <div className="flex items-center gap-2 text-sm text-foreground">
-                          {t("postDetail.yourProposal")} <StatusBadge status={proposalStatusKey(mine, post)} />
-                        </div>
-                      )}
-                      {/* The owner's statement, said as theirs (ETHALA 1.0 §5.3). */}
-                      {mine.status === "accepted" && post.completion && (
-                        <p className="text-sm text-muted-foreground">
-                          {t("sitterRequests.ownerConfirmed", { date: formatDate(toISODate(new Date(post.completion.confirmedAt)), locale) })}
-                        </p>
-                      )}
-                      {mine.status === "pending" && (
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button type="button" variant="ghost" className={ENDING_ACTION}>
-                              {t("postDetail.withdraw")}
-                            </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>{t("postDetail.withdrawTitle")}</AlertDialogTitle>
-                              <AlertDialogDescription>{t("postDetail.withdrawBody")}</AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-                              <AlertDialogAction destructive onClick={withdraw}>{t("postDetail.withdrawConfirm")}</AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
-                      )}
-                      {/* The sitter can leave an arrangement too, as on a direct
-                          request — the owner is told it was cancelled. */}
-                      {mine.status === "accepted" && canCancelArrangement(post, toISODate(today())) && (
-                        <ConfirmAction
-                          variant="ghost"
-                          destructive
-                          className={ENDING_ACTION}
-                          trigger={t("arrangement.cancel")}
-                          title={t("arrangement.cancelTitle")}
-                          body={t("arrangement.cancelBody")}
-                          confirm={t("arrangement.cancelConfirm")}
-                          onConfirm={() => action.run({ type: "cancelPostArrangement", postId: post.id, by: "sitter" })}
-                        />
-                      )}
-                      <Button asChild variant="ghost">
-                        <Link to={requestsPath("sitter", "sent")}>{t("postDetail.seeSent")}</Link>
-                      </Button>
-                    </div>
-                  ),
-                }
-              : {
-                  key: "propose",
-                  label: t("postDetail.propose"),
-                  state: canPropose ? "current" : "upcoming",
-                  locked: !canPropose,
-                  body: canPropose && <ProposalForm post={post} profile={profile} onSent={() => setSent(true)} />,
-                },
-          ]}
-        />
+                        )}
+                        {mine.status === "pending" && (
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button type="button" variant="ghost" className={ENDING_ACTION}>
+                                {t("postDetail.withdraw")}
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>{t("postDetail.withdrawTitle")}</AlertDialogTitle>
+                                <AlertDialogDescription>{t("postDetail.withdrawBody")}</AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+                                <AlertDialogAction destructive onClick={withdraw}>{t("postDetail.withdrawConfirm")}</AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        )}
+                        {/* The sitter can leave an arrangement too, as on a direct
+                            request — the owner is told it was cancelled. */}
+                        {mine.status === "accepted" && canCancelArrangement(post, toISODate(today())) && (
+                          <ConfirmAction
+                            variant="ghost"
+                            destructive
+                            className={ENDING_ACTION}
+                            trigger={t("arrangement.cancel")}
+                            title={t("arrangement.cancelTitle")}
+                            body={t("arrangement.cancelBody")}
+                            confirm={t("arrangement.cancelConfirm")}
+                            onConfirm={() => action.run({ type: "cancelPostArrangement", postId: post.id, by: "sitter" })}
+                          />
+                        )}
+                        <Button asChild variant="ghost">
+                          <Link to={requestsPath("sitter", "sent")}>{t("postDetail.seeSent")}</Link>
+                        </Button>
+                      </div>
+                    ),
+                  }
+                : {
+                    key: "propose",
+                    label: t("postDetail.propose"),
+                    state: canPropose ? "current" : "upcoming",
+                    locked: !canPropose,
+                    body: canPropose && <ProposalForm post={post} profile={profile} onSent={() => setSent(true)} />,
+                  },
+            ]}
+          />
+        )}
       </div>
       {!wide && canPropose && (
         <DecisionBar away={near}>

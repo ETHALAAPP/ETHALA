@@ -289,6 +289,7 @@ export function SectionExperience() {
       </FieldShell>
 
       <Block id="experience-situations" title={t("sitterExperience.situationsTitle")}>
+        <div className="!mt-3 divide-y divide-border/70">
         {SITUATIONS.map((s) => (
           <SituationField
             key={s}
@@ -305,6 +306,7 @@ export function SectionExperience() {
             }}
           />
         ))}
+        </div>
       </Block>
 
       <Block id="experience-optional" title={t("sitterExperience.optionalTitle")}>

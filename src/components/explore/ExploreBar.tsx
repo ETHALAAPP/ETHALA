@@ -33,11 +33,14 @@ export function ExploreSummary({
   countText,
   placeText,
   order,
+  split = false,
   inline = false,
   className,
 }: {
   countText: string;
   placeText: string | null;
+  /** Here, then elsewhere: two sentences, whole, one under the other. */
+  split?: boolean;
   /** How the results are ordered, said as what it is — never « best ». */
   order?: ResultOrder | null;
   inline?: boolean | "md";
@@ -45,7 +48,7 @@ export function ExploreSummary({
 }) {
   const { t } = useTranslation();
   const one = inline === true;
-  const md = inline === "md";
+  const md = inline === "md" && !split;
   return (
     <p
       role="status"
@@ -54,7 +57,7 @@ export function ExploreSummary({
     >
       <span className={cn("text-foreground", one ? "whitespace-nowrap" : "block truncate", md && "md:shrink-0 md:overflow-visible")}><FluidText text={countText} /></span>
       {placeText && (
-        <span className={cn("truncate text-muted-foreground", !one && "block", md && "md:inline")}>
+        <span className={cn("text-muted-foreground", split ? "font-normal" : "truncate", !one && "block", md && "md:inline")}>
           <span aria-hidden="true" className={cn("mx-1.5", one ? "inline" : md ? "hidden md:inline" : "hidden")}>·</span>
           <span className="sr-only">, </span>
           <bdi>{placeText}</bdi>

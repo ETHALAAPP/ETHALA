@@ -114,7 +114,7 @@ export default function ClarificationThread({
 
   return (
     <Disclosure compact open={visible}>
-    <section aria-labelledby={`${ids}-title`} className="surface mt-3 p-5">
+    <section aria-labelledby={`${ids}-title`}>
       <Heading
         id={`${ids}-title`}
         ref={headingRef}

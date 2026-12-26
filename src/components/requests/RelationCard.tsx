@@ -253,10 +253,14 @@ export function RelationHero({
         }
       />
       {rate && (
-        <p className="text-center">
-          <span className="text-ui font-semibold tabular-nums text-foreground">{formatDZD(rate.amount, lng)}</span>
-          <span className="text-sm text-muted-foreground"> / {t(CARE_UNIT_KEY[rate.careType])}</span>
-        </p>
+        <div className="text-center">
+          <p>
+            <span className="text-ui font-semibold tabular-nums text-foreground">{formatDZD(rate.amount, lng)}</span>
+            <span className="text-sm text-muted-foreground"> / {t(CARE_UNIT_KEY[rate.careType])}</span>
+          </p>
+          {/* Under the price it explains. */}
+          {rateNote && <p className="mt-0.5 text-caption text-muted-foreground">{t("tracking.rateNote")}</p>}
+        </div>
       )}
       {children}
       {sitterId && (
@@ -275,7 +279,6 @@ export function RelationHero({
           </Button>
         </div>
       )}
-      {rate && rateNote && <p className="text-center text-caption text-muted-foreground">{t("tracking.rateNote")}</p>}
     </header>
   );
 }

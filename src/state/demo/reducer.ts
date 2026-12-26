@@ -280,6 +280,10 @@ export type DemoState = {
   preferences: Preferences;
   /** Sitters this person chose not to see again. Local to this device. */
   blockedSitters: string[];
+  /** Sitters this person marked with a heart, the latest last. Theirs alone:
+      nobody is told, and no profile counts them. Added without a version
+      bump: additive, a record without it has none. */
+  favoriteSitters: string[];
   /** Admin demo decisions on the FICTIONAL applications, keyed by
       application id: the record after the decision. The fixtures themselves
       never change; this is what the demo admin did to them on this device. */
@@ -311,6 +315,7 @@ export const INITIAL_STATE: DemoState = {
   proposals: [],
   preferences: DEFAULT_PREFERENCES,
   blockedSitters: [],
+  favoriteSitters: [],
   fixtureApplications: {},
   reviewModeration: {},
   hiddenHistory: NO_HIDDEN_HISTORY,
@@ -446,6 +451,9 @@ export type DemoAction =
   | { type: "setPreferences"; patch: { notifications?: Partial<Preferences["notifications"]>; reduceMotion?: boolean } }
   | { type: "blockSitter"; id: string }
   | { type: "unblockSitter"; id: string }
+  /* Says the state wanted, never « the other one »: two taps from two tabs
+     cannot undo each other. */
+  | { type: "setFavoriteSitter"; id: string; on: boolean }
   /* Demandes — deleting closed items from this side's History, for good */
   | { type: "deleteHistory"; side: HistorySide; refs: HubRef[]; todayISO: string }
   | { type: "reset" };
@@ -958,10 +966,25 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
     case "blockSitter":
       return state.blockedSitters.includes(action.id)
         ? state
-        : { ...state, blockedSitters: [...state.blockedSitters, action.id] };
+        : {
+            ...state,
+            blockedSitters: [...state.blockedSitters, action.id],
+            /* Not to be seen again: not a favourite either. */
+            favoriteSitters: state.favoriteSitters.filter((id) => id !== action.id),
+          };
 
     case "unblockSitter":
       return { ...state, blockedSitters: state.blockedSitters.filter((id) => id !== action.id) };
+
+    case "setFavoriteSitter": {
+      if (state.favoriteSitters.includes(action.id) === action.on) return state;
+      return {
+        ...state,
+        favoriteSitters: action.on
+          ? [...state.favoriteSitters, action.id]
+          : state.favoriteSitters.filter((id) => id !== action.id),
+      };
+    }
 
     case "deleteHistory": {
       const hiddenHistory = withDeleted(state, action.side, action.refs, action.todayISO);
@@ -1703,13 +1726,17 @@ function restore(parsed: Record<string, unknown>): DemoState {
     signedIn: account !== null && (typeof parsed.signedIn === "boolean" ? parsed.signedIn : true),
     ...restorePublications(parsed.posts, parsed.proposals),
     preferences: restorePreferences(parsed.preferences),
-    blockedSitters: Array.isArray(parsed.blockedSitters)
-      ? [...new Set(parsed.blockedSitters.filter((id): id is string => typeof id === "string"))]
-      : [],
+    blockedSitters: restoreIds(parsed.blockedSitters),
+    favoriteSitters: restoreIds(parsed.favoriteSitters),
     fixtureApplications: restoreFixtureApplications(parsed.fixtureApplications),
     reviewModeration: restoreModeration(parsed.reviewModeration),
     hiddenHistory: restoreHiddenHistory(parsed.hiddenHistory),
   };
+}
+
+/** A stored list of ids: whole strings, each once. */
+function restoreIds(value: unknown): string[] {
+  return Array.isArray(value) ? [...new Set(value.filter((id): id is string => typeof id === "string"))] : [];
 }
 
 /** Posts and proposals read together: a post's « Garde effectuée » stands

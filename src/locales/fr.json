@@ -234,7 +234,8 @@
     "when": {
       "unavailableHelp": "{{sitter}} a déclaré ces périodes indisponibles : {{periods}}.",
       "unavailable": "Cette période recoupe une période que {{sitter}} a déclarée indisponible. Choisissez d'autres dates."
-    }
+    },
+    "again": "Redemander à {{name}}"
   },
   "sitterFlow": {
     "start": {
@@ -1082,6 +1083,12 @@
       "reactive": "Réactif ou agressif",
       "anxious": "Anxieux",
       "disability": "Handicap ou mobilité réduite"
+    },
+    "fill": {
+      "start": "Compléter ce qui manque pour {{name}}",
+      "saveNext": "Enregistrer et continuer",
+      "skip": "Passer",
+      "stop": "Arrêter ici"
     }
   },
   "reviews": {
@@ -1190,14 +1197,10 @@
     },
     "situationsTitle": "Situations que vous acceptez",
     "optionalTitle": "Facultatif",
-    "answer": {
-      "experienced": "J’accepte, avec expérience",
-      "willing": "J’accepte, sans expérience",
-      "declined": "Je n’accepte pas"
-    },
     "disability": {
       "fact": "Animaux en situation de handicap"
-    }
+    },
+    "doneBefore": "Je l’ai déjà fait"
   },
   "sitterProfessional": {
     "intro": "Indiquez votre métier ou vos études en lien avec les animaux.",
@@ -1779,6 +1782,19 @@
     },
     "place": {
       "profile": "Ma zone ({{place}})"
+    },
+    "where": {
+      "nobody": "Aucune demande à {{place}}",
+      "here_one": "{{count}} demande à {{place}}",
+      "here_many": "{{count}} demandes à {{place}}",
+      "here_other": "{{count}} demandes à {{place}}",
+      "only_one": "{{count}} demande ailleurs",
+      "only_many": "{{count}} demandes ailleurs",
+      "only_other": "{{count}} demandes ailleurs",
+      "also_one": "{{count}} ailleurs",
+      "also_many": "{{count}} ailleurs",
+      "also_other": "{{count}} ailleurs",
+      "byDistance": ", de la plus proche à la plus éloignée"
     }
   },
   "postDetail": {
@@ -1800,7 +1816,6 @@
     "cannot": {
       "notListed": "Votre profil doit être visible pour proposer.",
       "closed": "Cette demande n'accepte plus de propositions.",
-      "animal": "Cet animal est hors de ce que vous acceptez.",
       "service": "Vous ne proposez pas ce type de garde."
     }
   },
@@ -2046,6 +2061,20 @@
       "alpha": "Par ordre alphabétique",
       "price": "Du prix le plus bas au plus élevé",
       "priceNear": "Par zone, puis du prix le plus bas"
+    },
+    "where": {
+      "nobody": "Personne à {{place}}",
+      "here_one": "{{count}} pet-sitter à {{place}}",
+      "here_many": "{{count}} pet-sitters à {{place}}",
+      "here_other": "{{count}} pet-sitters à {{place}}",
+      "only_one": "{{count}} pet-sitter ailleurs",
+      "only_many": "{{count}} pet-sitters ailleurs",
+      "only_other": "{{count}} pet-sitters ailleurs",
+      "also_one": "{{count}} ailleurs",
+      "also_many": "{{count}} ailleurs",
+      "also_other": "{{count}} ailleurs",
+      "byDistance": ", du plus proche au plus loin",
+      "byPrice": ", du moins cher au plus cher"
     }
   },
   "compat": {
@@ -3223,6 +3252,27 @@
       "light": "Clair",
       "dark": "Sombre",
       "auto": "Comme l’appareil"
+    }
+  },
+  "favorites": {
+    "mark": "Favori : {{name}}",
+    "add": "Ajouter aux favoris",
+    "remove": "Retirer des favoris",
+    "only": "Mes favoris seulement"
+  },
+  "share": {
+    "action": "Partager",
+    "copied": "Lien copié",
+    "failed": "Lien non copié",
+    "profileTitle": "{{name}}, pet-sitter sur ETHALA"
+  },
+  "dates": {
+    "quick": {
+      "label": "Choix rapides",
+      "today": "Aujourd’hui",
+      "tomorrow": "Demain",
+      "weekend": "Ce week-end",
+      "week": "7 jours"
     }
   }
 }

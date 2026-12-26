@@ -243,3 +243,10 @@
 .detail-reveal[aria-hidden="true"] .profile-layers { transform: translateY(-6px); }
 .detail-reveal[aria-hidden="true"] .profile-layers::before,
 .detail-reveal[aria-hidden="true"] .profile-layers::after { transform: translateY(0); }
+
+/* Below the panel's column, a refusal is read before the sheet it is about:
+   nothing further down can change it. */
+@media (max-width: 1023.98px) {
+  .booking-layout:has(> [data-panel-notice]) { display: flex; flex-direction: column; }
+  .booking-layout > [data-panel-notice] { order: -1; margin-block: 0 1rem; }
+}

@@ -92,12 +92,10 @@ const PostSnapCard = forwardRef<HTMLLIElement, {
           </div>
         </div>
         <div className="sitter-details min-w-0">
-          <div className="min-w-0">
-            <p dir="auto" className="line-clamp-3 text-[15px] leading-[1.5] text-foreground">{needs.text.replace("\n", " — ")}</p>
-            <VaccinationLines pet={post.pet} className="mt-2" />
-          </div>
+          <p dir="auto" className="line-clamp-3 min-w-0 text-[15px] leading-[1.5] text-foreground">{needs.text.replace("\n", " — ")}</p>
           <div className="sitter-actions">
-            <div className="flex min-w-0 flex-col items-start gap-1">
+            <VaccinationLines pet={post.pet} className="post-health" />
+            <div className="post-notes">
               {!undeclared && <CompatLine compat={compat} omit={ON_VACCINATION_LINE} />}
               {/* The animal fits; what does not is said with the same mark. */}
               {!undeclared && outside && outside !== "animal" && (
@@ -107,8 +105,8 @@ const PostSnapCard = forwardRef<HTMLLIElement, {
                 </p>
               )}
               {proposal && <p className="text-sm font-semibold text-primary">{t(`feed.proposal.${proposal.status}`)}</p>}
-              <p className="text-caption font-medium text-muted-foreground">{t(post.isDemoFixture ? "posts.example" : "feed.yours")}</p>
             </div>
+            <p className="post-source text-caption font-medium text-muted-foreground">{t(post.isDemoFixture ? "posts.example" : "feed.yours")}</p>
             <RequestCardLink card={`feed-${post.id}`} to={to} onClick={() => onLeave(post.id)}
               className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover active:bg-primary-pressed focus-visible:outline-offset-4 focus-visible:outline-ring">
               {t("map.openRequest")}<span className="sr-only"> — {post.pet.name}</span>

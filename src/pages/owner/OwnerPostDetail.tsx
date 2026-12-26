@@ -1,3 +1,4 @@
+import AskAgain from "@/components/request/AskAgain";
 import { BubbleLeft } from "@/components/icons/symbols";
 import { DetailBack, DetailFrame, RequestSheet, SHEET_SECTION, type EmbeddedDetail } from "@/components/requests/RequestDetail";
 import { RelationHero } from "@/components/requests/RelationCard";
@@ -252,6 +253,7 @@ export default function OwnerPostDetail({ embedded }: { embedded?: EmbeddedDetai
             sitterId={arranged && accepted ? (findSitter(state, accepted.sitterId).sitter?.id ?? null) : null}
           >
             {arranged && accepted?.simulated && <SimulatedTag className="mx-auto" />}
+            {post.completion && accepted && <AskAgain sitterId={accepted.sitterId} petId={post.petId} careType={post.careType} />}
           </RelationHero>
         </div>
 

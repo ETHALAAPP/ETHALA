@@ -1,0 +1,48 @@
+/* The heart (`FavoriteButton`). `.sitter-result :is(a, button)` makes every
+   control of a card relative: the corner is said with more weight. */
+.favorite-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 9999px;
+  color: hsl(var(--muted-foreground));
+  -webkit-tap-highlight-color: transparent;
+}
+.favorite-button:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: -1px; }
+.favorite-button[aria-pressed="true"] { color: hsl(var(--favorite)); }
+.sitter-sheet .favorite-button.favorite-button {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
+}
+.sitter-sheet .favorite-button.favorite-button::after { content: none; }
+
+/* Three rates beside the portrait reach the corner: they leave it to the
+   heart. Below 506px the rates are under the portrait, far from it. */
+@container (min-width: 505.02px) {
+  .sitter-sheet:has(> .favorite-button) .sitter-prices:has(> :nth-child(3)) {
+    grid-auto-rows: minmax(44px, auto);
+    gap: 6px;
+    margin-block-start: 28px;
+  }
+}
+
+.favorite-mark { position: relative; display: grid; place-items: center; transition: transform var(--motion-press) ease-out; }
+.favorite-button:active .favorite-mark { transform: scale(.86); }
+.favorite-mark > * { grid-area: 1 / 1; }
+.favorite-mark svg {
+  fill: hsl(var(--favorite) / 0);
+  transition: color var(--motion-press) ease-out, fill var(--motion-press) ease-out;
+}
+.favorite-button[aria-pressed="true"] svg { fill: hsl(var(--favorite)); }
+.favorite-mark > i { opacity: 0; pointer-events: none; }
+.favorite-mark > [data-ring] { width: 30px; height: 30px; border: 2px solid hsl(var(--favorite)); border-radius: 50%; }
+.favorite-mark > [data-spark] { width: 4px; height: 4px; border-radius: 50%; background: hsl(var(--favorite)); }
+@media (hover: hover) and (pointer: fine) {
+  .favorite-button:hover { color: hsl(var(--favorite)); }
+}
+@media (prefers-reduced-motion: reduce) { .favorite-button:active .favorite-mark { transform: none; } }
+.reduce-motion .favorite-button:active .favorite-mark { transform: none; }

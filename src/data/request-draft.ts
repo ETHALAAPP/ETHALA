@@ -23,6 +23,8 @@
    Nothing here is a reservation, and nothing is transmitted anywhere.
    ------------------------------------------------------------------------ */
 
+import type { CareType } from "./types";
+
 export type RequestDraft = {
   sitterId: string;
   /** The request URL's query string, exactly as last shown. */
@@ -50,6 +52,15 @@ export function bookingPath(sitterId: string, search = ""): string {
   const params = new URLSearchParams(search);
   params.set("booking", bookingStep(params));
   return `/sitters/${encodeURIComponent(sitterId)}?${params}`;
+}
+
+/** The same care asked for again: the animal and the service are known, the
+    dates are the first question. */
+export function repeatPath(sitterId: string, { care, petId }: { care: CareType | null; petId: string | null }): string {
+  const params = new URLSearchParams();
+  if (care) params.set("care", care);
+  if (petId) params.set("pet", petId);
+  return bookingPath(sitterId, params.toString());
 }
 
 /** Storage is untrusted input: a draft is restored only if it is whole. */

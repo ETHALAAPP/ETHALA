@@ -107,3 +107,27 @@ export function formatRelativeTime(iso: string, locale: AppLocale, now: Date = n
   if (abs < 7 * 86400) return rtf.format(Math.round(seconds / 86400), "day");
   return formatDate(toISODate(then), locale);
 }
+
+export type QuickRange = { key: "today" | "tomorrow" | "weekend" | "week"; range: DateRange };
+
+/**
+ * The periods asked for most, from today: one tap each above a calendar.
+ *
+ * The weekend is Friday and Saturday, as in Algeria — what is left of it when
+ * it has begun, and nothing on a Saturday, where it would only repeat today.
+ * Seven days count from the first day already chosen (`from`), if there is
+ * one. A care of a single day offers today and tomorrow.
+ */
+export function quickRanges(todayISO: string, { singleDay = false, from = null }: { singleDay?: boolean; from?: string | null } = {}): QuickRange[] {
+  const plus = (iso: string, days: number) => toISODate(addDays(fromISODate(iso), days));
+  const day = (key: QuickRange["key"], iso: string): QuickRange => ({ key, range: { start: iso, end: iso } });
+  if (singleDay) return [day("today", todayISO), day("tomorrow", plus(todayISO, 1))];
+  const weekday = fromISODate(todayISO).getDay();
+  const friday = plus(todayISO, (5 - weekday + 7) % 7);
+  const start = from && from >= todayISO ? from : todayISO;
+  return [
+    day("today", todayISO),
+    ...(weekday === 6 ? [] : [{ key: "weekend" as const, range: { start: friday, end: plus(friday, 1) } }]),
+    { key: "week", range: { start, end: plus(start, 6) } },
+  ];
+}

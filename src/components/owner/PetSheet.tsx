@@ -21,7 +21,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { emptyPet, needsAnswered, restorePet, type Pet } from "@/data/pets";
+import { emptyPet, missingAnswers, needsAnswered, restorePet, type Pet } from "@/data/pets";
 import { hasDraft, useFormDraft } from "@/hooks/use-form-draft";
 import { useSave } from "@/hooks/use-save";
 import { useDemo } from "@/state/demo/context";
@@ -35,11 +35,15 @@ const FORM_ID = "pet-edit";
  * Draft state is local and only committed on submit, so abandoning half an
  * edit leaves the saved animal exactly as it was.
  */
-export default function PetSheet({ id, onProfileRemoved, back }: {
+export default function PetSheet({ id, onProfileRemoved, back, filling = false, onFilled }: {
   id: string;
   onProfileRemoved: () => void;
   /** Opened from a request: the way back to it. */
   back?: () => void;
+  /** One missing answer after the other, from « 7 sur 13 détails ». */
+  filling?: boolean;
+  /** They are all seen, or the owner stopped. */
+  onFilled?: () => void;
 }) {
   const locale = useAppLocale();
   const [editing, setEditing] = useState<string | null>(null);
@@ -99,8 +103,38 @@ export default function PetSheet({ id, onProfileRemoved, back }: {
   const lastAttempt = useRef<"save" | "remove">("save");
   const [nameError, setNameError] = useState<string>();
   const nameRef = useRef<HTMLInputElement>(null);
+  /* Asked for from the count: the first missing answer opens. */
+  const asked = useRef<string[]>([]);
+  useEffect(() => {
+    if (!filling || !existing) return;
+    asked.current = missingAnswers(pet as Pet);
+    setEditing(asked.current[0] ?? null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filling]);
 
   if (!openedWith) return null;
+
+  /* The questions left after this one: an answer « je ne sais pas » is not
+     asked twice, so the walk only goes forward. */
+  const after = (field: string | null, of: Pet) => {
+    const missing = missingAnswers(of);
+    if (!field) return missing;
+    const at = asked.current.indexOf(field);
+    return asked.current.slice(at + 1).filter((next) => missing.includes(next));
+  };
+  const next = () => {
+    const [following] = after(editing, pet as Pet);
+    setNameError(undefined);
+    setDirty(false);
+    if (!following) {
+      finishEdit();
+      onFilled?.();
+      return;
+    }
+    setEditing(following);
+    requestAnimationFrame(() => profileRef.current
+      ?.querySelector<HTMLElement>(`[data-edit-pet="${following}"]`)?.focus({ preventScroll: true }));
+  };
 
   const finishEdit = () => {
     const trigger = profileRef.current?.querySelector<HTMLButtonElement>('[data-edit-pet][aria-expanded="true"]');
@@ -112,6 +146,7 @@ export default function PetSheet({ id, onProfileRemoved, back }: {
   const cancel = () => {
     save.discard();
     finishEdit();
+    if (filling) onFilled?.();
   };
   const submit = (force = false) => {
     lastAttempt.current = "save";
@@ -125,7 +160,8 @@ export default function PetSheet({ id, onProfileRemoved, back }: {
        stays filled in, with the reason and a retry. */
     if (!save.save({ type: "savePet", pet: { ...pet, name: pet.name.trim() } }, { force })) return;
     clearDraft();
-    finishEdit();
+    if (filling) next();
+    else finishEdit();
   };
 
   const remove = () => {
@@ -228,7 +264,11 @@ export default function PetSheet({ id, onProfileRemoved, back }: {
     vet: pet.care.hasVet === "no" ? t("careDetails.vetNone") : pet.care.vet,
     emergency: pet.care.emergencyContact,
   };
-  const toggle = (field: string) => setEditing(active => active === field ? null : field);
+  const toggle = (field: string) => {
+    setEditing(active => active === field ? null : field);
+    /* Another line, or none: the owner leads again. */
+    if (filling) onFilled?.();
+  };
   const changing = !!editing || dirty || save.restored;
   return (
     <div ref={profileRef} onKeyDown={event => {
@@ -246,9 +286,18 @@ export default function PetSheet({ id, onProfileRemoved, back }: {
       <div className="action-bar" data-ground="card">
         <Disclosure open={changing} className="step-actions border-t border-border px-1 py-3">
           {/* Needs, like at creation: written needs or « Rien à signaler ». */}
-          <Button type="submit" form={FORM_ID}
-            disabled={editing === "notes" && !needsAnswered(pet as Pet)}>{t("pets.save")}</Button>
-          <Button type="button" variant="ghost" onClick={cancel}>{t("common.cancel")}</Button>
+          {filling && editing ? <>
+            {dirty ? (
+              <Button type="submit" form={FORM_ID}>{t(after(editing, pet as Pet).length ? "pets.fill.saveNext" : "pets.save")}</Button>
+            ) : (
+              <Button type="button" onClick={next}>{t("pets.fill.skip")}</Button>
+            )}
+            <Button type="button" variant="ghost" onClick={cancel}>{t("pets.fill.stop")}</Button>
+          </> : <>
+            <Button type="submit" form={FORM_ID}
+              disabled={editing === "notes" && !needsAnswered(pet as Pet)}>{t("pets.save")}</Button>
+            <Button type="button" variant="ghost" onClick={cancel}>{t("common.cancel")}</Button>
+          </>}
         </Disclosure>
         {back && (
           <Disclosure open={!changing} className="step-actions border-t border-border px-1 py-3">

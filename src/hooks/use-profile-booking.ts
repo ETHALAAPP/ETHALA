@@ -214,7 +214,8 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
       navigate("/auth?next=" + encodeURIComponent(next));
       return;
     }
-    go(current === 0 ? 1 : 2);
+    /* A care asked for again has its animal already: only the dates were left. */
+    go(current === 0 && !(location.state?.repeat && accessible === 2) ? 1 : 2);
   }
 
   function send() {

@@ -8,6 +8,8 @@ import { useDemo } from "@/state/demo/context";
 import { sitterReviews } from "@/data/repository";
 import { summarise } from "@/data/reviews";
 
+import FavoriteButton from "@/components/sitter/FavoriteButton";
+import { useFavorite } from "@/hooks/use-favorite";
 import { MatchReasonList } from "@/components/sitter/match";
 import type { MatchReason, SearchResult } from "@/data/criteria";
 import { localized, type CareType } from "@/data/types";
@@ -38,6 +40,7 @@ const ExploreRow = forwardRef<HTMLLIElement, {
   const { sitter, compat } = result;
   const { state } = useDemo();
   const summary = summarise(sitterReviews(state, sitter.id));
+  const favorite = useFavorite(sitter);
   const hover = useCardHover(() => onHover(null));
   const unknown = compat.level === "unknown" ? t(`compat.owner.unknown.${compat.reason}`) : null;
 
@@ -108,6 +111,7 @@ const ExploreRow = forwardRef<HTMLLIElement, {
           </div>
           {unknown && <p className="mt-2 text-sm font-semibold">{unknown}</p>}
           <MatchReasonList className="mt-2" reasons={reasons} />
+          {favorite?.feedback}
         </div>
         <div className="sitter-prices cursor-default" onClickCapture={event => {
             // Same shared-element opening as « Voir le profil », landing on the booking step.
@@ -125,6 +129,7 @@ const ExploreRow = forwardRef<HTMLLIElement, {
           }}>
           <ServiceBadges sitter={sitter} care={care} search={search} />
         </div>
+        {favorite && <FavoriteButton favorite={favorite} />}
       </article>
     </li>
   );
