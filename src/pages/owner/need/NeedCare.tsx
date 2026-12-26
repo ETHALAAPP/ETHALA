@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 
 import { useLiveErrors } from "@/hooks/use-live-errors";
-import { Magnifyingglass, Megaphone } from "@/components/icons/symbols";
+import { Magnifyingglass } from "@/components/icons/symbols";
 import { CARE_ICON } from "@/components/icons/domain-icons";
 import FlowScreen from "@/components/shared/FlowScreen";
 import OptionGroup from "@/components/shared/OptionGroup";
@@ -133,7 +133,6 @@ export default function NeedCare() {
 
   const publishFirst = flow.intent === "publish";
   const method = publishFirst ? "publish" : "search";
-  const MethodIcon = publishFirst ? Megaphone : Magnifyingglass;
 
   return (
     <>
@@ -153,8 +152,8 @@ export default function NeedCare() {
             </Button>
           ) : (
             <Button type="button" size="lg" onClick={() => go(method)}>
-              <MethodIcon aria-hidden="true" />
-              {t(publishFirst ? "needFlow.care.publish" : "needFlow.care.see")}
+              {!publishFirst && <Magnifyingglass aria-hidden="true" />}
+              {t(publishFirst ? "common.continue" : "needFlow.care.see")}
             </Button>
           )
         }

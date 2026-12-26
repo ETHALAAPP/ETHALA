@@ -170,7 +170,9 @@ export function PlaceSection({
           <LocationFill className="size-5 shrink-0 text-primary" aria-hidden="true" />
           <span className="min-w-0 flex-1">
             <span className="block text-ui font-semibold text-foreground">{t("locationPicker.gps")}</span>
-            <span className="block text-sm text-muted-foreground">{t("explore.place.nearHint")}</span>
+            <span className="block text-sm text-muted-foreground">
+              {t(position.state.status === "locating" ? "explore.place.nearHint" : "explore.place.nearAsk")}
+            </span>
           </span>
           {value.near && found && <Check className="size-5 shrink-0 text-primary" aria-hidden="true" />}
           {chevron(expanded === "near")}

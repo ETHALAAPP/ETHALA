@@ -1,7 +1,6 @@
 {
   "ethala14": {
-    "applicationPending": "Pending",
-    "profilePendingHint": "Complete these three required sections while your application is under review.",
+    "profilePendingHint": "While you wait, complete these three required sections: you will need them to activate your profile.",
     "food": {
       "question": "Do you provide pet food?",
       "yes": "Yes",
@@ -1656,7 +1655,6 @@
     },
     "care": {
       "see": "See the sitters",
-      "publish": "Publish my request",
       "editTitle": "Change the service and dates",
       "onlyRelevant": "Only the services suited to {{animal}} are offered."
     }
@@ -1958,11 +1956,12 @@
     "emptyArea": "Nobody in this part of the map. Go back to the whole area.",
     "place": {
       "title": "Where to search?",
-      "nearHint": "Your position is asked now. It will be kept in Settings › Location.",
+      "nearHint": "Your position is being asked for now. It will be kept in Settings › Location.",
       "needPosition": "Allow your position, or choose an area.",
       "kept": "Position found. It will be kept in Settings › Location.",
       "unsaved": "This place could not be saved in your settings. It is used for this visit.",
-      "mapAside": "Tap the map to place your search point."
+      "mapAside": "Tap the map to place your search point.",
+      "nearAsk": "Asked for only when you tap here, then kept in Settings › Location."
     },
     "filters": {
       "title": "Filters",
@@ -2466,7 +2465,8 @@
       "approvedApplicationHint": "Changing your identity, area, animals or care conditions sends them back for review.",
       "application": "Application",
       "applicationHint": "Complete the assessment, then add the identity card and selfie.",
-      "previewHintListed": "Exactly what owners see."
+      "previewHintListed": "Exactly what owners see.",
+      "sentOn": "Sent on {{date}}"
     },
     "quiz": {
       "title": "Assessment",

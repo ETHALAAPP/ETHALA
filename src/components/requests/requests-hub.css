@@ -147,7 +147,8 @@
 
 .relation-hero { display: flex; flex-direction: column; gap: 1.25rem; }
 .relation-hero .relation-row { width: 100%; max-width: 34rem; margin-inline: auto; }
-.relation-hero .relation-name { font-weight: 600; }
+/* A pair: the animal and the person carry the same weight. */
+.relation-hero .relation-name { font-size: 1.25rem; }
 
 /* ---- Sections: a heading that folds what is under it. */
 .hub-section + .hub-section { margin-top: 2rem; }

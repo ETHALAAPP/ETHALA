@@ -188,6 +188,7 @@ export default function SitterProfileHome() {
   const changes = criticalChanges(app, profile);
   const visibility = sitterVisibility(state);
   const approved = app.status === "approved";
+  const sentAt = app.snapshots.at(-1)?.submittedAt ?? null;
   /* An application until it is approved, then the profile Compte names. */
   const title = t(approved ? "account.sitterProfile.title" : "admission.hub.title");
   const row = ROW_OF[(section ?? last.current?.pathname) || ""];
@@ -296,12 +297,13 @@ export default function SitterProfileHome() {
           {title}
         </h1>
 
-        {stage === "pending" && profileSteps}
         <section aria-labelledby="app-status" className="mt-5 rounded-2xl bg-card p-5 shadow-card md:p-7">
           <h2 id="app-status" className="text-title font-semibold text-foreground">
-            {stage === "pending" ? t("admission.hub.application") : t(`admission.stage.${headline}.title`)}
+            {t(`admission.stage.${headline}.title`)}
           </h2>
-          {stage === "pending" && <p className="mt-2 inline-flex rounded-full bg-secondary px-3 py-1 text-sm font-semibold text-foreground">{t("ethala14.applicationPending")}</p>}
+          {stage === "pending" && sentAt && (
+            <p className="mt-1 text-sm text-muted-foreground"><time dateTime={sentAt}>{t("admission.hub.sentOn", { date: formatDate(sentAt.slice(0, 10), lng) })}</time></p>
+          )}
           <p className="mt-2 max-w-[60ch] text-base leading-relaxed text-muted-foreground">{t(`admission.stage.${headline}.body`)}</p>
 
           <TeamMessage
@@ -397,7 +399,7 @@ export default function SitterProfileHome() {
             <div className="mt-3">{applicationList}</div>
           </section>
         )}
-        {stage === "correction" && profileSteps}
+        {(stage === "pending" || stage === "correction") && profileSteps}
 
         {app.history.length > 0 && <History events={app.history} locale={lng} />}
 
@@ -590,9 +592,41 @@ function restoreRow(): boolean {
   return true;
 }
 
+/** One screen of a step: what it is, whether it is done, and the way in. */
+function SubRow({ sub, link, label }: { sub: Sub; link: RowLink; label: string }) {
+  const { t } = useTranslation();
+  const state = sub.done ? t("sitterSections.answeredState") : t("admission.hub.toDo");
+  return (
+    <Link
+      to={sub.path}
+      replace={link.replace}
+      state={link.state}
+      aria-current={link.current === sub.path ? "true" : undefined}
+      data-hub-row={sub.id}
+      aria-label={`${label} — ${state}`}
+      onClick={() => rememberRow(sub.id)}
+      className="group/row flex min-h-11 items-center gap-2.5 rounded-lg px-2 py-1.5 text-base text-foreground transition-colors duration-150 hover:bg-foreground/[0.05] aria-[current]:bg-primary-soft aria-[current]:font-medium aria-[current]:text-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+    >
+      {sub.done ? (
+        <Check className="size-4 shrink-0 text-primary" strokeWidth={2.5} aria-hidden="true" />
+      ) : (
+        <span aria-hidden="true" className="size-4 shrink-0 rounded-full border-2 border-[hsl(var(--input))]" />
+      )}
+      {/* Under the label on a phone, beside it from 640 px: a long
+          word never has to share a 320 px row with the state. */}
+      <span className="min-w-0 flex-1 sm:flex sm:items-baseline sm:justify-between sm:gap-3">
+        <span className="block hyphens-auto break-words">{label}</span>
+        <span className="block shrink-0 text-sm font-normal text-muted-foreground first-letter:uppercase">{state}</span>
+      </span>
+      <ChevronForward className="size-4 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
+    </Link>
+  );
+}
+
 /**
  * The steps as a rail (ETHALA 1.5, SIT-008/009). Each step is a knot with its
- * words, and its screens are always listed under it — no fold to reopen, so
+ * words, and its screens are always listed under it (a step of one screen is
+ * that screen's row, named once) — no fold to reopen, so
  * a sitter coming back from a screen finds the row where they left it (the
  * hub focuses it). Every row says its state in words; the tick is extra.
  */
@@ -615,11 +649,15 @@ function StepList<S extends AdmissionStep | PublicationStep>({
   const railSteps: RailStep[] = steps.map((step) => {
     const done = isDone(step);
     const items = subs[step];
+    /* One screen under a step: the step is that screen's row, named once. */
+    const only = items.length === 1 ? items[0] : null;
     const doneCount = items.filter((sub) => sub.done).length;
     return {
       key: step,
       state: done ? "done" : step === current ? "current" : "upcoming",
-      label: (
+      label: only ? (
+        <SubRow sub={only} link={link} label={t(`admission.step.${step}.label`)} />
+      ) : (
         <>
           {t(`admission.step.${step}.label`)}
           <span className="sr-only"> — {done ? t("sitterSections.answeredState") : t("admission.hub.toDo")}</span>
@@ -629,37 +667,15 @@ function StepList<S extends AdmissionStep | PublicationStep>({
       hint: (
         <>
           {flagged(step) && <p className="text-sm font-medium text-warning">{t("admission.hub.flagged")}</p>}
-          <ul className="-ms-2 mt-0.5">
-            {items.map((sub) => (
-              <li key={sub.id}>
-                <Link
-                  to={sub.path}
-                  replace={link.replace}
-                  state={link.state}
-                  aria-current={link.current === sub.path ? "true" : undefined}
-                  data-hub-row={sub.id}
-                  aria-label={`${t(`admission.row.${sub.id}.label`)} — ${sub.done ? t("sitterSections.answeredState") : t("admission.hub.toDo")}`}
-                  onClick={() => rememberRow(sub.id)}
-                  className="group/row flex min-h-11 items-center gap-2.5 rounded-lg px-2 py-1.5 text-base text-foreground transition-colors duration-150 hover:bg-foreground/[0.05] aria-[current]:bg-primary-soft aria-[current]:font-medium aria-[current]:text-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
-                >
-                  {sub.done ? (
-                    <Check className="size-4 shrink-0 text-primary" strokeWidth={2.5} aria-hidden="true" />
-                  ) : (
-                    <span aria-hidden="true" className="size-4 shrink-0 rounded-full border-2 border-[hsl(var(--input))]" />
-                  )}
-                  {/* Under the label on a phone, beside it from 640 px: a long
-                      word never has to share a 320 px row with the state. */}
-                  <span className="min-w-0 flex-1 sm:flex sm:items-baseline sm:justify-between sm:gap-3">
-                    <span className="block hyphens-auto break-words">{t(`admission.row.${sub.id}.label`)}</span>
-                    <span className="block shrink-0 text-sm text-muted-foreground first-letter:uppercase">
-                      {sub.done ? t("sitterSections.answeredState") : t("admission.hub.toDo")}
-                    </span>
-                  </span>
-                  <ChevronForward className="size-4 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {!only && (
+            <ul className="-ms-2 mt-0.5">
+              {items.map((sub) => (
+                <li key={sub.id}>
+                  <SubRow sub={sub} link={link} label={t(`admission.row.${sub.id}.label`)} />
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       ),
     };

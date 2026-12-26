@@ -85,7 +85,7 @@ function PetSide({ pet, hero, caption }: { pet: RelationPet; hero?: boolean; cap
         sizes={hero ? "144px" : "96px"}
         eager={hero}
       />
-      <Name className={cn("relation-name", hero && "text-h1")}>
+      <Name className="relation-name">
         <bdi>{pet.name}</bdi>
       </Name>
       {caption && <span className="relation-caption">{caption}</span>}

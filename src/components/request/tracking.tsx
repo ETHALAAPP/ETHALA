@@ -184,16 +184,14 @@ export function CareTimeline({
       locked: step.state === "upcoming" && !hint,
       body: (
         <>
-          <p className="text-sm text-muted-foreground first-letter:uppercase">
-            {t(`tracking.state.${step.state}`)}
-            {step.at && (
-              <>
-                <span aria-hidden="true"> · </span>
-                <time dateTime={step.at}>{dayOf(step.at, lng)}</time>
-              </>
-            )}
-          </p>
-          {hint && <div className="mt-3 max-w-[60ch] text-base leading-relaxed text-foreground">{hint}</div>}
+          {/* The knot already says where the request is; a step to come, opened
+              for what it explains, says so in words. */}
+          {step.state === "upcoming" ? (
+            <p className="text-sm text-muted-foreground first-letter:uppercase">{t("tracking.state.upcoming")}</p>
+          ) : (
+            step.at && <p className="text-sm text-muted-foreground"><time dateTime={step.at}>{dayOf(step.at, lng)}</time></p>
+          )}
+          {hint && <div className="mt-3 first:mt-0 max-w-[60ch] text-base leading-relaxed text-foreground">{hint}</div>}
         </>
       ),
     };

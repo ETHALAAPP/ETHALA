@@ -1,7 +1,6 @@
 {
   "ethala14": {
-    "applicationPending": "En attente",
-    "profilePendingHint": "Complétez ces trois rubriques obligatoires pendant l’examen de votre candidature.",
+    "profilePendingHint": "En attendant, complétez ces trois rubriques obligatoires : elles serviront à activer votre profil.",
     "food": {
       "question": "Fournissez-vous la nourriture de l’animal ?",
       "yes": "Oui",
@@ -1681,7 +1680,6 @@
     },
     "care": {
       "see": "Voir les pet-sitters",
-      "publish": "Publier ma demande",
       "editTitle": "Modifier la garde et les dates",
       "onlyRelevant": "Seules les gardes adaptées aux {{animal}} sont proposées."
     }
@@ -1995,7 +1993,8 @@
       "needPosition": "Autorisez la position, ou choisissez une zone.",
       "kept": "Position trouvée. Elle sera gardée dans Paramètres › Localisation.",
       "unsaved": "Ce lieu n'a pas pu être enregistré dans vos paramètres. Il sert pour cette visite.",
-      "mapAside": "Touchez la carte pour placer le point de recherche."
+      "mapAside": "Touchez la carte pour placer le point de recherche.",
+      "nearAsk": "Demandée seulement quand vous touchez ici, puis gardée dans Paramètres › Localisation."
     },
     "filters": {
       "title": "Filtres",
@@ -2500,7 +2499,8 @@
       "approvedApplicationHint": "Modifier votre identité, votre zone, vos animaux ou vos conditions de garde les renvoie en examen.",
       "application": "Candidature",
       "applicationHint": "Terminez l’évaluation, puis ajoutez la carte d’identité et le selfie.",
-      "previewHintListed": "Exactement ce que voient les propriétaires."
+      "previewHintListed": "Exactement ce que voient les propriétaires.",
+      "sentOn": "Envoyée le {{date}}"
     },
     "quiz": {
       "title": "Évaluation",

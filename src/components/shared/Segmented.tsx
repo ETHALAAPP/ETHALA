@@ -33,7 +33,9 @@ import { cn } from "@/lib/utils";
 export type SegmentItem<K extends string> = {
   key: K;
   label: string;
-  /** A number of things waiting, announced in words by `countLabel`. */
+  /** Things waiting in this view: a dot. Their number is on the main bar and
+      beside the section's title; here `countLabel` says it to assistive
+      technology. */
   count?: number;
   countLabel?: string;
   /** Drawn before the words in a screen's secondary bar, and alone on a phone. */
@@ -156,7 +158,7 @@ export default function Segmented<K extends string>({
               {items.map((item) => (
                 <span key={item.key}>
                   {item.icon && <item.icon className="size-[1.375rem]" filled />}
-                  {!!item.count && <span data-seg-count="" className="flex items-center justify-center rounded-full bg-warning-soft font-semibold text-warning">{item.count}</span>}
+                  {!!item.count && <span data-seg-dot="" />}
                 </span>
               ))}
             </span>
@@ -202,13 +204,7 @@ export default function Segmented<K extends string>({
             </span>
             {item.count !== undefined && item.count > 0 && (
               <>
-                <span
-                  aria-hidden="true"
-                  data-seg-count=""
-                  className="flex min-w-5 shrink-0 items-center justify-center rounded-full bg-warning-soft px-1.5 text-xs font-semibold text-warning"
-                >
-                  {item.count}
-                </span>
+                <span aria-hidden="true" data-seg-dot="" />
                 {item.countLabel && <span className="sr-only">{item.countLabel}</span>}
               </>
             )}

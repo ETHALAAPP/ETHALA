@@ -1036,6 +1036,8 @@
     max-width: calc(100% - 2rem);
     margin-inline: auto;
   }
+  /* Something waits in this view: a dot, its number being said elsewhere. */
+  [data-seg-dot] { width: .5rem; height: .5rem; flex: none; border-radius: 99px; background: hsl(var(--warning)); }
   .workspace-tabs > :is([role="tablist"], a) { width: 100%; }
   @media (max-width: 767.98px) {
     .workspace-tabs::before { content: none; }
@@ -1052,12 +1054,11 @@
       clip-path: inset(50%); white-space: nowrap;
     }
     .workspace-tabs [data-icons] .seg-icon { display: block; }
-    .workspace-tabs [data-icons] [data-seg-count] {
-      position: absolute; top: .25rem; inset-inline-start: calc(50% + .25rem);
-      height: 1.125rem; min-width: 1.125rem; padding-inline: .25rem;
-      font-size: .6875rem; line-height: 1;
+    .workspace-tabs [data-icons] [data-seg-dot] {
+      position: absolute; top: .5rem; inset-inline-start: calc(50% + .5rem);
       box-shadow: 0 0 0 2px hsl(var(--card));
     }
+    .workspace-tabs .seg-carried [data-seg-dot] { background: hsl(var(--warning-soft)); box-shadow: 0 0 0 2px hsl(var(--primary)); }
     /* The phone's selection: a deep green capsule over the icons, carrying
        their solid white ones; it shows the one it stands on (`Segmented`). */
     .workspace-tabs .seg-indicator { z-index: 1; overflow: hidden; pointer-events: none; background: hsl(var(--primary)); }
