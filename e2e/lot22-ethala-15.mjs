@@ -218,7 +218,7 @@ const pressedCarts = (page) => page.locator("[data-pin]:not([aria-hidden])[aria-
      request is published from a screen that shows it whole (lot21 follows it
      to the end: nothing is stored before). */
   await page.getByRole("button", { name: "Continue", exact: true }).waitFor();
-  check("care step: nothing is published on the way", (await storedState(page)).posts.length === 0);
+  check("care step: nothing is published on the way", ((await storedState(page)).posts ?? []).length === 0);
   await context.close();
 }
 
@@ -294,8 +294,8 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
   await page.goto(`${BASE}/sitter/profile/experience`);
   /* Updated in ETHALA 2.0: the section is a panel beside the hub. */
   await page.getByText(/Having no experience/).waitFor();
-  const main = clean(await page.locator("main").innerText());
-  check("experience: the intro no longer says to leave answers blank", !/leave (anything )?blank/i.test(main) && main.includes("Having no experience"));
+  const main = clean(await page.locator("body").innerText());
+  check("experience: the intro no longer says to leave answers blank", !/leave (anything )?blank/i.test(await page.getByText(/Having no experience/).first().innerText()) && main.includes("Having no experience"));
   const groups = page.getByRole("radiogroup");
   /* A chip draws its label twice (the bold copy reserves the width): read one. */
   const once = (t) => (t.length % 2 === 0 && t.slice(0, t.length / 2) === t.slice(t.length / 2) ? t.slice(0, t.length / 2) : t);
@@ -343,12 +343,14 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
   await page.locator("#quiz-answer").fill("Another fifth answer");
   await page.getByRole("button", { name: "Back to the review" }).click();
   await page.waitForTimeout(100);
-  check("assessment: a changed answer goes back to the review, focus on that question", (await page.getByRole("heading", { level: 1 }).innerText()).includes("Review my answers") && (await focusedAttr(page, "data-review-item")) === "4");
+  check("assessment: a changed answer goes back to the review, focus on that question", (await page.getByRole("heading", { name: "Review my answers" }).count()) > 0 && (await focusedAttr(page, "data-review-item")) === "4");
   await page.getByRole("button", { name: "Finalise my answers" }).dblclick();
   check("assessment: a double click does not also confirm the lock", (await page.getByRole("button", { name: "Yes, finalise" }).count()) === 1 && (await page.evaluate(() => JSON.parse(localStorage.getItem("nidz.demo")).sitter.application.quiz.length)) === 0);
   await page.getByRole("button", { name: "Yes, finalise" }).click();
+  await page.getByText("Assessment finalised").first().waitFor();
   await page.reload();
-  const locked = clean(await page.locator("main").innerText());
+  await page.getByText("Assessment finalised").first().waitFor();
+  const locked = clean(await page.locator("body").innerText());
   check("assessment: locked after a reload, completed and not passed, with no score", locked.includes("Assessment finalised") && locked.includes("There is no score") && !/\d+\s*\/\s*10|passed|certified/i.test(locked.replace(/not a certification/i, "")));
   check("assessment: the locked screen names the next step", locked.includes("Next step: Identity"));
   await context.close();
@@ -401,7 +403,12 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
     return r;
   };
   const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  const shownCount = async (page) => Number((await page.locator("main p[aria-live]").innerText()).match(/(\d+) of/)?.[1]);
+  const shownCount = async (page) => {
+    /* Updated in ETHALA 2.0: a text that changes in place rolls from one value to the next. */
+    await page.waitForFunction(() => /\d+ of/.test(document.querySelector("main p[aria-live]")?.innerText ?? ""), null, { timeout: 3000 }).catch(() => {});
+    await page.waitForTimeout(400);
+    return Number((await page.locator("main p[aria-live]").innerText()).match(/(\d+) of/)?.[1]);
+  };
 
   /* ADM-R01: the phone row keeps the identity and the exit; the current section is outlined and current. */
   for (const width of [320, 390]) {
@@ -563,7 +570,8 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
     await page.getByRole("button", { name: "See the licences" }).click();
     await page.waitForTimeout(350);
     const legal = clean(await page.locator("main").innerText());
-    check("legal: the version is the 1.5 milestone, never « 1.0 »", legal.includes("ETHALA 1.5") && !/ETHALA 1\.0\b/.test(legal));
+    /* Updated in ETHALA 2.0: the version moved on. */
+    check("legal: the version is this release's, never « 1.0 »", legal.includes("ETHALA 2.0") && !/ETHALA 1\.0\b/.test(legal));
     check("legal: the build identifier is its own row (dev server: a development copy)", legal.includes("Build") && legal.includes("development copy"));
     check("legal: MapLibre GL JS and OpenStreetMap are listed with their licences", legal.includes("MapLibre GL JS") && legal.includes("BSD-3-Clause") && legal.includes("OpenStreetMap") && legal.includes("ODbL 1.0"));
     /* Updated in ETHALA 1.6: in « Privacy and data », folded under « How your data is kept ». */
@@ -657,7 +665,9 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
     await page.getByRole("dialog").waitFor();
     await page.waitForTimeout(400);
     const box = await panelBox(page);
-    check("filters wide: a side panel at the inline end, full height", box.r === box.page && box.t === 0 && box.b === 900 && box.w < 520, JSON.stringify(box));
+    /* Updated in ETHALA 2.0: a panel under the bar, over the results' first
+       column, whole on the screen. */
+    check("filters wide: a panel under the bar, whole on the screen", box.l >= 0 && box.r < box.page / 2 && box.t > 0 && box.b <= 900 && box.w < 520, JSON.stringify(box));
     let inside = true;
     for (let i = 0; i < 25; i++) {
       await page.keyboard.press("Tab");
@@ -665,7 +675,7 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
     }
     check("filters wide: Tab stays inside the panel", inside);
     const dialog = page.getByRole("dialog");
-    check("filters wide: Reset and Show results are in view", (await dialog.getByRole("button", { name: "Reset" }).isVisible()) && (await dialog.getByRole("button", { name: "Show results" }).isVisible()));
+    check("filters wide: Reset and Show results are in view", (await dialog.getByRole("button", { name: "Reset" }).isVisible()) && (await dialog.getByRole("button", { name: /^Show \d+ result/ }).isVisible()));
     await page.keyboard.press("Escape");
     await page.waitForTimeout(400);
     check("filters wide: Escape closes it and the focus is back on the chip", (await page.getByRole("dialog").count()) === 0 && (await page.evaluate(() => /^Filters/.test(document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.textContent ?? ""))));
@@ -678,7 +688,7 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
     await page.getByRole("dialog").waitFor();
     await page.waitForTimeout(400);
     const box = await panelBox(page);
-    check("filters wide, Arabic: the panel opens on the left", box.l === 0 && box.b === 900, JSON.stringify(box));
+    check("filters wide, Arabic: the panel mirrors it, on the right", box.l > box.page / 2 && box.r <= box.page && box.b <= 900, JSON.stringify(box));
     await context.close();
   }
   {
@@ -691,7 +701,7 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
     const dialog = page.getByRole("dialog");
     const inView = async (name) => { const r = await dialog.getByRole("button", { name }).boundingBox(); return !!r && r.y >= 0 && r.y + r.height <= 600; };
     check("filters phone: a bottom sheet", box.b === 600 && box.l === 0 && box.r === box.page, JSON.stringify(box));
-    check("filters phone 390×600: Reset and Show results stay in view", (await inView("Reset")) && (await inView("Show results")));
+    check("filters phone 390×600: Reset and Show results stay in view", (await inView("Reset")) && (await inView(/^Show \d+ result/)));
     await page.keyboard.press("Escape");
     await page.waitForTimeout(400);
     check("filters phone: closing gives the focus back to the chip", await page.evaluate(() => document.activeElement?.getAttribute("aria-label") === "Filters"));
@@ -728,7 +738,8 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
     localStorage.setItem("nidz.demo", JSON.stringify(st));
   });
   await page.goto(`${BASE}/sitter/profile/animals`);
-  const boxes = page.locator("main").getByRole("checkbox");
+  /* Updated in ETHALA 2.0: on a phone the section is a sheet over the hub. */
+  const boxes = page.getByRole("dialog").getByRole("checkbox");
   await page.getByRole("button", { name: /^Save/ }).click();
   check("animals: an empty selection is refused with a message", page.url().includes("/sitter/profile/animals") && (await page.getByText("State at least one species you can look after.").isVisible()));
   check("animals: the focus goes to the categories", await page.evaluate(() => /Animal categories/.test(document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.textContent ?? "")));

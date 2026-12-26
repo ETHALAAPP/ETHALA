@@ -1,7 +1,7 @@
 /* Nidz 1.7 — navigation, account creation, the 13-animal journey, the two
    matching methods (direct search and published requests), the unified bars
    and the enriched settings. One PASS/FAIL line per check, like every lot. */
-import { completeCareDetails, BASE, approvedApplication, check, done, isoIn, launch, open, confirmHold } from "./lib.mjs";
+import { completeCareDetails, BASE, approvedApplication, check, done, isoIn, launch, open, confirmHold, filterGroup } from "./lib.mjs";
 
 const STORAGE = "nidz.demo";
 const account = (over = {}) => ({
@@ -361,14 +361,18 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   await page.goto(`${BASE}/settings`);
   /* Updated in ETHALA 1.6: eight sections in three categories. */
   check("Settings: eight sections", (await page.locator("main nav a").count()) === 8);
-  /* Updated in ETHALA 2.0: Notifications is a screen of its own. */
-  await page.goto(`${BASE}/notifications`);
-  const before = await page.locator("main ul li").count();
+  /* Updated in ETHALA 2.0: a message is counted on the Messages tab, not
+     listed in Notifications a second time; the switch governs that count. */
+  const unread = page.locator(`${BAR} a[href^="/messages"]`);
+  await page.goto(`${BASE}/`);
+  await unread.waitFor();
+  const before = await unread.getAttribute("aria-label");
   await page.goto(`${BASE}/settings/notifications`);
   await page.getByRole("switch", { name: "Messages" }).click();
-  await page.goto(`${BASE}/notifications`);
-  const after = await page.locator("main ul li").count();
-  check("switching « Messages » off really removes that notification", before >= 1 && after === before - 1, `${before} → ${after}`);
+  await page.goto(`${BASE}/`);
+  await unread.waitFor();
+  const after = await unread.getAttribute("aria-label");
+  check("switching « Messages » off really removes that count", /1/.test(before) && !/\d/.test(after ?? ""), `${before} → ${after}`);
   await page.goto(`${BASE}/settings/preferences`);
   await page.getByRole("switch", { name: "Reduce motion" }).click();
   check("« Reduce motion » applies to the interface", await page.evaluate(() => document.documentElement.classList.contains("reduce-motion")));
@@ -394,8 +398,9 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   /* ETHALA 1.0: the animal is chosen in « Filters » (a chip), not in a
      select on the page. */
   await page.getByRole("button", { name: /^Filters/ }).click();
-  await page.getByRole("dialog").getByRole("radio", { name: "Parrot", exact: true }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Show results" }).click();
+  /* Updated in ETHALA 2.0: the criteria are groups that open in the sheet. */
+  await (await filterGroup(page, "Animal")).getByRole("radio", { name: "Parrot", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /^Show \d+ result/ }).click();
   await page.waitForFunction(() => location.search.includes("species=parrot"));
   const names = (await page.locator("main ul[role=list] > li h2").allInnerTexts()).map((n) => n.replace(/[\u2066-\u2069]/g, "").trim());
   check("Explore: a parrot finds the parrot sitter, not the bird-only one", names.includes("Mehdi S.") && !names.includes("Lyna R."), names.join(", "));

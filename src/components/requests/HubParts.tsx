@@ -169,7 +169,7 @@ export function ResumeCard({ draft }: { draft: Draft }) {
         </div>
         <Button asChild className="self-start">
           <Link to={to} state={to.startsWith("/sitters/") ? { fromRequestDraft: true } : undefined}>
-            {t("requestsHub.drafts.resume")}
+            {t("requestsHub.drafts.resume")}<span className="sr-only"> — {title}</span>
             <ChevronForward aria-hidden="true" className="rtl:-scale-x-100" />
           </Link>
         </Button>

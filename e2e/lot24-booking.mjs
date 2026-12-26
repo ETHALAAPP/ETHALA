@@ -103,7 +103,7 @@ for (const [width, lang] of [[1440, "fr"], [1024, "en"], [390, "ar"], [320, "fr"
   await page.locator("[data-edit-pet=name]").click();
   await page.getByLabel("What is your animal called?").fill("Milo II");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await page.getByRole("button", { name: "Back to the request" }).click();
+  await page.getByRole("button", { name: "Back to the request" }).first().click();
   await panel.getByRole("radio", { name: /Milo II/ }).waitFor();
   /* Pre-beta: the care details are asked once, before the first request. */
   check("the next step waits for the care details", await next.isDisabled());

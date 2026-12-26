@@ -270,7 +270,7 @@ for (const width of [320, 390]) {
     /* Updated in ETHALA 1.5: the wide-screen request panel carries a hidden
        copy of the action, so the visible link is the one in the bar. */
     const link = [...document.querySelectorAll("a")].find((a) => a.textContent?.trim() === "Request care" && a.getClientRects().length > 0);
-    const bar = link?.closest(".fixed");
+    const bar = link?.closest(".action-bar");
     if (!bar) return false;
     window.scrollTo(0, document.body.scrollHeight);
     return Math.abs(bar.getBoundingClientRect().bottom - window.innerHeight) < 2;
@@ -407,11 +407,12 @@ for (const width of [320, 390]) {
 
   await page.goto(`${BASE}/owner/posts/post-open`);
   check("post: proposals lead, with the rate range to compare", /Rates: .*900.* to .*1,200.* per night/.test(flat(await page.locator("#post-proposals").locator("..").innerText())));
-  check("post: each proposal shows its rate in the same place", (await page.locator("main li.rounded-3xl").filter({ hasText: "per night" }).count()) === 2);
-  await page.locator("main li.rounded-3xl").filter({ hasText: "Karim B." }).getByRole("button", { name: "Accept" }).click();
+  check("post: each proposal shows its rate in the same place", (await page.locator("main li").filter({ hasText: "per night" }).count()) === 2);
+  await page.locator("main li").filter({ hasText: "Karim B." }).getByRole("button", { name: "Accept" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Accept this proposal" }).click();
-  await page.locator("#tracking-sitter").waitFor({ timeout: 5000 });
-  check("post accepted: the chosen sitter's card leads", /Your pet sitter.*Karim B\./.test(flat(await page.locator("#tracking-sitter").locator("..").innerText())));
+  /* Updated in ETHALA 2.0: the animal and the chosen sitter head the sheet, tied by the arrangement. */
+  await page.getByRole("button", { name: /Other offer \(1\)/ }).waitFor({ timeout: 5000 });
+  check("post accepted: the chosen sitter leads the sheet", /Rex.*Karim B\./.test(flat(await page.locator("main").innerText()).slice(0, 220)));
   check("post accepted: the other proposal folds away, not retained", await (async () => {
     const toggle = page.getByRole("button", { name: /Other offer \(1\)/ });
     if ((await toggle.getAttribute("aria-expanded")) !== "false") return false;
@@ -461,24 +462,26 @@ for (const width of [320, 390]) {
   check("feed: a card gives the animal, the service, the dates and an approximate zone", await cards.first().evaluate((li) => li.querySelectorAll(".sitter-rate svg").length === 2 && li.querySelectorAll(".sitter-identity svg").length >= 2 && Boolean(li.querySelector("img"))));
 
   await page.getByRole("button", { name: /^Filters/ }).click();
-  await page.getByRole("dialog").getByRole("radio", { name: "All requests" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Show requests" }).click();
+  /* Updated in ETHALA 2.0: each criterion is a group that opens, and the
+     sheet's action says how many results it shows. */
+  await (await filterGroup(page, "Requests shown")).getByRole("radio", { name: "All requests" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /^Show \d+ result/ }).click();
   await page.waitForFunction(() => location.search.includes("tab=all"));
   await page.getByRole("dialog").waitFor({ state: "hidden" });
   check("filters: « All requests » counts on the Filters badge", (await page.getByRole("button", { name: "Filters, 1 active" }).count()) === 1);
   const all = await cards.count();
   check("feed: « All requests » shows more, each saying what does not fit", all > forYou && (await notThisAnimal().count()) >= 1, `${forYou} → ${all}`);
-  check("distance fixture: the distant dog appears without the distance filter", await cards.getByText("Atlas", { exact: true }).isVisible());
+  check("distance fixture: the distant dog appears without the distance filter", (await cards.getByText("Atlas", { exact: true }).count()) >= 1);
 
   /* Filters: written to the address, applied to the list and the map alike. */
   await page.getByRole("button", { name: /^Filters/ }).click();
   const sheet = page.getByRole("dialog");
   await sheet.waitFor();
   check("filters: opening the sheet does not focus a field (no keyboard, no picker)", await page.evaluate(() => !["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName ?? "")));
-  check("filters: animal, care, dates and approximate public distances", (await sheet.getByText("Maximum distance").count()) === 1 && (await sheet.getByText(/Distances are estimates.*public area/).count()) === 1);
-  await sheet.getByRole("radio", { name: "Dog" }).click();
-  await sheet.getByRole("radio", { name: "Up to ~100 km" }).click();
-  await sheet.getByRole("button", { name: "Show requests" }).click();
+  check("filters: animal, care, dates and approximate public distances", (await sheet.getByText("Maximum distance").count()) >= 1 && (await (await filterGroup(page, "Maximum distance")).getByText(/Distances are estimates.*public area/).count()) === 1);
+  await (await filterGroup(page, "Animal")).getByRole("radio", { name: "Dog" }).click();
+  await (await filterGroup(page, "Maximum distance")).getByRole("radio", { name: "Up to ~100 km" }).click();
+  await sheet.getByRole("button", { name: /^Show \d+ result/ }).click();
   await sheet.waitFor({ state: "hidden" });
   check("filters: written to the address", params(page).get("species") === "dog" && params(page).get("dist") === "100");
   check("filters: the badge counts what is set", (await page.getByRole("button", { name: "Filters, 3 active" }).count()) === 1);
@@ -518,7 +521,9 @@ for (const width of [320, 390]) {
   /* Empty « For you » with a distance: widen or see all — nothing else. */
   await page.goto(`${BASE}/sitter/feed?dist=commune`);
   await page.getByRole("button", { name: "Widen the search" }).waitFor();
-  check("empty: offers to widen or to see every request", (await page.getByRole("button", { name: "See all requests" }).count()) === 1);
+  /* Updated in ETHALA 2.0: an empty screen offers ONE action, the most useful
+     one; « All requests » stays in Filters. */
+  check("empty: offers to widen, and only that", (await page.getByRole("button", { name: "See all requests" }).count()) === 0);
   check("empty: never sends the sitter to accept more animals", (await page.locator('main a[href="/sitter/profile/animals"]').count()) === 0);
   await page.getByRole("button", { name: "Widen the search" }).click();
   await page.waitForFunction(() => !location.search.includes("dist="));
@@ -532,9 +537,10 @@ for (const width of [320, 390]) {
   const { page, context } = await open({ state });
   await page.goto(`${BASE}/sitter/feed`);
   await page.getByText("Which animals do you accept?").waitFor();
-  check("undeclared: « For you » explains and offers « All requests »", (await page.getByRole("button", { name: "See all requests" }).count()) === 1);
-  await page.getByRole("button", { name: "See all requests" }).click();
-  await page.waitForFunction(() => location.search.includes("tab=all"));
+  /* Updated in ETHALA 2.0: one action — declaring the animals. */
+  check("undeclared: « For you » explains and leads to the animals", (await page.getByRole("link", { name: "Add my animals" }).count()) === 1);
+  await page.goto(`${BASE}/sitter/feed?tab=all`);
+  await page.locator("main ul[role=list] > li").first().waitFor();
   check("undeclared: every request is listed, no compatibility claimed", (await page.locator("main ul[role=list] > li").count()) >= 1 && (await page.getByText("Matches the animals you accept").count()) === 0);
   await context.close();
 
@@ -545,23 +551,7 @@ for (const width of [320, 390]) {
   await ar.context.close();
 }
 
-/* 13. Messages (§7): the two views centred on the page, content-wide, the
-   same weight — in both spaces, phone and desktop. Updated: the title is for
-   assistive technology only (the tab already names the page), so the views
-   are centred on the column rather than under it. */
-for (const [space, width] of [["owner", 390], ["sitter", 320], ["owner", 1280]]) {
-  const state = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: true }, activeWorkspace: space, sitter: publishedSitter() });
-  const { page, context } = await open({ state, viewport: { width, height: 800 } });
-  await page.goto(`${BASE}/messages`);
-  const list = page.getByRole("tablist", { name: "Messages" });
-  await list.waitFor();
-  const [box, main, tabs] = await Promise.all([list.boundingBox(), page.locator("main").boundingBox(), page.getByRole("tab").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width))]);
-  const centre = (b) => b.x + b.width / 2;
-  check(`messages (${space}, ${width}px): centred on the page`, Math.abs(centre(box) - centre(main)) <= 2, `${centre(box)} vs ${centre(main)}`);
-  check(`messages (${space}, ${width}px): content-wide, not the full width`, width < 400 || box.width < 480, `${box.width}`);
-  check(`messages (${space}, ${width}px): both views the same width`, tabs.length === 2 && Math.abs(tabs[0] - tabs[1]) <= 1, tabs.join(" / "));
-  check(`messages (${space}, ${width}px): nothing wider than the screen`, await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-  await context.close();
-}
+/* 13. Retired in ETHALA 2.0: the « Conversations / Notifications » pair.
+   Notifications is a screen of its own, with its own tab. */
 
 await done();

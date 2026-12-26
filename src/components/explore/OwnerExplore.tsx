@@ -166,7 +166,8 @@ export default function OwnerExplore({
 
   /* The order the results are in, said as what it is (never « best »), as in
      the pet-sitter's space. */
-  const orderFrom = manualPoint || criteria.commune || criteria.wilaya || (needPoint && !criteria.near) ? "zone" : criteria.near && point ? "me" : home ? "home" : null;
+  /* « Near me » first: it keeps its wilaya, which is not an area chosen. */
+  const orderFrom = criteria.near && point ? "me" : manualPoint || criteria.commune || criteria.wilaya || (needPoint && !criteria.near) ? "zone" : home ? "home" : null;
   const byPrice = criteria.sort === "price" && criteria.care !== null;
   const order = results.length < 2 ? null : byPrice ? (orderFrom ? "priceNear" : "price") : orderFrom ?? "alpha";
 

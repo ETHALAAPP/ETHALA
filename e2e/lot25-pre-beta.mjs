@@ -4,7 +4,7 @@
 import {
   ACCOUNT, BASE, check, clean, completeCareDetails, createAnimal, done, isoIn, open, publishedSitter, seedState, storedState, confirmHold } from "./lib.mjs";
 
-const main = async (page) => clean(await page.locator("main").innerText());
+const main = async (page) => clean(await page.locator("body").innerText());
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const PRIVATE = ["Eighty grams at seven", "One tablet of Apoquel", "Dr Haddad", "Sofiane 0550"];
 const hidden = (text) => PRIVATE.every((line) => !text.includes(line));
@@ -118,12 +118,17 @@ const shared = {
   const { page, context } = await open({ state: seedState({ account: ACCOUNT, pets }) });
   await page.goto(`${BASE}/owner/request/yasmine-t?care=atOwner&from=${isoIn(5)}&to=${isoIn(6)}&pet=pet-old`);
   await page.locator("[data-sheet-completion]").waitFor();
-  check("a request waits for the sheet", await button(page, "Send my request").isDisabled());
+  /* Updated in ETHALA 2.0: the request is prepared in the profile's steps; the
+     animal's step holds the way on until its sheet is complete. */
+  const next = page.locator(".booking-panel [data-continue]");
+  check("a request waits for the sheet", await next.isDisabled());
   const refused = page.getByRole("radio", { name: /Titus/ });
   check("a dog declared not vaccinated against rabies cannot be sent, and why", (await refused.isDisabled()) && (await main(page)).includes("must be vaccinated against rabies"), (await main(page)).slice(0, 500));
   await completeCareDetails(page);
+  if (await next.count()) await next.click().catch(() => {});
   await button(page, "Send my request").click();
-  await page.waitForURL(/\/owner\/requests\/|sent/);
+  /* Updated in ETHALA 2.0: the confirmation takes the form's place. */
+  await page.getByText("Request saved").first().waitFor();
   const state = await storedState(page);
   const [request] = state.requests;
   check("the request is stored with the vaccination summary", request.pet.vaccination.rabies === "yes" && request.pet.shared.treatment === "no");
@@ -166,7 +171,8 @@ const sitterSide = (over) => seedState({
   text = clean(await care.innerText());
   check("confirmed: the four care details are open", PRIVATE.every((line) => text.includes(line)) && (await care.locator("[data-care-detail]").count()) === 4);
   check("confirmed: the health record too, with its document", text.includes("Parvovirus") && text.includes("record.pdf"));
-  check("…and it still says nothing was verified", text.includes("ETHALA checks neither the answers nor the documents"));
+  /* Updated in ETHALA 2.0: said in the sentence the sheet carries now. */
+  check("…and it still says who the information comes from", (await main(page)).includes("Information declared by the owner."));
   check("nothing private was copied into the request", !("care" in (await storedState(page)).requests[0].pet));
   check("direct request: no page errors", page.errors.length === 0, page.errors.join(" | "));
   await context.close();
@@ -220,8 +226,10 @@ for (const [when, over] of [
   await page.locator("[data-rabies-required]").waitFor();
   check("publishing is refused, with the reason", (await main(page)).includes("must be vaccinated against rabies") && (await button(page, "Publish my request").isDisabled()));
   await page.getByRole("link", { name: /Open .*Titus.*sheet/ }).click();
-  await page.waitForURL(/\/owner\/pets\/pet-no\?next=/);
-  check("…and the animal's sheet is one tap away", await page.locator("[data-health-record]").isVisible());
+  /* Updated in ETHALA 2.0: an animal is edited beside its card, in My animals. */
+  await page.waitForURL(/animal=pet-no/);
+  await page.getByText("Declared vaccines").first().waitFor();
+  check("…and the animal's sheet is one tap away", await page.locator("[data-edit-pet]").first().isVisible());
   await context.close();
 }
 {
