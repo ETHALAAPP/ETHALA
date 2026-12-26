@@ -53,6 +53,9 @@ for (const [lang, width] of [["fr", 320], ["ar", 390], ["fr", 768], ["ar", 1280]
   const problems = [];
   for (const route of ROUTES) {
     await page.goto(`${BASE}${route}`);
+    /* Measured at rest: what opens on arrival (the bell's panel) grows into place. */
+    await page.waitForTimeout(150);
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().endTime === Infinity), null, { timeout: 5000 });
     const r = await sweep(page);
     if (r.scroll) problems.push(`${route}: horizontal scroll`);
     if (r.small.length) problems.push(`${route}: small targets ${r.small.slice(0, 3).join(", ")}`);
