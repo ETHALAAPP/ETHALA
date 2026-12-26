@@ -63,7 +63,7 @@ const state = (over = {}) => ({
 });
 const stored = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "null"), STORAGE);
 const BAR = "nav.md\\:hidden";
-const tabLabels = async (page) => (await page.locator(`${BAR} li`).allInnerTexts()).map((s) => s.replace(/\d+/g, "").trim());
+const tabLabels = async (page) => (await page.locator(`${BAR} li a`).evaluateAll((as) => as.map((a) => a.getAttribute("aria-label") ?? a.textContent))).map((s) => s.split(",")[0].replace(/\d+/g, "").trim());
 const btn = (page, name, exact = true) => page.getByRole("button", { name, exact });
 const inViewport = async (page, locator) => {
   const box = await locator.boundingBox();
@@ -222,13 +222,16 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
       check("GPS: nothing is stored before the point is confirmed", !(await page.evaluate((k) => localStorage.getItem(k), STORAGE)).includes("36.75"));
       await btn(page, "Confirm this precise location").click();
       await btn(page, "Continue").click();
-      await page.waitForURL(/need\/care/);
+      /* Updated in ETHALA 2.0: the steps are panels beside the animal. */
+      await page.waitForURL(/panel=care/);
       await page.getByRole("radio").first().waitFor();
       const s = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), STORAGE);
       check("GPS: the confirmed point is kept with its wilaya", s.need.wilayaCode === "alger" && s.need.nearMe === false && s.need.communeCode === null && s.need.publicLocation?.mode === "gps" && s.need.publicLocation.shared === "precise");
       const options = await page.getByRole("radio").allInnerTexts();
       check("fish: only home visits are offered", options.length === 1 && options[0].includes("Care at my home"));
-      check("care step: both matching methods, no settings gear", (await btn(page, "See the sitters").count()) === 1 && (await btn(page, "Publish my request").count()) === 1 && (await page.getByRole("link", { name: "Settings" }).count()) === 0);
+      /* Updated in ETHALA 2.0: looking and publishing are chosen first, on the
+         animal's card; each journey has its own one action. */
+      check("care step: the one action of this journey, no settings gear", (await btn(page, "See the sitters").count()) === 1 && (await btn(page, "Publish my request").count()) === 0 && (await page.getByRole("link", { name: "Settings" }).count()) === 0);
     } else {
       await page.getByRole("alert").waitFor({ timeout: 8000 });
       /* Updated: the two other ways to give a place stand beside the first. */
@@ -253,7 +256,8 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   check("publish: waits for the vaccination and treatment answers", await btn(page, "Publish my request").isDisabled());
   await completeCareDetails(page);
   await btn(page, "Publish my request").click();
-  await page.waitForURL(/\/owner\/posts\//);
+  /* Updated in ETHALA 2.0: a published request shows itself in Sent. */
+  await page.waitForURL(/published=/);
   let s = await stored(page);
   check("published once, with no owner contact detail", s.posts.length === 1 && !JSON.stringify(s.posts[0]).includes("550123456") && !("care" in s.posts[0].pet));
   await page.goto(`${BASE}/owner/need/publish`);
@@ -298,7 +302,8 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   const owner = await tabLabels(page);
   await page.goto(`${BASE}/sitter/feed`);
   const sitterBar = await tabLabels(page);
-  check("both spaces: Home · Requests · Messages · Account, same order", JSON.stringify(owner) === JSON.stringify(["Home", "Requests", "Messages", "Account"]) && JSON.stringify(sitterBar) === JSON.stringify(owner), `${owner} / ${sitterBar}`);
+  /* Updated in ETHALA 2.0: on a phone Notifications has its own tab. */
+  check("both spaces: Home · Requests · Messages · Notifications · Account, same order", JSON.stringify(owner) === JSON.stringify(["Home", "Requests", "Messages", "Notifications", "Account"]) && JSON.stringify(sitterBar) === JSON.stringify(owner), `${owner} / ${sitterBar}`);
   /* The desktop tab list in the header is the bar itself, not the retired icon. */
   check("no Messages icon in the header", (await page.locator("header a[href^='/messages']:not(nav a)").count()) === 0);
   for (const path of ["/owner/requests", "/sitter/requests"]) {
@@ -349,11 +354,12 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   await page.goto(`${BASE}/settings`);
   /* Updated in ETHALA 1.6: eight sections in three categories. */
   check("Settings: eight sections", (await page.locator("main nav a").count()) === 8);
-  await page.goto(`${BASE}/messages?tab=notifications`);
+  /* Updated in ETHALA 2.0: Notifications is a screen of its own. */
+  await page.goto(`${BASE}/notifications`);
   const before = await page.locator("main ul li").count();
   await page.goto(`${BASE}/settings/notifications`);
   await page.getByRole("switch", { name: "Messages" }).click();
-  await page.goto(`${BASE}/messages?tab=notifications`);
+  await page.goto(`${BASE}/notifications`);
   const after = await page.locator("main ul li").count();
   check("switching « Messages » off really removes that notification", before >= 1 && after === before - 1, `${before} → ${after}`);
   await page.goto(`${BASE}/settings/preferences`);

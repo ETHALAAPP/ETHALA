@@ -215,8 +215,7 @@ const pressedCarts = (page) => page.locator("[data-pin]:not([aria-hidden])[aria-
   const { page, context } = await open({ lang: "en", state: seedState({ /* Updated: a place given by hand needs its commune. */ account: { ...ACCOUNT, communeId: "hydra" }, pets: [pet] }), viewport: { width: 390, height: 844 } });
   await page.goto(`${BASE}/owner/need/location?pet=pet-1`);
   /* Updated in the UX harmonisation: the note stands where publishing is offered. */
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.waitForURL(/need\/care/);
+  await page.goto(`${BASE}/?pet=pet-1&intent=publish&animal=pet-1&panel=care`);
   check("care step: says that nothing is published without confirmation", await page.getByText(/Nothing is published without your confirmation/).isVisible());
   await context.close();
 }

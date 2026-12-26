@@ -23,7 +23,8 @@ export function FormerNeed() {
   const post = params.get("post");
   if (post) return <Navigate to={`${postPath("owner", post)}/edit`} replace />;
   const pet = state.pets.find((p) => p.id === (params.get("pet") ?? state.need.petId));
-  const intent = params.get("intent") === "publish" ? "publish" : state.need.intent;
+  /* Only the publishing journey ever had a « publish » step. */
+  const intent = step === "publish" || params.get("intent") === "publish" ? "publish" : state.need.intent;
   if (!pet || !(step === "needs" || step === "location" || step === "care" || step === "publish")) return <Navigate to="/" replace />;
   return <Navigate to={carePath(pet.id, intent, step)} replace />;
 }

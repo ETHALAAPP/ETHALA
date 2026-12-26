@@ -35,25 +35,27 @@ const button = (page, name) => page.getByRole("button", { name, exact: true });
   const { page, context } = await open({ state: ownerState });
   await page.goto(location);
   await button(page, "Continue").click();
-  await page.waitForURL(/\/need\/care/);
-  check("Continue opens the guided care step", !new URL(page.url()).searchParams.has("intent"));
-  check("the care step offers to look and to publish", await button(page, "See the sitters").isVisible() && await button(page, "Publish my request").isVisible());
+  /* Updated in ETHALA 2.0: looking and publishing are chosen first, on the
+     animal's card; the steps are panels beside it, each with its one action. */
+  await page.waitForURL(/panel=care/);
+  check("Continue opens the care step of the same journey", new URL(page.url()).searchParams.get("intent") === "search");
+  check("the care step offers to look, not to publish", await button(page, "See the sitters").isVisible() && !(await button(page, "Publish my request").isVisible()));
   await page.goto(`${location}&intent=publish`);
   await button(page, "Continue").click();
-  await page.waitForURL(/\/need\/care.*intent=publish/);
+  await page.waitForURL(/intent=publish.*panel=care/);
   await button(page, "Publish my request").click();
   check("publishing requires a care choice", await page.getByText("Choose a kind of care.", { exact: true }).isVisible());
   await page.getByRole("radio", { name: /Boarding at the sitter/ }).click();
   await pickDates(page, isoIn(3));
   await page.reload();
   await button(page, "Publish my request").click();
-  check("publishing waits for the end date, including after reload", !(await datesOf(page))[1] && new URL(page.url()).pathname.endsWith("/care"));
+  check("publishing waits for the end date, including after reload", !(await datesOf(page))[1] && new URL(page.url()).searchParams.get("panel") === "care");
   await pickDates(page, null, isoIn(5));
   await button(page, "Publish my request").click();
-  await page.waitForURL(/\/need\/publish/);
+  await page.waitForURL(/panel=publish/);
   check("complete care details lead to confirmation before publication", (await storedState(page)).posts.length === 0);
   await button(page, "Publish my request").click();
-  await page.waitForURL(/published=1/);
+  await page.waitForURL(/published=/);
   check("the published request carries the selected care and dates", (await storedState(page)).posts.some((post) => post.careType === "boarding" && post.dates.start === isoIn(3) && post.dates.end === isoIn(5)));
   await context.close();
 }

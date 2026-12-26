@@ -215,7 +215,7 @@ for (const [label, setup, text] of [
   /* Waits for the sheet to finish closing: while it is open, the page
      behind it is hidden from the accessibility tree. */
   check("near me: « Filters » counts the place", await page.getByRole("button", { name: /^Filters, 1 active/ }).waitFor({ timeout: 5000 }).then(() => true, () => false));
-  check("near me: the order is said, in one line on a phone", /Nearest first/.test(clean(await page.locator('p[role="status"]').first().innerText())));
+  check("near me: the order is said, in one line on a phone", /Nearest (to you |to your area )?first/.test(clean(await page.locator('p[role="status"]').first().innerText())));
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("nidz.demo") ?? "{}"));
   const { location, ...account } = stored.account ?? {};
   check("near me: the point is kept in the account's own settings and nowhere else", Array.isArray(location?.point)
@@ -230,9 +230,13 @@ for (const [label, setup, text] of [
   await page.getByRole("dialog").getByRole("button", { name: /GPS location/ }).click();
   await page.getByRole("dialog").getByText(/refused/).waitFor({ timeout: 8000 }).catch(() => {});
   check("near me refused: says so", (await page.getByRole("dialog").getByText(/refused/).count()) > 0);
-  check("near me refused: Apply is disabled until a place is chosen", await page.getByRole("dialog").getByRole("button", { name: "Apply" }).isDisabled());
+  /* Retired in ETHALA 2.0: « Apply », disabled until a place is chosen. The
+     sheet's one action shows the results of what is chosen; a refused position
+     chooses nothing, so they stay as they were. */
+  await page.getByRole("dialog").getByRole("button", { name: /^Show \d+ result/ }).waitFor();
+  check("near me refused: no place is chosen", !page.url().includes("near="));
   await page.getByRole("dialog").getByRole("button", { name: /Wilaya and commune/ }).click();
-  check("near me refused: choosing by hand enables Apply", await page.getByRole("dialog").getByRole("button", { name: "Apply" }).isEnabled());
+  check("near me refused: a place can be chosen by hand", await page.getByRole("dialog").getByRole("combobox").first().isVisible());
   await context.close();
 }
 
@@ -241,7 +245,8 @@ for (const [label, setup, text] of [
   const { page, context } = await open({ state: owner() });
   await page.goto(`${BASE}/sitters/amina-b?species=dog&care=walk`);
   await page.getByRole("link", { name: /Edit my search/ }).first().click();
-  await page.waitForURL(/\/search\?/);
+  /* Updated in ETHALA 2.0: the results are the owner's second view. */
+  await page.waitForURL(/view=explore/);
   check("profile « Edit » → results with Filters open", await page.getByRole("dialog").getByText("Filters", { exact: true }).isVisible().catch(() => false));
   await page.keyboard.press("Escape");
   await page.reload();

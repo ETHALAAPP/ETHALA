@@ -72,7 +72,7 @@ function FoldingCalendar({ entries, deadline, hrefFor }: { entries: CalendarEntr
   return (
     <section aria-label={t("requestsHub.calendar.title")} className="hub-cal surface mb-6">
       <button type="button" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)} className="hub-cal-toggle">
-        <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-highlight-soft text-highlight-foreground">
+        <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
           <CalendarDays className="size-5" />
         </span>
         <span className="min-w-0 flex-1">
@@ -81,7 +81,7 @@ function FoldingCalendar({ entries, deadline, hrefFor }: { entries: CalendarEntr
           <span className="block break-words text-ui font-semibold text-foreground">
             <DeadlineLine deadline={deadline} />
           </span>
-          {deadline && <Countdown deadline={deadline} className="mt-1" />}
+          {deadline && <Countdown deadline={deadline} className="text-sm text-muted-foreground" />}
         </span>
         <ChevronDown aria-hidden="true" className={cn("size-5 shrink-0 text-muted-foreground transition-transform duration-300 ease-move motion-reduce:transition-none", open && "rotate-180")} />
         <span className="sr-only">{t(open ? "requestsHub.calendar.hide" : "requestsHub.calendar.show")}</span>
@@ -107,11 +107,12 @@ function useCountdown() {
   };
 }
 
-/** How long until the next date, in a golden capsule. */
+/** How long until the next date: plain words (the owner's choice — the gold
+    stays in the month itself). */
 function Countdown({ deadline, className }: { deadline: Deadline; className?: string }) {
   const countdown = useCountdown();
   return (
-    <span className={cn("inline-block rounded-full bg-highlight-soft px-2.5 py-0.5 text-caption font-semibold text-highlight-foreground first-letter:uppercase", className)}>
+    <span className={cn("block first-letter:uppercase", className)}>
       {countdown(deadline)}
     </span>
   );
@@ -137,7 +138,7 @@ function NextDeadline({ deadline, hrefFor }: { deadline: Deadline | null; hrefFo
     <div>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
         <h3 className="text-caption font-semibold text-muted-foreground">{t("requestsHub.calendar.next.title")}</h3>
-        {deadline && <Countdown deadline={deadline} />}
+        {deadline && <Countdown deadline={deadline} className="text-caption font-semibold text-foreground" />}
       </div>
       {deadline ? (
         <RequestCardLink
