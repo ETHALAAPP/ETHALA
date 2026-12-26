@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ChevronForward } from "@/components/icons/symbols";
 import { CARE_ICON } from "@/components/icons/domain-icons";
 import { useTranslation } from "react-i18next";
 import { Link, type To } from "react-router-dom";
@@ -92,10 +92,10 @@ export default function RequestPanel({
             <Link to={ownProfileTo}>{t("sitterFlow.preview.edit")}</Link>
           </Button>
         ) : (
-            <Button asChild size="lg" className="w-full">
+            <Button asChild magnetic size="lg" className="w-full">
               <Link data-start-booking="" to={requestTo} onClick={onStart}>
                 {t("profile.cta")}
-                <ArrowRight className="rtl:-scale-x-100" aria-hidden="true" />
+                <ChevronForward className="rtl:-scale-x-100" aria-hidden="true" />
               </Link>
             </Button>
         )}

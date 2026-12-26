@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { ProgressiveImage } from "@/components/shared/ProgressiveImage";
+import { PREVIEW } from "@/assets/previews";
 import { useTiltHover } from "@/hooks/use-tilt-hover";
 import owner600 from "@/assets/illustrations/journeys/owner-600.webp";
 import owner1200 from "@/assets/illustrations/journeys/owner-1200.webp";
@@ -32,7 +34,7 @@ export default function WelcomeCards({ owner, sitter }: { owner: string; sitter:
                     <h3 id={`journey-${role}`}>{t(`start.${role}.title`)}</h3>
                     <p id={`description-${role}`}>{t(role === "owner" ? "entry.ownerIntro" : "entry.sitterIntro")}</p>
                   </div>
-                  <img alt="" draggable={false} width={1200} height={art.height} decoding="async"
+                  <ProgressiveImage preview={PREVIEW[role]} alt="" draggable={false} width={1200} height={art.height} decoding="async"
                     src={art.small} srcSet={`${art.small} 600w, ${art.large} 1200w`}
                     sizes="(min-width: 900px) min(22vw, 290px), min(44vw, 300px)" />
                   <span className="tilt-glow" aria-hidden="true">

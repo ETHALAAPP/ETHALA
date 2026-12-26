@@ -8,7 +8,7 @@
    search to sent request; a question changes no status; a decision does. */
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { BASE, check, clean, completeCareDetails, createAnimal, done, frontCard, isoIn, open, pickCombobox, publishedSitter, storedState } from "./lib.mjs";
+import { BASE, check, clean, completeCareDetails, createAnimal, done, frontCard, isoIn, open, pickCombobox, publishedSitter, storedState, signUp } from "./lib.mjs";
 
 const SHOTS = process.env.QA_SHOTS ?? null;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
@@ -18,7 +18,9 @@ const shot = async (page, name) => {
 };
 const h1 = async (page) => clean(await page.locator("h1").first().innerText());
 const main = async (page) => clean(await page.locator("main").innerText());
-const tab = (page, label) => page.locator("nav.md\\:hidden a").filter({ hasText: label });
+/* Updated in ETHALA 2.0: the phone's tabs are symbols; their words are their
+   accessible names. */
+const tab = (page, label) => page.locator(`nav.md\\:hidden a[aria-label^="${label}"]`);
 const continuer = (page) => page.getByRole("button", { name: "Continuer", exact: true });
 /* Go to a space through Compte: the row is a button when the space is not the
    current one, and a plain "current" row when it already is. */
@@ -40,17 +42,16 @@ await page.goto(`${BASE}/`);
 await page.waitForURL(/\/welcome/);
 await shot(page, "accueil");
 await page.getByRole("link", { name: "Faire garder mon animal" }).click();
-await page.getByRole("button", { name: "Continuer avec un numéro de téléphone" }).click();
-await page.getByLabel("Numéro de mobile").fill("550123456");
-await continuer(page).click();
-await page.locator('input[autocomplete="one-time-code"]').fill("123456");
-await continuer(page).click();
-await page.getByLabel("Prénom").fill("Lina");
-await continuer(page).click();
-check("ACCOUNT: a missing last name is named and the first name kept", (await page.getByRole("alert").count()) > 0 && (await page.getByLabel("Prénom").inputValue()) === "Lina");
-await page.getByLabel("Nom", { exact: true }).fill("Kaci");
-await continuer(page).click();
-await page.getByRole("button", { name: "Passer cette étape" }).click();
+/* Updated in ETHALA 2.0: the number is a step of the one sign-up journey,
+   no longer a way of signing up by itself. */
+await signUp(page, {
+  lang: "fr",
+  atName: async (next) => {
+    await page.getByLabel("Prénom").fill("Lina");
+    await next.click();
+    check("ACCOUNT: a missing last name is named and the first name kept", (await page.getByRole("alert").count()) > 0 && (await page.getByLabel("Prénom").inputValue()) === "Lina");
+  },
+});
 /* Updated: an opened account lands on Accueil; the animal is added in its
    step panel, and its card carries the two ways to find care. */
 await page.waitForURL((u) => u.pathname === "/");

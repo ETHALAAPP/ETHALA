@@ -1,8 +1,9 @@
+import { Magnifyingglass } from "@/components/icons/symbols";
 import Disclosure, { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLayoutGlide } from "@/hooks/use-layout-glide";
-import { Plus, Search } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import { ChipGroup } from "@/components/shared/Chip";
 import InfoTip from "@/components/shared/InfoTip";
@@ -84,7 +85,7 @@ export default function KindPicker({
       </div>
 
       <div className="relative">
-        <Search className="pointer-events-none absolute start-4 top-1/2 size-[1.125rem] -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+        <Magnifyingglass className="pointer-events-none absolute start-4 top-1/2 size-[1.125rem] -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
         <Input
           type="search"
           value={query}

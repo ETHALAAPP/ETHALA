@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowUp, Camera, ClipboardList, FileText, Image as ImageIcon, Plus, X } from "lucide-react";
+import { ArrowUp, Camera, ClipboardList, FileText, Image as ImageIcon, Plus } from "lucide-react";
 
+import { Xmark } from "@/components/icons/symbols";
 import { FeedbackReveal } from "@/components/shared/Disclosure";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
 import { Button } from "@/components/ui/button";
@@ -172,7 +173,7 @@ export default function Composer({
                 </span>
               )}
               <button type="button" className="tray-remove" onClick={() => remove(p.attachment.id)} aria-label={t("messenger.attach.remove", { name: p.attachment.name })}>
-                <X className="size-3.5" aria-hidden="true" strokeWidth={3} />
+                <Xmark className="size-3.5" aria-hidden="true" strokeWidth={3} />
               </button>
             </li>
           ))}

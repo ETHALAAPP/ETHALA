@@ -1,7 +1,7 @@
-import { Bell, Home, Inbox, MessageCircle, UserRound } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import { matchPath } from "react-router-dom";
 
+import type { EthalaSymbol } from "@/components/icons/symbol";
+import { Bell, BubbleLeft, House, PersonCropCircle, Tray } from "@/components/icons/symbols";
 import type { Workspace } from "@/data/workspace";
 import { MESSAGES_PATH, NOTIFICATIONS_PATH, SITTER_HOME } from "@/data/navigation";
 
@@ -50,7 +50,8 @@ export type NavDestination = {
   /** Accessible name when a number is shown on the tab (i18n plural family,
       called with `count`). Without it the label alone is announced. */
   badgeLabelKey?: string;
-  icon: LucideIcon;
+  /** Q01–Q05: outline at rest, solid on the current tab. */
+  icon: EthalaSymbol;
   /** The paths under this tab, beyond `to` itself: the tab stays current on
       them. `matchPath` patterns, matched exactly unless they end in `/*`. */
   owns?: string[];
@@ -67,7 +68,7 @@ const MESSAGES: NavDestination = {
   to: MESSAGES_PATH,
   labelKey: "nav.messages",
   badgeLabelKey: "nav.messagesUnread",
-  icon: MessageCircle,
+  icon: BubbleLeft,
   /* From 1024 px a conversation opens beside the list, under this tab (D05). */
   owns: [`${MESSAGES_PATH}/*`],
 };
@@ -83,17 +84,17 @@ const NOTIFICATIONS: NavDestination = {
 const ACCOUNT: NavDestination = {
   to: ACCOUNT_PATH,
   labelKey: "nav.account",
-  icon: UserRound,
+  icon: PersonCropCircle,
   owns: [SETTINGS_PATH, `${SETTINGS_PATH}/*`, "/account/*", "/help", "/policies", "/sitter/profile"],
 };
 
 const OWNER: NavDestination[] = [
-  { to: "/", labelKey: "nav.home", icon: Home, owns: ["/search", "/sitters/:id", "/owner/pets"] },
+  { to: "/", labelKey: "nav.home", icon: House, owns: ["/search", "/sitters/:id", "/owner/pets"] },
   {
     to: "/owner/requests",
     labelKey: "nav.myRequests",
     badgeLabelKey: "nav.ownerRequestsBadge",
-    icon: Inbox,
+    icon: Tray,
     owns: ["/owner/requests/:id", "/owner/posts/:id"],
   },
   MESSAGES,
@@ -102,12 +103,12 @@ const OWNER: NavDestination[] = [
 ];
 
 const SITTER: NavDestination[] = [
-  { to: SITTER_HOME, labelKey: "nav.home", icon: Home, owns: ["/sitter/posts/:id"] },
+  { to: SITTER_HOME, labelKey: "nav.home", icon: House, owns: ["/sitter/posts/:id"] },
   {
     to: "/sitter/requests",
     labelKey: "nav.myRequests",
     badgeLabelKey: "nav.sitterRequestsBadge",
-    icon: Inbox,
+    icon: Tray,
     owns: ["/sitter/requests/:id"],
   },
   MESSAGES,

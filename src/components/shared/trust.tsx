@@ -1,6 +1,6 @@
-import { Activity, BadgeCheck, Info, MessageSquare, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { CheckmarkSeal, Eye, InfoCircle, Person3, PersonTextRectangle } from "@/components/icons/symbols";
 import { cn } from "@/lib/utils";
 
 /* ---------------------------------------------------------------------------
@@ -31,10 +31,10 @@ import { cn } from "@/lib/utils";
 export type Provenance = "declared" | "verified" | "community" | "observed";
 
 const ICONS = {
-  declared: User,
-  verified: BadgeCheck,
-  community: MessageSquare,
-  observed: Activity,
+  declared: PersonTextRectangle,
+  verified: CheckmarkSeal,
+  community: Person3,
+  observed: Eye,
 } as const;
 
 const IMPLEMENTED: Provenance[] = ["declared"];
@@ -109,7 +109,7 @@ export function DemoNotice({
           className,
         )}
       >
-        <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <InfoCircle className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <p className="min-w-0 text-caption leading-snug text-muted-foreground">
           <span className="font-semibold text-foreground">{title}</span> {body}
         </p>
@@ -124,7 +124,7 @@ export function DemoNotice({
        informs, it is not something to press. */
     <div className={cn("flex gap-3 rounded-xl bg-card p-4 shadow-card", className)}>
       <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
-        <Info className="size-5" />
+        <InfoCircle className="size-5" />
       </span>
       <div className="min-w-0">
         <p className="text-ui font-semibold text-foreground">{title}</p>
@@ -137,7 +137,7 @@ export function DemoNotice({
 export function DemoLine({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <p className={cn("flex items-start gap-1.5 text-caption leading-relaxed text-muted-foreground", className)}>
-      <Info className="mt-px size-3.5 shrink-0" aria-hidden="true" />
+      <InfoCircle className="mt-px size-3.5 shrink-0" aria-hidden="true" />
       <span>{children}</span>
     </p>
   );

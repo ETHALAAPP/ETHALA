@@ -1,3 +1,5 @@
+import { PALETTE } from "@/lib/palette";
+
 export const SIZE = 10;
 export const STEP = SIZE + 2;
 export const RIPPLE_MS = 1800;
@@ -5,10 +7,12 @@ export type Ripple = { x: number; y: number; start: number };
 
 export function paintGrid(ctx: CanvasRenderingContext2D) {
   const { width, height } = ctx.canvas;
-  ctx.fillStyle = "rgba(11, 75, 70, .018)";
+  ctx.fillStyle = PALETTE.deepTeal;
+  ctx.globalAlpha = .018;
   for (let y = 0; y < height; y += STEP) {
     for (let x = 0; x < width; x += STEP) ctx.fillRect(x, y, SIZE, SIZE);
   }
+  ctx.globalAlpha = 1;
 }
 
 function smooth(t: number) {
@@ -24,11 +28,11 @@ export function paintPixel(
   if (shoulder < .018) return;
   const seed = Math.imul(x + 1, 73856093) ^ Math.imul(y + 1, 19349663);
   const grain = ((seed ^ (seed >>> 16)) & 255) / 255;
-  ctx.fillStyle = "#8BCFC9";
-  ctx.globalAlpha = shoulder * .23;
+  ctx.fillStyle = PALETTE.luminousTeal;
+  ctx.globalAlpha = shoulder * .4;
   ctx.fillRect(x - left, y - top, SIZE, SIZE);
   if (crest < .02 || grain < .26) return;
-  ctx.fillStyle = grain > .955 ? "#F2A624" : grain < .32 ? "#041D1B" : "#0B4B46";
+  ctx.fillStyle = grain > .955 ? PALETTE.goldenAmber : grain < .32 ? PALETTE.deepShadowTeal : PALETTE.deepTeal;
   ctx.globalAlpha = crest * (grain > .955 ? .72 : grain * .37);
   ctx.fillRect(x - left, y - top, SIZE, SIZE);
 }

@@ -33,7 +33,9 @@ for (const [width, lang, reducedMotion] of [[1440,"fr","no-preference"],[390,"ar
         anim.finished.then(()=>resolve(anim.playbackRate<0),()=>resolve(false));
       });
     });
-    await page.locator("header button").first().click();
+    /* Updated in ETHALA 2.0: pressed from inside the page. Playwright's own
+       click waits for the screen to be still, longer than the 360 ms opening. */
+    await page.evaluate(()=>document.querySelector("header button").click());
     check("Back immediately reverses the same timeline",await page.evaluate(()=>window.reversed));
   } else {
     await settled();

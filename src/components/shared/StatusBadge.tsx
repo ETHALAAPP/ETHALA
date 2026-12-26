@@ -1,6 +1,7 @@
-import { Ban, CalendarX, Check, CheckCheck, Clock, Megaphone, PencilLine, Undo2, X } from "lucide-react";
+import { Check, Clock, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { ArrowUturnBackward, CalendarBadgeCheckmark, CalendarBadgeExclamationmark, DocumentBadgeClock, Megaphone, Nosign } from "@/components/icons/symbols";
 import { cn } from "@/lib/utils";
 
 /**
@@ -14,9 +15,9 @@ import { cn } from "@/lib/utils";
  * danger, error and destruction (§12.1). They share the neutral surface and
  * differ by icon and word.
  *
- * Waiting is sand + a clock: an unfinished state, not a warning. « Publiée »
- * (a post open to proposals) is the same family with a megaphone. Only an
- * acceptance is green — and it means two people agreed, nothing more.
+ * Waiting (a clock) and « Publiée » (a megaphone) are neutral too: an
+ * unfinished state is not a warning (palette 2.0). Only an acceptance is
+ * green — and it means two people agreed, nothing more.
  */
 export type StatusKey =
   | "pending"
@@ -33,20 +34,18 @@ export type StatusKey =
   | "done";
 
 const STYLES: Record<StatusKey, { className: string; icon: typeof Check }> = {
-  /* Sand is also the owner space's ground (ETHALA 1.0): a hairline keeps
-     the pill visible wherever it lands. */
-  pending: { className: "bg-sand text-foreground shadow-[inset_0_0_0_1px_hsl(var(--foreground)/0.14)]", icon: Clock },
-  open: { className: "bg-sand text-foreground shadow-[inset_0_0_0_1px_hsl(var(--foreground)/0.14)]", icon: Megaphone },
-  accepted: { className: "bg-success/10 text-success", icon: Check },
+  pending: { className: "bg-secondary text-muted-foreground", icon: Clock },
+  open: { className: "bg-secondary text-muted-foreground", icon: Megaphone },
+  accepted: { className: "bg-success-soft text-success", icon: Check },
   declined: { className: "bg-secondary text-muted-foreground", icon: X },
   notRetained: { className: "bg-secondary text-muted-foreground", icon: X },
-  withdrawn: { className: "bg-secondary text-muted-foreground", icon: Undo2 },
-  cancelled: { className: "bg-secondary text-muted-foreground", icon: Ban },
-  expired: { className: "bg-secondary text-muted-foreground", icon: CalendarX },
+  withdrawn: { className: "bg-secondary text-muted-foreground", icon: ArrowUturnBackward },
+  cancelled: { className: "bg-secondary text-muted-foreground", icon: Nosign },
+  expired: { className: "bg-secondary text-muted-foreground", icon: CalendarBadgeExclamationmark },
   /* The owner changed the request after this proposal: neutral, like the
      other ended states — it says what happened, not a fault. */
-  outdated: { className: "bg-secondary text-muted-foreground", icon: PencilLine },
-  done: { className: "bg-success/10 text-success", icon: CheckCheck },
+  outdated: { className: "bg-secondary text-muted-foreground", icon: DocumentBadgeClock },
+  done: { className: "bg-success-soft text-success", icon: CalendarBadgeCheckmark },
 };
 
 export default function StatusBadge({ status, className }: { status: StatusKey; className?: string }) {

@@ -50,7 +50,7 @@ export default function RequestSteps({
   return (
     <nav aria-label={t("request.steps.label")}>
       <div className="flex items-center gap-3 px-1">
-        <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-soft text-base font-semibold text-brand">
+        <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary-soft text-base font-semibold text-primary">
           {initialsOf(sitter.publicName)}
         </span>
         <div className="min-w-0">

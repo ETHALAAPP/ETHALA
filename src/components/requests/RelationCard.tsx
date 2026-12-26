@@ -1,12 +1,14 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { Check, CheckCheck, Clock, MapPin, MessageCircle, Minus, Search, UserRound } from "lucide-react";
+import { Check, Clock, Minus, Trash2, UserRound } from "lucide-react";
 
+import { BubbleLeft, CalendarBadgeCheckmark, Magnifyingglass, Mappin } from "@/components/icons/symbols";
 import { CARE_ICON } from "@/components/icons/domain-icons";
 import AnimalPicture from "@/components/illustrations/AnimalPicture";
 import { KindTag } from "@/components/posts/post-ui";
 import StatusBadge, { type StatusKey } from "@/components/shared/StatusBadge";
+import SwipeRow from "@/components/shared/SwipeRow";
 import { Button } from "@/components/ui/button";
 import type { CareType, DateRange, PetCategory } from "@/data/types";
 import { CARE_UNIT_KEY } from "@/data/types";
@@ -47,7 +49,7 @@ export function linkStateOf(status: StatusKey): LinkState {
   return "ended";
 }
 
-const KNOT: Record<LinkState, typeof Check> = { waiting: Clock, agreed: Check, done: CheckCheck, ended: Minus };
+const KNOT: Record<LinkState, typeof Check> = { waiting: Clock, agreed: Check, done: CalendarBadgeCheckmark, ended: Minus };
 
 /** The line between the two portraits, and the knot that names its state. */
 export function RelationLink({ status, className }: { status: StatusKey; className?: string }) {
@@ -66,7 +68,7 @@ export function PersonPortrait({ person, className }: { person: Person; classNam
   return person.photoUrl ? (
     <img src={person.photoUrl} alt="" draggable={false} className={cn("relation-portrait rounded-full object-cover", className)} />
   ) : (
-    <span aria-hidden="true" className={cn("relation-portrait flex items-center justify-center rounded-full bg-brand-soft font-semibold text-brand", className)}>
+    <span aria-hidden="true" className={cn("relation-portrait flex items-center justify-center rounded-full bg-primary-soft font-semibold text-primary", className)}>
       {initialsOf(person.name)}
     </span>
   );
@@ -97,7 +99,7 @@ function OtherSide({ other, caption }: { other: Counterpart; caption?: ReactNode
     return (
       <span className="relation-party">
         <span aria-hidden="true" className="relation-portrait relation-searching flex items-center justify-center rounded-full">
-          <Search className="size-5" />
+          <Magnifyingglass className="size-5" />
         </span>
         <span className="relation-name font-medium text-muted-foreground">{t("requestsHub.card.searching")}</span>
       </span>
@@ -166,8 +168,14 @@ export function RelationCard({ card, to, status, kind, pet, other, careType, dat
   const { t } = useTranslation();
   const lng = useAppLocale();
   const CareIcon = CARE_ICON[careType];
+  const cell = useRef<HTMLLIElement>(null);
+  /* A swipe reaches the bin already on the card: same question, same hold. */
+  const swipe = removal
+    ? { label: t("requestsHub.history.swipe"), icon: Trash2, tone: "destructive" as const, onAction: () => cell.current?.querySelector<HTMLElement>(".relation-remove")?.click() }
+    : null;
   return (
-    <li className="relation-cell" data-removable={removal ? "" : undefined}>
+    <li ref={cell} className="relation-cell" data-removable={removal ? "" : undefined}>
+      <SwipeRow action={swipe} className="flex-1">
       <RequestCardLink card={card} to={to} replace={replace} className="relation-card surface surface-press">
         <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
           <StatusBadge status={status} />
@@ -185,6 +193,7 @@ export function RelationCard({ card, to, status, kind, pet, other, careType, dat
         {note && <span className="relation-note">{note}</span>}
       </RequestCardLink>
       {removal}
+      </SwipeRow>
     </li>
   );
 }
@@ -237,7 +246,7 @@ export function RelationHero({
         otherCaption={
           other.type === "person" && place ? (
             <span className="inline-flex items-start justify-center gap-1">
-              <MapPin className="mt-[0.1875rem] size-3.5 shrink-0" aria-hidden="true" />
+              <Mappin className="mt-[0.1875rem] size-3.5 shrink-0" aria-hidden="true" />
               <bdi className="min-w-0 break-words">{place}</bdi>
             </span>
           ) : undefined
@@ -260,7 +269,7 @@ export function RelationHero({
           </Button>
           <Button asChild variant="outline">
             <Link to={`/messages/to/${encodeURIComponent(sitterId)}`}>
-              <MessageCircle aria-hidden="true" />
+              <BubbleLeft aria-hidden="true" />
               {t("tracking.message")}
             </Link>
           </Button>

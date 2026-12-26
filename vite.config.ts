@@ -43,8 +43,8 @@ export default defineConfig(({ command }) => ({
         /* The installed app's chrome and launch screen: the neutral entry
            ground (src/index.css). Inside the app, SpaceTheme repaints the
            theme-color meta to the active space's ground. */
-        theme_color: '#F5F3EF',
-        background_color: '#F5F3EF',
+        theme_color: '#F2F2F2',
+        background_color: '#F2F2F2',
         icons: [
           { src: '/icons/ethala-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icons/ethala-512.png', sizes: '512x512', type: 'image/png' },

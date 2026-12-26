@@ -144,14 +144,15 @@ const mapZoom = (page) => page.evaluate(() => {
   await page.keyboard.press("Escape");
   check("Escape gathers a spread back into its pin", (await page.locator(".map-pin[data-spread]").count()) === 0);
 
-  await page.getByRole("button", { name: /^Area:/ }).click();
+  /* Updated in ETHALA 2.0: the place is the first group of « Filters ». */
+  await page.getByRole("button", { name: /^Filters/ }).click();
   await button(page, "Select on map").click();
-  /* Updated: the place given is also kept, as chosen, in the settings. */
-  await page.getByRole("dialog").getByText("This point orders the results. It is kept as chosen in your settings, on this device.").waitFor();
   const before = (await storedState(page)).need;
-  await page.getByRole("dialog").getByRole("button", { name: "Zoom in" }).waitFor();
+  /* Updated in ETHALA 2.0: pointed at on the explorer's own map. */
   await button(page, "Confirm location").click();
-  await page.getByRole("button", { name: /Area: .*Point selected on the map/ }).waitFor();
+  const show = page.getByRole("dialog").getByRole("button", { name: /^Show / });
+  if (await show.waitFor({ timeout: 1500 }).then(() => true, () => false)) await show.click();
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem("nidz.demo")).account.location?.point);
   const after = (await storedState(page)).need;
   check("manual search keeps its point out of the address and preserves the owner's publication location",
     before.wilayaCode === after.wilayaCode && before.communeCode === after.communeCode && !new URL(page.url()).searchParams.has("wilaya") && !/[?&](lat|lng|point)=/.test(page.url()));

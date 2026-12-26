@@ -9,6 +9,10 @@ import { ACCOUNT, BASE, check, clean, done, isoIn, open, publishedSitter, seedSt
 
 const DEAD = "This screen is not part of the demonstration";
 const barLinks = (page) => page.locator("nav.md\\:hidden a");
+/* Updated in ETHALA 2.0: the phone's bar is drawn with symbols alone, so a
+   tab's words are its accessible name (its count, when it has one, after a
+   comma). */
+const barNames = (page) => barLinks(page).evaluateAll((els) => els.map((el) => el.getAttribute("aria-label").split(",")[0]));
 
 async function visitEach(page, links, tag) {
   const hrefs = await links.evaluateAll((els) => els.map((e) => e.getAttribute("href")));
@@ -35,8 +39,8 @@ const owner = seedState({
   const { page, context } = await open({ state: owner });
   await page.goto(`${BASE}/`);
   await page.waitForSelector("h1");
-  const labels = (await barLinks(page).allInnerTexts()).map((s) => s.trim());
-  check("owner bar: Home · Requests · Messages · Account", labels.join("|") === "Home|Requests|Messages|Account", labels.join("|"));
+  const labels = await barNames(page);
+  check("owner bar: Home · Requests · Messages · Notifications · Account", labels.join("|") === "Home|Requests|Messages|Notifications|Account", labels.join("|"));
   await visitEach(page, barLinks(page), "owner");
   check("owner bar fits 390px without horizontal scroll", await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
 
@@ -45,8 +49,8 @@ const owner = seedState({
   check("Compte (tab root) shows no Back control", (await page.getByRole("button", { name: "Back" }).count()) === 0);
   await page.getByRole("button", { name: /Sitter space/ }).click();
   await page.waitForURL(/\/sitter\/feed/);
-  const sitterLabels = (await barLinks(page).allInnerTexts()).map((s) => s.trim());
-  check("sitter bar: Home · Requests · Messages · Account", sitterLabels.join("|") === "Home|Requests|Messages|Account", sitterLabels.join("|"));
+  const sitterLabels = await barNames(page);
+  check("sitter bar: Home · Requests · Messages · Notifications · Account", sitterLabels.join("|") === "Home|Requests|Messages|Notifications|Account", sitterLabels.join("|"));
   await visitEach(page, barLinks(page), "sitter");
   await page.goto(`${BASE}/account`);
   await page.getByRole("button", { name: /Owner space/ }).click();
@@ -84,9 +88,9 @@ const owner = seedState({
   await page.goto(`${BASE}/sitter/profile`);
   await page.waitForSelector("h1");
   check("unpublished profile: a screen under Compte, with Back", (await page.getByRole("button", { name: "Back" }).count()) === 1);
-  const draftLabels = (await barLinks(page).allInnerTexts()).map((s) => s.trim());
-  check("unpublished profile: the sitter bar is there", draftLabels.join("|") === "Home|Requests|Messages|Account", draftLabels.join("|"));
-  check("unpublished profile: Account is the lit tab", (await barLinks(page).filter({ hasText: "Account" }).getAttribute("aria-current")) === "page");
+  const draftLabels = await barNames(page);
+  check("unpublished profile: the sitter bar is there", draftLabels.join("|") === "Home|Requests|Messages|Notifications|Account", draftLabels.join("|"));
+  check("unpublished profile: Account is the lit tab", (await page.locator('nav.md\\:hidden a[aria-label="Account"]').getAttribute("aria-current")) === "page");
   await context.close();
 }
 
@@ -116,16 +120,16 @@ const owner = seedState({
   await page.evaluate(() => { const x = JSON.parse(localStorage.getItem("nidz.demo")); x.activeWorkspace = "sitter"; localStorage.setItem("nidz.demo", JSON.stringify(x)); });
   await page.goto(`${BASE}/sitter/feed`);
   await page.waitForSelector("h1");
-  await barLinks(page).filter({ hasText: "Account" }).click();
+  await page.locator('nav.md\\:hidden a[aria-label="Account"]').click();
   await page.waitForURL(/\/account/);
-  const labels = (await barLinks(page).allInnerTexts()).map((x) => x.trim());
-  check("Account from the sitter bar keeps the sitter space", labels.join("|") === "Home|Requests|Messages|Account" && (await page.getByRole("heading", { name: "My sitter profile" }).isVisible()), labels.join("|"));
+  const labels = await barNames(page);
+  check("Account from the sitter bar keeps the sitter space", labels.join("|") === "Home|Requests|Messages|Notifications|Account" && (await page.getByRole("heading", { name: "My sitter profile" }).isVisible()), labels.join("|"));
   check("…and Compte names the sitter space as current", /Sitter space\s*The space you are using now/.test(clean(await page.locator("main").innerText())));
 
   await page.goto(`${BASE}/sitter/feed`);
   await page.waitForSelector("h1");
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await barLinks(page).filter({ hasText: "Account" }).click();
+  await page.locator('nav.md\\:hidden a[aria-label="Account"]').click();
   await page.waitForURL(/\/account/);
   check("a tab opens its screen at the top", (await page.evaluate(() => window.scrollY)) === 0);
   await context.close();
@@ -154,7 +158,7 @@ const owner = seedState({
   const { page, context } = await open({ lang: "ar", viewport: { width: 320, height: 640 }, state: owner });
   await page.goto(`${BASE}/`);
   await page.waitForSelector("h1");
-  const labels = await barLinks(page).allInnerTexts();
+  const labels = await barNames(page);
   check("AR 320: four labelled tabs", labels.length === 4 && labels.every((l) => l.trim().length > 0), labels.join("|"));
   check("AR 320: no horizontal scroll", await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   const smallest = await barLinks(page).evaluateAll((els) => Math.min(...els.map((e) => Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height))));

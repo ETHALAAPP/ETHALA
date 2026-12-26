@@ -1,8 +1,9 @@
+import { ChevronForward, Pencil } from "@/components/icons/symbols";
 import Disclosure, { FeedbackReveal } from "@/components/shared/Disclosure";
 import { createContext, useContext, useEffect, useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowRight, ChevronDown, Copy, Download, LogOut, Pencil, Trash2 } from "lucide-react";
+import { ChevronDown, Copy, Download, LogOut, Trash2 } from "lucide-react";
 
 import ConfirmAction from "@/components/shared/ConfirmAction";
 import OptionGroup from "@/components/shared/OptionGroup";
@@ -110,7 +111,7 @@ function LinkRow({ to, label, line }: { to: string; label: string; line?: string
         <span className="block font-medium text-foreground">{label}</span>
         {line && <span className="mt-0.5 block text-sm text-muted-foreground">{line}</span>}
       </span>
-      <ArrowRight className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
+      <ChevronForward className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
     </Link>
   );
 }

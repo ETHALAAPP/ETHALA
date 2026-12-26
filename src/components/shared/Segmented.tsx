@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
-
+import type { EthalaSymbol } from "@/components/icons/symbol";
 import { cn } from "@/lib/utils";
 
 /* ---------------------------------------------------------------------------
@@ -36,7 +35,7 @@ export type SegmentItem<K extends string> = {
   count?: number;
   countLabel?: string;
   /** Drawn instead of the label in a phone's secondary bar. */
-  icon?: LucideIcon;
+  icon?: EthalaSymbol;
 };
 
 export default function Segmented<K extends string>({
@@ -174,10 +173,10 @@ export default function Segmented<K extends string>({
               /* Before the first measurement the capsule is not drawn yet:
                  the selected tab carries its own ground so nothing flashes. */
               selected && !indicator && "bg-primary-soft",
-              selected ? "font-semibold text-primary" : "text-muted-foreground hover:text-foreground",
+              selected ? "symbol-medium font-semibold text-primary" : "text-muted-foreground hover:text-foreground",
             )}
           >
-            {item.icon && <item.icon className="seg-icon size-[1.375rem] shrink-0" strokeWidth={selected ? 2.25 : 1.75} aria-hidden="true" />}
+            {item.icon && <item.icon className="seg-icon size-[1.375rem] shrink-0" filled={selected} aria-hidden="true" />}
             {/* The label's footprint is its semibold width, chosen or not, so
                 choosing a tab never moves its neighbours. */}
             <span data-seg-label="" className="seg-label grid min-w-0">
@@ -189,7 +188,7 @@ export default function Segmented<K extends string>({
                 <span
                   aria-hidden="true"
                   data-seg-count=""
-                  className="flex min-w-5 shrink-0 items-center justify-center rounded-full bg-foreground px-1.5 text-xs font-bold text-background"
+                  className="flex min-w-5 shrink-0 items-center justify-center rounded-full bg-foreground px-1.5 text-xs font-bold text-card"
                 >
                   {item.count}
                 </span>

@@ -1,17 +1,10 @@
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate } from "react-router-dom";
-import {
-  ArrowRight,
-  CalendarX,
-  Eye,
-  FileText,
-  LifeBuoy,
-  Settings as SettingsIcon,
-  UserRound,
-} from "lucide-react";
+import { CalendarX } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { ChevronForward, Eye, Gearshape, PersonCropCircle, QuestionmarkCircle, Scroll } from "@/components/icons/symbols";
 import SpaceCard from "@/components/entry/SpaceCard";
 import { HomeHeart } from "@/components/icons/ethala-icons";
 import { LIST_GROUP, REGISTER_ROW, ROW_ICON } from "@/components/shared/register";
@@ -20,7 +13,7 @@ import { communeWithWilaya, getWilaya } from "@/data/algeria";
 import { WELCOME_PATH, hasSession, sitterVisibility } from "@/data/navigation";
 import { localized } from "@/data/types";
 import { useAppLocale } from "@/hooks/use-locale";
-import { useIsWide } from "@/hooks/use-mobile";
+import { useIsRoomy, useIsWide } from "@/hooks/use-mobile";
 import { useSwitchWorkspace } from "@/hooks/use-workspace";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
@@ -57,6 +50,7 @@ export default function Account() {
   const { state } = useDemo();
   const switchWorkspace = useSwitchWorkspace();
   const wide = useIsWide();
+  const roomy = useIsRoomy();
   const active = state.activeWorkspace === "sitter" && state.sitter ? "sitter" : "owner";
   const account = state.account;
   const visibility = sitterVisibility(state);
@@ -75,7 +69,7 @@ export default function Account() {
       ) : (
         <span
           aria-hidden="true"
-          className="flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-soft text-2xl font-semibold text-brand"
+          className="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-soft text-2xl font-semibold text-primary"
         >
           {account.firstName.charAt(0).toUpperCase()}
         </span>
@@ -95,7 +89,7 @@ export default function Account() {
     <div className={LIST_GROUP}>
       <Row
         to={EDIT_ACCOUNT}
-        icon={<UserRound className="size-5" />}
+        icon={<PersonCropCircle className="size-5" />}
         label={t("account.personal.title")}
         line={t("account.personal.line")}
         neutral
@@ -104,7 +98,7 @@ export default function Account() {
           floating button under the header any more). */}
       <Row
         to={SETTINGS_PATH}
-        icon={<SettingsIcon className="size-5" />}
+        icon={<Gearshape className="size-5" />}
         label={t("nav.settings")}
         line={t("account.settingsLine")}
         neutral
@@ -200,10 +194,10 @@ export default function Account() {
         {t("account.help.title")}
       </h2>
       <div className={cn("mt-3", LIST_GROUP)}>
-        <Row to="/help" icon={<LifeBuoy className="size-5" />} label={t("nav.help")} line={t("account.help.helpLine")} />
+        <Row to="/help" icon={<QuestionmarkCircle className="size-5" />} label={t("nav.help")} line={t("account.help.helpLine")} />
         <Row
           to="/policies"
-          icon={<FileText className="size-5" />}
+          icon={<Scroll className="size-5" />}
           label={t("nav.policies")}
           line={t("account.help.policiesLine")}
         />
@@ -222,7 +216,7 @@ export default function Account() {
 
       <h1 className="sr-only">{t("account.title")}</h1>
       {wide ? (
-        <div className="mx-auto grid max-w-[1120px] grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start gap-10">
+        <div className="account-columns grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start gap-10">
           <div>
             {identity}
             <section aria-labelledby="account-mine" className={account ? "mt-8" : undefined}>
@@ -231,12 +225,13 @@ export default function Account() {
               </h2>
               <div className="mt-3">{mine}</div>
             </section>
-            <div className="mt-8">{help}</div>
+            {!roomy && <div className="mt-8">{help}</div>}
           </div>
           <div>
             {spaces}
             {sitter && <div className="mt-8">{sitter}</div>}
           </div>
+          {roomy && help}
         </div>
       ) : (
         <div className="mx-auto max-w-[720px]">
@@ -252,7 +247,7 @@ export default function Account() {
 }
 
 function Chevron() {
-  return <ArrowRight className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />;
+  return <ChevronForward className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />;
 }
 
 function Row({ to, icon, label, line, neutral }: { to: string; icon: ReactNode; label: string; line: string; neutral?: boolean }) {

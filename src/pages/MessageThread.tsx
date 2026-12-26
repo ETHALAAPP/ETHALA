@@ -2,8 +2,9 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ChevronDown, ChevronUp, Info, Search, X } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 
+import { InfoCircle, Magnifyingglass, Xmark } from "@/components/icons/symbols";
 import Composer from "@/components/messages/Composer";
 import ConversationHub from "@/components/messages/ConversationHub";
 import MessageList from "@/components/messages/MessageList";
@@ -595,10 +596,10 @@ function ThreadHead({
       {model.existing && (
         <>
           <button type="button" className={HEAD_BUTTON} aria-expanded={view.searchOpen} aria-label={t("messenger.thread.search")} onClick={() => (view.searchOpen ? view.closeSearch() : view.setSearchOpen(true))}>
-            <Search className="size-5" aria-hidden="true" />
+            <Magnifyingglass className="size-5" aria-hidden="true" />
           </button>
           <button ref={infoRef} type="button" className={HEAD_BUTTON} aria-expanded={hubOpen} aria-controls={level === 2 ? "conversation-hub" : undefined} aria-label={t("messenger.thread.info")} onClick={onHub}>
-            <Info className="size-5" aria-hidden="true" />
+            <InfoCircle className="size-5" aria-hidden="true" />
           </button>
         </>
       )}
@@ -617,7 +618,7 @@ function ThreadSearchBar({ view }: { view: ThreadView }) {
   return (
     <div role="search" className="container flex shrink-0 items-center gap-2 pb-2 pt-1 lg:px-5">
       <div className="relative min-w-0 flex-1">
-        <Search aria-hidden="true" className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Magnifyingglass aria-hidden="true" className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <input
           ref={inputRef}
           type="search"
@@ -636,20 +637,20 @@ function ThreadSearchBar({ view }: { view: ThreadView }) {
           aria-label={t("messenger.thread.searchLabel")}
           aria-describedby="thread-search-count"
           placeholder={t("messenger.thread.searchPlaceholder")}
-          className="h-10 w-full rounded-full bg-secondary/85 pe-3 ps-10 text-[1rem] text-foreground outline-none placeholder:text-muted-foreground focus-visible:shadow-[inset_0_0_0_1.5px_hsl(var(--primary)),0_0_0_3px_hsl(var(--ring)/0.35)] [&::-webkit-search-cancel-button]:hidden"
+          className="h-10 w-full rounded-full bg-secondary pe-3 ps-10 text-[1rem] text-foreground outline-none placeholder:text-muted-foreground focus-visible:shadow-[inset_0_0_0_1.5px_hsl(var(--primary)),0_0_0_3px_hsl(var(--ring)/0.35)] [&::-webkit-search-cancel-button]:hidden"
         />
       </div>
       <span id="thread-search-count" role="status" className="shrink-0 text-caption tabular-nums text-muted-foreground">
         {view.query.trim() ? (count ? t("messenger.thread.matchPosition", { index: view.matchIndex + 1, count }) : t("messenger.thread.noMatch")) : ""}
       </span>
-      <button type="button" disabled={count < 2} onClick={() => view.step(-1)} aria-label={t("messenger.thread.previousMatch")} className="flex size-10 items-center justify-center rounded-full hover:bg-secondary disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <button type="button" disabled={count < 2} onClick={() => view.step(-1)} aria-label={t("messenger.thread.previousMatch")} className="flex size-10 items-center justify-center rounded-full hover:bg-secondary disabled:text-disabled-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <ChevronUp className="size-5" aria-hidden="true" />
       </button>
-      <button type="button" disabled={count < 2} onClick={() => view.step(1)} aria-label={t("messenger.thread.nextMatch")} className="flex size-10 items-center justify-center rounded-full hover:bg-secondary disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <button type="button" disabled={count < 2} onClick={() => view.step(1)} aria-label={t("messenger.thread.nextMatch")} className="flex size-10 items-center justify-center rounded-full hover:bg-secondary disabled:text-disabled-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <ChevronDown className="size-5" aria-hidden="true" />
       </button>
       <button type="button" onClick={view.closeSearch} aria-label={t("messenger.thread.closeSearch")} className="flex size-10 items-center justify-center rounded-full hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <X className="size-5" aria-hidden="true" />
+        <Xmark className="size-5" aria-hidden="true" />
       </button>
     </div>
   );

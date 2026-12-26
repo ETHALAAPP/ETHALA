@@ -1,9 +1,10 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate } from "react-router-dom";
-import { Megaphone, Search } from "lucide-react";
 
+import { useLiveErrors } from "@/hooks/use-live-errors";
+import { Magnifyingglass, Megaphone } from "@/components/icons/symbols";
 import { CARE_ICON } from "@/components/icons/domain-icons";
 import FlowScreen from "@/components/shared/FlowScreen";
 import OptionGroup from "@/components/shared/OptionGroup";
@@ -67,7 +68,7 @@ export default function NeedCare() {
       return dateRangeOrNull(raw);
     },
   });
-  const [errors, setErrors] = useState<{ care?: string; dates?: string; end?: string }>({});
+  const live = useLiveErrors<"care" | "dates" | "end">();
   const careRef = useRef<HTMLDivElement>(null);
   const datesRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLInputElement>(null);
@@ -85,8 +86,8 @@ export default function NeedCare() {
   const chosen = careType && services.includes(careType) ? careType : null;
   const singleDay = chosen === "walk";
 
-  const validate = () => {
-    const next: typeof errors = {};
+  const wrong = (() => {
+    const next: { care?: string; dates?: string; end?: string } = {};
     if (!chosen) next.care = t("need.care.careRequired");
     if (!dates?.start || !dates.end) next.dates = t("need.care.datesRequired");
     else if (dates.end < dates.start) next.end = t("need.care.endBeforeStart");
@@ -95,11 +96,21 @@ export default function NeedCare() {
        can answer. */
     else if (dates.start < toISODate(today())) next.dates = t("need.care.datesPast");
     else if (chosen && !validPostCare(species, chosen, dates, toISODate(today()))) next.dates = t("need.care.datesRequired");
-    setErrors(next);
-    if (next.care) careRef.current?.focus();
-    else if (next.dates) datesRef.current?.focus();
-    else if (next.end) endRef.current?.focus();
-    return !next.care && !next.dates && !next.end;
+    return next;
+  })();
+  /* A day already gone is said as soon as it is chosen; what is only missing
+     waits for the step to be sent. */
+  const errors = {
+    ...(dates?.start && dates.start < toISODate(today()) ? { dates: t("need.care.datesPast") } : {}),
+    ...live.shown(wrong),
+  };
+
+  const validate = () => {
+    live.ask(["care", "dates", "end"]);
+    if (wrong.care) careRef.current?.focus();
+    else if (wrong.dates) datesRef.current?.focus();
+    else if (wrong.end) endRef.current?.focus();
+    return !wrong.care && !wrong.dates && !wrong.end;
   };
 
   const go = (method: "search" | "publish") => {
@@ -126,7 +137,7 @@ export default function NeedCare() {
   const publishFirst = flow.intent === "publish";
   const seeButton = (
     <Button key="see" className={flow.panel ? "sm:ms-auto" : undefined} type="button" size="lg" variant={publishFirst ? "surface" : "default"} onClick={() => go("search")}>
-      <Search aria-hidden="true" />
+      <Magnifyingglass aria-hidden="true" />
       {t("needFlow.care.see")}
     </Button>
   );
@@ -185,7 +196,6 @@ export default function NeedCare() {
               value={chosen}
               onChange={(value) => {
                 setCareType(value);
-                setErrors((e) => ({ ...e, care: undefined }));
                 /* A walk is one day. Collapse an existing range rather than
                    silently carrying an end date the service cannot use. */
                 if (value === "walk" && dates) setDates({ start: dates.start, end: dates.start });
@@ -214,10 +224,7 @@ export default function NeedCare() {
             singleDay={singleDay}
             requireEndSelection
             value={dates}
-            onChange={(next) => {
-              setDates(next);
-              setErrors((e) => ({ ...e, dates: undefined, end: undefined }));
-            }}
+            onChange={setDates}
             singleLabel={t("need.care.dateLabel")}
             startLabel={t("need.care.startLabel")}
             endLabel={t("need.care.endLabel")}

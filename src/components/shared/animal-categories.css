@@ -23,14 +23,14 @@
   box-shadow: inset 0 0 0 2px transparent;
   transition: box-shadow var(--motion-fade) ease;
 }
-.animal-card[data-selected] .animal-face::after { box-shadow: inset 0 0 0 2px #0b4b46; }
+.animal-card[data-selected] .animal-face::after { box-shadow: inset 0 0 0 2px hsl(var(--primary)); }
 .animal-card .card-shine { z-index: 1; }
 .animal-check {
   display: grid;
   place-items: center;
-  background: white;
-  color: #0b4b46;
-  box-shadow: inset 0 0 0 1.5px hsl(var(--input-edge));
+  background: hsl(var(--card));
+  color: hsl(var(--primary));
+  box-shadow: inset 0 0 0 1.5px hsl(var(--input));
 }
 @container (max-width: 110px) {
   .animal-check { right: 4px; top: 4px; width: 20px; height: 20px; }
@@ -52,6 +52,6 @@
   opacity: .75;
 }
 @media (hover:hover) and (pointer:fine) {
-  .animal-card[data-mouse]:hover .animal-face { background: #0b4b46; }
+  .animal-card[data-mouse]:hover .animal-face { background: hsl(var(--primary)); }
   .animal-card[data-mouse]:hover .animal-content { opacity: .9; }
 }

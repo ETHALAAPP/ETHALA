@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft, ChevronRight, Download, FileText, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, FileText } from "lucide-react";
 
+import { ProgressiveImage } from "@/components/shared/ProgressiveImage";
+import { Xmark } from "@/components/icons/symbols";
 import type { ConversationAttachment } from "@/data/conversations";
 import { useAppLocale } from "@/hooks/use-locale";
 import { getMedia } from "@/lib/media-store";
@@ -74,13 +76,15 @@ export function PhotoViewer({
             </DialogPrimitive.Title>
             <DialogPrimitive.Description className="sr-only">{current?.name}</DialogPrimitive.Description>
             <DialogPrimitive.Close className="flex size-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label={t("messenger.viewer.close")}>
-              <X className="size-5" aria-hidden="true" />
+              <Xmark className="size-5" aria-hidden="true" />
             </DialogPrimitive.Close>
           </div>
           <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-4">
             {current && (
-              <img
+              <ProgressiveImage
                 key={current.id}
+                /* Its own small copy holds the place while the photograph opens. */
+                preview={url ? current.thumb : null}
                 src={url ?? current.thumb}
                 alt={current.name}
                 className="max-h-full max-w-full select-none rounded-lg object-contain"
@@ -143,7 +147,7 @@ export function FileChip({ attachment, className }: { attachment: ConversationAt
         onClick={download}
         disabled={missing}
         aria-label={t("messenger.file.download", { name: attachment.name })}
-        className="flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
+        className="flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:text-disabled-foreground"
       >
         <Download className="size-[1.125rem]" aria-hidden="true" />
       </button>

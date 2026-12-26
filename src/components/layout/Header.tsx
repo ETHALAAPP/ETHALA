@@ -1,14 +1,14 @@
-import { UserRound } from "lucide-react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
+import { PersonCropCircle } from "@/components/icons/symbols";
 import { cn } from "@/lib/utils";
 import { useSeenNotifications } from "@/lib/notifications-seen";
 import { useDemo } from "@/state/demo/context";
 import { useWorkspaceTab } from "./use-workspace-tab";
 import { TOP_BAR, TOP_BAR_ROW } from "@/components/shared/top-bar";
-import { homeViewFrom, navBadge, hasSession, WELCOME_PATH, workspaceHome } from "@/data/navigation";
+import { navBadge, hasSession, WELCOME_PATH, workspaceHome } from "@/data/navigation";
 import type { Workspace } from "@/data/workspace";
 import BrandMark from "@/components/shared/BrandMark";
 import SpaceBadge from "@/components/shared/SpaceBadge";
@@ -35,7 +35,7 @@ import {
  * ETHALA lockup at the start, the four destinations in the middle, the bell
  * and the space's signature at the end. Each destination shows its icon and
  * its name at all times; the current one is deep green, semibold, named
- * `aria-current`, and carries the yellow underline that slides from tab to
+ * `aria-current`, with its icon solid on a soft pill, and carries the amber underline that slides from tab to
  * tab (300 ms, no bounce). Hover only deepens the colour: nothing moves.
  * Phones keep the transparent row (Back, the bell at the top end) and the
  * bottom bar.
@@ -55,10 +55,7 @@ export default function Header({
   backSlot?: (element: HTMLElement | null) => void;
 }) {
   const { t } = useTranslation();
-  const { pathname, search } = useLocation();
-  const compactPage = pathname === ACCOUNT_PATH || pathname === "/help" || pathname === "/policies"
-    || /^\/settings(?:\/|$)/.test(pathname)
-    || (pathname === "/" && homeViewFrom(new URLSearchParams(search)) === "animals");
+  const { pathname } = useLocation();
   const { state } = useDemo();
   const seen = useSeenNotifications();
   const all = workspaceDestinations(workspace, navContext);
@@ -101,7 +98,6 @@ export default function Header({
       <div className={cn(
         TOP_BAR_ROW,
         "justify-between md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
-        compactPage && "lg:max-w-[calc(1120px+2rem)]",
       )}>
         <div className="header-start flex min-w-0 items-center gap-3">
           {/* A secondary screen's back control lands here (see `BackButton`):
@@ -149,12 +145,13 @@ export default function Header({
                       className={cn(
                         "flex items-center whitespace-nowrap rounded-lg px-2 text-[0.90625rem] transition-colors duration-200 ease-out lg:px-4",
                         "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring",
-                        isActive ? "text-primary" : "text-primary/80 hover:text-primary",
+                        isActive ? "symbol-medium text-primary" : "text-muted-foreground hover:text-primary",
                       )}
                     >
-                      <span data-tab-content="" aria-hidden="true" className="inline-flex items-center gap-2">
-                        <span className="relative grid place-items-center">
-                          <Icon className="size-[1.3125rem]" strokeWidth={isActive ? 2.25 : 1.75} />
+                      <span data-tab-content="" aria-hidden="true" className="inline-flex items-center gap-3">
+                        {/* R13: a discreet pill behind the current symbol. */}
+                        <span className="nav-symbol relative grid place-items-center" data-current={isActive || undefined}>
+                          <Icon className="size-5" filled={isActive} />
                           {badge > 0 && <TabBadge count={badge} />}
                         </span>
                         {/* The semibold width is the footprint, chosen or not:
@@ -194,11 +191,11 @@ export default function Header({
                 cn(
                   "inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-card shadow-pill transition-colors md:bg-transparent md:shadow-none",
                   "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-[3px]",
-                  isActive ? "text-primary" : "text-primary/80 hover:bg-primary/[0.06] hover:text-primary",
+                  isActive ? "text-primary" : "text-muted-foreground hover:bg-secondary hover:text-primary",
                 )
               }
             >
-              <UserRound className="size-5" aria-hidden="true" />
+              <PersonCropCircle className="size-5" aria-hidden="true" />
               <span className="sr-only">{t("nav.account")}</span>
             </NavLink>
           )}

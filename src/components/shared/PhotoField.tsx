@@ -1,5 +1,6 @@
+import { ProgressIndicator } from "@/components/icons/symbols";
 import { FeedbackReveal } from "@/components/shared/Disclosure";
-import { Camera, ImagePlus, Loader2, Trash2 } from "lucide-react";
+import { Camera, ImagePlus, Trash2 } from "lucide-react";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -87,7 +88,7 @@ export default function PhotoField({
           )}
           {busy && (
             <span className="absolute inset-0 flex items-center justify-center bg-card/70">
-              <Loader2 className="size-6 animate-spin text-primary motion-reduce:animate-none" aria-hidden="true" />
+              <ProgressIndicator className="size-6 symbol-spin text-primary" aria-hidden="true" />
             </span>
           )}
         </div>
@@ -95,7 +96,7 @@ export default function PhotoField({
           {!value && <span className="text-sm text-muted-foreground">{t("photo.none")}</span>}
           <Button type="button" variant="surface" onClick={pick} disabled={busy} aria-describedby={help ? `${id}-help` : undefined}>
             {busy ? (
-              <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+              <ProgressIndicator className="symbol-spin" aria-hidden="true" />
             ) : value ? (
               <Camera aria-hidden="true" />
             ) : (

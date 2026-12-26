@@ -3,13 +3,14 @@ import { useLocation } from "react-router-dom";
 
 import { themeSpaceFor, type ThemeSpace } from "@/data/workspace";
 import { bookingOrigin } from "@/data/booking-animal";
+import { PALETTE } from "@/lib/palette";
 import { useDemo } from "@/state/demo/context";
 
 /** The browser chrome colour for each ground — must track src/index.css. */
 const THEME_COLOR: Record<ThemeSpace, string> = {
-  owner: "#F5E7D6",
-  sitter: "#E3EEE9",
-  neutral: "#F5F3EF",
+  owner: PALETTE.warmBeige,
+  sitter: PALETTE.pastelSage,
+  neutral: PALETTE.neutralHover,
 };
 
 /**

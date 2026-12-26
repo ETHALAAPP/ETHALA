@@ -1,7 +1,7 @@
 /* ---------------------------------------------------------------------------
    THE MAP PINS — one shell for both spaces (`MapPins.tsx`).
 
-   Each PNG includes its own tip, in the one pin yellow (`--food-provided-yellow`)
+   Each PNG includes its own tip, in the one pin yellow (`--highlight-soft`)
    under one light drop shadow, in both spaces. A selected pin opens on its
    name and place with the Back button's own movement: it IS an
    `.expanding-button`, opened by `data-open`.
@@ -48,7 +48,7 @@
   border-radius: 9999px;
   background: hsl(var(--primary));
   color: hsl(var(--primary-foreground));
-  box-shadow: 0 0 0 2px hsl(0 0% 100% / .92), 0 3px 10px hsl(var(--shadow) / .34);
+  box-shadow: 0 0 0 2px hsl(var(--card) / .92), 0 3px 10px hsl(var(--shadow) / .34);
   text-align: start;
   white-space: nowrap;
   pointer-events: auto;
@@ -72,10 +72,10 @@
 /* One light drop shadow for every pin, animal or pet-sitter, so it stands
    off the map's own drawing. */
 .map-pin-art:has(.sitter-pin), .map-pin-art.animal-pin {
-  filter: drop-shadow(0 1px 1px rgb(0 0 0 / .2)) drop-shadow(0 3px 4px rgb(0 0 0 / .16));
+  filter: drop-shadow(0 1px 1px hsl(var(--shadow) / .2)) drop-shadow(0 3px 4px hsl(var(--shadow) / .16));
 }
 /* Align the round head with the portrait and the tip with the map point.
-   The PNG has transparent margins and its centre is slightly left of centre. */
+   The picture has transparent margins and its centre is slightly left of centre. */
 .map-pin-shell .animal-pin::before {
   content: "";
   position: absolute;
@@ -83,7 +83,7 @@
   height: 3.75rem;
   transform: translate(2%, 12%);
   filter: url("#map-pin-yellow");
-  background: url("../../assets/illustrations/animal-pin.png") center / contain no-repeat;
+  background: url("../../assets/illustrations/animal-pin.webp") center / contain no-repeat;
 }
 .map-pin-art .sitter-pin {
   width: auto;
@@ -113,8 +113,8 @@
   padding-inline: .3125rem;
   border-radius: 9999px;
   background: hsl(var(--foreground));
-  color: hsl(var(--background));
-  box-shadow: 0 0 0 2px white;
+  color: hsl(var(--card));
+  box-shadow: 0 0 0 2px hsl(var(--card));
   font-size: .75rem;
   font-weight: 700;
   line-height: 1.25rem;
@@ -172,7 +172,7 @@
   margin: 0;
   padding: .125rem .625rem;
   border-radius: 9999px;
-  background: hsl(0 0% 100% / .86);
+  background: hsl(var(--card) / .86);
   font: 400 .75rem/1.4 "Readex Pro Variable", ui-sans-serif, system-ui, sans-serif;
   color: hsl(var(--foreground));
 }

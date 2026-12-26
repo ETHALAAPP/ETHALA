@@ -211,7 +211,7 @@ export default function Explorer<T extends { id: string }>({
   return (
     /* The bar heads the list column and the map stands beside it from the
        bar's row down — no empty band above the map. */
-    <div className="lg:grid lg:grid-cols-12 lg:gap-x-8">
+    <div className="split-view lg:grid lg:grid-cols-12 lg:gap-x-8">
       <div className="min-w-0 lg:col-span-5">
         {/* One row above the cards, in both spaces: the count and the place,
             then Liste / Carte (until list and map stand side by side) and

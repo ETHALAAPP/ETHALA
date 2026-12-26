@@ -19,7 +19,7 @@
   /* Half of a 12.5% arc, including the two vertical edges. */
   --glow-radius: calc(12.5cqi + 24px);
   position: relative;
-  border: 1px solid rgb(11 75 70 / .09);
+  border: 1px solid hsl(var(--primary) / .09);
   background: var(--surface);
   transition: transform var(--reveal-duration, 430ms) var(--ease-move);
 }
@@ -46,13 +46,16 @@
    spot moves, so the mask never needs new coordinates during a hover. */
 .tilt-glow {
   inset: -1px;
-  filter: drop-shadow(0 0 5px #f2a624);
+  filter: drop-shadow(0 0 5px hsl(var(--highlight)));
   transition: opacity var(--reveal-duration, 320ms) ease-out;
 }
 .tilt-glow > span {
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  /* The spot waits outside the card: unclipped, it widened the page in Arabic,
+     where what overflows on the left can be scrolled to. */
+  overflow: hidden;
   padding: 3px;
   mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
   mask-composite: exclude;
@@ -66,7 +69,7 @@
   left: calc(-1 * var(--glow-radius));
   width: calc(2 * var(--glow-radius));
   aspect-ratio: 1;
-  background: radial-gradient(closest-side, var(--amber) 12%, #f2a624a6 54%, #f2a62426 82%, transparent);
+  background: radial-gradient(closest-side, hsl(var(--highlight)) 12%, hsl(var(--highlight) / .65) 54%, hsl(var(--highlight) / .15) 82%, transparent);
 }
 @media (hover: hover) and (pointer: fine) {
   .tilt-face { isolation: isolate; }

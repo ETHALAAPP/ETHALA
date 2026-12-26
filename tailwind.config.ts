@@ -58,77 +58,72 @@ export default {
 					'persuade-3': ['clamp(1.625rem, 2.3vw, 2.25rem)', { lineHeight: '1.1', letterSpacing: '-0.025em' }],
 					lead: ['clamp(1.0625rem, 1.39vw, 1.3125rem)', { lineHeight: '1.5' }]
 				},
+				/* Palette 2.0 (src/index.css): twenty-seven colours, read through
+				   the role they play. No component names a HEX value. */
 				colors: {
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
-				/* Le Fil (1.5): the terracotta thread, ticks, knots and rail progress
-				   (an alias of --brand, decorative); the ink selection outline; the
+				/* The lit part of a journey rail; the outline of a selection; the
 				   neutral ring of a locked or future step. */
 				thread: 'hsl(var(--thread))',
 				'select-outline': 'hsl(var(--select-outline))',
 				'rail-locked': 'hsl(var(--rail-locked))',
 				ring: 'hsl(var(--ring))',
 				background: 'hsl(var(--background))',
+				ivory: 'hsl(var(--ivory))',
 				foreground: 'hsl(var(--foreground))',
+				/* Dates, metadata, placeholders — on white only. */
+				tertiary: 'hsl(var(--tertiary))',
 				primary: {
 					DEFAULT: 'hsl(var(--primary))',
 					foreground: 'hsl(var(--primary-foreground))',
 					hover: 'hsl(var(--primary-hover))',
-					soft: 'hsl(var(--primary-soft))',
-					deep: 'hsl(var(--primary-deep))',
-					'on-deep': 'hsl(var(--primary-on-deep))'
+					pressed: 'hsl(var(--primary-pressed))',
+					soft: 'hsl(var(--primary-soft))'
 				},
 				secondary: {
 					DEFAULT: 'hsl(var(--secondary))',
 					foreground: 'hsl(var(--secondary-foreground))',
 					hover: 'hsl(var(--secondary-hover))'
 				},
-				/* Filled-control track: slider, progress, switch-off state. */
-				track: 'hsl(var(--track))',
-				/* ETHALA terracotta: warmth, restrictions and the labelled cancel
-				   action — never a primary fill, focus or selection. */
-				brand: {
-					DEFAULT: 'hsl(var(--brand))',
-					foreground: 'hsl(var(--brand-foreground))',
-					soft: 'hsl(var(--brand-soft))',
-					hover: 'hsl(var(--brand-hover))'
+				disabled: {
+					DEFAULT: 'hsl(var(--disabled))',
+					foreground: 'hsl(var(--disabled-foreground))'
 				},
-				/* Warm supporting surfaces for animals and people (illustration
-				   tiles). Never a state colour — see src/index.css. */
-				/* ETHALA yellow: the selection mark (underlines, the bell's
-				   dot). Never text, never an action, never the only cue. */
+				/* The unfilled part of a meter. */
+				track: 'hsl(var(--track))',
+				/* Golden amber: stars, the current tab's underline, unread dots.
+				   Never text, never the only cue. `soft`: pins, food provided. */
 				highlight: {
 					DEFAULT: 'hsl(var(--highlight))',
-					foreground: 'hsl(var(--highlight-foreground))'
+					foreground: 'hsl(var(--highlight-foreground))',
+					soft: 'hsl(var(--highlight-soft))'
 				},
-				sand: 'hsl(var(--sand))',
-				sky: 'hsl(var(--sky))',
-				/* The two spaces' grounds and surfaces, addressable together
-				   (the split screen paints both). Everywhere else, read
-				   `background` / `card`: `html[data-space]` swaps them. */
-				owner: {
-					DEFAULT: 'hsl(var(--owner-ground))',
-					surface: 'hsl(var(--owner-surface))'
-				},
-				sitter: {
-					DEFAULT: 'hsl(var(--sitter-ground))',
-					surface: 'hsl(var(--sitter-surface))'
-				},
+				luminous: 'hsl(var(--luminous))',
+				'deep-shadow': 'hsl(var(--deep-shadow))',
+				/* The two spaces' grounds, addressable together (the split screen
+				   paints both). Everywhere else read `background`. */
+				owner: 'hsl(var(--owner-ground))',
+				sitter: 'hsl(var(--sitter-ground))',
 				success: {
 					DEFAULT: 'hsl(var(--success))',
-					foreground: 'hsl(var(--success-foreground))'
+					foreground: 'hsl(var(--success-foreground))',
+					soft: 'hsl(var(--success-soft))'
 				},
 				warning: {
 					DEFAULT: 'hsl(var(--warning))',
-					foreground: 'hsl(var(--warning-foreground))'
+					foreground: 'hsl(var(--warning-foreground))',
+					soft: 'hsl(var(--warning-soft))'
 				},
 				info: {
 					DEFAULT: 'hsl(var(--info))',
-					foreground: 'hsl(var(--info-foreground))'
+					foreground: 'hsl(var(--info-foreground))',
+					soft: 'hsl(var(--info-soft))'
 				},
 				destructive: {
 					DEFAULT: 'hsl(var(--destructive))',
-					foreground: 'hsl(var(--destructive-foreground))'
+					foreground: 'hsl(var(--destructive-foreground))',
+					soft: 'hsl(var(--destructive-soft))'
 				},
 				muted: {
 					DEFAULT: 'hsl(var(--muted))',
@@ -160,7 +155,7 @@ export default {
 				sm: 'calc(var(--radius) - 4px)'
 			},
 			/* One light source, above and slightly in front: every shadow has a
-			   y offset and a soft blur, tinted from the ink rather than black.
+			   y offset and a soft blur, in black (palette 2.0).
 			   `card` is a resting white surface on the mist ground; `pill` a white
 			   control on it; `raised` something that genuinely floats (the tab
 			   bar, popovers, sheets). */

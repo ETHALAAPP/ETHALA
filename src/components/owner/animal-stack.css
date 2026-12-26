@@ -199,8 +199,17 @@
 }
 .animal-master > .animal-add.animal-add svg { width: 1.375rem; height: 1.375rem; }
 @media (max-width: 359.98px) {
-  /* The phone pill keeps its width: the « + » fits in what is left. */
-  .animal-master > .animal-add.animal-add { width: 2.25rem; height: 2.25rem; inset-inline-end: .125rem; top: calc(var(--header-height) + .75rem); }
+  /* The phone pill keeps its width: the « + » fits in what is left, drawn at
+     36px inside a 44px target. */
+  .animal-master > .animal-add.animal-add {
+    width: 2.75rem;
+    height: 2.75rem;
+    inset-inline-end: -.125rem;
+    top: calc(var(--header-height) + .5rem);
+    border: .25rem solid transparent;
+    background-clip: padding-box;
+    box-shadow: none;
+  }
 }
 @media (min-width: 768px) {
   /* The tablet's row of words, 50px under the header. */

@@ -1,9 +1,10 @@
+import { Xmark } from "@/components/icons/symbols";
 import { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Navigate } from "react-router-dom";
-import { Plus, X } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { AnimalGridMulti } from "@/components/shared/AnimalCategories";
@@ -247,7 +248,7 @@ export function StepAbout() {
           shape="circle"
           required
           placeholder={
-            <span className="flex size-full items-center justify-center bg-brand-soft text-2xl font-semibold text-foreground">
+            <span className="flex size-full items-center justify-center bg-primary-soft text-2xl font-semibold text-foreground">
               {(profile?.publicName.trim().charAt(0) || "·").toUpperCase()}
             </span>
           }
@@ -259,7 +260,8 @@ export function StepAbout() {
 
       <FieldShell
         label={t("sitterFlow.about.headlineLabel")}
-        error={error}
+        /* Too long is said at the character that makes it so. */
+        error={headline.trim().length > HEADLINE_MAX ? t("admission.errors.headlineTooLong", { max: HEADLINE_MAX }) : error}
       >
         {({ id, describedBy, invalid }) => (
           <Input
@@ -282,10 +284,15 @@ export function StepAbout() {
         {t("admission.presentation.counter", { n: headline.trim().length, max: HEADLINE_MAX })}
       </p>
 
-      <FieldShell label={t("sitterFlow.about.aboutLabel")} info={t("sitterFlow.about.aboutHelp")}>
-        {({ id, describedBy }) => (
+      <FieldShell
+        label={t("sitterFlow.about.aboutLabel")}
+        info={t("sitterFlow.about.aboutHelp")}
+        error={about.trim().length > BIO_MAX ? t("admission.errors.bioTooLong", { max: BIO_MAX }) : undefined}
+      >
+        {({ id, describedBy, invalid }) => (
           <Textarea
             id={id}
+            aria-invalid={invalid || undefined}
             rows={5}
             value={about}
             aria-describedby={describedBy}
@@ -621,7 +628,7 @@ export function StepAnimals() {
       </div>
 
       {recorded.length > 0 && (
-        <section aria-labelledby="recorded-title" className="rounded-2xl bg-brand-soft p-4">
+        <section aria-labelledby="recorded-title" className="rounded-2xl bg-warning-soft p-4">
           <h3 id="recorded-title" className="text-ui font-semibold text-foreground">
             {t("sitterFlow.animals.legacyTitle")}
           </h3>
@@ -647,7 +654,7 @@ export function StepAnimals() {
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="ms-auto shrink-0 text-brand"
+                    className="ms-auto shrink-0 text-warning"
                     onClick={() => {
                       setLifted(isLifted ? lifted.filter((x) => x !== species) : [...lifted, species]);
                       setError(undefined);
@@ -804,7 +811,7 @@ export function StepHousing() {
         );
       }}
     >
-      <div>
+      <div className="symbols-hierarchical">
         <p id="housing-type-label" className="mb-3 text-sm font-medium text-foreground">
           {t("sitterFlow.housing.typeLabel")}
         </p>
@@ -824,7 +831,7 @@ export function StepHousing() {
         />
       </div>
 
-      <div>
+      <div className="symbols-hierarchical">
         <p id="housing-outdoor-label" className="mb-3 text-sm font-medium text-foreground">
           {t("sitterFlow.housing.outdoorLabel")}
         </p>
@@ -1013,7 +1020,7 @@ export function StepLimits() {
                 className="shrink-0"
                 onClick={() => setItems((list) => list.filter((_, index) => index !== i))}
               >
-                <X className="size-4" aria-hidden="true" />
+                <Xmark className="size-4" aria-hidden="true" />
                 <span className="sr-only">{t("common.remove")}</span>
               </Button>
             </li>
@@ -1140,7 +1147,7 @@ export function StepAvailability() {
                 className="shrink-0"
                 onClick={() => setRanges((list) => list.filter((_, index) => index !== i))}
               >
-                <X className="size-4" aria-hidden="true" />
+                <Xmark className="size-4" aria-hidden="true" />
                 <span className="sr-only">{t("common.remove")}</span>
               </Button>
             </li>

@@ -2,8 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { --service-rate-color: #087443; }
-
 /* THE MOTION SYSTEM — the CSS half of `src/lib/motion.ts`, which explains what
    each step is for. Every movement in ETHALA reads these: no component writes
    its own curve or invents a duration for an interaction that already exists. */
@@ -36,36 +34,45 @@
   }
 }
 
+/* A sheet's sections come in two groups; the first of each keeps the room a
+   section has above its heading (`first:pt-0` is for the sheet's own first). */
+.sheet-column > section:first-child { padding-top: 1.75rem; }
+@media (min-width: 768px) { .sheet-column > section:first-child { padding-top: 2rem; } }
+
 /* ============================================================================
-   ETHALA DESIGN TOKENS — 1.0
-   DESIGN.md documents the system as built. All colours are HSL triplets
-   (Tailwind wraps them as hsl(var(--token))).
+   ETHALA DESIGN TOKENS — COLOR PALETTE 2.0
 
-   THE 1.0 WORLD IN ONE PARAGRAPH. One design system, two grounds. The space a
-   person is working in decides the ground under every screen: the OWNER space
-   sits on a warm beige (#F5E7D6) with cream surfaces (#FFF9F2); the SITTER
-   space on a pastel sage (#E3EEE9) with near-white surfaces (#F7FBF9). Entry
-   and authentication screens are NEUTRAL. Components never branch on the
-   space: they read `--background`, `--card`, `--border`, `--secondary` and
-   `--shadow`, and `html[data-space]` (set by `SpaceTheme`) swaps those.
+   Twenty-seven colours, and no other (docs/ETHALA-2.0-DESIGN-SYSTEM.md;
+   `npm run check:palette` refuses any other value in `src/`). Every token
+   below is one of them, written as an HSL triplet that rounds back to the
+   exact HEX beside it (Tailwind wraps them as hsl(var(--token))).
 
-   Deep teal (#0B4B46) is THE action colour — always a pill. Terracotta
-   (#A84F32) is warmth: animals, people, restrictions and the one secondary
-   action that undoes something (cancel), always with a label and an icon,
-   never as the fill of a primary action, never as a focus or selection.
+   THE WORLD IN ONE PARAGRAPH. One design system, two grounds. The space a
+   person is working in decides the ground under every screen — warm beige for
+   the owner, pastel sage for the sitter — and NOTHING else: every surface,
+   border, grey and shadow is the same in both. `html[data-space]` (set by
+   `SpaceTheme`) swaps `--background`, and components never branch on it.
+
+   Deep teal is the action colour, the link, the selection and the focus.
+   Golden amber is light: a rating, the current tab's underline, an unread
+   dot. It is never text and never the only cue (2.05:1 on white). Dark amber
+   warns, functional red is for errors and for what cannot be undone, success
+   green for what two people agreed on.
 
    Structure, in order of preference:
      1. spacing and grouping
      2. typography
      3. open sections separated by a hairline
-     4. a surface (`--card`) on the ground       (one idea per surface)
+     4. a white surface on the ground            (one idea per surface)
      5. real elevation (`shadow-raised`)         — things that float only
    Never a card inside a card.
 
-   IMPORTANT — two different things are called "accent":
-     - CSS `--accent`  = shadcn's HOVER / HIGHLIGHT / SELECTION surface. A
-       neutral UI role. Do NOT put terracotta here.
-     - ETHALA's warm accent (terracotta) lives on `--brand`.
+   GREYS. `--muted-foreground` (#525252) reads on every ground (>= 6.2:1).
+   `--tertiary` (#6B6B6B) is for dates, metadata and placeholders ON WHITE: it
+   is 5.33:1 there but only 4.39:1 on the owner's beige.
+
+   IMPORTANT: CSS `--accent` is shadcn's HOVER / HIGHLIGHT / SELECTION
+   surface, a neutral UI role — not a brand accent.
 
    TRUST PROVENANCE. Every claim shown about a sitter belongs to one of four
    categories (declared / verified / community / platform). Only « declared »
@@ -73,136 +80,83 @@
    ========================================================================= */
 
 @layer base {
-  :root {
-    --amber: #F2A624;
-    --food-provided-yellow: #F2CD70;
-  }
-
   :root,
   [data-space="neutral"] {
-    /* Surfaces — the NEUTRAL ground (entry, sign-in, account opening). */
-    --background: 40 20% 95%;           /* #F5F3EF paper */
-    --foreground: 167 16% 11%;          /* #18211F — 15.6:1 on the ground */
-    --card: 0 0% 100%;
-    --card-foreground: 167 16% 11%;
+    /* Grounds. Neutral: sign-in, account opening, admin, not found. The
+       welcome page alone paints Balanced Ivory (`--ivory`). */
+    --background: 0 0% 95%;             /* #F2F2F2 */
+    --ivory: 51 28% 95%;                /* #F6F5EF */
+    --owner-ground: 33 61% 90%;         /* #F5E7D6 warm beige */
+    --sitter-ground: 153 24% 91%;       /* #E3EEE9 pastel sage */
+
+    /* Surfaces and text. */
+    --card: 0 0% 100%;                  /* #FFFFFF */
     --popover: 0 0% 100%;
-    --popover-foreground: 167 16% 11%;
+    --foreground: 0 0% 0%;              /* #000000 */
+    --card-foreground: 0 0% 0%;
+    --popover-foreground: 0 0% 0%;
+    --muted-foreground: 0 0% 32%;       /* #525252 secondary label */
+    --tertiary: 0 0% 42%;               /* #6B6B6B tertiary label, on white */
 
-    /* Brand primary — identity + THE action colour */
-    --primary: 175 74% 17%;             /* #0B4B46 deep teal — 9.96:1 on white, 8.19:1 on owner beige (computed) */
+    /* Deep teal: the action, the link, the selection, the focus. */
+    --primary: 175 74% 17%;             /* #0B4B46 */
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 175 76% 12%;       /* #073833 hover / pressed */
-    --primary-soft: 162 29% 88%;        /* #D9EAE5 selected rows, active tab — teal text 8.0:1 */
-    /* Kept as names: the deep field IS the primary now. Text on it. */
-    --primary-deep: 175 74% 17%;
-    --primary-on-deep: 160 28% 86%;     /* ≈#D1E5DF — 7.6:1 on deep teal */
+    --primary-hover: 174.9 74.7% 15.5%; /* #0A4540 */
+    --primary-pressed: 175.6 75% 14.1%; /* #093F3B */
+    --primary-soft: 180 14% 90%;        /* #E2E9E9 selected chips and rows, outgoing messages */
+    --ring: 175 74% 17%;
 
-    /* Neutral fills — secondary buttons and the one hover surface. */
-    --secondary: 40 14% 90%;
-    --secondary-foreground: 167 16% 11%;
-    --secondary-hover: 40 12% 85%;
-
-    --muted: 40 16% 93%;
-    --muted-foreground: 165 9% 34%;     /* #4F5E5A — 5.9:1 on the ground, 6.6:1 on white */
-
-    /* Filled-control track (progress, slider, switch-off). */
-    --track: 160 9% 74%;                /* #B6C2BE */
+    /* Neutral fills: secondary controls, hover and press. */
+    --secondary: 0 0% 95%;              /* #F2F2F2 */
+    --secondary-foreground: 0 0% 0%;
+    --secondary-hover: 0 0% 90%;        /* #E6E6E6 */
+    --muted: 0 0% 95%;
+    --disabled: 0 0% 92%;               /* #EBEBEB */
+    --disabled-foreground: 0 0% 57.3%;  /* #929292 */
 
     --accent: var(--primary-soft);
     --accent-foreground: 175 74% 17%;
 
-    /* Warmth. Terracotta carries people, restrictions and the cancel action
-       (label + icon, never alone); sand is the animal-art ground. */
-    --brand: 14.75 54.1% 42.7%;         /* #A84F32 terracotta, exact — 5.48:1 on white, 4.51:1 on owner beige, 4.61:1 on sage (computed) */
-    --brand-foreground: 0 0% 100%;
-    --brand-hover: 14.75 54.1% 35%;     /* #8A4129 — the pressed terracotta fill; white on it 7.32:1 (computed) */
-    --brand-soft: 19 60% 93%;           /* #F8E9E2 */
-    --sand: 33 61% 90%;                 /* #F5E7D6 — the animal-art ground */
-    --sky: 205 60% 93%;                 /* #E2EFF8 */
+    /* Lines. `--border` separates and is NEVER the only edge of a control;
+       `--input` is that edge (>= 3.2:1 on white and on every ground). */
+    --border: 0 0% 88%;                 /* #E0E0E0 hairline */
+    --input: 0 0% 50%;                  /* #808080 control boundary */
+    --track: 0 0% 88%;                  /* the unfilled part of a meter */
 
-    /* The two spaces' own grounds, addressable from anywhere (the split
-       screen paints both at once). */
-    --owner-ground: 33 61% 90%;         /* #F5E7D6 */
-    --owner-surface: 32.3 100% 97.5%;   /* #FFF9F2, exact */
-    --sitter-ground: 153 24% 91%;       /* #E3EEE9 */
-    --sitter-surface: 150 33% 98%;      /* #F7FBF9 */
-
-    /* Status — each pairs with white text at >= 5.6:1 */
-    --success: 143 64% 24%;             /* #166534 */
+    /* Meaning. Each foreground reads on its own surface at >= 5.3:1. */
+    --success: 150.7 67.2% 26.3%;       /* #167044 */
     --success-foreground: 0 0% 100%;
-    --warning: 34 100% 30%;             /* #9A5700 */
+    --success-soft: 146.7 24.3% 92.7%;  /* #E8F1EC */
+    --warning: 37.9 74.1% 27.3%;        /* #795312 dark amber */
     --warning-foreground: 0 0% 100%;
-    --destructive: 0 74% 42%;           /* #B91C1C — danger/destruction only */
+    --warning-soft: 38.7 88.6% 93.1%;   /* #FDF2DE */
+    --destructive: 4 76% 40%;           /* #B42318 */
     --destructive-foreground: 0 0% 100%;
-    --info: 224 76% 48%;                /* #1D4ED8 */
+    --destructive-soft: 4 53% 94%;      /* #F8E9E8 */
+    --info: var(--primary);
     --info-foreground: 0 0% 100%;
+    --info-soft: var(--primary-soft);
 
-    /* Lines. --border is decorative separation and is NEVER the only boundary
-       of a control. --input is the functional control boundary (>= 3:1 on
-       every ground and surface). */
-    --border: 40 14% 87%;
-    /* Control edges (1.5): each space has its own hue, >= 3:1 on its ground and
-       its surfaces (DESIGN-SYSTEM-CONTRACT §2). --input reads the same value so
-       every existing control takes it. */
-    --input-edge: 40 7% 51%;            /* #8A8478 on paper and white */
-    --input: var(--input-edge);
-    --ring: 175 74% 17%;
+    /* Light. Golden amber fills stars, underlines and dots; soft amber the
+       map's pins and the « food provided » badge (black on it: 13.7:1). */
+    --highlight: 37.9 88.8% 54.5%;      /* #F2A624 */
+    --highlight-foreground: 0 0% 0%;
+    --highlight-soft: 38 88.5% 72.7%;   /* #F7CA7C */
+    /* The pixels, the halos and the footer's text. */
+    --luminous: 177 15% 75%;            /* #B6C9C8 */
+    --deep-shadow: 175.4 76.5% 6.7%;    /* #041E1C */
 
-    /* Le Fil (1.5). --thread is the terracotta thread, ticks, knots and rail
-       progress: an alias of --brand, decorative, never a link or a selection on
-       its own. --select-outline is the ink outline a selection carries.
-       --rail-locked is the ring and dotted segment of a future or locked step. */
-    --thread: var(--brand);
-    --select-outline: var(--foreground);
-    --rail-locked: 160 7% 40%;          /* #5F6E69 */
-
-    /* Shadow tint: shadows are the ink, not black. */
-    --shadow: 170 30% 12%;
-
-    /* ETHALA yellow (navigation 2026): the selection mark — the sliding
-       underline of the header and of the secondary tabs, the dot on the
-       bell. About 2:1 on white, so it is never the only cue: the current
-       place is also bolder and named `aria-current` / `aria-selected`.
-       Never a fill for text, never an action. */
-    --highlight: 38 89% 54.5%;          /* #F2A624 */
-    --highlight-foreground: 167 16% 11%;
+    /* Roles that read a colour above. */
+    --thread: var(--highlight);         /* the lit part of a journey rail */
+    --select-outline: var(--primary);
+    --rail-locked: var(--input);
+    --shadow: 0 0% 0%;                  /* shadows and scrims are black */
 
     --radius: 0.875rem;                 /* 14px — see the scale in tailwind.config.ts */
-
-    /* The browser chrome colour (meta theme-color) follows --background. */
   }
 
-  /* OWNER — warm beige ground, cream surfaces, warm hairlines and shadow. */
-  [data-space="owner"] {
-    --background: 33 61% 90%;           /* #F5E7D6 */
-    /* Navigation 2026: the beige and the sage are the spaces' identity —
-       their grounds — and every surface on them is neutral white. */
-    --card: 0 0% 100%;
-    --popover: 0 0% 100%;
-    --secondary: 31 52% 92%;            /* #F6EADC */
-    --secondary-hover: 31 45% 87%;
-    --muted: 32 60% 94%;
-    --border: 30 36% 84%;               /* #E4D3BF */
-    --shadow: 24 35% 18%;
-    --primary-soft: 165 30% 87%;        /* #D6E9E2 — reads on beige and cream */
-    --input-edge: 34 17% 47%;           /* #8C7A63 */
-    --input: var(--input-edge);
-  }
-
-  /* SITTER — pastel sage ground, near-white surfaces, cool hairlines. */
-  [data-space="sitter"] {
-    --background: 153 24% 91%;          /* #E3EEE9 */
-    --card: 0 0% 100%;                  /* neutral white (navigation 2026) */
-    --popover: 0 0% 100%;
-    --secondary: 152 22% 92%;           /* #E6EFEA */
-    --secondary-hover: 152 18% 86%;
-    --muted: 150 22% 95%;
-    --border: 152 16% 84%;              /* #D0DDD6 */
-    --shadow: 170 40% 10%;
-    --primary-soft: 162 34% 86%;        /* #D2E8E0 */
-    --input-edge: 153 9% 48%;           /* #6F857B */
-    --input: var(--input-edge);
-  }
+  [data-space="owner"] { --background: var(--owner-ground); }
+  [data-space="sitter"] { --background: var(--sitter-ground); }
 
   /* There is deliberately no `.dark` block: dark mode is not part of ETHALA. */
 }
@@ -311,8 +265,80 @@
   }
 }
 
+/* SYMBOLS START */
+/* ETHALA SYMBOLS (components/icons/, docs/ETHALA-2.0-ICONS.md): the shapes of
+   the owner's pack, Regular at rest, Medium on the current tab and on main
+   actions. The kept Lucide and ETHALA icons are strokes: these two weights
+   bring them to the same optical weight; one given its own `strokeWidth`
+   keeps it. */
+:root {
+  --symbol-weight: 1.75;
+  --symbol-medium: 2.1;
+  --motion-symbol: 180ms;
+  --ease-symbol: cubic-bezier(.2, .75, .2, 1);
+}
+:where(svg.lucide[stroke-width="2"]) { stroke-width: var(--symbol-weight); }
+.symbol { overflow: visible; }
+.symbol[data-mode="hierarchical"] [data-layer="secondary"],
+.symbols-hierarchical .symbol [data-layer="secondary"],
+/* The two kept Lucide pictures of the housing section, by their own parts. */
+.symbols-hierarchical :is(.lucide-fence :is([d^="M6 "], [d^="M14 "], [d^="m14 "]), .lucide-bed-double [d^="M12 "]) { opacity: .5; }
+/* Partial colour: the structure stays neutral, the class's colour reaches
+   only what carries the information. */
+.symbol[data-mode="palette"] path:not([data-layer="signal"]) { fill: hsl(var(--muted-foreground)); }
+.symbol-outline, .symbol-fill { transition: opacity var(--motion-symbol) var(--ease-symbol); }
+.symbol[data-filled="false"] .symbol-fill, .symbol[data-filled="true"] .symbol-outline { opacity: 0; }
+/* Medium: the current tab, a main action. */
+.symbol-medium { --symbol-weight: var(--symbol-medium); }
+.symbol-heavier, .symbol-medium .symbol-regular { display: none; }
+.symbol-medium .symbol-heavier { display: inline; }
+
+/* The current destination's symbol stands on a discreet pill (R13); the pill
+   fades in, the symbol does not move (R22). */
+.nav-symbol::before {
+  content: "";
+  position: absolute;
+  inset: -.375rem -.4375rem;
+  border-radius: 9999px;
+  background: hsl(var(--primary-soft));
+  opacity: 0;
+  transition: opacity var(--motion-symbol) var(--ease-symbol);
+}
+.nav-symbol[data-current]::before { opacity: 1; }
+.nav-symbol > svg { position: relative; }
+
+/* Loading: eight spokes, so it turns in eight steps. */
+.symbol-spin { animation: symbol-spin 800ms steps(8) infinite; }
+@keyframes symbol-spin { to { transform: rotate(360deg); } }
+/* « Ma position », only while the device is being asked. */
+.symbol-pulse { animation: symbol-pulse 1.1s ease-in-out infinite; }
+@keyframes symbol-pulse { 50% { transform: scale(.86); opacity: .45; } }
+/* A notification that has just arrived: the bell swings once. */
+.symbol-wiggle { transform-origin: 50% 10%; animation: symbol-wiggle 540ms var(--ease-symbol) both; }
+@keyframes symbol-wiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(13deg); } 45% { transform: rotate(-10deg); } 70% { transform: rotate(5deg); } }
+/* An action has succeeded: one discreet movement. */
+.symbol-confirm { animation: symbol-confirm 260ms var(--ease-symbol) both; }
+@keyframes symbol-confirm { 0% { transform: scale(.8); opacity: .3; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+/* A request has really been sent: the plane leaves along its own axis and
+   settles back. Its holder mirrors it in Arabic. */
+.symbol-takeoff { animation: symbol-takeoff 620ms var(--ease-symbol) 120ms both; }
+@keyframes symbol-takeoff {
+  0% { transform: translate(-16%, 16%) scale(.92); opacity: 0; }
+  45% { transform: translate(24%, -24%) scale(1.04); opacity: 1; }
+  100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .symbol-pulse, .symbol-wiggle, .symbol-confirm, .symbol-takeoff { animation: none; }
+  .symbol-spin { animation-duration: 1600ms; }
+}
+.reduce-motion :is(.symbol-pulse, .symbol-wiggle, .symbol-confirm, .symbol-takeoff) { animation: none; }
+/* SYMBOLS END */
+
 @layer components {
-  .rating-star { color: var(--amber); }
+  /* A rating: amber inside a dark-amber outline when filled (the outline
+     carries the shape, 6.86:1 on white), a grey outline when not. */
+  .rating-star { color: hsl(var(--warning)); fill: hsl(var(--highlight)); }
+  .rating-star[data-empty] { color: hsl(var(--input)); fill: none; }
 
   /* The 1.4 containers. One card per idea; never a card in a card. */
   .surface {
@@ -531,7 +557,7 @@
     }
     .chrome-bar.app-header {
       pointer-events: auto;
-      background-color: rgb(255 255 255 / .88);
+      background-color: hsl(var(--card) / .88);
       -webkit-backdrop-filter: saturate(1.6) blur(20px);
       backdrop-filter: saturate(1.6) blur(20px);
       box-shadow: inset 0 -1px 0 hsl(var(--foreground) / .08);
@@ -813,12 +839,12 @@
 }
 
 
-/* ETHALA 1.0 — a day the sitter DECLARED unavailable: terracotta hatching
+/* ETHALA 1.0 — a day the sitter DECLARED unavailable: dark-amber hatching
    on its soft ground (with a strike-through and a name in the markup — never
    colour alone). Shared by the calendar's days and its legend. */
 .calendar-unavailable {
-  background-color: hsl(var(--brand-soft));
-  background-image: repeating-linear-gradient(135deg, hsl(var(--brand) / 0.22) 0 2px, transparent 2px 6px);
+  background-color: hsl(var(--warning-soft));
+  background-image: repeating-linear-gradient(135deg, hsl(var(--warning) / 0.22) 0 2px, transparent 2px 6px);
 }
 
 /* ETHALA 1.5: the entry's motion lives in components/entry/entry.css. */
@@ -938,6 +964,25 @@ html.reduce-motion *::after {
   box-shadow: inset 0 0 0 1.5px hsl(var(--border));
   opacity: 1;
 }
-#register-step input[data-valid="true"]:not(:focus) {
+input[data-valid="true"]:not(:focus) {
   border-color: hsl(var(--primary) / .55);
 }
+
+/* ADAPTIVE PERFORMANCE (rule 13): on a device that cannot keep its own
+   screen's rhythm (`src/lib/performance.ts`), what is only an effect goes —
+   blurs behind panels, halos — and every movement that explains stays. */
+html[data-performance="low"] :is(.screen-scrim, .notif-scrim, .notif-scrim[data-shown], .chrome-bar, .chrome-bar.app-header, .welcome-footer::before) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-performance="low"] .chrome-bar.app-header { background-color: hsl(var(--card)); }
+html[data-performance="low"] .screen-scrim { background-color: hsl(var(--foreground) / .4); }
+html[data-performance="low"] .notif-scrim[data-shown] { background-color: hsl(var(--foreground) / .28); }
+html[data-performance="low"] .map-frame[data-map-lift] { animation: none; }
+html[data-performance="low"] .tilt-glow { display: none; }
+
+/* FLUID TEXT (`FluidText`): the words that leave stand over those that come,
+   out of the line, so nothing beside them moves. */
+.fluid-words { position: relative; display: inline-block; white-space: pre; }
+.fluid-words > span { display: inline-block; }
+.fluid-words > [data-leaving] { position: absolute; inset-block-start: 0; inset-inline-start: 0; pointer-events: none; }

@@ -1,9 +1,10 @@
 import { useMemo } from "react";
-import { Ban, MessageCircle } from "lucide-react";
+import { Ban } from "lucide-react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 
+import { BubbleLeft } from "@/components/icons/symbols";
 import BackButton from "@/components/shared/BackButton";
 import EmptyState from "@/components/shared/EmptyState";
 import { useBriefText } from "@/components/search/use-brief-text";
@@ -197,7 +198,7 @@ function PublicProfile({ sitter, search, isOwnProfile }: { sitter: Profile; sear
       <Link to="/sitter/profile">{t("sitterFlow.preview.edit")}</Link>
     </Button>
   ) : (
-    <Button asChild size="lg" className="w-full sm:w-auto">
+    <Button asChild magnetic size="lg" className="w-full sm:w-auto">
       <Link data-start-booking="" to={requestTo} onClick={begin}>{t("profile.cta")}</Link>
     </Button>
   );
@@ -243,7 +244,7 @@ function PublicProfile({ sitter, search, isOwnProfile }: { sitter: Profile; sear
             "--portrait-size": card?.portraitSize ? card.portraitSize + "px" : undefined,
             "--rate-width": card?.rateWidth ? card.rateWidth + "px" : undefined,
             "--rate-height": card?.rateHeight ? card.rateHeight + "px" : undefined,
-          } as React.CSSProperties} className="-mx-4 rounded-[2rem] bg-background px-5 pb-4 pt-7 shadow-raised sm:mx-0 md:px-10 md:pt-10">
+          } as React.CSSProperties} className="-mx-4 rounded-[2rem] bg-card px-5 pb-4 pt-7 shadow-raised sm:mx-0 md:px-10 md:pt-10">
             <SitterProfileView
               allowReport
               care={selectedCare}
@@ -289,7 +290,7 @@ function PublicProfile({ sitter, search, isOwnProfile }: { sitter: Profile; sear
           {!isOwnProfile && (
             <Button asChild variant="secondary" size="icon" className="ms-auto size-12 shrink-0">
               <Link to={askHref} aria-label={t("messages.askName", { name: sitter.publicName })}>
-                <MessageCircle className="!size-5" aria-hidden="true" />
+                <BubbleLeft className="!size-5" aria-hidden="true" />
               </Link>
             </Button>
           )}

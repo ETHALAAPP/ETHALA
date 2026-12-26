@@ -2,8 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 
+import { ChevronForward } from "@/components/icons/symbols";
 import BackButton from "@/components/shared/BackButton";
 import { LIST_GROUP, REGISTER_ROW, ROW_ICON } from "@/components/shared/register";
 import { ACCOUNT_PATH, SETTINGS_PATH } from "@/components/layout/workspace-nav";
@@ -93,10 +93,10 @@ export default function Settings() {
       </Helmet>
 
       {wide ? (
-        <div className="mx-auto max-w-[1120px]">
+        <div className="settings-page">
           <BackButton fallback={ACCOUNT_PATH} />
           <h1 className="text-h1 font-semibold text-foreground md:text-h1-lg">{t("settings.title")}</h1>
-          <div className="mt-8 grid grid-cols-[19rem_minmax(0,1fr)] items-start gap-10 xl:grid-cols-[20rem_minmax(0,1fr)] xl:gap-16">
+          <div className="settings-columns mt-8 grid grid-cols-[19rem_minmax(0,1fr)] items-start gap-10 xl:grid-cols-[20rem_minmax(0,1fr)] xl:gap-16">
             <div className="sticky top-24">
               <SectionRail current={shown} />
               <VersionLines className="mt-5 px-3" />
@@ -239,7 +239,7 @@ function SectionIndex() {
                   <Icon className="size-5" />
                 </span>
                 <span className="min-w-0 flex-1 font-medium text-foreground">{t(`settings.sections.${id}.title`)}</span>
-                <ArrowRight className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
+                <ChevronForward className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
               </Link>
             ))}
           </div>

@@ -2,8 +2,9 @@ import { useEffect, useRef } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate } from "react-router-dom";
-import { ArrowRight, Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 
+import { ChevronForward } from "@/components/icons/symbols";
 import { ACCOUNT_PATH } from "@/components/layout/workspace-nav";
 import BackButton from "@/components/shared/BackButton";
 import { ACTION_LINK } from "@/components/shared/link-styles";
@@ -142,7 +143,7 @@ export default function SitterProfileHome() {
             <span className="block font-medium text-foreground">{t("admission.hub.preview")}</span>
             <span className="mt-0.5 block text-sm text-muted-foreground">{t("admission.hub.previewHint")}</span>
           </span>
-          <ArrowRight className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
+          <ChevronForward className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
         </Link>
       </div>}
     </section>
@@ -368,13 +369,13 @@ function PrimaryAction({
         <Button asChild size="lg" className="w-full sm:w-auto">
           <Link to={guided ?? APPLY.submit} state={GUIDED}>
             {t(`admission.next.${next}`)}
-            <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden="true" />
+            <ChevronForward className="size-4 rtl:-scale-x-100" aria-hidden="true" />
           </Link>
         </Button>,
       );
     case "activate":
       return wrap(
-        <Button size="lg" className="w-full sm:w-auto" onClick={onActivate}>
+        <Button magnetic size="lg" className="w-full sm:w-auto" onClick={onActivate}>
           {t("admission.next.activate")}
         </Button>,
       );
@@ -456,7 +457,7 @@ function StepList<S extends AdmissionStep | PublicationStep>({
       stateText: items.length > 1 ? t("admission.hub.rowsDone", { done: doneCount, total: items.length }) : t(`admission.step.${step}.hint`),
       hint: (
         <>
-          {flagged(step) && <p className="text-sm font-medium text-brand">{t("admission.hub.flagged")}</p>}
+          {flagged(step) && <p className="text-sm font-medium text-warning">{t("admission.hub.flagged")}</p>}
           <ul className="-ms-2 mt-0.5">
             {items.map((sub) => (
               <li key={sub.id}>
@@ -471,7 +472,7 @@ function StepList<S extends AdmissionStep | PublicationStep>({
                   {sub.done ? (
                     <Check className="size-4 shrink-0 text-primary" strokeWidth={2.5} aria-hidden="true" />
                   ) : (
-                    <span aria-hidden="true" className="size-4 shrink-0 rounded-full border-2 border-[hsl(var(--input-edge))]" />
+                    <span aria-hidden="true" className="size-4 shrink-0 rounded-full border-2 border-[hsl(var(--input))]" />
                   )}
                   {/* Under the label on a phone, beside it from 640 px: a long
                       word never has to share a 320 px row with the state. */}
@@ -481,7 +482,7 @@ function StepList<S extends AdmissionStep | PublicationStep>({
                       {sub.done ? t("sitterSections.answeredState") : t("admission.hub.toDo")}
                     </span>
                   </span>
-                  <ArrowRight className="size-4 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
+                  <ChevronForward className="size-4 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
                 </Link>
               </li>
             ))}

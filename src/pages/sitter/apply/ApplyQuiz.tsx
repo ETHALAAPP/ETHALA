@@ -1,9 +1,9 @@
+import { ExclamationmarkCircle, Lock } from "@/components/icons/symbols";
 import { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate } from "react-router-dom";
-import { CircleAlert, Lock } from "lucide-react";
 
 import FlowScreen from "@/components/shared/FlowScreen";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
@@ -304,7 +304,7 @@ export default function ApplyQuiz() {
             <FeedbackReveal>
               {error && (
                 <p role="alert" className="flex items-center gap-2 text-sm font-medium text-destructive">
-                  <CircleAlert className="size-4" aria-hidden="true" />
+                  <ExclamationmarkCircle className="size-4" aria-hidden="true" />
                   {error}
                 </p>
               )}

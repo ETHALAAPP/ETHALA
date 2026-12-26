@@ -1,8 +1,9 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 
+import { useLiveErrors } from "@/hooks/use-live-errors";
 import { Chip } from "@/components/shared/Chip";
 import { SPECIES_ICON } from "@/components/shared/species";
 import { ACCOUNT_PATH } from "@/components/layout/workspace-nav";
@@ -103,13 +104,7 @@ export default function OwnerAccount() {
   const species = form.species.filter((s): s is Species => (SPECIES as readonly string[]).includes(s));
   const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }));
 
-  const [errors, setErrors] = useState<{
-    firstName?: string;
-    lastName?: string;
-    location?: string;
-    commune?: string;
-    phone?: string;
-  }>({});
+  const live = useLiveErrors<"firstName" | "lastName" | "location" | "commune" | "phone">();
 
   const firstRef = useRef<HTMLInputElement>(null);
   const lastRef = useRef<HTMLInputElement>(null);
@@ -141,27 +136,27 @@ export default function OwnerAccount() {
   const toggleSpecies = (value: Species) =>
     set({ species: species.includes(value) ? species.filter((s) => s !== value) : [...species, value] });
 
+  /* The area stays optional here (LOT 08) — but what IS given follows the
+     same rule as every location form: a commune only within its wilaya. The
+     number is optional too, but a half-typed one is worse than none. */
+  const problem = checkLocation(place, { wilayaRequired: false, manual: true });
+  const digits = phone.replace(/\s+/g, "");
+  const found = {
+    firstName: firstName.trim() ? undefined : t("request.name.firstRequired"),
+    lastName: lastName.trim() ? undefined : t("request.name.lastRequired"),
+    location: problem && problem !== "communeRequired" ? t("location.invalid") : undefined,
+    commune: problem === "communeRequired" ? t("location.communeRequired") : undefined,
+    phone: digits && !DIGITS.test(digits) ? t("request.phone.invalid") : undefined,
+  };
+  const errors = live.shown(found);
+
   const submit = (force = false) => {
-    const nextErrors: typeof errors = {};
-    if (!firstName.trim()) nextErrors.firstName = t("request.name.firstRequired");
-    if (!lastName.trim()) nextErrors.lastName = t("request.name.lastRequired");
-    /* The area stays optional here (LOT 08) — but what IS given follows the
-       same rule as every location form: a commune only within its wilaya. */
-    const problem = checkLocation(place, { wilayaRequired: false, manual: true });
-    if (problem === "communeRequired") nextErrors.commune = t("location.communeRequired");
-    else if (problem) nextErrors.location = t("location.invalid");
-
-    /* Optional — but if something was typed, it has to be a number, because a
-       half-typed one is worse than none. */
-    const digits = phone.replace(/\s+/g, "");
-    if (digits && !DIGITS.test(digits)) nextErrors.phone = t("request.phone.invalid");
-
-    setErrors(nextErrors);
-    if (nextErrors.firstName) return firstRef.current?.focus();
-    if (nextErrors.lastName) return lastRef.current?.focus();
-    if (nextErrors.location) return wilayaRef.current?.focus();
-    if (nextErrors.commune) return communeRef.current?.focus();
-    if (nextErrors.phone) return phoneRef.current?.focus();
+    live.ask(["firstName", "lastName", "location", "commune", "phone"]);
+    if (found.firstName) return firstRef.current?.focus();
+    if (found.lastName) return lastRef.current?.focus();
+    if (found.location) return wilayaRef.current?.focus();
+    if (found.commune) return communeRef.current?.focus();
+    if (found.phone) return phoneRef.current?.focus();
 
     const saved = save.save(
       (base) => ({
@@ -229,12 +224,12 @@ export default function OwnerAccount() {
                 id={id}
                 ref={firstRef}
                 value={firstName}
+                {...live.field("firstName", firstName, found.firstName)}
                 autoComplete="given-name"
                 aria-describedby={describedBy}
                 aria-invalid={invalid || undefined}
                 onChange={(e) => {
                   set({ firstName: e.target.value });
-                  setErrors((prev) => ({ ...prev, firstName: undefined }));
                 }}
               />
             )}
@@ -250,12 +245,12 @@ export default function OwnerAccount() {
                 id={id}
                 ref={lastRef}
                 value={lastName}
+                {...live.field("lastName", lastName, found.lastName)}
                 autoComplete="family-name"
                 aria-describedby={describedBy}
                 aria-invalid={invalid || undefined}
                 onChange={(e) => {
                   set({ lastName: e.target.value });
-                  setErrors((prev) => ({ ...prev, lastName: undefined }));
                 }}
               />
             )}
@@ -268,7 +263,6 @@ export default function OwnerAccount() {
               value={place}
               onChange={(next) => {
                 set({ wilayaId: next.wilayaCode, communeId: next.communeCode, location: next.publicLocation });
-                setErrors((prev) => ({ ...prev, location: undefined, commune: undefined }));
               }}
               purpose="account"
               wilayaRef={wilayaRef}
@@ -330,12 +324,12 @@ export default function OwnerAccount() {
                   type="tel"
                   inputMode="numeric"
                   value={phone}
+                {...live.field("phone", phone, found.phone)}
                   autoComplete="tel-national"
                   aria-describedby={describedBy}
                   aria-invalid={invalid || undefined}
                   onChange={(e) => {
                     set({ phone: e.target.value });
-                    setErrors((prev) => ({ ...prev, phone: undefined }));
                   }}
                 />
               </div>

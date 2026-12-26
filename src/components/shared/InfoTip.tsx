@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next";
 
-import { InfoMark } from "@/components/icons/ethala-icons";
+import { InfoCircle } from "@/components/icons/symbols";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 /**
- * A small grey "!" that opens a secondary explanation (design system
+ * A small "i" that opens a secondary explanation (design system
  * amendment 0.1-F).
  *
  * WHAT GOES IN HERE, AND WHAT NEVER DOES. Only the *why* behind a question —
@@ -39,13 +39,13 @@ export default function InfoTip({
         className={cn(
           /* 44px of target (the ETHALA floor, §17) with -12px margins, so the
              mark takes ~20px of the line it sits on. */
-          "-m-3 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground/80 transition-colors duration-150",
+          "-m-3 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-foreground transition-colors duration-150",
           "hover:bg-secondary hover:text-foreground data-[state=open]:bg-secondary data-[state=open]:text-foreground",
           "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
           className,
         )}
       >
-        <InfoMark className="size-[1.125rem]" aria-hidden="true" />
+        <InfoCircle className="size-[1.125rem]" aria-hidden="true" />
       </PopoverTrigger>
       <PopoverContent side="top" align="start" className="w-auto max-w-[min(20rem,calc(100vw-2rem))] text-sm leading-relaxed text-muted-foreground">
         {children}

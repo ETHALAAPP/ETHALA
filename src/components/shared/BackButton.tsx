@@ -1,9 +1,9 @@
 import { useContext } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
+import { ChevronBackward } from "@/components/icons/symbols";
 import ExpandingButton, { ExpandingContent } from "@/components/shared/ExpandingButton";
 import { BackSlotContext } from "@/components/shared/top-bar";
 import { useBack } from "@/hooks/use-back";
@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
  * the labelled one scrolled away with the content. Now:
  *
  *  - **One shape.** `size-11` (44px, the ETHALA floor for an important mobile
- *    action, §17), `bg-card` white, `text-foreground` ink (#18211F, 14.5:1 on
+ *    action, §17), `bg-card` white, `text-foreground` black (21:1 on
  *    white), the bar-control shadow so it reads on the mist ground.
  *  - **One place.** Inside the browsable shell the control portals into the
  *    header's back slot (see `BackSlotContext`); flow steps and conversations
@@ -66,7 +66,7 @@ export function BackControl(props: { label?: string; className?: string } & (
   const { t } = useTranslation();
   const name = props.label ?? t("common.back");
 
-  const icon = <ArrowLeft className="size-5 rtl:-scale-x-100" strokeWidth={2.25} aria-hidden="true" />;
+  const icon = <ChevronBackward className="size-5 rtl:-scale-x-100" strokeWidth={2.25} aria-hidden="true" />;
   const appearance = cn(
     "w-fit shrink-0 justify-self-start whitespace-nowrap rounded-full bg-card text-foreground shadow-pill",
     "transition-[transform,background-color] duration-150 ease-out hover:bg-secondary active:scale-[0.97]",

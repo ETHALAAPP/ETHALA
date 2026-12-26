@@ -1,8 +1,8 @@
 import { useContext } from "react";
+import { Lock } from "@/components/icons/symbols";
 import { PetField } from "./PetField";
 import { PetEditor } from "./pet-editor-context";
 import { useTranslation } from "react-i18next";
-import { Lock } from "lucide-react";
 
 import { AnimalPortrait } from "@/components/illustrations/animals";
 import AgeField from "@/components/shared/AgeField";

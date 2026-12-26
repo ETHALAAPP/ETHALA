@@ -1,8 +1,9 @@
 import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { Ban, ChevronDown, MapPin, Pin, PinOff, Search, ShieldCheck, UserRound, X } from "lucide-react";
+import { Ban, ChevronDown, Pin, PinOff, UserRound } from "lucide-react";
 
+import { Magnifyingglass, Mappin, Shield, Xmark } from "@/components/icons/symbols";
 import Disclosure from "@/components/shared/Disclosure";
 import ConfirmAction from "@/components/shared/ConfirmAction";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
@@ -83,7 +84,7 @@ export default function ConversationHub({
           aria-label={t("messenger.hub.close")}
           className="flex size-10 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <X className="size-5" aria-hidden="true" />
+          <Xmark className="size-5" aria-hidden="true" />
         </button>
       </div>
 
@@ -97,7 +98,7 @@ export default function ConversationHub({
           <p className="text-sm text-muted-foreground">{party.role === "sitter" ? t("messages.roleSitter") : t("messages.roleOwner")}</p>
           {place && (
             <p className="mt-1 inline-flex items-center gap-1 text-sm text-muted-foreground">
-              <MapPin className="size-3.5" aria-hidden="true" />
+              <Mappin className="size-3.5" aria-hidden="true" />
               <bdi>{sitter?.communeCode ? place : t("location.wilayaOnly", { name: place })}</bdi>
             </p>
           )}
@@ -116,7 +117,7 @@ export default function ConversationHub({
               onClick={onSearch}
               className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-secondary px-4 text-sm font-semibold text-foreground hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <Search className="size-4" aria-hidden="true" />
+              <Magnifyingglass className="size-4" aria-hidden="true" />
               {t("messenger.thread.search")}
             </button>
           </div>
@@ -204,15 +205,15 @@ export default function ConversationHub({
         <Fold id="privacy" title={t("messenger.hub.privacy")} defaultOpen={false}>
           <ul role="list" className="grid gap-3 px-1 text-sm leading-relaxed text-muted-foreground">
             <li className="flex gap-2.5">
-              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+              <Shield className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
               <span>{t("messenger.privacy.device")}</span>
             </li>
             <li className="flex gap-2.5">
-              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+              <Shield className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
               <span>{t("messenger.privacy.photos")}</span>
             </li>
             <li className="flex gap-2.5">
-              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+              <Shield className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
               <span>{t("messenger.privacy.health")}</span>
             </li>
           </ul>

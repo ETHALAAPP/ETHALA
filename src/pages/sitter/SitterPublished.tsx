@@ -1,8 +1,9 @@
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { Link, Navigate } from "react-router-dom";
 
+import { ChevronForward } from "@/components/icons/symbols";
 import FlowScreen from "@/components/shared/FlowScreen";
 import { ACTION_LINK } from "@/components/shared/link-styles";
 import { Button } from "@/components/ui/button";
@@ -62,7 +63,7 @@ export default function SitterPublished() {
                 <li key={section.id}>
                   <Link to={section.path} state={FROM_DASHBOARD} className={ACTION_LINK}>
                     {t(section.labelKey)}
-                    <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden="true" />
+                    <ChevronForward className="size-4 rtl:-scale-x-100" aria-hidden="true" />
                   </Link>
                 </li>
               ))}

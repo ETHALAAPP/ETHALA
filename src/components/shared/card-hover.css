@@ -8,7 +8,7 @@
   pointer-events: none;
   inset: -1px;
   border-radius: inherit;
-  filter: drop-shadow(0 0 5px #f2a624);
+  filter: drop-shadow(0 0 5px hsl(var(--highlight)));
   opacity: 0;
   transition: opacity 160ms ease-out;
 }
@@ -27,7 +27,7 @@
   inset: calc(-1 * var(--radius)) auto auto calc(-1 * var(--radius));
   width: calc(2 * var(--radius));
   aspect-ratio: 1;
-  background: radial-gradient(closest-side,#f2a624 12%,#f2a624a6 54%,#f2a62426 82%,transparent);
+  background: radial-gradient(closest-side, hsl(var(--highlight)) 12%, hsl(var(--highlight) / .65) 54%, hsl(var(--highlight) / .15) 82%, transparent);
 }
 @media (hover:hover) and (pointer:fine) {
   .card-tilt[data-mouse]:hover .card-shine { opacity: 1; transition-duration: 70ms; }

@@ -50,7 +50,7 @@
   text-align: center;
 }
 .relation-portrait { width: var(--portrait); height: var(--portrait); flex-shrink: 0; }
-.relation-portrait.text-brand { font-size: calc(var(--portrait) * .34); }
+.relation-portrait.text-primary { font-size: calc(var(--portrait) * .34); }
 .relation-name {
   max-width: 100%;
   overflow-wrap: anywhere;
@@ -103,7 +103,7 @@
   background: hsl(var(--card));
   box-shadow: inset 0 0 0 1.5px currentColor;
 }
-.relation-link[data-state="waiting"] .relation-knot { background: hsl(var(--sand)); color: hsl(var(--foreground)); box-shadow: inset 0 0 0 1px hsl(var(--foreground) / .18); }
+.relation-link[data-state="waiting"] .relation-knot { background: hsl(var(--secondary)); color: hsl(var(--foreground)); box-shadow: inset 0 0 0 1px hsl(var(--foreground) / .18); }
 .relation-link[data-state="ended"] .relation-knot { box-shadow: inset 0 0 0 1px hsl(var(--foreground) / .2); }
 
 .relation-searching {
@@ -292,7 +292,7 @@
   border-radius: 999px;
 }
 .hub-track[data-tone="validated"] { background: hsl(var(--primary)); }
-.hub-track[data-tone="pending"] { background: hsl(var(--sand)); box-shadow: inset 0 0 0 1.5px hsl(var(--brand) / .75); }
+.hub-track[data-tone="pending"] { background: hsl(var(--secondary)); box-shadow: inset 0 0 0 1.5px hsl(var(--input)); }
 .hub-track[data-before] { margin-inline-start: 0; border-start-start-radius: 0; border-end-start-radius: 0; }
 .hub-track[data-after] { margin-inline-end: 0; border-start-end-radius: 0; border-end-end-radius: 0; }
 .hub-legend { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .75rem; color: hsl(var(--muted-foreground)); }
@@ -316,7 +316,7 @@
   flex-direction: column;
   gap: .875rem;
   border-radius: 1.5rem;
-  border: 1.5px dashed hsl(var(--input-edge));
+  border: 1.5px dashed hsl(var(--input));
   padding: 1rem 1.125rem;
 }
 .resume-progress {
@@ -334,7 +334,7 @@
 
 /* ---- The History's bin: beside the card's link (never inside it), at the
    card's top end; the card's first row makes room for it. */
-.relation-cell[data-removable] { position: relative; }
+.relation-cell[data-removable] { --swipe-radius: 1.5rem; }
 .relation-cell[data-removable] .relation-card > :first-child { padding-inline-end: 2.75rem; }
 .relation-remove {
   position: absolute;

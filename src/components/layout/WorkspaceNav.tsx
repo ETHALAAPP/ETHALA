@@ -22,7 +22,7 @@ import { isDestinationActive, isNavigable, workspaceDestinations, type NavContex
  * that SLIDES between tabs — the movement of the desktop pill and of every
  * `Segmented` — so moving between places reads as one control changing state
  * rather than four links repainting. Three cues mark the current tab, never colour alone (§12.2):
- * the capsule, a heavier icon stroke, and `aria-current`.
+ * the capsule, the solid icon, and `aria-current`.
  *
  * Navigation 2026: icons only, the current tab included — each tab's name is
  * its accessible name — and the bar sits as low as the screen allows, on the
@@ -91,12 +91,12 @@ export default function WorkspaceNav({
                   /* 48px: above the ~44px ETHALA floor (§17). */
                   "relative flex min-h-12 items-center justify-center rounded-full transition-colors duration-200",
                   "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring",
-                  /* Navigation 2026: deep-green selection, its icon white; the others deep green. */
-                  isActive ? "text-primary-foreground" : "text-primary/80 active:text-primary",
+                  /* Navigation 2026: deep-green selection, its icon white and solid; the others wait in grey. */
+                  isActive ? "symbol-medium text-primary-foreground" : "text-muted-foreground active:text-primary",
                 )}
               >
                 <span className="relative">
-                  <Icon className="size-[1.375rem] shrink-0" aria-hidden="true" strokeWidth={isActive ? 2.25 : 1.75} />
+                  <Icon className="size-[1.375rem] shrink-0" aria-hidden="true" filled={isActive} />
                   {badge > 0 && <TabBadge count={badge} />}
                 </span>
               </Link>
@@ -109,14 +109,15 @@ export default function WorkspaceNav({
 }
 
 /** The drawn number. Decorative: the tab's accessible name carries it in
-    words. Ink, not teal: a count is not an action (guardian ruling 2,
-    condition 2); ringed in the bar's white so it reads on the icon. */
+    words. Black, not teal: a count is not an action; ringed in the bar's
+    white so it reads on the icon. It sits over the icon's top corner and
+    never past it: at the tab's label it covered the first letter. */
 export function TabBadge({ count, className }: { count: number; className?: string }) {
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "absolute -end-3.5 -top-1.5 flex h-[1.125rem] min-w-[1.125rem] animate-pop items-center justify-center rounded-full bg-foreground px-1 text-xs font-bold leading-none text-background ring-2 ring-card",
+        "absolute -end-2 -top-2 flex h-4 min-w-4 animate-pop items-center justify-center rounded-full bg-foreground px-1 text-[0.6875rem] font-bold leading-none text-card ring-2 ring-card",
         className,
       )}
     >

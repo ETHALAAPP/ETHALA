@@ -262,7 +262,7 @@ export default function MapPins({ map, config, me }: { map: maplibregl.Map; conf
               1.08 0 0 0 0
               1.08 0 0 0 0
               0    0 0 1.005 0" result="art" />
-            <feFlood floodColor="var(--food-provided-yellow)" result="yellow" />
+            <feFlood floodColor="hsl(var(--highlight-soft))" result="yellow" />
             <feComposite in="art" in2="yellow" operator="arithmetic" k1="1" />
           </filter>
         </defs>
@@ -313,7 +313,7 @@ export default function MapPins({ map, config, me }: { map: maplibregl.Map; conf
                   labelClassName="map-pin-words"
                   label={<>
                     <bdi className="text-sm font-semibold">{pin.name}</bdi>
-                    <bdi className="text-caption text-primary-on-deep">{pin.place}</bdi>
+                    <bdi className="text-caption text-luminous">{pin.place}</bdi>
                   </>}
                 />
                 {shared && <span className="map-pin-count" aria-hidden="true">{members.length}</span>}

@@ -1,8 +1,8 @@
 import { useId, useState } from "react";
-import { CircleSlash, Lock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 
+import { Lock, Nosign } from "@/components/icons/symbols";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
 import { Button } from "@/components/ui/button";
 import { publishGaps, requestGaps, restorePet, type Pet, type PetCare, type SheetGap } from "@/data/pets";
@@ -67,7 +67,7 @@ export default function SheetCompletion({ pet, stage, className, onSaved }: {
     return (
       <section data-rabies-required="" className={cn("rounded-2xl p-4 md:p-5", className)}>
         <p role="status" className="flex items-start gap-1.5 text-ui font-medium text-foreground">
-          <CircleSlash className="mt-1 size-4 shrink-0 text-brand" aria-hidden="true" />
+          <Nosign className="mt-1 size-4 shrink-0 text-warning" aria-hidden="true" />
           <span>{t("compat.owner.incompatible.rabies")}</span>
         </p>
         <Button asChild variant="surface" className="mt-3">

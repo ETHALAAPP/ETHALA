@@ -1,3 +1,4 @@
+import { BubbleLeft } from "@/components/icons/symbols";
 import { DetailBack, DetailFrame, RequestSheet, SHEET_SECTION, type EmbeddedDetail } from "@/components/requests/RequestDetail";
 import { RelationHero } from "@/components/requests/RelationCard";
 import { postCounterpart, usePetCaption, useSitterPlace } from "@/components/requests/relation-items";
@@ -6,7 +7,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
-import { ChevronDown, CircleCheck, FlaskConical, MessageCircle, UserRound } from "lucide-react";
+import { ChevronDown, CircleCheck, FlaskConical, UserRound } from "lucide-react";
 
 import { CompatLine } from "@/components/posts/post-ui";
 import { postStatusKey, proposalStatusKey, useNeedsText } from "@/components/posts/post-status";
@@ -400,7 +401,7 @@ export default function OwnerPostDetail({ embedded }: { embedded?: EmbeddedDetai
 function SimulatedTag({ className }: { className?: string }) {
   const { t } = useTranslation();
   return (
-    <p className={cn("inline-flex items-center gap-1.5 rounded-full bg-sand px-2.5 py-1 text-xs font-semibold text-foreground", className)}>
+    <p className={cn("inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-foreground", className)}>
       <FlaskConical className="size-3.5" aria-hidden="true" />
       {t("proposals.simulated")}
     </p>
@@ -442,7 +443,7 @@ function ProposalCard({
         {sitter?.photoUrl ? (
           <img src={sitter.photoUrl} alt="" className="size-12 shrink-0 rounded-full object-cover" />
         ) : (
-          <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-soft text-lg font-semibold text-brand">
+          <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary-soft text-lg font-semibold text-primary">
             {initialsOf(name)}
           </span>
         )}
@@ -516,7 +517,7 @@ function ProposalCard({
             </Button>
             <Button asChild variant="ghost" size="icon" aria-label={t("ownerPost.writeTo", { name })}>
               <Link to={`/messages/to/${encodeURIComponent(sitter.id)}`}>
-                <MessageCircle aria-hidden="true" />
+                <BubbleLeft aria-hidden="true" />
               </Link>
             </Button>
           </span>

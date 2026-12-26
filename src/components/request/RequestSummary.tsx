@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { CalendarDays, MapPin, UserRound, Wallet } from "lucide-react";
+import { CalendarDays, UserRound } from "lucide-react";
 
+import { Banknote, Mappin } from "@/components/icons/symbols";
 import { CARE_ICON } from "@/components/icons/domain-icons";
 import AnimalPicture from "@/components/illustrations/AnimalPicture";
 import { HealthFacts } from "@/components/health/VaccinationStatus";
@@ -71,14 +72,14 @@ export default function RequestSummary({
     { key: "sitter", label: t("request.summary.sitter"), value: sitterName, icon: UserRound },
     { key: "care", label: t("request.summary.care"), value: t(`care.${request.careType}`), icon: CARE_ICON[request.careType] },
     { key: "dates", label: t("request.summary.dates"), value: formatDateRange(request.dates, lng), icon: CalendarDays },
-    ...(ownerZone ? [{ key: "zone", label: t("request.summary.ownerZone"), value: ownerZone, icon: MapPin }] : []),
+    ...(ownerZone ? [{ key: "zone", label: t("request.summary.ownerZone"), value: ownerZone, icon: Mappin }] : []),
     ...(request.displayedRate
       ? [
           {
             key: "rate",
             label: t("request.summary.rate"),
             value: `${formatDZD(request.displayedRate.amount, lng)} ${t(CARE_UNIT_KEY[request.displayedRate.careType])}`,
-            icon: Wallet,
+            icon: Banknote,
           },
         ]
       : []),

@@ -1,17 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import {
-  BellRing,
-  CalendarClock,
-  CircleCheck,
-  CircleX,
-  HandHeart,
-  Inbox,
-  Megaphone,
-  MessageCircle,
-  MessageCircleQuestion,
-} from "lucide-react";
+import { CalendarClock, CircleX, HandHeart, type LucideIcon } from "lucide-react";
 
+import { Bell, BubbleLeft, CheckmarkCircle, Megaphone, QuestionmarkBubble, TrayAndArrowDown } from "@/components/icons/symbols";
 import { REGISTER_ROW } from "@/components/shared/register";
 import type { LocalNotification } from "@/data/notifications";
 import { useAppLocale } from "@/hooks/use-locale";
@@ -19,13 +10,13 @@ import { cn } from "@/lib/utils";
 import { isolate } from "@/utils/format";
 import { formatDate, formatRelativeTime } from "@/utils/dates";
 
-const NOTIFICATION_ICON: Record<LocalNotification["kind"], typeof Inbox> = {
-  message: MessageCircle,
-  question: MessageCircleQuestion,
-  incoming: Inbox,
-  decision: CircleCheck,
+const NOTIFICATION_ICON: Record<LocalNotification["kind"], LucideIcon> = {
+  message: BubbleLeft,
+  question: QuestionmarkBubble,
+  incoming: TrayAndArrowDown,
+  decision: CheckmarkCircle,
   proposal: HandHeart,
-  proposalDecision: CircleCheck,
+  proposalDecision: CheckmarkCircle,
   cancelled: CircleX,
   reminder: CalendarClock,
   opportunities: Megaphone,
@@ -45,7 +36,7 @@ export default function NotificationList({ items }: { items: LocalNotification[]
     return (
       <div className="flex flex-col items-center gap-2 px-6 pb-8 pt-4 text-center">
         <span aria-hidden="true" className="mb-1 flex size-12 items-center justify-center rounded-full bg-primary-soft text-primary">
-          <BellRing className="size-5" />
+          <Bell className="size-5" mode="gradient" />
         </span>
         <p className="text-ui font-semibold text-foreground">{t("notifications.empty.title")}</p>
         <p className="max-w-[32ch] text-sm text-muted-foreground">{t("notifications.empty.body")}</p>
@@ -56,7 +47,7 @@ export default function NotificationList({ items }: { items: LocalNotification[]
   return (
     <ul role="list" className="divide-y divide-border">
       {items.map((n) => {
-        const Icon = n.tone === "positive" ? CircleCheck : n.tone === "ended" ? CircleX : NOTIFICATION_ICON[n.kind];
+        const Icon = n.tone === "positive" ? CheckmarkCircle : n.tone === "ended" ? CircleX : NOTIFICATION_ICON[n.kind];
         /* People's and animals' names are isolated: a Latin name inside an
            Arabic sentence (or the reverse) keeps its own direction and never
            reorders the words around it. */
@@ -71,7 +62,7 @@ export default function NotificationList({ items }: { items: LocalNotification[]
                 aria-hidden="true"
                 className={cn(
                   "flex size-10 shrink-0 items-center justify-center rounded-full",
-                  n.tone === "positive" ? "bg-success/10 text-success" : n.tone === "ended" ? "bg-secondary text-muted-foreground" : "bg-primary-soft text-primary",
+                  n.tone === "positive" ? "bg-success-soft text-success" : n.tone === "ended" ? "bg-secondary text-muted-foreground" : "bg-primary-soft text-primary",
                 )}
               >
                 <Icon className="size-5" />

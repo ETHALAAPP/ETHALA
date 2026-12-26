@@ -1,4 +1,6 @@
-import { PawOutline } from "@/components/icons/ethala-icons";
+import { ProgressiveImage } from "@/components/shared/ProgressiveImage";
+import { PREVIEW } from "@/assets/previews";
+import { BirthdayCake, Magnifyingglass, Megaphone, Pawprint, Xmark } from "@/components/icons/symbols";
 import { AnimalCarePanel } from "./AnimalCarePanel";
 import AnimalCreation from "./AnimalCreation";
 import { PetEditScreen } from "@/pages/owner/PetEdit";
@@ -7,7 +9,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { bookingOrigin } from "@/data/booking-animal";
 import { requestPath } from "@/data/request-draft";
-import { CalendarDays, Dna, Megaphone, Plus, Search, X } from "lucide-react";
+import { Dna, Plus } from "lucide-react";
 import { opticalTop, roomBelow, useSitterLoop } from "@/components/explore/use-sitter-loop";
 import AnimalPicture from "@/components/illustrations/AnimalPicture";
 import { ageText, categoryText } from "@/components/request/pet-facts";
@@ -66,7 +68,7 @@ function AnimalCard({ pet, expanded, toggle }: { pet: Pet; expanded: boolean; to
               </button>
             </h2>
             <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
-              <PawOutline className="size-4 shrink-0" aria-hidden="true" /><bdi className="line-clamp-3">{subtitle}</bdi>
+              <Pawprint className="size-4 shrink-0" aria-hidden="true" /><bdi className="line-clamp-3">{subtitle}</bdi>
             </p>
           </div>
         </div>
@@ -89,16 +91,16 @@ function AnimalCard({ pet, expanded, toggle }: { pet: Pet; expanded: boolean; to
           </div>
         </div>
         <div className="sitter-prices">
-          <span className="sitter-rate bg-white"><Dna className="size-5 shrink-0 text-primary" aria-hidden="true" />
+          <span className="sitter-rate"><Dna className="size-5 shrink-0 text-primary" aria-hidden="true" />
             {pet.sex === "unknown" ? t("home.animals.unknownSex") : t(`pets.sex.${pet.sex}`)}
           </span>
-          <span className="sitter-rate"><CalendarDays className="size-5 shrink-0 text-primary" aria-hidden="true" />
+          <span className="sitter-rate"><BirthdayCake className="size-5 shrink-0 text-primary" aria-hidden="true" />
             <bdi className="line-clamp-3">{ageText(pet, t) ?? t("age.unknownShort")}</bdi>
           </span>
         </div>
         <div className="animal-care border-t border-border pt-3">
           <Button asChild className="px-2 text-sm">
-            <Link preventScrollReset to={careStart(pet, "search")}><Search aria-hidden="true" />{t("home.animals.find")}</Link>
+            <Link preventScrollReset to={careStart(pet, "search")}><Magnifyingglass aria-hidden="true" />{t("home.animals.find")}</Link>
           </Button>
           <Button asChild variant="surface" className="px-2 text-sm">
             <Link preventScrollReset to={careStart(pet, "publish")}><Megaphone aria-hidden="true" />{t("home.animals.publish")}</Link>
@@ -282,7 +284,7 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
   const title = view === "add" ? t("home.animals.add") : detail?.name;
   const closeLabel = view ? t("common.cancel") : t("home.animals.closeProfile");
   return (
-    <div ref={workspace} className="animal-workspace lg:grid lg:grid-cols-12 lg:gap-x-8" data-open={open ? "" : undefined}
+    <div ref={workspace} className="split-view animal-workspace lg:grid lg:grid-cols-12 lg:gap-x-8" data-open={open ? "" : undefined}
       data-creating={creating ? "" : undefined}
       onKeyDown={event => { if (wide && open && !event.defaultPrevented && event.key === "Escape") requestClose(); }}>
       <div ref={master} className="animal-master relative lg:col-span-5">
@@ -305,8 +307,8 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
           </Button>
           {/* Decoration only: a bed and two bowls framing the stack where
               there is room for them (desktop), never pressable. */}
-          <img src={petBed} alt="" width={700} height={336} draggable={false} decoding="async" className="animal-decor" data-side="start" />
-          <img src={petBowls} alt="" width={700} height={561} draggable={false} decoding="async" className="animal-decor" data-side="end" />
+          <ProgressiveImage preview={PREVIEW.bed} src={petBed} alt="" width={700} height={336} draggable={false} decoding="async" className="animal-decor" data-side="start" />
+          <ProgressiveImage preview={PREVIEW.bowls} src={petBowls} alt="" width={700} height={561} draggable={false} decoding="async" className="animal-decor" data-side="end" />
           <ul role="list" tabIndex={0} ref={list} aria-label={t("home.views.animals")} className="sitter-list">
             {pets.map(pet => <AnimalCard key={pet.id} pet={pet} expanded={profileOpen && pet === selected}
               toggle={() => select(profileOpen && pet === selected ? undefined : pet.id)} />)}
@@ -320,7 +322,7 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
           onTransitionEnd={event => { if (!open && event.target === event.currentTarget) setLast(null); }}
           className="animal-detail relative col-span-7 mt-2 overflow-y-auto overscroll-contain rounded-3xl bg-card px-8 pt-8">
           <Button type="button" variant="ghost" size="icon" aria-label={closeLabel}
-            className="absolute end-4 top-4 z-30" onClick={requestClose}><X aria-hidden="true" /></Button>
+            className="absolute end-4 top-4 z-30" onClick={requestClose}><Xmark aria-hidden="true" /></Button>
           {content}
           <div ref={panelGhost} className="animal-ghost" aria-hidden="true" />
         </aside>

@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
-import { Hand, Puzzle, UtensilsCrossed, Wrench } from "lucide-react";
+import { Hand, UtensilsCrossed } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+import { Puzzlepiece, WrenchAndScrewdriver } from "@/components/icons/symbols";
 import { CARE_ICON } from "@/components/icons/domain-icons";
 import { SPECIES_ICON } from "@/components/shared/species";
 import type { PortfolioActivity, PortfolioItem } from "@/data/portfolio";
@@ -11,11 +12,11 @@ import { formatDate } from "@/utils/dates";
 
 const ACTIVITY_ICON: Record<PortfolioActivity, LucideIcon> = {
   walk: CARE_ICON.walk,
-  enrichment: Puzzle,
+  enrichment: Puzzlepiece,
   homeStay: CARE_ICON.boarding,
   feeding: UtensilsCrossed,
   play: Hand,
-  careSetup: Wrench,
+  careSetup: WrenchAndScrewdriver,
 };
 
 /**
@@ -72,7 +73,7 @@ export default function PortfolioSection({
             <li key={item.id} className="flex gap-3 py-2">
               <span
                 aria-hidden="true"
-                className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand"
+                className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary"
               >
                 <Activity className="size-4" />
               </span>

@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, ChevronDown, Loader2, Map, MapPin, Navigation, ScanSearch, X } from "lucide-react";
+import { Check, ChevronDown, ScanSearch } from "lucide-react";
 
+import { LocationFill, Map as MapIcon, Mappin, ProgressIndicator, Xmark } from "@/components/icons/symbols";
 import Disclosure from "@/components/shared/Disclosure";
 import { LocationFields } from "@/components/shared/fields";
 import { wilayaPosition } from "@/data/algeria";
@@ -144,7 +145,7 @@ export function PlaceSection({
             aria-label={t("explore.filters.clearOne", { name: t("explore.place.title") })}
             onClick={() => { setExpanded(null); onChange(NO_PLACE); if (area) onClearArea(); }}
           >
-            <X className="size-[1.125rem]" aria-hidden="true" />
+            <Xmark className="size-[1.125rem]" aria-hidden="true" />
           </button>
         )}
       </div>
@@ -154,7 +155,7 @@ export function PlaceSection({
             <ScanSearch className="size-5 shrink-0 text-primary" aria-hidden="true" />
             <span className="min-w-0 flex-1 text-ui font-semibold text-foreground">{t("explore.area.chip")}</span>
             <button type="button" className={clearButton} aria-label={t("explore.area.clear")} onClick={onClearArea}>
-              <X className="size-[1.125rem]" aria-hidden="true" />
+              <Xmark className="size-[1.125rem]" aria-hidden="true" />
             </button>
           </div>
         )}
@@ -166,7 +167,7 @@ export function PlaceSection({
           onClick={() => (expanded === "near" ? setExpanded(null) : chooseNear())}
           className={cn(row, value.near ? "border-primary bg-primary-soft/50" : "border-transparent bg-secondary")}
         >
-          <Navigation className="size-5 shrink-0 text-primary" aria-hidden="true" />
+          <LocationFill className="size-5 shrink-0 text-primary" aria-hidden="true" />
           <span className="min-w-0 flex-1">
             <span className="block text-ui font-semibold text-foreground">{t("locationPicker.gps")}</span>
             <span className="block text-sm text-muted-foreground">{t("explore.place.nearHint")}</span>
@@ -178,7 +179,7 @@ export function PlaceSection({
           <div aria-live="polite" className="text-sm">
             {position.state.status === "locating" && (
               <p className="flex animate-fade-in items-center gap-2 text-foreground motion-reduce:animate-none">
-                <Loader2 className="size-4 animate-spin text-primary motion-reduce:animate-none" aria-hidden="true" />
+                <ProgressIndicator className="size-4 symbol-spin text-primary" aria-hidden="true" />
                 {t("needFlow.location.locating")}
               </p>
             )}
@@ -226,7 +227,7 @@ export function PlaceSection({
           }}
           className={cn(row, value.point || expanded === "map" ? "border-primary bg-primary-soft/50" : "border-transparent bg-secondary")}
         >
-          <Map className="size-5 shrink-0 text-primary" aria-hidden="true" />
+          <MapIcon className="size-5 shrink-0 text-primary" aria-hidden="true" />
           <span className="min-w-0 flex-1 font-semibold">{t("locationPicker.map")}</span>
           {value.point && <Check className="size-5 shrink-0 text-primary" aria-hidden="true" />}
           {chevron(expanded === "map")}
@@ -265,7 +266,7 @@ export function PlaceSection({
           }}
           className={cn(row, expanded === "manual" || (!value.near && !value.point && value.wilaya) ? "border-primary bg-primary-soft/50" : "border-transparent bg-secondary")}
         >
-          <MapPin className="size-5 shrink-0 text-primary" aria-hidden="true" />
+          <Mappin className="size-5 shrink-0 text-primary" aria-hidden="true" />
           <span className="min-w-0 flex-1">
             <span className="block text-ui font-semibold text-foreground">{t("locationPicker.administrative")}</span>
             <span className="block text-sm text-muted-foreground">{t("needFlow.location.manualHint")}</span>
@@ -367,7 +368,7 @@ export function FilterSection({
         </button>
         {active && (
           <button type="button" className={clearButton} aria-label={t("explore.filters.clearOne", { name: title })} onClick={onClear}>
-            <X className="size-[1.125rem]" aria-hidden="true" />
+            <Xmark className="size-[1.125rem]" aria-hidden="true" />
           </button>
         )}
       </div>

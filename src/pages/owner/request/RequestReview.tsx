@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { Pencil, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 
+import { Pencil } from "@/components/icons/symbols";
 import SheetCompletion from "@/components/health/SheetCompletion";
 import { requestGaps } from "@/data/pets";
 import RequestSteps from "@/components/request/RequestSteps";

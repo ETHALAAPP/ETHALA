@@ -2,15 +2,14 @@ import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import { FluidText } from "@/components/shared/FluidText";
 import type { DateRange } from "@/data/types";
 import { useAppLocale } from "@/hooks/use-locale";
 import { cn } from "@/lib/utils";
-import { toISODate } from "@/utils/dates";
+import { toISODate, WEEK_START } from "@/utils/dates";
 
 /** Months a visitor can page through, from the current one. */
 const MONTHS_AHEAD = 11;
-/** Algeria's week starts on Saturday (CLDR, region DZ), whatever the language. */
-const WEEK_START = 6;
 
 type DayState = "past" | "unavailable" | "confirm";
 
@@ -48,6 +47,7 @@ export default function AvailabilityCalendar({
   /* Opens on the owner's month when they searched for dates. */
   const initial = asked ? Math.max(0, Math.min(MONTHS_AHEAD, monthsBetween(first, new Date(`${asked.start}T12:00:00`)))) : 0;
   const [offset, setOffset] = useState(initial);
+  const [way, setWay] = useState<-1 | 1>(1);
   const [selected, setSelected] = useState<string | null>(null);
   const grid = useRef<HTMLDivElement>(null);
   const rtl = typeof document !== "undefined" && document.dir === "rtl";
@@ -116,13 +116,13 @@ export default function AvailabilityCalendar({
   return (
     <div className={cn("max-w-[26rem]", className)}>
       <div className="flex items-center justify-between gap-2">
-        <button type="button" className={navButton} onClick={() => setOffset((o) => Math.max(0, o - 1))} disabled={offset === 0} aria-label={t("profile.calendar.prev")}>
+        <button type="button" className={navButton} onClick={() => { setWay(-1); setOffset((o) => Math.max(0, o - 1)); }} disabled={offset === 0} aria-label={t("profile.calendar.prev")}>
           <ChevronLeft className="size-5 rtl:rotate-180" aria-hidden="true" />
         </button>
         <p className="text-ui font-semibold capitalize text-foreground" aria-live="polite">
-          {monthLabel}
+          <FluidText text={monthLabel} towards={way} />
         </p>
-        <button type="button" className={navButton} onClick={() => setOffset((o) => Math.min(MONTHS_AHEAD, o + 1))} disabled={offset === MONTHS_AHEAD} aria-label={t("profile.calendar.next")}>
+        <button type="button" className={navButton} onClick={() => { setWay(1); setOffset((o) => Math.min(MONTHS_AHEAD, o + 1)); }} disabled={offset === MONTHS_AHEAD} aria-label={t("profile.calendar.next")}>
           <ChevronRight className="size-5 rtl:rotate-180" aria-hidden="true" />
         </button>
       </div>
@@ -161,10 +161,10 @@ export default function AvailabilityCalendar({
                 className={cn(
                   "relative flex size-10 items-center justify-center rounded-full text-sm tabular-nums transition-[background-color,box-shadow,transform] duration-150 ease-out group-active:scale-[0.94]",
                   "group-focus-visible:ring-[3px] group-focus-visible:ring-ring group-focus-visible:ring-offset-1",
-                  cell.state === "past" && "text-muted-foreground/45",
+                  cell.state === "past" && "text-disabled-foreground",
                   cell.state === "confirm" && "text-foreground group-hover:bg-secondary",
                   /* Hatched, struck through and named: never colour alone. */
-                  cell.state === "unavailable" && "calendar-unavailable text-foreground line-through decoration-brand decoration-[1.5px]",
+                  cell.state === "unavailable" && "calendar-unavailable text-foreground line-through decoration-warning decoration-[1.5px]",
                   cell.asked && "ring-2 ring-inset ring-primary",
                   selected === cell.iso && "bg-primary text-primary-foreground no-underline group-hover:bg-primary",
                   cell.iso === todayIso && selected !== cell.iso && "font-semibold",

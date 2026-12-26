@@ -1,9 +1,12 @@
+import { FluidText } from "@/components/shared/FluidText";
+import RatingStar from "@/components/shared/RatingStar";
+import { ChevronForward, Magnifyingglass } from "@/components/icons/symbols";
 import { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
-import { AlertTriangle, ArrowRight, Check, Search, Star } from "lucide-react";
+import { AlertTriangle, Check } from "lucide-react";
 
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import { Button } from "@/components/ui/button";
@@ -40,7 +43,7 @@ export function StatusPill({ app }: { app: SitterApplication }) {
         key === "approved"
           ? "bg-primary-soft text-primary"
           : key === "suspended" || key === "rejected"
-            ? "bg-brand-soft text-brand"
+            ? "bg-warning-soft text-warning"
             : key === "submitted" || key === "inReview"
               ? "bg-card text-foreground ring-1 ring-inset ring-border"
               : "bg-muted text-muted-foreground",
@@ -163,7 +166,7 @@ export function AdminOverview() {
                               {r.submittedAt ? ` · ${t("admin.applications.sentOn", { date: formatDate(r.submittedAt.slice(0, 10), lng) })}` : ""}
                             </span>
                           </span>
-                          <ArrowRight className="size-4 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
+                          <ChevronForward className="size-4 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
                         </Link>
                       </li>
                     ))}
@@ -287,7 +290,7 @@ export function AdminApplications() {
       <form role="search" className="mt-6 grid gap-3 md:grid-cols-3 xl:grid-cols-[2fr_1fr_1fr_1fr]" onSubmit={(e) => e.preventDefault()}>
         <label className="relative block md:col-span-3 xl:col-span-1">
           <span className="sr-only">{t("admin.applications.search")}</span>
-          <Search className="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Magnifyingglass className="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input
             type="search"
             value={q}
@@ -333,7 +336,7 @@ export function AdminApplications() {
 
       <div className="mt-4 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <p className="text-sm text-muted-foreground" aria-live="polite">
-          {t("admin.applications.shown", { n: shown.length, total: rows.length })}
+          <FluidText text={t("admin.applications.shown", { n: shown.length, total: rows.length })} />
         </p>
         {filtered && shown.length > 0 && (
           <Button variant="ghost" size="sm" className="-me-3" onClick={clear}>
@@ -398,7 +401,7 @@ export function AdminApplications() {
                     {r.submittedAt ? formatDate(r.submittedAt.slice(0, 10), lng) : "—"}
                   </td>
                   <td className="w-8 pe-3 align-middle max-xl:col-start-2 max-xl:row-start-1 max-xl:self-center max-xl:p-0">
-                    <ArrowRight className="size-4 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
+                    <ChevronForward className="size-4 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
                   </td>
                 </tr>
               ))}
@@ -586,7 +589,7 @@ function ReviewRow({ id, sitter, author, rating, body }: { id: string; sitter: s
           {t("admin.reviews.about", { sitter: isolate(sitter), author: isolate(author) })}
         </p>
         <span className="inline-flex items-center gap-1 text-sm text-foreground">
-          <Star className="rating-star size-4 fill-current" aria-hidden="true" />
+          <RatingStar filled className="size-4" />
           {t("admin.reviews.rating", { rating })}
         </span>
       </div>
@@ -626,7 +629,7 @@ function ReviewRow({ id, sitter, author, rating, body }: { id: string; sitter: s
           )}
         </FeedbackReveal>
         <div className="flex flex-wrap gap-2 pt-1">
-          <Button size="sm" variant="outline" className="text-brand hover:bg-brand-soft hover:text-brand" onClick={() => decide(true)}>
+          <Button size="sm" variant="outline" className="text-destructive hover:bg-destructive-soft hover:text-destructive" onClick={() => decide(true)}>
             {t("admin.reviews.hide")}
           </Button>
           <Button size="sm" variant="ghost" onClick={() => decide(false)}>

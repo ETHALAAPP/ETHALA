@@ -1,9 +1,9 @@
+import { Eye } from "@/components/icons/symbols";
 import { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { Eye } from "lucide-react";
 
 import { REGISTER_STEPS, REGISTER_STEP_IDS, isProviderId, type AuthProviderId, type RegisterStep } from "@/auth/providers";
 import FlowScreen from "@/components/shared/FlowScreen";
@@ -556,7 +556,7 @@ export function RegisterStepScreen() {
               shape="circle"
               onChange={(photo) => setDraft((d) => ({ ...d, photo: photo ?? "" }))}
               placeholder={
-                <span className="flex size-full items-center justify-center bg-brand-soft text-2xl font-semibold text-foreground">
+                <span className="flex size-full items-center justify-center bg-primary-soft text-2xl font-semibold text-foreground">
                   {(draft.firstName.trim().charAt(0) || "·").toUpperCase()}
                 </span>
               }
@@ -627,7 +627,7 @@ export function Login() {
             {account.photoUrl ? (
               <img src={account.photoUrl} alt="" className="size-14 rounded-full object-cover" />
             ) : (
-              <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-full bg-brand-soft text-xl font-semibold text-foreground">
+              <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-full bg-primary-soft text-xl font-semibold text-foreground">
                 {account.firstName.charAt(0).toUpperCase()}
               </span>
             )}

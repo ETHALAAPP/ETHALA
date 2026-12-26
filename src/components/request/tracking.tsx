@@ -1,9 +1,11 @@
+import RatingStar from "@/components/shared/RatingStar";
+import { ArrowUturnBackward, BubbleLeft, CalendarBadgeExclamationmark, Mappin, Nosign } from "@/components/icons/symbols";
 import { HealthFacts } from "@/components/health/VaccinationStatus";
 import { SHEET_SECTION, TrackingPanel, type PanelStep } from "@/components/requests/RequestDetail";
 import { useEffect, useId, useState, type ReactNode, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { Ban, CalendarDays, CalendarX, MapPin, MessageCircle, Star, Undo2, UserRound, X } from "lucide-react";
+import { CalendarDays, UserRound, X, type LucideIcon } from "lucide-react";
 
 import { CARE_ICON } from "@/components/icons/domain-icons";
 import AnimalPicture from "@/components/illustrations/AnimalPicture";
@@ -105,7 +107,7 @@ export function ChosenSitter({
         {sitter?.photoUrl ? (
           <img src={sitter.photoUrl} alt="" className="size-14 shrink-0 rounded-full object-cover" />
         ) : (
-          <span aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xl font-semibold text-brand">
+          <span aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xl font-semibold text-primary">
             {initialsOf(name)}
           </span>
         )}
@@ -115,7 +117,7 @@ export function ChosenSitter({
           </p>
           {location && (
             <p className="mt-0.5 flex items-start gap-1 text-sm text-muted-foreground">
-              <MapPin className="mt-[0.1875rem] size-3.5 shrink-0" aria-hidden="true" />
+              <Mappin className="mt-[0.1875rem] size-3.5 shrink-0" aria-hidden="true" />
               {/* A place is information: it wraps beside the rate, never « Hydra, Alg… ». */}
               <bdi className="min-w-0 break-words">{location}</bdi>
             </p>
@@ -141,7 +143,7 @@ export function ChosenSitter({
           </Button>
           <Button asChild variant="outline">
             <Link to={`/messages/to/${encodeURIComponent(sitter.id)}`}>
-              <MessageCircle aria-hidden="true" />
+              <BubbleLeft aria-hidden="true" />
               {t("tracking.message")}
             </Link>
           </Button>
@@ -183,10 +185,10 @@ export function CareFacts({
   const rows: { key: string; icon: typeof CalendarDays; label: string; value: string }[] = [
     { key: "care", icon: CareIcon, label: t("request.summary.care"), value: t(`care.${careType}`) },
     { key: "dates", icon: CalendarDays, label: t("request.summary.dates"), value: formatDateRange(dates, lng) },
-    ...(area ? [{ key: "zone", icon: MapPin, label: t("request.summary.ownerZone"), value: area }] : []),
+    ...(area ? [{ key: "zone", icon: Mappin, label: t("request.summary.ownerZone"), value: area }] : []),
   ];
   return (
-    <>
+    <div className="care-facts">
       <section aria-labelledby="tracking-facts" className={SHEET_SECTION}>
         <h2 id="tracking-facts" className="text-title font-semibold text-foreground">
           {t("tracking.careTitle")}
@@ -232,15 +234,15 @@ export function CareFacts({
           {needs}
         </p>
       </section>
-    </>
+    </div>
   );
 }
 
-const ENDING_ICON: Record<TrackEnding["key"], typeof Ban> = {
+const ENDING_ICON: Record<TrackEnding["key"], LucideIcon> = {
   declined: X,
-  withdrawn: Undo2,
-  cancelled: Ban,
-  expired: CalendarX,
+  withdrawn: ArrowUturnBackward,
+  cancelled: Nosign,
+  expired: CalendarBadgeExclamationmark,
 };
 
 /**
@@ -323,7 +325,7 @@ export function CareTimeline({
       state: "done",
       body: (
         <div className="flex items-start gap-3">
-          <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
+          <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
             <EndIcon className="size-5" />
           </span>
           <div className="min-w-0">
@@ -403,7 +405,7 @@ export function CareReview({
         <div className="mt-4">
           <p className="flex items-center gap-1" aria-label={t("tracking.review.stars", { count: review.rating })} role="img">
             {RATINGS.map((n) => (
-              <Star key={n} aria-hidden="true" className={cn("rating-star size-5", n <= review.rating && "fill-current")} />
+              <RatingStar key={n} filled={n <= review.rating} className="size-5" />
             ))}
           </p>
           {review.body && (
@@ -455,13 +457,9 @@ export function CareReview({
                     }}
                     className="sr-only"
                   />
-                  <Star
-                    aria-hidden="true"
-                    className={cn(
-                      "size-7 transition-[color,fill,transform] duration-150 ease-out group-active:scale-90",
-                      "rating-star",
-                      rating !== null && n <= rating && "fill-current",
-                    )}
+                  <RatingStar
+                    filled={rating !== null && n <= rating}
+                    className="size-7 transition-[color,fill,transform] duration-150 ease-out group-active:scale-90"
                   />
                   <span className="sr-only">{t("tracking.review.stars", { count: n })}</span>
                 </label>

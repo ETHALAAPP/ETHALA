@@ -1,7 +1,10 @@
 import { useId, useRef, useState } from "react";
-import { FilePlus2, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { useLiveErrors } from "@/hooks/use-live-errors";
+import { HoldButton } from "@/components/shared/HoldButton";
+import { DocumentBadgePlus, Pencil, ProgressIndicator } from "@/components/icons/symbols";
 import { ChipGroup } from "@/components/shared/Chip";
 import Disclosure, { FeedbackReveal } from "@/components/shared/Disclosure";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
@@ -49,7 +52,20 @@ export default function HealthRecordEditor({ pet }: { pet: Pet }) {
   const scope = `vaccine-${pet.id}`;
   const entrySave = useSave({ scope });
   const [draft, setDraft] = useFormDraft<EntryDraft>(scope, () => ({ ...CLOSED }));
-  const [entryErrors, setEntryErrors] = useState<{ vaccine?: string; otherName?: string; givenOn?: string; dueOn?: string }>({});
+  const live = useLiveErrors<"vaccine" | "otherName">();
+  const vaccine = recordableVaccines(pet.species).find((v) => v === draft.vaccine);
+  const dates = { givenOn: isISODate(draft.givenOn) ? draft.givenOn : null, dueOn: isISODate(draft.dueOn) ? draft.dueOn : null };
+  const missing = {
+    vaccine: vaccine ? undefined : t("health.error.vaccine"),
+    otherName: vaccine === "other" && !draft.otherName.trim() ? t("health.error.name") : undefined,
+  };
+  /* Two dates that cannot both be true are said as they are chosen; what is
+     only missing waits for the entry to be saved. */
+  const wrongDate = {
+    givenOn: dates.givenOn && dates.givenOn > todayISO ? t("health.error.future") : undefined,
+    dueOn: !(dates.givenOn && dates.givenOn > todayISO) && !datesAgree(dates) ? t("health.error.order") : undefined,
+  };
+  const entryErrors = { ...live.shown(missing), ...wrongDate };
   const addRef = useRef<HTMLButtonElement>(null);
 
   const dateScope = `parasite-${pet.id}`;
@@ -68,30 +84,21 @@ export default function HealthRecordEditor({ pet }: { pet: Pet }) {
     });
 
   const closeForm = () => {
+    live.forget();
     discardDraft(scope);
-    setEntryErrors({});
     addRef.current?.focus({ preventScroll: true });
   };
   const edit = (entry: VaccineEntry) => {
-    setEntryErrors({});
+    live.forget();
     setDraft({ open: entry.id, vaccine: entry.vaccine, otherName: entry.otherName, givenOn: entry.givenOn ?? "", dueOn: entry.dueOn ?? "" });
   };
   const patch = (next: Partial<EntryDraft>) => {
-    setEntryErrors({});
     setDraft((prev) => ({ ...prev, ...next }));
   };
 
   const saveEntry = () => {
-    const vaccines = recordableVaccines(pet.species);
-    const vaccine = vaccines.find((v) => v === draft.vaccine);
-    const dates = { givenOn: isISODate(draft.givenOn) ? draft.givenOn : null, dueOn: isISODate(draft.dueOn) ? draft.dueOn : null };
-    const errors: typeof entryErrors = {};
-    if (!vaccine) errors.vaccine = t("health.error.vaccine");
-    if (vaccine === "other" && !draft.otherName.trim()) errors.otherName = t("health.error.name");
-    if (dates.givenOn && dates.givenOn > todayISO) errors.givenOn = t("health.error.future");
-    else if (!datesAgree(dates)) errors.dueOn = t("health.error.order");
-    setEntryErrors(errors);
-    if (!vaccine || Object.keys(errors).length) return;
+    live.ask(["vaccine", "otherName"]);
+    if (!vaccine || missing.otherName || wrongDate.givenOn || wrongDate.dueOn) return;
     const entry: VaccineEntry = {
       id: draft.open === "new" ? `vac-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}` : draft.open,
       vaccine,
@@ -148,7 +155,7 @@ export default function HealthRecordEditor({ pet }: { pet: Pet }) {
       )}
       {record.entries.length < MAX_ENTRIES && (
         <Button ref={addRef} type="button" variant="surface" className="mt-3" aria-expanded={draft.open === "new"} aria-controls={`${id}-entry`}
-          onClick={() => (draft.open === "new" ? closeForm() : (setEntryErrors({}), setDraft({ ...CLOSED, open: "new" })))}>
+          onClick={() => (draft.open === "new" ? closeForm() : (live.forget(), setDraft({ ...CLOSED, open: "new" })))}>
           <Plus aria-hidden="true" />
           {t("health.addVaccine")}
         </Button>
@@ -200,11 +207,11 @@ export default function HealthRecordEditor({ pet }: { pet: Pet }) {
           <div className="flex flex-wrap items-center gap-2">
             <Button type="submit">{t("health.saveVaccine")}</Button>
             <Button type="button" variant="ghost" onClick={closeForm}>{t("common.cancel")}</Button>
+            {/* Gone at once, with no dialog behind it: it is held. */}
             {draft.open !== "new" && (
-              <Button type="button" variant="destructiveGhost" className="sm:ms-auto" onClick={removeEntry}>
-                <Trash2 aria-hidden="true" />
+              <HoldButton type="button" className="sm:ms-auto" onClick={removeEntry}>
                 {t("health.remove")}
-              </Button>
+              </HoldButton>
             )}
           </div>
         </form>
@@ -251,7 +258,7 @@ export default function HealthRecordEditor({ pet }: { pet: Pet }) {
       )}
       {!full && (
         <Button type="button" variant="surface" className="mt-3" disabled={busy} aria-describedby={`${id}-files`} onClick={() => input.current?.click()}>
-          {busy ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <FilePlus2 aria-hidden="true" />}
+          {busy ? <ProgressIndicator className="symbol-spin" aria-hidden="true" /> : <DocumentBadgePlus aria-hidden="true" />}
           {t(busy ? "photo.preparing" : "health.addDocument")}
         </Button>
       )}

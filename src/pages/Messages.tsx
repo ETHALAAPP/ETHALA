@@ -3,6 +3,8 @@ import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
+import { ProgressiveImage } from "@/components/shared/ProgressiveImage";
+import { PREVIEW } from "@/assets/previews";
 import emptyArt from "@/assets/illustrations/messages/messages-empty.webp";
 import ConversationList from "@/components/messages/ConversationList";
 import "@/components/messages/messenger.css";
@@ -96,7 +98,7 @@ export default function Messages() {
             <ConversationWorkspace key={paneKey} hub={hub} onHub={setHub} />
           ) : (
             <div className="messenger-thread messenger-ground items-center justify-center overflow-y-auto p-8 text-center">
-              <img src={emptyArt} alt="" width={1100} height={788} className="messages-empty-art w-[min(22rem,80%)]" style={{ aspectRatio: "1100 / 788" }} draggable={false} />
+              <ProgressiveImage preview={PREVIEW.messages} src={emptyArt} alt="" width={1100} height={788} className="messages-empty-art w-[min(22rem,80%)]" style={{ aspectRatio: "1100 / 788" }} draggable={false} />
               <p className="mt-4 text-title font-semibold text-foreground">{t("messages.pane.title")}</p>
               <p className="mt-1 max-w-[36ch] text-ui text-muted-foreground">{t("messages.pane.body")}</p>
             </div>
@@ -117,7 +119,7 @@ function MessagesEmpty({ side }: { side: ConversationSide }) {
   return (
     <section className="messages-empty" aria-labelledby="messages-empty-title">
       <div className="flex max-w-[34rem] flex-col items-center text-center">
-        <img src={emptyArt} alt="" width={1100} height={788} className="messages-empty-art w-[min(26rem,82vw)]" style={{ aspectRatio: "1100 / 788" }} draggable={false} />
+        <ProgressiveImage preview={PREVIEW.messages} src={emptyArt} alt="" width={1100} height={788} className="messages-empty-art w-[min(26rem,82vw)]" style={{ aspectRatio: "1100 / 788" }} draggable={false} />
         <h2 id="messages-empty-title" className="mt-4 text-title font-semibold text-foreground md:text-h2">
           {t(`messages.empty.${side}.title`)}
         </h2>

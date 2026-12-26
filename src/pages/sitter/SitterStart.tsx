@@ -1,6 +1,8 @@
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { ProgressiveImage } from "@/components/shared/ProgressiveImage";
+import { PREVIEW } from "@/assets/previews";
 import sitterArt600 from "@/assets/illustrations/journeys/sitter-600.webp";
 import sitterArt1200 from "@/assets/illustrations/journeys/sitter-1200.webp";
 import FlowScreen from "@/components/shared/FlowScreen";
@@ -70,13 +72,14 @@ export default function SitterStart() {
         intro={t("sitterFlow.start.intro")}
         wide
         action={
-          <Button type="button" size="lg" onClick={start}>
+          <Button type="button" magnetic size="lg" onClick={start}>
             {resuming ? t("workspace.continueSitter") : t("sitterFlow.start.cta")}
           </Button>
         }
       >
         <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_15rem] md:items-start md:gap-10">
-          <img
+          <ProgressiveImage
+            preview={PREVIEW.sitter}
             src={sitterArt1200}
             srcSet={`${sitterArt600} 600w, ${sitterArt1200} 1200w`}
             sizes="(min-width: 768px) 15rem, min(22rem, 92vw)"

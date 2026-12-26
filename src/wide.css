@@ -1,0 +1,85 @@
+/* ============================================================================
+   LARGE SCREENS (ETHALA 2.0) — one file, because it is one decision.
+
+   A phone's screen made wider is not a desktop, and a 1440px desktop centred
+   in a 2560px window is not a large screen: it is a strip with two empty
+   margins. Above 1800px the page takes the room and each screen RECOMPOSES —
+   a second column, a wider map, the detail beside its list. Nothing is
+   stretched: cards, reading lines and form fields keep the measure they are
+   read at.
+
+     1800px+   the page is 104rem; screens gain their extra column
+     2400px+   the same, seen from further away: the root size goes up one
+               step (18px), so type, targets and spacing grow together
+
+   The page's own width is a constant on each step (`--page-inner`), so what
+   has to be computed from it — the centred stack of « Mes animaux » — needs
+   no measuring. Selectors start at `html` to win over the lazily loaded
+   sheets of the components they place.
+   ========================================================================= */
+
+@media (min-width: 1800px) {
+  html {
+    --page-inner: 100rem;
+    --split-list: 36rem;
+  }
+  html .container { max-width: calc(var(--page-inner) + 4rem); }
+
+  /* List and map, animals and their sheet: the list keeps a card's width and
+     what stands beside it takes everything else. */
+  html .split-view { grid-template-columns: var(--split-list) minmax(0, 1fr); }
+  html .split-view > * { grid-column: auto; }
+
+  /* « Mes animaux »: the stack is centred in the page until a sheet opens. */
+  html .animal-workspace { --center-offset: calc((var(--page-inner) - var(--split-list)) / 2); }
+  html .animal-workspace:dir(rtl) { --center-offset: calc((var(--page-inner) - var(--split-list)) / -2); }
+  html .animal-master {
+    --side: calc((var(--page-inner) - var(--split-list)) / 2);
+    --decor-w: 19rem;
+  }
+  html .animal-workspace:not([data-open]) .animal-hero { --hero-w: 72rem; }
+  html .animal-workspace:not([data-open]) .animal-hero-art { width: 36rem; }
+
+  /* Demandes: the calendar beside, the requests two or three by two. */
+  html .hub-layout { max-width: none; grid-template-columns: minmax(0, 1fr) 26rem; column-gap: 3rem; }
+  html .relation-grid { grid-template-columns: repeat(auto-fill, minmax(26rem, 1fr)); }
+  html .relation-grid > .relation-cell:last-child:nth-child(odd) { grid-column: auto; }
+
+  /* A profile or a request: the sheet opens onto two columns — who and at
+     what price on one side, the conditions on the other — with the panel
+     beside it. */
+  html .booking-layout {
+    max-width: none;
+    grid-template-columns: minmax(0, 1fr) 30rem;
+  }
+  html .booking-layout .sheet-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 4rem;
+    align-items: start;
+  }
+  html .booking-layout .sheet-columns > :not(.sheet-column) { grid-column: 1 / -1; }
+
+  html .care-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 4rem; align-items: start; }
+
+  /* Messages: the list, the conversation and its details, all in the room. */
+  html .messenger { --list-w: 27rem; --hub-w: 25rem; max-width: none; max-height: 76rem; }
+
+  /* Compte: its own things, its spaces, and the help, side by side. */
+  html .account-columns { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3.5fr); }
+
+  /* Paramètres keep a line a person can read; the rail takes a little more. */
+  html .settings-columns { grid-template-columns: 24rem minmax(0, 60rem); column-gap: 5rem; }
+
+  /* Aide, Politiques: the questions two by two. */
+  html .reading-page { max-width: 72rem; }
+  html .reading-page .reading-list { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem 4rem; }
+  html .reading-page .reading-list > :not([hidden]):not([hidden]) { margin: 0; }
+}
+
+@media (min-width: 2400px) {
+  /* A percentage: a person's own text size still multiplies it. */
+  html { font-size: 112.5%; --page-inner: 122rem; --split-list: 38rem; }
+  html .animal-master { --decor-w: 24rem; }
+  html .booking-layout { grid-template-columns: minmax(0, 1fr) 32rem; }
+}

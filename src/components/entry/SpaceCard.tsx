@@ -1,7 +1,10 @@
 import type { ReactNode, RefObject } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 
+import { ProgressiveImage } from "@/components/shared/ProgressiveImage";
+import { PREVIEW } from "@/assets/previews";
+import { ChevronForward } from "@/components/icons/symbols";
 import ownerArt600 from "@/assets/illustrations/journeys/owner-600.webp";
 import ownerArt1200 from "@/assets/illustrations/journeys/owner-1200.webp";
 import sitterArt600 from "@/assets/illustrations/journeys/sitter-600.webp";
@@ -21,8 +24,9 @@ const ART: Record<Workspace, { s: string; l: string; height: number }> = {
 function SpaceArt({ space, sizes, className, imgRef }: { space: Workspace; sizes: string; className: string; imgRef?: RefObject<HTMLImageElement> }) {
   const art = ART[space];
   return (
-    <img
+    <ProgressiveImage
       ref={imgRef}
+      preview={PREVIEW[space]}
       src={art.l}
       srcSet={`${art.s} 600w, ${art.l} 1200w`}
       sizes={sizes}
@@ -88,7 +92,7 @@ export default function SpaceCard(
         </Title>
         <p className="text-lead font-light text-muted-foreground">{body}</p>
         <Link to={door.to} onClick={door.onClick} aria-labelledby={titleId} className="entry-go">
-          <ArrowRight aria-hidden="true" strokeWidth={2} />
+          <ChevronForward aria-hidden="true" strokeWidth={2} />
         </Link>
       </div>
     );

@@ -2,6 +2,7 @@ import { useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 
+import { FluidText } from "@/components/shared/FluidText";
 import AnimalPicture from "@/components/illustrations/AnimalPicture";
 import Disclosure from "@/components/shared/Disclosure";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,7 @@ import {
 import { useIsWide } from "@/hooks/use-mobile";
 import { useAppLocale } from "@/hooks/use-locale";
 import { cn } from "@/lib/utils";
-import { formatDateRange, formatFullDate, toISODate, today } from "@/utils/dates";
+import { formatDateRange, formatFullDate, toISODate, today, WEEK_START } from "@/utils/dates";
 import { isolate } from "@/utils/format";
 import RequestCardLink from "./RequestCardLink";
 import "./requests-hub.css";
@@ -33,8 +34,6 @@ import "./requests-hub.css";
    ------------------------------------------------------------------------ */
 
 const VISIBLE_LEVELS = 3;
-/* The first day of the week, as the three languages expect it here. */
-const FIRST_DAY: Record<string, number> = { ar: 6, fr: 1, en: 1 };
 
 export default function RequestsCalendar({ entries, hrefFor }: {
   entries: CalendarEntry[];
@@ -161,25 +160,28 @@ function MonthView({ entries, hrefFor }: { entries: CalendarEntry[]; hrefFor: (e
   const todayISO = toISODate(today());
   const [month, setMonth] = useState(() => ({ year: +todayISO.slice(0, 4), month: +todayISO.slice(5, 7) - 1 }));
   const [selected, setSelected] = useState(todayISO);
-  const firstDay = FIRST_DAY[lng] ?? 1;
-  const weeks = useMemo(() => monthWeeks(month.year, month.month, firstDay), [month, firstDay]);
+  const weeks = useMemo(() => monthWeeks(month.year, month.month, WEEK_START), [month]);
   const levels = useMemo(() => assignLevels(entries), [entries]);
   const intl = lng === "ar" ? "ar-DZ" : lng;
   const monthLabel = new Intl.DateTimeFormat(intl, { month: "long", year: "numeric", timeZone: "UTC" }).format(Date.UTC(month.year, month.month, 1));
   const weekday = new Intl.DateTimeFormat(intl, { weekday: "narrow", timeZone: "UTC" });
   const weekdayLong = new Intl.DateTimeFormat(intl, { weekday: "long", timeZone: "UTC" });
   const dayNumber = new Intl.DateTimeFormat(intl, { day: "numeric", timeZone: "UTC" });
-  const shift = (by: number) => setMonth(({ year, month: m }) => {
-    const d = new Date(Date.UTC(year, m + by, 1));
-    return { year: d.getUTCFullYear(), month: d.getUTCMonth() };
-  });
+  const [way, setWay] = useState<-1 | 1>(1);
+  const shift = (by: -1 | 1) => {
+    setWay(by);
+    setMonth(({ year, month: m }) => {
+      const d = new Date(Date.UTC(year, m + by, 1));
+      return { year: d.getUTCFullYear(), month: d.getUTCMonth() };
+    });
+  };
   const onDay = entriesOn(entries, selected);
   const listId = useId();
 
   return (
     <div>
       <div className="flex items-center justify-between gap-2">
-        <p aria-live="polite" className="text-ui font-semibold capitalize text-foreground">{monthLabel}</p>
+        <p aria-live="polite" className="text-ui font-semibold capitalize text-foreground"><FluidText text={monthLabel} towards={way} /></p>
         <div className="flex gap-1">
           <Button type="button" variant="ghost" size="icon" onClick={() => shift(-1)} aria-label={t("requestsHub.calendar.prev")}>
             <ChevronLeft aria-hidden="true" className="rtl:-scale-x-100" />

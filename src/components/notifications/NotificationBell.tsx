@@ -1,9 +1,10 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { Bell, SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 
+import { Bell } from "@/components/icons/symbols";
 import { notificationsFor } from "@/data/notifications";
 import type { Workspace } from "@/data/workspace";
 import { motionReduced } from "@/lib/motion";
@@ -46,7 +47,7 @@ type Placement = {
  * mid-motion reverses from where it is.
  *
  * Looking is checking (as on a social network): opening the panel marks what
- * it lists as seen, and the yellow dot goes out. The dot is never the only
+ * it lists as seen, and the amber dot goes out. The dot is never the only
  * cue — the bell's name carries the count in words. Conversations are not
  * here: Messages counts them on its own tab.
  */
@@ -73,6 +74,14 @@ export default function NotificationBell({ workspace }: { workspace: Workspace }
      leaves the bell, and as it arrives back. */
   const [pulse, setPulse] = useState<"out" | "in" | null>(null);
   const timer = useRef<number>();
+  /* A notification that arrives while the screen is open rings once (R24);
+     the ones already waiting on arrival do not. */
+  const [ring, setRing] = useState(false);
+  const known = useRef({ workspace, unseen });
+  useEffect(() => {
+    if (known.current.workspace === workspace && unseen > known.current.unseen && !shown) setRing(true);
+    known.current = { workspace, unseen };
+  }, [workspace, unseen, shown]);
 
   const measure = useCallback(() => {
     const bell = trigger.current;
@@ -179,11 +188,11 @@ export default function NotificationBell({ workspace }: { workspace: Workspace }
           onAnimationEnd={(event) => { if (event.target === event.currentTarget) setPulse(null); }}
           className={cn(
             "notif-bell relative hidden size-11 shrink-0 items-center justify-center rounded-full text-primary md:inline-flex",
-            "transition-[background-color,transform] duration-200 ease-out hover:bg-primary/[0.06] active:scale-[0.97] data-[state=open]:bg-primary/[0.08]",
+            "transition-[background-color,transform] duration-200 ease-out hover:bg-secondary active:scale-[0.94] data-[state=open]:bg-primary-soft",
             "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
           )}
         >
-          <Bell className="size-[1.3125rem]" strokeWidth={1.9} aria-hidden="true" />
+          <Bell className={cn("size-5", ring && "symbol-wiggle")} filled={shown} aria-hidden="true" onAnimationEnd={() => setRing(false)} />
           {unseen > 0 && (
             <span
               aria-hidden="true"
@@ -220,7 +229,7 @@ export default function NotificationBell({ workspace }: { workspace: Workspace }
                 <Link
                   to="/settings/notifications"
                   title={t("notifications.preferences")}
-                  className="notif-content inline-flex size-11 shrink-0 items-center justify-center rounded-full text-primary transition-colors duration-200 hover:bg-primary/[0.06] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+                  className="notif-content inline-flex size-11 shrink-0 items-center justify-center rounded-full text-primary transition-colors duration-200 hover:bg-secondary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
                 >
                   <SlidersHorizontal className="size-5" aria-hidden="true" />
                   <span className="sr-only">{t("notifications.preferences")}</span>

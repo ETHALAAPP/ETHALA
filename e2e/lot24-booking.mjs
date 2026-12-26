@@ -1,4 +1,4 @@
-import { completeCareDetails, createAnimal, ACCOUNT, BASE, check, done, isoIn, open, seedState, storedState } from "./lib.mjs";
+import { completeCareDetails, createAnimal, ACCOUNT, BASE, check, done, isoIn, open, seedState, storedState, signUp } from "./lib.mjs";
 
 const dog = { id: "pet-1", name: "Milo", species: "dog", details: {}, care: {} };
 const owner = pets => seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false }, pets });
@@ -15,7 +15,9 @@ for (const [width, lang] of [[1440, "fr"], [1024, "en"], [390, "ar"], [320, "fr"
   const next = panel.locator("[data-continue]");
   const rate = profile.locator('[data-service="boarding"]');
   const before = await profile.boundingBox();
-  check(tag + " five main categories in order", (await profile.locator(".profile-content > section").evaluateAll(
+  /* Updated in ETHALA 2.0: two groups of sections, side by side on a very
+     large screen. */
+  check(tag + " five main categories in order", (await profile.locator(".profile-content > .sheet-column > section").evaluateAll(
     nodes => nodes.map(el => el.getAttribute("aria-labelledby")).join(" "))) ===
     "profile-services profile-compatibility profile-availability profile-about sitter-reviews");
   check(tag + " one initial action, no open form", await start.count() === 1 && !(await panel.isVisible()));
@@ -68,8 +70,8 @@ for (const [width, lang] of [[1440, "fr"], [1024, "en"], [390, "ar"], [320, "fr"
   const requests = (await storedState(page)).requests;
   check(tag + " exactly one local request and no navigation", requests.length === 1 && requests[0].careType === "walk" &&
     requests[0].dates.start === requests[0].dates.end && page.url() === url && await profile.isVisible());
-  check(tag + " confirmation has two actions and the live service green", await panel.getByRole("link").count() === 2 &&
-    await success.evaluate(el => getComputedStyle(el).color === getComputedStyle(document.querySelector("article .sitter-rate[data-primary]")).color));
+  check(tag + " confirmation has two actions and the success green", await panel.getByRole("link").count() === 2 &&
+    await success.evaluate(el => getComputedStyle(el).color) === "rgb(22, 112, 68)" /* Updated in ETHALA 2.0: Success #167044 */);
   check(tag + " fits viewport", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   check(tag + " no page errors", !page.errors.length, page.errors.join(" | "));
   await panel.locator('a[href^="/owner/requests/"]').click();
@@ -88,15 +90,9 @@ for (const [width, lang] of [[1440, "fr"], [1024, "en"], [390, "ar"], [320, "fr"
   await next.click();
   await page.waitForURL(/\/register\?next=/);
   check("registration carries the inline request", decodeURIComponent(page.url()).includes("/sitters/amina-b?"));
-  await page.getByRole("button", { name: "Continue with a phone number" }).click();
-  await page.getByLabel("Mobile number").fill("550123456");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.locator('input[autocomplete="one-time-code"]').fill("123456");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.getByLabel("First name").fill("Lina");
-  await page.getByLabel("Last name").fill("Kaci");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.getByRole("button", { name: "Skip this step" }).click();
+  /* Updated in ETHALA 2.0: the number is a step of the one sign-up journey,
+     no longer a way of signing up by itself. */
+  await signUp(page);
   await page.waitForURL(/\/sitters\/amina-b\?.*booking=pet/);
   const url = page.url();
   await panel.getByRole("button", { name: "Add an animal" }).click();

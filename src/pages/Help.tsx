@@ -19,12 +19,12 @@ export default function Help() {
         <meta name="description" content={t("help.q.what.a")} />
       </Helmet>
 
-      <div className="mx-auto max-w-[720px]">
+      <div className="reading-page mx-auto max-w-[720px]">
         <BackButton fallback="/account" />
         <h1 className="text-h1 font-semibold text-foreground md:text-h1-lg">{t("help.title")}</h1>
         <p className="mt-4 max-w-[64ch] text-lead text-muted-foreground">{t("help.intro")}</p>
 
-        <dl className="mt-10 space-y-8">
+        <dl className="reading-list mt-10 space-y-8">
           {QUESTIONS.map((key) => (
             <div key={key}>
               <dt className="text-name font-semibold text-foreground">{t(`help.q.${key}.q`)}</dt>

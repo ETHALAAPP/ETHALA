@@ -2,8 +2,7 @@
    details and who may read them, on direct and published requests.
    The written assessment and its evaluation are in lots 19, 20 and 22. */
 import {
-  ACCOUNT, BASE, check, clean, completeCareDetails, createAnimal, done, isoIn, open, publishedSitter, seedState, storedState,
-} from "./lib.mjs";
+  ACCOUNT, BASE, check, clean, completeCareDetails, createAnimal, done, isoIn, open, publishedSitter, seedState, storedState, confirmHold } from "./lib.mjs";
 
 const main = async (page) => clean(await page.locator("main").innerText());
 const button = (page, name) => page.getByRole("button", { name, exact: true });
@@ -102,7 +101,8 @@ const shared = {
   await page.reload();
   await record.getByRole("button", { name: "Edit: Rabies" }).click();
   check("the record survives a reload and can be changed", (await record.getByLabel("Booster date").inputValue()) === isoIn(-35));
-  await button(record, "Delete this vaccination").click();
+  /* Updated in ETHALA 2.0: deleting is held. */
+  await confirmHold(button(record, "Delete this vaccination"));
   await record.getByText("No vaccination recorded.").waitFor();
   check("…and an entry can be deleted", (await storedState(page)).pets[0].health.entries.length === 0);
   check("record: no page errors", page.errors.length === 0, page.errors.join(" | "));
@@ -147,8 +147,9 @@ const sitterSide = (over) => seedState({
 {
   const { page, context } = await open({ state: sitterSide({ requests: [request()] }) });
   await page.goto(`${BASE}/sitter/requests`);
+  /* Updated in ETHALA 2.0: a request opens from its card, a link. */
   const facts = page.locator("[data-health-facts]").first();
-  if (!(await facts.isVisible().catch(() => false))) await page.getByRole("button", { name: /Rex/ }).first().click();
+  if (!(await facts.isVisible().catch(() => false))) await page.getByRole("link", { name: /Rex/ }).first().click();
   await facts.waitFor();
   let text = await main(page);
   check("before: rabies and the others are told apart, the overdue booster in words", (await facts.locator('[data-health="rabies"]').getAttribute("data-state")) === "overdue" && (await facts.locator('[data-health="others"]').getAttribute("data-state")) === "yes" && text.includes("Booster overdue"));
@@ -160,7 +161,7 @@ const sitterSide = (over) => seedState({
   await page.waitForFunction(() => JSON.parse(localStorage.getItem("nidz.demo")).requests[0].status === "accepted");
   await page.goto(`${BASE}/sitter/requests?tab=validated`);
   const care = page.locator('[data-private-care="open"]');
-  if (!(await care.isVisible().catch(() => false))) await page.getByRole("button", { name: /Rex/ }).first().click();
+  if (!(await care.isVisible().catch(() => false))) await page.getByRole("link", { name: /Rex/ }).first().click();
   await care.waitFor();
   text = clean(await care.innerText());
   check("confirmed: the four care details are open", PRIVATE.every((line) => text.includes(line)) && (await care.locator("[data-care-detail]").count()) === 4);

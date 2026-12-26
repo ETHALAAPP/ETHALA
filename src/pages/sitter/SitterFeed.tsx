@@ -1,10 +1,9 @@
-import { PawOutline } from "@/components/icons/ethala-icons";
 import { useCallback, useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, Megaphone } from "lucide-react";
 
+import { ChevronForward, Megaphone, Pawprint } from "@/components/icons/symbols";
 import type { ExploreDisplay } from "@/components/explore/ExploreBar";
 import { usePlaceLabel } from "@/components/explore/explore-format";
 import Explorer from "@/components/explore/Explorer";
@@ -199,7 +198,7 @@ export default function SitterFeed() {
     criteria.tab === "forYou" && undeclared ? (
       <EmptyState
         className="bg-transparent shadow-none"
-        icon={PawOutline}
+        icon={Pawprint}
         title={t("feed.empty.undeclaredTitle")}
         body={t("feed.empty.undeclaredBody")}
         action={
@@ -257,7 +256,7 @@ export default function SitterFeed() {
       <Button asChild className="shrink-0 px-4 text-sm">
         <Link to={visibility === "hidden" ? "/sitter/profile" : sitterResumePath(state)}>
           {t("feed.notListed.action")}
-          <ArrowRight className="rtl:-scale-x-100" aria-hidden="true" />
+          <ChevronForward className="rtl:-scale-x-100" aria-hidden="true" />
         </Link>
       </Button>
     </div>
@@ -280,7 +279,7 @@ export default function SitterFeed() {
           items={shown}
           placed={placed}
           describe={describe}
-          icon={PawOutline}
+          icon={Pawprint}
           bar={{
             countText: t("feed.count", { count: shown.length }),
             placeText: placeText(criteria, manualPoint, area),

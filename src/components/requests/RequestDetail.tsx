@@ -9,7 +9,7 @@ import "@/components/sitter/profile/booking.css";
  *  profile, its sections separated by hairlines. */
 export function RequestSheet({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <article data-request-detail={id} className="min-w-0 -mx-4 rounded-[2rem] bg-background px-5 pb-8 pt-7 shadow-raised sm:mx-0 md:px-10 md:pt-10">
+    <article data-request-detail={id} className="min-w-0 -mx-4 rounded-[2rem] bg-card px-5 pb-8 pt-7 shadow-raised sm:mx-0 md:px-10 md:pt-10">
       {children}
     </article>
   );

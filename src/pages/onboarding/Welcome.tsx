@@ -4,12 +4,14 @@ import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate } from "react-router-dom";
 
+import { ProgressiveImage } from "@/components/shared/ProgressiveImage";
+import { PREVIEW } from "@/assets/previews";
 import hero480 from "@/assets/illustrations/welcome/welcome-woman-480.webp";
 import hero720 from "@/assets/illustrations/welcome/welcome-woman-720.webp";
 import hero960 from "@/assets/illustrations/welcome/welcome-woman-960.webp";
 import hero1327 from "@/assets/illustrations/welcome/welcome-woman-1327.webp";
-import plaque309 from "@/assets/illustrations/welcome/ethala-plaque-309.png";
-import plaque618 from "@/assets/illustrations/welcome/ethala-plaque-618.png";
+import plaque309 from "@/assets/illustrations/welcome/ethala-plaque-309.webp";
+import plaque618 from "@/assets/illustrations/welcome/ethala-plaque-618.webp";
 import WelcomeCards from "@/components/entry/WelcomeCards";
 import WelcomeFooter from "@/components/entry/WelcomeFooter";
 import WelcomePaws from "@/components/entry/WelcomePaws";
@@ -63,7 +65,7 @@ export default function Welcome() {
           <BrandMark className="welcome-logo" />
           <div className="welcome-actions">
             <Link className="welcome-login" to={LOGIN_PATH}>{t("welcome.signIn")}</Link>
-            <LanguageSwitcher withCode className="bg-transparent text-primary shadow-none hover:bg-primary/5" />
+            <LanguageSwitcher withCode className="bg-transparent text-primary shadow-none hover:bg-primary-soft" />
           </div>
         </header>
         <main>
@@ -80,7 +82,8 @@ export default function Welcome() {
                 transparent illustration, so the characters overlap it. */}
             <span className="entry-hero-art welcome-hero-stage" aria-hidden="true">
               <span className="welcome-hero-frame">
-                <img
+                <ProgressiveImage
+                  preview={PREVIEW.plaque}
                   src={plaque309}
                   srcSet={`${plaque309} 309w, ${plaque618} 618w`}
                   sizes="(min-width: 720px) min(13vw, 182px), 29vw"
@@ -91,7 +94,8 @@ export default function Welcome() {
                   decoding="async"
                   className="welcome-plaque"
                 />
-                <img
+                <ProgressiveImage
+                  preview={PREVIEW.welcome}
                   src={hero960}
                   srcSet={`${hero480} 480w, ${hero720} 720w, ${hero960} 960w, ${hero1327} 1327w`}
                   sizes="(min-width: 720px) min(44vw, 604px), 95vw"

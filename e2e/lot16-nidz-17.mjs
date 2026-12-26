@@ -1,7 +1,7 @@
 /* Nidz 1.7 — navigation, account creation, the 13-animal journey, the two
    matching methods (direct search and published requests), the unified bars
    and the enriched settings. One PASS/FAIL line per check, like every lot. */
-import { completeCareDetails, BASE, approvedApplication, check, done, isoIn, launch, open } from "./lib.mjs";
+import { completeCareDetails, BASE, approvedApplication, check, done, isoIn, launch, open, confirmHold } from "./lib.mjs";
 
 const STORAGE = "nidz.demo";
 const account = (over = {}) => ({
@@ -138,8 +138,12 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
 {
   const { context, page } = await open();
   await page.goto(`${BASE}/register`);
-  await btn(page, "Continue with a phone number").click();
-  check("phone journey starts with the number", /\/register\/phone/.test(page.url()));
+  /* Updated in ETHALA 2.0: the number is a step of the one sign-up journey.
+     Retired: « phone journey starts with the number ». */
+  await btn(page, "Continue with Google").click();
+  await page.getByLabel("First name").fill("Lina");
+  await page.getByLabel("Last name").fill("Kaci");
+  await btn(page, "Continue").click();
   await page.getByLabel("Mobile number").fill("661234567");
   await btn(page, "Continue").click();
   await page.waitForURL(/\/register\/code/);
@@ -331,7 +335,8 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   check("…and resumes at the step it reached", /need\/location/.test(page.url()));
   await page.goto(`${BASE}/owner/requests?tab=sent`);
   await btn(page, "Discard this draft").click();
-  await page.getByRole("alertdialog").getByRole("button", { name: "Discard" }).click();
+  /* Updated in ETHALA 2.0: a destructive confirmation is held. */
+  await confirmHold(page.getByRole("alertdialog").getByRole("button", { name: "Discard" }));
   check("discarding asks first, then the card is gone and the animal kept", (await page.getByRole("link", { name: /Care for\W*Mimi/ }).count()) === 0 && (await stored(page)).pets.length === 1);
   await context.close();
 }
@@ -356,7 +361,8 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   check("« Reduce motion » applies to the interface", await page.evaluate(() => document.documentElement.classList.contains("reduce-motion")));
   await page.goto(`${BASE}/sitters/amina-b`);
   await btn(page, "Stop seeing this sitter").click();
-  await page.getByRole("alertdialog").getByRole("button", { name: "Block" }).click();
+  /* Updated in ETHALA 2.0: a destructive confirmation is held. */
+  await confirmHold(page.getByRole("alertdialog").getByRole("button", { name: "Block" }));
   await page.goto(`${BASE}/search?species=dog`);
   check("a blocked sitter no longer appears in results", (await page.getByRole("heading", { name: "Amina B." }).count()) === 0);
   await page.goto(`${BASE}/settings/privacy`);

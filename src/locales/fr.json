@@ -27,6 +27,7 @@
     "needsSheet": "Complétez la fiche de votre animal pour continuer."
   },
   "common": {
+    "holdToConfirm": "Maintenir pour confirmer",
     "fieldIncomplete": "À compléter",
     "fieldValid": "Saisie valide",
     "appName": "ETHALA",
@@ -2019,6 +2020,7 @@
     },
     "history": {
       "remove": "Supprimer la demande pour {{name}} de l’historique",
+      "swipe": "Supprimer",
       "removeTitle": "Supprimer cette demande de votre historique ?",
       "removeBody": "Elle disparaîtra définitivement de votre historique. L’autre personne garde le sien, et vos conversations ne changent pas.",
       "removeConfirm": "Supprimer",
@@ -3145,7 +3147,7 @@
     "recent": "Récentes",
     "search": {
       "label": "Rechercher dans les conversations",
-      "placeholder": "Rechercher une personne, un animal, un message",
+      "placeholder": "Personne, animal ou message",
       "clear": "Effacer la recherche",
       "conversations": "Conversations",
       "messages_one": "{{count}} message",
@@ -3198,6 +3200,7 @@
       "title": "Garde associée",
       "details": "Détails",
       "associate": "Associer une demande",
+      "associateShort": "Associer",
       "none": "Aucune demande associée à cette conversation.",
       "noneOption": "Aucune demande associée",
       "choose": "Choisir la demande associée",

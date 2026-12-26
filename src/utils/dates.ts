@@ -11,6 +11,11 @@ export function toISODate(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+/** The first column of every calendar in the app (0 Sunday … 6 Saturday):
+    Algeria's week starts on Saturday (CLDR, region DZ), whatever the
+    language, so two calendars never disagree. */
+export const WEEK_START = 6;
+
 export function today(): Date {
   const now = new Date();
   now.setHours(0, 0, 0, 0);

@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { FlaskConical, MessageCircleQuestion } from "lucide-react";
+import { FlaskConical } from "lucide-react";
 
+import { QuestionmarkBubble } from "@/components/icons/symbols";
 import { postStatusKey, proposalStatusKey, requestStatusKey } from "@/components/posts/post-status";
 import { categoryText } from "@/components/request/pet-facts";
 import { placeName } from "@/data/algeria";
@@ -80,7 +81,7 @@ export function DirectCard({ request, to, side, removal }: { request: CareReques
       note={
         questionForMe && (
           <span className="inline-flex items-center gap-1.5">
-            <MessageCircleQuestion className="size-4 shrink-0 text-primary" aria-hidden="true" />
+            <QuestionmarkBubble className="size-4 shrink-0 text-primary" aria-hidden="true" />
             {t("clarify.questionForYouShort")}
           </span>
         )
@@ -162,7 +163,7 @@ export function ProposalItem({
               </span>
             )}
             {proposal.simulated && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-sand px-2.5 py-0.5 text-xs text-foreground">
+              <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-0.5 text-xs text-foreground">
                 <FlaskConical className="size-3.5" aria-hidden="true" />
                 {t("proposals.simulated")}
               </span>

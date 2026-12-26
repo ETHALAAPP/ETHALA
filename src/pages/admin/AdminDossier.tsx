@@ -1,9 +1,10 @@
+import { InfoCircle, QuestionmarkBubble } from "@/components/icons/symbols";
 import Disclosure, { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
-import { AlertTriangle, Check, ChevronDown, Circle, Info, MessageCircleQuestion, X } from "lucide-react";
+import { AlertTriangle, Check, ChevronDown, Circle, X } from "lucide-react";
 import { BackControl } from "@/components/shared/BackButton";
 
 import Specimen from "@/components/admission/Specimen";
@@ -375,7 +376,7 @@ export default function AdminDossier() {
                       )}
                       {s && (
                         <span className="flex items-start gap-1.5 text-muted-foreground">
-                          <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+                          <InfoCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
                           {t("admin.dossier.specimen")}
                         </span>
                       )}
@@ -490,14 +491,14 @@ export default function AdminDossier() {
                       className={cn(
                         "justify-start",
                         mode === m && "font-semibold shadow-[inset_0_0_0_1.5px_hsl(var(--select-outline))]",
-                        m === "reject" && "text-brand hover:bg-brand-soft hover:text-brand",
+                        m === "reject" && "text-destructive hover:bg-destructive-soft hover:text-destructive",
                       )}
                       onClick={() => {
                         setMode(m);
                         setError(undefined);
                       }}
                     >
-                      {mode === m ? <Check className="size-4 shrink-0" aria-hidden="true" /> : <Circle className="size-4 shrink-0 opacity-50" aria-hidden="true" />}
+                      {mode === m ? <Check className="size-4 shrink-0" aria-hidden="true" /> : <Circle className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
                       {t(`admin.decision.${m}`)}
                     </Button>
                   ))}
@@ -867,7 +868,7 @@ function AttemptShell({ number, open, summary, detail, children }: { number: num
   );
 }
 
-const MARK_ICON = { satisfactory: Check, toClarify: MessageCircleQuestion, dangerous: AlertTriangle } as const;
+const MARK_ICON = { satisfactory: Check, toClarify: QuestionmarkBubble, dangerous: AlertTriangle } as const;
 
 /** The ten written answers, in the applicant's own words and language, each
     with its evaluation. */

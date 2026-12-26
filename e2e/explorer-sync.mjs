@@ -34,7 +34,7 @@ for (const [space, state, path, icon] of [
   check(`${space}: the pin holds its ${icon}`, (await page.locator(`[data-pin] .map-pin-art ${icon}`).count()) === cards.length);
   check(`${space}: closed pins show no words`, await pinOf(page, lone[0]).evaluate((el) => el.offsetWidth) <= 46);
   check(`${space}: pin fill matches the food-provided yellow`, await page.locator("#map-pin-yellow feFlood")
-    .evaluate(el => getComputedStyle(el).floodColor === "rgb(242, 205, 112)"));
+    .evaluate(el => getComputedStyle(el).floodColor === "rgb(247, 202, 124)" /* Updated in ETHALA 2.0: Soft Amber #F7CA7C */));
   if (space === "sitter") {
     check("pins use the same species and framing as illustrated cards", await page.locator("[data-pin]").evaluateAll(pins => pins.every(pin => {
       const portrait = pin.querySelector("[data-portrait]");

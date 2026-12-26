@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { ACCOUNT, BASE, launch, open, seedState, storedState } from "./lib.mjs";
+import { ACCOUNT, BASE, launch, open, seedState, storedState, confirmHold } from "./lib.mjs";
 
 const browser = await launch();
 try {
@@ -59,7 +59,8 @@ try {
       await dialog.waitFor({ state: "hidden" });
       assert.equal((await storedState(page)).pets.length, 1);
       await remove.click();
-      await dialog.getByRole("button", { name: "Supprimer" }).click();
+      /* Updated in ETHALA 2.0: a destructive confirmation is held. */
+      await confirmHold(dialog.getByRole("button", { name: "Supprimer" }));
       await page.locator(".animal-empty").waitFor();
       await page.getByRole("link", { name: "Ajouter un animal" }).waitFor();
       assert.equal((await storedState(page)).pets.length, 0);

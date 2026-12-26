@@ -1,9 +1,10 @@
+import { QuestionmarkBubble } from "@/components/icons/symbols";
 import Disclosure from "@/components/shared/Disclosure";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
 import RequestCardLink from "./RequestCardLink";
-import { ChevronDown, MessageCircleQuestion } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 import { CARE_ICON } from "@/components/icons/domain-icons";
 import AnimalPicture from "@/components/illustrations/AnimalPicture";
@@ -59,7 +60,7 @@ export function DirectRequestRow({ request, to, who }: { request: CareRequest; t
           </span>
           {request.status === "pending" && awaitingReplyFrom(request) === (who === "sitter" ? "owner" : "sitter") && (
             <span className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-semibold text-foreground">
-              <MessageCircleQuestion className="size-4 shrink-0 text-primary" aria-hidden="true" />
+              <QuestionmarkBubble className="size-4 shrink-0 text-primary" aria-hidden="true" />
               {t("clarify.questionForYouShort")}
             </span>
           )}

@@ -72,7 +72,7 @@ for (const [lang, width] of [["fr", 320], ["ar", 390], ["fr", 768], ["ar", 1280]
   await page.goto(`${BASE}/account`);
   check("390px: Help and Policies reachable from Compte", (await page.getByRole("link", { name: /^Help/ }).isVisible()) && (await page.getByRole("link", { name: /^Policies/ }).isVisible()));
   /* Focus follows navigation to the new screen's heading. */
-  await page.locator("nav.md\\:hidden a").filter({ hasText: "Requests" }).click();
+  await page.locator('nav.md\\:hidden a[aria-label^="Requests"]').click();
   await page.waitForURL(/\/owner\/requests$/);
   const focused = await page
     .waitForFunction(() => document.activeElement?.tagName === "H1", null, { timeout: 5000 })

@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
+import RatingStar from "@/components/shared/RatingStar";
+import { BubbleLeft, Mappin } from "@/components/icons/symbols";
 import { summarise } from "@/data/reviews";
 import ProfileDetails from "@/components/sitter/profile/ProfileDetails";
-import { MapPin, MessageCircle, Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { CareType } from "@/data/types";
 
@@ -121,7 +122,7 @@ export default function SitterProfileView({
   const hasAbout = Boolean(about || experienceLine || hasProfession || experienceFacts.length > 0 || willing.length > 0 || qualifications.length > 0);
 
   return (
-    <div className="profile-content divide-y divide-border/70">
+    <div className="profile-content sheet-columns divide-y divide-border/70">
       {/* --------------------------------------------------------- profile */}
       <header className="pb-7 md:pb-8">
         <div className="flex items-center gap-4">
@@ -135,7 +136,7 @@ export default function SitterProfileView({
               <span
                 aria-hidden="true"
                 data-shared="portrait"
-                className="sitter-portrait grid place-items-center bg-brand-soft font-semibold text-brand"
+                className="sitter-portrait grid place-items-center bg-primary-soft font-semibold text-primary"
               >
                 {initialsOf(sitter.publicName)}
               </span>
@@ -147,7 +148,7 @@ export default function SitterProfileView({
             </Heading>
             {location && (
               <p data-shared="location" className="mt-1 flex items-start gap-1.5 text-base text-muted-foreground">
-                <MapPin className="mt-1 size-4 shrink-0" aria-hidden="true" />
+                <Mappin className="mt-1 size-4 shrink-0" aria-hidden="true" />
                 <span className="min-w-0 break-words">
                   <bdi>{location}</bdi>
                   {given && <span className="block text-sm">{t(`locationPicker.precision.${given.precision}`)}</span>}
@@ -156,7 +157,7 @@ export default function SitterProfileView({
             )}
             <p className="mt-2 flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
               {rating && <>
-                <Star aria-hidden="true" className="rating-star size-4 fill-current" />
+                <RatingStar filled className="size-4" />
                 <strong className="text-foreground" aria-label={t("reviews.ratingLabel", { value: rating.average })}>
                   {rating.average.toLocaleString(lng, { minimumFractionDigits: 1 })}
                 </strong>
@@ -170,7 +171,7 @@ export default function SitterProfileView({
             {askTo && (
               <Link to={askTo} aria-label={t("messages.askName", { name: sitter.publicName })}
                 className="mt-1 hidden min-h-11 items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline lg:inline-flex">
-                <MessageCircle className="size-4" aria-hidden="true" />{t("messages.ask")}
+                <BubbleLeft className="size-4" aria-hidden="true" />{t("messages.ask")}
               </Link>
             )}
           </div>
@@ -178,6 +179,9 @@ export default function SitterProfileView({
         {headline && <p data-shared="headline" className="mt-5 max-w-[60ch] text-lg leading-relaxed text-foreground">{headline}</p>}
       </header>
 
+      {/* Two columns on a very large screen (`src/wide.css`), one after the
+          other everywhere else. */}
+      <div className="sheet-column divide-y divide-border/70">
       <ServicesRates sitter={sitter} heading={Section} care={care} onRate={onRate} />
 
       <ProfileSection id="profile-compatibility" heading={Section} title={t("booking.compatibility")}>
@@ -220,7 +224,9 @@ export default function SitterProfileView({
         <Restrictions sitter={sitter} heading={Subheading} />
         <HostingConditions sitter={sitter} heading={Subheading} />
       </ProfileSection>
+      </div>
 
+      <div className="sheet-column divide-y divide-border/70">
       <ProfileSection id="profile-availability" heading={Section} title={t("profile.page.availability")}>
         <AvailabilityCalendar unavailable={sitter.declaredUnavailable} asked={askedDates} />
       </ProfileSection>
@@ -294,6 +300,7 @@ export default function SitterProfileView({
         onReport={allowReport ? (reviewId) => report.run({ type: "reportReview", reviewId, at: new Date().toISOString() }) : undefined}
       />
       {allowReport && <SaveFeedback save={report.save} onRetry={report.retry} />}
+      </div>
     </div>
   );
 }

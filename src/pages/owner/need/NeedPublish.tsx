@@ -2,8 +2,9 @@ import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { HandHeart, Megaphone, UserCheck } from "lucide-react";
+import { HandHeart, UserCheck } from "lucide-react";
 
+import { Megaphone } from "@/components/icons/symbols";
 import AnimalPicture from "@/components/illustrations/AnimalPicture";
 import FlowScreen from "@/components/shared/FlowScreen";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";

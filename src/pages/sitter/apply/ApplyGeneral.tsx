@@ -3,6 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 
+import { useLiveErrors } from "@/hooks/use-live-errors";
 import FlowScreen from "@/components/shared/FlowScreen";
 import { FieldShell } from "@/components/shared/fields";
 import PlaceField from "@/components/explore/PlaceField";
@@ -147,7 +148,7 @@ export function ApplyIdentity() {
   const [first, setFirst] = useDraftField(scope, "first", () => general?.legalFirstName ?? "");
   const [last, setLast] = useDraftField(scope, "last", () => general?.legalLastName ?? "");
   const [birth, setBirth] = useDraftField(scope, "birth", () => general?.birthDate ?? "");
-  const [errors, setErrors] = useState<{ first?: string; last?: string; birth?: string }>({});
+  const live = useLiveErrors<"first" | "last" | "birth">();
   const firstRef = useRef<HTMLInputElement>(null);
   const lastRef = useRef<HTMLInputElement>(null);
   const birthRef = useRef<HTMLInputElement>(null);
@@ -175,8 +176,9 @@ export function ApplyIdentity() {
         ? undefined
         : t("admission.errors.tooYoung", { age: MIN_AGE }),
   };
+  const errors = live.shown(found);
   const submit = (force: boolean) => {
-    setErrors(found);
+    live.ask(["first", "last", "birth"]);
     if (found.first) return firstRef.current?.focus();
     if (found.last) return lastRef.current?.focus();
     if (found.birth) return birthRef.current?.focus();
@@ -206,6 +208,7 @@ export function ApplyIdentity() {
             ref={firstRef}
             autoComplete="given-name"
             value={first}
+            {...live.field("first", first, found.first)}
             aria-describedby={describedBy}
             aria-invalid={invalid || undefined}
             onChange={(e) => setFirst(e.target.value)}
@@ -219,6 +222,7 @@ export function ApplyIdentity() {
             ref={lastRef}
             autoComplete="family-name"
             value={last}
+            {...live.field("last", last, found.last)}
             aria-describedby={describedBy}
             aria-invalid={invalid || undefined}
             onChange={(e) => setLast(e.target.value)}
@@ -239,6 +243,7 @@ export function ApplyIdentity() {
             max={todayISO}
             className="max-w-[14rem]"
             value={birth}
+            {...live.field("birth", birth, found.birth)}
             aria-describedby={describedBy}
             aria-invalid={invalid || undefined}
             onChange={(e) => setBirth(e.target.value)}
@@ -261,7 +266,7 @@ export function ApplyContact() {
 
   const [phone, setPhone] = useDraftField(scope, "phone", () => general?.phone ?? "");
   const [email, setEmail] = useDraftField(scope, "email", () => general?.email ?? "");
-  const [errors, setErrors] = useState<{ phone?: string; email?: string }>({});
+  const live = useLiveErrors<"phone" | "email">();
   const phoneRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
 
@@ -282,8 +287,9 @@ export function ApplyContact() {
         : t("admission.errors.phoneInvalid"),
     email: emailValid(nextEmail) ? undefined : t("admission.errors.emailInvalid"),
   };
+  const errors = live.shown(found);
   const submit = (force: boolean) => {
-    setErrors(found);
+    live.ask(["phone", "email"]);
     if (found.phone) return phoneRef.current?.focus();
     if (found.email) return emailRef.current?.focus();
     const done = save.save(
@@ -315,6 +321,7 @@ export function ApplyContact() {
             dir="ltr"
             className="max-w-[16rem] text-start"
             value={phone}
+            {...live.field("phone", phone, found.phone)}
             aria-describedby={describedBy}
             aria-invalid={invalid || undefined}
             onChange={(e) => setPhone(e.target.value)}
@@ -332,6 +339,7 @@ export function ApplyContact() {
             dir="ltr"
             className="text-start"
             value={email}
+            {...live.field("email", email, found.email)}
             aria-describedby={describedBy}
             aria-invalid={invalid || undefined}
             onChange={(e) => setEmail(e.target.value)}

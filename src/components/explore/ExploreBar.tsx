@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { List, Map as MapIcon, SlidersHorizontal } from "lucide-react";
 
+import { FluidText } from "@/components/shared/FluidText";
+import { ListBullet, Map as MapIcon, SliderHorizontal3 } from "@/components/icons/symbols";
 import { cn } from "@/lib/utils";
 
 import { prefetchMap } from "./map-loader";
@@ -47,7 +48,7 @@ export function ExploreSummary({
       aria-live="polite"
       className={cn("min-w-0 text-caption font-semibold leading-snug", one && "flex items-baseline", md && "md:flex md:items-baseline", className)}
     >
-      <span className={cn("text-foreground", one ? "whitespace-nowrap" : "block truncate", md && "md:shrink-0 md:overflow-visible")}>{countText}</span>
+      <span className={cn("text-foreground", one ? "whitespace-nowrap" : "block truncate", md && "md:shrink-0 md:overflow-visible")}><FluidText text={countText} /></span>
       {placeText && (
         <span className={cn("truncate text-muted-foreground", !one && "block", md && "md:inline")}>
           <span aria-hidden="true" className={cn("mx-1.5", one ? "inline" : md ? "hidden md:inline" : "hidden")}>·</span>
@@ -74,7 +75,7 @@ export function DisplayToggle({
   return (
     <div role="group" aria-label={t("explore.display.label")} className={cn("inline-flex min-w-0 shrink-0 rounded-full bg-secondary p-0.5", className)}>
       {(["list", "map"] as const).map((key) => {
-        const Icon = key === "list" ? List : MapIcon;
+        const Icon = key === "list" ? ListBullet : MapIcon;
         const active = display === key;
         return (
           <button
@@ -118,12 +119,14 @@ export function FiltersButton({
       data-filters-trigger=""
       aria-label={count > 0 ? t("explore.filters.buttonCount", { count }) : t("explore.filters.button")}
       className={cn(
-        "relative inline-flex size-11 shrink-0 items-center justify-center gap-2 rounded-full bg-card text-sm font-semibold text-primary shadow-pill transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
-        "md:h-10 md:w-auto md:px-4",
+        "relative inline-flex size-11 shrink-0 items-center justify-center gap-2 rounded-full text-sm font-semibold text-primary transition-[transform,background-color,box-shadow] duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+        "md:h-11 md:w-auto md:px-4",
+        /* R15: filters at work are said by the button itself, and counted. */
+        count > 0 ? "bg-primary-soft shadow-[inset_0_0_0_1.5px_hsl(var(--primary))]" : "bg-card shadow-pill hover:bg-secondary",
         className,
       )}
     >
-      <SlidersHorizontal className="size-[1.125rem] shrink-0" aria-hidden="true" />
+      <SliderHorizontal3 className="size-[1.125rem] shrink-0" aria-hidden="true" />
       <span className="hidden md:inline">{t("explore.filters.title")}</span>
       {count > 0 && (
         <span

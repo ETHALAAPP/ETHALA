@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Loader2, LocateFixed, ShieldCheck } from "lucide-react";
+import { LocateFixed } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { Shield } from "@/components/icons/symbols";
 import { Button } from "@/components/ui/button";
 import { wilayaName } from "@/data/algeria";
 import { isInAlgeria, pointWilaya, preciseLocation, publicPoint, type LocationPoint, type PublicLocation } from "@/data/location";
@@ -88,7 +89,7 @@ export default function PointPicker({
       ) : (
         <div className="space-y-2">
           <Button type="button" variant="surface" onClick={locate} aria-busy={fix.status === "locating" || undefined}>
-            {fix.status === "locating" ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <LocateFixed aria-hidden="true" />}
+            <LocateFixed className={fix.status === "locating" ? "symbol-pulse" : undefined} aria-hidden="true" />
             {t(fix.status === "locating" ? "needFlow.location.locating" : fix.status === "idle" ? "needFlow.location.useMyPosition" : "needFlow.location.retry")}
           </Button>
           {fix.status === "found" && <p role="status" className="text-sm text-muted-foreground">{t("locationPicker.accuracy", { meters: fix.accuracy })}</p>}
@@ -106,7 +107,7 @@ export default function PointPicker({
       )}
       {chosen && purpose !== "search" && (
         <div className="flex gap-2 rounded-xl bg-secondary p-3 text-sm text-foreground">
-          <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+          <Shield className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
           <div className="space-y-1">
             <p>{t(`locationPicker.disclosure.${purpose}`)}</p>
             {/* One line kept for the outcome, so dragging the map moves nothing. */}

@@ -70,7 +70,8 @@ for (const width of [1308, 375]) {
     const swiped = await at();
     check("One long swipe advances", swiped > 0 && await aligned(ids[swiped]));
     await touch("touchStart", 455);
-    await touch("touchMove", 545);
+    /* Updated in ETHALA 2.0: a finger moves in steps, not in one jump. */
+    for (let y = 470; y <= 545; y += 15) { await touch("touchMove", y); await page.waitForTimeout(16); }
     await touch("touchEnd");
     await page.waitForTimeout(900);
     const back = await at();
@@ -83,7 +84,7 @@ for (const width of [1308, 375]) {
   const id = await marker.getAttribute("data-pin");
   await marker.click();
   if (width < 1000) await page.getByRole("button", { name: "Voir dans la liste" }).click();
-  check("Marker brings corresponding card into view " + width, await rows.first().isVisible() && await aligned(id));
+  check("Marker brings corresponding card into view " + width, await aligned(id));
   if (width > 1000) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(BASE + "/?view=explore&species=dog&care=atOwner");

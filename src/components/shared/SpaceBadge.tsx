@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
-import { DogWalker, PawOutline } from "@/components/icons/ethala-icons";
+import { Pawprint } from "@/components/icons/symbols";
+import { DogWalker } from "@/components/icons/ethala-icons";
 import type { Workspace } from "@/data/workspace";
 import { cn } from "@/lib/utils";
 
@@ -13,7 +14,7 @@ import { cn } from "@/lib/utils";
  */
 export default function SpaceBadge({ workspace, className }: { workspace: Workspace; className?: string }) {
   const { t } = useTranslation();
-  const Icon = workspace === "sitter" ? DogWalker : PawOutline;
+  const Icon = workspace === "sitter" ? DogWalker : Pawprint;
   const label = t(workspace === "sitter" ? "space.sitter" : "space.owner");
   return (
     <span

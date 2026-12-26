@@ -24,7 +24,8 @@ for (const [width, reducedMotion] of [[1318, "no-preference"], [390, "no-prefere
   };
   await card.click();
   await verify("expand");
-  await page.locator("header button:has(.lucide-arrow-left)").click();
+  /* Updated in ETHALA 2.0: the icon is the supplied pack's symbol. */
+  await page.locator('header button:has([data-symbol="chevron.backward"])').click();
   await verify("collapse");
   await card.waitFor();
   check("back to sent requests", !page.errors.length && page.url().endsWith("?tab=sent"));

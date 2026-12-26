@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { Check, ChevronDown, LocateFixed, Map, MapPin } from "lucide-react";
+import { Check, ChevronDown, LocateFixed } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { Map as MapIcon, Mappin } from "@/components/icons/symbols";
 import Disclosure from "@/components/shared/Disclosure";
 import { cn } from "@/lib/utils";
 
@@ -48,8 +49,8 @@ export default function LocationMethods({ value, open, onToggle, panels, expandM
     <div role="group" aria-label={t("needFlow.location.methodLabel")} className="grid gap-2">
       {([
         { value: "gps", label: t("locationPicker.gps"), icon: LocateFixed },
-        { value: "map", label: t("locationPicker.map"), icon: Map },
-        { value: "administrative", label: t("locationPicker.administrative"), icon: MapPin },
+        { value: "map", label: t("locationPicker.map"), icon: MapIcon },
+        { value: "administrative", label: t("locationPicker.administrative"), icon: Mappin },
       ] as const).map(({ value: mode, label, icon: Icon }) => (
         <div key={mode} ref={expandMap && mode === "map" ? mapSlot : undefined}
           data-map-slot={expandMap && mode === "map" ? (open === "map" ? "open" : "closed") : undefined}>

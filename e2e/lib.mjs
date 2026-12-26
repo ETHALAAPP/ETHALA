@@ -382,3 +382,39 @@ export async function evaluateAnswers(page, mark = "Satisfactory", only = null) 
   }
   return total;
 }
+
+/** ETHALA 2.0: a destructive confirmation is held, not clicked (`HoldButton`,
+    900 ms). Holds long enough for a busy machine. */
+export async function confirmHold(button) {
+  await button.click({ delay: 1100 });
+}
+
+const SIGN_UP = {
+  en: { method: "Continue with Google", first: "First name", last: "Last name", phone: "Mobile number", next: "Continue", skip: "Skip this step" },
+  fr: { method: "Continuer avec Google", first: "Prénom", last: "Nom", phone: "Numéro de mobile", next: "Continuer", skip: "Passer cette étape" },
+};
+/** The sign-up journey as it is since the Google-only entry: name, number,
+    code, photo. `atName` runs on the first step, before it is filled. */
+export async function signUp(page, { lang = "en", atName } = {}) {
+  const words = SIGN_UP[lang];
+  const next = page.getByRole("button", { name: words.next, exact: true });
+  await page.getByRole("button", { name: words.method }).click();
+  if (atName) await atName(next);
+  await page.getByLabel(words.first, { exact: true }).fill("Lina");
+  await page.getByLabel(words.last, { exact: true }).fill("Kaci");
+  await next.click();
+  await page.getByLabel(words.phone).fill("550123456");
+  await next.click();
+  await page.locator('input[autocomplete="one-time-code"]').fill("123456");
+  await next.click();
+  await page.getByRole("button", { name: words.skip }).click();
+}
+
+/** « Filters » folds each criterion under its name (« Animal All animals »):
+    unfolds one, and gives the dialog back. */
+export async function filterGroup(page, name) {
+  const dialog = page.getByRole("dialog");
+  const group = dialog.getByRole("button", { name: new RegExp(`^${name}`) }).first();
+  if ((await group.getAttribute("aria-expanded")) !== "true") await group.click();
+  return dialog;
+}

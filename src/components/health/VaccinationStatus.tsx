@@ -1,6 +1,7 @@
-import { CalendarClock, CircleHelp, CircleSlash, Syringe, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { CalendarBadgeExclamationmark, Nosign, QuestionmarkCircle, Syringe } from "@/components/icons/symbols";
+import type { EthalaSymbol } from "@/components/icons/symbol";
 import { asksAntiparasitic, asksRabies, healthOf, vaccinationView, type VaccineState } from "@/data/health";
 import type { Pet, SharedPet } from "@/data/pets";
 import { useAppLocale } from "@/hooks/use-locale";
@@ -11,17 +12,25 @@ import { vaccineLine } from "./vaccination-text";
 
 /* A syringe, never a shield or a seal: the owner declared it, nobody checked
    it. Each state has its own words and its own icon. */
-const ICON: Record<VaccineState, LucideIcon> = {
+const ICON: Record<VaccineState, EthalaSymbol> = {
   yes: Syringe,
-  overdue: CalendarClock,
-  no: CircleSlash,
-  unknown: CircleHelp,
+  overdue: CalendarBadgeExclamationmark,
+  no: Nosign,
+  unknown: QuestionmarkCircle,
 };
 const TONE: Record<VaccineState, string> = {
   yes: "text-foreground",
-  overdue: "text-brand",
-  no: "text-brand",
+  overdue: "text-warning",
+  no: "text-warning",
   unknown: "text-muted-foreground",
+};
+/* The picture is coloured in part: its structure stays neutral and only the
+   part that says the state takes the colour (`mode="palette"`). */
+const SIGNAL: Record<VaccineState, string> = {
+  yes: "text-success",
+  overdue: "text-warning",
+  no: "text-destructive",
+  unknown: "text-foreground",
 };
 
 type AnyPet = Pet | SharedPet;
@@ -38,7 +47,7 @@ export function VaccinationLines({ pet, className }: { pet: AnyPet; className?: 
         const Icon = ICON[state];
         return (
           <li key={kind} data-vaccine={kind} data-state={state} className={cn("flex items-start gap-1.5", TONE[state])}>
-            <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <Icon mode="palette" className={cn("mt-0.5 size-4 shrink-0", SIGNAL[state])} aria-hidden="true" />
             {vaccineLine(pet, kind, state, t)}
           </li>
         );
@@ -99,7 +108,7 @@ export function HealthFacts({ pet, heading: Heading = "h3", className }: { pet: 
               <dt className="text-sm text-muted-foreground">{label}</dt>
               <dd className={cn("mt-0.5 text-ui", state ? TONE[state] : "text-foreground")}>
                 <span className="flex items-start gap-1.5">
-                  {Icon && <Icon className="mt-1 size-4 shrink-0" aria-hidden="true" />}
+                  {Icon && <Icon mode="palette" className={cn("mt-1 size-4 shrink-0", SIGNAL[state])} aria-hidden="true" />}
                   <span>{value}</span>
                 </span>
                 {more && <span className="block text-sm text-muted-foreground">{more}</span>}

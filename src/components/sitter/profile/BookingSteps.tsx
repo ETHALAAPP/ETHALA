@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
-import { LockKeyhole } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Lock } from "@/components/icons/symbols";
 import ExpandingButton from "@/components/shared/ExpandingButton";
 import { Knot, type KnotState } from "@/components/shared/Rail";
 import type { ProfileBooking } from "@/hooks/use-profile-booking";
@@ -45,7 +45,7 @@ export function VerticalStepper({ open, steps, active }: { open: boolean; steps:
                 label={label} aria-label={hint ? label + " · " + hint : label}
                 icon={<>
                   <Knot state={state} className="mt-0 size-5" />
-                  {locked && <LockKeyhole className="absolute bottom-1 end-1 size-3 rounded-sm bg-card" />}
+                  {locked && <Lock className="absolute bottom-1 end-1 size-3 rounded-sm bg-card" />}
                 </>}
                 aria-current={i === shown ? "step" : undefined}
                 aria-disabled={locked || undefined}

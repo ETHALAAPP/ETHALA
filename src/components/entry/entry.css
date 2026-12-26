@@ -209,14 +209,14 @@
 :is(a, button).entry-compact-hit:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 3px; }
 .entry-compact-face {
   --surface: hsl(var(--owner-ground));
-  --hover-surface: #ead4b9;
+  --hover-surface: hsl(var(--highlight-soft));
   display: flex;
   flex-direction: column;
   height: 100%;
   padding: 10px 12px 12px;
   border-radius: inherit;
 }
-.entry-chapter--sitter .entry-compact-face { --surface: hsl(var(--sitter-ground)); --hover-surface: #c7dfd3; }
+.entry-chapter--sitter .entry-compact-face { --surface: hsl(var(--sitter-ground)); --hover-surface: hsl(var(--luminous)); }
 .entry-compact-art {
   display: block;
   width: 100%;

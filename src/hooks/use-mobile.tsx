@@ -18,3 +18,8 @@ export function useMediaQuery(query: string) {
 export function useIsWide() {
   return useMediaQuery("(min-width: 1024px)")
 }
+
+/** ETHALA 2.0: room for one more column (the first step of `src/wide.css`). */
+export function useIsRoomy() {
+  return useMediaQuery("(min-width: 1800px)")
+}

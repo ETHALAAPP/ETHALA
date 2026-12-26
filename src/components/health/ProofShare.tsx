@@ -1,7 +1,7 @@
-import { FileCheck2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 
+import { HeartTextClipboard } from "@/components/icons/symbols";
 import { Button } from "@/components/ui/button";
 import type { HealthDocument } from "@/data/health";
 import type { Pet } from "@/data/pets";
@@ -33,7 +33,7 @@ export function ProofShareControl({ pet, sitterName, sharedId, onShare, heading:
   return (
     <section data-proof-share={shared ? "shared" : "none"} className={cn("rounded-2xl bg-secondary/60 p-4 md:p-5", className)}>
       <Heading className="flex items-start gap-2 text-ui font-semibold text-foreground">
-        <FileCheck2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <HeartTextClipboard className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         {t("proofShare.title")}
       </Heading>
       <p className="mt-1 text-sm text-muted-foreground">{t("proofShare.body", { name })}</p>

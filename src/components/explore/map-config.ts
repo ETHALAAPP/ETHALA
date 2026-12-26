@@ -1,3 +1,4 @@
+import { PALETTE } from "@/lib/palette";
 import type { Map, RasterSourceSpecification, StyleSpecification } from "maplibre-gl";
 
 import type { PublicPoint } from "@/data/location";
@@ -43,9 +44,10 @@ export const MAP_SOURCE: RasterSourceSpecification = {
   attribution: customTiles && env.VITE_MAP_TILES_ATTRIBUTION ? `${OSM_ATTRIBUTION} · ${env.VITE_MAP_TILES_ATTRIBUTION}` : OSM_ATTRIBUTION,
 };
 
-/** The paper under the tiles while they arrive: the Standard layer's own land
-    colour, so a tile completes the ground instead of flashing over white. */
-export const MAP_LAND = "#f2efe9";
+/** The paper under the tiles while they arrive: the palette's neutral, a
+    shade away from the Standard layer's own land colour, so a tile completes
+    the ground instead of flashing over white. */
+export const MAP_LAND = PALETTE.neutralHover;
 
 export const MAP_STYLE: StyleSpecification = {
   version: 8,

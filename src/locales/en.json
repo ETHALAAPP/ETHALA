@@ -27,6 +27,7 @@
     "needsSheet": "Complete your animal’s sheet to continue."
   },
   "common": {
+    "holdToConfirm": "Hold to confirm",
     "fieldIncomplete": "Incomplete",
     "fieldValid": "Valid entry",
     "appName": "ETHALA",
@@ -1986,6 +1987,7 @@
     },
     "history": {
       "remove": "Delete the request for {{name}} from your history",
+      "swipe": "Delete",
       "removeTitle": "Delete this request from your history?",
       "removeBody": "It will be gone from your history for good. The other person keeps theirs, and your conversations stay as they are.",
       "removeConfirm": "Delete",
@@ -3108,7 +3110,7 @@
     "recent": "Recent",
     "search": {
       "label": "Search conversations",
-      "placeholder": "Search a person, an animal, a message",
+      "placeholder": "Person, animal or message",
       "clear": "Clear search",
       "conversations": "Conversations",
       "messages_one": "{{count}} message",
@@ -3158,6 +3160,7 @@
       "title": "Linked care",
       "details": "Details",
       "associate": "Link a request",
+      "associateShort": "Link",
       "none": "No request is linked to this conversation.",
       "noneOption": "No linked request",
       "choose": "Choose the linked request",

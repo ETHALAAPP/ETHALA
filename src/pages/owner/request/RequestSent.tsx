@@ -51,7 +51,7 @@ export default function RequestSent() {
         wide
         title={t("request.sent.title")}
         intro={t("request.sent.intro", { sitter: sitterName, pet: request.pet.name })}
-        headerExtra={<div className="mt-6"><SuccessMark /></div>}
+        headerExtra={<div className="mt-6"><SuccessMark sent /></div>}
         action={
           <Button asChild size="lg">
             <Link to={`/owner/requests/${request.id}`}>{t("request.sent.viewRequest")}</Link>

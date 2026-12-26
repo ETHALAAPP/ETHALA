@@ -2,9 +2,10 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { ClipboardList, Flag, LayoutDashboard, LogOut, Settings2, Users } from "lucide-react";
+import { Flag, LogOut, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+import { Gearshape2, ListBulletClipboard, SquareGrid2x2 } from "@/components/icons/symbols";
 import BrandMark from "@/components/shared/BrandMark";
 import OptionGroup from "@/components/shared/OptionGroup";
 import { Button } from "@/components/ui/button";
@@ -35,11 +36,11 @@ export const ADMIN = {
 } as const;
 
 const NAV: { to: string; key: string; icon: LucideIcon; end?: boolean }[] = [
-  { to: ADMIN.home, key: "overview", icon: LayoutDashboard, end: true },
-  { to: ADMIN.applications, key: "applications", icon: ClipboardList },
+  { to: ADMIN.home, key: "overview", icon: SquareGrid2x2, end: true },
+  { to: ADMIN.applications, key: "applications", icon: ListBulletClipboard },
   { to: ADMIN.sitters, key: "sitters", icon: Users },
   { to: ADMIN.reviews, key: "reviews", icon: Flag },
-  { to: ADMIN.settings, key: "settings", icon: Settings2 },
+  { to: ADMIN.settings, key: "settings", icon: Gearshape2 },
 ];
 
 /** Every admin route but the sign-in sits behind this. */

@@ -27,7 +27,7 @@
   padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
 }
 .booking-fields [role="radio"] {
-  background: hsl(var(--background) / .5);
+  background: hsl(var(--secondary));
   box-shadow: none;
   padding: .625rem .75rem;
   gap: .5rem;
@@ -221,7 +221,7 @@
   inset: 0 1.25rem;
   z-index: -2;
   border-radius: 1rem;
-  background: hsl(var(--background));
+  background: hsl(var(--card));
   box-shadow: 0 2px 5px hsl(var(--shadow) / .09);
   transform: translateY(10px);
   transition: transform var(--motion-reveal) var(--ease-move);

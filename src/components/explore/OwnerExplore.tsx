@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { SearchX } from "lucide-react";
 
-import sitterPin from "@/assets/illustrations/sitter-pin.png";
+import sitterPin from "@/assets/illustrations/sitter-pin.webp";
 import { ChipGroup } from "@/components/shared/Chip";
 import EmptyState from "@/components/shared/EmptyState";
 import NativeSelect from "@/components/shared/NativeSelect";

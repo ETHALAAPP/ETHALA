@@ -1,8 +1,11 @@
 import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowRight, ChevronDown, PencilLine, Search, X } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
+import { ProgressiveImage } from "@/components/shared/ProgressiveImage";
+import { PREVIEW } from "@/assets/previews";
+import { ChevronForward, Magnifyingglass, SquareAndPencil, Xmark } from "@/components/icons/symbols";
 import receivedArt from "@/assets/illustrations/requests/requests-received.webp";
 import sentArt from "@/assets/illustrations/requests/requests-sent.webp";
 import validatedArt from "@/assets/illustrations/requests/requests-validated.webp";
@@ -93,7 +96,7 @@ export function HubSearch({ value, onChange, label }: { value: string; onChange:
       <label htmlFor={id} className="sr-only">
         {label}
       </label>
-      <Search className="hub-search-icon size-5" aria-hidden="true" />
+      <Magnifyingglass className="hub-search-icon size-5" aria-hidden="true" />
       <Input
         id={id}
         type="search"
@@ -110,7 +113,7 @@ export function HubSearch({ value, onChange, label }: { value: string; onChange:
       />
       {value && (
         <Button type="button" variant="ghost" size="icon" className="hub-search-clear" onClick={() => onChange("")}>
-          <X aria-hidden="true" />
+          <Xmark aria-hidden="true" />
           <span className="sr-only">{t("requestsHub.search.clear")}</span>
         </Button>
       )}
@@ -137,7 +140,7 @@ const ART: Record<RequestsTab, string> = { received: receivedArt, sent: sentArt,
 export function RequestsEmpty({ tab, title, body, action }: { tab: RequestsTab; title: string; body: string; action?: ReactNode }) {
   return (
     <div className="hub-empty" data-empty-tab={tab}>
-      <img src={ART[tab]} alt="" draggable={false} decoding="async" className="hub-empty-art" />
+      <ProgressiveImage preview={PREVIEW[tab]} src={ART[tab]} alt="" draggable={false} decoding="async" className="hub-empty-art" />
       <div className="hub-empty-copy">
         <h2 className="text-h2 font-semibold text-foreground">{title}</h2>
         <p className="mt-2 text-base leading-relaxed text-muted-foreground">{body}</p>
@@ -158,7 +161,7 @@ export function ResumeCard({ draft }: { draft: Draft }) {
       <div className="resume-card flex-1">
         <div className="flex items-start gap-3">
           <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
-            <PencilLine className="size-5" />
+            <SquareAndPencil className="size-5" />
           </span>
           <div className="min-w-0 flex-1">
             <p className="break-words font-semibold text-foreground">{title}</p>
@@ -167,7 +170,7 @@ export function ResumeCard({ draft }: { draft: Draft }) {
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button type="button" variant="destructiveGhost" size="icon" className="-me-2 -mt-1 shrink-0">
-                <X className="size-5" aria-hidden="true" />
+                <Xmark className="size-5" aria-hidden="true" />
                 <span className="sr-only">{discardLabel}</span>
               </Button>
             </AlertDialogTrigger>
@@ -206,7 +209,7 @@ export function ResumeCard({ draft }: { draft: Draft }) {
         <Button asChild className="self-start">
           <Link to={to} state={to.startsWith("/sitters/") ? { fromRequestDraft: true } : undefined}>
             {t("requestsHub.drafts.resume")}
-            <ArrowRight aria-hidden="true" className="rtl:-scale-x-100" />
+            <ChevronForward aria-hidden="true" className="rtl:-scale-x-100" />
           </Link>
         </Button>
       </div>

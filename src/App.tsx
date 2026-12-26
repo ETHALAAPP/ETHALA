@@ -14,6 +14,7 @@ import DemoProvider from "@/state/demo/DemoProvider";
 import { Suspense, lazy, useEffect } from "react";
 
 import RouteLoading from "@/components/shared/RouteLoading";
+import { watchFrames } from "@/lib/performance";
 
 /* Every screen is its own chunk (Audit 1.3 LOT 09 — fluidity). The app used
    to ship one ~840 KB bundle, so a phone on a slow network downloaded every
@@ -159,6 +160,7 @@ const App = () => {
   const { i18n } = useTranslation();
   useEffect(() => {
     prefetchScreens();
+    return watchFrames();
   }, []);
   /* Radix reads its own context, not `<html dir>`. Without this the roving
      focus in every radio group has its arrow keys reversed in Arabic, and

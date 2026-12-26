@@ -1,12 +1,12 @@
 .welcome {
   position: relative;
   isolation: isolate;
-  --teal: #0b4b46;
-  --aqua: #8bcfc9;
-  --ivory: #f2f3ed;
+  --teal: hsl(var(--primary));
+  --aqua: hsl(var(--luminous));
+  --ivory-ground: hsl(var(--ivory));
   --margin: clamp(20px, 6vw, 100px);
   color: var(--teal);
-  background: var(--ivory);
+  background: var(--ivory-ground);
   overflow-x: clip;
 }
 
@@ -71,10 +71,10 @@
   font-size: .9375rem;
   font-weight: 500;
   background: var(--teal);
-  color: white;
+  color: hsl(var(--primary-foreground));
   transition: background-color 160ms, transform 160ms;
 }
-.welcome-login:hover { background: #073833; }
+.welcome-login:hover { background: hsl(var(--primary-hover)); }
 .welcome-login:active { transform: scale(.97); }
 .welcome :is(a,button):focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 .welcome .welcome-login:focus-visible { outline-color: var(--teal); }
@@ -126,15 +126,16 @@
   inset: -4px;
   border-radius: inherit;
 }
-.welcome-scroll svg { color: var(--amber); }
+.welcome-scroll svg { color: hsl(var(--highlight)); }
 .welcome h1 {
   font-size: clamp(4rem, 4.9vw, 4.25rem);
   line-height: 1.09;
   font-weight: 600;
   letter-spacing: -.048em;
 }
+/* Golden words are read in Dark Amber; Golden Amber is for light and marks. */
 .welcome mark {
-  color: var(--amber);
+  color: hsl(var(--warning));
   background: none;
 }
 .welcome h1 > span { display: block; }
@@ -155,7 +156,7 @@
   }
   .welcome h1 { font-size: clamp(4rem, 4.55vw, 4.25rem); }
 }
-.welcome main p { color: #425e59; line-height: 1.55; }
+.welcome main p { color: hsl(var(--muted-foreground)); line-height: 1.55; }
 .welcome .entry-hero p {
   font-size: clamp(1.125rem, 1.45vw, 1.25rem);
   max-width: 46ch;
@@ -199,7 +200,7 @@
   width: 29%;
   height: auto;
   pointer-events: none;
-  filter: drop-shadow(0 1px 1.5px rgb(61 43 26 / .16)) drop-shadow(0 8px 14px rgb(61 43 26 / .12));
+  filter: drop-shadow(0 1px 1.5px hsl(var(--shadow) / .16)) drop-shadow(0 8px 14px hsl(var(--shadow) / .12));
 }
 .welcome-choices { max-width: 1120px; padding-bottom: clamp(32px, 3vw, 48px); }
 .welcome-choices h2 {
@@ -232,8 +233,8 @@
 }
 /* The hover itself (tilt, ground, amber edge) is the shared `tilt-hover.css`. */
 .journey-panel {
-  --surface: #f5e7d6;
-  --hover-surface: #ead4b9;
+  --surface: hsl(var(--owner-ground));
+  --hover-surface: hsl(var(--highlight-soft));
   --inset: clamp(24px, 2vw, 28px);
   height: 100%;
   display: grid;
@@ -242,9 +243,9 @@
   min-height: 200px;
   padding: var(--inset);
   border-radius: inherit;
-  box-shadow: 0 2px 4px rgb(11 75 70 / .025), 0 9px 22px -12px rgb(11 75 70 / .16);
+  box-shadow: 0 2px 4px hsl(var(--primary) / .025), 0 9px 22px -12px hsl(var(--primary) / .16);
 }
-.journey-sitter { --surface: #e0eee7; --hover-surface: #c7dfd3; }
+.journey-sitter { --surface: hsl(var(--sitter-ground)); --hover-surface: hsl(var(--luminous)); }
 .journey-panel h3 {
   font-size: clamp(1.4375rem, 1.9vw, 1.5625rem);
   font-weight: 700;
@@ -269,7 +270,7 @@
   object-fit: contain;
   object-position: center 70%;
   pointer-events: none;
-  filter: drop-shadow(0 2px 1.5px rgb(61 43 26 / .13)) drop-shadow(0 7px 6px rgb(61 43 26 / .1));
+  filter: drop-shadow(0 2px 1.5px hsl(var(--shadow) / .13)) drop-shadow(0 7px 6px hsl(var(--shadow) / .1));
 }
 .journey-owner img {
   object-position: center bottom;
@@ -307,8 +308,8 @@
     mask-image: linear-gradient(black 8px, transparent 26px);
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
-    box-shadow: inset 0 1px 1px #ffffff80, inset 0 4px 8px #b6fff51f,
-                inset 0 0 0 1px #b6fff51f, 0 -3px 12px #0b4b460a;
+    box-shadow: inset 0 1px 1px hsl(var(--card) / .5), inset 0 4px 8px hsl(var(--luminous) / .12),
+                inset 0 0 0 1px hsl(var(--luminous) / .12), 0 -3px 12px hsl(var(--primary) / .04);
   }
 }
 .welcome-footer .welcome-wrap {
@@ -323,7 +324,7 @@
 .welcome-footer h2 { font-size: 1.0625rem; font-weight: 600; margin-bottom: 5px; }
 .welcome-footer p { margin-block: 5px; }
 .welcome-footer :is(button,a) { display: block; text-align: start; padding-block: 2px; }
-.welcome-footer :is(button,a):hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.welcome-footer :is(button,a):hover { color: hsl(var(--primary-foreground)); text-decoration: underline; text-underline-offset: 4px; }
 /* Contact: Instagram then Gmail, one line each, the logo leading. */
 .welcome-social { display: grid; justify-items: start; margin-top: 6px; margin-inline-start: -10px; }
 .welcome-footer .welcome-social svg { flex: none; }
@@ -332,9 +333,9 @@
   grid-column: 1 / -1;
   margin: 6px 0 0;
   padding-top: 12px;
-  border-top: 1px solid rgb(139 207 201 / .18);
+  border-top: 1px solid hsl(var(--luminous) / .18);
   font-size: .8125rem;
-  color: rgb(139 207 201 / .8);
+  color: hsl(var(--luminous) / .8);
 }
 /* The phone's bar and its sheet exist only below 720px. */
 .welcome-footer-bar { display: none; }
@@ -348,8 +349,8 @@
   transition: color 160ms, background-color 160ms;
 }
 .welcome-social a:is(:hover, :focus-visible) {
-  color: white;
-  background: rgb(139 207 201 / .13);
+  color: hsl(var(--primary-foreground));
+  background: hsl(var(--luminous) / .13);
 }
 .welcome :is(h1,h2,h3):lang(ar) { letter-spacing: normal; line-height: 1.35; }
 .welcome p:lang(ar) { line-height: 1.75; }
@@ -426,7 +427,7 @@
     position: fixed;
     inset: 0;
     z-index: 39;
-    background: rgb(24 33 31 / 0);
+    background: hsl(var(--shadow) / 0);
     -webkit-backdrop-filter: blur(0);
     backdrop-filter: blur(0);
     visibility: hidden;
@@ -434,7 +435,7 @@
                 -webkit-backdrop-filter 420ms cubic-bezier(.22, 1, .36, 1), visibility 0s 420ms;
   }
   .welcome-footer-scrim[data-open] {
-    background: rgb(24 33 31 / .22);
+    background: hsl(var(--shadow) / .22);
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
     visibility: visible;
@@ -448,7 +449,7 @@
     z-index: 1;
     background: var(--teal);
     border-radius: 24px 24px 0 0;
-    box-shadow: 0 -10px 28px rgb(11 75 70 / .18);
+    box-shadow: 0 -10px 28px hsl(var(--primary) / .18);
     transform: translateY(calc(100% + 60px + env(safe-area-inset-bottom)));
     visibility: hidden;
     transition: transform 460ms cubic-bezier(.22, 1, .36, 1), visibility 0s 460ms;
@@ -489,7 +490,7 @@
     transition: color 160ms, background-color 160ms;
   }
   .welcome-footer-bar a:last-child { justify-self: end; }
-  .welcome-footer-bar a:is(:hover, :focus-visible) { color: white; background: rgb(139 207 201 / .13); text-decoration: none; }
+  .welcome-footer-bar a:is(:hover, :focus-visible) { color: hsl(var(--primary-foreground)); background: hsl(var(--luminous) / .13); text-decoration: none; }
   /* The handle: a sheet's grip, not an arrow — it cannot be mistaken for
      the hero's chevron. It widens when the sheet is open. */
   .welcome-footer .welcome-footer-handle {
@@ -504,12 +505,12 @@
     width: 40px;
     height: 5px;
     border-radius: 3px;
-    background: var(--amber);
+    background: hsl(var(--highlight));
     transition: width 320ms cubic-bezier(.22, 1, .36, 1), opacity 160ms;
   }
   .welcome-footer[data-open] .welcome-footer-handle span { width: 24px; }
   .welcome-footer-handle:active span { opacity: .7; }
-  .welcome-footer .welcome-footer-handle:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .welcome-footer .welcome-footer-handle:focus-visible { outline: 2px solid hsl(var(--highlight)); outline-offset: 2px; }
 }
 @media (max-width: 719px) and (prefers-reduced-motion: reduce) {
   .welcome-footer, .welcome-footer-body, .welcome-footer-handle span { transition: none; }

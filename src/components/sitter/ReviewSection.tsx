@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Flag, Star } from "lucide-react";
+import { Flag } from "lucide-react";
 
+import RatingStar from "@/components/shared/RatingStar";
 import { Button } from "@/components/ui/button";
 import { RATINGS, summarise, type Rating, type Review } from "@/data/reviews";
 import { useAppLocale } from "@/hooks/use-locale";
@@ -165,14 +166,7 @@ function Stars({
   return (
     <span className={cn("flex items-center gap-0.5", className)}>
       {RATINGS.map((star) => (
-        <Star
-          key={star}
-          aria-hidden="true"
-          className={cn(
-            "rating-star size-4",
-            star <= value && "fill-current",
-          )}
-        />
+        <RatingStar key={star} filled={star <= value} className="size-4" />
       ))}
       <span className="sr-only">{t("reviews.ratingLabel", { value: announce ?? value })}</span>
     </span>

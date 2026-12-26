@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertCircle, History, Info } from "lucide-react";
+import { History } from "lucide-react";
 
+import { ExclamationmarkCircle, InfoCircle } from "@/components/icons/symbols";
 import { Button } from "@/components/ui/button";
 import type { SaveController } from "@/hooks/use-save";
 import { cn } from "@/lib/utils";
@@ -64,7 +65,7 @@ export function SaveFeedback({
 
   if (!failure) return null;
   const conflict = failure === "conflict";
-  const Icon = conflict ? Info : AlertCircle;
+  const Icon = conflict ? InfoCircle : ExclamationmarkCircle;
 
   return (
     <div

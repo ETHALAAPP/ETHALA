@@ -11,6 +11,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --force",
     "check:locales": "node scripts/check-locales.mjs",
+    "check:palette": "node scripts/check-palette.mjs",
+    "check:icons": "node scripts/check-icons.mjs",
     "test:unit": "node scripts/unit-tests.mjs",
     "test:e2e": "node e2e/run-all.mjs"
   },

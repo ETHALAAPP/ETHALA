@@ -1,6 +1,7 @@
 import { useContext, useId, useLayoutEffect, useRef, type ReactNode } from "react";
-import { Pencil, ChevronUp } from "lucide-react";
+import { ChevronUp } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Pencil } from "@/components/icons/symbols";
 import Disclosure from "@/components/shared/Disclosure";
 import { Button } from "@/components/ui/button";
 

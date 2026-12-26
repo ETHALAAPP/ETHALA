@@ -3,11 +3,13 @@
   position: relative;
   width: 3.5rem;
   aspect-ratio: 1;
-  color: var(--service-rate-color);
+  color: hsl(var(--success));
 }
-.success-mark svg { width: 100%; }
+.success-mark > svg { width: 100%; }
+/* Optical centre: the plane's mass sits low and to its start. */
+.success-mark-plane { position: absolute; inset: 0; display: grid; place-items: center; padding: 1px 2px 0 0; }
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.reduce-motion) .success-mark path {
+  html:not(.reduce-motion) .success-mark > svg path {
     stroke-dasharray: 1;
     animation: check-stroke 460ms var(--ease-move) backwards;
   }
@@ -18,7 +20,7 @@
     border-radius: 50%;
     pointer-events: none;
     opacity: 0;
-    box-shadow: 0 0 0 2px #8BCFC9, 0 0 8px #0B4B46, 0 0 14px #041D1B33, 0 0 18px #F2A62466;
+    box-shadow: 0 0 0 2px hsl(var(--luminous)), 0 0 8px hsl(var(--primary)), 0 0 14px hsl(var(--deep-shadow) / .2), 0 0 18px hsl(var(--highlight) / .4);
     animation: check-ring 680ms 140ms var(--ease-move);
   }
 }

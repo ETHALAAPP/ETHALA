@@ -1,8 +1,8 @@
-import { PawOutline } from "@/components/icons/ethala-icons";
 import { forwardRef } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarDays, CircleSlash, MapPin } from "lucide-react";
+import { CalendarDays, CircleSlash } from "lucide-react";
 
+import { Mappin, Pawprint } from "@/components/icons/symbols";
 import { CARE_ICON } from "@/components/icons/domain-icons";
 import AnimalPicture from "@/components/illustrations/AnimalPicture";
 import { ageText, categoryText } from "@/components/request/pet-facts";
@@ -81,11 +81,11 @@ const PostSnapCard = forwardRef<HTMLLIElement, {
               </button>
             </h2>
             <p className="mt-1 flex items-start gap-1 text-sm text-muted-foreground">
-              <PawOutline className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><bdi className="line-clamp-3">{who}</bdi>
+              <Pawprint className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><bdi className="line-clamp-3">{who}</bdi>
             </p>
             {area && (
               <p className="mt-1 flex items-start gap-1 text-sm text-muted-foreground">
-                <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><bdi className="line-clamp-2">{area}</bdi>
+                <Mappin className="mt-0.5 size-4 shrink-0" aria-hidden="true" /><bdi className="line-clamp-2">{area}</bdi>
               </p>
             )}
           </div>
@@ -109,13 +109,13 @@ const PostSnapCard = forwardRef<HTMLLIElement, {
               <p className="text-caption font-medium text-muted-foreground">{t(post.isDemoFixture ? "posts.example" : "feed.yours")}</p>
             </div>
             <RequestCardLink card={`feed-${post.id}`} to={to} onClick={() => onLeave(post.id)}
-              className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-offset-4 focus-visible:outline-ring">
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover active:bg-primary-pressed focus-visible:outline-offset-4 focus-visible:outline-ring">
               {t("map.openRequest")}<span className="sr-only"> — {post.pet.name}</span>
             </RequestCardLink>
           </div>
         </div>
         <div className="sitter-prices">
-          <span className="sitter-rate bg-white"><CareIcon className="size-5 shrink-0 text-primary" aria-hidden="true" />
+          <span className="sitter-rate"><CareIcon className="size-5 shrink-0 text-primary" aria-hidden="true" />
             <span className="line-clamp-2">{t(`care.${post.careType}`)}</span>
           </span>
           <span className="sitter-rate"><CalendarDays className="size-5 shrink-0 text-primary" aria-hidden="true" />

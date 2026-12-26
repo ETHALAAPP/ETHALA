@@ -17,25 +17,28 @@ const viewport = { width: 1366, height: 850 };
 const exact = (state) => JSON.stringify(state).match(/36\.7525|3\.0423/g) ?? [];
 
 async function openPlaceSheet(page) {
-  await page.getByRole("button", { name: /^Area:/ }).first().click();
+  /* Updated in ETHALA 2.0: the place is the first group of « Filters ». */
+  await page.getByRole("button", { name: /^Filters/ }).first().click();
   return page.getByRole("dialog");
 }
 const GIVE = {
   gps: async (page, sheet) => {
     await sheet.getByRole("button", { name: /^GPS location/ }).click();
     await sheet.getByText(/^Position found/).waitFor();
-    await sheet.getByRole("button", { name: "Apply" }).click();
+    await sheet.getByRole("button", { name: /^Show / }).click();
   },
   map: async (page, sheet) => {
     await sheet.getByRole("button", { name: /^Select on map/ }).click();
-    await sheet.getByRole("button", { name: "Zoom in" }).waitFor();
-    await sheet.getByRole("button", { name: "Confirm location" }).click();
+    /* Updated in ETHALA 2.0: pointed at on the explorer's own map. */
+    await page.getByRole("button", { name: "Confirm location" }).click();
+    const show = page.getByRole("dialog").getByRole("button", { name: /^Show / });
+    if (await show.waitFor({ timeout: 1500 }).then(() => true, () => false)) await show.click();
   },
   administrative: async (page, sheet) => {
     await sheet.getByRole("button", { name: /^Wilaya and commune/ }).click();
     await sheet.getByRole("combobox", { name: /Wilaya/ }).first().click();
     await page.getByRole("option", { name: /Oran/ }).first().click();
-    await sheet.getByRole("button", { name: "Apply" }).click();
+    await sheet.getByRole("button", { name: /^Show / }).click();
   },
 };
 

@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const files = readdirSync(here).filter((f) => /^lot\d+.*\.mjs$/.test(f)).sort();
+const files = readdirSync(here).filter((f) => /^(lot\d+|ethala-\d+).*\.mjs$/.test(f)).sort();
 /* `E2E_JOBS=3` runs several files at once (each has its own browser and its
    own storage); a file's output is then printed whole when it ends. */
 const jobs = Math.max(1, Number(process.env.E2E_JOBS ?? 1) || 1);

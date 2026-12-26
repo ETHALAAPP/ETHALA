@@ -58,7 +58,7 @@ html[data-profile-motion]::view-transition-group(sitter-sheet) {
   overflow: clip;
   border-radius: 24px;
   background: hsl(var(--background));
-  box-shadow: 0 6px 22px rgb(4 29 27 / .07);
+  box-shadow: 0 6px 22px hsl(var(--shadow) / .07);
 }
 html[data-profile-motion]::view-transition-old(sitter-sheet),
 html[data-profile-motion]::view-transition-new(sitter-sheet) {

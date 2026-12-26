@@ -29,7 +29,7 @@ export function EntryList({ entries, action }: { entries: readonly VaccineEntry[
                 {entry.dueOn && !late && <> · {t("health.dueOn", { date: formatFullDate(entry.dueOn, locale) })}</>}
               </p>
               {late && (
-                <p className="mt-0.5 flex items-start gap-1.5 text-sm font-medium text-brand">
+                <p className="mt-0.5 flex items-start gap-1.5 text-sm font-medium text-warning">
                   <CalendarClock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                   {t("health.overdue", { date: formatFullDate(entry.dueOn!, locale) })}
                 </p>

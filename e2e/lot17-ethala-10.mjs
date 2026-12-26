@@ -1,6 +1,6 @@
 /* Shared explorer and feed regression checks. Map resources are mocked here.
    The separate OpenStreetMap smoke (`osm-smoke.mjs`) exercises the live service. */
-import { ACCOUNT, BASE, check, clean, done, isoIn, mockMapTiles, open, publishedSitter, seedState } from "./lib.mjs";
+import { ACCOUNT, BASE, check, clean, done, isoIn, mockMapTiles, open, publishedSitter, seedState, filterGroup } from "./lib.mjs";
 
 const owner = () => seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false } });
 const names = async (page) => (await page.locator("main ul[role=list] > li h2").allInnerTexts()).map((s) => clean(s).trim());
@@ -20,10 +20,12 @@ const lone = (page) => page.locator("[data-pin]:not([aria-hidden]):not([data-pin
   const main = clean(await page.locator("main").innerText());
   check("explorer: no « Hello, Lina » greeting", !/Hello,? Lina/.test(main));
   check("explorer: the two views stay (My animals / Explore sitters)", (await page.getByRole("tab", { name: "My animals" }).count()) === 1 && (await page.getByRole("tab", { name: "Explore sitters" }).count()) === 1);
-  check("explorer: a place button and a « Filters » button on one row", await (async () => {
-    const place = await page.getByRole("button", { name: /^Area:/ }).boundingBox();
+  /* Updated in ETHALA 2.0: the place is asked in « Filters »; the row is
+     List / Map and « Filters ». */
+  check("explorer: List / Map and « Filters » on one row", await (async () => {
+    const view = await page.getByRole("button", { name: "List" }).boundingBox();
     const filters = await page.getByRole("button", { name: /^Filters/ }).boundingBox();
-    return place && filters && Math.abs(place.y - filters.y) < 4;
+    return view && filters && Math.abs(view.y + view.height / 2 - filters.y - filters.height / 2) < 4;
   })());
   check("explorer: « Detailed search » is gone, « Filters » replaces it", !/Detailed search/i.test(main) && (await page.getByRole("button", { name: /^Filters/ }).count()) === 1);
   check("explorer: List is the default view", (await page.getByRole("button", { name: "List" }).getAttribute("aria-pressed")) === "true");
@@ -39,11 +41,15 @@ const lone = (page) => page.locator("[data-pin]:not([aria-hidden]):not([data-pin
   const before = (await names(page)).length;
   await page.getByRole("button", { name: /^Filters/ }).click();
   const sheet = page.getByRole("dialog");
+  /* Updated in ETHALA 2.0: each criterion is folded under its name. */
+  await filterGroup(page, "Animal");
   await sheet.getByRole("radio", { name: "Cat", exact: true }).click();
+  await filterGroup(page, "Service");
   await sheet.getByRole("radio", { name: "Boarding at the sitter's home", exact: true }).click();
+  await filterGroup(page, "Price");
   await sheet.getByLabel("Minimum").selectOption("600");
   await sheet.getByLabel("Maximum").selectOption("1500");
-  await sheet.getByRole("button", { name: "Show results" }).click();
+  await sheet.getByRole("button", { name: /^Show \d+ result/ }).click();
   await page.waitForFunction(() => location.search.includes("species=cat"));
   const q = params(page);
   check("filters: animal, care and both prices reach the address", q.get("species") === "cat" && q.get("care") === "boarding" && q.get("min") === "600" && q.get("max") === "1500" && q.get("view") === "explore", page.url());
@@ -56,14 +62,15 @@ const lone = (page) => page.locator("[data-pin]:not([aria-hidden]):not([data-pin
   check("filters: fewer results than unfiltered", (await names(page)).length < before);
   await page.getByRole("button", { name: /^Filters/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Reset" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Show results" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /^Show \d+ result/ }).click();
   await page.waitForFunction(() => !location.search.includes("species"));
   check("filters: Reset then Show results clears them", !params(page).has("care") && !params(page).has("min"));
   /* A closed sheet discards its edit. */
   await page.getByRole("button", { name: /^Filters/ }).click();
-  await page.getByRole("dialog").getByRole("radio", { name: "Dog", exact: true }).click();
+  await (await filterGroup(page, "Animal")).getByRole("radio", { name: "Dog", exact: true }).click();
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: /^Filters/ }).click();
+  await filterGroup(page, "Animal");
   check("filters: dismissing the sheet does not keep an unapplied choice", (await page.getByRole("dialog").getByRole("radio", { name: "All animals" }).getAttribute("aria-checked")) === "true");
   await page.keyboard.press("Escape");
   check("filters: no page errors", page.errors.length === 0, page.errors.join(" | "));
@@ -187,18 +194,19 @@ for (const [label, setup, text] of [
   await context.grantPermissions(["geolocation"], { origin: BASE });
   await context.setGeolocation({ latitude: 36.7525, longitude: 3.04197, accuracy: 900 });
   await page.goto(`${BASE}/?view=explore`);
-  await page.getByRole("button", { name: /^Area:/ }).click();
+  /* Updated in ETHALA 2.0: the place is the first group of « Filters ». */
+  await page.getByRole("button", { name: /^Filters/ }).click();
   /* Updated (map interactions): the sheet says the position found is kept,
      as it is, in the settings — no longer « the area around it ». */
   await page.getByRole("dialog").getByRole("button", { name: /GPS location/ }).click();
   await page.getByRole("dialog").getByText(/^Position found\. It will be kept in Settings/).waitFor({ timeout: 8000 });
-  await page.getByRole("dialog").getByRole("button", { name: "Apply" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /^Show \d+ result/ }).click();
   await page.waitForFunction(() => location.search.includes("near=me"));
   const url = page.url();
   check("near me: the address says near=me and holds no coordinates", !/36\.7|3\.04|lat|lng/.test(url), url);
   /* Waits for the sheet to finish closing: while it is open, the page
      behind it is hidden from the accessibility tree. */
-  check("near me: the place button says « Near me »", await page.getByRole("button", { name: /^Area: [\u2066-\u2069]*Near me/ }).waitFor({ timeout: 5000 }).then(() => true, () => false));
+  check("near me: « Filters » counts the place", await page.getByRole("button", { name: /^Filters, 1 active/ }).waitFor({ timeout: 5000 }).then(() => true, () => false));
   check("near me: the order is said, in one line on a phone", /Nearest first/.test(clean(await page.locator('p[role="status"]').first().innerText())));
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("nidz.demo") ?? "{}"));
   const { location, ...account } = stored.account ?? {};
@@ -209,7 +217,8 @@ for (const [label, setup, text] of [
 {
   const { page, context } = await open({ state: owner() });
   await page.goto(`${BASE}/?view=explore`);
-  await page.getByRole("button", { name: /^Area:/ }).click();
+  /* Updated in ETHALA 2.0: the place is the first group of « Filters ». */
+  await page.getByRole("button", { name: /^Filters/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: /GPS location/ }).click();
   await page.getByRole("dialog").getByText(/refused/).waitFor({ timeout: 8000 }).catch(() => {});
   check("near me refused: says so", (await page.getByRole("dialog").getByText(/refused/).count()) > 0);

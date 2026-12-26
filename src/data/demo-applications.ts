@@ -15,6 +15,7 @@
    Dates are offsets from today so the demo never ages.
    ------------------------------------------------------------------------ */
 
+import { PALETTE } from "@/lib/palette";
 import {
   EMPTY_ACKS,
   EMPTY_CHECKLIST,
@@ -297,17 +298,17 @@ const SEEDS: ApplicantSeed[] = [
     photograph. Applicants have no public page; this is what the reviewer
     compares with the selfie specimen. */
 function portrait(face: "a" | "b"): string {
-  const skin = face === "a" ? "#C98F6B" : "#8D5A3B";
+  const skin = face === "a" ? PALETTE.softAmber : PALETTE.darkAmber;
   const hair =
     face === "a"
-      ? '<path d="M31 40c0-16 9-24 19-24s19 8 19 24c-3-8-9-12-19-12s-16 4-19 12Z" fill="#2B2522"/>'
-      : '<path d="M30 46c-2-20 8-31 20-31s22 11 20 31c-4-12-9-17-20-17s-16 5-20 17Z" fill="#6B4A2E"/><rect x="35" y="40" width="30" height="7" rx="3.5" fill="none" stroke="#18211F" stroke-width="2"/>';
+      ? `<path d="M31 40c0-16 9-24 19-24s19 8 19 24c-3-8-9-12-19-12s-16 4-19 12Z" fill="${PALETTE.pureBlack}"/>`
+      : `<path d="M30 46c-2-20 8-31 20-31s22 11 20 31c-4-12-9-17-20-17s-16 5-20 17Z" fill="${PALETTE.deepShadowTeal}"/><rect x="35" y="40" width="30" height="7" rx="3.5" fill="none" stroke="${PALETTE.pureBlack}" stroke-width="2"/>`;
   const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#E9E1D6"/>` +
-    `<path d="M12 100c4-22 20-32 38-32s34 10 38 32Z" fill="${face === "a" ? "#0B4B46" : "#A84F32"}"/>` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${PALETTE.neutralPressed}"/>` +
+    `<path d="M12 100c4-22 20-32 38-32s34 10 38 32Z" fill="${face === "a" ? PALETTE.deepTeal : PALETTE.goldenAmber}"/>` +
     `<rect x="42" y="56" width="16" height="16" rx="5" fill="${skin}"/><ellipse cx="50" cy="42" rx="18" ry="22" fill="${skin}"/>${hair}` +
-    `<circle cx="43" cy="43" r="1.8" fill="#18211F"/><circle cx="57" cy="43" r="1.8" fill="#18211F"/>` +
-    `<path d="M45 53c3 2 7 2 10 0" stroke="#18211F" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
+    `<circle cx="43" cy="43" r="1.8" fill="${PALETTE.pureBlack}"/><circle cx="57" cy="43" r="1.8" fill="${PALETTE.pureBlack}"/>` +
+    `<path d="M45 53c3 2 7 2 10 0" stroke="${PALETTE.pureBlack}" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 

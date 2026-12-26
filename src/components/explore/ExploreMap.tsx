@@ -1,7 +1,7 @@
 import { Component, Suspense, lazy, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { List, MapPinOff } from "lucide-react";
 
+import { ListBullet, MappinSlash } from "@/components/icons/symbols";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -65,13 +65,13 @@ export default function ExploreMap({
       {failure ? (
         <div role="status" className="flex size-full animate-fade-in flex-col items-center justify-center gap-3 p-6 text-center">
           <span className="flex size-12 items-center justify-center rounded-full bg-card text-muted-foreground shadow-pill">
-            <MapPinOff className="size-6" aria-hidden="true" />
+            <MappinSlash className="size-6" aria-hidden="true" />
           </span>
           <p className="max-w-[34ch] text-ui font-semibold text-foreground">{t("map.unavailable")}</p>
           <p className="max-w-[40ch] text-sm text-muted-foreground">{t(props.picker ? "locationPicker.mapUnavailable" : `map.failure.${failure}`)}</p>
           {onShowList && (
             <Button type="button" variant="surface" onClick={onShowList}>
-              {!props.picker && <List aria-hidden="true" />}
+              {!props.picker && <ListBullet aria-hidden="true" />}
               {t(props.picker ? "needFlow.location.chooseManually" : "map.showList")}
             </Button>
           )}

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import * as maplibregl from "maplibre-gl";
-import { Loader2, LocateFixed, Minus, Plus, Search } from "lucide-react";
+import { LocateFixed, Minus, Plus } from "lucide-react";
 
+import { Magnifyingglass, ProgressIndicator } from "@/components/icons/symbols";
 import type { PositionError } from "@/hooks/use-device-position";
 import type { PublicPoint } from "@/data/location";
 import { motionReduced } from "@/lib/motion";
@@ -179,7 +180,7 @@ export default function MapLibreMap({ context, label, onFailure, explore, picker
       <div role="status" className="pointer-events-none absolute inset-x-0 bottom-10 flex justify-center">
         {!drawn && !patient && (
           <span className="flex animate-fade-in items-center gap-2 rounded-full bg-card px-4 py-2 text-sm text-foreground shadow-pill">
-            <Loader2 className="size-4 animate-spin text-primary motion-reduce:animate-none" aria-hidden="true" />
+            <ProgressIndicator className="size-4 symbol-spin text-primary" aria-hidden="true" />
             {t("map.loading")}
           </span>
         )}
@@ -287,7 +288,7 @@ function Locate({ map, explore }: { map: maplibregl.Map; explore: Explore }) {
         setWanted(true);
         onLocate();
       }}>
-        {locating ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <LocateFixed aria-hidden="true" />}
+        <LocateFixed className={locating ? "symbol-pulse" : undefined} aria-hidden="true" />
       </MapButton>
       {/* Always mounted so the message is announced when it appears. */}
       <div role="status" className="pointer-events-none absolute end-0 top-full mt-2 w-max max-w-[min(18rem,70vw)]">
@@ -344,7 +345,7 @@ function Results({ map, explore, frame, moved, onUnmoved }: {
             }}
             className="pointer-events-auto inline-flex min-h-11 animate-fade-in items-center gap-2 rounded-full bg-card px-4 text-sm font-semibold text-foreground shadow-raised transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
           >
-            <Search className="size-4 shrink-0" aria-hidden="true" />
+            <Magnifyingglass className="size-4 shrink-0" aria-hidden="true" />
             {t("map.searchArea")}
           </button>
         </div>

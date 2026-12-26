@@ -1,0 +1,51 @@
+/* Swipe to action: the row slides, the pane behind it is uncovered. */
+.swipe-row {
+  position: relative;
+  min-width: 0;
+  border-radius: var(--swipe-radius, 1.125rem);
+  /* The page still scrolls under a vertical finger. */
+  touch-action: pan-y;
+}
+.swipe-face { position: relative; display: flex; min-width: 0; height: 100%; }
+.swipe-face > * { flex: 1; min-width: 0; }
+/* Uncovered, the row stands on its own ground, or the pane would show through. */
+.swipe-row[data-uncovered] > .swipe-face { border-radius: inherit; background: var(--swipe-ground, hsl(var(--background))); }
+
+.swipe-pane {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: max(0px, var(--uncovered, 0px) - .375rem);
+  display: flex;
+  visibility: hidden;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: inherit;
+  background: hsl(var(--primary-soft));
+  color: hsl(var(--primary));
+  transition: background-color var(--motion-press) var(--ease-out), color var(--motion-press) var(--ease-out);
+}
+.swipe-row[data-uncovered] > .swipe-pane { visibility: visible; }
+/* On the way back the pane closes with the row, then hides. */
+.swipe-row[data-settling] > .swipe-pane { transition: width var(--motion-panel) var(--ease-move), background-color var(--motion-press) var(--ease-out), visibility 0s var(--motion-panel); }
+.swipe-row[data-settling][data-uncovered] > .swipe-pane { transition-delay: 0s; }
+.swipe-pane[data-tone="destructive"] { background: hsl(var(--destructive-soft)); color: hsl(var(--destructive)); }
+/* Armed: letting go now does it. The ground says so before the finger lifts. */
+.swipe-row[data-armed] > .swipe-pane { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+.swipe-row[data-armed] > .swipe-pane[data-tone="destructive"] { background: hsl(var(--destructive)); color: hsl(var(--destructive-foreground)); }
+.swipe-pane-mark {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: .25rem;
+  font-size: .75rem;
+  font-weight: 600;
+  line-height: 1.1;
+  opacity: var(--reach, 0);
+  transform: scale(calc(.7 + .3 * var(--reach, 0)));
+}
+@media (prefers-reduced-motion: reduce) { .swipe-pane-mark { transform: none; } .swipe-row[data-settling] > .swipe-pane { transition: none; } }
+html.reduce-motion .swipe-pane-mark { transform: none; }
+html.reduce-motion .swipe-row[data-settling] > .swipe-pane { transition: none; }

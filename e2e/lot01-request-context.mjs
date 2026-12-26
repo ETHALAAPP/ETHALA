@@ -6,7 +6,7 @@
    animal form has the 13-animal grid and no dog size, the unsent request is
    resumed from its Draft card in Requests, and compatibility is by category
    and breed (confirmed / to confirm / incompatible). */
-import { completeCareDetails, createAnimal, ACCOUNT, BASE, check, clean, done, isoIn, loose, open, seedState, storedState } from "./lib.mjs";
+import { completeCareDetails, createAnimal, ACCOUNT, BASE, check, clean, done, isoIn, loose, open, seedState, storedState, signUp } from "./lib.mjs";
 
 const FROM = isoIn(3);
 const TO = isoIn(6);
@@ -24,15 +24,9 @@ const h1 = async (page) => clean(await page.locator("h1").innerText());
 
   /* Retired in Nidz 1.7: the « Create a local account » form (name + wilaya).
      The same detour now goes through the phone sign-up journey. */
-  await page.getByRole("button", { name: "Continue with a phone number" }).click();
-  await page.getByLabel("Mobile number").fill("550123456");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.locator('input[autocomplete="one-time-code"]').fill("123456");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.getByLabel("First name").fill("Lina");
-  await page.getByLabel("Last name").fill("Kaci");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.getByRole("button", { name: "Skip this step" }).click();
+  /* Updated in ETHALA 2.0: the number is a step of the one sign-up journey,
+     no longer a way of signing up by itself. */
+  await signUp(page);
   await page.waitForURL(/\/owner\/request\/amina-b/);
   check("after the account: back on the request to Amina", (await h1(page)).includes(AMINA_TITLE), await h1(page));
   check("not sent through the generic need flow", !page.url().includes("/owner/need"));

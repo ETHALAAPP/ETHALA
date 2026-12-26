@@ -1,8 +1,9 @@
 import { forwardRef } from "react";
+import RatingStar from "@/components/shared/RatingStar";
+import { Mappin } from "@/components/icons/symbols";
 import { useCardHover } from "@/hooks/use-card-hover";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { MapPin, Star } from "lucide-react";
 import { useDemo } from "@/state/demo/context";
 import { sitterReviews } from "@/data/repository";
 import { summarise } from "@/data/reviews";
@@ -64,7 +65,7 @@ const ExploreRow = forwardRef<HTMLLIElement, {
           {sitter.photoUrl ? (
             <img src={sitter.photoUrl} alt="" loading="lazy" data-shared="portrait" className="sitter-portrait" />
           ) : (
-            <span aria-hidden="true" data-shared="portrait" className="sitter-portrait grid place-items-center bg-brand-soft font-semibold text-brand">
+            <span aria-hidden="true" data-shared="portrait" className="sitter-portrait grid place-items-center bg-primary-soft font-semibold text-primary">
               {initialsOf(sitter.publicName)}
             </span>
           )}
@@ -76,7 +77,7 @@ const ExploreRow = forwardRef<HTMLLIElement, {
               </button>
             </h2>
             <p data-shared="location" className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
-              <MapPin className="size-4 shrink-0" aria-hidden="true" /><bdi>{placeOf(sitter)}</bdi>
+              <Mappin className="size-4 shrink-0" aria-hidden="true" /><bdi>{placeOf(sitter)}</bdi>
             </p>
           </div>
         </div>
@@ -86,7 +87,7 @@ const ExploreRow = forwardRef<HTMLLIElement, {
             <div className="flex min-w-0 flex-col items-start">
               <FoodBadge sitter={sitter} />
               <div className="mt-3 flex items-center gap-1.5 text-sm">
-                <Star aria-hidden="true" className={cn("rating-star size-4", summary && "fill-current")} />
+                <RatingStar filled={Boolean(summary)} className="size-4" />
                 {summary && <strong aria-label={t("reviews.ratingLabel", {value: summary.average})}>{summary.average.toLocaleString(lng, {minimumFractionDigits: 1})}</strong>}
                 <span className="text-xs text-muted-foreground">({t("reviews.count", {count: summary?.count ?? 0})})</span>
               </div>
@@ -102,7 +103,7 @@ const ExploreRow = forwardRef<HTMLLIElement, {
                   state: { resultsKey, portraitSize: portrait?.offsetWidth, rateWidth: rate?.offsetWidth, rateHeight: rate?.offsetHeight, rateLayout: rate && getComputedStyle(rate).flexDirection },
                 });
               }}
-              className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-offset-4 focus-visible:outline-ring">
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover active:bg-primary-pressed focus-visible:outline-offset-4 focus-visible:outline-ring">
               {t("search.card.viewProfile")}<span className="sr-only"> — {sitter.publicName}</span>
             </Link>
           </div>

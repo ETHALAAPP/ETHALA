@@ -2,6 +2,7 @@ import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
 import type { LucideIcon } from "lucide-react";
 import { Check } from "lucide-react";
 
+import { solidWhen } from "@/components/icons/symbol";
 import { cn } from "@/lib/utils";
 
 const chipClass = (selected: boolean) =>
@@ -32,6 +33,7 @@ const slot = (open: boolean) =>
  * widest state (check + bold label) shares the grid cell, so the chip keeps
  * its width and choosing never reflows the row under the finger; the visible
  * label stays centred in that width and moves smoothly between the states.
+ * A pictogram stays where it is and turns solid when its option is chosen.
  */
 export function ChipContent({ selected, icon: Icon, children, start }: { selected: boolean; icon?: LucideIcon; children: React.ReactNode; start?: boolean }) {
   const align = start ? "justify-start text-start" : "justify-center";
@@ -39,6 +41,7 @@ export function ChipContent({ selected, icon: Icon, children, start }: { selecte
     <span className={cn("grid", start && "w-full")}>
       <span aria-hidden="true" className={cn("invisible col-start-1 row-start-1 flex items-center gap-1.5 font-semibold", align)}>
         <span className="size-[1.125rem] shrink-0" />
+        {Icon && <span className="size-[1.125rem] shrink-0" />}
         {children}
       </span>
       <span className={cn("col-start-1 row-start-1 flex items-center", align)}>
@@ -50,13 +53,11 @@ export function ChipContent({ selected, icon: Icon, children, start }: { selecte
           </span>
         </span>
         {Icon && (
-          <span aria-hidden="true" className={slot(!selected)}>
-            <span className="min-w-0 overflow-hidden">
-              <span className="flex pe-1.5">
-                <Icon className="size-[1.125rem] shrink-0 text-muted-foreground" />
-              </span>
-            </span>
-          </span>
+          <Icon
+            aria-hidden="true"
+            {...solidWhen(Icon, selected)}
+            className={cn("me-1.5 size-[1.125rem] shrink-0 transition-colors duration-200", selected ? "text-primary" : "text-muted-foreground")}
+          />
         )}
         <span className={cn("transition-[font-weight] duration-200 ease-out motion-reduce:transition-none", selected ? "font-semibold" : "font-normal")}>
           {children}
@@ -95,7 +96,7 @@ export function Chip({
       aria-checked={selected}
       disabled={disabled}
       onClick={onClick}
-      className={cn(chipClass(selected), "disabled:cursor-not-allowed disabled:opacity-50")}
+      className={cn(chipClass(selected), "disabled:cursor-not-allowed disabled:bg-disabled disabled:text-disabled-foreground")}
     >
       <ChipContent selected={selected} icon={Icon}>
         {children}

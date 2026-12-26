@@ -1,9 +1,9 @@
-import { PawOutline } from "@/components/icons/ethala-icons";
 import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { BedDouble, Ban, Clock, DoorOpen, FileCheck2, Heart, Home, Layers, Syringe, Trees } from "lucide-react";
+import { BedDouble, Ban } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+import { DoorLeftHandOpen, HeartTextClipboard, House, Pawprint, PersonBadgeClock, RectangleSplit2x1, Syringe, Tree } from "@/components/icons/symbols";
 import ProfileDetails from "./ProfileDetails";
 import { FoodBadge } from "@/components/explore/SitterBadges";
 import { HOUSING_ICON, OUTDOOR_ICON } from "@/components/icons/domain-icons";
@@ -151,18 +151,18 @@ export function HostingConditions({ sitter, heading }: { sitter: SitterProfile; 
   ].filter(Boolean).join(" · ");
 
   const tiles: Tile[] = [
-    { key: "housing", icon: housing.type ? HOUSING_ICON[housing.type] : Home, label: t("profile.facts.housing"), value: housing.type ? t(`housing.type.${housing.type}`) : null },
-    { key: "outdoor", icon: housing.outdoor ? OUTDOOR_ICON[housing.outdoor] : Trees, label: t("profile.facts.outdoor"), value: housing.outdoor ? t(`housing.outdoor.${housing.outdoor}`) : null },
-    { key: "max", icon: PawOutline, label: t("profile.facts.max"), value: maxAnimals },
-    { key: "pets", icon: Heart, label: t("profile.facts.residentPets"), value: residentPets },
+    { key: "housing", icon: housing.type ? HOUSING_ICON[housing.type] : House, label: t("profile.facts.housing"), value: housing.type ? t(`housing.type.${housing.type}`) : null },
+    { key: "outdoor", icon: housing.outdoor ? OUTDOOR_ICON[housing.outdoor] : Tree, label: t("profile.facts.outdoor"), value: housing.outdoor ? t(`housing.outdoor.${housing.outdoor}`) : null },
+    { key: "max", icon: Pawprint, label: t("profile.facts.max"), value: maxAnimals },
+    { key: "pets", icon: Pawprint, label: t("profile.facts.residentPets"), value: residentPets },
     {
       key: "separate",
-      icon: Layers,
+      icon: RectangleSplit2x1,
       label: t("profile.page.separate"),
       value: housing.canSeparateAnimals === "unknown" ? null : t(`profile.page.separateValue.${housing.canSeparateAnimals}`),
     },
-    { key: "presence", icon: Clock, label: t("profile.page.presence"), value: care.presence ? t(`profile.page.presenceValue.${care.presence}`) : null },
-    { key: "movement", icon: DoorOpen, label: t("profile.page.movement"), value: care.movement ? t(`profile.page.movementValue.${care.movement}`) : null },
+    { key: "presence", icon: PersonBadgeClock, label: t("profile.page.presence"), value: care.presence ? t(`profile.page.presenceValue.${care.presence}`) : null },
+    { key: "movement", icon: DoorLeftHandOpen, label: t("profile.page.movement"), value: care.movement ? t(`profile.page.movementValue.${care.movement}`) : null },
     { key: "sleeping", icon: BedDouble, label: t("profile.page.sleeping"), value: care.sleeping ? t(`profile.page.sleepingValue.${care.sleeping}`) : null },
   ];
   const conditions = housing.conditions ? localized(housing.conditions, lng) : "";
@@ -170,7 +170,7 @@ export function HostingConditions({ sitter, heading }: { sitter: SitterProfile; 
   return (
     <ProfileSection id="profile-hosting" heading={heading} title={t("profile.page.hosting")}>
       <div className="mb-4"><FoodBadge sitter={sitter} /></div>
-      <dl data-facts="" className="grid grid-cols-2 gap-x-4 gap-y-5">
+      <dl data-facts="" className="symbols-hierarchical grid grid-cols-2 gap-x-4 gap-y-5">
         {tiles.map(({ key, icon: Icon, label, value }) => (
           <div
             key={key}
@@ -240,7 +240,7 @@ export function Restrictions({ sitter, heading }: { sitter: SitterProfile; headi
   ].map((text) => ({ text, icon: Ban }));
   const required = SANITARY_RULES.filter(
     (rule) => sitter.sanitary[rule] === "yes" && sitter.acceptedSpecies.some(rule === "antiparasitic" ? asksAntiparasitic : vaccinationConcerns),
-  ).map((rule) => ({ text: t(`sanitary.${rule}.required`), icon: rule === "vaccineProof" ? FileCheck2 : Syringe }));
+  ).map((rule) => ({ text: t(`sanitary.${rule}.required`), icon: rule === "vaccineProof" ? HeartTextClipboard : Syringe }));
   if (items.length + required.length === 0) return null;
   return (
     <ProfileSection
@@ -251,7 +251,7 @@ export function Restrictions({ sitter, heading }: { sitter: SitterProfile; headi
       <ul role="list" className="mt-4 space-y-3">
         {[...items, ...required].map(({ text, icon: Icon }, i) => (
           <li key={i} className="flex items-start gap-3">
-            <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+            <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
               <Icon className="size-5" />
             </span>
             <span className="min-w-0 pt-2 text-base leading-snug text-foreground">{text}</span>

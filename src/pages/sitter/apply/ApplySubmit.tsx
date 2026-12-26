@@ -1,9 +1,10 @@
+import { ChevronForward } from "@/components/icons/symbols";
 import { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 
 import FlowScreen from "@/components/shared/FlowScreen";
 import { ACTION_LINK } from "@/components/shared/link-styles";
@@ -120,7 +121,7 @@ export default function ApplySubmit() {
             <Button
               variant="ghost"
               size="lg"
-              className="text-brand hover:bg-brand-soft hover:text-brand"
+              className="text-destructive hover:bg-destructive-soft hover:text-destructive"
               onClick={() => {
                 if (!confirmWithdraw) return setConfirmWithdraw(true);
                 if (action.run({ type: "withdrawApplication", at: new Date().toISOString() })) setConfirmWithdraw(false);
@@ -143,7 +144,7 @@ export default function ApplySubmit() {
                     <li key={r.id}>
                       <Link to={r.path} state={FROM_DASHBOARD} className={ACTION_LINK}>
                         {t(`admission.requirement.${r.id}`)}
-                        <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden="true" />
+                        <ChevronForward className="size-4 rtl:-scale-x-100" aria-hidden="true" />
                       </Link>
                     </li>
                   ))}

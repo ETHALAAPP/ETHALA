@@ -2,43 +2,36 @@
 name: ETHALA
 description: Pet-sitting marketplace for Algeria, mobile-first, in French, Arabic and English. One map, one marker, one card loop and one motion scale for both spaces.
 colors:
-  paper: "#F5F3EF"
-  ink: "#18211F"
-  card: "#FFFFFF"
+  background: "#F2F2F2"
+  ivory: "#F6F5EF"
   owner-ground: "#F5E7D6"
-  owner-surface: "#FFF9F2"
   sitter-ground: "#E3EEE9"
-  sitter-surface: "#F7FBF9"
+  card: "#FFFFFF"
+  ink: "#000000"
+  muted-foreground: "#525252"
+  tertiary: "#6B6B6B"
   primary: "#0B4B46"
   primary-foreground: "#FFFFFF"
-  primary-hover: "#073833"
-  primary-soft: "#D9EAE5"
-  primary-on-deep: "#D1E5DF"
-  star: "#F2A624"
-  confirm-halo: "#8BCFC9"
-  card-ink: "#141918"
-  shadow-deep: "#041D1B"
-  brand: "#A84F32"
-  brand-foreground: "#FFFFFF"
-  brand-hover: "#8A4129"
-  brand-soft: "#F8E9E2"
-  rail-locked: "#5F6E69"
-  sand: "#F5E7D6"
-  sky: "#E2EFF8"
-  secondary: "#E9E7E2"
-  secondary-hover: "#DDDAD4"
-  muted: "#F0EEEA"
-  muted-foreground: "#4F5E5A"
-  track: "#B6C2BE"
-  border: "#E2DFD9"
-  input-edge: "#8A8478"
-  input-edge-owner: "#8C7A63"
-  input-edge-sitter: "#6F857B"
-  success: "#166534"
-  warning: "#9A5700"
-  destructive: "#B91C1C"
-  info: "#1D4ED8"
-  shadow-ink: "#152825"
+  primary-hover: "#0A4540"
+  primary-pressed: "#093F3B"
+  primary-soft: "#E2E9E9"
+  highlight: "#F2A624"
+  highlight-soft: "#F7CA7C"
+  luminous: "#B6C9C8"
+  deep-shadow: "#041E1C"
+  secondary: "#F2F2F2"
+  secondary-hover: "#E6E6E6"
+  muted: "#F2F2F2"
+  disabled: "#EBEBEB"
+  disabled-foreground: "#929292"
+  border: "#E0E0E0"
+  input-edge: "#808080"
+  success: "#167044"
+  success-soft: "#E8F1EC"
+  warning: "#795312"
+  warning-soft: "#FDF2DE"
+  destructive: "#B42318"
+  destructive-soft: "#F8E9E8"
 typography:
   display-entry:
     fontFamily: "Readex Pro Variable, ui-sans-serif, system-ui, sans-serif"
@@ -184,19 +177,19 @@ components:
     padding: "8px 20px"
     height: "44px"
   button-ending:
-    backgroundColor: "{colors.brand}"
-    textColor: "{colors.brand-foreground}"
+    backgroundColor: "{colors.destructive}"
+    textColor: "{colors.card}"
     rounded: "{rounded.full}"
     padding: "8px 20px"
     height: "44px"
   button-ending-hover:
-    backgroundColor: "{colors.brand-hover}"
+    backgroundColor: "{colors.destructive}"
   link-ending:
-    textColor: "{colors.brand}"
+    textColor: "{colors.destructive}"
     rounded: "{rounded.full}"
     height: "44px"
   link-ending-hover:
-    backgroundColor: "{colors.brand-soft}"
+    backgroundColor: "{colors.destructive-soft}"
   journey-go:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.primary-foreground}"
@@ -243,7 +236,7 @@ components:
     rounded: "{rounded.full}"
   count-badge:
     backgroundColor: "{colors.ink}"
-    textColor: "{colors.paper}"
+    textColor: "{colors.card}"
     typography: "{typography.label}"
     rounded: "{rounded.full}"
     height: "20px"
@@ -259,7 +252,7 @@ components:
     backgroundColor: "{colors.secondary}"
     rounded: "{rounded.2xl}"
   status-pending:
-    backgroundColor: "{colors.sand}"
+    backgroundColor: "{colors.secondary}"
     textColor: "{colors.ink}"
     rounded: "{rounded.full}"
     height: "28px"
@@ -320,14 +313,13 @@ one loop of cards, one back control, one skeleton per screen shape, one motion
 scale, and a screen found again as it was left.
 
 Underneath, the 1.0 grammar holds. One design system, three grounds: the
-owner space on warm beige with cream surfaces, the sitter space on pastel
-sage with near-white surfaces, and the door into both (welcome, sign-in,
-account opening, the admin demo) on neutral paper. Components read the same
+owner space on warm beige, the sitter space on pastel
+sage, and the door into both (welcome, sign-in, account opening, the admin
+demo) on a neutral ground. Surfaces are white in all of them. Components read the same
 tokens; one attribute on `<html>` swaps them. Colour does a few precise jobs:
-deep teal `#0B4B46` is the only thing you press and it is always a pill;
-terracotta `#A84F32` is the rail's knots, people, restrictions
-and the action that ends something; counts are ink; a selection is an ink
-outline. One family, Readex Pro, carries Latin and Arabic.
+deep teal `#0B4B46` is what you press and what is selected; golden amber is
+light (stars, underlines, dots, the lit rail); red ends something; counts are
+black. One family, Readex Pro, carries Latin and Arabic.
 
 **Honesty shapes the surface.** ETHALA is a prototype with no backend, and the
 interface may not imply a capability that does not exist: no trust badges,
@@ -336,119 +328,41 @@ booking UI. Every claim about a sitter wears a provenance byline; simulated
 actions carry a full-weight `DemoNotice`.
 
 **Key Characteristics:**
-- Three grounds by space: owner beige `#F5E7D6` / cream `#FFF9F2`, sitter sage `#E3EEE9` / `#F7FBF9`, neutral paper `#F5F3EF` on entry, sign-in and admin.
+- Three grounds by space: owner beige `#F5E7D6`, sitter sage `#E3EEE9`, neutral `#F2F2F2` on sign-in and admin, ivory on the welcome page. White surfaces everywhere.
 - Deep teal `#0B4B46` is the only action colour and every action is a pill.
-- Terracotta `#A84F32` is the rail's grammar (knot, progress) and the ending action; never a selection or a link on its own.
-- Counts and badges are ink; selection is an ink outline plus `aria-current` / `aria-pressed`.
+- Golden amber is light, never text; red is for danger and endings, and is held to confirm.
+- Counts are black; a selection is teal plus `aria-current` / `aria-pressed`.
+- Icons are the supplied pack's own files, generated and locked (`npm run check:icons`).
 - Readex Pro Variable, self-hosted, one family for both scripts; a bold/light split display on the entry only.
 - Persuade (entry) gets the picture, the paw wallpaper and editorial chapters; Operate screens get only the rail.
 - Provenance bylines instead of badges; demo notices at full weight; no read receipts.
 
 ## Colors
 
-One deep teal to press, terracotta for the rail and for endings, ink for
-counts and selections, and a ground that tells the person which space they
-are in. All values are HSL triplets in `src/index.css`; the frontmatter gives
-their hex.
-
-### Primary
-- **Deep Teal** (`primary`): the one action colour. Filled pills, the 56px
-  journey arrows on the entry, radio and check fills, the active label of a
-  tab or segment, focus rings (`--ring`), the caret, chosen review stars,
-  map clusters and selected map markers. White on it 9.96:1; on the grounds
-  8.2:1 owner, 8.4:1 sitter, 9.0:1 paper.
-- **Pressed Teal** (`primary-hover`): hover and pressed fill.
-- **Selected Tint** (`primary-soft`; owner `#D6E9E2`, sitter `#D2E8E0`): the
-  capsule under the current tab or segment, the chosen chip, `--accent`
-  (menu highlight), my message bubble, interface icon tiles, the desktop
-  wordmark when Accueil is the current place.
-- **On-Teal Text** (`primary-on-deep`): secondary text on a teal field (7.6:1).
-  `primary-deep` is only an alias of `primary`.
-
-### Secondary: terracotta
-- **Terracotta** (`brand`, exact triplet `14.75 54.1% 42.7%`): 5.5:1 on white,
-  4.5:1 on owner beige, 4.6:1 on sitter sage. Carries:
-  - **The rail** (`--thread`, an alias of `--brand`): its reached segments
-    (3px, round caps) and its done and current knots.
-  - **People and restrictions**: monogram tiles (`brand-soft` ground,
-    terracotta initials), the profile's limits, the
-    hatching of declared-unavailable days (`.calendar-unavailable`).
-  - **The ending action**: the trigger is terracotta text on a ghost pill
-    (`ENDING_ACTION`, `brand-soft` on hover); the commit inside its
-    confirmation dialog is the filled `ending` pill (`brand`, hover
-    **Pressed Terracotta** `brand-hover`, white on it 7.3:1).
-- **Terracotta Tint** (`brand-soft`): monogram tiles, ending hover, the
-  unavailable-day ground.
-- **Rail Locked** (`rail-locked`, `#5F6E69`): the ring of an upcoming or
-  locked knot. Stroke only (4.4 to 5.4:1 on the grounds, Gate B measurement).
-- **Sand** (`sand`): pending and open statuses beside their icons, the
-  simulated-review notice, the animal-art ground. **Sky** (`sky`): defined,
-  no call site found.
-
-### Neutral: the three grounds
-`SpaceTheme` sets `html[data-space]` from the route and the active space
-(`themeSpaceFor`, `src/data/workspace.ts`). Only `--background`, `--card`,
-`--popover`, `--secondary(-hover)`, `--muted`, `--border`, `--shadow`,
-`--primary-soft` and `--input-edge` change.
-
-| Space | Ground | Surface (`card`) | Hairline | Control edge | Where |
-|---|---|---|---|---|---|
-| neutral | paper `#F5F3EF` | white | `#E2DFD9` | `#8A8478` | `/welcome`, `/start`, `/register`, `/login`, `/auth`, `/admin/*` |
-| owner | beige `#F5E7D6` | cream `#FFF9F2` | `#E4D3BF` | `#8C7A63` | the owner space, and shared screens while it is active |
-| sitter | sage `#E3EEE9` | `#F7FBF9` | `#D0DDD6` | `#6F857B` | the sitter space, and shared screens while it is active |
-
-`owner` / `owner-surface` and `sitter` / `sitter-surface` are addressable
-directly for the one surface that paints both: the entry's two chapters.
-
-- **Ink** (`--foreground`): all primary text (15.6:1 on paper), every count
-  badge, and the selection outline (`--select-outline`, an alias of ink).
-- **Secondary Text** (`muted-foreground`): 5.5:1 or better on every ground.
-- **Quiet Fill** (`secondary` / `secondary-hover`): secondary and ghost hovers,
-  the List/Map track, the current rail step's tint, the
-  ended statuses, drafts, the full DemoNotice's icon tile.
-- **Muted** (`muted`): inset tiles and the other person's bubble.
-- **Hairline** (`border`): decorative separation between open sections and
-  inside cards; never the only edge of a control.
-- **Control Edge** (`--input-edge`, read by `--input`): the boundary of
-  inputs, unselected chips, outline pills and the unreached rail
-  segment; at least 3:1 on its own ground and surface in each space.
-- **Track** (`track`): progress, slider, switch-off, sheet handle.
-- **Shadow tint** (`--shadow`): ink on neutral, a warm brown on owner, a deep
-  green on sitter. Never black.
-
-### On the cards
-**Star** (`star`): a rating's star, always beside its figure. **Card Ink**
-(`card-ink`) and **Deep Shadow** (`shadow-deep`, at 5 to 7 %): the text and the
-shadow of the loop's cards. **Confirm Halo** (`confirm-halo`): the ring around
-a confirmation's tick.
-
-### Status
-`success`, `warning`, `destructive` and `info` each pair with white text at
-5.6:1 or better. Destructive red is for danger, error and destruction only.
+Twenty-seven colours since ETHALA 2.0 (Color Palette 2.0). Their roles, the
+grounds and the rules are in
+[docs/ETHALA-2.0-DESIGN-SYSTEM.md](docs/ETHALA-2.0-DESIGN-SYSTEM.md);
+`npm run check:palette` keeps any other colour out of `src/`. Where a later
+section still names terracotta, cream surfaces or ink outlines, that file wins.
 
 ### Named Rules
 **The One Action Colour Rule.** Deep teal is the only colour that means "press
-this", and it is always a pill.
+this": actions, links, selection and focus.
 
-**The Knot Is Not A Signal Rule.** Terracotta knots and segments are
-decorative (`aria-hidden`). A knot is never the only cue: the
-selection carries its ink outline and ARIA state, the step carries its words.
-Terracotta never marks a selection alone and is never a link.
+**The Amber Is Light Rule.** Golden amber fills a star, an underline or a dot.
+It is never text (words are Dark Amber) and never the only cue.
 
-**The Ending Rule.** An action that ends something (cancel, withdraw, refuse,
-suspend) opens a confirmation; the trigger is terracotta text on a ghost pill,
-the commit is the filled terracotta `ending` pill. Never red, never a page's
-primary.
+**The Ending Rule.** An action that ends something opens a confirmation, and
+the red button inside it is held, not pressed.
 
-**The Ink Count Rule.** A count is not an action: tab, segment, filter and
-animal-card counts are ink pills with light text (`bg-foreground
-text-background`), spoken in words in the control's accessible name.
+**The Two Greys Rule.** `#525252` reads on every ground. `#6B6B6B` is for
+white surfaces only.
+
+**The Disabled Rule.** A disabled control has its own two greys. Lowering an
+opacity is not a state.
 
 **The Ground Tells The Space Rule.** Components never branch on the space;
-`html[data-space]` swaps the ground tokens.
-
-**The Two Accents Rule.** CSS `--accent` is shadcn's neutral highlight
-(aliased to `primary-soft`); terracotta lives on `--brand` and `--thread`.
+`html[data-space]` swaps the ground and nothing else.
 
 ## Typography
 

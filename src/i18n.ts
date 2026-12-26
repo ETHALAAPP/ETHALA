@@ -1,12 +1,28 @@
-import i18n from "i18next";
+import i18n, { type BackendModule } from "i18next";
 import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 
-import en from "./locales/en.json";
-import fr from "./locales/fr.json";
-import ar from "./locales/ar.json";
-
-const resources = { en: { translation: en }, fr: { translation: fr }, ar: { translation: ar } } as const;
+/* One language travels with the visit, not three: the words are a file of
+   their own, fetched for the language in use and again only when another is
+   chosen. The page is drawn once they are there (`ready`, main.tsx), so a raw
+   key is never on screen; a change of language keeps the current words until
+   the new ones have come. The three files say the same things
+   (`npm run check:locales`), so no language falls back on another. */
+const FILES = {
+  en: () => import("./locales/en.json"),
+  fr: () => import("./locales/fr.json"),
+  ar: () => import("./locales/ar.json"),
+} as const;
+const fromFiles: BackendModule = {
+  type: "backend",
+  init() {},
+  read(language, _namespace, done) {
+    FILES[language as AppLocale]().then(
+      (file) => done(null, file.default),
+      (error) => done(error as Error, null),
+    );
+  },
+};
 
 export const SUPPORTED_LOCALES = ["en", "fr", "ar"] as const;
 export type AppLocale = typeof SUPPORTED_LOCALES[number];
@@ -99,12 +115,16 @@ function updateDir(lng: string) {
 
 adoptLegacyChoice();
 
-i18n
+export const ready = i18n
+  .use(fromFiles)
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    resources,
-    fallbackLng: "en",
+    /* English for a device in none of the three languages; nothing more to
+       fetch for the others. */
+    fallbackLng: (code: string) => (isAppLocale(code?.split("-")[0]) ? [] : ["en"]),
+    load: "languageOnly",
+    react: { useSuspense: false },
     supportedLngs: SUPPORTED_LOCALES as unknown as string[],
     interpolation: {
       escapeValue: false,

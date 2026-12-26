@@ -1,9 +1,9 @@
 import { useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate } from "react-router-dom";
 
+import { Magnifyingglass } from "@/components/icons/symbols";
 import PlaceField from "@/components/explore/PlaceField";
 import FlowScreen from "@/components/shared/FlowScreen";
 import InfoTip from "@/components/shared/InfoTip";
@@ -96,7 +96,7 @@ export default function NeedLocation() {
         action={<Button className={flow.panel ? "sm:order-last sm:ms-auto" : undefined} type="submit" form={FORM_ID} data-ready={!problem} size="lg">{t("common.continue")}</Button>}
         /* The next step already offers to publish as well as to look: only the
            shortcut that skips it stands beside « Continuer ». */
-        secondaryAction={flow.intent !== "publish" && <Button type="button" variant="surface" size="lg" onClick={() => submit("search")}><Search aria-hidden="true" />{t("needFlow.care.see")}</Button>}
+        secondaryAction={flow.intent !== "publish" && <Button type="button" variant="surface" size="lg" onClick={() => submit("search")}><Magnifyingglass aria-hidden="true" />{t("needFlow.care.see")}</Button>}
       >
         <form id={FORM_ID} noValidate className="space-y-6" onSubmit={(event) => { event.preventDefault(); submit("continue"); }}>
           <PlaceField

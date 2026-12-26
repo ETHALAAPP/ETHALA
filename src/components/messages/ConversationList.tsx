@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigationType } from "react-router-dom";
-import { Camera, ClipboardList, FileText, Search, X } from "lucide-react";
+import { Camera, ClipboardList, FileText, Pin, PinOff } from "lucide-react";
 
 import {
   foldText,
@@ -15,7 +15,11 @@ import {
   type ConversationMessage,
   type ConversationSide,
 } from "@/data/conversations";
+import { Magnifyingglass, Xmark } from "@/components/icons/symbols";
+import { SaveFeedback } from "@/components/shared/SaveFeedback";
+import SwipeRow from "@/components/shared/SwipeRow";
 import { MESSAGES_PATH } from "@/data/navigation";
+import { useAction } from "@/hooks/use-action";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useDemo } from "@/state/demo/context";
 import { DualAvatar, otherParty, shortWhen, topicOf, useTopicLine } from "./people";
@@ -106,6 +110,17 @@ export default function ConversationList({
     return { pinned: split.pinned.map((c) => byId.get(c.id)!), recent: split.recent.map((c) => byId.get(c.id)!) };
   }, [rows, side]);
 
+  /* The gesture for what « Épingler la conversation » does in its hub. */
+  const pinning = useAction();
+  const swipe = ({ conversation }: Row) => {
+    const isPinned = Boolean(conversation.pinned[side]);
+    return {
+      label: isPinned ? t("messenger.pins.unpin") : t("messenger.pins.pin"),
+      icon: isPinned ? PinOff : Pin,
+      onAction: () => void pinning.run({ type: "pinConversation", id: conversation.id, side, at: isPinned ? null : new Date().toISOString() }),
+    };
+  };
+
   const linkProps = (id: string, extra = "") => ({
     to: `/messages/${id}${extra}`,
     "data-conversation": id,
@@ -124,6 +139,7 @@ export default function ConversationList({
       </div>
 
       <div className={rail ? "min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-4" : undefined}>
+        <SaveFeedback className="mb-2" save={pinning.save} onRetry={pinning.retry} />
         {found ? (
           <SearchResults found={found} query={q} side={side} selected={selected} linkProps={linkProps} />
         ) : (
@@ -135,7 +151,9 @@ export default function ConversationList({
                   <ul role="list" className="grid grid-cols-1 gap-0.5">
                     {pinned.map((row) => (
                       <li key={row.conversation.id}>
-                        <ConversationRow row={row} side={side} current={row.conversation.id === selected} compact linkProps={linkProps(row.conversation.id)} />
+                        <SwipeRow action={swipe(row)}>
+                          <ConversationRow row={row} side={side} current={row.conversation.id === selected} compact linkProps={linkProps(row.conversation.id)} />
+                        </SwipeRow>
                       </li>
                     ))}
                   </ul>
@@ -163,7 +181,9 @@ export default function ConversationList({
                 <ul role="list" className={rail ? "grid grid-cols-1 gap-0.5" : "-mx-2 grid grid-cols-1 gap-0.5"}>
                   {recent.map((row) => (
                     <li key={row.conversation.id}>
-                      <ConversationRow row={row} side={side} current={row.conversation.id === selected} linkProps={linkProps(row.conversation.id)} />
+                      <SwipeRow action={swipe(row)}>
+                        <ConversationRow row={row} side={side} current={row.conversation.id === selected} linkProps={linkProps(row.conversation.id)} />
+                      </SwipeRow>
                     </li>
                   ))}
                 </ul>
@@ -180,7 +200,7 @@ function GlobalSearch({ value, onChange }: { value: string; onChange: (v: string
   const { t } = useTranslation();
   return (
     <div role="search" className="relative">
-      <Search aria-hidden="true" className="pointer-events-none absolute start-3.5 top-1/2 size-[1.125rem] -translate-y-1/2 text-muted-foreground" />
+      <Magnifyingglass aria-hidden="true" className="pointer-events-none absolute start-3.5 top-1/2 size-[1.125rem] -translate-y-1/2 text-muted-foreground" />
       <input
         type="search"
         value={value}
@@ -193,16 +213,16 @@ function GlobalSearch({ value, onChange }: { value: string; onChange: (v: string
         }}
         aria-label={t("messenger.search.label")}
         placeholder={t("messenger.search.placeholder")}
-        className="h-11 w-full rounded-full bg-secondary/80 pe-11 ps-10 text-[1rem] text-foreground shadow-[inset_0_0_0_1px_hsl(var(--border)/0.6)] outline-none transition-shadow placeholder:text-muted-foreground focus-visible:shadow-[inset_0_0_0_1.5px_hsl(var(--primary)),0_0_0_3px_hsl(var(--ring)/0.35)] [&::-webkit-search-cancel-button]:hidden"
+        className="h-11 w-full rounded-full bg-card pe-11 ps-10 text-[1rem] text-foreground shadow-[inset_0_0_0_1px_hsl(var(--border)/0.6)] outline-none transition-shadow placeholder:text-tertiary focus-visible:shadow-[inset_0_0_0_1.5px_hsl(var(--primary)),0_0_0_3px_hsl(var(--ring)/0.35)] [&::-webkit-search-cancel-button]:hidden"
       />
       {value && (
         <button
           type="button"
           onClick={() => onChange("")}
           aria-label={t("messenger.search.clear")}
-          className="absolute end-1 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground"
+          className="absolute end-0 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground"
         >
-          <X className="size-4" aria-hidden="true" />
+          <Xmark className="size-4" aria-hidden="true" />
         </button>
       )}
     </div>

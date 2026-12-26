@@ -152,7 +152,7 @@ function SlotPicker({
                     <Specimen specimen={s} className="rounded-xl" />
                     {/* Selection is not only a ring: focus draws one too. */}
                     {selected && (
-                      <span className="absolute end-1 top-1 flex size-6 items-center justify-center rounded-full bg-foreground text-background shadow-card">
+                      <span className="absolute end-1 top-1 flex size-6 items-center justify-center rounded-full bg-foreground text-card shadow-card">
                         <Check className="size-4" aria-hidden="true" />
                       </span>
                     )}
@@ -288,7 +288,7 @@ export default function ApplyDocuments() {
 
           <div aria-live="polite" className="space-y-2">
             {missing.length === 0 && <p className="text-base font-medium text-foreground">{t("admission.identity.complete")}</p>}
-            {expired && <p className="text-base text-brand">{t("admission.identity.expiredWarning")}</p>}
+            {expired && <p className="text-base text-warning">{t("admission.identity.expiredWarning")}</p>}
           </div>
 
           <p className="text-sm text-muted-foreground">{t("admission.identity.photoSeparate")}</p>

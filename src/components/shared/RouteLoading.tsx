@@ -29,7 +29,7 @@ function BookingSkeleton({ profile }: { profile: boolean }) {
   return profile ? (
     <div className="container pt-1 md:pt-3">
       <div className="booking-layout">
-        <div className="-mx-4 min-h-dvh space-y-8 rounded-[2rem] bg-background px-5 pt-7 shadow-raised sm:mx-0 md:px-10 md:pt-10">
+        <div className="-mx-4 min-h-dvh space-y-8 rounded-[2rem] bg-card px-5 pt-7 shadow-raised sm:mx-0 md:px-10 md:pt-10">
           {identity}
           <Skeleton className="h-5 w-5/6" />
           <div className="space-y-4 border-t border-border pt-8">

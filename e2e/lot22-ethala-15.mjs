@@ -4,7 +4,7 @@
    list; the selection and the scroll come back after a profile and Back.
    Section 8 covers the sitter space (increment 4); section 9 the admin demo (increment 5);
    section 10 the cross-role screens (increment 6: D05, D06, D17, OWN-014, 016, 017, 018). */
-import { evaluateAnswers, ACCOUNT, BASE, check, clean, done, isoIn, open, seedState, storedState } from "./lib.mjs";
+import { evaluateAnswers, ACCOUNT, BASE, check, clean, done, isoIn, open, seedState, storedState, filterGroup } from "./lib.mjs";
 
 const owner = () => seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false } });
 const carts = (page) => page.locator("[data-pin]:not([aria-hidden]), [data-pin-group]");
@@ -92,8 +92,9 @@ const pressedCarts = (page) => page.locator("[data-pin]:not([aria-hidden])[aria-
 
   /* Criteria that no longer hold the sitter clear the selection. */
   await page.getByRole("button", { name: /^Filters/ }).click();
-  await page.getByRole("dialog").getByRole("radio", { name: "Cat", exact: true }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Show results" }).click();
+  /* Updated in ETHALA 2.0: each criterion is folded under its name. */
+  await (await filterGroup(page, "Animal")).getByRole("radio", { name: "Cat", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /^Show \d+ result/ }).click();
   await page.waitForURL(/species=cat/);
   const stillThere = (await page.locator(`[data-row-id="${id}"]`).count()) > 0;
   check("criteria change: the selection stays only while it is a result", (await pressedRows(page).count()) === (stillThere ? 1 : 0));
@@ -698,7 +699,7 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
   {
     const { page, context } = await open({ viewport: { width: 1440, height: 900 }, lang: "ar", state: owner() });
     await page.goto(`${BASE}/?view=explore`);
-    await page.locator("main").getByRole("button").filter({ has: page.locator("svg.lucide-sliders-horizontal") }).first().click();
+    await page.locator("main").getByRole("button").filter({ has: page.locator('[data-symbol="slider.horizontal.3"]') }).first().click();
     await page.getByRole("dialog").waitFor();
     await page.waitForTimeout(400);
     const box = await panelBox(page);

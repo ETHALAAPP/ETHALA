@@ -91,11 +91,11 @@ export function CareStrip({
             {topic.dates && (
               <>
                 <CalendarDays className="size-3 shrink-0" aria-hidden="true" />
-                <bdi>{formatDateRange(topic.dates, lng)}</bdi>
-                <span aria-hidden="true"> · </span>
+                <bdi className="truncate">{formatDateRange(topic.dates, lng)}</bdi>
+                <span aria-hidden="true" className="max-sm:hidden"> · </span>
               </>
             )}
-            {t("messages.thread.contextNote")}
+            <span className={cn("truncate", topic.dates && "max-sm:sr-only")}>{t("messages.thread.contextNote")}</span>
           </p>
         </div>
         {canAssociate && <AssociateButton onClick={onAssociate} />}
@@ -120,10 +120,13 @@ function AssociateButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
+      aria-label={t("messenger.care.associate")}
       className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-card px-3.5 text-sm font-semibold text-foreground shadow-[inset_0_0_0_1px_hsl(var(--border))] hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <Link2 className="size-4" aria-hidden="true" />
-      {t("messenger.care.associate")}
+      {/* On a phone the animal and the dates come first: one word is enough. */}
+      <span className="sm:hidden">{t("messenger.care.associateShort")}</span>
+      <span className="max-sm:hidden">{t("messenger.care.associate")}</span>
     </button>
   );
 }

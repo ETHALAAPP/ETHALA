@@ -6,7 +6,8 @@ for (const [width, lang, reducedMotion] of [[1318, "fr", "no-preference"], [390,
   page.setDefaultTimeout(5000);
   await page.goto(BASE + "/messages/to/yasmine-t");
   const link = page.locator('a[href="/sitters/yasmine-t"]');
-  const back = page.locator("header button:has(.lucide-arrow-left)");
+  /* Updated in ETHALA 2.0: the icon is the supplied pack's symbol. */
+  const back = page.locator('header button:has([data-symbol="chevron.backward"])');
   const thread = page.locator("textarea").last();
   await link.waitFor();
   await thread.fill("Bonjour Yasmine");

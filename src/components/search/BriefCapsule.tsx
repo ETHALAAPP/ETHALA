@@ -1,8 +1,7 @@
-import { PawOutline } from "@/components/icons/ethala-icons";
-import { SlidersHorizontal } from "lucide-react";
 import { Link, type To } from "react-router-dom";
 import { useId } from "react";
 
+import { Pawprint, SliderHorizontal3 } from "@/components/icons/symbols";
 import { AnimalPortrait } from "@/components/illustrations/animals";
 import type { PetCategory } from "@/data/types";
 import { cn } from "@/lib/utils";
@@ -60,8 +59,8 @@ export default function BriefCapsule({
       {species ? (
         <AnimalPortrait species={species} className="size-11 shrink-0 rounded-[16%]" />
       ) : (
-        <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-[16%] bg-brand-soft text-brand">
-          <PawOutline className="size-5" />
+        <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-[16%] bg-primary-soft text-primary">
+          <Pawprint className="size-5" />
         </span>
       )}
       <span id={`${id}-summary`} className="min-w-0 flex-1 text-start">
@@ -86,7 +85,7 @@ export default function BriefCapsule({
         aria-hidden="true"
         className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-secondary px-3.5 text-sm font-semibold text-secondary-foreground transition-colors group-hover:bg-secondary-hover"
       >
-        <SlidersHorizontal className="size-4" />
+        <SliderHorizontal3 className="size-4" />
         <span className="hidden min-[360px]:inline">{actionText}</span>
         {count > 0 && (
           <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">

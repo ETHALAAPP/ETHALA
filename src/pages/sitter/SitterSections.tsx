@@ -1,10 +1,11 @@
+import { Xmark } from "@/components/icons/symbols";
 import { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Navigate } from "react-router-dom";
 import type { ReactNode } from "react";
-import { Plus, X } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import { Chip, ChipGroup } from "@/components/shared/Chip";
 import DeclaredField from "@/components/shared/DeclaredField";
@@ -479,7 +480,7 @@ export function SectionProfessional() {
                   aria-label={t("sitterProfessional.trainingRemove", { name: line })}
                   onClick={() => setTrainings((list) => list.filter((_, index) => index !== i))}
                 >
-                  <X className="size-4" aria-hidden="true" />
+                  <Xmark className="size-4" aria-hidden="true" />
                 </Button>
               </li>
             ))}

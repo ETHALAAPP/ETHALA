@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { ArrowRight, PencilLine, X } from "lucide-react";
 
 import {
   AlertDialog,
@@ -13,6 +12,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { ChevronForward, SquareAndPencil, Xmark } from "@/components/icons/symbols";
 import { Button } from "@/components/ui/button";
 import type { Draft } from "./use-drafts";
 
@@ -55,7 +55,7 @@ function DraftRow({ to, title, body, discardLabel, onDiscard }: Omit<Draft, "key
   return (
     /* Dashed and neutral (ETHALA 1.5, OWN-013): an unfinished thing, not a
        request with a status. */
-    <li className="flex items-center gap-1 rounded-[1.375rem] border-[1.5px] border-dashed border-[hsl(var(--input-edge))] p-1.5">
+    <li className="flex items-center gap-1 rounded-[1.375rem] border-[1.5px] border-dashed border-[hsl(var(--input))] p-1.5">
       <Link
         to={to}
         state={to.startsWith("/sitters/") ? { fromRequestDraft: true } : undefined}
@@ -63,7 +63,7 @@ function DraftRow({ to, title, body, discardLabel, onDiscard }: Omit<Draft, "key
       >
         {/* Neutral, never a status colour: nothing has been sent. */}
         <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
-          <PencilLine className="size-5" />
+          <SquareAndPencil className="size-5" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-semibold text-foreground">{title}</span>
@@ -71,12 +71,12 @@ function DraftRow({ to, title, body, discardLabel, onDiscard }: Omit<Draft, "key
             {t("drafts.badge")} · {body}
           </span>
         </span>
-        <ArrowRight className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
+        <ChevronForward className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
       </Link>
       <AlertDialog>
         <AlertDialogTrigger asChild>
           <Button type="button" variant="destructiveGhost" size="icon" className="shrink-0">
-            <X className="size-5" aria-hidden="true" />
+            <Xmark className="size-5" aria-hidden="true" />
             <span className="sr-only">{discardLabel}</span>
           </Button>
         </AlertDialogTrigger>

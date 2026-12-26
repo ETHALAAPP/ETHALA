@@ -1,5 +1,6 @@
-import { Bell, FileText, Languages, LifeBuoy, LockKeyhole, MapPin, ShieldCheck, UserCog } from "lucide-react";
+import { Languages } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { Bell, Lock, Mappin, PersonCropRectangle, QuestionmarkCircle, Scroll, Shield } from "@/components/icons/symbols";
 
 export type SettingsSectionId =
   | "security"
@@ -19,9 +20,9 @@ export const SETTINGS_GROUPS: readonly { id: SettingsGroupId; sections: readonly
   {
     id: "account",
     sections: [
-      { id: "security", icon: ShieldCheck },
-      { id: "privacy", icon: LockKeyhole },
-      { id: "account", icon: UserCog },
+      { id: "security", icon: Shield },
+      { id: "privacy", icon: Lock },
+      { id: "account", icon: PersonCropRectangle },
     ],
   },
   {
@@ -29,14 +30,14 @@ export const SETTINGS_GROUPS: readonly { id: SettingsGroupId; sections: readonly
     sections: [
       { id: "notifications", icon: Bell },
       { id: "preferences", icon: Languages },
-      { id: "location", icon: MapPin },
+      { id: "location", icon: Mappin },
     ],
   },
   {
     id: "support",
     sections: [
-      { id: "help", icon: LifeBuoy },
-      { id: "legal", icon: FileText },
+      { id: "help", icon: QuestionmarkCircle },
+      { id: "legal", icon: Scroll },
     ],
   },
 ];

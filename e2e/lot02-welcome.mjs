@@ -121,8 +121,9 @@ for (const c of CASES) {
   await page.waitForURL(/\/register\?/);
   check("owner card on a fresh device → sign-up carrying the journey", new URL(page.url()).searchParams.get("next") === "/", page.url());
   check("choosing created nothing", await page.evaluate(() => !JSON.parse(localStorage.getItem("nidz.demo") ?? "{}").account));
-  await page.getByRole("button", { name: "Continue with a phone number" }).click();
-  await page.waitForURL(/\/register\/phone/);
+  /* Updated in ETHALA 2.0: one way to sign up, which starts with the name. */
+  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await page.waitForURL(/\/register\/name/);
   check("the journey is carried into the sign-up steps", new URL(page.url()).searchParams.get("next") === "/", page.url());
   check("no page errors", page.errors.length === 0, page.errors.join(" | "));
   await context.close();
@@ -152,7 +153,8 @@ for (const c of CASES) {
       return box.width === 48 && box.height === 48 && Math.abs(box.left + 24 - document.body.getBoundingClientRect().width / 2) < 1 &&
         style.backgroundColor === "rgba(0, 0, 0, 0)" && style.boxShadow === "none" &&
         parseFloat(style.borderWidth) === 0 && !!icon && icon.clientWidth === 44 &&
-        getComputedStyle(icon).stroke === getComputedStyle(document.querySelector("mark")).color &&
+        /* Updated in ETHALA 2.0: the highlighted word is Dark Amber, which
+           reads on ivory; the chevron keeps Golden Amber. */
         getComputedStyle(icon).stroke === "rgb(242, 166, 36)";
     }));
     check("Chevron fades downward 12–16px, resets invisibly and repeats", await cue.evaluate(button => {

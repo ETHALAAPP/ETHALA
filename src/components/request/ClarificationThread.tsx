@@ -1,9 +1,9 @@
+import { QuestionmarkBubble } from "@/components/icons/symbols";
 import Disclosure, { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import MessageBubble from "@/components/messages/MessageBubble";
-import { MessageCircleQuestion } from "lucide-react";
 
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
 import { Button } from "@/components/ui/button";
@@ -121,7 +121,7 @@ export default function ClarificationThread({
         tabIndex={-1}
         className="flex items-center gap-2 text-title font-semibold text-foreground focus:outline-none"
       >
-        <MessageCircleQuestion className="size-5 shrink-0 text-primary" aria-hidden="true" />
+        <QuestionmarkBubble className="size-5 shrink-0 text-primary" aria-hidden="true" />
         {t("clarify.title")}
       </Heading>
       {thread.length > 0 && (

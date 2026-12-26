@@ -1,8 +1,9 @@
 import { lazy, Suspense, type ReactNode } from "react";
-import { ArrowRight, Minus, Pencil, Plus } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
+import { ChevronForward, Pencil } from "@/components/icons/symbols";
 import AnimalPicture from "@/components/illustrations/AnimalPicture";
 import SheetCompletion from "@/components/health/SheetCompletion";
 import RequestFields from "@/components/request/RequestFields";
@@ -92,7 +93,7 @@ export default function BookingPanel({ booking, summary }: { booking: ProfileBoo
         {!booking.open ? summary : receipt ? (
           <div className="page-in space-y-5 p-5 sm:p-6" data-step-motion="advance">
             <div className="text-center">
-              {!receipt.duplicate && <SuccessMark />}
+              {!receipt.duplicate && <SuccessMark sent />}
               <h2 data-panel-heading="" tabIndex={-1} id="request-panel-title" className="mt-3 text-title font-semibold outline-none">
                 {t(receipt.duplicate ? "booking.duplicate" : "booking.saved")}
               </h2>
@@ -113,7 +114,7 @@ export default function BookingPanel({ booking, summary }: { booking: ProfileBoo
             </div>
             <div data-stack-group="" className="relative mx-5 border-t border-border pt-4 sm:mx-6">
               {(booking.locked || booking.blockedReason === "booking.login") && (
-                <p role="status" className="mb-3 text-sm font-medium text-brand">
+                <p role="status" className="mb-3 text-sm font-medium text-warning">
                   {t(booking.blockedReason)}
                 </p>
               )}
@@ -149,11 +150,11 @@ export default function BookingPanel({ booking, summary }: { booking: ProfileBoo
                   <Button data-continue="" type={current === 0 ? "submit" : "button"} size="lg" className="min-w-0 flex-1"
                     form={current === 0 ? "booking-when" : undefined}
                     onClick={current === 1 ? booking.advance : undefined} disabled={!nextEnabled}>
-                    {t("common.continue")}<ArrowRight aria-hidden="true" className="rtl:rotate-180" />
+                    {t("common.continue")}<ChevronForward aria-hidden="true" className="rtl:rotate-180" />
                   </Button>
                 )}
                 {current === 2 && (
-                  <Button data-send="" type="button" size="lg" className="min-w-0 flex-1" disabled={!preview} onClick={send}>
+                  <Button data-send="" type="button" magnetic size="lg" className="min-w-0 flex-1" disabled={!preview} onClick={send}>
                     {t("request.review.send")}
                   </Button>
                 )}

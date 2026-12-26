@@ -1,6 +1,6 @@
-import { Lock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { Lock } from "@/components/icons/symbols";
 import { careAccess, privateCareFor } from "@/data/care-access";
 import type { CareCompletion } from "@/data/care-completion";
 import type { DateRange } from "@/data/types";

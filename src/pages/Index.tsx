@@ -1,9 +1,11 @@
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
+import { ProgressiveImage } from "@/components/shared/ProgressiveImage";
+import { PREVIEW } from "@/assets/previews";
+import { LocationNorthLine, Pawprint } from "@/components/icons/symbols";
 import { bookingOrigin } from "@/data/booking-animal";
-import { Compass, Plus } from "lucide-react";
-import { PawOutline } from "@/components/icons/ethala-icons";
+import { Plus } from "lucide-react";
 
 import OwnerExplore from "@/components/explore/OwnerExplore";
 import animalsArt from "@/assets/illustrations/home/animals-group.webp";
@@ -69,7 +71,7 @@ export default function Index() {
             label={t("nav.home")}
             value={view}
             onChange={setView}
-            items={HOME_VIEWS.map((key) => ({ key, label: t(`home.views.${key}`), icon: key === "animals" ? PawOutline : Compass }))}
+            items={HOME_VIEWS.map((key) => ({ key, label: t(`home.views.${key}`), icon: key === "animals" ? Pawprint : LocationNorthLine }))}
           />
         </div>
         <SegmentPanel idPrefix="home" activeKey={view}>
@@ -93,11 +95,11 @@ function MyAnimals({ pets }: { pets: Pet[] }) {
           animals on the left, the words and the action on the right — on the
           zellige ground itself, no card around them (animal-stack.css). */}
       <div className="animal-hero">
-        <img src={animalsArt} alt="" width={1100} height={826} draggable={false} decoding="async" className="animal-hero-art" />
+        <ProgressiveImage preview={PREVIEW.animals} src={animalsArt} alt="" width={1100} height={826} draggable={false} decoding="async" className="animal-hero-art" />
         <div className="animal-hero-copy">
           <h2 className="animal-hero-title font-semibold text-foreground">{t("home.animals.emptyTitle")}</h2>
           <p className="animal-hero-body mt-2 text-muted-foreground">{t("home.animals.emptyBody")}</p>
-          <Button asChild size="lg" className="mt-6">
+          <Button asChild magnetic size="lg" className="mt-6">
             <Link to="/?panel=add" preventScrollReset>
               <Plus aria-hidden="true" />
               {t("home.animals.add")}
