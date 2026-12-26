@@ -192,7 +192,8 @@ check("the application is sent, as version 1", st.sitter.application.status === 
 check("the version sent carries the assessed attempt", st.sitter.application.snapshots[0].assessment?.id === st.sitter.application.quiz[0].id);
 await page.goto(`${BASE}/sitter/profile`);
 t = await text(page);
-check("the sitter sees Pending and no promised time", t.includes("Pending") && !/within \d+|\d+ (hours|days)/i.test(t));
+/* Updated in ETHALA 2.0: the state is the panel's title, said once. */
+check("the sitter sees it is sent and under review, and no promised time", t.includes("Application sent") && t.includes("The ETHALA team is reviewing it") && !/within \d+|\d+ (hours|days)/i.test(t));
 
 /* Personal details can be completed while the submitted application is under review. */
 await page.goto(`${BASE}/sitter/apply/identity`);

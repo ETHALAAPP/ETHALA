@@ -88,7 +88,7 @@ const mapZoom = (page) => page.evaluate(() => {
   /* Updated in ETHALA 2.0: the steps are panels of Mes animaux, and what was
      just published is shown in the Sent tab. */
   await page.waitForURL(/panel=care/);
-  await button(page, "Publish my request").click();
+  await button(page, "Continue").click();
   await page.waitForURL(/panel=publish/);
   /* Updated: the step that publishes shows the exact point the owner gave. */
   check("the preview says the place is the precise point given", await page.getByText(/Precise location/).first().isVisible() && await page.getByText(/exact point you chose to share/i).isVisible() && await page.getByText(/approximate area/i).count() === 0);

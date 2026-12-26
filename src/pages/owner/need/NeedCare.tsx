@@ -34,9 +34,9 @@ const SCOPE = "need-care";
  *
  *   Voir les pet-sitters   the results, nearest first, for this animal,
  *                          place, service and period;
- *   Publier ma demande     a confirmation screen first (nothing is published
- *                          from here), then the request goes to the feed of
- *                          nearby sitters, who propose.
+ *   Continuer              towards the confirmation screen, whose action is
+ *                          the only one called « Publier »: nothing is
+ *                          published from here.
  *
  * Only the services that make sense for this animal are offered (a walk is a
  * dog's; an aquarium is looked after at home). A walk is one day, so its end

@@ -130,7 +130,8 @@ try {
           await go();
           await panel.getByText("Garde chez le pet-sitter", {exact:true}).first().click();
           await pickDates(panel, ...[4, 5].map(d => new Date(Date.now()+86400000*d).toISOString().slice(0,10)));
-          await panel.getByRole("button", {name:"Publier ma demande"}).click();
+          /* Updated in ETHALA 2.0: only the step that publishes says so. */
+          await go();
           await page.waitForURL("**panel=publish**");
           /* Updated in the UX harmonisation: the step that publishes says so. */
           await completeCareDetails(page);

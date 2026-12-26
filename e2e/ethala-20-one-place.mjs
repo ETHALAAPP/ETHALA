@@ -104,8 +104,8 @@ for (const [width, lang] of [[1440, "fr"], [390, "ar"]]) {
   await second.page.locator('a[href*="panel=care"]').first().click();
   await second.page.waitForURL(/panel=care/);
   check("the draft resumes to publish, as it was started", query(second.page).get("intent") === "publish" && query(second.page).get("animal") === "rex");
-  await second.page.locator("[data-animal-profile]").getByRole("button", { name: "Publier ma demande" }).waitFor();
-  check("its one action publishes", true);
+  await second.page.locator("[data-animal-profile]").getByRole("button", { name: "Continuer", exact: true }).waitFor();
+  check("its one action goes on: only the last step says « Publier »", (await second.page.getByRole("button", { name: "Publier ma demande" }).count()) === 0);
   await second.context.close();
 }
 

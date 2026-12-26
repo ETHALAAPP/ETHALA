@@ -20,9 +20,11 @@ for (const intent of ["search", "publish"]) {
     }
     const labels = await actions.innerText();
     /* Updated in the UX harmonisation: on the location step « Publier ma
-       demande » did what « Continuer » does, so only « Continuer » is left. */
+       demande » did what « Continuer » does, so only « Continuer » is left.
+       Updated in ETHALA 2.0: the care step too; one step publishes, the last,
+       and it alone says so. */
     check(intent + step, labels.includes("Voir les pet-sitters") === (intent === "search")
-      && labels.includes("Publier ma demande") === (intent === "publish" && step === "care"));
+      && !labels.includes("Publier ma demande") && labels.includes("Continuer") === (step === "location" || intent === "publish"));
     if (step === "location") {
       check("right aligned", await next.evaluate(b => Math.abs(b.parentElement.getBoundingClientRect().right - b.getBoundingClientRect().right) < 1));
       await next.click();

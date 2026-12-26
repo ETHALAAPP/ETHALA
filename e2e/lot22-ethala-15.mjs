@@ -300,11 +300,14 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
   /* A chip draws its label twice (the bold copy reserves the width): read one. */
   const once = (t) => (t.length % 2 === 0 && t.slice(0, t.length / 2) === t.slice(t.length / 2) ? t.slice(0, t.length / 2) : t);
   const required = (await groups.evaluateAll((els) => els.map((g) => [...g.querySelectorAll('[role="radio"]')].map((r) => r.textContent.trim())))).map((o) => o.map(once));
-  /* Updated in the pre-beta: past experience and today's willingness in one answer. */
-  check("experience: each required question tells acceptance from experience", required.filter((o) => o.join("|") === "I accept, with experience|I accept, without experience|I do not accept").length === 6, JSON.stringify(required));
+  /* Updated in ETHALA 2.0: accepted, yes or no; having done it before is a box
+     under yes. The stored answers are the same three. */
+  check("experience: each required question asks what is accepted today, yes or no", required.filter((o) => o.join("|") === "Yes|No").length === 6, JSON.stringify(required));
+  await page.locator("[data-situation]").first().getByRole("radio", { name: "Yes" }).click();
+  check("experience: having done it before is asked only of what is accepted", await page.locator("[data-situation]").first().getByRole("checkbox", { name: "I have done it before" }).isVisible() && !(await page.locator("[data-situation]").nth(1).getByRole("checkbox").isVisible()));
   await page.getByRole("checkbox", { name: "Cats" }).or(page.getByRole("button", { name: "Cats" })).first().click();
   await page.getByRole("button", { name: /^Save/ }).click();
-  check("experience: an unanswered question is refused, focus on its first answer", page.url().includes("/profile/experience") && (await page.evaluate(() => document.activeElement?.getAttribute("role"))) === "radio" && (await page.getByText("Choose an answer.").count()) === 6);
+  check("experience: an unanswered question is refused, focus on its first answer", page.url().includes("/profile/experience") && (await page.evaluate(() => document.activeElement?.getAttribute("role"))) === "radio" && (await page.getByText("Choose an answer.").count()) === 5);
   await context.close();
 }
 

@@ -344,7 +344,10 @@ for (const width of [320, 390]) {
         continue;
       }
       await knot.click();
-      out.push(flat(await page.locator("[data-tracking-step]").innerText()).replace(/^\d+ \/ \d+ /, ""));
+      /* Updated in ETHALA 2.0: a step reached shows its date alone; its knot is
+         drawn, and named with the state for a screen reader. */
+      const state = (await knot.getAttribute("aria-label")).split(" · ")[1];
+      out.push(flat(await page.locator("[data-tracking-step]").innerText()).replace(/^\d+ \/ \d+ /, "") + " [" + state + "]");
     }
     return out;
   };
@@ -355,7 +358,7 @@ for (const width of [320, 390]) {
   /* Updated in ETHALA 1.5: on the « Le Fil » rail the state is a visible line
      under each step's label (it was a hidden « — state » suffix). Same intent:
      each step says, in words, whether it is done, current or to come. */
-  check("pending: four steps, the answer in progress", s.length === 4 && /^Request sent/.test(s[0]) && /^The sitter's answer Current step/i.test(s[1]) && /Care completed Step to come/i.test(s[3]), s.join(" / "));
+  check("pending: four steps, the answer in progress", s.length === 4 && /^Request sent/.test(s[0]) && /^The sitter's answer .*\[current step\]/i.test(s[1]) && /Care completed Step to come/i.test(s[3]), s.join(" / "));
   check("pending: the status is said once, in the header", (await page.getByText("Waiting", { exact: true }).count()) === 1);
   check("pending: withdrawing is the terracotta ending action", await page.getByRole("button", { name: "Withdraw the request" }).evaluate((b) => getComputedStyle(b).color !== getComputedStyle(document.body).color));
 
@@ -377,7 +380,7 @@ for (const width of [320, 390]) {
   await page.getByRole("alertdialog").getByRole("button", { name: "Yes, it took place" }).click();
   await page.getByRole("button", { name: "Save my review" }).waitFor({ timeout: 5000 });
   s = await steps();
-  check("confirmed: every step reached, « Care completed » dated", s.length === 4 && /^Care completed Step completed/i.test(s[3]) && /You confirmed the care/.test(s[3]), s[3]);
+  check("confirmed: every step reached, « Care completed » dated", s.length === 4 && /^Care completed .*\[step completed\]/i.test(s[3]) && /You confirmed the care/.test(s[3]), s[3]);
   check("confirmed: the header reads « Care completed »", (await page.locator("header").getByText("Care completed", { exact: true }).count()) === 1);
   check("confirmed: cancelling is no longer offered", (await page.getByRole("button", { name: "Cancel the arrangement" }).count()) === 0);
   check("confirmed: still « accepted » in storage, with the owner's statement", await stored().then((st) => {

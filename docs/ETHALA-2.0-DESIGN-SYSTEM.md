@@ -20,6 +20,7 @@ light theme; a role keeps its meaning in the dark one.
 | Golden words, warnings, « your turn » and the counts of a screen's own tabs | Dark Amber `#795312` on `#FDF2DE` | `warning`, `warning-soft` |
 | Map pins, food provided, dates still waiting in the calendar | Soft Amber `#F7CA7C` | `highlight-soft` |
 | Danger, error, ending something | Functional Red `#B42318` on `#F8E9E8` | `destructive`, `destructive-soft` |
+| A favourite pet-sitter's heart, and nothing else | `#B42318`, `#F87E72` at night | `favorite` — an outline when off, filled when on. The one red that is not an error (the owner's choice) |
 | Agreed, done | Success `#167044` on `#E8F1EC` | `success`, `success-soft` |
 | Headings, names, text, secondary price | Black | `foreground` |
 | Secondary label | `#525252` | `muted-foreground`, on any ground |
@@ -100,10 +101,21 @@ an option row; animals are pictures.
 
 **Portraits** have five sizes, tokens again: `portrait-note`, `-row`, `-card`,
 `-head`, `-hero`. A person is round, an animal is a rounded square.
+A person without a photograph is `PersonPortrait`: their initials in `primary`
+on the space's zellige, under one of four pale grounds (`--person-1` to
+`--person-4`). The ground follows the name (`portraitTone`), so a person keeps
+theirs from the list to the conversation; it means nothing else.
 
 **Status** (`status-tone.ts`, `StatusBadge`). Waiting for someone else is
 neutral, waiting for you is Dark Amber on cream, agreed is green, ended is
 grey. Red is never a status.
+
+**A refusal is one sentence** (`PanelNotice`): the reason, where the action
+would have been. No steps when there are none to take, and no link to change
+one's own rules in the middle of someone's request.
+
+**Where the results are** (`useWhere`). A place orders the results and removes
+nobody, so the header counts those who are there first, then the others.
 
 **Nothing here** (`EmptyState`). A picture on the main tabs, an icon
 elsewhere, a title, one sentence, one action, at the optical centre.
@@ -136,6 +148,29 @@ scroll, a stack of cards, a map or a slider keeps its own gesture
 
 **Calendars.** One month grid (`MonthCalendar`) everywhere. Today is gold,
 chosen dates are teal, dates still waiting are Soft Amber.
+
+## Shorter ways
+
+- **Favourites** (`useFavorite`, `FavoriteButton`): a heart in the top corner
+  of a pet-sitter's card and of their profile. It fills with a small burst, or
+  with its colour alone when motion is reduced. It is kept on the device, and
+  the pet-sitter is not told. « Mes favoris seulement » is a filter
+  (`?saved=1`) that appears once there is a favourite; a heart taken back
+  leaves its card in place until the next visit.
+- **Completing an animal** (`?animal=<id>&fill=1`): the missing answers one
+  after another, each saved or passed.
+- **Asking again** (`AskAgain`): once a care is confirmed, a new request with
+  the same animal and service. Only the dates are asked.
+- **Dates in one tap** (`quickRanges`): today, the weekend (Friday and
+  Saturday), seven days from the day chosen.
+- **A situation** is accepted, yes or no; « Je l'ai déjà fait » is a box under
+  yes. The three stored answers are the same as before.
+- **An accepted care goes to the calendar** (`utils/ics.ts`): whole days, the
+  animal and the other person's first name. No surname, phone or address.
+- **A new conversation** offers three first questions. A tap writes one in the
+  field; the person still sends it.
+- **Writing to someone**: « Écrire » alone. A question the pet-sitter asked
+  before deciding keeps its answer on the request.
 
 ## Interactions
 
@@ -173,5 +208,5 @@ copy of it into the page, to be kept in step with `Welcome.tsx`.
 
 `npm run typecheck`, `lint`, `check:palette`, `check:icons`, `check:locales`,
 `test:unit`, `build`, then the browser files; `e2e/ethala-20.mjs` covers the
-rules above. A destructive confirmation has to be **held** in a test:
+rules above, `e2e/ethala-20-second-audit.mjs` the shorter ways. A destructive confirmation has to be **held** in a test:
 `confirmHold` in `e2e/lib.mjs`.

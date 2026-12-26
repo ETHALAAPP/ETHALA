@@ -206,11 +206,13 @@ One rule for the same thing, in both spaces. What to respect:
 - **Text that changes in place** is `FluidText`; an illustration is a `ProgressiveImage`; effects that cost ask `performanceTier()`.
 - **Fields:** « Rounded Outline » for what is filled in, « Soft Filled » for what is looked for or said; a form never mixes them. Portraits use the five `portrait-*` sizes.
 - **What opens beside a list** is a `SidePanel` (a panel from 1024px, a sheet below), in both spaces, with its state in the address. An animal is edited beside its card in Mes animaux and nowhere else. A request is prepared in the pet-sitter's profile. Old addresses go through `src/pages/FormerAddresses.tsx`.
+- **A person without a photo** is `PersonPortrait` everywhere; never write initials by hand. The heart (`--favorite`) is the only red that is not an error, and is used for nothing else.
+- **A refusal** is one sentence (`PanelNotice`), with no steps and no link to change one's rules. « Écrire » is the owner's only way to write from a request.
 - **Phone bars are icons only**, five tabs; on a large screen notifications are the bell's panel, never a page.
 - **Neighbouring screens follow the finger** (`src/components/layout/deck/`). A new gesture claims its axis through `gesture-axis.ts`.
 - **Opening:** `src/lib/start.ts` decides what is fetched first; `scripts/first-screen.ts` copies the welcome's first view and has to stay in step with `Welcome.tsx`.
 - **Large screens** are composed in `src/wide.css` only.
-- `e2e/ethala-20.mjs` covers these rules.
+- `e2e/ethala-20.mjs` and `e2e/ethala-20-second-audit.mjs` cover these rules.
 
 Both marketplace journeys are implemented end to end, entirely in the browser. There is still **no backend**, and that is load-bearing context for every change:
 
