@@ -322,6 +322,21 @@ for (const path of ["experience", "limits", "animals"]) {
   await finish("Arabic name", s);
 }
 
+/* The food pill holds its words, at every phone width. */
+{
+  const s = await start({ viewport: { width: 320, height: 780 }, state: owner() });
+  await s.page.goto(BASE + "/?view=explore");
+  await s.page.locator("span[data-food]").first().waitFor();
+  const out = [];
+  for (const width of [320, 340, 350, 360, 368, 375, 390, 412]) {
+    await s.page.setViewportSize({ width, height: 780 });
+    await s.page.waitForTimeout(250);
+    if (!(await s.page.locator("span[data-food]").evaluateAll((all) => all.every((n) => { const range = document.createRange(); range.selectNodeContents(n); const t = range.getBoundingClientRect(), b = n.getBoundingClientRect(); return t.left >= b.left && t.right <= b.right; })))) out.push(width);
+  }
+  check("« Nourriture non fournie » stays inside its pill on every phone", out.length === 0, out.join(", "));
+  await finish("food pill", s);
+}
+
 /* The narrowest phone: nothing leaves the screen, nothing covers a name. */
 for (const lang of ["en", "fr", "ar"]) {
   const talk = { id: "c1", sitterId: "amina-b", ownerName: "Lina K.", createdAt: `${isoIn(-3)}T10:00:00.000Z`, context: { pet: null, careType: null, dates: null, communeCode: null, note: "" }, messages: [{ id: "m1", author: "owner", text: "Bonjour Amina", createdAt: `${isoIn(-3)}T10:00:00.000Z` }], seen: { owner: null, sitter: null }, pinned: { owner: null, sitter: null }, pins: { owner: [], sitter: [] }, care: null };

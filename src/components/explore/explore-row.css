@@ -202,9 +202,9 @@ span.sitter-rate { background-color: hsl(var(--secondary)); box-shadow: none; }
   .sitter-prices { grid-auto-rows: minmax(54px,auto); }
   .sitter-sheet span[data-food] { gap: .25rem; padding-inline: .5rem; font-size: .8125rem; }
 }
-/* One line beside the button where there is room for it: a 320px phone keeps
-   two, or the words would run under « Voir le profil ». */
-@container (min-width: 300px) and (max-width: 340px) {
+/* One line beside the button where there is room for it: up to 360px a phone
+   keeps two, or the longest words (French) would run out of their pill. */
+@container (min-width: 326px) and (max-width: 340px) {
   .sitter-sheet span[data-food] { white-space: nowrap; padding-inline: .375rem; }
 }
 
