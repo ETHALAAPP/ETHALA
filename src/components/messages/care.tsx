@@ -87,15 +87,19 @@ export function CareStrip({
           <p className="line-clamp-2 text-sm font-semibold leading-snug text-foreground">
             {[pet?.name, topic.careType ? t(`care.${topic.careType}`) : null].filter(Boolean).join(" · ") || t("messages.thread.contextNone")}
           </p>
-          <p className="flex items-center gap-1 truncate text-caption text-muted-foreground">
+          {/* The note is there whole, or not at all: what does not fit goes to a
+              second line, which is not drawn (and still read aloud). */}
+          <p className="flex h-[1lh] flex-wrap items-center gap-x-1 overflow-hidden text-caption text-muted-foreground">
             {topic.dates && (
               <>
                 <CalendarDays className="size-3 shrink-0" aria-hidden="true" />
                 <bdi className="shrink-0">{formatDateRange(topic.dates, lng)}</bdi>
-                <span aria-hidden="true" className="max-sm:hidden"> · </span>
               </>
             )}
-            <span className={cn("truncate", topic.dates && "max-sm:sr-only")}>{t("messages.thread.contextNote")}</span>
+            <span className={cn("max-w-full truncate", topic.dates && "max-sm:sr-only")}>
+              {topic.dates && <span aria-hidden="true">· </span>}
+              {t("messages.thread.contextNote")}
+            </span>
           </p>
         </div>
         {canAssociate && <AssociateButton onClick={onAssociate} />}

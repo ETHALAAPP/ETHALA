@@ -375,8 +375,14 @@ export async function createAnimal(page, { name, species = "Dog", until = null }
   const vaccination = form.locator("[data-vaccination]");
   await page.locator('[data-animal-profile] [data-vaccination], [data-animal-profile] textarea').first().waitFor();
   if (await vaccination.count()) {
-    for (const question of await vaccination.all()) await question.getByRole("radio").first().click();
+    /* Each answer is seen to be kept before the next one: a lost one is then
+       named here, not guessed from a button that stays off. */
+    for (const question of await vaccination.all()) {
+      await question.getByRole("radio").first().click();
+      await question.getByRole("radio", { checked: true }).waitFor();
+    }
     await form.getByRole("checkbox", { name: /^(I don.t know which|Je ne sais pas lesquelles)$/ }).click();
+    await form.getByRole("checkbox", { name: /^(I don.t know which|Je ne sais pas lesquelles)$/, checked: true }).waitFor();
     if (until === "vaccination") return;
     await next.click();
   }
