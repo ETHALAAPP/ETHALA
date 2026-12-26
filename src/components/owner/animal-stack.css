@@ -18,8 +18,25 @@
   pointer-events: none;
 }
 .animal-ghost:empty { display: none; }
-/* « Aucun animal » takes an animal card's place: its height, ground and shadow. */
-.animal-empty { min-height: 333px; align-content: center; }
+/* « Aucun animal » stands where the stack would, on the zellige itself — no
+   card around it. Phone: the animals above the words, all centred. */
+.animal-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  text-align: center;
+}
+.animal-hero-art {
+  width: min(100%, 24rem);
+  height: auto;
+  aspect-ratio: 1100 / 826;
+  object-fit: contain;
+  user-select: none;
+}
+.animal-hero-copy { display: flex; flex-direction: column; align-items: center; max-width: 34rem; }
+.animal-hero-title { font-size: 1.375rem; line-height: 1.2; letter-spacing: -0.02em; }
+.animal-hero-body { font-size: 1rem; line-height: 1.5; max-width: 40ch; }
 .animal-ghost * { animation: none !important; transition: none !important; }
 .animal-ghost[data-leaving] {
   transform-origin: 50% 30%;
@@ -162,4 +179,101 @@
   .animal-card .animal-care svg { display: none; }
   .animal-card .sitter-actions { gap: 6px; }
   .animal-card .sitter-actions button { padding-inline: 10px; max-width: 138px; }
+}
+
+/* ---- Mes animaux, around the stack (nothing here moves a card).
+   The loop's own z-order rule puts every sibling of the list above it; these
+   are placed on their own (higher specificity, below). */
+
+/* The « + »: beside the view switch on a phone and a tablet (fixed in the
+   top row, so it takes no room above the cards); beside the stack, at the
+   height of the front card's centre, on a desktop. */
+.animal-master > .animal-add.animal-add {
+  position: fixed;
+  z-index: 30;
+  top: calc(var(--header-height) + .375rem);
+  inset-inline-end: 1rem;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 9999px;
+}
+.animal-master > .animal-add.animal-add svg { width: 1.375rem; height: 1.375rem; }
+@media (max-width: 359.98px) {
+  /* The phone pill keeps its width: the « + » fits in what is left. */
+  .animal-master > .animal-add.animal-add { width: 2.25rem; height: 2.25rem; inset-inline-end: .125rem; top: calc(var(--header-height) + .75rem); }
+}
+@media (min-width: 768px) {
+  /* The tablet's row of words, 50px under the header. */
+  .animal-master > .animal-add.animal-add { top: calc(var(--header-height) + (3.125rem - 2.75rem) / 2); width: 2.75rem; height: 2.75rem; inset-inline-end: 1.5rem; }
+}
+
+/* The bed and the bowls: desktop only, in the room on each side of the
+   centred stack (70% of the column plus a gutter — the same reckoning as
+   `--center-offset`), sitting on the line of the front card's bottom. */
+.animal-master > .animal-decor.animal-decor { display: none; }
+
+@media (min-width: 1024px) {
+  .animal-master {
+    --side: calc(70% + 22.4px);
+    --decor-w: min(15rem, calc(var(--side) - 8rem));
+  }
+  .animal-master > .animal-add.animal-add {
+    position: absolute;
+    z-index: 1;
+    top: var(--stack-center, 50%);
+    inset-inline-end: calc(100% + 1.5rem);
+    width: 3.5rem;
+    height: 3.5rem;
+    translate: 0 -50%;
+    box-shadow: 0 1px 2px hsl(var(--shadow) / .08), 0 8px 20px -8px hsl(var(--shadow) / .22);
+    transition: opacity var(--split-motion), visibility var(--split-motion);
+  }
+  .animal-master > .animal-add.animal-add svg { width: 1.5rem; height: 1.5rem; }
+  .animal-master > .animal-decor.animal-decor {
+    display: block;
+    position: absolute;
+    z-index: 0;
+    top: calc(var(--stack-center, 50%) + var(--card-half, 0px));
+    width: var(--decor-w);
+    height: auto;
+    opacity: .4;
+    translate: 0 -100%;
+    pointer-events: none;
+    user-select: none;
+    transition: opacity var(--split-motion), visibility var(--split-motion);
+  }
+  .animal-master > .animal-decor[data-side="start"] {
+    inset-inline-end: calc(100% + 5.5rem + (var(--side) - 6.5rem - var(--decor-w)) / 2);
+  }
+  .animal-master > .animal-decor[data-side="end"] {
+    inset-inline-start: calc(100% + 5.5rem + (var(--side) - 6.5rem - var(--decor-w)) / 2);
+    width: calc(var(--decor-w) * .82);
+  }
+  /* A panel open beside the stack takes that room: the decoration steps
+     away, and the « + » waits above the stack, where the old button was. */
+  .animal-workspace[data-open] .animal-master > .animal-decor { opacity: 0; visibility: hidden; }
+  .animal-workspace[data-open] .animal-master > .animal-add.animal-add {
+    top: calc(4px + 1.375rem);
+    inset-inline-end: calc(50% - 1.75rem);
+  }
+
+  /* Desktop « Aucun animal »: an editorial row — the animals on the left,
+     the words and the action on the right — wider than the stack's column,
+     centred on it. With a panel open, it folds back into the column. */
+  .animal-workspace:not([data-open]) .animal-hero {
+    --hero-w: min(60rem, calc(240% + 44.8px - 3rem));
+    width: var(--hero-w);
+    margin-inline-start: calc((100% - var(--hero-w)) / 2);
+    flex-direction: row;
+    justify-content: center;
+    gap: clamp(2rem, 4vw, 4rem);
+    text-align: start;
+  }
+  .animal-workspace:not([data-open]) .animal-hero-art { width: min(30rem, 54%); flex-shrink: 0; }
+  .animal-workspace:not([data-open]) .animal-hero-copy { align-items: flex-start; max-width: 26rem; }
+  .animal-workspace:not([data-open]) .animal-hero-title { font-size: clamp(1.625rem, 1.2vw + 1.1rem, 2rem); line-height: 1.12; letter-spacing: -0.025em; }
+  .animal-workspace:not([data-open]) .animal-hero-body { font-size: 1.0625rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animal-master > :is(.animal-add, .animal-decor) { transition: none; }
 }

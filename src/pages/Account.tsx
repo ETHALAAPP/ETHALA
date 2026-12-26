@@ -20,6 +20,7 @@ import { communeWithWilaya, getWilaya } from "@/data/algeria";
 import { WELCOME_PATH, hasSession, sitterVisibility } from "@/data/navigation";
 import { localized } from "@/data/types";
 import { useAppLocale } from "@/hooks/use-locale";
+import { useIsWide } from "@/hooks/use-mobile";
 import { useSwitchWorkspace } from "@/hooks/use-workspace";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
@@ -43,12 +44,19 @@ const EDIT_ACCOUNT = `/owner/account?next=${encodeURIComponent(ACCOUNT_PATH)}`;
  * Everything here is a fact the person gave or a door to a real screen.
  * Browsing without an account is stated as a normal state, with what an
  * account is for — never as a wall (public discovery needs nothing).
+ *
+ * Layout (2026): on a wide screen, two columns — the person on the left
+ * (identity, « Mon compte », help and safety), the two spaces and the
+ * sitter profile on the right, wider. On a phone, one column with the
+ * spaces right after the person. Each layout is rendered in its own order
+ * so the reading order is the visual order.
  */
 export default function Account() {
   const { t } = useTranslation();
   const lng = useAppLocale();
   const { state } = useDemo();
   const switchWorkspace = useSwitchWorkspace();
+  const wide = useIsWide();
   const active = state.activeWorkspace === "sitter" && state.sitter ? "sitter" : "owner";
   const account = state.account;
   const visibility = sitterVisibility(state);
@@ -60,6 +68,149 @@ export default function Account() {
       (account.wilayaId ? localized(getWilaya(account.wilayaId)?.name ?? { en: "", fr: "", ar: "" }, lng) : null))
     : null;
 
+  const identity = account && (
+    <section aria-label={t("account.identity.title")} className="surface flex items-center gap-4 p-4">
+      {account.photoUrl ? (
+        <img src={account.photoUrl} alt="" className="size-16 shrink-0 rounded-full object-cover" />
+      ) : (
+        <span
+          aria-hidden="true"
+          className="flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-soft text-2xl font-semibold text-brand"
+        >
+          {account.firstName.charAt(0).toUpperCase()}
+        </span>
+      )}
+      <span className="min-w-0 flex-1">
+        <bdi className="block break-words text-name font-semibold text-foreground">
+          {account.firstName} {account.lastName}
+        </bdi>
+        <span className="mt-0.5 block break-words text-sm text-muted-foreground">
+          {place ? <bdi>{place}</bdi> : t("account.identity.noPlace")}
+        </span>
+      </span>
+    </section>
+  );
+
+  const mine = (
+    <div className={LIST_GROUP}>
+      <Row
+        to={EDIT_ACCOUNT}
+        icon={<UserRound className="size-5" />}
+        label={t("account.personal.title")}
+        line={t("account.personal.line")}
+        neutral
+      />
+      {/* Paramètres, under the personal details (navigation 2026: no
+          floating button under the header any more). */}
+      <Row
+        to={SETTINGS_PATH}
+        icon={<SettingsIcon className="size-5" />}
+        label={t("nav.settings")}
+        line={t("account.settingsLine")}
+        neutral
+      />
+    </div>
+  );
+
+  /* The switch: the two space cards of the entry screen, the current one
+     marked. The other lands where that side begins (`workspaceHome`,
+     NAV-01) — or its first step when it does not exist yet, or the step
+     where an unfinished profile stopped. Nothing is erased by switching. */
+  const spaces = (
+    <section aria-labelledby="account-spaces">
+      <h2 id="account-spaces" className="text-title font-semibold text-foreground">
+        {t("account.spaces.title")}
+      </h2>
+      <ul className="entry-chapters--compact mt-3">
+        {(["owner", "sitter"] as const).map((space) => (
+          <SpaceCard
+            key={space}
+            variant="compact"
+            space={space}
+            title={t(`account.spaces.${space}`)}
+            current={active === space}
+            line={
+              active === space
+                ? t("account.spaces.current")
+                : space === "owner"
+                  ? t("workspace.toOwner")
+                  : visibility === "none"
+                    ? t("account.spaces.sitterNone")
+                    : visibility === "draft"
+                      ? t("account.spaces.sitterDraft")
+                      : visibility === "hidden"
+                        ? t("account.spaces.sitterHidden")
+                        : t("workspace.toSitter")
+            }
+            door={
+              active === space
+                ? null
+                : space === "sitter" && !state.sitter
+                  ? { to: "/sitter/start" }
+                  : { onSelect: () => switchWorkspace(space) }
+            }
+          />
+        ))}
+      </ul>
+    </section>
+  );
+
+  /* « Mon profil pet-sitter » — the 1.6 « Mon profil » tab, now here
+     (§22.2): every section of the professional profile, its preview and
+     its publication status, in one place. */
+  const sitter = active === "sitter" && state.sitter && (
+    <section aria-labelledby="account-sitter">
+      <h2 id="account-sitter" className="text-title font-semibold text-foreground">
+        {t("account.sitterProfile.title")}
+      </h2>
+      <div className={cn("mt-3", LIST_GROUP)}>
+        <Row
+          to="/sitter/profile"
+          icon={<HomeHeart className="size-5" />}
+          label={t("account.sitterProfile.sections")}
+          line={t(`account.sitterProfile.status.${visibility}`)}
+        />
+        <Row
+          to="/sitter/preview"
+          icon={<Eye className="size-5" />}
+          label={t("account.sitterProfile.preview")}
+          line={t("account.sitterProfile.previewLine")}
+        />
+        {visibility === "listed" && (
+          <Row
+            to={`/sitters/${state.sitter.profile.id}`}
+            icon={<Eye className="size-5" />}
+            label={t("account.publicProfile.title")}
+            line={t("account.publicProfile.line")}
+          />
+        )}
+        <Row
+          to="/sitter/profile/availability"
+          icon={<CalendarX className="size-5" />}
+          label={t("account.sitterProfile.availability")}
+          line={t("account.sitterProfile.availabilityLine")}
+        />
+      </div>
+    </section>
+  );
+
+  const help = (
+    <section aria-labelledby="account-help">
+      <h2 id="account-help" className="text-title font-semibold text-foreground">
+        {t("account.help.title")}
+      </h2>
+      <div className={cn("mt-3", LIST_GROUP)}>
+        <Row to="/help" icon={<LifeBuoy className="size-5" />} label={t("nav.help")} line={t("account.help.helpLine")} />
+        <Row
+          to="/policies"
+          icon={<FileText className="size-5" />}
+          label={t("nav.policies")}
+          line={t("account.help.policiesLine")}
+        />
+      </div>
+    </section>
+  );
+
   return (
     <div data-screen-push="" className="container pb-10 pt-3 md:pb-16 md:pt-8">
       <Helmet>
@@ -69,146 +220,33 @@ export default function Account() {
         <meta name="robots" content="noindex" />
       </Helmet>
 
-      <div className="mx-auto max-w-[720px]">
-        <h1 className="sr-only">{t("account.title")}</h1>
-        {account && (
-          <section aria-label={t("account.identity.title")} className="surface flex items-center gap-4 p-4">
-            {account.photoUrl ? (
-              <img src={account.photoUrl} alt="" className="size-16 shrink-0 rounded-full object-cover" />
-            ) : (
-              <span
-                aria-hidden="true"
-                className="flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-soft text-2xl font-semibold text-brand"
-              >
-                {account.firstName.charAt(0).toUpperCase()}
-              </span>
-            )}
-            <span className="min-w-0 flex-1">
-              <bdi className="block break-words text-name font-semibold text-foreground">
-                {account.firstName} {account.lastName}
-              </bdi>
-              <span className="mt-0.5 block break-words text-sm text-muted-foreground">
-                {place ? <bdi>{place}</bdi> : t("account.identity.noPlace")}
-              </span>
-            </span>
-          </section>
-        )}
-
-        <div className={cn("mt-3", LIST_GROUP)}>
-          <Row
-            to={EDIT_ACCOUNT}
-            icon={<UserRound className="size-5" />}
-            label={t("account.personal.title")}
-            line={t("account.personal.line")}
-            neutral
-          />
-          {/* Paramètres, under the personal details (navigation 2026: no
-              floating button under the header any more). */}
-          <Row
-            to={SETTINGS_PATH}
-            icon={<SettingsIcon className="size-5" />}
-            label={t("nav.settings")}
-            line={t("account.settingsLine")}
-            neutral
-          />
-        </div>
-
-        {/* The switch: the two space cards of the entry screen, the current one
-            marked. The other
-            lands where that side begins (`workspaceHome`, NAV-01) — or its
-            first step when it does not exist yet, or the step where an
-            unfinished profile stopped. Nothing is erased by switching. */}
-        <section aria-labelledby="account-spaces" className="mt-8">
-          <h2 id="account-spaces" className="text-title font-semibold text-foreground">
-            {t("account.spaces.title")}
-          </h2>
-          <ul className="entry-chapters--compact mt-3">
-            {(["owner", "sitter"] as const).map((space) => (
-              <SpaceCard
-                key={space}
-                variant="compact"
-                space={space}
-                title={t(`account.spaces.${space}`)}
-                current={active === space}
-                line={
-                  active === space
-                    ? t("account.spaces.current")
-                    : space === "owner"
-                      ? t("workspace.toOwner")
-                      : visibility === "none"
-                        ? t("account.spaces.sitterNone")
-                        : visibility === "draft"
-                          ? t("account.spaces.sitterDraft")
-                          : visibility === "hidden"
-                            ? t("account.spaces.sitterHidden")
-                            : t("workspace.toSitter")
-                }
-                door={
-                  active === space
-                    ? null
-                    : space === "sitter" && !state.sitter
-                      ? { to: "/sitter/start" }
-                      : { onSelect: () => switchWorkspace(space) }
-                }
-              />
-            ))}
-          </ul>
-        </section>
-
-        {/* « Mon profil pet-sitter » — the 1.6 « Mon profil » tab, now here
-            (§22.2): every section of the professional profile, its preview
-            and its publication status, in one place. */}
-        {active === "sitter" && state.sitter && (
-          <section aria-labelledby="account-sitter" className="mt-8">
-            <h2 id="account-sitter" className="text-title font-semibold text-foreground">
-              {t("account.sitterProfile.title")}
-            </h2>
-            <div className={cn("mt-3", LIST_GROUP)}>
-              <Row
-                to="/sitter/profile"
-                icon={<HomeHeart className="size-5" />}
-                label={t("account.sitterProfile.sections")}
-                line={t(`account.sitterProfile.status.${visibility}`)}
-              />
-              <Row
-                to="/sitter/preview"
-                icon={<Eye className="size-5" />}
-                label={t("account.sitterProfile.preview")}
-                line={t("account.sitterProfile.previewLine")}
-              />
-              {visibility === "listed" && (
-                <Row
-                  to={`/sitters/${state.sitter.profile.id}`}
-                  icon={<Eye className="size-5" />}
-                  label={t("account.publicProfile.title")}
-                  line={t("account.publicProfile.line")}
-                />
-              )}
-              <Row
-                to="/sitter/profile/availability"
-                icon={<CalendarX className="size-5" />}
-                label={t("account.sitterProfile.availability")}
-                line={t("account.sitterProfile.availabilityLine")}
-              />
-            </div>
-          </section>
-        )}
-
-        <section aria-labelledby="account-help" className="mt-8">
-          <h2 id="account-help" className="text-title font-semibold text-foreground">
-            {t("account.help.title")}
-          </h2>
-          <div className={cn("mt-3", LIST_GROUP)}>
-            <Row to="/help" icon={<LifeBuoy className="size-5" />} label={t("nav.help")} line={t("account.help.helpLine")} />
-            <Row
-              to="/policies"
-              icon={<FileText className="size-5" />}
-              label={t("nav.policies")}
-              line={t("account.help.policiesLine")}
-            />
+      <h1 className="sr-only">{t("account.title")}</h1>
+      {wide ? (
+        <div className="mx-auto grid max-w-[1120px] grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start gap-10">
+          <div>
+            {identity}
+            <section aria-labelledby="account-mine" className={account ? "mt-8" : undefined}>
+              <h2 id="account-mine" className="text-title font-semibold text-foreground">
+                {t("account.mine.title")}
+              </h2>
+              <div className="mt-3">{mine}</div>
+            </section>
+            <div className="mt-8">{help}</div>
           </div>
-        </section>
-      </div>
+          <div>
+            {spaces}
+            {sitter && <div className="mt-8">{sitter}</div>}
+          </div>
+        </div>
+      ) : (
+        <div className="mx-auto max-w-[720px]">
+          {identity}
+          <div className={account ? "mt-8" : undefined}>{spaces}</div>
+          <div className="mt-8">{mine}</div>
+          {sitter && <div className="mt-8">{sitter}</div>}
+          <div className="mt-8">{help}</div>
+        </div>
+      )}
     </div>
   );
 }

@@ -515,6 +515,20 @@
      capsule. It takes pointer input itself: nothing passes through to the
      page under a bar that is drawn. */
   @media (min-width: 768px) {
+    .app-header .header-start {
+      container: header-start / inline-size;
+    }
+    /* Measure the space left by the translated tabs. Reserve room for
+       the expanded Back label before showing the full wordmark. */
+    @container header-start (width < 17rem) {
+      .header-start:has(.expanding-button) .header-name { display: none; }
+    }
+    @container header-start (width < 10rem) {
+      .header-name { display: none; }
+      .app-header .header-start .expanding-button[data-icon-phone] {
+        grid-template-columns: auto 0fr;
+      }
+    }
     .chrome-bar.app-header {
       pointer-events: auto;
       background-color: rgb(255 255 255 / .88);

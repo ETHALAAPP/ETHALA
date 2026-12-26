@@ -1500,7 +1500,10 @@
         "hidden": "No longer visible — something is missing"
       }
     },
-    "settingsLine": "Security, privacy and preferences"
+    "settingsLine": "Security, privacy and preferences",
+    "mine": {
+      "title": "My account"
+    }
   },
   "catalogue": {
     "chosen": "Selected",

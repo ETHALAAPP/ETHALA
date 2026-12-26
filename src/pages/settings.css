@@ -8,3 +8,22 @@
 .settings-ghost { position: absolute; inset: 0 0 auto; pointer-events: none; }
 .settings-ghost > * { position: absolute; inset: 0 0 auto; }
 .settings-pane { position: relative; }
+
+/* The rail's open section: white ground and a short primary bar on the
+   inline-start edge, instead of an outline (the keyboard focus ring stays
+   on the link itself). */
+.settings-mark::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  width: 3px;
+  height: 1.5rem;
+  transform: translateY(-50%);
+  border-start-end-radius: 3px;
+  border-end-end-radius: 3px;
+  background: hsl(var(--primary));
+}
+@media (forced-colors: active) {
+  .settings-mark::before { background: Highlight; }
+}

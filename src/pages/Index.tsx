@@ -6,7 +6,7 @@ import { Compass, Plus } from "lucide-react";
 import { PawOutline } from "@/components/icons/ethala-icons";
 
 import OwnerExplore from "@/components/explore/OwnerExplore";
-import { AnimalPortrait } from "@/components/illustrations/animals";
+import animalsArt from "@/assets/illustrations/home/animals-group.webp";
 import AnimalStack from "@/components/owner/AnimalStack";
 import Segmented, { SegmentPanel } from "@/components/shared/Segmented";
 import { Button } from "@/components/ui/button";
@@ -89,22 +89,21 @@ function MyAnimals({ pets }: { pets: Pet[] }) {
 
   return (
     <AnimalStack pets={pets}>
-      <div className="col-span-full flex flex-col items-center gap-4 py-4 text-center">
-        <div className="grid grid-cols-3 gap-2" aria-hidden="true">
-          {(["dog", "cat", "bird"] as const).map((s) => (
-            <AnimalPortrait key={s} species={s} className="size-16 rounded-[16%]" sizes="64px" eager />
-          ))}
+      {/* Phone: the animals above the words, all centred. Desktop: the
+          animals on the left, the words and the action on the right — on the
+          zellige ground itself, no card around them (animal-stack.css). */}
+      <div className="animal-hero">
+        <img src={animalsArt} alt="" width={1100} height={826} draggable={false} decoding="async" className="animal-hero-art" />
+        <div className="animal-hero-copy">
+          <h2 className="animal-hero-title font-semibold text-foreground">{t("home.animals.emptyTitle")}</h2>
+          <p className="animal-hero-body mt-2 text-muted-foreground">{t("home.animals.emptyBody")}</p>
+          <Button asChild size="lg" className="mt-6">
+            <Link to="/?panel=add" preventScrollReset>
+              <Plus aria-hidden="true" />
+              {t("home.animals.add")}
+            </Link>
+          </Button>
         </div>
-        <div>
-          <h2 className="text-title font-semibold text-foreground">{t("home.animals.emptyTitle")}</h2>
-          <p className="mx-auto mt-1 max-w-[42ch] text-sm text-muted-foreground">{t("home.animals.emptyBody")}</p>
-        </div>
-        <Button asChild size="lg">
-          <Link to="/?panel=add" preventScrollReset>
-            <Plus aria-hidden="true" />
-            {t("home.animals.add")}
-          </Link>
-        </Button>
       </div>
     </AnimalStack>
   );

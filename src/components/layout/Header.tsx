@@ -8,7 +8,7 @@ import { useSeenNotifications } from "@/lib/notifications-seen";
 import { useDemo } from "@/state/demo/context";
 import { useWorkspaceTab } from "./use-workspace-tab";
 import { TOP_BAR, TOP_BAR_ROW } from "@/components/shared/top-bar";
-import { navBadge, hasSession, WELCOME_PATH, workspaceHome } from "@/data/navigation";
+import { homeViewFrom, navBadge, hasSession, WELCOME_PATH, workspaceHome } from "@/data/navigation";
 import type { Workspace } from "@/data/workspace";
 import BrandMark from "@/components/shared/BrandMark";
 import SpaceBadge from "@/components/shared/SpaceBadge";
@@ -55,7 +55,10 @@ export default function Header({
   backSlot?: (element: HTMLElement | null) => void;
 }) {
   const { t } = useTranslation();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const compactPage = pathname === ACCOUNT_PATH || pathname === "/help" || pathname === "/policies"
+    || /^\/settings(?:\/|$)/.test(pathname)
+    || (pathname === "/" && homeViewFrom(new URLSearchParams(search)) === "animals");
   const { state } = useDemo();
   const seen = useSeenNotifications();
   const all = workspaceDestinations(workspace, navContext);
@@ -95,8 +98,12 @@ export default function Header({
 
   return (
     <header className={cn(TOP_BAR, "app-header fixed inset-x-0")}>
-      <div className={cn(TOP_BAR_ROW, "justify-between md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]")}>
-        <div className="flex min-w-0 items-center gap-3">
+      <div className={cn(
+        TOP_BAR_ROW,
+        "justify-between md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
+        compactPage && "lg:max-w-[calc(1120px+2rem)]",
+      )}>
+        <div className="header-start flex min-w-0 items-center gap-3">
           {/* A secondary screen's back control lands here (see `BackButton`):
               the same spot as on a flow step, held in view by the fixed bar.
               `contents`, so an empty slot takes no room on a root screen. */}
@@ -109,7 +116,7 @@ export default function Header({
           >
             {/* 44px mark, 20px name: the lockup signs the bar without outweighing
                 its tabs; about 10px of air above and below in the 64px bar. */}
-            <BrandMark size="lg" className="select-none" />
+            <BrandMark size="lg" className="select-none" nameClassName="header-name" />
           </Link>
         </div>
 
@@ -140,7 +147,7 @@ export default function Header({
                       {...tab(destination)}
                       aria-label={badge > 0 && badgeLabelKey ? t(badgeLabelKey, { count: badge }) : label}
                       className={cn(
-                        "flex items-center whitespace-nowrap rounded-lg px-3 text-[0.90625rem] transition-colors duration-200 ease-out lg:px-4",
+                        "flex items-center whitespace-nowrap rounded-lg px-2 text-[0.90625rem] transition-colors duration-200 ease-out lg:px-4",
                         "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring",
                         isActive ? "text-primary" : "text-primary/80 hover:text-primary",
                       )}
@@ -165,7 +172,7 @@ export default function Header({
           </nav>
         )}
 
-        <div className="flex items-center gap-1 md:justify-self-end">
+        <div className="flex items-center gap-1 md:col-start-3 md:justify-self-end lg:gap-2">
           {actions}
           {signedIn && navigable && <NotificationBell workspace={workspace} />}
           {signedIn && navigable && <SpaceBadge workspace={workspace} data-desktop-only="" className="hidden md:inline-flex" />}

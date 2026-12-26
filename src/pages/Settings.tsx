@@ -132,11 +132,13 @@ function SectionHead({ id, level }: { id: SettingsSectionId; level: 1 | 2 }) {
       {level === 1 ? (
         <h1 className="text-h1 font-semibold text-foreground md:text-h1-lg">{title}</h1>
       ) : (
-        <h2 id="settings-section-title" className="text-title font-semibold text-foreground">
+        <h2 id="settings-section-title" className="text-[1.5rem] font-semibold leading-tight tracking-[-0.01em] text-foreground">
           {title}
         </h2>
       )}
-      <p className="mt-1.5 max-w-[64ch] text-ui text-muted-foreground">{t(`settings.sections.${id}.line`)}</p>
+      <p className={cn("max-w-[64ch] text-ui text-muted-foreground", level === 1 ? "mt-1.5" : "mt-2")}>
+        {t(`settings.sections.${id}.line`)}
+      </p>
     </>
   );
 }
@@ -214,7 +216,7 @@ function SectionPane({ shown }: { shown: SettingsSectionId }) {
         data-step-motion={direction.current ?? undefined}
       >
         <SectionHead id={shown} level={2} />
-        <div className="mt-6">
+        <div className="mt-8">
           <SectionBody id={shown} nested />
         </div>
       </section>
@@ -279,12 +281,15 @@ function SectionRail({ current }: { current: SettingsSectionId | null }) {
 
   return (
     <nav aria-label={t("settings.title")}>
-      <div ref={root} className="relative isolate space-y-5">
+      {/* Gaps between the groups only: `space-y` would also push the first
+          group down (the capsule is the first child), and the rail would
+          start lower than the section title beside it. */}
+      <div ref={root} className="relative isolate [&>section+section]:mt-7">
         {capsule && (
           <span
             aria-hidden="true"
             className={cn(
-              "absolute inset-x-0 top-0 -z-10 rounded-2xl bg-card shadow-[inset_0_0_0_1.5px_hsl(var(--select-outline))]",
+              "settings-mark absolute inset-x-0 top-0 -z-10 rounded-2xl bg-card",
               capsule.instant
                 ? "transition-[opacity] duration-200"
                 : "transition-[transform,height,opacity] duration-300 ease-move motion-reduce:transition-none",
@@ -296,7 +301,7 @@ function SectionRail({ current }: { current: SettingsSectionId | null }) {
         {SETTINGS_GROUPS.map((group) => (
           <section key={group.id} aria-labelledby={`settings-rail-${group.id}`}>
             <GroupLabel id={`settings-rail-${group.id}`}>{t(`settings.groups.${group.id}`)}</GroupLabel>
-            <ul role="list" className="mt-1.5 grid gap-0.5">
+            <ul role="list" className="mt-2 grid gap-1">
               {group.sections.map(({ id, icon: Icon }) => {
                 const active = id === current;
                 return (
@@ -309,7 +314,7 @@ function SectionRail({ current }: { current: SettingsSectionId | null }) {
                       className={cn(
                         "flex min-h-14 items-center gap-3.5 rounded-2xl px-3 py-2 text-start transition-colors duration-150 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
                         !active && "hover:bg-card/60",
-                        active && !capsule && "bg-card shadow-[inset_0_0_0_1.5px_hsl(var(--select-outline))]",
+                        active && !capsule && "settings-mark relative bg-card",
                       )}
                     >
                       <span aria-hidden="true" className={ROW_ICON}>

@@ -19,6 +19,8 @@ import { useAppLocale } from "@/hooks/use-locale";
 import { useIsWide } from "@/hooks/use-mobile";
 import "@/components/explore/explore-row.css";
 import "./animal-stack.css";
+import petBed from "@/assets/illustrations/home/pet-bed.webp";
+import petBowls from "@/assets/illustrations/home/pet-bowls.webp";
 import { motionReduced } from "@/lib/motion";
 
 function careStart(pet: Pet, intent: "search" | "publish") {
@@ -211,7 +213,31 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
     fit();
     addEventListener("resize", fit);
     return () => removeEventListener("resize", fit);
-  }, [pets.length]);
+  }, [pets.length, open]);
+
+  /* Where the front card stands, for what sits beside the stack (the « + »,
+     the bed and the bowls): the loop's own centre, copied onto the column
+     whenever the loop sets it — nothing here moves a card. */
+  useLayoutEffect(() => {
+    const node = list.current;
+    const column = master.current;
+    if (!node || !column || !pets.length) return;
+    const copy = () => {
+      const center = parseFloat(node.style.getPropertyValue("--loop-center"));
+      const card = (node.querySelector<HTMLElement>("[data-current]") ?? node.firstElementChild) as HTMLElement | null;
+      if (!Number.isFinite(center)) return;
+      column.style.setProperty("--stack-center", `${node.offsetTop + center}px`);
+      column.style.setProperty("--card-half", `${(card?.offsetHeight ?? 0) / 2}px`);
+    };
+    copy();
+    const watch = new MutationObserver(copy);
+    watch.observe(node, { attributes: true, attributeFilter: ["style"] });
+    addEventListener("resize", copy);
+    return () => {
+      watch.disconnect();
+      removeEventListener("resize", copy);
+    };
+  }, [list, pets.length]);
 
   function select(id?: string) {
     setParams(id ? { animal: id } : {}, { replace: true, preventScrollReset: true });
@@ -266,15 +292,21 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
           <div ref={emptyBar} className="animal-toolbar" aria-hidden="true"><span className="block min-h-11" /></div>
           <div ref={emptyStage} className="sitter-list">
             <div className="sitter-result" style={{ transform: "translate3d(0, -50%, 0)" }}>
-              <div className="sitter-sheet animal-card animal-empty">{children}</div>
+              <div className="animal-empty">{children}</div>
             </div>
           </div>
         </> : <>
-          <div ref={bar} className="animal-toolbar">
-            <Button asChild variant="surface" className="px-4 text-sm">
-              <Link to="/?panel=add" preventScrollReset><Plus aria-hidden="true" />{t("home.animals.add")}</Link>
-            </Button>
-          </div>
+          {/* The toolbar row keeps its height, so the stack stays where it
+              was; the « + » stands beside the stack (desktop) or beside the
+              view switch at the top (phone, tablet). */}
+          <div ref={bar} className="animal-toolbar"><span className="block min-h-11" /></div>
+          <Button asChild variant="surface" size="icon" className="animal-add">
+            <Link to="/?panel=add" preventScrollReset aria-label={t("home.animals.add")}><Plus aria-hidden="true" /></Link>
+          </Button>
+          {/* Decoration only: a bed and two bowls framing the stack where
+              there is room for them (desktop), never pressable. */}
+          <img src={petBed} alt="" width={700} height={336} draggable={false} decoding="async" className="animal-decor" data-side="start" />
+          <img src={petBowls} alt="" width={700} height={561} draggable={false} decoding="async" className="animal-decor" data-side="end" />
           <ul role="list" tabIndex={0} ref={list} aria-label={t("home.views.animals")} className="sitter-list">
             {pets.map(pet => <AnimalCard key={pet.id} pet={pet} expanded={profileOpen && pet === selected}
               toggle={() => select(profileOpen && pet === selected ? undefined : pet.id)} />)}
