@@ -3,12 +3,11 @@ import { PREVIEW } from "@/assets/previews";
 import { BirthdayCake, Magnifyingglass, Megaphone, Pawprint, Xmark } from "@/components/icons/symbols";
 import { AnimalCarePanel } from "./AnimalCarePanel";
 import AnimalCreation from "./AnimalCreation";
-import { PetEditScreen } from "@/pages/owner/PetEdit";
+import PetSheet from "./PetSheet";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { bookingOrigin } from "@/data/booking-animal";
-import { requestPath } from "@/data/request-draft";
+import { bookingOrigin, carePath, isAnimalVisit } from "@/data/booking-animal";
 import { Dna, Plus } from "lucide-react";
 import { opticalTop, roomBelow, useSitterLoop } from "@/components/explore/use-sitter-loop";
 import AnimalPicture from "@/components/illustrations/AnimalPicture";
@@ -25,10 +24,8 @@ import petBed from "@/assets/illustrations/home/pet-bed.webp";
 import petBowls from "@/assets/illustrations/home/pet-bowls.webp";
 import { motionReduced } from "@/lib/motion";
 
-function careStart(pet: Pet, intent: "search" | "publish") {
-  const panel = needsAnswered(pet) ? "location" : "needs";
-  return "/?" + new URLSearchParams({ pet: pet.id, intent, animal: pet.id, panel });
-}
+const careStart = (pet: Pet, intent: "search" | "publish") =>
+  carePath(pet.id, intent, needsAnswered(pet) ? "location" : "needs");
 
 function useAnimalInfo(pet: Pet) {
   const { t } = useTranslation();
@@ -63,7 +60,7 @@ function AnimalCard({ pet, expanded, toggle }: { pet: Pet; expanded: boolean; to
           <div className="min-w-0">
             <h2 className="text-title font-semibold">
               <button type="button" aria-expanded={expanded} onClick={toggle}
-                className="-my-2 min-h-11 max-w-full rounded-md text-start focus-visible:outline-ring">
+                className="-my-2 min-h-11 min-w-11 max-w-full rounded-md text-start focus-visible:outline-ring">
                 <bdi className="line-clamp-2">{pet.name}</bdi>
               </button>
             </h2>
@@ -111,7 +108,7 @@ function AnimalCard({ pet, expanded, toggle }: { pet: Pet; expanded: boolean; to
   );
 }
 
-function AnimalProfile({ pet, onRemoved }: { pet: Pet; onRemoved: () => void }) {
+function AnimalProfile({ pet, onRemoved, back }: { pet: Pet; onRemoved: () => void; back?: () => void }) {
   const { subtitle, progress, fraction } = useAnimalInfo(pet);
   return (
     <div className="animate-fade-in space-y-4 [overflow-wrap:anywhere]">
@@ -126,7 +123,7 @@ function AnimalProfile({ pet, onRemoved }: { pet: Pet; onRemoved: () => void }) 
           </div>
         </div>
       </div>
-      <PetEditScreen id={pet.id} onProfileRemoved={onRemoved} />
+      <PetSheet id={pet.id} onProfileRemoved={onRemoved} back={back} />
     </div>
   );
 }
@@ -165,6 +162,7 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
   const [params, setParams] = useSearchParams();
   const location = useLocation();
   const origin = bookingOrigin(location);
+  const visit = isAnimalVisit(location);
   const navigate = useNavigate();
   const selected = pets.find(pet => pet.id === params.get("animal"));
   const creating = params.get("panel") === "add";
@@ -242,13 +240,10 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
   }, [list, pets.length]);
 
   function select(id?: string) {
-    setParams(id ? { animal: id } : {}, { replace: true, preventScrollReset: true });
+    setParams(id ? { animal: id } : {}, { replace: true, preventScrollReset: true, state: id && visit ? location.state : undefined });
   }
   const close = () => {
-    if (origin) {
-      if (location.state?.legacyRequest) return navigate(requestPath(origin.sitterId, origin.search), { replace: true });
-      return navigate(-1);
-    }
+    if (visit && (window.history.state as { idx?: number } | null)?.idx) return navigate(-1);
     select();
     const target = creating || !pets.length ? "a[href*='panel=add']" : "[data-current] h2 button";
     requestAnimationFrame(() => master.current?.querySelector<HTMLElement>(target)?.focus({ preventScroll: true }));
@@ -262,6 +257,7 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
      away, then what remains (the other animals, or the invitation to add
      one) settles in. */
   const removed = () => {
+    if (origin) return close();
     const lastOne = pets.length <= 1;
     if (!motionReduced() && workspace.current) {
       const root = workspace.current;
@@ -280,9 +276,9 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
   const content = view === "add" ? <AnimalCreation closing={!creating} close={close} created={origin ? close : select}
     origin={origin} exitRef={askToExit} />
     : detail && query && view ? <AnimalCarePanel key={detail.id + intent} pet={detail} query={query} profile={() => select(detail.id)} />
-    : detail ? <AnimalProfile key={detail.id} pet={detail} onRemoved={removed} /> : null;
+    : detail ? <AnimalProfile key={detail.id} pet={detail} onRemoved={removed} back={visit ? close : undefined} /> : null;
   const title = view === "add" ? t("home.animals.add") : detail?.name;
-  const closeLabel = view ? t("common.cancel") : t("home.animals.closeProfile");
+  const closeLabel = view ? t("common.cancel") : t(visit ? "home.animals.backToRequest" : "home.animals.closeProfile");
   return (
     <div ref={workspace} className="split-view animal-workspace lg:grid lg:grid-cols-12 lg:gap-x-8" data-open={open ? "" : undefined}
       data-creating={creating ? "" : undefined}
@@ -312,7 +308,7 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
           <ProgressiveImage preview={PREVIEW.bowls} src={petBowls} alt="" width={700} height={561} draggable={false} decoding="async" className="animal-decor" data-side="end" />
           <ul role="list" tabIndex={0} ref={list} aria-label={t("home.views.animals")} className="sitter-list">
             {pets.map(pet => <AnimalCard key={pet.id} pet={pet} expanded={profileOpen && pet === selected}
-              toggle={() => select(profileOpen && pet === selected ? undefined : pet.id)} />)}
+              toggle={() => (profileOpen && pet === selected ? close() : select(pet.id))} />)}
           </ul>
           <span className="sr-only" aria-live="polite" aria-atomic="true" />
         </>}

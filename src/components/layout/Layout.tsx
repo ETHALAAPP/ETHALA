@@ -5,7 +5,7 @@ import { Outlet, useLocation, useNavigationType } from "react-router-dom";
 import { hasSession, isConversationPath, isFocusScreen, splitPageKey } from "@/data/navigation";
 import { useIsWide, useMediaQuery } from "@/hooks/use-mobile";
 import { resolveWorkspace, type Workspace } from "@/data/workspace";
-import { bookingOrigin } from "@/data/booking-animal";
+import { isAnimalVisit } from "@/data/booking-animal";
 import { findOnScreen } from "@/lib/on-screen";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
@@ -110,7 +110,7 @@ export default function Layout() {
 
      Reading the state here never WRITES it. Only an explicit switch changes the
      active workspace; drawing a nav must not decide who you are. */
-  const workspace: Workspace = bookingOrigin(location) ? "owner" : resolveWorkspace(pathname, state.activeWorkspace);
+  const workspace: Workspace = isAnimalVisit(location) ? "owner" : resolveWorkspace(pathname, state.activeWorkspace);
 
   const navContext: NavContext = {
     /* Nidz 1.7: navigation is for someone inside their account. A shared
@@ -131,7 +131,7 @@ export default function Layout() {
   const phone = useMediaQuery("(max-width: 767.98px)");
   const { i18n } = useTranslation();
   const { entered, sitterSpace } = navContext;
-  const mine = touch && workspace === state.activeWorkspace && !bookingOrigin(location);
+  const mine = touch && workspace === state.activeWorkspace && !isAnimalVisit(location);
   const slots = useMemo(() => {
     const destinations = mine ? workspaceDestinations(workspace, { entered, sitterSpace }) : [];
     return isNavigable(destinations) ? deckSlots(workspace, destinations, phone) : [];

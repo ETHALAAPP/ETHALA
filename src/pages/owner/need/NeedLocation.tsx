@@ -68,18 +68,17 @@ export default function NeedLocation() {
         publicLocation: place.publicLocation ?? { mode: "administrative" },
         nearMe: false,
         step: "care",
+        intent: flow.intent,
       },
     });
     if (!saved) return;
     if (destination === "search") {
       const criteria = criteriaFromNeed({ ...saved.need, careType: null, dates: null, minPrice: null, maxPrice: null });
       const query = new URLSearchParams(criteriaToParams(criteria));
-      if (flow.panel?.results) return flow.panel.results(query);
-      navigate({ pathname: "/search", search: query.toString() });
+      flow.panel?.results?.(query);
       return;
     }
-    const params = new URLSearchParams(flow.search);
-    navigate(stepPath("care", params.size ? `?${params}` : ""));
+    navigate(stepPath("care", flow.search));
   };
 
   return (
@@ -93,7 +92,7 @@ export default function NeedLocation() {
         intro={t("needFlow.location.intro")}
         titleAdornment={<InfoTip topic={t("need.location.title")}>{t("need.location.privacy")}</InfoTip>}
         headerExtra={<DraftNotice save={save} />}
-        action={<Button className={flow.panel ? "sm:order-last sm:ms-auto" : undefined} type="submit" form={FORM_ID} data-ready={!problem} size="lg">{t("common.continue")}</Button>}
+        action={<Button type="submit" form={FORM_ID} data-ready={!problem} size="lg">{t("common.continue")}</Button>}
         /* The next step already offers to publish as well as to look: only the
            shortcut that skips it stands beside « Continuer ». */
         secondaryAction={flow.intent !== "publish" && <Button type="button" variant="surface" size="lg" onClick={() => submit("search")}><Magnifyingglass aria-hidden="true" />{t("needFlow.care.see")}</Button>}
@@ -103,7 +102,7 @@ export default function NeedLocation() {
             value={place}
             onChange={(next) => { setPlace(next); setError(undefined); setCommuneError(undefined); }}
             purpose="owner"
-            fill={!!flow.panel}
+            fill
             wilayaRef={wilayaRef}
             communeRef={communeRef}
             error={error}

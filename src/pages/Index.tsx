@@ -1,10 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { PageHead } from "@/components/layout/deck/pane";
-import { ProgressiveImage } from "@/components/shared/ProgressiveImage";
 import { PREVIEW } from "@/assets/previews";
 import { LocationNorthLine, Pawprint } from "@/components/icons/symbols";
-import { bookingOrigin } from "@/data/booking-animal";
+import { isAnimalVisit } from "@/data/booking-animal";
 import { Plus } from "lucide-react";
 
 import OwnerExplore from "@/components/explore/OwnerExplore";
@@ -43,7 +42,7 @@ export default function Index() {
   const showView = useScreenView();
   const view = homeViewFrom(params);
   const fromNeed = params.get("source") === "need";
-  const origin = bookingOrigin(useLocation());
+  const origin = isAnimalVisit(useLocation());
 
   if (!hasSession(state)) return <Navigate to={WELCOME_PATH} replace />;
   if (!origin && state.activeWorkspace === "sitter" && state.sitter) {

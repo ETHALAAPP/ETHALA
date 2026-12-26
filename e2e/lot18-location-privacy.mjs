@@ -1,4 +1,4 @@
-import { ACCOUNT, BASE, check, done, isoIn, open, publishedSitter, seedState, storedState } from "./lib.mjs";
+import { ACCOUNT, BASE, check, done, isoIn, open, publishedSitter, seedState, storedState, placeWay } from "./lib.mjs";
 
 const geolocation = { latitude: 36.752532, longitude: 3.042331, accuracy: 30 };
 const sitter = publishedSitter();
@@ -35,6 +35,9 @@ const mapZoom = (page) => page.evaluate(() => {
   const old = publishedSitter({ wilayaCode: "alger", communeCode: "hydra", publicLocation: { mode: "gps", point: [geolocation.latitude, geolocation.longitude], confirmed: true } });
   const { page, context } = await open({ state: seedState({ account: ACCOUNT, sitter: old, capabilities: { owner: true, sitter: true }, activeWorkspace: "sitter" }), reducedMotion: "reduce" });
   await page.goto(BASE + path);
+  /* Updated in ETHALA 2.0: the place already given comes first; « Edit » opens
+     the three ways. */
+  await page.locator("[data-place-row] button").click();
   check("the sitter's area offers the three ways to give it", await button(page, "GPS location").count() === 1 && await place(page).map.count() === 1 && await button(page, "Wilaya and commune").count() === 1);
   await button(page, "Continue").click();
   await page.waitForURL((url) => !url.pathname.endsWith("/area"));
@@ -42,7 +45,7 @@ const mapZoom = (page) => page.evaluate(() => {
   check("a point stored without the choice is read as the administrative area, its coordinates gone", before.publicLocation?.mode === "administrative" && !JSON.stringify(before).includes(String(geolocation.latitude)));
 
   await page.goto(BASE + path);
-  await place(page).map.click();
+  await placeWay(page, "map");
   await place(page).outcome.waitFor();
   check("no approximate area is offered: the point is the point", await page.getByRole("radio", { name: "Approximate area" }).count() === 0 && await page.getByText(/approximate area/i).count() === 0);
   check("the picker says who will see the exact point, before it is confirmed", await page.getByText(/Owners will see this exact point/).isVisible());
@@ -68,7 +71,7 @@ const mapZoom = (page) => page.evaluate(() => {
   const { page, context } = await open({ state: ownerState, reducedMotion: "reduce" });
   await page.goto(`${BASE}/owner/need/location?pet=${pet.id}`);
   const { map, confirm, outcome } = place(page);
-  await map.click();
+  await placeWay(page, "map");
   await page.getByRole("button", { name: "Zoom in" }).waitFor();
   await outcome.waitFor();
   await page.locator(".maplibregl-canvas").focus();
@@ -118,7 +121,7 @@ const mapZoom = (page) => page.evaluate(() => {
 {
   const { page, context } = await open({ state: ownerState, lang: "ar", viewport: { width: 320, height: 740 }, reducedMotion: "reduce" });
   await page.goto(`${BASE}/owner/need/location?pet=${pet.id}`);
-  await button(page, "اختيار نقطة على الخريطة").click();
+  await placeWay(page, "map");
   await page.getByText(/^بالقرب من .+ · /).waitFor();
   const zoom = await button(page, "تكبير").boundingBox();
   check("Arabic picker uses RTL controls and has no horizontal overflow under reduced motion", await page.evaluate(() => document.dir === "rtl" && document.documentElement.scrollWidth <= innerWidth && matchMedia("(prefers-reduced-motion: reduce)").matches) && zoom?.x < 160);

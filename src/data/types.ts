@@ -446,6 +446,9 @@ export type OwnerNeed = {
       interrupted request can be resumed where it stopped (Nidz 1.7 §20.3).
       View state about the journey, never a request. */
   step: NeedStep | null;
+  /** The way of finding a sitter the journey was started with, so resuming it
+      ends on the same action. */
+  intent: "search" | "publish" | null;
   /** When the journey was last touched; null when nothing is in progress. */
   updatedAt: string | null;
 };
@@ -466,6 +469,7 @@ export const EMPTY_NEED: OwnerNeed = {
   minPrice: null,
   maxPrice: null,
   step: null,
+  intent: null,
   updatedAt: null,
 };
 

@@ -1,20 +1,15 @@
 import RatingStar from "@/components/shared/RatingStar";
-import { ArrowUturnBackward, BubbleLeft, CalendarBadgeExclamationmark, Mappin, Nosign } from "@/components/icons/symbols";
+import { ArrowUturnBackward, CalendarBadgeExclamationmark, Mappin, Nosign } from "@/components/icons/symbols";
 import { HealthFacts } from "@/components/health/VaccinationStatus";
 import { SHEET_SECTION, TrackingPanel, type PanelStep } from "@/components/requests/RequestDetail";
 import { useEffect, useId, useState, type ReactNode, type Ref } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
-import { CalendarDays, UserRound, X, type LucideIcon } from "lucide-react";
+import { CalendarDays, X, type LucideIcon } from "lucide-react";
 
 import { CARE_ICON } from "@/components/icons/domain-icons";
-import AnimalPicture from "@/components/illustrations/AnimalPicture";
-import { KindTag } from "@/components/posts/post-ui";
-import { categoryText, petFacts } from "@/components/request/pet-facts";
-import StatusBadge, { type StatusKey } from "@/components/shared/StatusBadge";
+import { petFacts } from "@/components/request/pet-facts";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { placeName } from "@/data/algeria";
 import {
   REVIEW_BODY_MAX,
   isRating,
@@ -23,16 +18,12 @@ import {
   type TrackStep,
   type TrackStepKey,
 } from "@/data/care-completion";
-import { kindLabel } from "@/data/pets";
 import { RATINGS, type Rating } from "@/data/reviews";
 import type { ReviewBlock } from "@/data/eligibility";
-import { findSitter, sitterNameFor } from "@/data/repository";
-import { CARE_UNIT_KEY, type CareType, type DateRange, type SharedPet } from "@/data/types";
+import { type CareType, type DateRange, type SharedPet } from "@/data/types";
 import { useAppLocale } from "@/hooks/use-locale";
-import { cn } from "@/lib/utils";
-import { useDemo } from "@/state/demo/context";
 import { formatDate, formatDateRange, toISODate } from "@/utils/dates";
-import { formatDZD, initialsOf, isolate } from "@/utils/format";
+import { isolate } from "@/utils/format";
 import { DraftNotice } from "@/components/shared/SaveFeedback";
 import { clearDraft, discardDraft, hasDraftFromEarlierVisit, useDraftField } from "@/hooks/use-form-draft";
 
@@ -44,115 +35,6 @@ import { clearDraft, discardDraft, hasDraftFromEarlierVisit, useDraftField } fro
    ------------------------------------------------------------------------ */
 
 const dayOf = (at: string, lng: ReturnType<typeof useAppLocale>) => formatDate(toISODate(new Date(at)), lng);
-
-/** The animal, the one status and the kind of request. */
-export function TrackingHeader({ pet, status, kind }: { pet: SharedPet; status: StatusKey; kind: "direct" | "post" }) {
-  const { t } = useTranslation();
-  const lng = useAppLocale();
-  /* The age is in « À propos » below: said once. */
-  const parts = [categoryText(pet, t), kindLabel(pet, lng)].filter(Boolean) as string[];
-  return (
-    <header data-tracking-header="" className="flex items-center gap-4">
-      <AnimalPicture species={pet.species} petId={pet.id} className="size-[4.5rem] shrink-0 rounded-[16%] md:size-20" sizes="80px" eager />
-      <div className="min-w-0 flex-1">
-        <h1 className="break-words text-h1 font-semibold text-foreground">
-          <bdi>{pet.name}</bdi>
-        </h1>
-        <p className="mt-0.5 break-words text-ui text-muted-foreground">
-          {parts.map((part, i) => (
-            <span key={i}>
-              {i > 0 && <span aria-hidden="true"> · </span>}
-              <bdi>{part}</bdi>
-            </span>
-          ))}
-        </p>
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <StatusBadge status={status} />
-          <KindTag kind={kind} />
-        </div>
-      </div>
-    </header>
-  );
-}
-
-/**
- * The sitter this request is with: who, where, the rate shown when it was
- * made, and the two ways to reach them. One card, so nothing about the
- * sitter is repeated elsewhere on the page.
- */
-export function ChosenSitter({
-  sitterId,
-  title,
-  rate,
-  children,
-}: {
-  sitterId: string;
-  title: string;
-  rate: { amount: number; careType: CareType } | null;
-  children?: ReactNode;
-}) {
-  const { t } = useTranslation();
-  const lng = useAppLocale();
-  const { state } = useDemo();
-  const { sitter } = findSitter(state, sitterId);
-  const name = sitterNameFor(state, sitterId);
-  const place = sitter ? placeName(sitter, lng) : null;
-  const location = sitter && place ? (sitter.communeCode ? place : t("location.wilayaOnly", { name: place })) : null;
-  return (
-    <section aria-labelledby="tracking-sitter" className={SHEET_SECTION}>
-      <h2 id="tracking-sitter" className="text-title font-semibold text-foreground">
-        {title}
-      </h2>
-      <div className="mt-4 flex items-center gap-3.5">
-        {sitter?.photoUrl ? (
-          <img src={sitter.photoUrl} alt="" className="size-14 shrink-0 rounded-full object-cover" />
-        ) : (
-          <span aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary-soft text-title font-semibold text-primary">
-            {initialsOf(name)}
-          </span>
-        )}
-        <div className="min-w-0 flex-1">
-          <p className="break-words text-name font-semibold text-foreground">
-            <bdi>{name}</bdi>
-          </p>
-          {location && (
-            <p className="mt-0.5 flex items-start gap-1 text-sm text-muted-foreground">
-              <Mappin className="mt-[0.1875rem] size-3.5 shrink-0" aria-hidden="true" />
-              {/* A place is information: it wraps beside the rate, never « Hydra, Alg… ». */}
-              <bdi className="min-w-0 break-words">{location}</bdi>
-            </p>
-          )}
-        </div>
-        {rate && (
-          <p className="shrink-0 text-end">
-            <span className="block whitespace-nowrap text-ui font-semibold tabular-nums text-foreground">
-              {formatDZD(rate.amount, lng)}
-            </span>
-            <span className="block text-caption text-muted-foreground">{t(CARE_UNIT_KEY[rate.careType])}</span>
-          </p>
-        )}
-      </div>
-      {children}
-      {sitter && (
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <Button asChild variant="outline">
-            <Link to={`/sitters/${encodeURIComponent(sitter.id)}`}>
-              <UserRound aria-hidden="true" />
-              {t("tracking.profile")}
-            </Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link to={`/messages/to/${encodeURIComponent(sitter.id)}`}>
-              <BubbleLeft aria-hidden="true" />
-              {t("tracking.message")}
-            </Link>
-          </Button>
-        </div>
-      )}
-      {rate && <p className="mt-3 text-caption text-muted-foreground">{t("tracking.rateNote")}</p>}
-    </section>
-  );
-}
 
 /** What was asked, as two sections: the care (service, dates, the owner's
  *  area) and the animal (its facts, then the needs and constraints). */

@@ -106,7 +106,7 @@ export default function ConversationHub({
             {party.sitterId && side === "owner" && (
               <Link
                 to={`/sitters/${party.sitterId}`}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-secondary px-4 text-sm font-semibold text-foreground hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-secondary px-4 text-sm font-semibold text-foreground hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <UserRound className="size-4" aria-hidden="true" />
                 {t("search.card.viewProfile")}
@@ -115,7 +115,7 @@ export default function ConversationHub({
             <button
               type="button"
               onClick={onSearch}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-secondary px-4 text-sm font-semibold text-foreground hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-secondary px-4 text-sm font-semibold text-foreground hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Magnifyingglass className="size-4" aria-hidden="true" />
               {t("messenger.thread.search")}

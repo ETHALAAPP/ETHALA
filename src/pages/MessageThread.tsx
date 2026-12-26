@@ -637,7 +637,7 @@ function ThreadSearchBar({ view }: { view: ThreadView }) {
           aria-label={t("messenger.thread.searchLabel")}
           aria-describedby="thread-search-count"
           placeholder={t("messenger.thread.searchPlaceholder")}
-          className="h-10 w-full rounded-full bg-secondary pe-3 ps-10 text-[1rem] text-foreground outline-none placeholder:text-muted-foreground focus-visible:shadow-[inset_0_0_0_1.5px_hsl(var(--primary)),0_0_0_3px_hsl(var(--ring)/0.35)] [&::-webkit-search-cancel-button]:hidden"
+          className="h-11 w-full rounded-full bg-secondary pe-3 ps-10 text-[1rem] text-foreground outline-none placeholder:text-muted-foreground focus-visible:shadow-[inset_0_0_0_1.5px_hsl(var(--primary)),0_0_0_3px_hsl(var(--ring)/0.35)] [&::-webkit-search-cancel-button]:hidden"
         />
       </div>
       <span id="thread-search-count" role="status" className="shrink-0 text-caption tabular-nums text-muted-foreground">
@@ -667,7 +667,7 @@ function ThreadMessages({ model, view }: { model: ConversationModel; view: Threa
     <>
       {view.hasEarlier && (
         <div className="flex justify-center pt-4">
-          <button type="button" onClick={view.loadEarlier} className="inline-flex min-h-10 items-center rounded-full bg-secondary px-4 text-sm font-semibold text-foreground hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <button type="button" onClick={view.loadEarlier} className="inline-flex min-h-11 items-center rounded-full bg-secondary px-4 text-sm font-semibold text-foreground hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             {t("messenger.thread.earlier")}
           </button>
         </div>

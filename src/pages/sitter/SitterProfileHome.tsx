@@ -159,7 +159,7 @@ export default function SitterProfileHome() {
   );
 
   return (
-    <div className="container pb-6 pt-2 md:pb-10 md:pt-3">
+    <div className="container pb-6 pt-2 md:pb-10 md:pt-6">
       <Helmet>
         <title>
           {t("common.appName")} — {title}
@@ -328,18 +328,12 @@ function StepMeter({
         aria-valuemax={progress.total}
         aria-valuenow={progress.done}
         aria-valuetext={label}
-        className="flex gap-1.5"
+        className="h-1.5 overflow-hidden rounded-full bg-track"
       >
-        {Array.from({ length: progress.total }, (_, i) => (
-          <span key={i} className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-track">
-            <span
-              className={cn(
-                "absolute inset-0 origin-left rounded-full bg-primary transition-transform ease-out duration-300 motion-reduce:transition-none rtl:origin-right",
-                i < progress.done ? "scale-x-100" : "scale-x-0",
-              )}
-            />
-          </span>
-        ))}
+        <span
+          className="block h-full origin-left rounded-full bg-primary transition-transform duration-300 ease-out motion-reduce:transition-none rtl:origin-right"
+          style={{ transform: `scaleX(${progress.done / progress.total})` }}
+        />
       </div>
       <p className="mt-2 text-sm text-foreground" aria-hidden="true">
         {label}

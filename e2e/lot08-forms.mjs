@@ -51,7 +51,7 @@ import { pickCombobox, ACCOUNT, BASE, check, clean, done, open, seedState, store
   check("…and the first name is still there", (await page.getByLabel("Prénom").inputValue()) === "Samir");
   await page.getByLabel("Nom", { exact: true }).fill("Benali");
   /* Updated: a place given by hand needs its commune. */
-  await pickCombobox(page, "Commune (facultatif)", "Hydra");
+  await pickCombobox(page, "Commune", "Hydra");
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await page.waitForURL((u) => !u.pathname.startsWith("/owner/account"));
   const st = await storedState(page);

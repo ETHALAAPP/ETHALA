@@ -33,9 +33,10 @@ export function PetField({ field, label, children }: { field: string; label: str
       <div className="flex min-h-14 items-center gap-3 py-1">
         <div className="grid min-w-0 flex-1 gap-1 text-sm sm:grid-cols-2 sm:gap-4">
           <span className="text-muted-foreground">{label}</span>
-          <bdi className={open ? "line-clamp-1 font-medium" : value ? "whitespace-pre-line font-medium" : "text-muted-foreground"}>
-            {value || t("home.animals.missingField")}
-          </bdi>
+          {/* The line follows the page's direction; only the words follow their own. */}
+          <span className={open ? "line-clamp-1 font-medium" : value ? "whitespace-pre-line font-medium" : "text-muted-foreground"}>
+            <bdi>{value || t("home.animals.missingField")}</bdi>
+          </span>
         </div>
         <Button type="button" size="icon" variant="ghost" className="shrink-0 text-primary"
           data-edit-pet={field} aria-expanded={open} aria-controls={id}

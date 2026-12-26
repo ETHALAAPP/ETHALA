@@ -71,8 +71,8 @@ export function useRequestWhen(sitter: SitterProfile, search: string, { fromRate
     validate: fromDraft || (fromRate && criteria.care === "walk") ? () => initial.dates : restorePeriod,
   });
   const careRef = useRef<HTMLDivElement>(null);
-  const datesRef = useRef<HTMLInputElement>(null);
-  const endRef = useRef<HTMLInputElement>(null);
+  const datesRef = useRef<HTMLButtonElement>(null);
+  const endRef = useRef<HTMLButtonElement>(null);
 
   const sitterName = isolate(sitter.publicName);
   const upcoming = sitter.declaredUnavailable.filter((u) => u.end >= todayISO);

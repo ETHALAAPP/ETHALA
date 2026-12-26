@@ -84,7 +84,7 @@ export default function Settings() {
   const pageTitle = shown ? t(`settings.sections.${shown}.title`) : t("settings.title");
 
   return (
-    <div className="container pb-6 pt-2 md:pb-10 md:pt-3">
+    <div className="container pb-6 pt-2 md:pb-10 md:pt-6">
       <Helmet>
         <title>
           {t("common.appName")} — {pageTitle}
@@ -143,10 +143,11 @@ function SectionHead({ id, level }: { id: SettingsSectionId; level: 1 | 2 }) {
   );
 }
 
-/** The categories' names, said above their sections in both menus. */
+/** The categories' names, above their sections in both menus: ordinary
+    section titles. */
 function GroupLabel({ id, children }: { id: string; children: string }) {
   return (
-    <p id={id} className="px-3 text-caption font-semibold uppercase tracking-wide text-muted-foreground">
+    <p id={id} className="px-3 text-name font-semibold text-foreground">
       {children}
     </p>
   );

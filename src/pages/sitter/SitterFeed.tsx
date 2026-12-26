@@ -18,7 +18,7 @@ import PostSnapCard from "@/components/posts/PostSnapCard";
 import { ChipGroup } from "@/components/shared/Chip";
 import EmptyState from "@/components/shared/EmptyState";
 import { SPECIES_ICON } from "@/components/shared/species";
-import { DateRangeField } from "@/components/shared/fields";
+import DateRangeField from "@/components/shared/DateRangeField";
 import { Button } from "@/components/ui/button";
 import { placeName } from "@/data/algeria";
 import {
@@ -405,6 +405,7 @@ export default function SitterFeed() {
           >
             {() => (
               <DateRangeField
+                inline
                 singleDay={false}
                 value={dc.dates}
                 onChange={(dates) => edit({ dates })}

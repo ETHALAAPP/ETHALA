@@ -1,11 +1,12 @@
 import { ChevronForward, Pencil } from "@/components/icons/symbols";
 import Disclosure, { FeedbackReveal } from "@/components/shared/Disclosure";
-import { createContext, useContext, useEffect, useId, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ChevronDown, Copy, Download, LogOut, Trash2 } from "lucide-react";
+import { Copy, Download, LogOut, Trash2 } from "lucide-react";
 
 import ConfirmAction from "@/components/shared/ConfirmAction";
+import Expandable from "@/components/shared/Expandable";
 import OptionGroup from "@/components/shared/OptionGroup";
 import { LIST_GROUP, REGISTER_ROW } from "@/components/shared/register";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
@@ -19,6 +20,7 @@ import { accountPlace, sharedPoint, type GivenPlace } from "@/data/location";
 import { APP_BUILD, APP_STAGE, APP_VERSION, LICENSES } from "@/data/app-info";
 import { WELCOME_PATH, sitterVisibility } from "@/data/navigation";
 import { ESSENTIAL_TOPICS, OPTIONAL_TOPICS, topicEnabled, type NotificationTopic } from "@/data/preferences";
+import { bookingPath } from "@/data/request-draft";
 import { isPubliclyListed, sitterNameFor } from "@/data/repository";
 import { PHONE_PREFIX } from "@/data/types";
 import { SUPPORTED_LOCALES, hasExplicitLocale, setLocale, type AppLocale } from "@/i18n";
@@ -123,44 +125,6 @@ function InfoRow({ label, line }: { label: string; line: ReactNode }) {
         <span className="block font-medium text-foreground">{label}</span>
         <span className="mt-0.5 block text-sm leading-relaxed text-muted-foreground">{line}</span>
       </span>
-    </div>
-  );
-}
-
-/**
- * Progressive disclosure: a secondary explanation, or a tool used now and
- * then, folded under one row — the filters' accordion (the same row, chevron
- * and `Disclosure` fold), so the essentials stay in view.
- */
-function Expandable({ label, line, children, defaultOpen = false }: {
-  label: string;
-  line?: string;
-  children: ReactNode;
-  defaultOpen?: boolean;
-}) {
-  const [open, setOpen] = useState(defaultOpen);
-  const id = useId();
-  return (
-    <div>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen((v) => !v)}
-        className="flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 border-transparent bg-secondary px-4 py-3 text-start transition-colors duration-150 hover:bg-secondary/80 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
-      >
-        <span className="min-w-0 flex-1">
-          <span className="block text-ui font-semibold text-foreground">{label}</span>
-          {line && <span className="block text-sm text-muted-foreground">{line}</span>}
-        </span>
-        <ChevronDown
-          aria-hidden="true"
-          className={cn("size-5 shrink-0 text-muted-foreground transition-transform duration-300 ease-move motion-reduce:transition-none", open && "rotate-180")}
-        />
-      </button>
-      <Disclosure measured id={id} open={open} className="px-1 pb-1 pt-3">
-        {children}
-      </Disclosure>
     </div>
   );
 }
@@ -360,14 +324,11 @@ function Notifications() {
       <Block id="notif-essential" title={t("settings.notifications.essentialTitle")} note={t("settings.notifications.essentialNote")}>
         <div className={LIST_GROUP}>
           {ESSENTIAL_TOPICS.map((topic) => (
-            <SwitchRow
-              key={topic}
-              id={`notif-${topic}`}
-              label={t(`settings.notifications.topics.${topic}`)}
-              checked
-              disabled
-              onChange={() => undefined}
-            />
+            /* Nothing to choose: a sentence, not a switch that refuses. */
+            <p key={topic} className={cn(REGISTER_ROW, "hover:bg-transparent")}>
+              <span className="min-w-0 flex-1 font-medium text-foreground">{t(`settings.notifications.topics.${topic}`)}</span>
+              <span className="shrink-0 text-sm text-muted-foreground">{t("settings.notifications.alwaysOn")}</span>
+            </p>
           ))}
         </div>
       </Block>
@@ -498,6 +459,7 @@ function LocationPrefs() {
           </FeedbackReveal>
           <Disclosure measured id="loc-area-fields" open={editing} className="space-y-4 pt-4">
           <PlaceField
+            bare
             value={place}
             onChange={(next) => {
               setPlace(next);
@@ -734,7 +696,7 @@ function AccountManagement() {
           <p className="mt-2 max-w-[64ch] text-sm leading-relaxed text-muted-foreground">{t("settings.tools.body")}</p>
           <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
             <Button asChild variant="surface">
-              <Link to={`/owner/request/${state.sitter.profile.id}`}>{t("settings.tools.selfRequest")}</Link>
+              <Link to={bookingPath(state.sitter.profile.id)}>{t("settings.tools.selfRequest")}</Link>
             </Button>
             <Button asChild variant="surface">
               <Link to={`/messages/to/${state.sitter.profile.id}`}>{t("settings.tools.selfMessage")}</Link>

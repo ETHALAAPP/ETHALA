@@ -38,7 +38,6 @@
     --decor-w: 19rem;
   }
   html .animal-workspace:not([data-open]) .animal-hero { --hero-w: 72rem; }
-  html .animal-workspace:not([data-open]) .animal-hero-art { width: 36rem; }
 
   /* Demandes: the calendar beside, the requests two or three by two. */
   html .hub-layout { max-width: none; grid-template-columns: minmax(0, 1fr) 26rem; column-gap: 3rem; }

@@ -70,7 +70,6 @@ export default function WorkspaceNav({
       >
         {destinations.map((destination, index) => {
           const { to, labelKey, badgeLabelKey, icon: Icon } = destination;
-          const isActive = index === active;
           const badge = navBadge(state, workspace, to, seen);
           return (
             <li key={to} className="relative min-w-0 flex-1">

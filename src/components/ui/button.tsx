@@ -49,15 +49,15 @@ const buttonVariants = cva(
         ghost: "hover:bg-secondary hover:text-foreground active:bg-secondary-hover disabled:bg-transparent",
         link: "rounded-md text-primary underline-offset-4 hover:underline active:scale-100 disabled:bg-transparent",
       },
-      /* ETHALA targets ~44px for important actions (design system §17).
-         `sm` is for dense, secondary controls — never a page's primary. */
+      /* Three heights: 52 for a screen's main action, 44 for the others, 36
+         inside a card — which still answers over 44 (`tap-44`). */
       size: {
         /* Wraps like `lg` (Nidz 1.4 corrections): "Address a test request
            to my profile" ran 9px out of its pill at 320px. A single-line
            label is unchanged — 44px, centred. */
         default:
           "min-h-11 max-w-full whitespace-normal px-5 py-2 text-center text-ui leading-tight [text-wrap:balance]",
-        sm: "h-9 px-4 text-sm",
+        sm: "tap-44 h-9 px-4 text-sm",
         /* Large pills may wrap: a translated label in a wide face can be
            longer than a 320px screen, and a second line inside the capsule
            beats a page that scrolls sideways. */

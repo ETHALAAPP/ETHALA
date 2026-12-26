@@ -58,7 +58,7 @@ export default function SitterProfile() {
 
   if (!sitter || !publicallyVisible) {
     return (
-      <div className="container pb-6 pt-2 md:pb-10 md:pt-3">
+      <div className="container pb-6 pt-2 md:pb-10 md:pt-6">
         <Helmet>
           <title>
             {t("common.appName")} — {t("profile.notFoundTitle")}
@@ -91,7 +91,10 @@ function PublicProfile({ sitter, search, isOwnProfile }: { sitter: Profile; sear
   const lng = useAppLocale();
   const { state } = useDemo();
   const card = useLocation().state;
-  const booking = useProfileBooking(sitter, search, isOwnProfile);
+  /* Your own profile takes no request, except the trial one the settings'
+     test tools open: its address carries the step. */
+  const own = isOwnProfile && !new URLSearchParams(search).has("booking");
+  const booking = useProfileBooking(sitter, search, own);
   const original = new URLSearchParams(search);
   original.delete("booking");
   const paramKey = original.toString();
@@ -194,7 +197,7 @@ function PublicProfile({ sitter, search, isOwnProfile }: { sitter: Profile; sear
 
   /* Your own profile does not invite you to request care from yourself; it
      offers the thing you would actually want from this page. */
-  const cta = isOwnProfile ? (
+  const cta = own ? (
     <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
       <Link to="/sitter/profile">{t("sitterFlow.preview.edit")}</Link>
     </Button>
@@ -249,8 +252,8 @@ function PublicProfile({ sitter, search, isOwnProfile }: { sitter: Profile; sear
             <SitterProfileView
               allowReport
               care={selectedCare}
-              onRate={isOwnProfile ? undefined : booking.start}
-              askTo={isOwnProfile ? undefined : askHref}
+              onRate={own ? undefined : booking.start}
+              askTo={own ? undefined : askHref}
               sitter={sitter}
               hasCriteria={hasCriteria}
               reasons={reasons}
@@ -275,7 +278,7 @@ function PublicProfile({ sitter, search, isOwnProfile }: { sitter: Profile; sear
               rate={rate}
               onStart={begin}
               requestTo={requestTo}
-              ownProfileTo={isOwnProfile ? "/sitter/profile" : null}
+              ownProfileTo={own ? "/sitter/profile" : null}
             />
           } />
         </div>
@@ -284,18 +287,18 @@ function PublicProfile({ sitter, search, isOwnProfile }: { sitter: Profile; sear
       {/* THE action bar below 1024 px: the rate of the chosen service with its
           unit (none until a service is chosen, D12), the way to ask a
           question, and « Demander une garde ». */}
-      {!booking.open && <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 lg:hidden bg-gradient-to-t from-background from-55% to-transparent px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-6">
-        <div className="pointer-events-auto mx-auto flex max-w-[760px] items-center gap-2 rounded-full bg-card p-1.5 ps-5 shadow-raised">
+      {!booking.open && <div className="action-bar profile-actions px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1 lg:hidden">
+        <div className="mx-auto flex max-w-[760px] items-center gap-2 rounded-full bg-card p-1.5 ps-5 shadow-raised">
           {/* The price keeps its width; the action's label wraps instead. */}
           {rate ? <QuotedRate amount={rate.amount} careType={rate.careType} isFrom={false} compact className="shrink-0" /> : null}
-          {!isOwnProfile && (
+          {!own && (
             <Button asChild variant="secondary" size="icon" className="ms-auto size-12 shrink-0">
               <Link to={askHref} aria-label={t("messages.askName", { name: sitter.publicName })}>
                 <BubbleLeft className="!size-5" aria-hidden="true" />
               </Link>
             </Button>
           )}
-          <div className={cn("min-w-0 flex-1 [&>*]:w-full [&>*]:whitespace-normal [&>*]:px-3 [&>*]:text-ui [&>*]:leading-tight min-[360px]:[&>*]:px-4 sm:flex-none sm:[&>*]:px-6", isOwnProfile && "ms-auto")}>
+          <div className={cn("min-w-0 flex-1 [&>*]:w-full [&>*]:whitespace-normal [&>*]:px-3 [&>*]:text-ui [&>*]:leading-tight min-[360px]:[&>*]:px-4 sm:flex-none sm:[&>*]:px-6", own && "ms-auto")}>
             {cta}
           </div>
         </div>

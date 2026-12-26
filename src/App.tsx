@@ -1,7 +1,6 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { DirectionProvider } from "@radix-ui/react-direction";
 import ProfileRouter from "@/components/explore/ProfileRouter";
-import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { ScreenMotion } from "@/components/shared/screen-motion";
@@ -22,9 +21,15 @@ import { watchFrames } from "@/lib/performance";
    sitter-builder form before it could show the entry screen. Named exports
    are mapped to `default` for `lazy`. */
 const NotFound = lazy(() => import("./pages/NotFound"));
+/* Former addresses that need their query to know where they lead now. */
+const former = (name: "FormerNeed" | "FormerPet" | "FormerRequest" | "FormerSitter") =>
+  lazy(() => import("@/pages/FormerAddresses").then((m) => ({ default: m[name] })));
+const FormerNeed = former("FormerNeed");
+const FormerPet = former("FormerPet");
+const FormerRequest = former("FormerRequest");
+const FormerSitter = former("FormerSitter");
 const Search = lazy(() => import("@/pages/Search"));
 const SitterProfile = lazy(() => import("@/pages/SitterProfile"));
-const NotAvailable = lazy(() => import("@/pages/NotAvailable"));
 const Policies = lazy(() => import("@/pages/Policies"));
 const Help = lazy(() => import("@/pages/Help"));
 const Settings = lazy(() => import("@/pages/Settings"));
@@ -35,19 +40,12 @@ const registerScreen = (name: "RegisterStart" | "RegisterStepScreen" | "Login") 
 const RegisterStart = registerScreen("RegisterStart");
 const RegisterStepScreen = registerScreen("RegisterStepScreen");
 const Login = registerScreen("Login");
-const NeedNeeds = lazy(() => import("@/pages/owner/need/NeedNeeds"));
-const NeedLocation = lazy(() => import("@/pages/owner/need/NeedLocation"));
 const NeedCare = lazy(() => import("@/pages/owner/need/NeedCare"));
-const NeedPublish = lazy(() => import("@/pages/owner/need/NeedPublish"));
 const OwnerPostDetail = lazy(() => import("@/pages/owner/OwnerPostDetail"));
 const SitterPostDetail = lazy(() => import("@/pages/sitter/SitterPostDetail"));
 const SitterPropose = lazy(() => import("@/pages/sitter/SitterPropose"));
 const Auth = lazy(() => import("@/pages/Auth"));
 const OwnerAccount = lazy(() => import("@/pages/owner/OwnerAccount"));
-const PetEdit = lazy(() => import("@/pages/owner/PetEdit"));
-const RequestReview = lazy(() => import("@/pages/owner/request/RequestReview"));
-const RequestWhen = lazy(() => import("@/pages/owner/request/RequestWhen"));
-const RequestSent = lazy(() => import("@/pages/owner/request/RequestSent"));
 const OwnerRequestDetail = lazy(() => import("@/pages/owner/OwnerRequestDetail"));
 const SitterStart = lazy(() => import("@/pages/sitter/SitterStart"));
 /* ETHALA 1.2 — the admission application. */
@@ -89,7 +87,6 @@ const SectionExperience = sectionStep("SectionExperience");
 const SectionProfessional = sectionStep("SectionProfessional");
 const SitterTrust = lazy(() => import("@/pages/sitter/SitterTrust"));
 const SitterPreview = lazy(() => import("@/pages/sitter/SitterPreview"));
-const SitterPublished = lazy(() => import("@/pages/sitter/SitterPublished"));
 
 /* After the first screen has painted, fetch the others while the browser is
    idle, so moving between screens does not wait on the network. The first
@@ -103,12 +100,9 @@ function prefetchScreens() {
     void import("@/pages/Settings");
     void import("@/pages/Messages");
     void import("@/pages/Notifications");
-    void import("@/pages/owner/request/RequestReview");
-    void import("@/pages/owner/request/RequestWhen");
     void import("@/pages/owner/OwnerRequests");
     void import("@/pages/owner/OwnerRequestDetail");
     void import("@/pages/sitter/SitterFeed");
-    void import("@/pages/owner/PetEdit");
     void import("@/pages/sitter/SitterRequests");
     void import("@/pages/sitter/SitterProfileHome");
   };
@@ -116,26 +110,6 @@ function prefetchScreens() {
   const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
   if (idle) idle(load);
   else window.setTimeout(load, 1500);
-}
-
-const queryClient = new QueryClient();
-
-/** Old profile links kept working. Query and hash are carried across, so a
-    deep link into a section survives the move. */
-function LegacySitterRedirect() {
-  const { id } = useParams();
-  const { search, hash } = useLocation();
-  return <Navigate to={{ pathname: `/sitters/${id}`, search, hash }} replace />;
-}
-
-/** The three retired request steps — name, phone and the simulated code — all
-    resolve to the summary that replaced them. The search is carried across,
-    because it is what tells the summary which service and dates were asked
-    for. */
-function LegacyRequestRedirect() {
-  const { sitterId } = useParams();
-  const { search } = useLocation();
-  return <Navigate to={{ pathname: `/owner/request/${sitterId}`, search }} replace />;
 }
 
 /**
@@ -164,7 +138,6 @@ const App = () => {
 
   return (
   <ErrorBoundary>
-  <QueryClientProvider client={queryClient}>
     <DirectionProvider dir={dir}>
       <ProfileRouter>
         <DemoProvider>
@@ -183,19 +156,11 @@ const App = () => {
             <Route path="/register/:step" element={<RegisterStepScreen />} />
             <Route path="/login" element={<Login />} />
             <Route path="/start" element={<Start />} />
-            {/* The owner journey (§6–§13): the animal, its breed, its name /
-                age / photo, its needs, where, which care and when, and the
-                publication confirmation. */}
-            {/* « Votre animal » is gone: an animal is added from Mes animaux.
-                The address stays so old links, drafts and Back land there. */}
+            <Route path="/owner/posts/:id/edit" element={<NeedCare />} />
             <Route path="/owner/need/pet" element={<Navigate to="/" replace />} />
-            {/* An animal is described in Accueil's step panel; these were its pages. */}
             <Route path="/owner/need/breed" element={<Navigate to="/?panel=add" replace />} />
             <Route path="/owner/need/about" element={<Navigate to="/?panel=add" replace />} />
-            <Route path="/owner/need/needs" element={<NeedNeeds />} />
-            <Route path="/owner/need/location" element={<NeedLocation />} />
-            <Route path="/owner/need/care" element={<NeedCare />} />
-            <Route path="/owner/need/publish" element={<NeedPublish />} />
+            <Route path="/owner/need/:step" element={<FormerNeed />} />
             <Route path="/sitter/posts/:id/propose" element={<SitterPropose />} />
             {/* The sign-in gateway and the quick owner account. Both are flow
                 screens: they own the viewport and carry their own action bar,
@@ -203,26 +168,10 @@ const App = () => {
                 away mid-decision. */}
             <Route path="/auth" element={<Auth />} />
             <Route path="/owner/account" element={<OwnerAccount />} />
-            {/* Adding or editing an animal is a form with one dominant action,
-                so it is a flow screen. The LIST is browsable and sits inside
-                the layout below. */}
-            <Route path="/owner/pets/new" element={<PetEdit />} />
-            <Route path="/owner/pets/:id" element={<PetEdit />} />
-
-            {/* The request summary IS the request flow now. Audit 1.1 put a
-                name step, a phone step and a SIMULATED code step in front of
-                it; §92 forbids claiming a code was sent, and the other two are
-                the quick account's job. The three old addresses redirect here
-                so existing links and Back still resolve. */}
-            <Route path="/owner/request/:sitterId" element={<RequestReview />} />
-            {/* Service and dates for ONE sitter (Audit 1.3 LOT 01). It replaced
-                the summary's detour through the generic need flow, which ended
-                on the results list and forgot who the request was for. */}
-            <Route path="/owner/request/:sitterId/when" element={<RequestWhen />} />
-            <Route path="/owner/request/:sitterId/phone" element={<LegacyRequestRedirect />} />
-            <Route path="/owner/request/:sitterId/verify" element={<LegacyRequestRedirect />} />
-            <Route path="/owner/request/:sitterId/review" element={<LegacyRequestRedirect />} />
-            <Route path="/owner/request/:sitterId/sent" element={<RequestSent />} />
+            <Route path="/owner/pets/new" element={<FormerPet />} />
+            <Route path="/owner/pets/:id" element={<FormerPet />} />
+            <Route path="/owner/request/:sitterId" element={<FormerRequest />} />
+            <Route path="/owner/request/:sitterId/:step" element={<FormerRequest />} />
 
             <Route path="/sitter/start" element={<SitterStart />} />
             {/* ETHALA 1.2: the join steps became the application's general
@@ -262,17 +211,10 @@ const App = () => {
             <Route path="/sitter/profile/availability" element={<StepAvailability />} />
             <Route path="/sitter/trust" element={<SitterTrust />} />
             <Route path="/sitter/preview" element={<SitterPreview />} />
-            <Route path="/sitter/published" element={<SitterPublished />} />
+            <Route path="/sitter/published" element={<Navigate to="/sitter/profile" replace />} />
 
             <Route element={<Layout />}>
               <Route path="/" element={<Index />} />
-              {/* Registered, not implemented. The routes stay so deep links and
-                  Back keep working; each serves one honest screen saying the
-                  page is not part of this demonstration, rather than a
-                  "coming soon" stub promising features nobody has committed
-                  to. (ETHALA 1.2: `/admin` is now the admin demo, above.) */}
-              {/* Audit 1.2 made this real (§17). The old bare `/pets` address
-                  redirects rather than 404s. */}
               {/* Mes animaux is part of Accueil since 1.7 (§15.1). */}
               <Route path="/owner/pets" element={<Navigate to="/" replace />} />
               <Route path="/pets" element={<Navigate to="/" replace />} />
@@ -287,8 +229,8 @@ const App = () => {
               {/* "Mon profil": the sitter's sections dashboard, a tab of the
                   sitter space once published (Audit 1.3 LOT 04). */}
               <Route path="/sitter/profile" element={<SitterProfileHome />} />
-              <Route path="/book/:listingId" element={<NotAvailable />} />
-              <Route path="/chat/:bookingId" element={<NotAvailable />} />
+              <Route path="/book/:listingId" element={<Navigate to="/search" replace />} />
+              <Route path="/chat/:bookingId" element={<Navigate to="/messages" replace />} />
               <Route path="/owner/requests" element={<OwnerRequests />} />
               <Route path="/owner/requests/:id" element={<OwnerRequestDetail />} />
               <Route path="/owner/posts/:id" element={<OwnerPostDetail />} />
@@ -317,7 +259,7 @@ const App = () => {
               <Route path="/messages/to/:sitterId" element={<Messages />} />
               {/* Profiles moved out of the sitter's own namespace; the old
                   path stays reachable so existing links do not break. */}
-              <Route path="/sitter/:id" element={<LegacySitterRedirect />} />
+              <Route path="/sitter/:id" element={<FormerSitter />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Route>
@@ -328,7 +270,6 @@ const App = () => {
         </DemoProvider>
       </ProfileRouter>
     </DirectionProvider>
-  </QueryClientProvider>
   </ErrorBoundary>
   );
 };

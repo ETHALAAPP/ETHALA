@@ -1,4 +1,4 @@
-import { ACCOUNT, BASE, check, done, isoIn, open, seedState } from "./lib.mjs";
+import { ACCOUNT, BASE, check, done, isoIn, open, seedState, pickDates, datesOf } from "./lib.mjs";
 
 for (const width of [1318, 390]) {
   const { page, context } = await open({ lang: "fr", viewport: { width, height: 820 },
@@ -7,7 +7,7 @@ for (const width of [1318, 390]) {
   page.setDefaultTimeout(5000);
   const sent = BASE + "/owner/requests?tab=sent";
   const panel = page.locator("[data-booking]");
-  const draft = page.locator('[aria-labelledby="drafts-title"] a').first();
+  const draft = page.locator("[data-draft] a").first();
   await page.goto(BASE + "/sitters/amina-b?booking=when&care=boarding&from=" + isoIn(32) + "&to=" + isoIn(34));
   await panel.locator("[data-continue]").waitFor();
   for (const [i,step] of ["when", "pet", "review"].entries()) {
@@ -42,13 +42,12 @@ for (const width of [1318, 390]) {
   }
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(BASE + "/sitters/amina-b?booking=when&care=boarding");
-  const dates = panel.locator("input[type=date]");
-  await dates.first().fill(isoIn(35));
+  await pickDates(panel, isoIn(35));
   await page.goto(sent);
   await draft.click();
-  await dates.first().waitFor();
+  await panel.locator("[data-date-field=start]").waitFor();
   check(width+" partial stay keeps the start and requires the end",
-    await dates.first().inputValue() === isoIn(35) && !await dates.last().inputValue() &&
+    (await datesOf(panel)).join() === [isoIn(35), ""].join() &&
     await panel.locator("[data-continue]").isDisabled());
   check(width+" reduced motion skips the slide", !await page.locator("html[data-tab-motion]").count());
   await context.close();

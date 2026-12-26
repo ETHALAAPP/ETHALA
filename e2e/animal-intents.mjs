@@ -1,4 +1,4 @@
-import { pickCombobox, ACCOUNT, BASE, open, seedState, check, done, isoIn, storedState } from "./lib.mjs";
+import { pickCombobox, ACCOUNT, BASE, open, seedState, check, done, isoIn, storedState, pickDates, datesOf, placeWay } from "./lib.mjs";
 
 const pets = [{ id: "pet-0", name: "Mimi", species: "cat", age: "2 ans", sex: "female", notes: "Calme", care: {}, details: {} }];
 for (const intent of ["search", "publish"]) {
@@ -15,8 +15,8 @@ for (const intent of ["search", "publish"]) {
     await actions.waitFor();
     /* Updated: a place given by hand names its commune. */
     if (step === "location") {
-      await panel.getByRole("button", { name: "Wilaya et commune" }).click();
-      await pickCombobox(page, "Commune (facultatif)", "Hydra");
+      await placeWay(panel, "administrative");
+      await pickCombobox(page, "Commune", "Hydra");
     }
     const labels = await actions.innerText();
     /* Updated in the UX harmonisation: on the location step « Publier ma
@@ -29,8 +29,7 @@ for (const intent of ["search", "publish"]) {
     }
   }
   await panel.getByRole("radio").first().click();
-  await panel.locator('input[type=date]').first().fill(isoIn(2));
-  await panel.locator('input[type=date]').last().fill(isoIn(5));
+  await pickDates(panel, isoIn(2), isoIn(5));
   await page.evaluate(() => {
     window.moves = [];
     new MutationObserver(() => {
@@ -65,9 +64,8 @@ for (const intent of ["search", "publish"]) {
   if (intent === "search") {
     await page.locator('#home-tab-explore[aria-selected=true]').waitFor();
     await page.getByRole("button", { name: /Filtres/ }).first().click();
-    await page.locator('input[type=date]').first().waitFor();
-    check("restored dates", await page.locator('input[type=date]').first().inputValue() === isoIn(2)
-      && await page.locator('input[type=date]').last().inputValue() === isoIn(5));
+    await page.locator('[data-date-field=start]').first().waitFor();
+    check("restored dates", (await datesOf(page)).join() === [isoIn(2), isoIn(5)].join());
   } else {
     await page.locator('a[href="/owner/posts/' + url.searchParams.get("published") + '"]').first().waitFor();
   }

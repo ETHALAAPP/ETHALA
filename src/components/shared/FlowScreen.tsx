@@ -7,6 +7,7 @@ import { useStepMotion } from "@/hooks/use-step-motion";
 import { useLocation } from "react-router-dom";
 import BackButton, { BackControl } from "@/components/shared/BackButton";
 import { TOP_BAR, TOP_BAR_ROW } from "@/components/shared/top-bar";
+import Unbroken from "@/components/shared/Unbroken";
 import { cn } from "@/lib/utils";
 
 /**
@@ -47,13 +48,7 @@ export default function FlowScreen({
   topEnd,
   titleAdornment,
   introId,
-  aside,
 }: {
-  /** ETHALA 1.5: a column beside the stage from 1024 px (the request's steps).
-      With it, the action row sits after the fields inside the stage there,
-      and the pinned bar serves narrower screens only. Hidden below 1024 px:
-      the step must still read whole without it. */
-  aside?: ReactNode;
   /** An id on the intro, for a group the question labels. */
   introId?: string;
   /** A control at the inline end of the top bar (e.g. the language). */
@@ -161,7 +156,7 @@ export default function FlowScreen({
       </div>
       <div ref={content} key={stepKey ?? title} className="page-in">
         <div className="flex items-center gap-2">
-          <h2 ref={heading} tabIndex={-1} className="text-h1 font-semibold outline-none">{title}</h2>
+          <h2 ref={heading} tabIndex={-1} className="text-h1 font-semibold outline-none"><Unbroken>{title}</Unbroken></h2>
           {titleAdornment}
         </div>
         {intro && <p id={introId} className="mt-2 text-muted-foreground">{intro}</p>}
@@ -184,7 +179,7 @@ export default function FlowScreen({
           <div className={TOP_BAR_ROW}>
            {/* Back stands at the start of the column, the way the main action
                stands at its end: one measure for the whole step. */}
-           <div className={cn("mx-auto flex w-full items-center gap-3", measure, aside && "lg:max-w-[1040px]")}>
+           <div className={cn("mx-auto flex w-full items-center gap-3", measure)}>
             {backTo && <BackButton fallback={backTo} label={backLabel} />}
 
             {track}
@@ -201,20 +196,14 @@ export default function FlowScreen({
 
       <main className="flex-1">
         <div className={cn("container pb-10 md:pb-16", hasTopBar ? "pt-2 md:pt-6" : "pt-8 md:pt-12")}>
-          <div
-            className={cn(
-              aside &&
-                "lg:mx-auto lg:grid lg:max-w-[1040px] lg:grid-cols-[17rem_minmax(0,40rem)] lg:items-start lg:justify-between lg:gap-x-12",
-            )}
-          >
-          <div ref={content} data-step-motion={location.state?.stepMotion} key={stepKey ?? title} className={cn("page-in mx-auto", measure, aside && "lg:col-start-2 lg:row-start-1 lg:mx-0 lg:max-w-none")}>
+          <div ref={content} data-step-motion={location.state?.stepMotion} key={stepKey ?? title} className={cn("page-in mx-auto", measure)}>
             <div className="flex items-start gap-1.5">
               <h1
                 ref={heading}
                 tabIndex={-1}
                 className="text-h1 font-semibold text-foreground focus:outline-none"
               >
-                {title}
+                <Unbroken>{title}</Unbroken>
               </h1>
               {titleAdornment && <span className="mt-0.5 shrink-0">{titleAdornment}</span>}
             </div>
@@ -225,16 +214,13 @@ export default function FlowScreen({
             )}
             {headerExtra}
             {children && <div className="mt-7 md:mt-9">{children}</div>}
-            {aside && hasActions && <div className="mt-9 hidden lg:block">{actions}</div>}
-          </div>
-          {aside && <div className="hidden lg:sticky lg:top-[5.5rem] lg:col-start-1 lg:row-start-1 lg:block">{aside}</div>}
           </div>
         </div>
       </main>
 
       {hasActions && (
         <div
-          className={cn("action-bar", aside && "lg:hidden")}
+          className="action-bar"
           /* The iOS home indicator overlaps a bottom-pinned bar and erodes the
              44px target underneath it. */
           style={{ paddingBottom: "env(safe-area-inset-bottom)" }}

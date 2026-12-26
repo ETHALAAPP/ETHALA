@@ -76,7 +76,7 @@ const PostSnapCard = forwardRef<HTMLLIElement, {
           <div className="min-w-0">
             <h2 className="text-title font-semibold">
               <button type="button" aria-pressed={selected} onClick={() => onSelect(post.id)}
-                className="-my-2 min-h-11 max-w-full rounded-md text-start focus-visible:outline-ring">
+                className="-my-2 min-h-11 min-w-11 max-w-full rounded-md text-start focus-visible:outline-ring">
                 <bdi className="line-clamp-2">{post.pet.name}</bdi>
               </button>
             </h2>

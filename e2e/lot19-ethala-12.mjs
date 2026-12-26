@@ -44,7 +44,7 @@
    - Activation needs the publication essentials: « Finish my profile »
      leads to availability before « Activate my profile » appears.
    lot20 covers the rest of 1.3. */
-import { ACCOUNT, BASE, SAFE_ANSWER, check, clean, done, evaluateAnswers, open, pickCombobox, storedState, takeAssessment } from "./lib.mjs";
+import { ACCOUNT, BASE, SAFE_ANSWER, check, clean, done, evaluateAnswers, open, pickCombobox, storedState, takeAssessment, placeWay } from "./lib.mjs";
 
 const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
@@ -219,11 +219,11 @@ await page.waitForURL(/\/apply\/area/);
    choice, off until they take it, and the step says who would see it. */
 check("the area step says who sees the place, and asks for no address", /owners will see this place/.test(await body(page)) && !/street|address/i.test(await body(page)));
 /* Updated: one of three ways; the account's own place is proposed. */
-await page.getByRole("button", { name: "Wilaya and commune" }).click();
+await placeWay(page, "administrative");
 await page.getByRole("combobox", { name: "Wilaya" }).click();
 await page.getByRole("option", { name: "Algiers", exact: true }).click();
 /* Updated: a place given by hand needs its commune. */
-await pickCombobox(page, "Commune (optional)", "Hydra");
+await pickCombobox(page, "Commune", "Hydra");
 await page.getByRole("button", { name: "Continue" }).click();
 await page.waitForURL((u) => !u.pathname.includes("/apply/area"));
 

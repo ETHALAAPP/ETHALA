@@ -70,6 +70,7 @@
 [data-panel-flow]:has([data-map-slot="open"]) { height: 100%; display: grid; }
 [data-panel-flow]:has([data-map-slot="open"]) :is(.page-in > :not(:has([data-map-slot])), .sticky),
 [data-panel-flow] form:has([data-map-slot="open"]) > :not(:has([data-map-slot])),
+[data-panel-flow]:has([data-map-slot="open"]) [data-place-row],
 [data-panel-flow] [role="group"]:has(> [data-map-slot="open"]) > :not([data-map-slot]) {
   visibility: hidden;
   opacity: 0;

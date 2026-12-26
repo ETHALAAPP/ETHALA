@@ -15,7 +15,6 @@
    ------------------------------------------------------------------------ */
 
 import type { DemoState } from "@/state/demo/reducer";
-import type { CareRequest } from "./types";
 import type { Workspace } from "./workspace";
 import { awaitingReplyFrom } from "./clarification";
 import { notificationsFor, unreadThreads } from "./notifications";
@@ -259,18 +258,6 @@ export function splitPageKey(pathname: string): string | null {
   if (/^\/settings(\/[^/]+)?\/?$/.test(pathname)) return "/settings";
   if (pathname === MESSAGES_PATH || isConversationPath(pathname)) return MESSAGES_PATH;
   return null;
-}
-
-/* ---------------------------------------------------------- requests */
-
-/**
- * The one address of a request's confirmation. The sitter in the path is the
- * request's own sitter — the screen redirects any other combination here
- * (NAV-04), so a hand-assembled link can never show one name in the address
- * and another on the screen.
- */
-export function requestSentPath(request: Pick<CareRequest, "id" | "sitterId">): string {
-  return `/owner/request/${encodeURIComponent(request.sitterId)}/sent?id=${encodeURIComponent(request.id)}`;
 }
 
 /* ---------------------------------------------------- Demandes (1.7) */

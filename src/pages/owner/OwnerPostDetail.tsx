@@ -25,7 +25,7 @@ import { careConfirmable } from "@/data/pets";
 import SheetCompletion from "@/components/health/SheetCompletion";
 import { ProofShareControl } from "@/components/health/ProofShare";
 import { requiresProof } from "@/data/care-access";
-import { WELCOME_PATH, hasSession, requestsPath } from "@/data/navigation";
+import { WELCOME_PATH, hasSession, postPath, requestsPath } from "@/data/navigation";
 import { offeredServices, overlapsDeclaredUnavailable, rateFor } from "@/data/offer";
 import {
   acceptsProposals,
@@ -212,7 +212,7 @@ export default function OwnerPostDetail({ embedded }: { embedded?: EmbeddedDetai
     <CareFacts pet={post.pet} careType={post.careType} dates={post.dates} area={area} needs={needs.text}>
       {editable && (
         <Button asChild variant="outline" className="mt-5">
-          <Link to={`/owner/need/care?post=${encodeURIComponent(post.id)}`}>{t("ownerPost.edit")}</Link>
+          <Link to={`${postPath("owner", post.id)}/edit`}>{t("ownerPost.edit")}</Link>
         </Button>
       )}
     </CareFacts>

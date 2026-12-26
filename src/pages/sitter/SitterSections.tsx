@@ -7,7 +7,7 @@ import { Navigate } from "react-router-dom";
 import type { ReactNode } from "react";
 import { Plus } from "lucide-react";
 
-import { Chip, ChipGroup } from "@/components/shared/Chip";
+import { Chip, } from "@/components/shared/Chip";
 import DeclaredField from "@/components/shared/DeclaredField";
 import FlowScreen from "@/components/shared/FlowScreen";
 import { useGuidedProgress, useReturnToDashboard } from "@/hooks/use-return-to-dashboard";

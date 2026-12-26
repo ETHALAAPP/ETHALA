@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Minus, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -13,31 +13,16 @@ import { BackControl } from "@/components/shared/BackButton";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
 import SuccessMark from "@/components/shared/SuccessMark";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import type { ProfileBooking } from "@/hooks/use-profile-booking";
 import { useAnimatedStack } from "@/hooks/use-animated-stack";
 
 import BookingSteps from "./BookingSteps";
 import "./booking.css";
 
-const PetEditScreen = lazy(() => import("@/pages/owner/PetEdit").then(module => ({ default: module.PetEditScreen })));
-
 function AnimalStep({ booking }: { booking: ProfileBooking }) {
   const { t } = useTranslation();
-  const { when, pets, editing, setEditing, choosePet } = booking;
+  const { pets, choosePet } = booking;
   const { candidates, selected, fitMessage, allowed } = pets;
-
-  if (editing) return (
-    <Suspense fallback={<div role="status">{t("common.loading")}<Skeleton className="mt-4 h-40" /></div>}>
-      <PetEditScreen id={editing} inline={{
-        sitterId: when.sitter.id,
-        onDone: id => {
-          if (id) choosePet(id);
-          setEditing(null);
-        },
-      }} />
-    </Suspense>
-  );
 
   return (
     <div>
@@ -58,7 +43,7 @@ function AnimalStep({ booking }: { booking: ProfileBooking }) {
       )}
       <div className="mt-3 flex flex-wrap items-center gap-x-3">
         {selected && (
-          <Button type="button" variant="link" className="px-0 text-sm" onClick={() => setEditing(selected.pet.id)}>
+          <Button type="button" variant="link" className="px-0 text-sm" onClick={() => booking.editAnimal(selected.pet.id)}>
             <Pencil aria-hidden="true" />
             {t("request.review.editPet", { name: selected.pet.name })}
           </Button>
@@ -83,7 +68,7 @@ export default function BookingPanel({ booking, summary }: { booking: ProfileBoo
   const { when, current, direction, receipt, preview, go, pets, save, send } = booking;
   const { sitter } = when;
   const title = [t("request.steps.when"), t("request.steps.pet"), t("request.steps.send")][current];
-  const showNext = current === 0 || (current === 1 && !!pets.candidates.length && !booking.editing);
+  const showNext = current === 0 || (current === 1 && !!pets.candidates.length);
   const nextEnabled = current === 0 ? when.ready : !!preview;
 
   return (
@@ -118,7 +103,7 @@ export default function BookingPanel({ booking, summary }: { booking: ProfileBoo
                   {t(booking.blockedReason)}
                 </p>
               )}
-              <div key={current + ":" + (booking.editing ?? "")} className="page-in pb-4" data-step-motion={direction}>
+              <div key={current} className="page-in pb-4" data-step-motion={direction}>
                 <h3 data-panel-heading="" tabIndex={-1} className="mb-4 flex flex-wrap items-center gap-2 text-name font-semibold outline-none">
                   <span dir="ltr" className="text-sm font-medium tabular-nums text-muted-foreground">{current + 1} / 3</span>
                   {title}
@@ -140,26 +125,24 @@ export default function BookingPanel({ booking, summary }: { booking: ProfileBoo
                 )}
               </div>
             </div>
-            {!booking.editing && (
-              <div className="booking-actions flex items-center gap-2 bg-card px-5 pb-5 pt-2 sm:px-6">
-                {current > 0 && (
-                  <BackControl onClick={() => go(current === 2 ? 1 : 0)}
-                    className="shadow-[inset_0_0_0_1px_hsl(var(--input))]" />
-                )}
-                {showNext && (
-                  <Button data-continue="" type={current === 0 ? "submit" : "button"} size="lg" className="min-w-0 flex-1"
-                    form={current === 0 ? "booking-when" : undefined}
-                    onClick={current === 1 ? booking.advance : undefined} disabled={!nextEnabled}>
-                    {t("common.continue")}<ChevronForward aria-hidden="true" className="rtl:rotate-180" />
-                  </Button>
-                )}
-                {current === 2 && (
-                  <Button data-send="" type="button" magnetic size="lg" className="min-w-0 flex-1" disabled={!preview} onClick={send}>
-                    {t("request.review.send")}
-                  </Button>
-                )}
-              </div>
-            )}
+            <div className="booking-actions flex items-center gap-2 bg-card px-5 pb-5 pt-2 sm:px-6">
+              {current > 0 && (
+                <BackControl onClick={() => go(current === 2 ? 1 : 0)}
+                  className="shadow-[inset_0_0_0_1px_hsl(var(--input))]" />
+              )}
+              {showNext && (
+                <Button data-continue="" type={current === 0 ? "submit" : "button"} size="lg" className="min-w-0 flex-1"
+                  form={current === 0 ? "booking-when" : undefined}
+                  onClick={current === 1 ? booking.advance : undefined} disabled={!nextEnabled}>
+                  {t("common.continue")}<ChevronForward aria-hidden="true" className="rtl:rotate-180" />
+                </Button>
+              )}
+              {current === 2 && (
+                <Button data-send="" type="button" magnetic size="lg" className="min-w-0 flex-1" disabled={!preview} onClick={send}>
+                  {t("request.review.send")}
+                </Button>
+              )}
+            </div>
           </>
         )}
       </div>

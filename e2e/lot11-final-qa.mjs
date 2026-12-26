@@ -8,7 +8,7 @@
    search to sent request; a question changes no status; a decision does. */
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { BASE, check, clean, completeCareDetails, createAnimal, done, frontCard, isoIn, open, pickCombobox, publishedSitter, storedState, signUp } from "./lib.mjs";
+import { BASE, check, clean, completeCareDetails, createAnimal, done, frontCard, isoIn, open, pickCombobox, publishedSitter, storedState, signUp, pickDates, placeWay } from "./lib.mjs";
 
 const SHOTS = process.env.QA_SHOTS ?? null;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
@@ -61,15 +61,14 @@ await createAnimal(page, { name: "Milo", species: "Chien" });
 await page.waitForURL((u) => !u.searchParams.has("panel"));
 await page.keyboard.press("Escape");
 await page.getByRole("link", { name: /Trouver un pet-sitter/ }).filter({ visible: true }).first().click();
-await page.getByRole("button", { name: "Wilaya et commune" }).click();
+await placeWay(page, "administrative");
 await pickCombobox(page, "Wilaya", "Alger");
 /* Updated: a place given by hand needs its commune. */
-await pickCombobox(page, "Commune (facultatif)", "Hydra");
+await pickCombobox(page, "Commune", "Hydra");
 await continuer(page).click();
 await page.waitForURL(/panel=care/);
 await page.getByRole("radio", { name: /Garde chez le pet-sitter/ }).click();
-await page.getByLabel("Date de début").fill(isoIn(4));
-await page.getByLabel("Date de fin").fill(isoIn(7));
+await pickDates(page, isoIn(4), isoIn(7));
 await page.getByRole("button", { name: "Voir les pet-sitters" }).click();
 await page.waitForURL(/view=explore/);
 await shot(page, "resultats-chien");

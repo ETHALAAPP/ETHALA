@@ -124,7 +124,7 @@ export function RegisterStart() {
   const [params] = useSearchParams();
   const next = sameOriginPath(params.get("next"));
   const { state } = useDemo();
-  const [draft, setDraft] = useRegistration();
+  const [, setDraft] = useRegistration();
   const signedIn = hasSession(state);
   /* Erasing is a write like any other (A-02): reported if storage refuses. */
   const erase = useSave();

@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 
 import { useLiveErrors } from "@/hooks/use-live-errors";
 import { Magnifyingglass, Megaphone } from "@/components/icons/symbols";
@@ -9,7 +9,7 @@ import { CARE_ICON } from "@/components/icons/domain-icons";
 import FlowScreen from "@/components/shared/FlowScreen";
 import OptionGroup from "@/components/shared/OptionGroup";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
-import { DateRangeField } from "@/components/shared/fields";
+import DateRangeField from "@/components/shared/DateRangeField";
 import { Button } from "@/components/ui/button";
 import { servicesFor } from "@/data/animal-catalogue";
 import { criteriaFromNeed, criteriaToParams } from "@/data/criteria";
@@ -44,15 +44,15 @@ const SCOPE = "need-care";
  * block — the truth it carried is said where it matters, on the publication
  * confirmation and on every result.
  *
- * With `?post=<id>` this is the EDIT of a published request that nobody has
- * been accepted for: same questions, one « Enregistrer ».
+ * At `/owner/posts/:id/edit` this is the EDIT of a published request that
+ * nobody has been accepted for: same questions, one « Enregistrer ».
  */
 export default function NeedCare() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const flow = useNeedFlow();
   const { state } = useDemo();
-  const editing = new URLSearchParams(flow.search).get("post");
+  const { id: editing } = useParams();
   const post = editing ? findPost(state, editing) : null;
   const scope = post ? `${SCOPE}-${post.id}` : SCOPE;
   const save = useSave({ scope });
@@ -70,8 +70,8 @@ export default function NeedCare() {
   });
   const live = useLiveErrors<"care" | "dates" | "end">();
   const careRef = useRef<HTMLDivElement>(null);
-  const datesRef = useRef<HTMLInputElement>(null);
-  const endRef = useRef<HTMLInputElement>(null);
+  const datesRef = useRef<HTMLButtonElement>(null);
+  const endRef = useRef<HTMLButtonElement>(null);
 
   if (editing && (!post || !canEditPost(post, toISODate(today())))) {
     return <Navigate to={post ? postPath("owner", post.id) : "/owner/requests?tab=sent"} replace />;
@@ -115,17 +115,14 @@ export default function NeedCare() {
 
   const go = (method: "search" | "publish") => {
     if (!validate() || !chosen || !dates) return;
-    const saved = save.save({ type: "setNeed", patch: { careType: chosen, dates, step: "care" } });
+    const saved = save.save({ type: "setNeed", patch: { careType: chosen, dates, step: "care", intent: flow.intent } });
     if (!saved) return;
     if (method === "publish") {
-      const params = new URLSearchParams(flow.search);
-      if (flow.panel) params.set("intent", "publish");
-      navigate(stepPath("publish", params.size ? `?${params}` : ""));
+      navigate(stepPath("publish", flow.search));
       return;
     }
     const query = new URLSearchParams(criteriaToParams(criteriaFromNeed(saved.need)));
-    if (flow.panel?.results) return flow.panel.results(query);
-    navigate({ pathname: "/search", search: query.toString() });
+    flow.panel?.results?.(query);
   };
 
   const saveEdit = () => {
@@ -135,18 +132,8 @@ export default function NeedCare() {
   };
 
   const publishFirst = flow.intent === "publish";
-  const seeButton = (
-    <Button key="see" className={flow.panel ? "sm:ms-auto" : undefined} type="button" size="lg" variant={publishFirst ? "surface" : "default"} onClick={() => go("search")}>
-      <Magnifyingglass aria-hidden="true" />
-      {t("needFlow.care.see")}
-    </Button>
-  );
-  const publishButton = (
-    <Button key="publish" className={flow.panel ? "sm:ms-auto" : undefined} type="button" size="lg" variant={publishFirst ? "default" : "surface"} onClick={() => go("publish")}>
-      <Megaphone aria-hidden="true" />
-      {t("needFlow.care.publish")}
-    </Button>
-  );
+  const method = publishFirst ? "publish" : "search";
+  const MethodIcon = publishFirst ? Megaphone : Magnifyingglass;
 
   return (
     <>
@@ -164,15 +151,13 @@ export default function NeedCare() {
             <Button type="button" size="lg" onClick={saveEdit}>
               {t("ownerAccount.save")}
             </Button>
-          ) : publishFirst ? (
-            publishButton
           ) : (
-            seeButton
+            <Button type="button" size="lg" onClick={() => go(method)}>
+              <MethodIcon aria-hidden="true" />
+              {t(publishFirst ? "needFlow.care.publish" : "needFlow.care.see")}
+            </Button>
           )
         }
-        secondaryAction={post || flow.panel ? undefined : publishFirst ? seeButton : publishButton}
-        /* OWN-006: the two ways out say what they do. */
-        footNote={post || flow.panel ? undefined : t("needFlow.care.publishNote")}
       >
         <form
           id={FORM_ID}
@@ -181,7 +166,7 @@ export default function NeedCare() {
           onSubmit={(e) => {
             e.preventDefault();
             if (post) saveEdit();
-            else go(publishFirst ? "publish" : "search");
+            else go(method);
           }}
         >
           <div>

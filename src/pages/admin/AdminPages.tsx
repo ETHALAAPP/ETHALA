@@ -216,7 +216,7 @@ export function AdminOverview() {
             {decisions.map(({ e, row }) => (
               <li key={e.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-t border-border py-3">
                 <span className="min-w-0">
-                  <Link to={`${ADMIN.applications}/${row.app.id}`} className="font-medium text-foreground underline-offset-4 hover:underline">
+                  <Link to={`${ADMIN.applications}/${row.app.id}`} className="tap-44 inline-block font-medium text-foreground underline-offset-4 hover:underline">
                     <bdi>{row.name}</bdi>
                   </Link>
                   <span className="text-muted-foreground"> · {t(`admission.event.${e.action}`)}</span>
@@ -466,7 +466,7 @@ function SitterRow({ row, lng }: { row: Row; lng: ReturnType<typeof useAppLocale
     <li className="py-4">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto_auto]">
         <div className="min-w-0 max-md:col-span-2">
-          <Link to={`${ADMIN.applications}/${app.id}`} className="font-semibold text-foreground underline-offset-4 hover:underline">
+          <Link to={`${ADMIN.applications}/${app.id}`} className="tap-44 inline-block font-semibold text-foreground underline-offset-4 hover:underline">
             <bdi>{row.name}</bdi>
           </Link>
           <p className="break-words text-sm text-muted-foreground">

@@ -89,7 +89,7 @@ export function HistorySection({
           <ConfirmAction
             variant="ghost"
             destructive
-            className="min-h-10 gap-2 px-3"
+            className="gap-2 px-3"
             trigger={
               <>
                 <Trash2 className="size-4" aria-hidden="true" />

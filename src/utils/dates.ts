@@ -50,6 +50,22 @@ export function formatDate(iso: string, locale: AppLocale): string {
   return (DATE_FORMATS[locale] ?? DATE_FORMATS.en).format(fromISODate(iso));
 }
 
+/** The locale of the calendars: Western digits in Arabic, as everywhere. */
+export const intlDates = (locale: AppLocale) => (locale === "ar" ? "ar-DZ-u-nu-latn" : locale === "fr" ? "fr-DZ" : "en-GB");
+
+/** "sam. 26 déc." — a chosen day in a field. In another year, "2 janv. 2027":
+    the year takes the weekday's place, so half a phone's width holds it. */
+export function formatFieldDay(iso: string, locale: AppLocale): string {
+  const date = fromISODate(iso);
+  const thisYear = date.getFullYear() === new Date().getFullYear();
+  return new Intl.DateTimeFormat(intlDates(locale), {
+    weekday: locale === "ar" || !thisYear ? undefined : "short",
+    day: "numeric",
+    month: "short",
+    year: thisYear ? undefined : "numeric",
+  }).format(date);
+}
+
 const FULL_DATE_FORMATS: Record<AppLocale, Intl.DateTimeFormat> = {
   en: new Intl.DateTimeFormat("en-DZ", { day: "numeric", month: "long", year: "numeric" }),
   fr: new Intl.DateTimeFormat("fr-DZ", { day: "numeric", month: "long", year: "numeric" }),

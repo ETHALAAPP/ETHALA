@@ -5,5 +5,5 @@ export const PanelFlow = createContext<{
   label?: string;
   search?: string;
   results?: (criteria: URLSearchParams) => void;
-  published?: (id: string, fresh: boolean) => void;
+  published?: (id: string) => void;
 } | null>(null);

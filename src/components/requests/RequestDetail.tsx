@@ -23,7 +23,7 @@ export type EmbeddedDetail = { id: string; onBack: () => void };
 
 /** The page that holds a detail: its own screen, or Demandes around it. */
 export function DetailFrame({ embedded, children }: { embedded?: EmbeddedDetail; children: ReactNode }) {
-  return embedded ? <div data-hub-detail="" className="pt-1 md:pt-3">{children}</div> : <div className="container pb-10 pt-1 md:pt-3">{children}</div>;
+  return embedded ? <div data-hub-detail="" className="pt-1 md:pt-3">{children}</div> : <div className="container pb-10 pt-1 md:pt-6">{children}</div>;
 }
 
 /** Back: to the list in place when embedded, else the screen's own Back. */

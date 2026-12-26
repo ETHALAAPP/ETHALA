@@ -153,7 +153,7 @@ function DossierIndex({ entries }: { entries: IndexEntry[] }) {
               onClick={(event) => go(event, e.id)}
               aria-current={current === e.id ? "location" : undefined}
               className={cn(
-                "inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-3.5 text-sm transition-colors duration-150",
+                "inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3.5 text-sm transition-colors duration-150",
                 "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
                 current === e.id
                   ? "bg-card font-semibold text-foreground shadow-[inset_0_0_0_1.5px_hsl(var(--select-outline))]"
@@ -510,7 +510,7 @@ export default function AdminDossier() {
                     <ul className="mt-2 grid gap-x-3 gap-y-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                       {CORRECTION_SECTIONS.filter((s) => snapshot?.scope !== "assessmentIdentity" || s === "assessment" || s === "identity").map((s) => (
                         <li key={s}>
-                          <label className="flex min-h-10 cursor-pointer items-center gap-2.5 text-sm text-foreground">
+                          <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-foreground">
                             <Checkbox
                               checked={sections.includes(s)}
                               onCheckedChange={(v) => {

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { CalendarClock, CircleX, HandHeart, type LucideIcon } from "lucide-react";
@@ -29,13 +30,13 @@ const NOTIFICATION_ICON: Record<LocalNotification["kind"], LucideIcon> = {
  * the panel closes as the page changes. Read-only: looking is what marks
  * them seen, and the panel does that, not the rows.
  */
-export default function NotificationList({ items, page = false }: { items: LocalNotification[]; page?: boolean }) {
+export default function NotificationList({ items, page = false, action }: { items: LocalNotification[]; page?: boolean; action?: ReactNode }) {
   const { t } = useTranslation();
   const lng = useAppLocale();
 
   if (items.length === 0) {
     return (
-      <EmptyState page={page} icon={Bell} title={t("notifications.empty.title")} body={t("notifications.empty.body")} />
+      <EmptyState page={page} icon={Bell} title={t("notifications.empty.title")} body={t("notifications.empty.body")} action={action} />
     );
   }
 

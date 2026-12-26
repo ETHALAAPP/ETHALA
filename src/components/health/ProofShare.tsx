@@ -1,5 +1,6 @@
+import { ANIMAL_VISIT, animalPath } from "@/data/booking-animal";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 import { HeartTextClipboard } from "@/components/icons/symbols";
 import { Button } from "@/components/ui/button";
@@ -25,7 +26,6 @@ export function ProofShareControl({ pet, sitterName, sharedId, onShare, heading:
   className?: string;
 }) {
   const { t } = useTranslation();
-  const { pathname, search } = useLocation();
   const name = isolate(sitterName);
   const documents = pet?.health.documents ?? [];
   const shared = documents.find((d) => d.id === sharedId) ?? null;
@@ -40,7 +40,7 @@ export function ProofShareControl({ pet, sitterName, sharedId, onShare, heading:
       {!pet ? null : documents.length === 0 ? (
         <p className="mt-3 text-sm text-foreground">
           {t("proofShare.none")}{" "}
-          <Link className="font-medium text-primary underline-offset-4 hover:underline" to={`/owner/pets/${pet.id}?next=${encodeURIComponent(pathname + search)}`}>
+          <Link className="font-medium text-primary underline-offset-4 hover:underline" to={animalPath(pet.id)} state={ANIMAL_VISIT}>
             {t("proofShare.addDocument", { pet: isolate(pet.name) })}
           </Link>
         </p>

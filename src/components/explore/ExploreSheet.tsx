@@ -1,5 +1,5 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
@@ -144,7 +144,7 @@ function holeAround(r: DOMRect, below: number): string {
  * the name; a press on the copy is a press outside the panel, so it closes,
  * just as a second press on the button does.
  */
-function SharpAnchor({ place }: { place: Placement | null }) {
+const SharpAnchor = forwardRef<HTMLDivElement, { place: Placement | null }>(function SharpAnchor({ place }, ref) {
   const holder = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const box = holder.current;
@@ -163,8 +163,9 @@ function SharpAnchor({ place }: { place: Placement | null }) {
     Object.assign(box.style, { top: `${r.top}px`, left: `${r.left}px` });
     box.replaceChildren(copy);
   }, [place]);
-  return <div ref={holder} aria-hidden="true" className="fixed z-[71]" />;
-}
+  /* The portal hands each of its children a ref. */
+  return <div ref={ref}><div ref={holder} aria-hidden="true" className="fixed z-[71]" /></div>;
+});
 
 /** The « Filtres » button on screen — the popover's anchor. */
 const anchorButton = () =>

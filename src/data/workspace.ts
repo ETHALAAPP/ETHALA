@@ -24,8 +24,6 @@
 /** The two ways of using ETHALA. Not two kinds of person. */
 export type Workspace = "owner" | "sitter";
 
-export const WORKSPACES: readonly Workspace[] = ["owner", "sitter"];
-
 export function isWorkspace(value: unknown): value is Workspace {
   return value === "owner" || value === "sitter";
 }

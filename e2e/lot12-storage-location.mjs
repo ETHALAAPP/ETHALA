@@ -7,7 +7,7 @@
    Several checks need TWO tabs on one storage, which `open()` in lib.mjs
    cannot give: it reseeds on every new tab. `tabs()` below seeds once per
    CONTEXT — the browser profile both tabs share. */
-import { completeCareDetails, ACCOUNT, BASE, check, clean, done, launch, pickCombobox, publishedSitter, seedState, storedState, createAnimal } from "./lib.mjs";
+import { completeCareDetails, ACCOUNT, BASE, check, clean, done, launch, pickCombobox, publishedSitter, seedState, storedState, createAnimal, placeWay } from "./lib.mjs";
 
 const text = async (page) => clean(await page.locator("main").innerText());
 
@@ -282,7 +282,7 @@ const sitterState = (sitter = sitterDraft()) =>
      /sitter/apply/area (the /sitter/join steps are gone), and it continues
      to the presentation. */
   const page = await newTab("/sitter/apply/area");
-  await page.getByRole("button", { name: "Wilaya and commune" }).click();
+  await placeWay(page, "administrative");
   await page.getByRole("button", { name: "Continue" }).click();
   check("no wilaya: registration asks for it", await page.getByText("Choose the wilaya where you offer your services.").isVisible());
 
@@ -299,14 +299,16 @@ const sitterState = (sitter = sitterDraft()) =>
     await page.keyboard.press("Escape");
     check(`${wilaya}: communes are listed (${commune})`, has === 1);
   }
-  check("the commune field is labelled optional", (await page.getByText("Commune (optional)").count()) > 0);
+  /* Updated in ETHALA 2.0: the label no longer says « optional » of a field the
+     same screen refuses to leave empty. */
+  check("the commune field does not claim to be optional", (await page.getByText("Commune", { exact: true }).count()) > 0 && (await page.getByText("Commune (optional)").count()) === 0);
 
   /* Updated: a place given by hand names its commune, so a wilaya alone no
      longer continues — the screen says what is missing. */
   await pickCombobox(page, "Wilaya", "Aflou");
   await page.getByRole("button", { name: "Continue" }).click();
   check("wilaya only: the commune is asked for", page.url().endsWith("/sitter/apply/area") && await page.getByText("Choose the commune.").isVisible());
-  await pickCombobox(page, "Commune (optional)", "El Ghicha");
+  await pickCombobox(page, "Commune", "El Ghicha");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL(/\/sitter\/profile\/about$/);
   let st = await storedState(page);
@@ -324,9 +326,9 @@ const sitterState = (sitter = sitterDraft()) =>
   /* A commune can still be given, and must belong to the wilaya. */
   await page.goto(`${BASE}/sitter/apply/area`);
   await page.waitForSelector("h1");
-  await page.getByRole("button", { name: "Wilaya and commune" }).click();
+  await placeWay(page, "administrative");
   check("saved wilaya is shown again", clean(await page.getByRole("combobox", { name: "Wilaya" }).innerText()).includes("Aflou"));
-  await pickCombobox(page, "Commune (optional)", "Sebgag");
+  await pickCombobox(page, "Commune", "Sebgag");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL(/\/sitter\/profile\/about$/);
   st = await storedState(page);
@@ -346,11 +348,11 @@ const sitterState = (sitter = sitterDraft()) =>
   check("…shown as the wilaya, never as a commune", /Lina K\.[\s\S]{0,80}Aflou \(wilaya\)/.test(t));
   await page.goto(`${BASE}/sitter/apply/area`);
   await page.waitForSelector("h1");
-  await page.getByRole("button", { name: "Wilaya et commune" }).click();
+  await placeWay(page, "administrative");
   /* Updated: « Ne pas préciser de commune » is no longer an answer for a place
      given by hand; the field stays empty, and invents no commune. */
   const shown = clean(await page.getByRole("combobox", { name: /Commune/ }).innerText());
-  check("FR: 'Commune (facultatif)', and no commune invented", (await page.getByText("Commune (facultatif)").count()) > 0 && /^Commune( \(facultatif\))?$/.test(shown), shown);
+  check("FR: the commune is still to choose, and none is invented", shown === "Choisir une commune", shown);
   await context.close();
 }
 
@@ -361,7 +363,7 @@ const sitterState = (sitter = sitterDraft()) =>
   const { context, newTab } = await tabs({ state: { ...sitterState(fresh), account: { ...ACCOUNT, wilayaId: null, communeId: null } }, lang: "ar", viewport: { width: 1280, height: 900 } });
   const page = await newTab("/sitter/join/location");
   check("AR: page is RTL", (await page.evaluate(() => document.documentElement.dir)) === "rtl");
-  await page.getByRole("button", { name: "الولاية والبلدية" }).click();
+  await placeWay(page, "administrative");
   await page.getByRole("button", { name: "متابعة" }).click();
   check("AR: wilaya required message", await page.getByText("اختر الولاية التي تقدّم فيها خدماتك.").isVisible());
   check("AR: commune labelled optional", (await page.getByText("البلدية (اختياري)").count()) > 0);
@@ -374,7 +376,7 @@ const sitterState = (sitter = sitterDraft()) =>
     state: seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false }, pets: [{ id: "pet-rex", name: "Rex", age: "", sex: "unknown", notes: "", species: "dog", details: { size: "medium" } }], need: { species: "dog", petId: "pet-rex", wilayaCode: null, communeCode: null, dates: null, careType: null, maxPrice: null } }),
   });
   const page = await newTab("/owner/need/location?pet=pet-rex");
-  await page.getByRole("button", { name: "Wilaya and commune" }).click();
+  await placeWay(page, "administrative");
   await pickCombobox(page, "Wilaya", "El Abiodh Sidi Cheikh");
   await page.getByRole("combobox", { name: /Commune/ }).click();
   check("owner: a 2026 wilaya lists its communes", (await page.getByRole("option", { name: "Boussemghoun", exact: true }).count()) === 1);
@@ -382,7 +384,7 @@ const sitterState = (sitter = sitterDraft()) =>
   await page.getByRole("button", { name: "Continue" }).click();
   /* Updated: the commune is asked for, then the step continues. */
   check("owner: a wilaya without its commune is not enough", await page.getByText("Choose the commune.").isVisible());
-  await pickCombobox(page, "Commune (optional)", "Boussemghoun");
+  await pickCombobox(page, "Commune", "Boussemghoun");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL(/\/need\/care/);
   check("owner: with it, the step continues", (await storedState(page)).need.wilayaCode === "el-abiodh-sidi-cheikh");

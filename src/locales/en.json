@@ -44,7 +44,8 @@
     "moreInfoAbout": "More information: {{topic}}",
     "languageCurrent": "Language: {{name}}",
     "optional": "optional",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "chooseDay": "Choose"
   },
   "nav": {
     "home": "Home",
@@ -90,7 +91,8 @@
       "editField": "Edit · {{field}}",
       "missingField": "Not provided",
       "noDescription": "No description yet",
-      "unknownSex": "Sex unknown"
+      "unknownSex": "Sex unknown",
+      "backToRequest": "Back to the request"
     }
   },
   "species": {
@@ -202,24 +204,16 @@
       "send": "Send my request",
       "titleFor": "Your request to {{sitter}}",
       "petTitle": "Which animal is it for?",
-      "petNone": "Add the animal you would like {{sitter}} to look after. You will come straight back to this request.",
-      "addPet": "Add my animal",
-      "addAnother": "Add another animal",
       "editPet": "Edit {{name}}",
-      "petRequired": "Choose the animal this request is for.",
-      "changeWhen": "Change the service or dates",
       "fitCategory": "{{sitter}} does not accept this kind of animal ({{animal}}).",
       "fitKind": "{{sitter}} accepts only certain breeds, and not {{name}}'s.",
       "fitUnknown": {
         "otherCategory": "{{name}} is outside ETHALA's list: {{sitter}} will confirm whether it is possible.",
         "kindNotGiven": "{{sitter}} accepts only certain breeds: give {{name}}'s breed, or ask.",
         "kindFreeText": "{{name}}'s breed is in your own words: {{sitter}} will confirm."
-      },
-      "specifyKind": "Give {{name}}'s breed"
+      }
     },
     "sent": {
-      "title": "Request saved",
-      "intro": "In a real ETHALA, {{sitter}} could now read your request for {{pet}}.",
       "viewRequest": "View my request",
       "home": "Back to home"
     },
@@ -234,17 +228,11 @@
       "aboutPet": "About {{name}}"
     },
     "when": {
-      "title": "Which care, and when?",
-      "intro": "Only the services on {{sitter}}'s profile are listed, with their prices.",
-      "submit": "See my request",
       "unavailableHelp": "{{sitter}} has declared these periods unavailable: {{periods}}.",
       "unavailable": "This period overlaps one {{sitter}} has declared unavailable. Choose other dates."
     }
   },
   "sitterFlow": {
-    "trust": {
-      "add": "Add my ID document"
-    },
     "start": {
       "title": "Turn your love of animals into paid work.",
       "intro": "A short application, reviewed by the ETHALA team, then a profile that says exactly what you can take on.",
@@ -271,7 +259,6 @@
     },
     "location": {
       "title": "Where do you offer your services?",
-      "noCommune": "Don't specify a commune",
       "wilayaRequired": "Choose the wilaya where you offer your services."
     },
     "about": {
@@ -349,13 +336,8 @@
       "edit": "Edit my profile"
     },
     "published": {
-      "title": "Your profile is published",
-      "intro": "Find requests addressed to you in Received requests.",
       "requests": "View my requests",
-      "viewProfile": "View my profile",
-      "hiddenTitle": "Your profile is no longer visible",
-      "hiddenIntro": "Since it was published, something it needs was removed, so owners no longer find it. Complete it and it will appear again.",
-      "missing": "To complete:"
+      "viewProfile": "View my profile"
     },
     "sanitary": {
       "title": "Health requirements",
@@ -364,16 +346,10 @@
     }
   },
   "search": {
-    "context": {
-      "edit": "Edit",
-      "editLabel": "Edit my search",
-      "refine": "Add the care, dates or area"
-    },
     "filters": {
       "anyPrice": "Any price",
       "clear": "Clear all criteria",
       "datesHelp": "Sitters who declared themselves unavailable over this period are removed from the results.",
-      "clearDates": "Clear the dates",
       "upToUnit": "{{price}} or less {{unit}}",
       "perService": "per service",
       "anyKind": {
@@ -411,7 +387,6 @@
       "body": "Find a pet sitter near you."
     },
     "brief": {
-      "anySpecies": "Any animal",
       "anyZone": "Anywhere"
     },
     "reason": {
@@ -467,8 +442,10 @@
       "communeLabel": "Commune (optional)",
       "anyCommune": "All communes",
       "privacy": "Sitters see the point you choose. Without one, only your wilaya and commune.",
-      "coverage": "All 69 wilayas and their 1,541 communes are listed. The commune is optional — the wilaya on its own is enough.",
-      "wilayaPlaceholder": "Choose a wilaya"
+      "coverage": "All 69 wilayas and their 1,541 communes are listed.",
+      "wilayaPlaceholder": "Choose a wilaya",
+      "communeByHand": "Commune",
+      "communePlaceholder": "Choose a commune"
     },
     "care": {
       "title": "What kind of care, and when?",
@@ -669,7 +646,6 @@
       "hint": "Tap a day to see where it stands.",
       "dayUnavailable": "{{date}}: marked unavailable by the sitter.",
       "dayConfirm": "Confirm {{date}} with the pet sitter.",
-      "dayPast": "{{date}}: past date.",
       "dayLabelUnavailable": "{{date}}, unavailable (declared)",
       "dayLabelConfirm": "{{date}}, to confirm",
       "dayLabelAsked": "{{date}}, in your dates"
@@ -710,8 +686,6 @@
     "sheetMissing": "The owner still has to complete their animal’s sheet. You can accept after that."
   },
   "notAvailable": {
-    "title": "Page unavailable",
-    "body": "Return home to continue.",
     "home": "Back to home"
   },
   "notFound": {
@@ -763,6 +737,11 @@
       "documents": "An identity document is never uploaded: only the file name is kept, locally, and it produces no verification.",
       "photos": "Photos you add stay on your device and disappear when the page is reloaded.",
       "remove": "You can erase everything at any time from Settings."
+    },
+    "headings": {
+      "transmit": "The map",
+      "location": "Your location",
+      "remove": "Erase everything"
     }
   },
   "settings": {
@@ -803,7 +782,7 @@
       },
       "notifications": {
         "title": "Notifications",
-        "line": "What appears in Messages › Notifications"
+        "line": "What appears in your notifications"
       },
       "preferences": {
         "title": "Language and accessibility",
@@ -879,9 +858,9 @@
     },
     "notifications": {
       "demoTitle": "Nothing is pushed",
-      "demoBody": "No push notification, email or SMS: these settings choose what appears in Messages › Notifications.",
+      "demoBody": "No push notification, email or SMS: these settings choose what appears in your notifications.",
       "essentialTitle": "Essential",
-      "essentialNote": "About a request or a proposal you are part of. Always shown.",
+      "essentialNote": "About a request or a proposal you are part of.",
       "optionalTitle": "Optional",
       "opportunitiesLine": "In your sitter space.",
       "promotionsLine": "ETHALA sends none today. Off by default.",
@@ -893,7 +872,8 @@
         "reminders": "Care reminders",
         "opportunities": "Requests near me (sitters)",
         "promotions": "News and offers"
-      }
+      },
+      "alwaysOn": "Always on"
     },
     "preferences": {
       "a11yTitle": "Accessibility",
@@ -976,7 +956,6 @@
     "title": "Your account",
     "intro": "A sitter deciding whether to take your animal should know who is asking. Only your name is required.",
     "lastNameHelp": "Only your first name and the initial of your surname are ever shown publicly.",
-    "communeUnspecified": "Prefer not to say",
     "locationHelp": "Used to show you sitters near you. Your position, a point on the map, or a wilaya and a commune.",
     "speciesLabel": "Which animals do you have?",
     "speciesHelp": "Optional, and you can choose more than one. It only helps ETHALA show relevant sitters first — you describe each animal properly later.",
@@ -987,7 +966,6 @@
     "wilayaLabel": "Your wilaya (optional)"
   },
   "pets": {
-    "editTitle": "This animal",
     "save": "Save",
     "delete": "Delete",
     "deleteConfirmTitle": "Delete {{name}}?",
@@ -1359,22 +1337,6 @@
   },
   "messages": {
     "title": "Messages",
-    "tabs": {
-      "conversations": "Conversations",
-      "notifications": "Notifications",
-      "unreadCount_zero": "",
-      "unreadCount_one": "{{count}} unread conversation",
-      "unreadCount_two": "{{count}} unread conversations",
-      "unreadCount_few": "{{count}} unread conversations",
-      "unreadCount_many": "{{count}} unread conversations",
-      "unreadCount_other": "{{count}} unread conversations",
-      "notificationCount_zero": "",
-      "notificationCount_one": "{{count}} notification",
-      "notificationCount_two": "{{count}} notifications",
-      "notificationCount_few": "{{count}} notifications",
-      "notificationCount_many": "{{count}} notifications",
-      "notificationCount_other": "{{count}} notifications"
-    },
     "empty": {
       "owner": {
         "title": "No conversations yet",
@@ -1398,7 +1360,6 @@
     "roleOwner": "Owner",
     "thread": {
       "back": "Back to messages",
-      "viewProfile": "See {{name}}'s profile",
       "contextTitle": "About",
       "contextNone": "No care chosen yet",
       "contextNote": "As it was when the conversation started."
@@ -1697,13 +1658,11 @@
     "care": {
       "see": "See the sitters",
       "publish": "Publish my request",
-      "publishNote": "Nothing is published without your confirmation.",
       "editTitle": "Change the service and dates",
       "onlyRelevant": "Only the services suited to {{animal}} are offered."
     }
   },
   "needs": {
-    "labelInline": "Needs:",
     "none": "Not filled in by the owner",
     "nothing": "Nothing to report, says the owner"
   },
@@ -1721,7 +1680,6 @@
     "needsNone": "No needs filled in.",
     "privacy": "Shown as {{name}}, with your wilaya and commune only. No phone number, surname or address.",
     "privacyPrecise": "Shown as {{name}}, with the exact point you chose to share. No phone number, no surname.",
-    "back": "Back",
     "duplicateTitle": "You have already published this request",
     "duplicateBody": "The same animal, service and dates are already open to proposals.",
     "duplicateOpen": "See the published request"
@@ -1802,7 +1760,6 @@
     }
   },
   "postDetail": {
-    "by": "Published by {{name}}",
     "fitTitle": "Against your profile",
     "serviceOk": "You offer this service.",
     "notDeclaredBusy": "You have not declared these dates unavailable — that is not a confirmation of availability.",
@@ -1897,23 +1854,17 @@
     },
     "waitingCount_one": "{{count}} waiting",
     "waitingCount_other": "{{count}} waiting",
-    "history_one": "History ({{count}})",
-    "history_other": "History ({{count}})",
     "validatedEmpty": {
       "title": "Nothing confirmed yet",
       "body": "Accepted requests and proposals will appear here."
     },
     "owner": {
-      "draftWaiting": "Not sent yet: {{title}}. Your drafts are under Sent.",
-      "seeDrafts": "See my drafts",
       "receivedEmpty": {
         "title": "No proposal received",
         "body": "Sitters' proposals on your published requests appear here."
       },
       "directTitle": "Direct requests",
-      "directEmpty": "You have not written to a sitter yet.",
       "postsTitle": "Published requests",
-      "postsEmpty": "You have not published a request yet.",
       "start": "Find care",
       "sentEmpty": {
         "title": "No request sent",
@@ -1941,7 +1892,7 @@
       "none": "No request matches “{{query}}”."
     },
     "drafts": {
-      "progress": "Step {{done}} of {{total}} done",
+      "progress": "Step {{step}} of {{total}}",
       "resume": "Resume"
     },
     "empty": {

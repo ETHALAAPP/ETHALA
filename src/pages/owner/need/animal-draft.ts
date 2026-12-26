@@ -8,6 +8,7 @@
    nothing becomes an animal until the last step saves it.
    ------------------------------------------------------------------------ */
 
+import type { CarePanelStep } from "@/data/booking-animal";
 import { useContext } from "react";
 import { PanelFlow } from "@/components/shared/panel-flow";
 import { useLocation } from "react-router-dom";
@@ -150,12 +151,10 @@ export function useNeedFlow(): NeedFlow & { panel: React.ContextType<typeof Pane
   };
 }
 
-/** A step of the journey, carrying its query. */
-export function stepPath(step: string, search: string): string {
+/** Another step of the open journey, carrying its query; My animals without one. */
+export function stepPath(step: CarePanelStep | "pet", search: string): string {
   const params = new URLSearchParams(search);
-  if (params.has("panel") && params.get("animal") && params.get("animal") === params.get("pet")) {
-    params.set("panel", step);
-    return `/?${params}`;
-  }
-  return `/owner/need/${step}${search}`;
+  if (step === "pet" || !params.get("animal")) return "/";
+  params.set("panel", step);
+  return `/?${params}`;
 }

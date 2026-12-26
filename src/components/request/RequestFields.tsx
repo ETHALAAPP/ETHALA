@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { RateBadge } from "@/components/explore/SitterBadges";
 import OptionGroup from "@/components/shared/OptionGroup";
-import { DateRangeField } from "@/components/shared/fields";
+import DateRangeField from "@/components/shared/DateRangeField";
 import { useAppLocale } from "@/hooks/use-locale";
 import { formatDateRange } from "@/utils/dates";
 import { formatList } from "@/utils/format";
@@ -31,6 +31,7 @@ export default function RequestFields({ when }: { when: ReturnType<typeof useReq
       </div>
 
       <DateRangeField
+        unavailable={upcoming}
         singleDay={careType === "walk"}
         value={period}
         requireEndSelection

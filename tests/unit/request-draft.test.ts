@@ -3,28 +3,38 @@ import { forSharing } from "@/data/pets";
 import { completePet } from "./fixtures";
 import assert from "node:assert/strict";
 
-import {
-  profilePathForRequest,
-  restoreRequestDraft,
-  sitterIdFromRequestPath,
-  withPet,
-} from "@/data/request-draft";
+import { carePath } from "@/data/booking-animal";
+import { bookingPath, restoreRequestDraft } from "@/data/request-draft";
 import { INITIAL_STATE, reducer } from "@/state/demo/reducer";
 import type { CareRequest } from "@/data/types";
 
-describe("request paths", () => {
-  test("the sitter is read from the summary path only", () => {
-    assert.equal(sitterIdFromRequestPath("/owner/request/amina-b?care=boarding"), "amina-b");
-    assert.equal(sitterIdFromRequestPath("/owner/request/amina-b/sent?id=1"), null);
-    assert.equal(sitterIdFromRequestPath("/owner/requests"), null);
-    assert.equal(sitterIdFromRequestPath("/owner/request/%E0%A4%A"), null, "malformed escape does not throw");
+/* Updated in ETHALA 2.0: a request is prepared on the sitter's profile only. */
+describe("the address of a request in preparation", () => {
+  const stepOf = (path: string) => new URL(path, "http://ethala.local").searchParams.get("booking");
+  test("it is the sitter's own profile, whatever their id holds", () => {
+    assert.equal(bookingPath("amina-b").split("?")[0], "/sitters/amina-b");
+    assert.equal(bookingPath("a/b").split("?")[0], "/sitters/a%2Fb");
   });
-  test("the animal is set and cleared without touching the rest", () => {
-    assert.equal(withPet("/owner/request/a?care=walk", "p1"), "/owner/request/a?care=walk&pet=p1");
-    assert.equal(withPet("/owner/request/a?care=walk&pet=p1", null), "/owner/request/a?care=walk");
+  test("it opens on the first question still without an answer", () => {
+    assert.equal(stepOf(bookingPath("a")), "when");
+    assert.equal(stepOf(bookingPath("a", "care=walk&from=2030-01-02")), "when");
+    assert.equal(stepOf(bookingPath("a", "care=walk&from=2030-01-02&to=2030-01-02")), "pet");
+    assert.equal(stepOf(bookingPath("a", "care=walk&from=2030-01-02&to=2030-01-02&pet=p1")), "review");
   });
-  test("Back from an interrupted request goes to that sitter's profile", () => {
-    assert.equal(profilePathForRequest("/owner/request/amina-b?care=walk&pet=p1"), "/sitters/amina-b?care=walk");
+  test("a step already named is kept, an unknown one is not", () => {
+    assert.equal(stepOf(bookingPath("a", "booking=pet")), "pet");
+    assert.equal(stepOf(bookingPath("a", "booking=pay")), "when");
+  });
+  test("every other answer is carried", () => {
+    assert.equal(bookingPath("a", "care=walk&commune=hydra"), "/sitters/a?care=walk&commune=hydra&booking=when");
+  });
+});
+
+/* Added in ETHALA 2.0: an animal and its care journey open in Mes animaux. */
+describe("the address of a care journey", () => {
+  test("it names the animal, the way chosen and the step", () => {
+    assert.equal(carePath("p1", "publish", "care"), "/?pet=p1&intent=publish&animal=p1&panel=care");
+    assert.equal(carePath("p1", null, "location"), "/?pet=p1&intent=search&animal=p1&panel=location");
   });
 });
 

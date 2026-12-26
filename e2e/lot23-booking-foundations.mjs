@@ -1,8 +1,11 @@
-import { ACCOUNT, BASE, check, done, isoIn, open, seedState } from "./lib.mjs";
+import { ACCOUNT, BASE, check, done, isoIn, open, pickDates, datesOf, clean, seedState } from "./lib.mjs";
 
 const state = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false } });
-const request = BASE + "/owner/request/amina-b/when";
-const action = page => page.locator('button[form="request-when"]:visible');
+/* Updated in ETHALA 2.0: the request is the panel of the sitter's profile, and
+   its days are chosen on the one calendar. */
+const request = BASE + "/sitters/amina-b?booking=when";
+const booking = page => page.locator("[data-booking]");
+const action = page => booking(page).locator("[data-continue]");
 
 {
   const { page, context } = await open({ state, lang: "fr", viewport: { width: 1366, height: 900 } });
@@ -52,49 +55,40 @@ const action = page => page.locator('button[form="request-when"]:visible');
   const { page, context } = await open({ state });
   await page.goto(request);
   const next = action(page);
-  const dates = page.locator("input[type=date]");
+  await next.waitFor();
   check("An untouched form is quiet and cannot continue", await next.isDisabled() && !await page.locator("form [role=alert]").count());
   await page.locator('[role=radio][value=boarding]').click();
-  await dates.first().fill(isoIn(3));
-  await dates.last().fill(isoIn(20));
+  await pickDates(booking(page), isoIn(3), isoIn(20));
   check("Declared unavailability blocks progress immediately", await next.isDisabled() && await page.locator("form [role=alert]").isVisible());
-  await dates.last().fill(isoIn(5));
+  await pickDates(booking(page), null, isoIn(5));
   check("Correcting the period clears the error and marks both dates valid", await next.isEnabled() &&
-    await page.locator("input[type=date][aria-invalid=false]").count() === 2 &&
+    await page.locator("[data-date-field]:not([aria-invalid=true])").count() === 2 &&
     /* Updated: the message folds away over 300 ms, inert and unread from the
        first frame; what counts is that nothing still announces it. */
     !await page.evaluate(() => [...document.querySelectorAll("form [role=alert]")].some(el => !el.closest("[inert]"))));
   await page.reload();
-  check("Valid draft survives refresh", await dates.last().inputValue() === isoIn(5) && await next.isEnabled());
-  await dates.first().fill(isoIn(-1));
-  check("A typed past date is refused on entry", await next.isDisabled() && await dates.first().getAttribute("aria-invalid") === "true");
-  await dates.first().fill(isoIn(3));
-  /* Updated: two full screens push along the reading axis, like every other
-     screen; only the steps inside one panel are stacked. */
-  await page.evaluate(() => {
-    window.moves = [];
-    const root = document.documentElement;
-    new MutationObserver(() => {
-      if (root.dataset.screenMotion === "in") window.moves.push(Number(root.style.getPropertyValue("--tab-dir")));
-    }).observe(root, { attributes: true, attributeFilter: ["data-screen-motion"] });
-  });
+  await next.waitFor();
+  check("Valid draft survives refresh", (await datesOf(page))[1] === isoIn(5) && await next.isEnabled());
+  /* Updated: a past day can no longer be typed; the calendar does not offer it. */
+  await booking(page).locator("[data-date-field=start]").click();
+  const past = booking(page).locator(`button[data-iso="${isoIn(-1)}"]`);
+  check("A past day cannot be chosen", await past.count() === 0 || await past.isDisabled());
+  /* Retired in ETHALA 2.0: the push between the two request pages. Its steps
+     are stacked in one panel, forward then back (booking-motion covers them). */
   await next.click();
-  await page.waitForURL(url => url.pathname === "/owner/request/amina-b");
-  await page.waitForFunction(() => window.moves.length > 0, null, { timeout: 2000 }).catch(() => {});
-  check("Advancing pushes forward", await page.evaluate(() => window.moves.at(-1) === 1));
-  await page.getByRole("link", { name: "Change the service or dates" }).first().click();
-  await page.waitForURL(/\/when/);
-  await page.waitForFunction(() => window.moves.length > 1, null, { timeout: 2000 }).catch(() => {});
-  check("Editing comes back the other way, with the same dates", await page.evaluate(() => window.moves.length === 2 && window.moves.at(-1) === -1) &&
-    await dates.last().inputValue() === isoIn(5));
+  await booking(page).locator("[data-step-motion=advance]").waitFor();
+  check("Advancing keeps the profile", new URL(page.url()).pathname === "/sitters/amina-b" && /^2 \/ 3/.test(clean(await booking(page).locator("h3[data-panel-heading]").innerText())));
+  await booking(page).getByRole("button", { name: /Care and dates/ }).click();
+  await booking(page).locator("[data-step-motion=retreat]").waitFor();
+  check("Editing comes back the other way, with the same dates", (await datesOf(page))[1] === isoIn(5));
   check("No application errors", page.errors.length === 0, page.errors.join(" | "));
   await context.close();
 }
 
 {
   const { page, context } = await open({ state, lang: "ar", reducedMotion: "reduce", viewport: { width: 320, height: 710 } });
-  await page.goto(request + "?care=walk");
-  await page.locator("input[type=date]").fill(isoIn(3));
+  await page.goto(request + "&care=walk");
+  await pickDates(booking(page), isoIn(3));
   check("One walk day works in Arabic without overflow or motion", await action(page).isEnabled() &&
     await page.evaluate(() => document.dir === "rtl" && document.documentElement.scrollWidth <= innerWidth &&
       !document.getAnimations().some(a => a.effect.getComputedTiming().duration > 1)));

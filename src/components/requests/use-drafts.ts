@@ -5,10 +5,11 @@ import { clearDraft, hasDraft } from "@/hooks/use-form-draft";
 import { useDemo } from "@/state/demo/context";
 import { isolate } from "@/utils/format";
 import { ANIMAL_DRAFT_SCOPE, draftCategory, useAnimalDraft } from "@/pages/owner/need/animal-draft";
+import { carePath } from "@/data/booking-animal";
+import { bookingPath, bookingStep } from "@/data/request-draft";
 
 /* The unfinished care requests on this device (Nidz 1.7 §20.3), read once for
-   Demandes: drawn by `DraftCards` under Envoyées, and named by an empty
-   Reçues (ETHALA 1.5, D07). */
+   Demandes. */
 
 const NEED_SCOPES = [ANIMAL_DRAFT_SCOPE, "need-location", "need-care"];
 
@@ -44,12 +45,6 @@ export function useDrafts(): Draft[] {
      holds this draft and opens on the step it was left at. */
   const describing = !careJourney && hasDraft(ANIMAL_DRAFT_SCOPE) && Boolean(draftCategory(animal));
 
-  const resumeCare = () => {
-    const q = pet ? `?pet=${encodeURIComponent(pet.id)}` : "";
-    if (need.step === "care" && need.wilayaCode) return `/owner/need/care${q}`;
-    return `/owner/need/location${q}`;
-  };
-
   const draft = state.requestDraft;
   const draftSitter = draft ? findSitter(state, draft.sitterId).sitter : null;
 
@@ -59,7 +54,7 @@ export function useDrafts(): Draft[] {
     const category = careJourney ? pet!.species : draftCategory(animal);
     drafts.push({
       key: "journey",
-      to: careJourney ? resumeCare() : "/?panel=add",
+      to: careJourney ? carePath(pet!.id, need.intent, need.step === "care" && need.wilayaCode ? "care" : "location") : "/?panel=add",
       title: animalName
         ? t("drafts.journeyFor", { name: isolate(animalName) })
         : t("drafts.journeyAnimal", { animal: category && category !== "other" ? t(`species.${category}`) : t("catalogue.other") }),
@@ -75,15 +70,10 @@ export function useDrafts(): Draft[] {
   if (draft && draftSitter) {
     const params = new URLSearchParams(draft.search);
     if (draft.petHandoff) params.set("pet", draft.petHandoff);
-    // Older bookmarks carried the answers but not the last open step.
-    const saved = params.get("booking");
-    const step = saved === "when" || saved === "pet" || saved === "review" ? saved
-      : !params.get("care") || !params.get("from") || !params.get("to") ? "when"
-      : params.get("pet") ? "review" : "pet";
-    params.set("booking", step);
+    const step = bookingStep(params);
     drafts.push({
       key: "request",
-      to: `/sitters/${encodeURIComponent(draft.sitterId)}?${params}`,
+      to: bookingPath(draft.sitterId, params.toString()),
       title: t("request.review.titleFor", { sitter: isolate(draftSitter.publicName) }),
       body: t(step === "when" ? "request.steps.when" : step === "pet" ? "request.steps.pet" : "request.steps.send"),
       progress: { done: REQUEST_DONE[step] ?? 0, total: 3 },

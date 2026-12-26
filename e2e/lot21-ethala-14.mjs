@@ -1,4 +1,4 @@
-import { ACCOUNT, BASE, SAFE_ANSWER, check, done, isoIn, open, seedState, storedState } from "./lib.mjs";
+import { ACCOUNT, BASE, SAFE_ANSWER, check, done, isoIn, open, seedState, storedState, pickDates, datesOf } from "./lib.mjs";
 
 const pet = { id: "ethala14-cat", name: "Milo", species: "cat", details: {}, care: {} };
 const location = `${BASE}/owner/need/location?pet=${pet.id}`;
@@ -43,11 +43,11 @@ const button = (page, name) => page.getByRole("button", { name, exact: true });
   await button(page, "Publish my request").click();
   check("publishing requires a care choice", await page.getByText("Choose a kind of care.", { exact: true }).isVisible());
   await page.getByRole("radio", { name: /Boarding at the sitter/ }).click();
-  await page.getByLabel("Start date", { exact: true }).fill(isoIn(3));
+  await pickDates(page, isoIn(3));
   await page.reload();
   await button(page, "Publish my request").click();
-  check("publishing waits for the end date, including after reload", await page.getByLabel("End date", { exact: true }).inputValue() === "" && new URL(page.url()).pathname.endsWith("/care"));
-  await page.getByLabel("End date", { exact: true }).fill(isoIn(5));
+  check("publishing waits for the end date, including after reload", !(await datesOf(page))[1] && new URL(page.url()).pathname.endsWith("/care"));
+  await pickDates(page, null, isoIn(5));
   await button(page, "Publish my request").click();
   await page.waitForURL(/\/need\/publish/);
   check("complete care details lead to confirmation before publication", (await storedState(page)).posts.length === 0);

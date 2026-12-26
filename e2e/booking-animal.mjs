@@ -1,4 +1,4 @@
-import { ACCOUNT, BASE, check, done, isoIn, open, seedState, storedState } from "./lib.mjs";
+import { ACCOUNT, BASE, check, done, isoIn, open, seedState, storedState, pickDates, datesOf } from "./lib.mjs";
 
 for (const width of [1318, 390]) {
   const { page, context } = await open({ lang: "fr", viewport: { width, height: 819 },
@@ -7,9 +7,7 @@ for (const width of [1318, 390]) {
   const url = BASE + "/sitters/amina-b?booking=when&care=boarding";
   await page.goto(url);
   const panel = page.locator("[data-booking]");
-  const dates = panel.locator("input[type=date]");
-  await dates.first().fill(isoIn(3));
-  await dates.last().fill(isoIn(6));
+  await pickDates(panel, isoIn(3), isoIn(6));
   await panel.locator("[data-continue]").click();
   const add = panel.getByRole("button", { name: /Ajouter .*animal/ });
   const form = page.locator("#create-animal");
@@ -49,8 +47,7 @@ for (const width of [1318, 390]) {
   await add.waitFor();
   check(width + " returns with compatible new pet", page.url() === url && await selected(/Pico/));
   await panel.locator("nav button").first().click();
-  check(width + " restores service and dates", await dates.first().inputValue() === isoIn(3) &&
-    await dates.last().inputValue() === isoIn(6) && await panel.locator('[role=radio][value="boarding"]').isChecked());
+  check(width + " restores service and dates", (await datesOf(panel)).join() === [isoIn(3), isoIn(6)].join() && await panel.locator('[role=radio][value="boarding"]').isChecked());
   check(width + " saves only the pet", (await storedState(page)).pets.length === 2 && !page.errors.length);
   await panel.locator("[data-continue]").click();
   await page.evaluate(() => localStorage.setItem("nidz.draft.need-animal", JSON.stringify({

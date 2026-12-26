@@ -1,4 +1,4 @@
-import { completeCareDetails, createAnimal, ACCOUNT, BASE, check, done, isoIn, open, seedState, storedState, signUp } from "./lib.mjs";
+import { completeCareDetails, createAnimal, ACCOUNT, BASE, check, done, isoIn, open, seedState, storedState, signUp, pickDates, datesOf } from "./lib.mjs";
 
 const dog = { id: "pet-1", name: "Milo", species: "dog", details: {}, care: {} };
 const owner = pets => seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false }, pets });
@@ -31,29 +31,28 @@ for (const [width, lang] of [[1440, "fr"], [1024, "en"], [390, "ar"], [320, "fr"
   check(tag + " locked step explains and blocks", await steps.last().getAttribute("aria-disabled") === "true" &&
     await steps.first().getAttribute("aria-current") === "step" && await panel.locator("[role=status]").first().isVisible());
   await rate.click();
-  const dates = panel.locator("input[type=date]");
   check(tag + " profile rate selects boarding", await panel.locator('[role=radio][value=boarding]').isChecked());
-  await dates.first().fill(isoIn(2));
+  await pickDates(panel, isoIn(2));
   check(tag + " a stay needs an end", await next.isDisabled());
-  await dates.last().fill(isoIn(19));
+  await pickDates(panel, null, isoIn(19));
   check(tag + " declared dates rejected", await next.isDisabled() && await panel.locator("[role=alert]").isVisible());
-  await dates.last().fill(isoIn(6));
+  await pickDates(panel, null, isoIn(6));
   await next.click();
   await panel.getByRole("radio", { name: /Milo/ }).click();
   await next.click();
   await steps.first().click();
-  check(tag + " dates retained on edit", await dates.last().inputValue() === isoIn(6));
+  check(tag + " dates retained on edit", (await datesOf(panel))[1] === isoIn(6));
   await steps.last().click();
   check(tag + " review remembers pet and sitter", (await panel.innerText()).includes("Milo") && (await panel.innerText()).includes("Amina"));
   await profile.locator('[data-service="walk"]').click();
-  check(tag + " price overrides the review and walk uses one day", await dates.count() === 1 && await dates.first().inputValue() === isoIn(2));
+  check(tag + " price overrides the review and walk uses one day", await panel.locator("[data-date-field]").count() === 1 && (await datesOf(panel))[0] === isoIn(2));
   await rate.click();
-  check(tag + " switching back restores the stay", await dates.last().inputValue() === isoIn(6));
+  check(tag + " switching back restores the stay", (await datesOf(panel))[1] === isoIn(6));
   await profile.locator('[data-service="walk"]').click();
   await panel.locator("button:has(.lucide-minus)").click();
   await start.click();
-  await dates.first().waitFor();
-  check(tag + " minimizing retains the chosen walk", await dates.count() === 1 && await dates.first().inputValue() === isoIn(2));
+  await panel.locator("[data-date-field=start]").waitFor();
+  check(tag + " minimizing retains the chosen walk", await panel.locator("[data-date-field]").count() === 1 && (await datesOf(panel))[0] === isoIn(2));
   await steps.last().click();
   if (width === 1440) {
     await page.evaluate(() => {
@@ -97,11 +96,15 @@ for (const [width, lang] of [[1440, "fr"], [1024, "en"], [390, "ar"], [320, "fr"
   const url = page.url();
   await panel.getByRole("button", { name: "Add an animal" }).click();
   await createAnimal(page, { name: "Milo" });
-  const name = panel.getByLabel("What is your animal called?");
   check("the new pet is selected", await panel.getByRole("radio", { name: /Milo/ }).isChecked());
   await panel.getByRole("button", { name: /Edit .*Milo/ }).click();
-  await name.fill("Milo II");
-  await panel.getByRole("button", { name: "Save", exact: true }).click();
+  /* Updated in ETHALA 2.0: an animal is edited in My animals only, beside its
+     card, and the request is one tap away. */
+  await page.locator("[data-edit-pet=name]").click();
+  await page.getByLabel("What is your animal called?").fill("Milo II");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.getByRole("button", { name: "Back to the request" }).click();
+  await panel.getByRole("radio", { name: /Milo II/ }).waitFor();
   /* Pre-beta: the care details are asked once, before the first request. */
   check("the next step waits for the care details", await next.isDisabled());
   await completeCareDetails(page);

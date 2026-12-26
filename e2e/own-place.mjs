@@ -4,7 +4,7 @@
    with other people unless they confirm it on a screen that says who will see
    it. Updated (map interactions): no approximate area any more.
    ------------------------------------------------------------------------ */
-import { pickCombobox, ACCOUNT, BASE, check, clean, done, open, publishedSitter, seedState, storedState } from "./lib.mjs";
+import { pickCombobox, ACCOUNT, BASE, check, clean, done, open, publishedSitter, seedState, storedState, placeWay } from "./lib.mjs";
 
 const HERE = { latitude: 36.752532, longitude: 3.042331, accuracy: 30 };
 const pet = { id: "pet-1", name: "Nemo", species: "fish", details: {}, care: {} };
@@ -87,7 +87,7 @@ await Promise.all(Object.keys(EXPLORER).map(async (space) => {
   await context.setGeolocation(HERE);
   await page.goto(`${BASE}/settings/location`);
   await page.getByRole("button", { name: "Edit" }).first().click();
-  await page.getByRole("button", { name: /^GPS location/ }).click();
+  await placeWay(page, "gps");
   await page.getByRole("button", { name: "Use my position" }).click();
   await page.getByText(/^This exact point is saved on this device/).waitFor();
   check("settings: no approximate area is offered, and the screen says who sees the point", await page.getByRole("radio", { name: "Approximate area" }).count() === 0);
@@ -102,8 +102,8 @@ await Promise.all(Object.keys(EXPLORER).map(async (space) => {
   check("a request proposes the same wilaya, never the settings' exact point", await page.getByText(/Algiers/).first().waitFor().then(() => true, () => false)
     && await page.getByText("Precise location", { exact: true }).count() === 0);
   /* Updated: a place given by hand names its commune. */
-  await page.getByRole("button", { name: "Wilaya and commune" }).click();
-  await pickCombobox(page, "Commune (optional)", "Hydra");
+  await placeWay(page, "administrative");
+  await pickCombobox(page, "Commune", "Hydra");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.waitForURL(/need\/care/);
   const { need } = await storedState(page);

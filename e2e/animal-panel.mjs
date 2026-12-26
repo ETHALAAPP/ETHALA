@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { completeCareDetails, pickCombobox, ACCOUNT, BASE, launch, open, seedState, storedState } from "./lib.mjs";
+import { completeCareDetails, pickCombobox, ACCOUNT, BASE, launch, open, seedState, storedState, pickDates, placeWay } from "./lib.mjs";
 
 const browser = await launch();
 try {
@@ -117,8 +117,8 @@ try {
         if (intent === "search") {
           // The results are the shared explorer, on this animal's criteria.
           // Updated: a place given by hand names its commune.
-          await panel.getByRole("button", { name: "Wilaya et commune" }).click();
-          await pickCombobox(page, "Commune (facultatif)", "Hydra");
+          await placeWay(panel, "administrative");
+          await pickCombobox(page, "Commune", "Hydra");
           await panel.getByRole("button", { name: "Voir les pet-sitters" }).click();
           await page.waitForURL("**view=explore**");
           await page.getByRole("button", { name: /Filtres/ }).waitFor();
@@ -129,8 +129,7 @@ try {
         } else {
           await go();
           await panel.getByText("Garde chez le pet-sitter", {exact:true}).first().click();
-          const dates = panel.locator('input[type="date"]');
-          for (const i of [0,1]) await dates.nth(i).fill(new Date(Date.now()+86400000*(i+4)).toISOString().slice(0,10));
+          await pickDates(panel, ...[4, 5].map(d => new Date(Date.now()+86400000*d).toISOString().slice(0,10)));
           await panel.getByRole("button", {name:"Publier ma demande"}).click();
           await page.waitForURL("**panel=publish**");
           /* Updated in the UX harmonisation: the step that publishes says so. */

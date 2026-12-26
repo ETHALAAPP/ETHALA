@@ -1,6 +1,7 @@
+import { ANIMAL_VISIT, animalPath } from "@/data/booking-animal";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 import { Lock, Nosign } from "@/components/icons/symbols";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
@@ -49,7 +50,6 @@ export default function SheetCompletion({ pet, stage, className, onSaved }: {
 }) {
   const { t } = useTranslation();
   const id = useId();
-  const { pathname, search } = useLocation();
   const gaps = stage === "publish" ? publishGaps : requestGaps;
   /* Kept from the first render: a question must not vanish while answered. */
   const [asked] = useState(() => gaps(pet));
@@ -71,7 +71,7 @@ export default function SheetCompletion({ pet, stage, className, onSaved }: {
           <span>{t("compat.owner.incompatible.rabies")}</span>
         </p>
         <Button asChild variant="surface" className="mt-3">
-          <Link to={`/owner/pets/${pet.id}?next=${encodeURIComponent(pathname + search)}`}>{t("sheet.open", { name: isolate(pet.name) })}</Link>
+          <Link to={animalPath(pet.id)} state={ANIMAL_VISIT}>{t("sheet.open", { name: isolate(pet.name) })}</Link>
         </Button>
       </section>
     );

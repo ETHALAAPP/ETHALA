@@ -63,7 +63,7 @@ export default function NeedNeeds() {
       },
       {
         type: "setNeed",
-        patch: { species: pet.species, kindId: pet.kindId, petId: pet.id, step: "location" },
+        patch: { species: pet.species, kindId: pet.kindId, petId: pet.id, step: "location", intent: flow.intent },
       },
     ]);
     if (saved) navigate(stepPath("location", flow.search));

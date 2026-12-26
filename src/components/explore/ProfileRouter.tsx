@@ -135,7 +135,7 @@ function tabMove(from: Location, to: Location): TabMove | null {
     const entering = bookingOrigin(to);
     const origin = entering ?? bookingOrigin(from);
     const profile = (entering ? from : to).pathname;
-    if (origin && (profile === "/sitters/" + origin.sitterId || profile === "/owner/request/" + origin.sitterId)) {
+    if (origin && profile === "/sitters/" + origin.sitterId) {
       return { kind: "animal", dir: entering ? -1 : 1 };
     }
     const links = [...document.querySelectorAll<HTMLAnchorElement>("header nav a[href], .workspace-bar a[href]")].filter(onScreen);

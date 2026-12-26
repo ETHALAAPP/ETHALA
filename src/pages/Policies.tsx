@@ -1,7 +1,6 @@
-import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 
-import BackButton from "@/components/shared/BackButton";
+import ReadingPage from "@/components/shared/ReadingPage";
 
 const POINTS = ["transmit", "location", "remove"] as const;
 
@@ -9,27 +8,15 @@ export default function Policies() {
   const { t } = useTranslation();
 
   return (
-    <div className="container pb-6 pt-2 md:pb-10 md:pt-3">
-      <Helmet>
-        <title>
-          {t("common.appName")} — {t("policies.title")}
-        </title>
-        <meta name="description" content={t("policies.intro")} />
-      </Helmet>
-
-      <div className="reading-page mx-auto max-w-[720px]">
-        <BackButton fallback="/account" />
-        <h1 className="text-h1 font-semibold text-foreground">{t("policies.title")}</h1>
-        <p className="mt-4 max-w-[64ch] text-lead text-muted-foreground">{t("policies.intro")}</p>
-
-        <ul role="list" className="reading-list mt-10 space-y-6">
-          {POINTS.map((key) => (
-            <li key={key} className="border-b border-border pb-6 last:border-0">
-              <p className="max-w-[64ch] text-base leading-relaxed text-foreground">{t(`policies.points.${key}`)}</p>
-            </li>
-          ))}
-        </ul>
+    <ReadingPage title={t("policies.title")} intro={t("policies.intro")}>
+      <div className="reading-list mt-8 space-y-7">
+        {POINTS.map((key) => (
+          <section key={key}>
+            <h2 className="text-name font-semibold text-foreground">{t(`policies.headings.${key}`)}</h2>
+            <p className="mt-1.5 max-w-[64ch] text-base leading-relaxed text-muted-foreground">{t(`policies.points.${key}`)}</p>
+          </section>
+        ))}
       </div>
-    </div>
+    </ReadingPage>
   );
 }

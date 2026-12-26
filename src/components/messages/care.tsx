@@ -67,7 +67,7 @@ export function CareStrip({
         <StatusBadge status={careStatusKey(care, side)} className="max-sm:hidden" />
         <Link
           to={careHref(care, side)}
-          className="inline-flex min-h-10 shrink-0 items-center rounded-full bg-card px-3.5 text-sm font-semibold text-foreground shadow-[inset_0_0_0_1px_hsl(var(--border))] hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="tap-44 inline-flex min-h-9 shrink-0 items-center rounded-full bg-card px-3.5 text-sm font-semibold text-foreground shadow-[inset_0_0_0_1px_hsl(var(--border))] hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {t("messenger.care.details")}
         </Link>
@@ -121,7 +121,7 @@ function AssociateButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       aria-label={t("messenger.care.associate")}
-      className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-card px-3.5 text-sm font-semibold text-foreground shadow-[inset_0_0_0_1px_hsl(var(--border))] hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="tap-44 inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-card px-3.5 text-sm font-semibold text-foreground shadow-[inset_0_0_0_1px_hsl(var(--border))] hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <Link2 className="size-4" aria-hidden="true" />
       {/* On a phone the animal and the dates come first: one word is enough. */}

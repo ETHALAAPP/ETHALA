@@ -334,7 +334,6 @@ export function FilterSection({
   const { t } = useTranslation();
   const id = useId();
   const labelId = `${id}-title`;
-  const popover = usePopoverPanel();
   const section = useRef<HTMLElement>(null);
   /* Desktop popover: unfolding brings the section to the middle of the view. */
   useCentreOnUnfold(open, () => [section.current, section.current]);

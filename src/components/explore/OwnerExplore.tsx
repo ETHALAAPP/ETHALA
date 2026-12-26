@@ -7,7 +7,7 @@ import sitterPin from "@/assets/illustrations/sitter-pin.webp";
 import { ChipGroup } from "@/components/shared/Chip";
 import EmptyState from "@/components/shared/EmptyState";
 import NativeSelect from "@/components/shared/NativeSelect";
-import { DateRangeField } from "@/components/shared/fields";
+import DateRangeField from "@/components/shared/DateRangeField";
 import { SPECIES_ICON } from "@/components/shared/species";
 import { useReasonLabel } from "@/components/sitter/use-reason-label";
 import { Button } from "@/components/ui/button";
@@ -456,6 +456,7 @@ export default function OwnerExplore({
           >
             {() => (
               <DateRangeField
+                inline
                 singleDay={dc.care === "walk"}
                 value={dc.dates}
                 onChange={(dates) => edit({ dates })}

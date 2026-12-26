@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 
-import { ProgressiveImage } from "@/components/shared/ProgressiveImage";
 import { PREVIEW } from "@/assets/previews";
 import { ChevronForward, Magnifyingglass, SquareAndPencil, Xmark } from "@/components/icons/symbols";
 import receivedArt from "@/assets/illustrations/requests/requests-received.webp";
@@ -143,10 +142,12 @@ export function RequestsEmpty({ tab, title, body, action }: { tab: RequestsTab; 
 export function ResumeCard({ draft }: { draft: Draft }) {
   const { t } = useTranslation();
   const { to, title, body, discardLabel, onDiscard, progress } = draft;
-  const percent = Math.round((progress.done / progress.total) * 100);
+  /* The step it stands at, not the ones behind it: a draft just begun is at « 1 of 3 ». */
+  const step = Math.min(progress.done + 1, progress.total);
+  const at = t("requestsHub.drafts.progress", { step, total: progress.total });
   return (
     <li className="relation-cell">
-      <div className="resume-card flex-1">
+      <div data-draft="" className="resume-card flex-1">
         <div className="flex items-start gap-3">
           <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
             <SquareAndPencil className="size-5" />
@@ -180,18 +181,18 @@ export function ResumeCard({ draft }: { draft: Draft }) {
           <p className="flex flex-wrap justify-between gap-x-3 text-sm">
             <span className="text-foreground">{body}</span>
             <span className="tabular-nums text-muted-foreground">
-              {t("requestsHub.drafts.progress", { done: progress.done, total: progress.total })}
+              {at}
             </span>
           </p>
           <div
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={progress.total}
-            aria-valuenow={progress.done}
-            aria-label={t("requestsHub.drafts.progress", { done: progress.done, total: progress.total })}
+            aria-valuenow={step}
+            aria-label={at}
             className="resume-progress mt-2"
           >
-            <span style={{ width: `${Math.max(percent, 4)}%` }} />
+            <span style={{ width: `${(step / progress.total) * 100}%` }} />
           </div>
         </div>
         <Button asChild className="self-start">

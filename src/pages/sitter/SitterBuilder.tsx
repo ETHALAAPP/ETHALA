@@ -22,7 +22,8 @@ import { DECLARED_OPTIONS, type Declared } from "@/data/pets";
 import FlowScreen from "@/components/shared/FlowScreen";
 import { useGuidedProgress, useReturnToDashboard } from "@/hooks/use-return-to-dashboard";
 import OptionGroup from "@/components/shared/OptionGroup";
-import { DateRangeField, FieldShell } from "@/components/shared/fields";
+import DateRangeField from "@/components/shared/DateRangeField";
+import { FieldShell } from "@/components/shared/fields";
 import PhotoField from "@/components/shared/PhotoField";
 import { DraftNotice, SaveFeedback } from "@/components/shared/SaveFeedback";
 import { Button } from "@/components/ui/button";
@@ -1158,6 +1159,8 @@ export function StepAvailability() {
       <div>
         <p className="mb-3 text-sm font-medium text-foreground">{t("sitterFlow.availability.addLabel")}</p>
         <DateRangeField
+          inline
+          unavailable={ranges}
           singleDay={false}
           value={draft}
           onChange={setDraft}
@@ -1168,7 +1171,7 @@ export function StepAvailability() {
         <Button
           type="button"
           variant="outline"
-          className="mt-4"
+          className="mt-4 w-full sm:w-auto"
           disabled={!draft}
           onClick={() => {
             if (!draft) return;

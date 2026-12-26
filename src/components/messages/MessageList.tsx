@@ -256,7 +256,7 @@ export function ShareCard({ share, side }: { share: SharedCare | null; side: Con
       </div>
       <div className="flex items-center justify-between gap-2">
         <StatusBadge status={careStatusKey(share, side)} />
-        <Link to={careHref(share, side)} className="inline-flex min-h-10 items-center rounded-full bg-secondary px-4 text-sm font-semibold text-foreground hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Link to={careHref(share, side)} className="tap-44 inline-flex min-h-9 items-center rounded-full bg-secondary px-4 text-sm font-semibold text-foreground hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           {t("messenger.care.details")}
         </Link>
       </div>

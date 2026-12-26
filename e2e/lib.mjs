@@ -211,10 +211,48 @@ export function check(name, ok, detail = "") {
 }
 
 /** Pick an option in a Nidz `Combobox` by its visible label. */
+/** Opens one of the three ways to give a place (`gps`, `map`,
+    `administrative`), wherever the field stands: « Modifier » first when a
+    place is already given, and nothing at all when the way is open already
+    (a wilaya still waiting for its commune). */
+export async function placeWay(scope, way) {
+  const button = scope.locator(`button[aria-controls="location-${way}"]`).filter({ visible: true }).first();
+  const row = scope.locator("[data-place-row] button").filter({ visible: true }).first();
+  await button.or(row).first().waitFor();
+  if (!(await button.count()) && (await row.getAttribute("aria-expanded")) !== "true") await row.click();
+  if ((await button.getAttribute("aria-expanded")) !== "true") await button.click();
+}
 export async function pickCombobox(page, labelText, optionText) {
   await page.getByRole("combobox", { name: labelText }).click();
   await page.getByRole("option", { name: optionText, exact: true }).click();
 }
+
+/* ETHALA 2.0: one calendar for every pair of dates (`DateRangeField`). A tap
+   on a field opens it; `end` is left out for a single day. */
+export async function pickDates(scope, start, end = null) {
+  const field = (which) => scope.locator(`[data-date-field="${which}"]`).first();
+  const pick = async (iso) => {
+    const day = scope.locator(`button[data-iso="${iso}"]`);
+    for (let i = 0; i < 24 && !(await day.count()); i++) {
+      const first = await scope.locator("button[data-iso]").first().getAttribute("data-iso");
+      await scope.locator(`[data-month="${iso < first ? "previous" : "next"}"]`).click();
+      await scope.page().waitForTimeout(60);
+    }
+    await day.click();
+  };
+  /* Without a first day, only the last one changes. */
+  const first = field(start ? "start" : "end");
+  await first.waitFor();
+  if (!(await first.getAttribute("data-active"))) await first.click();
+  await scope.locator("button[data-iso]").first().waitFor();
+  if (start) await pick(start);
+  if (end) await pick(end);
+}
+/** The days shown, as ISO dates. */
+export const datesOf = async (scope) => Promise.all(["start", "end"].map(async (which) => {
+  const field = scope.locator(`[data-date-field="${which}"]`).first();
+  return (await field.count()) ? field.getAttribute("data-value") : null;
+}));
 
 export async function storedState(page) {
   return page.evaluate(() => JSON.parse(localStorage.getItem("nidz.demo") ?? "null"));

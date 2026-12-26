@@ -4,7 +4,6 @@ import assert from "node:assert/strict";
 import {
   entryChoicePath,
   navBadge,
-  requestSentPath,
   sitterResumePath,
   sitterVisibility,
   workspaceHome,
@@ -124,11 +123,8 @@ describe("where the sitter space begins (NAV-01)", () => {
 /* Retired in navigation 2026: Messages has no Notifications view any more —
    notifications are the bell (desktop) and their own tab (phone). */
 
-describe("canonical confirmation address (NAV-04)", () => {
-  test("names the request's own sitter", () => {
-    assert.equal(requestSentPath({ id: "req-1", sitterId: "lina-k" }), "/owner/request/lina-k/sent?id=req-1");
-  });
-});
+/* Retired in ETHALA 2.0: the confirmation page is gone — the booking panel
+   confirms where the request was sent, and its old address opens the request. */
 
 describe("tab badges", () => {
   test("owner: questions waiting for the owner only", () => {

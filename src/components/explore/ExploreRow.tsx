@@ -12,7 +12,6 @@ import { MatchReasonList } from "@/components/sitter/match";
 import type { MatchReason, SearchResult } from "@/data/criteria";
 import { localized, type CareType } from "@/data/types";
 import { useAppLocale } from "@/hooks/use-locale";
-import { cn } from "@/lib/utils";
 
 import { FoodBadge, ServiceBadges } from "./SitterBadges";
 import { initialsOf, usePlaceLabel } from "./explore-format";

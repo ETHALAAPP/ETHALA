@@ -2,7 +2,7 @@ import { useLayoutEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 import { themeSpaceFor, type ThemeSpace } from "@/data/workspace";
-import { bookingOrigin } from "@/data/booking-animal";
+import { isAnimalVisit } from "@/data/booking-animal";
 import { PALETTE } from "@/lib/palette";
 import { useDemo } from "@/state/demo/context";
 
@@ -24,7 +24,7 @@ const THEME_COLOR: Record<ThemeSpace, string> = {
 export default function SpaceTheme() {
   const location = useLocation();
   const { state } = useDemo();
-  const space = bookingOrigin(location) ? "owner" : themeSpaceFor(location.pathname, state.activeWorkspace);
+  const space = isAnimalVisit(location) ? "owner" : themeSpaceFor(location.pathname, state.activeWorkspace);
 
   useLayoutEffect(() => {
     const root = document.documentElement;

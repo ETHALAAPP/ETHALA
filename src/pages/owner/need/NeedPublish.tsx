@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { HandHeart, UserCheck } from "lucide-react";
 
 import { Megaphone } from "@/components/icons/symbols";
@@ -9,7 +9,6 @@ import AnimalPicture from "@/components/illustrations/AnimalPicture";
 import FlowScreen from "@/components/shared/FlowScreen";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import { Button } from "@/components/ui/button";
-import { BackControl } from "@/components/shared/BackButton";
 import { placeName } from "@/data/algeria";
 import { sharedPoint } from "@/data/location";
 import { postPath } from "@/data/navigation";
@@ -45,7 +44,6 @@ import { stepPath, useNeedFlow } from "./animal-draft";
 export default function NeedPublish() {
   const { t } = useTranslation();
   const locale = useAppLocale();
-  const navigate = useNavigate();
   const flow = useNeedFlow();
   const { state } = useDemo();
   const save = useSave();
@@ -93,8 +91,7 @@ export default function NeedPublish() {
     const kept = saved.posts.some((p) => p.id === post.id)
       ? post.id
       : duplicateOpenPost(saved.posts, { petId: post.petId, petName: post.pet.name, careType: post.careType, dates: post.dates })?.id;
-    if (kept && flow.panel?.published) return flow.panel.published(kept, kept === post.id);
-    if (kept) navigate(`${postPath("owner", kept)}${kept === post.id ? "?published=1" : ""}`, { replace: true });
+    if (kept) flow.panel?.published?.(kept);
   };
 
   const incomplete = !publishable([pet], pet.id);
@@ -120,13 +117,10 @@ export default function NeedPublish() {
         backTo={stepPath("care", flow.search)}
         title={t("publish.title")}
         action={
-          <Button className={flow.panel ? "sm:ms-auto" : undefined} type="button" size="lg" onClick={publish} disabled={Boolean(duplicate) || incomplete}>
+          <Button type="button" size="lg" onClick={publish} disabled={Boolean(duplicate) || incomplete}>
             {t("publish.submit")}
           </Button>
         }
-        secondaryAction={!flow.panel && (
-          <BackControl to={stepPath("care", flow.search)} replace label={t("publish.back")} />
-        )}
       >
         {/* An animal saved before these questions existed is completed here; one
             declared not vaccinated against rabies stops here, with the reason. */}

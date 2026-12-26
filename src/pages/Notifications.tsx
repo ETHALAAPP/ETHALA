@@ -6,9 +6,12 @@ import { SlidersHorizontal } from "lucide-react";
 
 import NotificationList from "@/components/notifications/NotificationList";
 import { LIST_GROUP } from "@/components/shared/register";
+import { Button } from "@/components/ui/button";
 import { notificationsFor } from "@/data/notifications";
 import { markNotificationsSeen } from "@/lib/notifications-seen";
 import { useDemo } from "@/state/demo/context";
+
+const PREFERENCES = "/settings/notifications";
 
 /**
  * NOTIFICATIONS (navigation 2026) — the phone's tab between Messages and
@@ -30,8 +33,18 @@ export default function Notifications() {
     if (active) markNotificationsSeen(side, items);
   }, [active, side, items]);
 
+  /* What appears here is chosen under the list, where the wish for it comes. */
+  const choose = (
+    <Button asChild variant="surface">
+      <Link to={PREFERENCES}>
+        <SlidersHorizontal className="size-5" aria-hidden="true" />
+        {t("notifications.preferences")}
+      </Link>
+    </Button>
+  );
+
   return (
-    <div className="container pb-10 pt-3 md:pb-16 md:pt-8">
+    <div className="container pb-10 pt-3 md:pb-16 md:pt-6">
       <PageHead>
         <title>
           {t("common.appName")} — {t("notifications.title")}
@@ -39,20 +52,23 @@ export default function Notifications() {
         <meta name="robots" content="noindex" />
       </PageHead>
       <div className="mx-auto max-w-[720px]">
-        <div className="mb-3 flex items-center justify-between gap-3 px-1">
-          <h1 className="text-title font-semibold text-foreground">{t("notifications.title")}</h1>
-          <Link
-            to="/settings/notifications"
-            title={t("notifications.preferences")}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-card text-primary shadow-pill transition-[transform,background-color] duration-150 ease-out hover:bg-secondary active:scale-[0.97] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
-          >
-            <SlidersHorizontal className="size-5" aria-hidden="true" />
-            <span className="sr-only">{t("notifications.preferences")}</span>
-          </Link>
+        <div className="items-center justify-between gap-3 md:mb-4 md:flex">
+          {/* On a phone the bar names this screen, as it does every tab. */}
+          <h1 className="text-h1 font-semibold text-foreground max-md:sr-only">{t("notifications.title")}</h1>
+          <Button asChild variant="surface" size="icon" className="max-md:hidden">
+            <Link to={PREFERENCES} aria-label={t("notifications.preferences")} title={t("notifications.preferences")}>
+              <SlidersHorizontal className="size-5" aria-hidden="true" />
+            </Link>
+          </Button>
         </div>
         {items.length ? (
-          <div className={LIST_GROUP}><NotificationList items={items} /></div>
-        ) : <NotificationList items={items} page />}
+          <>
+            <div className={LIST_GROUP}><NotificationList items={items} /></div>
+            <div className="mt-5 flex justify-center md:hidden">{choose}</div>
+          </>
+        ) : (
+          <NotificationList items={items} page action={<span className="md:hidden">{choose}</span>} />
+        )}
       </div>
     </div>
   );

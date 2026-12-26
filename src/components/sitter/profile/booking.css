@@ -55,6 +55,10 @@
   opacity: 1;
 }
 
+/* A form being filled in moves in teal; amber is for what moves forward over
+   days (a request's tracking, `.request-tracking`). */
+.booking-panel:not(.request-tracking) .booking-steps { --thread: var(--primary); }
+
 /* Only the knot occupies the gutter. Its label paints above the panel. */
 .booking-steps li { position: relative; }
 .booking-knot {
@@ -133,7 +137,7 @@
     left: calc(50% - 1px);
     width: 2px;
     height: calc((100% - 2.75rem) * var(--steps-done, 0));
-    background: hsl(var(--rail-locked) / .45);
+    background: hsl(var(--thread));
     transition: height var(--motion-panel) var(--ease-move);
     pointer-events: none;
   }

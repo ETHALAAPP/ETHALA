@@ -451,6 +451,27 @@
     .action-bar::after { display: none; }
   }
 
+  /* 44px under the finger for a control drawn smaller: the extra is invisible
+     and moves nothing. */
+  .tap-44 { position: relative; }
+  .tap-44::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    transform: translate(-50%, -50%);
+  }
+
+  /* The public profile's bar stays on the window, whatever its height. */
+  .action-bar.profile-actions { position: fixed; inset-inline: 0; z-index: 40; }
+
+  /* The action bar of a panel stands on the panel's own white. */
+  .action-bar[data-ground="card"] { background-color: hsl(var(--card)); }
+  .action-bar[data-ground="card"]::before { display: none; }
+  .action-bar[data-ground="card"]::after { background: linear-gradient(to top, hsl(var(--card)), hsl(var(--card) / 0)); }
+
   /* Direction multiplier for transform-driven indicators (the tab bar's
      sliding capsule): translateX has no logical form. */
   [dir="rtl"] {

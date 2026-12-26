@@ -9,7 +9,6 @@ import type { FieldFeedback } from "./field-feedback";
 import { ChipGroup } from "@/components/shared/Chip";
 import Combobox,{ type ComboboxOption } from "@/components/shared/Combobox";
 import InfoTip from "@/components/shared/InfoTip";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   WILAYAS,
@@ -18,10 +17,9 @@ import {
   getWilaya,
   hasCommuneCoverage,
 } from "@/data/algeria";
-import { localized, type DateRange, type Localized } from "@/data/types";
+import { localized, type Localized } from "@/data/types";
 import type { AppLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
-import { toISODate, today } from "@/utils/dates";
 
 /* ---------------------------------------------------------------------------
    Form field wrappers.
@@ -317,104 +315,6 @@ export function LocationFields({
           )
         }
       </FieldShell>
-      )}
-    </div>
-  );
-}
-
-/**
- * When the care is needed.
- *
- * Native `<input type="date">`: the picker, the ISO value, the keyboard
- * support and the Arabic/French localisation all come from the platform, and
- * `min` prevents a past date instead of flagging it red afterwards (§18 —
- * prevention over error). A walk is a single day, so it renders one field and
- * stores `start === end`, keeping one shape in the model.
- */
-export function DateRangeField({
-  singleDay,
-  requireEndSelection = false,
-  feedback,
-  value,
-  onChange,
-  startLabel,
-  endLabel,
-  singleLabel,
-  help,
-  error,
-  startRef,
-  endError,
-  endRef,
-}: {
-  startRef?: React.Ref<HTMLInputElement>;
-  /** An error the form found on the end date. */
-  endError?: string;
-  endRef?: React.Ref<HTMLInputElement>;
-  singleDay: boolean;
-  requireEndSelection?: boolean;
-  feedback?: { start: FieldFeedback; end: FieldFeedback };
-  value: DateRange | null;
-  onChange: (next: DateRange | null) => void;
-  startLabel: string;
-  endLabel: string;
-  singleLabel: string;
-  help?: string;
-  error?: string;
-}) {
-  const { t } = useTranslation();
-  const min = toISODate(today());
-  /* `min` keeps the picker from offering an end before the start, but a date
-     can still be typed. Said at once, on the end field (ETHALA 1.5, OWN-005):
-     the forms used to pass it on and the step came back empty with no word. */
-  const inverted = !singleDay && Boolean(value?.start && value.end && value.end < value.start);
-  const shownEndError = feedback?.end.error ?? endError ?? (inverted ? t("need.care.endBeforeStart") : undefined);
-
-  const setStart = (start: string) => {
-    if (!start) return onChange(null);
-    if (singleDay) return onChange({ start, end: start });
-    /* An end before the new start is not an error to report, it is a value to
-       correct: pull it along rather than making the owner fix it. */
-    const end = value && value.end >= start ? value.end : requireEndSelection ? "" : start;
-    onChange({ start, end });
-  };
-
-  return (
-    <div className="space-y-5">
-      <FieldShell label={singleDay ? singleLabel : startLabel} help={singleDay ? help : undefined} feedback={feedback?.start} error={feedback?.start.error ?? error}>
-        {({ id, describedBy, invalid }) => (
-          <Input
-            id={id}
-            ref={startRef}
-            type="date"
-            min={min}
-            value={value?.start ?? ""}
-            aria-describedby={describedBy}
-            aria-invalid={invalid || (feedback?.start.state === "valid" ? false : undefined)}
-            onChange={(e) => setStart(e.target.value)}
-          />
-        )}
-      </FieldShell>
-
-      {!singleDay && (
-        <FieldShell label={endLabel} help={help} feedback={feedback?.end} error={shownEndError}>
-          {({ id, describedBy, invalid }) => (
-            <Input
-              id={id}
-              ref={endRef}
-              type="date"
-              /* Never earlier than the start, so an impossible range cannot be
-                 entered in the first place. */
-              min={value?.start || min}
-              value={value?.end ?? ""}
-              disabled={!value?.start}
-              aria-describedby={describedBy}
-              aria-invalid={invalid || (feedback?.end.state === "valid" ? false : undefined)}
-              onChange={(e) =>
-                value?.start && onChange({ start: value.start, end: e.target.value || (requireEndSelection ? "" : value.start) })
-              }
-            />
-          )}
-        </FieldShell>
       )}
     </div>
   );

@@ -1,3 +1,4 @@
+import { animalPath } from "@/data/booking-animal";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { hasSession } from "@/data/navigation";
@@ -42,7 +43,6 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
     return entry === "pet" ? 1 : 0;
   });
   const [direction, setDirection] = useState<"advance" | "retreat">("advance");
-  const [editing, setEditing] = useState<string | null>(null);
   const [locked, setLocked] = useState<BookingStep | null>(null);
   const [receipt, setReceipt] = useState<{ request: CareRequest; duplicate: boolean } | null>(null);
   const { save, submit } = useRequestDelivery();
@@ -98,7 +98,7 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
   const preview = account && when.ready && when.careType && when.period && pets.selected && !incomplete
     ? requestPreview(sitter, account, when.criteria, when.careType, when.period, pets.selected.pet)
     : null;
-  const accessible: BookingStep = !when.ready || !account ? 0 : preview && !editing ? 2 : 1;
+  const accessible: BookingStep = !when.ready || !account ? 0 : preview ? 2 : 1;
   const current = Math.min(step, accessible) as BookingStep;
   const blockedReason = !when.ready ? "booking.needsDates" : !account ? "booking.login" : incomplete ? "booking.needsSheet" : "booking.needsPet";
   const draft = new URLSearchParams(when.draftSearch);
@@ -109,7 +109,8 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
   const savedSearch = draft.toString();
   const [draftFailed, setDraftFailed] = useState(false);
 
-  function addAnimal() {
+  /** To My animals, to add one or edit the one chosen; closing comes back here. */
+  function toAnimals(path: string) {
     if (!account || !when.ready || current !== 1 || own) return;
     // Keep the raw range too: a walk temporarily hides the end of a stay.
     if (!saveDraftFields(when.draftScope, { careType: when.careType, dates: when.dates, pet: pets.resolvedPetId })) {
@@ -120,7 +121,7 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
     navigate(location.pathname + location.search + location.hash, {
       replace: true, state: { ...location.state, fromRate: false, resumeBooking },
     });
-    navigate("/?panel=add", { state: { bookingOrigin: { sitterId: sitter.id, search: bookmark } } });
+    navigate(path, { state: { bookingOrigin: { sitterId: sitter.id, search: bookmark } } });
   }
 
   // Apply the one-shot choice before paint, only when it fits this request.
@@ -155,7 +156,7 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
     }
     const frame = requestAnimationFrame(focusPanel);
     return () => cancelAnimationFrame(frame);
-  }, [open, current, editing, receipt]);
+  }, [open, current, receipt]);
 
   function start(element: HTMLElement, service?: CareType) {
     if (own) return;
@@ -165,13 +166,12 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
       setReceipt(null);
       submitted.current = false;
     }
-    setEditing(null);
     setDirection(current > 0 ? "retreat" : "advance");
     setStep(0);
     setLocked(null);
     setStarted(true);
     if (!open) switchPanel(true);
-    if (open && current === 0 && !editing && !receipt) focusPanel();
+    if (open && current === 0 && !receipt) focusPanel();
   }
 
   function minimize() {
@@ -201,14 +201,8 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
       return;
     }
     setLocked(null);
-    setEditing(null);
     setDirection(next < current ? "retreat" : "advance");
     setStep(next);
-  }
-
-  function editPet(id: string | null) {
-    setDirection(id === null ? "retreat" : "advance");
-    setEditing(id);
   }
 
   function advance() {
@@ -233,6 +227,6 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
   }
 
   return { when, open, started, current, direction, accessible, blockedReason, locked: locked !== null && locked > accessible,
-    panel, start, minimize, go, advance, send, receipt, preview, save, pets, choosePet, editing, setEditing: editPet,
-    addAnimal, draftFailed, incomplete };
+    panel, start, minimize, go, advance, send, receipt, preview, save, pets, choosePet,
+    addAnimal: () => toAnimals("/?panel=add"), editAnimal: (id: string) => toAnimals(animalPath(id)), draftFailed, incomplete };
 }

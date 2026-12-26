@@ -1,59 +1,35 @@
-import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
-import BackButton from "@/components/shared/BackButton";
+import Expandable from "@/components/shared/Expandable";
+import ReadingPage from "@/components/shared/ReadingPage";
 import { INLINE_LINK } from "@/components/shared/link-styles";
 
 const QUESTIONS = ["what", "coverage"] as const;
+const ANSWER = "max-w-[64ch] px-3 pb-2 text-base leading-relaxed text-muted-foreground";
 
 export default function Help() {
   const { t } = useTranslation();
 
   return (
-    <div className="container pb-6 pt-2 md:pb-10 md:pt-3">
-      <Helmet>
-        <title>
-          {t("common.appName")} — {t("help.title")}
-        </title>
-        <meta name="description" content={t("help.q.what.a")} />
-      </Helmet>
-
-      <div className="reading-page mx-auto max-w-[720px]">
-        <BackButton fallback="/account" />
-        <h1 className="text-h1 font-semibold text-foreground">{t("help.title")}</h1>
-        <p className="mt-4 max-w-[64ch] text-lead text-muted-foreground">{t("help.intro")}</p>
-
-        <dl className="reading-list mt-10 space-y-8">
-          {QUESTIONS.map((key) => (
-            <div key={key}>
-              <dt className="text-name font-semibold text-foreground">{t(`help.q.${key}.q`)}</dt>
-              <dd className="mt-2 max-w-[64ch] text-base leading-relaxed text-muted-foreground">
-                {t(`help.q.${key}.a`)}
-              </dd>
-            </div>
-          ))}
-        </dl>
-
-        {/* The reset itself lives in Settings (§88). Erasing everything is a
-            destructive action, and a destructive action with two triggers in
-            two places is one more thing to reach by accident — so this points
-            at it rather than repeating it. */}
-        <div className="mt-12 border-t border-border pt-8">
-          <h2 className="text-name font-semibold text-foreground">{t("help.reset.title")}</h2>
-          <p className="mt-2 max-w-[64ch] text-base leading-relaxed text-muted-foreground">
-            {t("help.reset.body")}
-          </p>
-          <p className="mt-4">
-            <Link
-              to="/settings#reset"
-              className={INLINE_LINK}
-            >
+    <ReadingPage title={t("help.title")} intro={t("help.intro")}>
+      <div className="mt-6 space-y-2.5">
+        {QUESTIONS.map((key) => (
+          <Expandable key={key} surface label={t(`help.q.${key}.q`)}>
+            <p className={ANSWER}>{t(`help.q.${key}.a`)}</p>
+          </Expandable>
+        ))}
+        {/* The reset itself lives in Settings (§88): this points at it rather
+            than putting a second destructive trigger here. */}
+        <Expandable surface label={t("help.reset.title")}>
+          <p className={ANSWER}>
+            {t("help.reset.body")}{" "}
+            <Link to="/settings#reset" className={INLINE_LINK}>
               {t("help.reset.inSettings")}
             </Link>
           </p>
-        </div>
+        </Expandable>
       </div>
-    </div>
+    </ReadingPage>
   );
 }

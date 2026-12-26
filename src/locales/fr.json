@@ -44,7 +44,8 @@
     "moreInfoAbout": "Plus d'informations : {{topic}}",
     "languageCurrent": "Langue : {{name}}",
     "optional": "facultatif",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "chooseDay": "Choisir"
   },
   "nav": {
     "home": "Accueil",
@@ -93,7 +94,8 @@
       "editField": "Modifier · {{field}}",
       "missingField": "À compléter",
       "noDescription": "Description à compléter",
-      "unknownSex": "Sexe inconnu"
+      "unknownSex": "Sexe inconnu",
+      "backToRequest": "Revenir à la demande"
     }
   },
   "species": {
@@ -205,24 +207,16 @@
       "send": "Envoyer ma demande",
       "titleFor": "Votre demande à {{sitter}}",
       "petTitle": "Pour quel animal ?",
-      "petNone": "Ajoutez l'animal que vous souhaitez confier à {{sitter}}. Vous reviendrez directement à cette demande.",
-      "addPet": "Ajouter mon animal",
-      "addAnother": "Ajouter un autre animal",
       "editPet": "Modifier {{name}}",
-      "petRequired": "Choisissez l'animal concerné par cette demande.",
-      "changeWhen": "Modifier le service ou les dates",
       "fitCategory": "{{sitter}} n'accepte pas ce type d'animal ({{animal}}).",
       "fitKind": "{{sitter}} n'accepte que certaines races, pas celle de {{name}}.",
       "fitUnknown": {
         "otherCategory": "{{name}} est hors de la liste de ETHALA : {{sitter}} confirmera si c'est possible.",
         "kindNotGiven": "{{sitter}} n'accepte que certaines races : indiquez celle de {{name}}, ou posez la question.",
         "kindFreeText": "La race de {{name}} est écrite avec vos mots : {{sitter}} confirmera."
-      },
-      "specifyKind": "Indiquer la race de {{name}}"
+      }
     },
     "sent": {
-      "title": "Demande enregistrée",
-      "intro": "Dans un vrai ETHALA, {{sitter}} pourrait maintenant consulter votre demande pour {{pet}}.",
       "viewRequest": "Voir ma demande",
       "home": "Retour à l'accueil"
     },
@@ -237,17 +231,11 @@
       "aboutPet": "À propos de {{name}}"
     },
     "when": {
-      "title": "Quelle garde, et quand ?",
-      "intro": "Seuls les services du profil de {{sitter}} sont proposés, avec leur tarif.",
-      "submit": "Voir ma demande",
       "unavailableHelp": "{{sitter}} a déclaré ces périodes indisponibles : {{periods}}.",
       "unavailable": "Cette période recoupe une période que {{sitter}} a déclarée indisponible. Choisissez d'autres dates."
     }
   },
   "sitterFlow": {
-    "trust": {
-      "add": "Ajouter ma pièce d'identité"
-    },
     "start": {
       "title": "Faites de votre passion pour les animaux une activité rémunérée.",
       "intro": "Une candidature courte, examinée par l’équipe ETHALA, puis un profil qui dit exactement ce que vous pouvez accueillir.",
@@ -274,7 +262,6 @@
     },
     "location": {
       "title": "Où proposez-vous vos services ?",
-      "noCommune": "Ne pas préciser de commune",
       "wilayaRequired": "Choisissez la wilaya où vous proposez vos services."
     },
     "about": {
@@ -353,13 +340,8 @@
       "edit": "Modifier mon profil"
     },
     "published": {
-      "title": "Votre profil est publié",
-      "intro": "Retrouvez les demandes qui vous sont adressées dans « Demandes reçues ».",
       "requests": "Voir mes demandes",
-      "viewProfile": "Voir mon profil",
-      "hiddenTitle": "Votre profil n'est plus visible",
-      "hiddenIntro": "Depuis sa publication, une rubrique nécessaire a été retirée : les propriétaires ne le trouvent plus. Complétez-la et il réapparaîtra.",
-      "missing": "À compléter :"
+      "viewProfile": "Voir mon profil"
     },
     "sanitary": {
       "title": "Conditions sanitaires",
@@ -368,16 +350,10 @@
     }
   },
   "search": {
-    "context": {
-      "edit": "Modifier",
-      "editLabel": "Modifier ma recherche",
-      "refine": "Précisez la garde, les dates, la zone"
-    },
     "filters": {
       "anyPrice": "Tous les prix",
       "clear": "Effacer tous les critères",
       "datesHelp": "Les pet-sitters qui se sont déclarés indisponibles sur cette période sont retirés des résultats.",
-      "clearDates": "Retirer les dates",
       "upToUnit": "{{price}} ou moins {{unit}}",
       "perService": "par prestation",
       "anyKind": {
@@ -416,7 +392,6 @@
       "body": "Recherchez un pet-sitter près de chez vous."
     },
     "brief": {
-      "anySpecies": "Tous les animaux",
       "anyZone": "Toutes les zones"
     },
     "reason": {
@@ -472,8 +447,10 @@
       "communeLabel": "Commune (facultatif)",
       "anyCommune": "Toutes les communes",
       "privacy": "Les pet-sitters voient le point que vous choisissez. Sans point, seulement votre wilaya et votre commune.",
-      "coverage": "Les 69 wilayas et leurs 1 541 communes sont listées. La commune est facultative : la wilaya seule suffit.",
-      "wilayaPlaceholder": "Choisissez une wilaya"
+      "coverage": "Les 69 wilayas et leurs 1 541 communes sont listées.",
+      "wilayaPlaceholder": "Choisissez une wilaya",
+      "communeByHand": "Commune",
+      "communePlaceholder": "Choisir une commune"
     },
     "care": {
       "title": "Quelle garde, et quand ?",
@@ -683,7 +660,6 @@
       "hint": "Touchez un jour pour voir ce qu'il en est.",
       "dayUnavailable": "{{date}} : indiqué indisponible par le pet-sitter.",
       "dayConfirm": "{{date}} à confirmer avec le pet-sitter.",
-      "dayPast": "{{date}} : date passée.",
       "dayLabelUnavailable": "{{date}}, indisponible (déclaré)",
       "dayLabelConfirm": "{{date}}, à confirmer",
       "dayLabelAsked": "{{date}}, dans vos dates"
@@ -724,8 +700,6 @@
     "sheetMissing": "Le propriétaire doit encore compléter la fiche de son animal. Vous pourrez accepter ensuite."
   },
   "notAvailable": {
-    "title": "Page indisponible",
-    "body": "Revenez à l’accueil pour continuer.",
     "home": "Retour à l'accueil"
   },
   "notFound": {
@@ -777,6 +751,11 @@
       "documents": "Une pièce d'identité n'est jamais téléversée : seul le nom du fichier est retenu, localement, et cela ne produit aucune vérification.",
       "photos": "Les photos que vous ajoutez restent sur votre appareil et disparaissent au rechargement de la page.",
       "remove": "Vous pouvez tout effacer à tout moment depuis les paramètres."
+    },
+    "headings": {
+      "transmit": "La carte",
+      "location": "Votre position",
+      "remove": "Tout effacer"
     }
   },
   "settings": {
@@ -817,7 +796,7 @@
       },
       "notifications": {
         "title": "Notifications",
-        "line": "Ce qui apparaît dans Messages › Notifications"
+        "line": "Ce qui apparaît dans vos notifications"
       },
       "preferences": {
         "title": "Langue et accessibilité",
@@ -897,9 +876,9 @@
     },
     "notifications": {
       "demoTitle": "Rien n'est envoyé",
-      "demoBody": "Ni notification push, ni e-mail, ni SMS : ces réglages choisissent ce qui apparaît dans Messages › Notifications.",
+      "demoBody": "Ni notification push, ni e-mail, ni SMS : ces réglages choisissent ce qui apparaît dans vos notifications.",
       "essentialTitle": "Essentielles",
-      "essentialNote": "Sur une demande ou une proposition qui vous concerne. Toujours affichées.",
+      "essentialNote": "Sur une demande ou une proposition qui vous concerne.",
       "optionalTitle": "Facultatives",
       "opportunitiesLine": "Dans votre espace pet-sitter.",
       "promotionsLine": "ETHALA n'en envoie aucune aujourd'hui. Désactivé par défaut.",
@@ -911,7 +890,8 @@
         "reminders": "Rappels de garde",
         "opportunities": "Demandes près de chez moi (pet-sitters)",
         "promotions": "Actualités et offres"
-      }
+      },
+      "alwaysOn": "Toujours activé"
     },
     "preferences": {
       "a11yTitle": "Accessibilité",
@@ -994,7 +974,6 @@
     "title": "Votre compte",
     "intro": "Un pet-sitter qui décide d'accueillir votre animal doit savoir qui le demande. Seul votre nom est obligatoire.",
     "lastNameHelp": "Seuls votre prénom et l’initiale de votre nom sont affichés publiquement.",
-    "communeUnspecified": "Je préfère ne pas le préciser",
     "locationHelp": "Sert à vous montrer des pet-sitters près de chez vous. Votre position, un point sur la carte, ou une wilaya et une commune.",
     "speciesLabel": "Quels animaux avez-vous ?",
     "speciesHelp": "Facultatif, et vous pouvez en choisir plusieurs. Cela aide seulement ETHALA à vous montrer d’abord des pet-sitters pertinents — chaque animal se décrit plus tard.",
@@ -1005,14 +984,13 @@
     "wilayaLabel": "Votre wilaya (facultatif)"
   },
   "pets": {
-    "editTitle": "Cet animal",
     "save": "Enregistrer",
     "delete": "Supprimer",
     "deleteConfirmTitle": "Supprimer {{name}} ?",
     "deleteConfirmBody": "L’animal est retiré de votre liste. Les demandes déjà envoyées gardent leur propre copie : rien de ce qu’un pet-sitter a vu ne change. C’est irréversible.",
     "deleteCancel": "Annuler",
     "deleteConfirm": "Supprimer",
-    "answered": "{{answered}} détails sur {{total}} renseignés",
+    "answered": "{{answered}} sur {{total}} détails renseignés",
     "sections": {
       "basics": "L’essentiel",
       "details": "À propos de cet animal",
@@ -1380,22 +1358,6 @@
   },
   "messages": {
     "title": "Messages",
-    "tabs": {
-      "conversations": "Conversations",
-      "notifications": "Notifications",
-      "unreadCount_zero": "",
-      "unreadCount_one": "{{count}} conversation non lue",
-      "unreadCount_two": "{{count}} conversations non lues",
-      "unreadCount_few": "{{count}} conversations non lues",
-      "unreadCount_many": "{{count}} conversations non lues",
-      "unreadCount_other": "{{count}} conversations non lues",
-      "notificationCount_zero": "",
-      "notificationCount_one": "{{count}} notification",
-      "notificationCount_two": "{{count}} notifications",
-      "notificationCount_few": "{{count}} notifications",
-      "notificationCount_many": "{{count}} notifications",
-      "notificationCount_other": "{{count}} notifications"
-    },
     "empty": {
       "owner": {
         "title": "Aucune conversation",
@@ -1419,7 +1381,6 @@
     "roleOwner": "Propriétaire",
     "thread": {
       "back": "Retour aux messages",
-      "viewProfile": "Voir le profil de {{name}}",
       "contextTitle": "À propos de",
       "contextNone": "Pas encore de garde précise",
       "contextNote": "Tel qu'au début de la conversation."
@@ -1722,13 +1683,11 @@
     "care": {
       "see": "Voir les pet-sitters",
       "publish": "Publier ma demande",
-      "publishNote": "Rien n'est publié sans votre confirmation.",
       "editTitle": "Modifier la garde et les dates",
       "onlyRelevant": "Seules les gardes adaptées aux {{animal}} sont proposées."
     }
   },
   "needs": {
-    "labelInline": "Besoins :",
     "none": "Non renseigné par le propriétaire",
     "nothing": "Rien à signaler, selon le propriétaire"
   },
@@ -1746,7 +1705,6 @@
     "needsNone": "Aucun besoin renseigné.",
     "privacy": "Affiché comme {{name}}, avec votre wilaya et votre commune seulement. Ni numéro, ni nom de famille, ni adresse.",
     "privacyPrecise": "Affiché comme {{name}}, avec le point exact que vous avez choisi de partager. Ni numéro, ni nom de famille.",
-    "back": "Retour",
     "duplicateTitle": "Vous avez déjà publié cette demande",
     "duplicateBody": "Le même animal, la même garde et les mêmes dates sont déjà ouverts aux propositions.",
     "duplicateOpen": "Voir la demande publiée"
@@ -1827,7 +1785,6 @@
     }
   },
   "postDetail": {
-    "by": "Publiée par {{name}}",
     "fitTitle": "Par rapport à votre profil",
     "serviceOk": "Vous proposez ce type de garde.",
     "notDeclaredBusy": "Vous n'avez pas déclaré ces dates indisponibles — ce n'est pas une confirmation de disponibilité.",
@@ -1925,24 +1882,17 @@
     "waitingCount_one": "{{count}} en attente",
     "waitingCount_many": "{{count}} en attente",
     "waitingCount_other": "{{count}} en attente",
-    "history_one": "Historique ({{count}})",
-    "history_many": "Historique ({{count}})",
-    "history_other": "Historique ({{count}})",
     "validatedEmpty": {
       "title": "Rien de validé pour le moment",
       "body": "Les demandes et propositions acceptées apparaîtront ici."
     },
     "owner": {
-      "draftWaiting": "Pas encore envoyé : {{title}}. Vos brouillons sont dans Envoyées.",
-      "seeDrafts": "Voir mes brouillons",
       "receivedEmpty": {
         "title": "Aucune proposition reçue",
         "body": "Les propositions des pet-sitters sur vos demandes publiées apparaissent ici."
       },
       "directTitle": "Demandes directes",
-      "directEmpty": "Vous n'avez encore écrit à aucun pet-sitter.",
       "postsTitle": "Demandes publiées",
-      "postsEmpty": "Vous n'avez encore publié aucune demande.",
       "start": "Trouver une garde",
       "sentEmpty": {
         "title": "Aucune demande envoyée",
@@ -1971,7 +1921,7 @@
       "none": "Aucune demande ne correspond à « {{query}} »."
     },
     "drafts": {
-      "progress": "Étape {{done}} sur {{total}} franchie",
+      "progress": "Étape {{step}} sur {{total}}",
       "resume": "Reprendre"
     },
     "empty": {

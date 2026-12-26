@@ -1616,6 +1616,7 @@ function restoreNeed(value: unknown): OwnerNeed {
     minPrice: typeof value.minPrice === "number" && Number.isFinite(value.minPrice) ? value.minPrice : null,
     maxPrice: typeof value.maxPrice === "number" && Number.isFinite(value.maxPrice) ? value.maxPrice : null,
     step: (NEED_STEPS as readonly unknown[]).includes(value.step) ? (value.step as OwnerNeed["step"]) : null,
+    intent: value.intent === "search" || value.intent === "publish" ? value.intent : null,
     updatedAt: typeof value.updatedAt === "string" ? value.updatedAt : null,
   };
 }
