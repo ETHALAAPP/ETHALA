@@ -200,6 +200,9 @@ export default function SitterProfileHome() {
   /* The application and the profile have independent progress meters. */
   const meter =
     editable ? stepProgress(admission, ADMISSION_STEPS) : stage === "approvedIncomplete" || stage === "ready" ? stepProgress(publication, PUBLICATION_STEPS) : null;
+  /* An activated profile owners cannot find is never announced as active: the
+     headline says so, and the reasons follow. */
+  const headline = stage !== "active" || visibility === "listed" ? stage : flags.hidden ? "hidden" : "offline";
   const blockers = stage === "active" ? notDiscoverableReasons(app, flags, profile).filter((b) => b !== "notActivated" && b !== "notApproved" && b !== "suspended") : [];
 
   const ok = (...ids: string[]) => ids.every((id) => admission.find((r) => r.id === id)?.ok ?? true);
@@ -259,7 +262,7 @@ export default function SitterProfileHome() {
           aria-current={link.current === PREVIEW_PATH ? "true" : undefined} className={cn(REGISTER_ROW, "aria-[current]:bg-primary-soft")}>
           <span className="min-w-0">
             <span className="block font-medium text-foreground">{t("admission.hub.preview")}</span>
-            <span className="mt-0.5 block text-sm text-muted-foreground">{t("admission.hub.previewHint")}</span>
+            <span className="mt-0.5 block text-sm text-muted-foreground">{t(visibility === "listed" ? "admission.hub.previewHintListed" : "admission.hub.previewHint")}</span>
           </span>
           <ChevronForward className="size-5 shrink-0 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
         </Link>
@@ -296,10 +299,10 @@ export default function SitterProfileHome() {
         {stage === "pending" && profileSteps}
         <section aria-labelledby="app-status" className="mt-5 rounded-2xl bg-card p-5 shadow-card md:p-7">
           <h2 id="app-status" className="text-title font-semibold text-foreground">
-            {stage === "pending" ? t("admission.hub.application") : t(`admission.stage.${stage}.title`)}
+            {stage === "pending" ? t("admission.hub.application") : t(`admission.stage.${headline}.title`)}
           </h2>
           {stage === "pending" && <p className="mt-2 inline-flex rounded-full bg-secondary px-3 py-1 text-sm font-semibold text-foreground">{t("ethala14.applicationPending")}</p>}
-          <p className="mt-2 max-w-[60ch] text-base leading-relaxed text-muted-foreground">{t(`admission.stage.${stage}.body`)}</p>
+          <p className="mt-2 max-w-[60ch] text-base leading-relaxed text-muted-foreground">{t(`admission.stage.${headline}.body`)}</p>
 
           <TeamMessage
             text={
@@ -318,17 +321,15 @@ export default function SitterProfileHome() {
 
           {meter && <StepMeter progress={meter} kind={editable ? "admission" : "publication"} />}
 
-          {stage === "active" && (
+          {stage === "active" && visibility === "listed" && (
             <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-              <span className={cn("inline-flex items-center gap-1.5 font-medium", visibility === "listed" ? "text-primary" : "text-foreground")}>
-                <span aria-hidden="true" className={cn("size-2 rounded-full", visibility === "listed" ? "bg-primary" : "bg-track")} />
-                {t(`admission.visibility.${visibility === "listed" ? "listed" : flags.hidden ? "hidden" : "blocked"}`)}
+              <span className="inline-flex items-center gap-1.5 font-medium text-primary">
+                <span aria-hidden="true" className="size-2 rounded-full bg-primary" />
+                {t("admission.visibility.listed")}
               </span>
-              {visibility === "listed" && (
-                <Link to={`/sitters/${profile.id}`} className={ACTION_LINK}>
-                  {t("sitterFlow.published.viewProfile")}
-                </Link>
-              )}
+              <Link to={`/sitters/${profile.id}`} className={ACTION_LINK}>
+                {t("sitterFlow.published.viewProfile")}
+              </Link>
             </p>
           )}
           {blockers.length > 0 && (
@@ -503,7 +504,7 @@ function StepMeter({
         className="h-1.5 overflow-hidden rounded-full bg-track"
       >
         <span
-          className="block h-full origin-left rounded-full bg-primary transition-transform duration-300 ease-out motion-reduce:transition-none rtl:origin-right"
+          className="block h-full origin-left rounded-full bg-highlight shadow-[inset_0_0_0_1px_hsl(var(--warning)/.6)] transition-transform duration-300 ease-out motion-reduce:transition-none rtl:origin-right"
           style={{ transform: `scaleX(${progress.done / progress.total})` }}
         />
       </div>

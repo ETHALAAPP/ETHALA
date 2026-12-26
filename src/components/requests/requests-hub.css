@@ -103,7 +103,7 @@
   background: hsl(var(--card));
   box-shadow: inset 0 0 0 1.5px currentColor;
 }
-.relation-link[data-state="waiting"] .relation-knot { background: hsl(var(--secondary)); color: hsl(var(--foreground)); box-shadow: inset 0 0 0 1px hsl(var(--foreground) / .18); }
+.relation-link[data-state="waiting"] .relation-knot { background: hsl(var(--highlight)); color: hsl(var(--highlight-foreground)); box-shadow: inset 0 0 0 1px hsl(var(--warning) / .35); }
 .relation-link[data-state="ended"] .relation-knot { box-shadow: inset 0 0 0 1px hsl(var(--foreground) / .2); }
 
 .relation-searching {
@@ -237,8 +237,11 @@
   justify-content: center;
   border-radius: 999px;
 }
-.hub-day[data-today] .hub-day-number { box-shadow: inset 0 0 0 1.5px hsl(var(--primary)); font-weight: 600; }
+/* Today is golden, the chosen day teal: today chosen is teal in a golden ring
+   (the same rule in MonthCalendar). */
+.hub-day[data-today] .hub-day-number { background: hsl(var(--highlight)); color: hsl(var(--highlight-foreground)); font-weight: 600; }
 .hub-day[aria-pressed="true"] .hub-day-number { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); font-weight: 600; }
+.hub-day[data-today][aria-pressed="true"] .hub-day-number { box-shadow: var(--today-ring); }
 .hub-day-more {
   position: absolute;
   bottom: -.125rem;
@@ -256,7 +259,10 @@
   border-radius: 999px;
 }
 .hub-track[data-tone="validated"] { background: hsl(var(--primary)); }
-.hub-track[data-tone="pending"] { background: hsl(var(--secondary)); box-shadow: inset 0 0 0 1.5px hsl(var(--input)); }
+/* Waiting is golden, agreed is teal. The dark-amber edge carries the contrast
+   on white; in the dark the two are equally light, so waiting is hollow. */
+.hub-track[data-tone="pending"] { background: hsl(var(--highlight)); box-shadow: inset 0 0 0 1px hsl(var(--warning) / .6); }
+[data-theme="dark"] .hub-track[data-tone="pending"] { background: hsl(var(--highlight) / .28); box-shadow: inset 0 0 0 1.5px hsl(var(--highlight)); }
 .hub-track[data-before] { margin-inline-start: 0; border-start-start-radius: 0; border-end-start-radius: 0; }
 .hub-track[data-after] { margin-inline-end: 0; border-start-end-radius: 0; border-end-end-radius: 0; }
 .hub-legend { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .8125rem; color: hsl(var(--muted-foreground)); }

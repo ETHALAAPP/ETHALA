@@ -383,7 +383,9 @@ const sitterState = (sitter = sitterDraft()) =>
   await placeWay(page, "administrative");
   await page.getByRole("button", { name: "متابعة" }).click();
   check("AR: wilaya required message", await page.getByText("اختر الولاية التي تقدّم فيها خدماتك.").isVisible());
-  check("AR: commune labelled optional", (await page.getByText("البلدية (اختياري)").count()) > 0);
+  /* Updated in ETHALA 2.0: a place given by hand names its commune, so the
+     field does not call itself optional. */
+  check("AR: the commune is not called optional", (await page.getByText("البلدية", { exact: true }).count()) > 0 && (await page.getByText("البلدية (اختياري)").count()) === 0);
   await context.close();
 }
 
@@ -403,7 +405,7 @@ const sitterState = (sitter = sitterDraft()) =>
   check("owner: a wilaya without its commune is not enough", await page.getByText("Choose the commune.").isVisible());
   await pickCombobox(page, "Commune", "Boussemghoun");
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.waitForURL(/\/need\/care/);
+  await page.waitForURL(/panel=care/);
   check("owner: with it, the step continues", (await storedState(page)).need.wilayaCode === "el-abiodh-sidi-cheikh");
   await context.close();
 }

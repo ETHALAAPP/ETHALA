@@ -2359,8 +2359,6 @@
     },
     "visibility": {
       "listed": "Visible to owners",
-      "hidden": "Hidden by you",
-      "blocked": "Not visible for now",
       "notActivated": "Not activated yet"
     },
     "blocker": {
@@ -2467,7 +2465,8 @@
       "approvedApplication": "My approved application",
       "approvedApplicationHint": "Changing your identity, area, animals or care conditions sends them back for review.",
       "application": "Application",
-      "applicationHint": "Complete the assessment, then add the identity card and selfie."
+      "applicationHint": "Complete the assessment, then add the identity card and selfie.",
+      "previewHintListed": "Exactly what owners see."
     },
     "quiz": {
       "title": "Assessment",
@@ -2621,6 +2620,14 @@
       "suspended": {
         "title": "Profile suspended",
         "body": "The ETHALA team suspended your profile. Owners cannot see it."
+      },
+      "offline": {
+        "title": "Profile not visible",
+        "body": "Owners cannot find it for now."
+      },
+      "hidden": {
+        "title": "Profile hidden",
+        "body": "Owners cannot find it while it is hidden."
       }
     },
     "step": {

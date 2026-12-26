@@ -33,16 +33,23 @@ const draftSitter = () => ({
 });
 /* The phone bar (the desktop header carries the same list, hidden below md). */
 const BAR = "nav.md\\:hidden";
-const tabs = async (page) => (await page.locator(`${BAR} li`).allInnerTexts()).map((s) => clean(s).trim());
-const current = async (page) =>
-  clean((await page.locator(`${BAR} [aria-current='page']`).first().innerText().catch(() => "")).trim());
+/* Updated in ETHALA 2.0: the phone's bar shows its icons alone — what each is
+   called is its accessible name (« Messages, 1 conversation non lue ») — and
+   Notifications is a tab of it. */
+const nameOf = (links) => links.map((a) => (a.getAttribute("aria-label") ?? a.textContent).split(/[,،]/)[0].trim());
+const tabs = async (page) => (await page.locator(`${BAR} li a`).evaluateAll(nameOf)).map(clean);
+const current = async (page) => {
+  await page.locator(`${BAR} [aria-current='page']`).first().waitFor().catch(() => {});
+  return clean((await page.locator(`${BAR} [aria-current='page']`).evaluateAll(nameOf))[0] ?? "");
+};
+const FIVE = JSON.stringify(["Accueil", "Demandes", "Messages", "Notifications", "Compte"]);
 
 /* ------------------------------------------------ 1. the approved bars */
 {
   const state = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: false }, pets: [{ ...pet, care: {} }] });
   const { page, context } = await open({ lang: "fr", state });
   await page.goto(`${BASE}/`);
-  check("owner bar: Accueil · Demandes · Messages · Compte", JSON.stringify(await tabs(page)) === JSON.stringify(["Accueil", "Demandes", "Messages", "Compte"]));
+  check("owner bar: Accueil · Demandes · Messages · Notifications · Compte", JSON.stringify(await tabs(page)) === FIVE);
   check(
     "Messages is a tab, not a header icon: one visible way to it",
     (await page.locator("a[href='/messages']:visible").count()) === 1 && (await page.locator(`${BAR} a[href='/messages']`).count()) === 1,
@@ -129,9 +136,9 @@ const current = async (page) =>
      lands on the destination's Accueil, a draft profile included (it was the
      profile to resume, NAV-01). The draft stays reachable from Compte. */
   await page.waitForURL(/\/sitter\/feed/);
-  check("the switch lands on the sitter's Accueil, even with a draft", (await current(page)) === "Accueil" && (await tabs(page)).length === 4);
+  check("the switch lands on the sitter's Accueil, even with a draft", (await current(page)) === "Accueil" && (await tabs(page)).length === 5);
   await page.goto(`${BASE}/sitter/profile`);
-  check("the draft has the sitter bar; the profile sits under Compte", (await current(page)) === "Compte" && (await tabs(page)).length === 4);
+  check("the draft has the sitter bar; the profile sits under Compte", (await current(page)) === "Compte" && (await tabs(page)).length === 5);
   /* Updated in ETHALA 1.3: the stage card titles a draft « Votre candidature »
      and continues it, instead of the 1.2 status line. */
   check("…and says the application is in preparation", (await page.locator("main").innerText()).includes("Votre candidature") && (await page.getByRole("link", { name: "Continuer ma candidature" }).count()) === 1);
@@ -232,22 +239,22 @@ const current = async (page) =>
   check("Messages tab carries the unread count in words", (await page.getByRole("link", { name: /Messages, 1 conversation non lue/ }).count()) === 1);
   await page.getByRole("link", { name: /Messages, 1 conversation non lue/ }).click();
   await page.waitForURL(/\/messages$/);
-  await page.getByRole("tab", { name: /Notifications/ }).click();
-  await page.waitForURL(/tab=notifications/);
-  check("NAV-03 the view is in the address", page.url().includes("tab=notifications"));
-  /* 1.7: the panel also links to the notification preferences. */
-  await page.locator("[role=tabpanel] a[href='/messages/conv-1']").first().click();
+  /* Updated in ETHALA 2.0: Notifications is a screen of its own (a tab of the
+     phone's bar), and an unread conversation is counted by Messages alone. The
+     old address still leads there; a conversation goes back to its list. */
+  await page.getByRole("link", { name: /Lina K\./ }).first().click();
   await page.waitForURL(/\/messages\/conv-1/);
   await page.getByRole("button", { name: /Retour/ }).click();
-  await page.waitForURL(/\/messages/);
-  check("NAV-03 Back returns to Notifications", page.url().includes("tab=notifications") && (await page.getByRole("tab", { name: /Notifications/ }).getAttribute("aria-selected")) === "true");
-  await page.locator("[role=tabpanel] a").first().click().catch(() => {});
-  await page.goto(`${BASE}/messages?tab=notifications`);
-  await page.getByRole("tab", { name: /Conversations/ }).click();
+  await page.waitForURL(/\/messages$/);
+  check("NAV-03 Back returns to the conversations", await page.getByRole("link", { name: /Lina K\./ }).first().isVisible());
   await page.getByRole("link", { name: /Lina K\./ }).first().click();
   await page.waitForURL(/\/messages\/conv-1/);
   await page.goBack();
-  check("NAV-03 browser Back returns to Conversations", !page.url().includes("tab=") && (await page.getByRole("tab", { name: /Conversations/ }).getAttribute("aria-selected")) === "true");
+  await page.waitForURL(/\/messages$/);
+  check("NAV-03 browser Back returns to Conversations", (await current(page)) === "Messages");
+  await page.goto(`${BASE}/messages?tab=notifications`);
+  await page.waitForURL(/\/notifications$/);
+  check("NAV-03 the old Notifications address leads to the screen", (await current(page)) === "Notifications");
   check("no errors", page.errors.length === 0, page.errors.join(" | "));
   await context.close();
 }
@@ -297,7 +304,7 @@ const current = async (page) =>
   const state = seedState({ account: ACCOUNT, capabilities: { owner: true, sitter: true }, activeWorkspace: "sitter", sitter: publishedSitter(), requests: [request()] });
   const { page, context } = await open({ lang: "fr", state });
   await page.goto(`${BASE}/sitter/profile`);
-  { const t = (await tabs(page)).map((x) => x.replace(/\d+\s*/g, "").trim()); check("sitter bar: Accueil · Demandes · Messages · Compte", JSON.stringify(t) === JSON.stringify(["Accueil", "Demandes", "Messages", "Compte"]), t.join("|")); }
+  { const t = await tabs(page); check("sitter bar: the same five", JSON.stringify(t) === FIVE, t.join("|")); }
   check("sitter Demandes: a request to decide, in words", (await page.getByRole("link", { name: "Demandes, 1 demande attend votre décision" }).count()) === 1);
   await context.close();
 }
@@ -312,7 +319,7 @@ const current = async (page) =>
   check("ar: the gear sits at the inline end (left)", box && box.x < 160);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   check("ar 320px: no horizontal scroll on Compte", overflow <= 0, `overflow ${overflow}px`);
-  check("ar: four tabs", (await tabs(page)).length === 4);
+  check("ar: five tabs", (await tabs(page)).length === 5);
   await context.close();
 }
 

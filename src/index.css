@@ -55,8 +55,13 @@
    `SpaceTheme`) swaps `--background`, and components never branch on it.
 
    Deep teal is the action colour, the link, the selection and the focus.
-   Golden amber is light: a rating, the current tab's underline, an unread
-   dot. It is never text and never the only cue (2.05:1 on white). Dark amber
+   Golden amber is light, and it says « now » or « this waits »: a rating,
+   the current tab's underline, today in a calendar, dates still waiting, a
+   count, how far something that takes days has got (a form being filled in
+   moves in teal). It is never an action, never text, and never the only cue
+   (2.05:1 on white: black on it, or a dark-amber edge around it, carries the
+   contrast). A status capsule is narrower: amber there means « your turn ».
+   Dark amber
    warns, functional red is for errors and for what cannot be undone, success
    green for what two people agreed on.
 
@@ -173,6 +178,8 @@
     --owner-lit: var(--highlight-soft); /* a space's card under the pointer */
     --sitter-lit: var(--luminous);
     --thread: var(--highlight);         /* the lit part of a journey rail */
+    /* Today when its day is also chosen: golden, set apart from the disc. */
+    --today-ring: 0 0 0 2px hsl(var(--card)), 0 0 0 4px hsl(var(--highlight)), 0 0 0 4.75px hsl(var(--warning) / .6);
     --select-outline: var(--primary);
     --rail-locked: var(--input);
     --shadow: 0 0% 0%;                  /* shadows and scrims are black */
@@ -1162,6 +1169,9 @@
 
 }
 
+
+/* Today, when its day is also chosen or declared unavailable. */
+.today-ring { box-shadow: var(--today-ring); }
 
 /* ETHALA 1.0 — a day the sitter DECLARED unavailable: dark-amber hatching
    on its soft ground (with a strike-through and a name in the markup — never

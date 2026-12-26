@@ -2393,8 +2393,6 @@
     },
     "visibility": {
       "listed": "Visible par les propriétaires",
-      "hidden": "Masqué par vous",
-      "blocked": "Non visible pour le moment",
       "notActivated": "Pas encore activé"
     },
     "blocker": {
@@ -2501,7 +2499,8 @@
       "approvedApplication": "Ma candidature acceptée",
       "approvedApplicationHint": "Modifier votre identité, votre zone, vos animaux ou vos conditions de garde les renvoie en examen.",
       "application": "Candidature",
-      "applicationHint": "Terminez l’évaluation, puis ajoutez la carte d’identité et le selfie."
+      "applicationHint": "Terminez l’évaluation, puis ajoutez la carte d’identité et le selfie.",
+      "previewHintListed": "Exactement ce que voient les propriétaires."
     },
     "quiz": {
       "title": "Évaluation",
@@ -2655,6 +2654,14 @@
       "suspended": {
         "title": "Profil suspendu",
         "body": "L’équipe ETHALA a suspendu votre profil. Les propriétaires ne le voient pas."
+      },
+      "offline": {
+        "title": "Profil non visible",
+        "body": "Les propriétaires ne peuvent pas le trouver pour le moment."
+      },
+      "hidden": {
+        "title": "Profil masqué",
+        "body": "Les propriétaires ne peuvent pas le trouver tant qu’il est masqué."
       }
     },
     "step": {

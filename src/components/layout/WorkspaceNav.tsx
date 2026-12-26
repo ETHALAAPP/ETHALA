@@ -114,15 +114,15 @@ export default function WorkspaceNav({
 }
 
 /** The drawn number. Decorative: the tab's accessible name carries it in
-    words. Black, not teal: a count is not an action; ringed in the bar's
-    white so it reads on the icon. It sits over the icon's top corner and
+    words. Golden, not teal: it waits for this person, it is not an action;
+    black on it, and ringed in the bar's white so it reads on the icon. It sits over the icon's top corner and
     never past it: at the tab's label it covered the first letter. */
 export function TabBadge({ count, className }: { count: number; className?: string }) {
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "absolute -end-2 -top-2 flex h-4 min-w-4 animate-pop items-center justify-center rounded-full bg-foreground px-1 text-[0.6875rem] font-semibold leading-none text-card ring-2 ring-card",
+        "absolute -end-2 -top-2 flex h-4 min-w-4 animate-pop items-center justify-center rounded-full bg-highlight px-1 text-[0.6875rem] font-semibold leading-none text-highlight-foreground ring-2 ring-card",
         className,
       )}
     >

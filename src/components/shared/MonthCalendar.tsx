@@ -155,6 +155,7 @@ export default function MonthCalendar({
               style={i === 0 && lead ? { gridColumnStart: lead + 1 } : undefined}
               tabIndex={iso === focusIso ? 0 : -1}
               aria-pressed={filled || inside}
+              aria-current={iso === todayIso ? "date" : undefined}
               aria-label={dayLabel(dayLong.format(date), state, iso)}
               disabled={state === "past"}
               onClick={() => {
@@ -180,8 +181,12 @@ export default function MonthCalendar({
                   /* Hatched, struck through and named: never colour alone. */
                   state === "unavailable" && "calendar-unavailable text-foreground line-through decoration-warning decoration-[1.5px]",
                   outlined && within(iso, outlined) && "ring-2 ring-inset ring-primary",
+                  /* Today is golden, the chosen day teal: today chosen (or
+                     declared unavailable) keeps its look in a golden ring. */
+                  iso === todayIso && "font-semibold",
+                  iso === todayIso && (filled || state === "unavailable") && "today-ring",
+                  iso === todayIso && !filled && state === "open" && "bg-highlight text-highlight-foreground group-hover:bg-highlight",
                   filled && "bg-primary bg-none text-primary-foreground no-underline group-hover:bg-primary",
-                  iso === todayIso && !filled && "font-semibold",
                 )}
               >
                 {day}

@@ -14,9 +14,9 @@ the source; `DESIGN.md` describes the rest of the system.
 |---|---|---|
 | Action, link, selection, focus, main price | Deep Teal `#0B4B46` | `primary` (`-hover`, `-pressed`) |
 | Selected chip or row, my message, icon tile | Soft Teal `#E2E9E9` | `primary-soft`, `accent` |
-| Stars, the current tab's underline, unread dots, lit rail | Golden Amber `#F2A624` | `highlight` — never text, but for « confiance » and its full stop on the welcome, in the logo's yellow (the owner's choice) |
+| « Now » and « this waits »: stars, the current tab's underline, today in every calendar, dates still waiting, the knot of a waiting request, counts and unread dots, how far something that takes days has got (a form being filled in moves in teal; a status capsule is amber only when it is « your turn ») | Golden Amber `#F2A624` | `highlight` — carries black (`highlight-foreground`), or a dark-amber edge when it carries nothing; never an action, never the only cue; never text, but for « confiance » and its full stop on the welcome, in the logo's yellow (the owner's choice) |
 | Golden words, warnings | Dark Amber `#795312` on `#FDF2DE` | `warning`, `warning-soft` |
-| Map pins, food provided | Soft Amber `#F7CA7C` | `highlight-soft` |
+| Map pins, food provided, the calendar's mark and its countdown | Soft Amber `#F7CA7C` | `highlight-soft` |
 | Danger, error, ending something | Functional Red `#B42318` on `#F8E9E8` | `destructive`, `destructive-soft` |
 | Agreed, done | Success `#167044` on `#E8F1EC` | `success`, `success-soft` |
 | Headings, names, text, secondary price | Black | `foreground` |

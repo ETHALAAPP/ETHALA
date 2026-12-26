@@ -27,7 +27,7 @@ import "./requests-hub.css";
 /* ---------------------------------------------------------------------------
    SMART CALENDAR (Demandes redesign). The periods of the person's requests
    and cares, read from the stored records: requested dates still waiting
-   (a hollow terracotta-edged bar) and accepted cares (a solid bar), each a
+   (a golden bar) and accepted cares (a teal bar), each a
    continuous track across days and weeks, simultaneous periods stacked on
    levels. Choosing a day lists what covers it; it never filters or reorders
    the list beside it. An overlap is drawn, never judged a conflict.
@@ -72,14 +72,16 @@ function FoldingCalendar({ entries, deadline, hrefFor }: { entries: CalendarEntr
   return (
     <section aria-label={t("requestsHub.calendar.title")} className="hub-cal surface mb-6">
       <button type="button" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)} className="hub-cal-toggle">
-        <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
+        <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-highlight-soft text-highlight-foreground">
           <CalendarDays className="size-5" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-caption font-semibold text-muted-foreground">{t("requestsHub.calendar.next.title")}</span>
+          {/* Two lines on a phone: what, and how long until then. */}
+          <span className="sr-only">{t("requestsHub.calendar.next.title")} </span>
           <span className="block break-words text-ui font-semibold text-foreground">
             <DeadlineLine deadline={deadline} />
           </span>
+          {deadline && <Countdown deadline={deadline} className="mt-1" />}
         </span>
         <ChevronDown aria-hidden="true" className={cn("size-5 shrink-0 text-muted-foreground transition-transform duration-300 ease-move motion-reduce:transition-none", open && "rotate-180")} />
         <span className="sr-only">{t(open ? "requestsHub.calendar.hide" : "requestsHub.calendar.show")}</span>
@@ -105,9 +107,18 @@ function useCountdown() {
   };
 }
 
+/** How long until the next date, in a golden capsule. */
+function Countdown({ deadline, className }: { deadline: Deadline; className?: string }) {
+  const countdown = useCountdown();
+  return (
+    <span className={cn("inline-block rounded-full bg-highlight-soft px-2.5 py-0.5 text-caption font-semibold text-highlight-foreground first-letter:uppercase", className)}>
+      {countdown(deadline)}
+    </span>
+  );
+}
+
 function DeadlineLine({ deadline }: { deadline: Deadline | null }) {
   const { t } = useTranslation();
-  const countdown = useCountdown();
   if (!deadline) return <>{t("requestsHub.calendar.next.none")}</>;
   const name = isolate(deadline.entry.petName);
   const what =
@@ -116,13 +127,7 @@ function DeadlineLine({ deadline }: { deadline: Deadline | null }) {
       : deadline.entry.tone === "validated"
         ? t("requestsHub.calendar.next.care", { name })
         : t("requestsHub.calendar.next.request", { name });
-  return (
-    <>
-      {what}
-      <span aria-hidden="true"> · </span>
-      {countdown(deadline)}
-    </>
-  );
+  return <>{what}</>;
 }
 
 function NextDeadline({ deadline, hrefFor }: { deadline: Deadline | null; hrefFor: (entry: CalendarEntry) => string }) {
@@ -130,7 +135,10 @@ function NextDeadline({ deadline, hrefFor }: { deadline: Deadline | null; hrefFo
   const lng = useAppLocale();
   return (
     <div>
-      <h3 className="text-caption font-semibold text-muted-foreground">{t("requestsHub.calendar.next.title")}</h3>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+        <h3 className="text-caption font-semibold text-muted-foreground">{t("requestsHub.calendar.next.title")}</h3>
+        {deadline && <Countdown deadline={deadline} />}
+      </div>
       {deadline ? (
         <RequestCardLink
           card={`cal-next-${refKey(deadline.entry.ref)}`}
@@ -220,6 +228,7 @@ function MonthView({ entries, hrefFor }: { entries: CalendarEntry[]; hrefFor: (e
                     aria-label={label}
                     aria-controls={listId}
                     data-today={iso === todayISO ? "" : undefined}
+                    aria-current={iso === todayISO ? "date" : undefined}
                     data-outside={+iso.slice(5, 7) - 1 !== month.month ? "" : undefined}
                     onClick={() => setSelected(iso)}
                     className="hub-day"

@@ -196,7 +196,7 @@ export default function NotificationBell({ workspace }: { workspace: Workspace }
           {unseen > 0 && (
             <span
               aria-hidden="true"
-              className="absolute end-[0.6875rem] top-[0.6875rem] size-2.5 animate-pop rounded-full bg-highlight ring-2 ring-card"
+              className="absolute end-[0.6875rem] top-[0.6875rem] size-2.5 animate-pop rounded-full border border-warning bg-highlight ring-2 ring-card"
             />
           )}
         </button>
