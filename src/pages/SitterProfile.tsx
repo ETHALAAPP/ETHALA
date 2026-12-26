@@ -252,8 +252,9 @@ function PublicProfile({ sitter, search, isOwnProfile }: { sitter: Profile; sear
             "--portrait-size": card?.portraitSize ? card.portraitSize + "px" : undefined,
             "--rate-width": card?.rateWidth ? card.rateWidth + "px" : undefined,
             "--rate-height": card?.rateHeight ? card.rateHeight + "px" : undefined,
-          } as React.CSSProperties} className="relative -mx-4 rounded-[2rem] bg-card px-5 pb-4 pt-7 shadow-raised sm:mx-0 md:px-10 md:pt-10">
-            {/* The heart is where it is on the card. */}
+          } as React.CSSProperties} className="relative -mx-4 rounded-[2rem] bg-card px-5 pb-4 pt-11 shadow-raised sm:mx-0 sm:pt-7 md:px-10 md:pt-10">
+            {/* The heart is where it is on the card. On a phone the name starts
+                under the two, however long it is. */}
             <div className="absolute end-2 top-2 flex items-center md:end-4 md:top-4">
               <ShareButton path={`/sitters/${sitter.id}`} title={t("share.profileTitle", { name: sitter.publicName })} />
               {favorite && <FavoriteButton favorite={favorite} />}

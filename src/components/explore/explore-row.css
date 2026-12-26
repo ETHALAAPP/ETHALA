@@ -205,7 +205,7 @@ span.sitter-rate { background-color: hsl(var(--secondary)); box-shadow: none; }
 /* One line beside the button where there is room for it: a 320px phone keeps
    two, or the words would run under « Voir le profil ». */
 @container (min-width: 300px) and (max-width: 340px) {
-  .sitter-sheet span[data-food] { white-space: nowrap; }
+  .sitter-sheet span[data-food] { white-space: nowrap; padding-inline: .375rem; }
 }
 
 :is(a, button).sitter-rate { cursor: pointer; }

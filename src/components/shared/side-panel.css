@@ -27,6 +27,8 @@
 [data-side-panel][role="dialog"][data-state] { animation-duration: var(--navigation-duration); }
 [data-panel-flow] {
   display: grid;
+  /* A long line in the header gives way; it never widens the sheet. */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100%;
 }

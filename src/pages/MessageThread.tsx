@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, UserRound } from "lucide-react";
 
 import { InfoCircle, Magnifyingglass, Xmark } from "@/components/icons/symbols";
 import Composer from "@/components/messages/Composer";
@@ -598,19 +598,21 @@ function ThreadHead({
       {/* Before the first message there are no details to open: the person's
           profile is one tap away here, then in the details. */}
       {!model.existing && model.side === "owner" && model.party.sitterId && (
-        <Link to={`/sitters/${model.party.sitterId}`} className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-secondary px-4 text-sm font-semibold text-foreground hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          {t("search.card.viewProfile")}
+        <Link to={`/sitters/${model.party.sitterId}`} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-foreground hover:bg-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring min-[390px]:px-4">
+          {/* On a narrow phone the name comes first. */}
+          <UserRound className="size-5 min-[390px]:hidden" aria-hidden="true" />
+          <span className="max-[389.98px]:sr-only">{t("search.card.viewProfile")}</span>
         </Link>
       )}
       {model.existing && (
-        <>
+        <div className="-me-2 flex shrink-0">
           <button type="button" className={HEAD_BUTTON} aria-expanded={view.searchOpen} aria-label={t("messenger.thread.search")} onClick={() => (view.searchOpen ? view.closeSearch() : view.setSearchOpen(true))}>
             <Magnifyingglass className="size-5" aria-hidden="true" />
           </button>
           <button ref={infoRef} type="button" className={HEAD_BUTTON} aria-expanded={hubOpen} aria-controls={level === 2 ? "conversation-hub" : undefined} aria-label={t("messenger.thread.info")} onClick={onHub}>
             <InfoCircle className="size-5" aria-hidden="true" />
           </button>
-        </>
+        </div>
       )}
     </>
   );

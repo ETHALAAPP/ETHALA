@@ -331,6 +331,7 @@
 /* ------------------------------------------------------------- composer */
 
 /* The soft field, growing with the message: a capsule for one line. */
+.composer-field textarea::placeholder { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .composer-field { height: auto; min-height: 3rem; flex: 1; align-items: flex-end; border-radius: 1.5rem; padding: 0; }
 .composer-field textarea {
   width: 100%;

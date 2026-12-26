@@ -55,7 +55,7 @@ export function ExploreSummary({
       aria-live="polite"
       className={cn("min-w-0 text-caption font-semibold leading-snug", one && "flex items-baseline", md && "md:flex md:items-baseline", className)}
     >
-      <span className={cn("text-foreground", one ? "whitespace-nowrap" : "block truncate", md && "md:shrink-0 md:overflow-visible")}><FluidText text={countText} /></span>
+      <span className={cn("text-foreground", one ? "whitespace-nowrap" : "block", md && "md:shrink-0")}><FluidText text={countText} /></span>
       {placeText && (
         <span className={cn("text-muted-foreground", split ? "font-normal" : "truncate", !one && "block", md && "md:inline")}>
           <span aria-hidden="true" className={cn("mx-1.5", one ? "inline" : md ? "hidden md:inline" : "hidden")}>·</span>

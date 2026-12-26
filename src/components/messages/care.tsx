@@ -55,7 +55,7 @@ export function CareStrip({
       <section aria-label={t("messenger.care.title")} className={cn("care-strip", className)}>
         <AnimalPicture species={record.pet.species} petId={record.pet.id} sizes="56px" className="size-portrait-note shrink-0 rounded-[16%]" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-foreground">
+          <p className="line-clamp-2 text-sm font-semibold leading-snug text-foreground">
             <bdi>{record.pet.name}</bdi>
             <span aria-hidden="true"> · </span>
             {t(`care.${record.careType}`)}
@@ -84,14 +84,14 @@ export function CareStrip({
           <span aria-hidden="true" className="size-portrait-note shrink-0 rounded-[16%] bg-card" />
         )}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-foreground">
+          <p className="line-clamp-2 text-sm font-semibold leading-snug text-foreground">
             {[pet?.name, topic.careType ? t(`care.${topic.careType}`) : null].filter(Boolean).join(" · ") || t("messages.thread.contextNone")}
           </p>
           <p className="flex items-center gap-1 truncate text-caption text-muted-foreground">
             {topic.dates && (
               <>
                 <CalendarDays className="size-3 shrink-0" aria-hidden="true" />
-                <bdi className="truncate">{formatDateRange(topic.dates, lng)}</bdi>
+                <bdi className="shrink-0">{formatDateRange(topic.dates, lng)}</bdi>
                 <span aria-hidden="true" className="max-sm:hidden"> · </span>
               </>
             )}
@@ -125,7 +125,7 @@ function AssociateButton({ onClick }: { onClick: () => void }) {
     >
       <Link2 className="size-4" aria-hidden="true" />
       {/* On a phone the animal and the dates come first: one word is enough. */}
-      <span className="sm:hidden">{t("messenger.care.associateShort")}</span>
+      <span className="max-[359.98px]:hidden sm:hidden">{t("messenger.care.associateShort")}</span>
       <span className="max-sm:hidden">{t("messenger.care.associate")}</span>
     </button>
   );
@@ -140,10 +140,10 @@ export function CareOption({ item, side, selected, onSelect }: { item: SharedCar
     <>
       <AnimalPicture species={record.pet.species} petId={record.pet.id} sizes="56px" className="size-portrait-note shrink-0 rounded-[16%]" />
       <span className="min-w-0 flex-1 text-start">
-        <span className="block truncate text-sm font-semibold text-foreground">
+        <span className="line-clamp-2 text-sm font-semibold leading-snug text-foreground">
           <bdi>{record.pet.name}</bdi> · {t(`care.${record.careType}`)}
         </span>
-        <span className="block truncate text-caption text-muted-foreground">
+        <span className="block text-caption text-muted-foreground">
           {t(item.kind === "request" ? "messenger.share.direct" : "messenger.share.post")} · <bdi>{formatDateRange(record.dates, lng)}</bdi>
         </span>
       </span>

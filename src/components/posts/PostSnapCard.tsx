@@ -115,7 +115,7 @@ const PostSnapCard = forwardRef<HTMLLIElement, {
         </div>
         <div className="sitter-prices">
           <span className="sitter-rate"><CareIcon className="size-5 shrink-0 text-primary" aria-hidden="true" />
-            <span className="line-clamp-2"><Unbroken>{t(`care.${post.careType}`)}</Unbroken></span>
+            <span className="line-clamp-3"><Unbroken>{t(`care.${post.careType}`)}</Unbroken></span>
           </span>
           <span className="sitter-rate"><CalendarDays className="size-5 shrink-0 text-primary" aria-hidden="true" />
             <bdi className="line-clamp-3">{formatDateRange(post.dates, lng)}</bdi>
