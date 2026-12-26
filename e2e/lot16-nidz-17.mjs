@@ -328,8 +328,13 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
      the only tab that shows the Draft card. */
   await page.goto(`${BASE}/owner/requests`);
   const draft = page.getByRole("link", { name: /Care for\W*Mimi/ });
-  check("Received stays the default and names the unsent draft", /requests$|tab=received/.test(page.url()) && (await page.getByText(/Not sent yet:\W*Care for\W*Mimi/).isVisible()) && (await draft.count()) === 0);
-  await page.getByRole("button", { name: "See my drafts" }).click();
+  /* Updated in ETHALA 2.0: the empty tab's one action resumes the draft
+     itself, instead of naming it and leading to another tab. */
+  const resume = page.getByRole("link", { name: "Resume my draft" }).or(page.getByRole("button", { name: "Resume my draft" }));
+  await resume.first().waitFor();
+  check("Received stays the default and offers to resume the unsent draft", /requests$|tab=received/.test(page.url()) && (await draft.count()) === 0);
+  await page.goto(`${BASE}/owner/requests?tab=sent`);
+  await draft.waitFor();
   check("an unfinished request is a Draft card under Sent", /tab=sent/.test(page.url()) && (await draft.isVisible()));
   await page.reload();
   check("…that survives a reload", await page.getByRole("link", { name: /Care for\W*Mimi/ }).isVisible());
@@ -337,7 +342,9 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   check("…and is not shown under Confirmed", (await page.getByRole("link", { name: /Care for\W*Mimi/ }).count()) === 0);
   await page.goto(`${BASE}/owner/requests?tab=sent`);
   await draft.click();
-  check("…and resumes at the step it reached", /need\/location/.test(page.url()));
+  /* Updated in ETHALA 2.0: the steps are panels beside the animal. */
+  await page.waitForURL(/panel=/);
+  check("…and resumes at the step it reached", /panel=location/.test(page.url()));
   await page.goto(`${BASE}/owner/requests?tab=sent`);
   await btn(page, "Discard this draft").click();
   /* Updated in ETHALA 2.0: a destructive confirmation is held. */

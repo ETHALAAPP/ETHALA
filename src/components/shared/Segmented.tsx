@@ -156,7 +156,7 @@ export default function Segmented<K extends string>({
               {items.map((item) => (
                 <span key={item.key}>
                   {item.icon && <item.icon className="size-[1.375rem]" filled />}
-                  {!!item.count && <span data-seg-count="" className="flex items-center justify-center rounded-full bg-highlight font-semibold text-highlight-foreground">{item.count}</span>}
+                  {!!item.count && <span data-seg-count="" className="flex items-center justify-center rounded-full bg-warning-soft font-semibold text-warning">{item.count}</span>}
                 </span>
               ))}
             </span>
@@ -205,7 +205,7 @@ export default function Segmented<K extends string>({
                 <span
                   aria-hidden="true"
                   data-seg-count=""
-                  className="flex min-w-5 shrink-0 items-center justify-center rounded-full bg-highlight px-1.5 text-xs font-semibold text-highlight-foreground"
+                  className="flex min-w-5 shrink-0 items-center justify-center rounded-full bg-warning-soft px-1.5 text-xs font-semibold text-warning"
                 >
                   {item.count}
                 </span>

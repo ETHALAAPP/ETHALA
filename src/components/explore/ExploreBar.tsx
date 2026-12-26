@@ -113,7 +113,7 @@ export function DisplayToggle({
   );
 }
 
-/** « Filtres »: white, deep green, a yellow count when anything is set;
+/** « Filtres »: white, deep green, a green count when anything is set;
     its word from md, the icon alone below. */
 export function FiltersButton({
   count,
@@ -146,7 +146,7 @@ export function FiltersButton({
         <span
           aria-hidden="true"
           className={cn(
-            "flex h-5 min-w-5 animate-pop items-center justify-center rounded-full bg-highlight px-1 text-xs font-semibold leading-none text-highlight-foreground",
+            "flex h-5 min-w-5 animate-pop items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold leading-none text-primary-foreground",
             /* Icon alone: the count rides its corner, ringed off the bar. */
             "absolute -end-1 -top-1 ring-2 ring-background",
             "md:static md:ring-0",

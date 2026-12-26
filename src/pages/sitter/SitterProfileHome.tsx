@@ -504,7 +504,7 @@ function StepMeter({
         className="h-1.5 overflow-hidden rounded-full bg-track"
       >
         <span
-          className="block h-full origin-left rounded-full bg-highlight shadow-[inset_0_0_0_1px_hsl(var(--warning)/.6)] transition-transform duration-300 ease-out motion-reduce:transition-none rtl:origin-right"
+          className="block h-full origin-left rounded-full bg-primary transition-transform duration-300 ease-out motion-reduce:transition-none rtl:origin-right"
           style={{ transform: `scaleX(${progress.done / progress.total})` }}
         />
       </div>

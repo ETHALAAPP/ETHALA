@@ -240,19 +240,8 @@ for (const [label, setup, text] of [
   await context.close();
 }
 
-/* 7. « Edit » on a profile's brief opens Filters on the results. */
-{
-  const { page, context } = await open({ state: owner() });
-  await page.goto(`${BASE}/sitters/amina-b?species=dog&care=walk`);
-  await page.getByRole("link", { name: /Edit my search/ }).first().click();
-  /* Updated in ETHALA 2.0: the results are the owner's second view. */
-  await page.waitForURL(/view=explore/);
-  check("profile « Edit » → results with Filters open", await page.getByRole("dialog").getByText("Filters", { exact: true }).isVisible().catch(() => false));
-  await page.keyboard.press("Escape");
-  await page.reload();
-  check("…and a reload does not reopen them", (await page.getByRole("dialog").count()) === 0);
-  await context.close();
-}
+/* 7. Retired in ETHALA 2.0: « Edit my search » on a profile. The profile says
+   what matches the search; Back returns to the results and their Filters. */
 
 /* 8. Arabic: the explorer and the map hold together right to left. */
 for (const width of [320, 390]) {

@@ -214,9 +214,11 @@ const pressedCarts = (page) => page.locator("[data-pin]:not([aria-hidden])[aria-
   const pet = { id: "pet-1", name: "Mimi", species: "cat", details: {}, care: {} };
   const { page, context } = await open({ lang: "en", state: seedState({ /* Updated: a place given by hand needs its commune. */ account: { ...ACCOUNT, communeId: "hydra" }, pets: [pet] }), viewport: { width: 390, height: 844 } });
   await page.goto(`${BASE}/owner/need/location?pet=pet-1`);
-  /* Updated in the UX harmonisation: the note stands where publishing is offered. */
-  await page.goto(`${BASE}/?pet=pet-1&intent=publish&animal=pet-1&panel=care`);
-  check("care step: says that nothing is published without confirmation", await page.getByText(/Nothing is published without your confirmation/).isVisible());
+  /* Updated in ETHALA 2.0: the sentence is gone, the confirmation is not — a
+     request is published from a screen that shows it whole (lot21 follows it
+     to the end: nothing is stored before). */
+  await page.getByRole("button", { name: "Continue", exact: true }).waitFor();
+  check("care step: nothing is published on the way", (await storedState(page)).posts.length === 0);
   await context.close();
 }
 
@@ -290,8 +292,10 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
   const { page, context } = await open({});
   await applicant(page, { status: "submitted", quiz: true, identity: true, acks: true });
   await page.goto(`${BASE}/sitter/profile/experience`);
+  /* Updated in ETHALA 2.0: the section is a panel beside the hub. */
+  await page.getByText(/Having no experience/).waitFor();
   const main = clean(await page.locator("main").innerText());
-  check("experience: the intro no longer says to leave answers blank", !/leave (anything )?blank/i.test(main.split("\n").slice(0, 4).join(" ")) && main.includes("Having no experience"));
+  check("experience: the intro no longer says to leave answers blank", !/leave (anything )?blank/i.test(main) && main.includes("Having no experience"));
   const groups = page.getByRole("radiogroup");
   /* A chip draws its label twice (the bold copy reserves the width): read one. */
   const once = (t) => (t.length % 2 === 0 && t.slice(0, t.length / 2) === t.slice(t.length / 2) ? t.slice(0, t.length / 2) : t);
@@ -310,7 +314,7 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
   await applicant(page, { status: "submitted", quiz: true, identity: true, acks: true });
   await page.goto(`${BASE}/sitter/profile`);
   check("hub: no fold to open — every screen is listed, with its state in words", (await page.locator("main summary").count()) <= 1 && (await page.getByRole("link", { name: "Services and rates — to do" }).isVisible()));
-  check("hub: nothing says public or active while the application is pending", !/Your profile is (public|active|visible)/i.test(clean(await page.locator("main").innerText())));
+  check("hub: nothing says public or active while the application is pending", !/(?<!once )your profile is (public|active|visible)/i.test(clean(await page.locator("main").innerText())));
   await page.getByRole("link", { name: "Services and rates — to do" }).click();
   await page.waitForURL(/\/profile\/services/);
   await page.goBack();

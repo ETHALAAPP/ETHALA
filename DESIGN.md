@@ -349,11 +349,13 @@ section still names terracotta, cream surfaces or ink outlines, that file wins.
 **The One Action Colour Rule.** Deep teal is the only colour that means "press
 this": actions, links, selection and focus.
 
-**The Amber Is Light Rule.** Golden amber says « now » or « this waits »: a
-star, the current tab's underline, today in a calendar, dates still waiting
-(agreed dates are teal), a count, a dot. It carries black
-or a dark-amber edge. It is never an action, never text (words are Dark Amber)
-and never the only cue.
+**The Amber Is Light Rule.** Golden amber marks what is new or now: a star,
+the current tab's underline, today in a calendar, an unread count or dot. It
+is kept rare, once per fact on a screen, so that it still marks something. What
+merely waits takes a paler version: Soft Amber for dates (agreed dates are
+teal), Dark Amber on cream for « your turn » and a tab's count. It carries
+black or a dark-amber edge; it is never an action, never behind an icon, never
+text (words are Dark Amber) and never the only cue.
 
 **The Ending Rule.** An action that ends something opens a confirmation, and
 the red button inside it is held, not pressed.

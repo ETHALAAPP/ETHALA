@@ -55,13 +55,12 @@
    `SpaceTheme`) swaps `--background`, and components never branch on it.
 
    Deep teal is the action colour, the link, the selection and the focus.
-   Golden amber is light, and it says « now » or « this waits »: a rating,
-   the current tab's underline, today in a calendar, dates still waiting, a
-   count, how far something that takes days has got (a form being filled in
-   moves in teal). It is never an action, never text, and never the only cue
-   (2.05:1 on white: black on it, or a dark-amber edge around it, carries the
-   contrast). A status capsule is narrower: amber there means « your turn ».
-   Dark amber
+   Golden amber marks what is new or now, and stays rare: a rating, the
+   current tab's underline, today in a calendar, an unread count or dot. What
+   merely waits is paler (soft amber for dates, dark amber on cream for « your
+   turn »). It is never an action, never behind an icon, never text, and never
+   the only cue (2.05:1 on white: black on it, or a dark-amber edge around it,
+   carries the contrast). Dark amber
    warns, functional red is for errors and for what cannot be undone, success
    green for what two people agreed on.
 
@@ -144,7 +143,8 @@
     --info-soft: var(--primary-soft);
 
     /* Light. Golden amber fills stars, underlines and dots; soft amber the
-       map's pins and the « food provided » badge (black on it: 13.7:1). */
+       map's pins, the « food provided » badge (black on it: 13.7:1) and the
+       calendar's waiting dates. */
     --highlight: 37.9 88.8% 54.5%;      /* #F2A624 */
     --highlight-foreground: 0 0% 0%;
     --highlight-soft: 38 88.5% 72.7%;   /* #F7CA7C */

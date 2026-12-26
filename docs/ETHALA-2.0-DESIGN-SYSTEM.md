@@ -14,9 +14,9 @@ the source; `DESIGN.md` describes the rest of the system.
 |---|---|---|
 | Action, link, selection, focus, main price | Deep Teal `#0B4B46` | `primary` (`-hover`, `-pressed`) |
 | Selected chip or row, my message, icon tile | Soft Teal `#E2E9E9` | `primary-soft`, `accent` |
-| « Now » and « this waits »: stars, the current tab's underline, today in every calendar, dates still waiting, the knot of a waiting request, counts and unread dots, how far something that takes days has got (a form being filled in moves in teal; a status capsule is amber only when it is « your turn ») | Golden Amber `#F2A624` | `highlight` — carries black (`highlight-foreground`), or a dark-amber edge when it carries nothing; never an action, never the only cue; never text, but for « confiance » and its full stop on the welcome, in the logo's yellow (the owner's choice) |
-| Golden words, warnings | Dark Amber `#795312` on `#FDF2DE` | `warning`, `warning-soft` |
-| Map pins, food provided | Soft Amber `#F7CA7C` | `highlight-soft` |
+| What is new or now: a rating's stars, the current tab's underline, today in every calendar, the counts of the main bar, the bell's dot and unread messages | Golden Amber `#F2A624` | `highlight` — kept rare, so it still marks something: once per fact on a screen. Carries black (`highlight-foreground`), or a dark-amber edge when it carries nothing; never an action, never behind an icon, never the only cue; never text, but for « confiance » and its full stop on the welcome, in the logo's yellow (the owner's choice) |
+| Golden words, warnings, « your turn » and the counts of a screen's own tabs | Dark Amber `#795312` on `#FDF2DE` | `warning`, `warning-soft` |
+| Map pins, food provided, dates still waiting in the calendar | Soft Amber `#F7CA7C` | `highlight-soft` |
 | Danger, error, ending something | Functional Red `#B42318` on `#F8E9E8` | `destructive`, `destructive-soft` |
 | Agreed, done | Success `#167044` on `#E8F1EC` | `success`, `success-soft` |
 | Headings, names, text, secondary price | Black | `foreground` |
@@ -50,6 +50,8 @@ npm run check:icons
   the pack. 16px in fields and metadata, 20px in navigation and buttons.
 - The current tab goes from Outline to Fill and from Regular to Medium. No
   other icon changes weight.
+- An icon takes the text's colour, or its status' own; a request that waits
+  stays neutral. No golden disc behind an icon.
 - `currentColor` by default. `.symbols-hierarchical` dims the second part of
   housing and compatibility icons; the health record uses the palette mode.
 
