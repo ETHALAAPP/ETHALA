@@ -321,4 +321,36 @@ for (const path of ["experience", "limits", "animals"]) {
   check("a name keeps its full stop on its own side in Arabic", kept.length > 0 && kept.every(Boolean), JSON.stringify(kept));
   await finish("Arabic name", s);
 }
+
+/* The narrowest phone: nothing leaves the screen, nothing covers a name. */
+for (const lang of ["en", "fr", "ar"]) {
+  const talk = { id: "c1", sitterId: "amina-b", ownerName: "Lina K.", createdAt: `${isoIn(-3)}T10:00:00.000Z`, context: { pet: null, careType: null, dates: null, communeCode: null, note: "" }, messages: [{ id: "m1", author: "owner", text: "Bonjour Amina", createdAt: `${isoIn(-3)}T10:00:00.000Z` }], seen: { owner: null, sitter: null }, pinned: { owner: null, sitter: null }, pins: { owner: [], sitter: [] }, care: null };
+  const s = await open({ lang, viewport: { width: 320, height: 720 }, state: owner({ conversations: [talk], need: { species: "dog", petId: "rex", wilayaCode: "alger", communeCode: null, careType: "boarding", dates: { start: isoIn(20), end: isoIn(24) }, maxPrice: null, step: "care", updatedAt: new Date().toISOString() } }) });
+  const { page } = s;
+  page.setDefaultTimeout(9000);
+  const whole = (locator) => locator.evaluateAll((all) => all.length > 0 && all.every((n) => n.scrollWidth <= n.clientWidth + 1));
+  await page.goto(BASE + "/sitters/amina-b");
+  await page.locator("[data-share]").first().waitFor();
+  const covered = await page.evaluate(() => {
+    const a = document.querySelector("[data-share]").getBoundingClientRect(), range = document.createRange();
+    range.selectNodeContents(document.querySelector("h1"));
+    const b = range.getBoundingClientRect();
+    return a.left < b.right && b.left < a.right && a.top + 12 < b.bottom && b.top < a.bottom - 12;
+  });
+  check(`320 ${lang}: « Partager » leaves the name free`, !covered);
+  for (const path of ["/messages/c1", "/messages/to/karim-b"]) {
+    await page.goto(BASE + path);
+    await page.locator("[data-thread-screen] h1").waitFor();
+    check(`320 ${lang}: the name is whole at the head of ${path}`, await whole(page.locator("[data-thread-screen] h1")));
+  }
+  await page.goto(BASE + "/search?species=dog&care=boarding&wilaya=alger");
+  await page.locator('p[role="status"]').first().waitFor();
+  check(`320 ${lang}: how many were found, and where, is whole`, await whole(page.locator('p[role="status"] > span:first-child')));
+  await page.goto(BASE + "/owner/need/publish");
+  const sheet = page.locator('[data-side-panel][role="dialog"]');
+  await sheet.waitFor();
+  await page.waitForTimeout(500);
+  check(`320 ${lang}: the publish sheet stays inside the screen`, await sheet.evaluate((n) => [...n.querySelectorAll("p, h1, h2, button, a")].filter((e) => e.checkVisibility() && e.getBoundingClientRect().width > 1).every((e) => { const r = e.getBoundingClientRect(); return r.left >= -1 && r.right <= innerWidth + 1; })));
+  await finish(`320 ${lang}`, s);
+}
 await done();
