@@ -147,7 +147,8 @@ function SectionHead({ id, level }: { id: SettingsSectionId; level: 1 | 2 }) {
     section titles. */
 function GroupLabel({ id, children }: { id: string; children: string }) {
   return (
-    <p id={id} className="px-3 text-name font-semibold text-foreground">
+    /* Under the page title on a phone; over the rows' icons in the rail. */
+    <p id={id} className="text-name lg:px-3 font-semibold text-foreground">
       {children}
     </p>
   );

@@ -47,6 +47,7 @@ export default function FlowScreen({
   stepKey,
   topEnd,
   titleAdornment,
+  quietTitle = false,
   introId,
 }: {
   /** An id on the intro, for a group the question labels. */
@@ -55,6 +56,8 @@ export default function FlowScreen({
   topEnd?: ReactNode;
   /** Beside the title — an « ! » that explains why the step asks. */
   titleAdornment?: ReactNode;
+  /** The state below says it all: the title is then for screen readers. */
+  quietTitle?: boolean;
   /** Where back goes. Omit on a root screen: the audit is explicit that root
       screens carry no back control (Audit p.23).
 
@@ -203,7 +206,7 @@ export default function FlowScreen({
       <main className="flex-1">
         <div className={cn("container pb-10 md:pb-16", hasTopBar ? "pt-2 md:pt-6" : "pt-8 md:pt-12")}>
           <div ref={content} data-step-motion={location.state?.stepMotion} key={stepKey ?? title} className={cn("page-in mx-auto", measure)}>
-            <div className="flex items-start gap-1.5">
+            <div className={quietTitle ? "sr-only" : "flex items-start gap-1.5"}>
               <h1
                 ref={heading}
                 tabIndex={-1}
@@ -219,7 +222,7 @@ export default function FlowScreen({
               </p>
             )}
             {headerExtra}
-            {children && <div className="mt-7 md:mt-9">{children}</div>}
+            {children && <div className={quietTitle ? undefined : "mt-7 md:mt-9"}>{children}</div>}
           </div>
         </div>
       </main>

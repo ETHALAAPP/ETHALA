@@ -245,8 +245,18 @@ export async function pickDates(scope, start, end = null) {
   await first.waitFor();
   if (!(await first.getAttribute("data-active"))) await first.click();
   await scope.locator("button[data-iso]").first().waitFor();
-  if (start) await pick(start);
-  if (end) await pick(end);
+  /* A day pressed is a day kept: a press that is lost is said here, not three
+     steps later by a button that stays closed. */
+  const kept = async (which, iso) => {
+    const it = field(which);
+    for (let i = 0; i < 50; i++) {
+      if (!(await it.count()) || (await it.getAttribute("data-value")) === iso) return;
+      await (scope.page?.() ?? scope).waitForTimeout(100);
+    }
+    throw new Error(`the ${which} date ${iso} was pressed and not kept: ${await it.getAttribute("data-value")}`);
+  };
+  if (start) { await pick(start); await kept("start", start); }
+  if (end) { await pick(end); await kept("end", end); }
 }
 /** The days shown, as ISO dates. */
 export const datesOf = async (scope) => Promise.all(["start", "end"].map(async (which) => {

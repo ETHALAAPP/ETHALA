@@ -14,6 +14,11 @@ for (const [width, lang] of [[1440, "fr"], [1024, "en"], [390, "ar"], [320, "fr"
   const steps = panel.locator("nav button");
   const next = panel.locator("[data-continue]");
   const rate = profile.locator('[data-service="boarding"]');
+  /* Measured once the page has arrived, not while it slides in. */
+  await profile.waitFor();
+  await profile.evaluate(async (el) => {
+    for (let p = el; p; p = p.parentElement) await Promise.all(p.getAnimations().map((a) => a.finished.catch(() => null)));
+  });
   const before = await profile.boundingBox();
   /* Updated in ETHALA 2.0: two groups of sections, side by side on a very
      large screen. */

@@ -603,6 +603,7 @@ export function Login() {
       <FlowScreen
         backTo="/welcome"
         title={t("login.title")}
+        quietTitle={!account}
         topEnd={<LanguageSwitcher />}
         action={
           account && (
