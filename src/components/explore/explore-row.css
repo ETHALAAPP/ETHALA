@@ -115,6 +115,14 @@
   overflow-wrap: anywhere;
 }
 .sitter-sheet[data-selected] { box-shadow: 0 3px 12px hsl(var(--primary) / .18), 0 10px 30px hsl(var(--primary) / .12); }
+/* On a phone or a tablet (whatever its size, held either way) a stacked card
+   has no shadow around it. The one that lifts it is a layer per card, larger
+   than the card, to blend at every frame: it alone cost the stack its rhythm
+   (e2e/mobile-perf.mjs). A desktop keeps both. In step with `drawLift`. */
+@media (pointer: coarse) {
+  .sitter-list .sitter-sheet { box-shadow: none; }
+  .sitter-list .stack-lift { display: none; }
+}
 .sitter-result[data-hot] .sitter-sheet { background-color: hsl(var(--secondary)); }
 @media (hover:hover) and (pointer:fine) {
   .sitter-result[data-mouse]:hover .sitter-sheet { background-color: hsl(var(--secondary)); }

@@ -20,6 +20,8 @@ const KEPT = 12;
 
 /** `width` and `height` are the card's own, before any scale. */
 export function drawLift(canvas: HTMLCanvasElement, width: number, height: number, radius: number): void {
+  /* Not shown on a touch screen (`explore-row.css`): nothing to draw. */
+  if (matchMedia("(pointer: coarse)").matches) return;
   const size = [width, height, radius].join();
   if (drawn.get(canvas) === size || !width || !height) return;
   drawn.set(canvas, size);

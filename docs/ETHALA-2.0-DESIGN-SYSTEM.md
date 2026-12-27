@@ -272,6 +272,11 @@ working out the style of the whole page again, not React. What to respect:
 - **A card stack at rest is as light as it looks.** Just after a movement it keeps
   its layers painted for the next swipe (`LINGER`, `use-sitter-loop.ts`), then
   gives them back: kept for good, they made opening a card freeze twice as long.
+- **No shadow around a stacked card on a touch screen** (`pointer: coarse`,
+  `explore-row.css`); a desktop keeps them. Measured in Chromium drawing without
+  a graphics card, at three pixels for one: flicking the stack, 51 frames
+  dropped → 0, slowest 5 % 51 → 19 ms. All of it is `.stack-lift`, a layer per
+  card; the `box-shadow` at rest costs nothing that shows.
 - **A picture already seen is there at once** (`src/lib/seen-images.ts`): the
   blurred preview and the skeletons are for what is really being fetched, and
   stand in only after 120 ms of waiting. The app holds on to the files it has
