@@ -29,4 +29,7 @@ test("frames are judged against the screen's own rhythm", () => {
   assert.equal(measuredTier(steady(40)), "low");
   assert.equal(measuredTier(steady(8.3).map((ms, i) => (i % 3 ? ms : 25))), "low");
   assert.equal(measuredTier([40, 40]), "full", "too few frames to say");
+  assert.equal(measuredTier(steady(33.3)), "full", "a clock held at 30 is not a slow device");
+  assert.equal(measuredTier(steady(33.3).map((ms, i) => (i % 5 ? ms : 66))), "low", "30, and missing some, is");
+  assert.equal(measuredTier(steady(200)), "full", "a clock asleep says nothing");
 });

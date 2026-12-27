@@ -1,10 +1,12 @@
 import { Instagram } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { GmailMark } from "@/components/icons/ethala-icons";
 import BrandMark from "@/components/shared/BrandMark";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { dragSheet, seam, sheetOf } from "@/lib/sheet-drag";
+import type { Rest } from "@/lib/sheet-motion";
 
 function Info({ label, paragraphs }: { label: string; paragraphs: string[] }) {
   return (
@@ -24,7 +26,8 @@ const EMAIL = "ethala.app@gmail.com";
 /** On a phone the footer is a sheet (welcome.css): once the choice screen
  * is reached, a bar waits at the bottom — Instagram on the left, Gmail on the
  * right, the sheet's handle between them, which raises the footer and lowers
- * it again. Elsewhere the footer stays in the page and the bar is hidden. */
+ * it again, pressed or drawn by a finger (`lib/sheet-drag`, as every sheet;
+ * this one waits under its bar instead of leaving). Elsewhere the footer stays in the page and the bar is hidden. */
 const SHEET = "(max-width: 719px)";
 
 function useSheet() {
@@ -32,6 +35,51 @@ function useSheet() {
   const [peek, setPeek] = useState(false);
   const [phone, setPhone] = useState(() => window.matchMedia(SHEET).matches);
   const handle = useRef<HTMLButtonElement>(null);
+  const root = useRef<HTMLElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const scrim = useRef<HTMLDivElement>(null);
+  const move = useRef<(to?: Rest) => void>(() => {});
+
+  useLayoutEffect(() => {
+    const [footer, face, behind] = [root.current, body.current, scrim.current];
+    if (!phone || !footer || !face || !behind) return;
+    let rest: Rest = 1, seamed = seam(face, behind);
+    const sized = new ResizeObserver(() => { seamed = seam(face, behind); });
+    sized.observe(face);
+    const sheet = sheetOf({
+      face, scrim: behind, seamed: () => seamed,
+      /* Lowered, it stands behind the bar and past the screen's edge. */
+      travel: () => footer.offsetHeight + face.offsetHeight,
+    });
+    const go = (to: Rest, speed?: number) => {
+      const from = sheet.flying || sheet.y ? undefined : rest;
+      rest = to;
+      footer.dataset.moving = behind.dataset.moving = "";
+      setOpen(!to);
+      sheet.go(to, { speed, from }, () => {
+        /* Lowered, its place is the style sheet's again. */
+        if (to) sheet.stop();
+        delete footer.dataset.moving;
+        delete behind.dataset.moving;
+      });
+    };
+    move.current = (to = rest ? 0 : 1) => { if (to !== rest) go(to); };
+    const undrag = dragSheet(footer, sheet, {
+      from: () => rest,
+      onTake: () => { footer.dataset.moving = behind.dataset.moving = ""; },
+      onRelease: go,
+      grip: ".welcome-footer-handle",
+    });
+    return () => {
+      move.current = () => {};
+      undrag();
+      sized.disconnect();
+      sheet.stop();
+      delete footer.dataset.moving;
+      delete behind.dataset.moving;
+      setOpen(false);
+    };
+  }, [phone]);
 
   useEffect(() => {
     const query = window.matchMedia(SHEET);
@@ -52,7 +100,7 @@ function useSheet() {
     if (!open) return;
     const close = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      setOpen(false);
+      move.current(1);
       handle.current?.focus();
     };
     window.addEventListener("keydown", close);
@@ -60,7 +108,7 @@ function useSheet() {
   }, [open]);
 
   // A lowered sheet is off screen: keep its links out of reach until raised.
-  return { open, peek, phone, handle, hidden: phone && !open, flip: () => setOpen((value) => !value), close: () => setOpen(false) };
+  return { open, peek, phone, handle, root, body, scrim, hidden: phone && !open, flip: () => move.current(), close: () => move.current(1) };
 }
 
 export default function WelcomeFooter({ owner, sitter }: { owner: string; sitter: string }) {
@@ -73,10 +121,10 @@ export default function WelcomeFooter({ owner, sitter }: { owner: string; sitter
         reach: a tap anywhere on it lowers the sheet first (the handle does
         too, and Escape). Mouse-only: the keyboard has the handle. */}
     {sheet.phone && (
-      <div className="welcome-footer-scrim" data-open={sheet.open || undefined} aria-hidden="true" onClick={sheet.close} />
+      <div ref={sheet.scrim} className="welcome-footer-scrim" data-open={sheet.open || undefined} aria-hidden="true" onClick={sheet.close} />
     )}
-    <footer className="welcome-footer" data-open={sheet.open || undefined} data-peek={sheet.peek || undefined}>
-      <div className="welcome-footer-body" id="welcome-footer-content" {...(sheet.hidden ? { inert: "" } : {})}>
+    <footer ref={sheet.root} className="welcome-footer" data-open={sheet.open || undefined} data-peek={sheet.peek || undefined}>
+      <div ref={sheet.body} className="welcome-footer-body" id="welcome-footer-content" {...(sheet.hidden ? { inert: "" } : {})}>
         <div className="welcome-footer-inner">
           <div className="welcome-wrap">
             <div className="welcome-footer-brand">

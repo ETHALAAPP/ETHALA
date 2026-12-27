@@ -210,9 +210,12 @@ One rule for the same thing, in both spaces. What to respect:
 - **A refusal** is one sentence (`PanelNotice`), with no steps and no link to change one's rules. « Écrire » is the owner's only way to write from a request.
 - **Phone bars are icons only**, five tabs; on a large screen notifications are the bell's panel, never a page.
 - **Neighbouring screens follow the finger** (`src/components/layout/deck/`). A new gesture claims its axis through `gesture-axis.ts`.
+- **A panel from the bottom edge** is `ui/sheet` (`useBottomSheet`, `lib/sheet-drag.ts`): handle, finger, catch, unsaved work asked about. Never write another drag. Its veil clears evenly, not with the sheet's place.
+- **What heads a list** (views, tools, the two bars) comes back with the card that closes, on its clock, interruption included (`explore/screen-bars.ts`). A movement that starts while a screen is being painted goes through `steadyStart` (`lib/steady-start.ts`).
+- **Measuring on a phone:** `?diagnostic=1` (off otherwise, never fetched); on Android `e2e/mobile-perf.mjs`. An emulator says nothing of an iPhone or of 120 Hz.
 - **Opening:** `src/lib/start.ts` decides what is fetched first; `scripts/first-screen.ts` copies the welcome's first view and has to stay in step with `Welcome.tsx`.
 - **Large screens** are composed in `src/wide.css` only.
-- `e2e/ethala-20.mjs` and `e2e/ethala-20-second-audit.mjs` cover these rules.
+- `e2e/ethala-20.mjs`, `e2e/ethala-20-second-audit.mjs`, `e2e/ethala-20-fluidity.mjs`, `e2e/ethala-20-closing.mjs` and `e2e/sheets.mjs` cover these rules.
 
 Both marketplace journeys are implemented end to end, entirely in the browser. There is still **no backend**, and that is load-bearing context for every change:
 

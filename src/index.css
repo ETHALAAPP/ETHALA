@@ -799,7 +799,7 @@
   #root { pointer-events: auto; }
   /* That room is the page's own ground: it darkens with the veil beside it. */
   body { min-height: 100dvh; }
-  html:has([data-scrim]) { transition: background-color var(--motion-press) ease; }
+  html:has([data-scrim]) { transition: background-color var(--motion-panel) linear; }
   html:has([data-scrim][data-state="open"]) {
     background-color: color-mix(in srgb, hsl(var(--shadow)) var(--veil-gutter), hsl(var(--background)));
   }
@@ -963,6 +963,35 @@
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
   }
+  /* Evenly, both ways, as behind a sheet (`lib/sheet-drag`): what it covered,
+     the bar at the top first of all, comes back and is not there at once. */
+  .screen-scrim[data-scrim][data-state] { animation-duration: var(--motion-panel); animation-timing-function: linear; }
+  /* Hung from the sheet's top edge (`seam`, `lib/sheet-drag`), tall enough to
+     reach the top of the screen wherever the sheet is. */
+  .screen-scrim[data-seam] { top: auto; height: calc(100% + 2.5rem); will-change: transform, opacity; }
+  /* THE HANDLE of a sheet that rises from the bottom edge (`ui/sheet`), in
+     the sheet's own top padding: it takes no room, and stays while what is
+     under it scrolls. */
+  [data-sheet] { will-change: transform; overscroll-behavior: contain; }
+  [data-sheet-grip] {
+    position: sticky;
+    top: calc(-1 * var(--sheet-pad, 1.5rem));
+    z-index: 20;
+    display: flex;
+    height: var(--sheet-pad, 1.5rem);
+    flex-shrink: 0;
+    justify-content: center;
+    margin: calc(-1 * var(--sheet-pad, 1.5rem)) -1.5rem 0;
+    padding-top: .5rem;
+    background: hsl(var(--card));
+    cursor: grab;
+    touch-action: none;
+  }
+  [data-sheet-grip]:active { cursor: grabbing; }
+  [data-sheet-grip] > span { width: 2.5rem; height: .375rem; border-radius: 9999px; background: hsl(var(--muted-foreground) / .4); }
+  /* A sheet with no padding of its own (« Filtres ») gives it a line. */
+  [data-sheet].p-0 > [data-sheet-grip] { position: relative; top: 0; height: 1rem; margin: 0; padding-top: .625rem; background: none; }
+
   .notif-scrim {
     position: fixed;
     inset: 0;
@@ -1390,6 +1419,11 @@ html.reduce-motion *::after {
   scroll-behavior: auto !important;
 }
 
+/* A sheet and its veil are written by a script (`lib/sheet-drag`), and never
+   pass through an old value: Safari started this shortest of transitions from
+   the raised veil as it was put away, and covered the page again. */
+html :is([data-sheet], .screen-scrim[data-scrim], .welcome-footer-body, .welcome-footer-scrim) { transition: none !important; }
+
 /* Radix renders a hidden "bubble" <input> beside every radio and checkbox that
    sits inside a <form>, so native form events still fire. It is moved out of
    the way with an inline `transform: translateX(-100%)` — off the left edge.
@@ -1417,7 +1451,7 @@ input[data-valid="true"]:not(:focus) {
 /* ADAPTIVE PERFORMANCE (rule 13): on a device that cannot keep its own
    screen's rhythm (`src/lib/performance.ts`), what is only an effect goes —
    blurs behind panels, halos — and every movement that explains stays. */
-html[data-performance="low"] :is(.screen-scrim, .notif-scrim, .chrome-bar, .chrome-bar.app-header, .welcome-footer::before) {
+html[data-performance="low"] :is(.screen-scrim, .notif-scrim, .chrome-bar, .chrome-bar.app-header, .welcome-footer::before, .welcome-footer-scrim) {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }

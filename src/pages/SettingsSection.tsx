@@ -30,6 +30,7 @@ import { forgetViews } from "@/lib/view-memory";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useAction } from "@/hooks/use-action";
 import { useSave } from "@/hooks/use-save";
+import { startDiagnostic } from "@/lib/diagnostic";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
 import { readStoredRaw } from "@/state/demo/reducer";
@@ -708,6 +709,11 @@ function AccountManagement() {
           </div>
         </section>
       )}
+      <section aria-labelledby="settings-measure" className="rounded-lg border border-dashed border-input p-4">
+        <BlockHeading id="settings-measure">{t("settings.tools.measure")}</BlockHeading>
+        <p className="mt-2 max-w-[64ch] text-sm leading-relaxed text-muted-foreground">{t("settings.tools.measureBody")}</p>
+        <Button type="button" variant="surface" className="mt-4" onClick={() => void startDiagnostic()}>{t("settings.tools.measureStart")}</Button>
+      </section>
     </>
   );
 }

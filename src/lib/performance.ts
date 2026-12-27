@@ -24,12 +24,21 @@ export function declaredTier({ deviceMemory, hardwareConcurrency, connection }: 
   return "full";
 }
 
+/** A frame longer than this is a clock put to sleep — a page behind another, a
+    screen saving power — or one long task, not a device that draws slowly. */
+const ASLEEP = 90;
+/** 30 a second, kept exactly, is a clock held back (an iPhone in Low Power
+    Mode), not frames missed: what the compositor plays is as smooth as ever. */
+const HELD = 1000 / 30;
+
 /** From real frame times (ms): the median is the screen's rhythm, and a
     device that misses more than one frame in four cannot hold it. */
-export function measuredTier(frames: readonly number[]): PerformanceTier {
+export function measuredTier(times: readonly number[]): PerformanceTier {
+  const frames = times.filter((f) => f < ASLEEP);
   if (frames.length < 20) return "full";
   const rhythm = [...frames].sort((a, b) => a - b)[Math.floor(frames.length / 4)];
   const missed = frames.filter((f) => f > Math.max(rhythm, 1000 / 144) * 1.8).length;
+  if (Math.abs(rhythm - HELD) < 1.5 && missed / frames.length < 0.05) return "full";
   return missed / frames.length > 0.25 || rhythm > 28 ? "low" : "full";
 }
 
@@ -50,8 +59,7 @@ export function watchFrames(): () => void {
   const frames: number[] = [];
   let last = 0, until = 0, handle = 0;
   const tick = (now: number) => {
-    /* A hidden tab or a stall over 250 ms is not a slow animation. */
-    if (last && now - last < 250) frames.push(now - last);
+    if (last && now - last < ASLEEP) frames.push(now - last);
     last = now;
     if (frames.length >= 90) { stop(); apply(measuredTier(frames)); return; }
     handle = now < until ? requestAnimationFrame(tick) : 0;

@@ -116,10 +116,13 @@ export default function PlaceField({
     />
   );
   const choosing = stage !== "row" || !summary;
+  /* The place just given comes in; one that was there is there. */
+  const first = useRef(stage), changed = useRef(false);
+  if (stage !== first.current) changed.current = true;
   return (
     <div ref={ways}>
       {stage !== "first" && summary && (
-        <div data-place-row className={cn("flex items-center gap-3", !choosing && "animate-fade-in")}>
+        <div data-place-row className={cn("flex items-center gap-3", !choosing && changed.current && "animate-fade-in")}>
           <span aria-hidden="true" className={ROW_ICON}>
             <Mappin className="size-5" />
           </span>

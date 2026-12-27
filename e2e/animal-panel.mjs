@@ -29,7 +29,10 @@ try {
     }
     await page.getByRole("link", {name:"Ajouter un animal"}).click();
     await step(1);
-    await page.waitForFunction(() => getComputedStyle(document.querySelector(".animal-master")).filter === "blur(1.5px)");
+    // Updated with the mobile performance pass: beside a panel the stack is softened by its own blur;
+    // under a sheet the scrim blurs it, and a second blur was drawn again at every frame for nothing.
+    await page.waitForFunction((soft) => getComputedStyle(document.querySelector(".animal-master")).filter === soft, width < 1024 ? "none" : "blur(1.5px)");
+    if (width < 1024) assert.match(await page.locator(".screen-scrim").first().evaluate((el) => getComputedStyle(el).backdropFilter), /blur\(/);
     assert.ok(await master.evaluate(el => el.inert));
     assert.equal(await panel.getByRole("button", {name:"Continuer",exact:true}).isDisabled(), true);
     if (width === 1318) {

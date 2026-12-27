@@ -33,7 +33,8 @@ export default function AnimalCreation({ closing, close, created, exitRef, origi
   closing: boolean;
   close: () => void;
   created: (id: string) => void;
-  exitRef: Ref<() => void>;
+  /** Asks to leave; false when a question is put first. */
+  exitRef: Ref<() => unknown>;
   origin: BookingOrigin | null;
 }) {
   const { t } = useTranslation();
@@ -49,6 +50,7 @@ export default function AnimalCreation({ closing, close, created, exitRef, origi
     if (!draft.category && !draft.otherCategory && !draft.name.trim() && !draft.ageMode && !draft.sex && !draft.photo && !draft.rabies && !draft.otherVaccines && !draft.notes && !draft.needTags.length && !draft.needs) return close();
     setDraftFailed(false);
     setConfirmExit(true);
+    return false;
   }
   useImperativeHandle(exitRef, () => requestClose);
   function leave(keep: boolean) {

@@ -9,6 +9,7 @@ import type { PortfolioActivity, PortfolioItem } from "@/data/portfolio";
 import { localized } from "@/data/types";
 import { useAppLocale } from "@/hooks/use-locale";
 import { formatDate } from "@/utils/dates";
+import { arriving } from "@/lib/seen-images";
 
 const ACTIVITY_ICON: Record<PortfolioActivity, LucideIcon> = {
   walk: CARE_ICON.walk,
@@ -85,7 +86,7 @@ export default function PortfolioSection({
                     {t(`species.${item.species}`)}
                   </span>
                 </p>
-                {item.imageUrl && <img loading="lazy" src={item.imageUrl} alt={localized(item.caption, locale)}
+                {item.imageUrl && <img {...arriving(item.imageUrl, true)} src={item.imageUrl} alt={localized(item.caption, locale)}
                   className="my-2 aspect-[4/3] w-full rounded-lg object-cover" />}
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground"><bdi>{localized(item.caption, locale)}</bdi></p>
                 <p className="mt-1 text-caption text-muted-foreground">{formatDate(item.createdAt, locale)}</p>

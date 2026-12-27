@@ -16,15 +16,19 @@ export default function MessageBubble({
   meta,
   children,
   className,
+  fresh = false,
 }: {
   mine: boolean;
   author: string;
   meta?: string;
   children: React.ReactNode;
   className?: string;
+  /** Written while the conversation is on screen: it comes in. One that was
+      already there is there. */
+  fresh?: boolean;
 }) {
   return (
-    <div className={cn("flex flex-col animate-fade-in", mine ? "items-end" : "items-start", className)}>
+    <div className={cn("flex flex-col", fresh && "animate-fade-in", mine ? "items-end" : "items-start", className)}>
       <p className="mb-1 px-1 text-caption text-muted-foreground">
         <span className="font-semibold text-foreground">{author}</span>
         {meta && <span> · {meta}</span>}

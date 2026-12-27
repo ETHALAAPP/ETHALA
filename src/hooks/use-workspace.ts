@@ -5,6 +5,7 @@ import { workspaceAccueil } from "@/data/navigation";
 import type { Workspace } from "@/data/workspace";
 import { RETURN, lastAddress } from "@/lib/view-memory";
 import { motionReduced } from "@/lib/motion";
+import { steadyTransition } from "@/lib/steady-start";
 import { routeSettled } from "@/lib/route-settled";
 import { useDemo } from "@/state/demo/context";
 
@@ -61,9 +62,7 @@ export function useSwitchWorkspace(): (workspace: Workspace) => void {
           el.style.animation = "none";
         });
       });
-      transition.ready.catch(() => {
-        /* Skipped (hidden tab, another transition): the switch itself still ran. */
-      });
+      steadyTransition(transition);
       transition.finished.finally(() => delete root.dataset.spaceMotion);
     },
     [dispatch, navigate],

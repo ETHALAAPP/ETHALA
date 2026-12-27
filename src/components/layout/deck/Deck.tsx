@@ -101,7 +101,7 @@ const Pane = memo(function Pane({ slot, location, beside, backSlot }: PaneProps)
   }, [waiting]);
 
   /* Laid out beside, or shown by a transition: no entrance of its own, then or later. */
-  const [still] = useState(() => waiting || document.documentElement.matches("[data-profile-motion], [data-tab-motion], [data-welcome-motion], [data-space-motion]"));
+  const [still] = useState(() => waiting || document.documentElement.matches("[data-profile-motion], [data-tab-motion], [data-welcome-motion], [data-space-motion], [data-already-shown]"));
 
   return (
     <div ref={box} className="deck-pane" data-pane={slot.key} data-beside={beside ?? undefined}>

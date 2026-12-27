@@ -240,6 +240,56 @@ working out the style of the whole page again, not React. What to respect:
 - **An open menu or list** takes the press that closes it with `PressShield`,
   never with `pointer-events: none` on the page.
 
+### What follows a finger, and what takes over
+
+- **A panel that rises from the bottom edge** is one mechanism, in both spaces:
+  `useBottomSheet` (`src/hooks/use-bottom-sheet.ts`) on `src/lib/sheet-drag.ts`,
+  whose physics are `src/lib/sheet-motion.ts` (tested without a browser). It has
+  its handle (`data-sheet-grip`), follows the finger from any part that has
+  nothing left to scroll, can be caught on its way, and asks before closing what
+  is not saved, exactly as its cross does. A new sheet takes `ui/sheet`; what
+  keeps a vertical drag of its own inside one says `data-sheet-ignore`.
+- **The veil clears evenly**, over the whole of the closing. Tied to the place of
+  a sheet that is quick to answer, it gave the top of the screen back in 80 ms.
+- **What heads a list comes back with the card that closes.** The views
+  (`.workspace-tabs`) and the tools (`.explore-tools`) are pictures of their own
+  during a card's movement (`src/components/explore/screen-bars.ts`,
+  `data-band`), as the two bars are: their opacity is linear, on the card's
+  clock, turned back with it. Another movement that takes over carries them on
+  from where they are (`carryBars`). Give a new bar of this kind to `BANDS` and
+  `BARS` there, never an entrance of its own.
+- **A movement never begins in the middle.** While a phone paints the screen that
+  arrives, the movement's clock goes on, and the next frame shows it half done.
+  `steadyStart` (`src/lib/steady-start.ts`) counts the first frames one by one,
+  then gives the movement back to the browser. A view transition calls
+  `steadyTransition`; whoever waits for a movement by the clock adds
+  `STEADY_MOST`.
+- **A swipe back in Safari has already shown the screen**
+  (`hasUAVisualTransition`): `ProfileRouter` then moves nothing.
+- **A place that grows or shrinks** when an animal is added or removed glides
+  (`src/hooks/use-spatial-glide.ts`): what stays goes from its old place to its
+  new one, and what is under it follows.
+- **A card stack at rest is as light as it looks.** Just after a movement it keeps
+  its layers painted for the next swipe (`LINGER`, `use-sitter-loop.ts`), then
+  gives them back: kept for good, they made opening a card freeze twice as long.
+- **A picture already seen is there at once** (`src/lib/seen-images.ts`): the
+  blurred preview and the skeletons are for what is really being fetched.
+
+**Measuring on a real phone.** Nobody can say from a computer what an iPhone
+draws. `?diagnostic=1` on any address, or Paramètres → test tools, opens a small
+panel that records each gesture (delay of the first answer, frames, longest wait)
+and exports it as a file; `?diagnostic=0`, or closing the tab, ends it. Its code is not
+fetched otherwise. On Android, `e2e/mobile-perf.mjs` reads the frames that Chrome
+really shows.
+
+Measured on 27 December 2026 in Chrome on an Android 12 emulator (slowest 5 % of
+frames, before → after): « Filtres » 420 → 83 ms, adding an animal 153 → 103,
+swiping the explorer's cards 53 → 34, swiping between pages 50 → 37, flicking the
+stack 42 → 35. One round of three runs each: small gaps mean little. Opening a
+profile did not improve (about 65 → 70 over several rounds): the emulator freezes
+400 to 450 ms while it paints the profile, and only a quarter of that is script.
+It tops out near 60 frames a second and says nothing of an iPhone or of 120 Hz.
+
 **Changing words.** A count or a title that changes in place uses `FluidText`:
 only the words that differ move.
 
@@ -261,5 +311,7 @@ copy of it into the page, to be kept in step with `Welcome.tsx`.
 
 `npm run typecheck`, `lint`, `check:palette`, `check:icons`, `check:locales`,
 `test:unit`, `build`, then the browser files; `e2e/ethala-20.mjs` covers the
-rules above, `e2e/ethala-20-second-audit.mjs` the shorter ways. A destructive confirmation has to be **held** in a test:
+rules above, `e2e/ethala-20-second-audit.mjs` the shorter ways,
+`e2e/ethala-20-fluidity.mjs`, `e2e/ethala-20-closing.mjs` and `e2e/sheets.mjs`
+what follows a finger or comes back with a card. A destructive confirmation has to be **held** in a test:
 `confirmHold` in `e2e/lib.mjs`.

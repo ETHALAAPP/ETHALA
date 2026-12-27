@@ -15,6 +15,7 @@ import {
 import type { SharedCare } from "@/data/messenger";
 import { useAppLocale } from "@/hooks/use-locale";
 import { formatDateRange } from "@/utils/dates";
+import { arriving } from "@/lib/seen-images";
 import { Highlighted } from "./ConversationList";
 import { FileChip } from "./media";
 import { DualAvatar, fullTimeOf, timeOf, useDayLabel, type Party } from "./people";
@@ -215,9 +216,9 @@ function PhotoGrid({ photos, onOpen }: { photos: ConversationAttachment[]; onOpe
         <button key={photo.id} type="button" onClick={() => onOpen(photo.id)} aria-label={t("messenger.photo.open", { index: i + 1, count: photos.length })}>
           {photo.thumb ? (
             <img
+              {...arriving(photo.thumb, true)}
               src={photo.thumb}
               alt=""
-              loading="lazy"
               draggable={false}
               style={photos.length === 1 && photo.width && photo.height ? { aspectRatio: `${photo.width} / ${photo.height}` } : undefined}
             />

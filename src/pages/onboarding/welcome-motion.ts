@@ -19,6 +19,7 @@
    ------------------------------------------------------------------------ */
 
 import { motionReduced } from "@/lib/motion";
+import { steadyTransition } from "@/lib/steady-start";
 import { forget, tell } from "@/lib/moving-values";
 import { routeSettled } from "@/lib/route-settled";
 
@@ -62,8 +63,6 @@ export function welcomeTransition(destination: string, finish: () => boolean) {
       el.style.animation = "none";
     });
   });
-  transition.ready.catch(() => {
-    /* Skipped (refused save, hidden tab, another transition): the DOM update still ran. */
-  });
+  steadyTransition(transition);
   transition.finished.finally(clear);
 }

@@ -10,8 +10,10 @@ import { allOnScreen, findOnScreen, onScreen } from "@/lib/on-screen";
 import { routeSettled } from "@/lib/route-settled";
 import { restoreScroll, settleScroll } from "@/lib/scroll";
 import { isCovered } from "@/lib/start";
+import { pictures, steadyTransition } from "@/lib/steady-start";
 import { isReturn, lastScroll, rememberScreen, viewIn } from "@/lib/view-memory";
 import { stateChangedThisTask } from "@/state/demo/store";
+import { carryBars, markBands, unmarkBands } from "./screen-bars";
 import "./profile-motion.css";
 
 /* Demandes' workspace: a request opened in place (`?open=kind:id`). The card
@@ -107,6 +109,7 @@ function mark(sheet: HTMLElement, edge: "from" | "to") {
       cropped = offset > (sheet.querySelector("header")?.offsetHeight ?? 0);
     }
   }
+  markBands();
   sheet.dataset.morph = sheet.matches(".sitter-rate, .booking-scroll") ? "rate" : cropped ? "scrolled" : "";
 }
 
@@ -284,6 +287,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
     let lastIdx = historyIdx();
     let running: { transition: ViewTransition; id: string; opening: boolean; pending?: boolean; finish?: () => void } | undefined;
     let resolveReady: (() => void) | undefined;
+    let carry = () => {};
     const clear = () => {
       resolveReady?.();
       resolveReady = undefined;
@@ -301,6 +305,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
       document.dispatchEvent(new Event("profile-motion-end"));
       forget("picture");
       document.querySelectorAll("[data-tab-subnav]").forEach((el) => el.removeAttribute("data-tab-subnav"));
+      unmarkBands();
       document.querySelectorAll<HTMLElement>("[data-morph]").forEach(el => {
         delete el.dataset.morph;
         if (el.matches("[data-profile-id], [data-request-detail]")) {
@@ -334,6 +339,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
         // Always the latest entry: a redirect may have followed `next`, and a
         // skipped push must still show where the person went.
         flushSync(() => setRoute({ action: history.action, location: history.location }));
+        carry();
         if (running?.transition !== transition) return;
         // The second snapshot waits for the screen's code and any redirect.
         await routeSettled();
@@ -352,6 +358,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
           .forEach(el => { el.style.animation = "none"; });
       });
       running = { transition, id: "screen", opening: false, pending: true };
+      steadyTransition(transition);
       transition.ready.catch(() => { /* Kept its own entrance, or skipped in a hidden tab. */ });
       // A page that is not being painted never runs the push: end it.
       const guard = window.setTimeout(() => {
@@ -393,6 +400,13 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
     };
     window.addEventListener("click", guardDoubleClick, true);
 
+    /* A swipe from the edge of the screen: Safari has already slid the screen
+       behind back in, under the finger. Closing the card again after it would
+       show everything twice. (Heard before the router's own listener.) */
+    let swiped = false;
+    const hearSwipe = (event: PopStateEvent) => { swiped = event.hasUAVisualTransition === true; };
+    window.addEventListener("popstate", hearSwipe);
+
     const listen = history.listen(next => {
       const from = previous;
       rememberScreen(from, window.scrollY);
@@ -415,6 +429,16 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
         setRoute(next);
         return;
       }
+      if (next.action === "POP" && swiped) {
+        swiped = false;
+        running?.transition.skipTransition();
+        clear();
+        root.dataset.alreadyShown = "";
+        flushSync(() => setRoute(next));
+        settleScroll();
+        delete root.dataset.alreadyShown;
+        return;
+      }
       const motionAllowed = document.startViewTransition && !motionReduced();
       const enabled = pair && motionAllowed;
       const move = !pair && motionAllowed ? tabMove(from, next.location) : null;
@@ -434,8 +458,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
         const reverseSlide = reversible && active.id === slideId
           && active.opening !== (move.dir < 0);
         if (reverse || reverseSlide) {
-          const animations = document.getAnimations().filter(a =>
-            (a.effect as KeyframeEffect | null)?.pseudoElement?.startsWith("::view-transition"));
+          const animations = pictures();
           if (animations.length) {
             active.opening = !active.opening;
             animations.forEach(a => a.reverse());
@@ -444,8 +467,10 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
             return;
           }
         }
+        carry = carryBars(pictures());
         active.transition.skipTransition();
         clear();
+        carry();
       }
       if (move) {
         root.dataset.tabMotion = move.kind;
@@ -455,6 +480,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
           if (running?.transition !== transition) return;
           const ready = new Promise<void>(resolve => { resolveReady = resolve; });
           flushSync(() => setRoute(next));
+          carry();
           if (move.kind === "conversation") await routeSettled();
           else if (findOnScreen("main .page-in > [aria-busy=true]")) await ready;
           if (running?.transition !== transition) return;
@@ -474,6 +500,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
           }
         });
         running = { transition, id: slideId, opening: reversible && move.dir < 0 };
+        steadyTransition(transition);
         transition.ready.catch(() => { /* Skipped in hidden tabs, or no direction. */ });
         // A page that is not being painted never runs the slide: end it.
         // (A frozen document never settles `finished` either, so clear here.)
@@ -511,6 +538,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
         // before the browser takes the second snapshot.
         const ready = new Promise<void>(resolve => { resolveReady = resolve; });
         flushSync(() => setRoute(next));
+        carry();
         if (findOnScreen("main .page-in > [aria-busy=true]")) await ready;
         if (running?.transition !== transition) return;
         settleScroll();
@@ -525,6 +553,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
         mark(target, "to");
       });
       running = { transition, id: pair.id, opening: pair.opening };
+      steadyTransition(transition);
       transition.ready.catch(() => { /* Native transitions may be skipped in hidden tabs. */ });
       transition.finished.finally(() => {
         if (running?.transition !== transition) return;
@@ -536,6 +565,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
     document.addEventListener("profile-route-ready", ready);
     return () => {
       listen();
+      window.removeEventListener("popstate", hearSwipe);
       document.removeEventListener("profile-route-ready", ready);
       window.removeEventListener("pagehide", remember);
       window.removeEventListener("click", guardDoubleClick, true);

@@ -31,6 +31,9 @@
 
 export const EASE_MOVE = "cubic-bezier(.22,.8,.24,1)";
 
+/** A sheet: quick to answer, long to settle (`--ease-drawer`). */
+export const EASE_DRAWER = "cubic-bezier(.32,.72,0,1)";
+
 /** A circle growing over the whole screen: its start is seen, its end is soft. */
 export const EASE_SPREAD = "cubic-bezier(.45,.05,.2,1)";
 

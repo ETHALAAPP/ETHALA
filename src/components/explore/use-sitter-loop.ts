@@ -1,7 +1,9 @@
 import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 
 import { keySamples, play } from "@/lib/flight";
+import { performanceTier } from "@/lib/performance";
 import { attachWheelStack, courseTime } from "@/lib/wheel-stack";
+import { drawLift } from "./lift-shadow";
 import { scrolledBy } from "@/lib/on-screen";
 
 /* THE CARD STACK — every stacked card carousel (pet-sitters, animals, and any
@@ -48,6 +50,21 @@ const HANDOVER = { reach: 0.4, tilt: 7, lift: 0.5 };
 const smooth = (x: number) => x * x * (3 - 2 * x);
 /** How far into the hand-over a pair is: 0 outside it, 1 halfway. */
 const handover = (f: number) => smooth(Math.max(0, 1 - Math.abs(f - 0.5) / HANDOVER.reach));
+
+/* READY FOR THE NEXT SWIPE — on a touch screen that can afford it, a stack that
+   has just moved keeps painted what the next movement will show
+   (`data-ready`, `explore-row.css`): the second swipe answers the finger twice
+   as soon. At opacity 0, or hidden, the browser keeps no picture of a layer;
+   at `UNSEEN` it is drawn, and seen by nobody.
+   Only for `LINGER` (ms). Still, the stack is as light as it looks: with all
+   this painted under it, opening a card froze twice as long. */
+const LINGER = 1200;
+/** A card this far past the stack's edge (layers) waits there, drawn: one on
+    each side. Each is several megabytes of pictures, and past what the browser
+    allows a page it drops some and paints them again, which is what this is
+    here to avoid. */
+const WAITING = 0.5;
+const UNSEEN = "0.001";
 
 /** More cards than this in one movement are drawn frame by frame instead: each
     is a layer of its own, and a phone has room for only so many. */
@@ -120,15 +137,21 @@ export function useCardStack(
     let goal = drawnAt;
     const status = node.nextElementSibling;
 
-    /* A card moves by its own transform; its veil and its lift are two empty
-       layers of it (`StackLayers`) whose opacity alone changes. Nothing is
-       written that did not change, and nothing inside a card — its words, its
-       picture, its buttons — is ever styled, laid out or painted again. */
+    /* A card moves by its own transform; its face, its veil and its lift
+       (`StackLayers`) are three layers of it whose opacity alone changes.
+       Never the card's own: the browser would have to draw the three on a
+       surface apart, at every frame, before it could fade them as one.
+       Nothing is written that did not change, and nothing inside a card — its
+       words, its picture, its buttons — is ever styled, laid out or painted
+       again. */
+    const faces = cards.map(el => el.querySelector<HTMLElement>(":scope > .sitter-sheet"));
     const veils = cards.map(el => el.querySelector<HTMLElement>(":scope > .stack-veil"));
-    const lifts = cards.map(el => el.querySelector<HTMLElement>(":scope > .stack-lift"));
+    const lifts = cards.map(el => el.querySelector<HTMLCanvasElement>(":scope > .stack-lift"));
     /* A card kept from the results before (a filter, a new list) can have been
        left hidden at the back of them: it says so itself. */
-    const written = cards.map(el => ({ transform: "", opacity: "", veil: "", lift: "", order: "", on: el.style.visibility !== "hidden" }));
+    const written = cards.map(el => ({ transform: "", face: "", veil: "", lift: "", order: "", drawn: el.style.visibility !== "hidden", on: el.style.visibility !== "hidden" }));
+    const readies = n > 1 && performanceTier() === "full" && window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+    let ready = false, lifted = false;
 
     /** How card `i` is drawn when the stack is at `pos`. */
     const place = (i: number, pos: number, energy: number) => {
@@ -139,16 +162,17 @@ export function useCardStack(
          moved out by what it lacks, so every layer shows the same band
          whatever the length of its text. */
       const short = (tallest - heights[i]) * fit * depthScale(distance) / 2 * near;
-      const alpha = edgeShade(distance);
+      /* Leaving the back of the stack, a card takes its shadow with it
+         (`edgeShade`). Of its surface, `seen` shows through the veil. Written
+         on the two layers so that they come to exactly what the pair would be,
+         faded as one: the veil covers, the face gives what is left. */
+      const alpha = edgeShade(distance), seen = Math.min(alpha, 1 - depthVeil(distance)), veil = alpha - seen;
       return {
         y: Math.sign(d) * (reach(distance) * step + short),
         scale: fit * depthScale(distance) * (1 - energy * MOVING.recede * Math.min(1, distance + 0.4)),
         tilt: energy * Math.max(-MOVING.maxTilt, Math.min(MOVING.maxTilt, -d * MOVING.tilt)) - Math.sign(d) * HANDOVER.tilt * crossing,
-        /* Leaving the back of the stack, a card takes its shadow with it. The
-           veil gives back what the card's own fading would take from its
-           surface: that one still follows `depthVeil`. */
-        alpha,
-        veil: alpha > 0.001 ? Math.max(0, 1 - (1 - depthVeil(distance)) / alpha) : 1,
+        face: veil < 1 ? seen / (1 - veil) : 0,
+        veil,
         lift: Math.max(energy * (1 - near), HANDOVER.lift * crossing),
       };
     };
@@ -161,13 +185,30 @@ export function useCardStack(
     const reaches = (pos: number): [number, number] =>
       [Math.max(0, Math.ceil(pos - LAYERS - 0.5)), Math.min(n - 1, Math.floor(pos + LAYERS + 0.5))];
 
-    const show = (i: number, on: boolean) => {
-      if (written[i].on === on) return;
+    const kept = (value: string) => (ready && value === "0" ? UNSEEN : value);
+    const write = (i: number, at: Place, unseen = false) => {
+      const last = written[i];
+      const transform = transformOf(at), lift = kept(alphaOf(at.lift));
+      const face = unseen ? UNSEEN : kept(alphaOf(at.face)), veil = unseen ? UNSEEN : kept(alphaOf(at.veil));
+      if (last.transform !== transform) cards[i].style.transform = last.transform = transform;
+      if (faces[i] && last.face !== face) faces[i]!.style.opacity = last.face = face;
+      if (veils[i] && last.veil !== veil) veils[i]!.style.opacity = last.veil = veil;
+      if (lifts[i] && last.lift !== lift) lifts[i]!.style.opacity = last.lift = lift;
+    };
+    const show = (i: number, on: boolean, pos = i) => {
+      const d = i - pos, waits = !on && ready && Math.abs(d) <= LAYERS + 0.5 + WAITING;
       written[i].on = on;
-      cards[i].style.visibility = on ? "visible" : "hidden";
+      /* Waiting where it will come in, under all the others. */
+      if (waits) {
+        write(i, place(i, i - Math.sign(d) * (LAYERS + 0.5), 0), true);
+        if (written[i].order !== "0") cards[i].style.zIndex = written[i].order = "0";
+      }
+      if (written[i].drawn === (on || waits)) return;
+      written[i].drawn = on || waits;
+      cards[i].style.visibility = on || waits ? "visible" : "hidden";
       /* Out of sight in the middle of the stack: left hanging below it, a
          hidden card made the page scroll over nothing. */
-      if (!on) cards[i].style.transform = written[i].transform = "translateY(-50%) scale(.1)";
+      if (!on && !waits) cards[i].style.transform = written[i].transform = "translateY(-50%) scale(.1)";
     };
     /** Nearest to the front, highest. */
     const order = (pos: number) => {
@@ -198,20 +239,38 @@ export function useCardStack(
       if (status) status.textContent = `${cards[index].querySelector("h2")?.textContent}, ${index + 1} / ${n}`;
     };
 
+    /** Ready from now, for a while. */
+    let lingering = 0;
+    const keep = (on: boolean) => {
+      if (ready === on) return;
+      ready = on;
+      node.toggleAttribute("data-ready", on);
+      render(drawnAt, 0);
+    };
+    const linger = () => {
+      window.clearTimeout(lingering);
+      keep(true);
+      lingering = window.setTimeout(() => {
+        /* Taken again meanwhile: it says so itself when it is still. */
+        if (!node.matches("[data-moving], [data-dragging]")) keep(false);
+      }, LINGER);
+    };
+    /** The shadows, before the first movement that shows them. */
+    const lift = () => {
+      lifted = true;
+      const width = cards[0].offsetWidth, radius = faces[0] ? parseFloat(getComputedStyle(faces[0]).borderTopLeftRadius) || 0 : 0;
+      lifts.forEach((el, i) => el && drawLift(el, width, heights[i], radius));
+    };
     const render = (pos: number, energy: number, held = false) => {
       drawnAt = pos;
+      if (energy && !lifted) lift();
       const [from, to] = reaches(pos);
       for (let i = 0; i < n; i++) {
         if (i < from || i > to) {
-          show(i, false);
+          show(i, false, pos);
           continue;
         }
-        const at = place(i, pos, energy), last = written[i];
-        const transform = transformOf(at), opacity = alphaOf(at.alpha), veil = alphaOf(at.veil), lift = alphaOf(at.lift);
-        if (last.transform !== transform) cards[i].style.transform = last.transform = transform;
-        if (last.opacity !== opacity) cards[i].style.opacity = last.opacity = opacity;
-        if (veils[i] && last.veil !== veil) veils[i]!.style.opacity = last.veil = veil;
-        if (lifts[i] && last.lift !== lift) lifts[i]!.style.opacity = last.lift = lift;
+        write(i, place(i, pos, energy));
         show(i, true);
       }
       order(pos);
@@ -220,6 +279,7 @@ export function useCardStack(
     const measure = () => {
       heights = cards.map(el => el.offsetHeight);
       const h = tallest = Math.max(...heights);
+      if (lifted) lift();
       const space = roomBelow(node);
       fit = Math.min(1, Math.max(options.least, (space - (n > 1 ? 40 : 8)) / h));
       const card = h * fit;
@@ -262,6 +322,7 @@ export function useCardStack(
          its own course, sampled closely enough that no edge is ever more than
          a third of a pixel from where the engine puts it. */
       fly: (course, start) => {
+        if (!lifted) lift();
         const [from] = reaches(Math.min(...course.pos)), [, to] = reaches(Math.max(...course.pos));
         if (to - from >= MOST_IN_FLIGHT) return null;
         const flying = Array.from({ length: to - from + 1 }, (_, k) => {
@@ -273,7 +334,7 @@ export function useCardStack(
           { values: places.map(p => p.y), within: 0.35 },
           { values: places.map(p => p.scale), within: 0.35 / half },
           { values: places.map(p => p.tilt), within: 0.12 },
-          { values: places.map(p => p.alpha), within: 0.012 },
+          { values: places.map(p => p.face), within: 0.012 },
           { values: places.map(p => p.veil), within: 0.012 },
           { values: places.map(p => p.lift), within: 0.015 },
         ]), course.pos.length);
@@ -281,15 +342,16 @@ export function useCardStack(
         const parts = flying.flatMap(({ i, places }) => {
           const frames = (draw: (p: Place) => Keyframe) => samples.map(at => ({ offset: at / end, ...draw(places[at]) }));
           /* A layer that does not change is written once, not played. */
-          const layer = (key: "veil" | "lift", el: HTMLElement | null) => {
+          const layer = (key: "face" | "veil" | "lift", el: HTMLElement | null) => {
             if (!el) return [];
-            if (places.some(p => Math.abs(p[key] - places[0][key]) > 0.004)) return [{ el, frames: frames(p => ({ opacity: alphaOf(p[key]) })) }];
-            el.style.opacity = written[i][key] = alphaOf(places[0][key]);
+            if (places.some(p => Math.abs(p[key] - places[0][key]) > 0.004)) return [{ el, frames: frames(p => ({ opacity: kept(alphaOf(p[key])) })) }];
+            el.style.opacity = written[i][key] = kept(alphaOf(places[0][key]));
             return [];
           };
           show(i, true);
           return [
-            { el: cards[i], frames: frames(p => ({ transform: transformOf(p, true), opacity: alphaOf(p.alpha) })) },
+            { el: cards[i], frames: frames(p => ({ transform: transformOf(p, true) })) },
+            ...layer("face", faces[i]),
             ...layer("veil", veils[i]),
             ...layer("lift", lifts[i]),
           ];
@@ -307,6 +369,7 @@ export function useCardStack(
       },
       onSettle: (index, focus) => {
         active.current = cards[index].dataset.rowId;
+        if (readies) linger();
         if (focus) cards[index].querySelector<HTMLButtonElement>("h2 button")?.focus({ preventScroll: true });
       },
     });
@@ -340,6 +403,8 @@ export function useCardStack(
     cards.forEach(el => resize.observe(el));
     measure();
     return () => {
+      window.clearTimeout(lingering);
+      node.removeAttribute("data-ready");
       controller.abort();
       resize.disconnect();
       engine?.destroy();

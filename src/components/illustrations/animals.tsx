@@ -1,6 +1,7 @@
 import type { PetCategory } from "@/data/types";
 import { ANIMAL_ART } from "./animal-art";
 import { ART_GROUND } from "./art-ground";
+import { arriving } from "@/lib/seen-images";
 import { cn } from "@/lib/utils";
 
 /** Decorative catalogue art. AnimalPicture handles personal photos separately. */
@@ -26,12 +27,11 @@ export function AnimalPortrait({
       className={cn("relative block overflow-hidden", tile && ART_GROUND, className)}
     >
       <img
+        {...arriving(art.small, !eager)}
         src={art.small}
         srcSet={art.small === art.large ? undefined : `${art.small} 192w, ${art.large} 384w`}
         sizes={sizes}
         alt=""
-        loading={eager ? "eager" : "lazy"}
-        decoding="async"
         draggable={false}
         className="absolute inset-0 size-full object-contain"
         style={{ scale: String(art.scale) }}

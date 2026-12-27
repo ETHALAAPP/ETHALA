@@ -106,7 +106,6 @@ function FilterSheet({ open, onOpenChange, title, description, children, ...acti
           }
         }}
       >
-        {!panel && <span aria-hidden="true" className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-track/70" />}
         <SheetHeader className={cn("shrink-0 ps-5 pb-2 text-start md:ps-6", panel ? "pe-16 pt-[1.6rem]" : "pe-5 pt-3 md:pe-6")}>
           <div className="mx-auto w-full max-w-[640px]">
             <SheetTitle>{title}</SheetTitle>

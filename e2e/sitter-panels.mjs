@@ -113,7 +113,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 
   await row(page, "experience").click();
   await at(page, "/sitter/profile/experience");
   await panel(page).getByRole("heading", { level: 2 }).first().waitFor();
-  await page.waitForTimeout(500);
+  await page.waitForFunction(() => { const el = document.querySelector("[data-sheet]"); return el && !el.getAnimations().length; });
   const box = await panel(page).boundingBox();
   check(`${name} · the section rises from the bottom edge`, Math.abs(box.y + box.height - viewport.height) <= 1 && box.y > 40, JSON.stringify(box));
   await page.goBack();

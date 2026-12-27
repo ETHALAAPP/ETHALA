@@ -777,7 +777,10 @@
       "title": "Outils de test de la démonstration",
       "body": "Cette démonstration n'a pas d'autres utilisateurs. Pour voir ce que reçoit un pet-sitter — une demande, une question, un message —, vous pouvez les adresser à votre propre profil publié. Ils restent dans ce navigateur.",
       "selfRequest": "M'adresser une demande d'essai",
-      "selfMessage": "M'écrire un message d'essai"
+      "selfMessage": "M'écrire un message d'essai",
+      "measure": "Mesurer la fluidité de cet appareil",
+      "measureBody": "Compte les images et le temps de réponse pendant vos gestes, pour les partager ensuite. À n’utiliser que pour un essai.",
+      "measureStart": "Commencer"
     },
     "versionLine": "ETHALA {{version}} — prototype",
     "groups": {
@@ -3285,5 +3288,42 @@
     "add": "Ajouter à mon agenda",
     "saved": "Fichier d’agenda téléchargé",
     "event": "{{care}} · {{pet}} · {{name}}"
+  },
+  "diagnostic": {
+    "open": "Ouvrir les mesures de fluidité",
+    "title": "Mesures de fluidité",
+    "body": "Reprenez l’application et faites les gestes à mesurer : cartes, pages, panneaux. Chacun est mesuré jusqu’à la fin de son mouvement. Rien n’est envoyé : les mesures restent sur cet appareil tant que vous ne les partagez pas.",
+    "rhythm": "Rythme de l’écran au repos : {{rate}} images par seconde.",
+    "waiting": "Mesure du rythme de l’écran…",
+    "columns": {
+      "surface": "Geste sur",
+      "count": "Nb",
+      "rate": "Img/s",
+      "p95": "95 % (ms)",
+      "missed": "Manquées",
+      "answer": "Réponse (ms)"
+    },
+    "surfaces": {
+      "map": "Carte",
+      "sheet_handle": "Poignée",
+      "sheet": "Panneau",
+      "welcome_footer": "Pied d’accueil",
+      "row_swipe": "Ligne",
+      "card_stack": "Pile de cartes",
+      "navigation": "Navigation",
+      "pages": "Pages",
+      "page": "Écran"
+    },
+    "limits": "Ces images sont celles que la page dessine. Après le lâcher, le navigateur peut animer plus finement que ce qu’elles indiquent.",
+    "share": "Partager",
+    "copy": "Copier",
+    "clear": "Effacer",
+    "resume": "Reprendre",
+    "stop": "Arrêter les mesures",
+    "said": {
+      "copied": "Mesures copiées.",
+      "saved": "Fichier enregistré.",
+      "failed": "Les mesures n’ont pas pu être transmises. Essayez l’autre bouton."
+    }
   }
 }

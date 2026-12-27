@@ -22,9 +22,8 @@
   }
 }
 /* Keep the meter and the primary action in place, even for the long species picker. */
-[data-side-panel]:has(> [data-panel-flow]) { padding-block-start: 1rem; }
+[data-side-panel]:has(> [data-panel-flow]) { --sheet-pad: 1rem; padding-block-start: 1rem; }
 [data-side-panel][role="dialog"][data-flow] { height: 90dvh; }
-[data-side-panel][role="dialog"][data-state] { animation-duration: var(--navigation-duration); }
 [data-panel-flow] {
   display: grid;
   /* A long line in the header gives way; it never widens the sheet. */

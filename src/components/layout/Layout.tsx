@@ -175,7 +175,7 @@ export default function Layout() {
           <Deck key={workspace} slots={slots} at={at} location={location} enabled={!navContext.focus} rtl={i18n.dir() === "rtl"} backSlot={backSlot} />
         ) : (
         <div key={pageKey} className="page-in" ref={el => {
-          if (el && document.documentElement.matches("[data-profile-motion], [data-tab-motion], [data-welcome-motion], [data-space-motion]")) el.style.animation = "none";
+          if (el && document.documentElement.matches("[data-profile-motion], [data-tab-motion], [data-welcome-motion], [data-space-motion], [data-already-shown]")) el.style.animation = "none";
         }}>
           <BackSlotContext.Provider value={backSlot}>
             <Suspense fallback={<RouteLoading />}>

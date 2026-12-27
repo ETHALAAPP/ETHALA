@@ -763,7 +763,10 @@
       "title": "Test tools for this demonstration",
       "body": "This demonstration has no other users. To see what a sitter receives — a request, a question, a message — you can address them to your own published profile. They stay in this browser.",
       "selfRequest": "Address a test request to my profile",
-      "selfMessage": "Write a test message to my profile"
+      "selfMessage": "Write a test message to my profile",
+      "measure": "Measure this device’s smoothness",
+      "measureBody": "Counts the frames and the response time during your gestures, for you to share afterwards. For testing only.",
+      "measureStart": "Start"
     },
     "versionLine": "ETHALA {{version}} — prototype",
     "groups": {
@@ -3240,5 +3243,42 @@
     "add": "Add to my calendar",
     "saved": "Calendar file downloaded",
     "event": "{{care}} · {{pet}} · {{name}}"
+  },
+  "diagnostic": {
+    "open": "Open the smoothness measures",
+    "title": "Smoothness measures",
+    "body": "Go back to the app and make the gestures to measure: cards, pages, panels. Each is measured until its movement ends. Nothing is sent: the measures stay on this device until you share them.",
+    "rhythm": "The screen at rest: {{rate}} frames per second.",
+    "waiting": "Measuring the screen’s rhythm…",
+    "columns": {
+      "surface": "Gesture on",
+      "count": "Count",
+      "rate": "Frames/s",
+      "p95": "95% (ms)",
+      "missed": "Missed",
+      "answer": "Answer (ms)"
+    },
+    "surfaces": {
+      "map": "Map",
+      "sheet_handle": "Handle",
+      "sheet": "Panel",
+      "welcome_footer": "Welcome footer",
+      "row_swipe": "Row",
+      "card_stack": "Card stack",
+      "navigation": "Navigation",
+      "pages": "Pages",
+      "page": "Screen"
+    },
+    "limits": "These are the frames the page draws. After the release, the browser can animate more finely than they say.",
+    "share": "Share",
+    "copy": "Copy",
+    "clear": "Clear",
+    "resume": "Go on",
+    "stop": "Stop measuring",
+    "said": {
+      "copied": "Measures copied.",
+      "saved": "File saved.",
+      "failed": "The measures could not be passed on. Try the other button."
+    }
   }
 }

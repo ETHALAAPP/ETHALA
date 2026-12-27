@@ -1,10 +1,13 @@
-/* A moving stack writes two things only: a card's own `transform` (and, as it
-   leaves the back of the stack, its `opacity`), and the opacity of its two
-   empty layers (`StackLayers`). No custom property carries a moving value: one
+/* A moving stack writes two things only: a card's own `transform`, and the
+   opacity of its three layers — its face and the two empty ones
+   (`StackLayers`). No custom property carries a moving value: one
    that a layer inherits makes the browser work out the whole card again. */
 .sitter-list {
   --snap-accent: hsl(var(--primary));
   position: relative;
+  /* What reaches out of the stage — a shadow, a card on its way — never makes
+     the page scroll. */
+  contain: layout;
   /* The cards overlap as one flat stack ordered by their z-index (nearest
      highest), exactly as when the list was clipped: `overflow: clip` used
      to flatten the stack, so the cards never crossed in 3D. Never clipped
@@ -63,10 +66,13 @@
    rest, set by the engine). */
 .stack-lift {
   position: absolute;
-  inset: 4px 2px 0;
+  top: -56px;
+  left: -58px;
+  width: calc(100% + 116px);
+  height: calc(100% + 116px);
+  max-width: none;
   z-index: -1;
-  border-radius: var(--corner-card);
-  box-shadow: 0 14px 34px hsl(var(--shadow) / .16), 0 4px 10px hsl(var(--shadow) / .08);
+  color: hsl(var(--shadow));
   opacity: 0;
   pointer-events: none;
 }
@@ -87,9 +93,12 @@
 .sitter-result :is(a, button) { position: relative; }
 .sitter-result :is(a, button)::after { content: ""; position: absolute; inset: -4px 0; border-radius: inherit; }
 /* While it moves, a card is one picture that is moved and scaled, not drawn
-   again at every size; at rest it is drawn at its real size, sharp. */
-.sitter-list:is([data-moving], [data-dragging]) > .sitter-result { will-change: transform, opacity; }
-.sitter-list:is([data-moving], [data-dragging]) > .sitter-result > :is(.stack-veil, .stack-lift) { will-change: opacity; }
+   again at every size; at rest it is drawn at its real size, sharp.
+   They are kept a moment after it (`data-ready`, said by the loop) for the
+   next swipe: made again as the finger touched, every card, shadow and veil
+   was painted while the first moves waited. */
+.sitter-list:is([data-ready], [data-moving], [data-dragging]) > .sitter-result { will-change: transform; }
+.sitter-list:is([data-ready], [data-moving], [data-dragging]) > .sitter-result > :is(.sitter-sheet, .stack-veil, .stack-lift) { will-change: opacity; }
 .sitter-list:is([data-moving], [data-dragging]) .sitter-sheet {
   transform: none !important;
 }

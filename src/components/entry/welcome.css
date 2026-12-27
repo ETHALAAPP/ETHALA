@@ -420,28 +420,24 @@
     transform: translateY(105%);
     transition: transform var(--motion-sheet) cubic-bezier(.22, 1, .36, 1);
   }
-  .welcome-footer:is([data-peek], [data-open]) { transform: none; }
+  .welcome-footer:is([data-peek], [data-open], [data-moving]) { transform: none; }
   /* The page behind a raised sheet: blurred and veiled, and one tap on it
-     lowers the sheet before anything else can be reached. The blur and the
-     veil come and go with the sheet. */
+     lowers the sheet before anything else can be reached. One blur, faded and
+     carried by the sheet (`lib/sheet-drag`): a radius that grows is a new blur
+     of the whole screen at every frame. */
   .welcome-footer-scrim {
     position: fixed;
     inset: 0;
     z-index: 39;
-    background: hsl(var(--shadow) / 0);
-    -webkit-backdrop-filter: blur(0);
-    backdrop-filter: blur(0);
-    visibility: hidden;
-    transition: background-color var(--motion-sheet) cubic-bezier(.22, 1, .36, 1), backdrop-filter var(--motion-sheet) cubic-bezier(.22, 1, .36, 1),
-                -webkit-backdrop-filter var(--motion-sheet) cubic-bezier(.22, 1, .36, 1), visibility 0s var(--motion-sheet);
-  }
-  .welcome-footer-scrim[data-open] {
     background: hsl(var(--shadow) / .22);
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
-    visibility: visible;
-    transition-delay: 0s;
+    visibility: hidden;
   }
+  .welcome-footer-scrim[data-seam] { top: auto; height: calc(100% + 2.5rem); }
+  .welcome-footer-scrim:is([data-open], [data-moving]) { visibility: visible; will-change: transform, opacity; }
+  /* On its way out it answers nothing: the page behind already does. */
+  .welcome-footer-scrim:not([data-open]) { pointer-events: none; }
   /* The sheet never changes size: it slides out from behind the bar as one
      block, so no line of text reflows while it opens or closes. */
   .welcome-footer-body {
@@ -453,13 +449,9 @@
     box-shadow: 0 -10px 28px hsl(var(--primary) / .18);
     transform: translateY(calc(100% + 60px + env(safe-area-inset-bottom)));
     visibility: hidden;
-    transition: transform var(--motion-sheet) cubic-bezier(.22, 1, .36, 1), visibility 0s var(--motion-sheet);
   }
-  .welcome-footer[data-open] .welcome-footer-body {
-    transform: none;
-    visibility: visible;
-    transition: transform var(--motion-sheet) cubic-bezier(.22, 1, .36, 1), visibility 0s;
-  }
+  .welcome-footer[data-open] .welcome-footer-body { transform: none; }
+  .welcome-footer:is([data-open], [data-moving]) .welcome-footer-body { visibility: visible; will-change: transform; }
   .welcome-footer-inner { max-height: calc(78svh - 60px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
   .welcome-footer .welcome-wrap { padding-block: 22px 4px; row-gap: 18px; }
   /* Instagram and Gmail live in the bar on a phone. */
@@ -479,6 +471,8 @@
     padding-inline: calc(var(--margin) - 10px);
     padding-bottom: env(safe-area-inset-bottom);
     box-sizing: content-box;
+    /* Up or down, a finger on the bar is the sheet's. */
+    touch-action: pinch-zoom;
   }
   .welcome-footer-bar a {
     justify-self: start;
@@ -514,8 +508,7 @@
   .welcome-footer .welcome-footer-handle:focus-visible { outline: 2px solid hsl(var(--highlight)); outline-offset: 2px; }
 }
 @media (max-width: 719px) and (prefers-reduced-motion: reduce) {
-  .welcome-footer, .welcome-footer-body, .welcome-footer-handle span { transition: none; }
-  .welcome-footer-scrim { transition: visibility 0s; }
+  .welcome-footer, .welcome-footer-handle span { transition: none; }
 }
 @container (max-width: 440px) {
   .journey-panel { grid-template-columns: 54% 46%; }

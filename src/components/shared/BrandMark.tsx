@@ -39,7 +39,7 @@ export default function BrandMark({
         aria-hidden="true"
         width={size === "welcome" ? 57 : size === "lg" ? 44 : 34}
         height={size === "welcome" ? 57 : size === "lg" ? 44 : 34}
-        decoding="async"
+        decoding="sync"
         className={cn("brand-mark shrink-0 object-contain", size === "welcome" ? "size-[57px]" : size === "lg" ? "size-11" : "size-[2.125rem]")}
       />
       {withName && (

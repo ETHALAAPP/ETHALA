@@ -69,6 +69,8 @@ export default function ClarificationThread({
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const focusHeading = useRef(false);
+  /** The messages that were there when the conversation came on screen. */
+  const known = useRef(new Set(threadOf(request).map((message) => message.id)));
   const ids = useId();
   const Heading = headingLevel;
 
@@ -129,6 +131,7 @@ export default function ClarificationThread({
           {thread.map((message) => (
             <li key={message.id}>
               <MessageBubble
+                fresh={!known.current.has(message.id)}
                 mine={message.author === side}
                 author={authorLabel(message.author)}
                 meta={message.createdAt ? formatDate(toISODate(new Date(message.createdAt)), lng) : undefined}

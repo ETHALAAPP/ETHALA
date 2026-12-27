@@ -26,19 +26,21 @@ html[data-profile-motion]::view-transition-new(*) {
 html[data-profile-motion]::view-transition-old(*) { animation-name: profile-out; }
 html[data-profile-motion]::view-transition-new(*) { animation-name: profile-in; }
 @keyframes profile-out { 0% { opacity: 1; } 45%, 100% { opacity: 0; } }
-@keyframes profile-in { 0%, 25% { opacity: 0; } 85%, 100% { opacity: 1; } }
+/* What arrives starts at .001, never at 0: seen by nobody, but painted at the
+   first frame, where `steadyStart` waits for it, and not in the movement. */
+@keyframes profile-in { 0%, 25% { opacity: .001; } 85%, 100% { opacity: 1; } }
 /* Back to the stack: the list is already there under the closing sheet, so the
    page never goes blank between the two. */
 html[data-profile-motion=collapse]::view-transition-old(sitter-page) { animation: profile-page-out var(--navigation-duration) ease-out both; }
 html[data-profile-motion=collapse]::view-transition-new(sitter-page) { animation: profile-page-in var(--navigation-duration) ease-out both; }
 @keyframes profile-page-out { to { opacity: 0; } }
-@keyframes profile-page-in { from { opacity: 0; } }
+@keyframes profile-page-in { from { opacity: .001; } }
 html[data-profile-motion]::view-transition-old(sitter-portrait),
 html[data-profile-motion]::view-transition-old(sitter-name) { animation-name: profile-hold; }
 html[data-profile-motion]::view-transition-new(sitter-portrait),
 html[data-profile-motion]::view-transition-new(sitter-name) { animation-name: profile-arrive; }
 @keyframes profile-hold { 0%, 60% { opacity: 1; } 82%, 100% { opacity: 0; } }
-@keyframes profile-arrive { 0%, 60% { opacity: 0; } 82%, 100% { opacity: 1; } }
+@keyframes profile-arrive { 0%, 60% { opacity: .001; } 82%, 100% { opacity: 1; } }
 html[data-profile-motion]::view-transition-old(sitter-headline),
 html[data-profile-motion]::view-transition-new(sitter-headline),
 html[data-profile-motion]::view-transition-old(sitter-location),
@@ -95,15 +97,56 @@ html:is([data-profile-motion], [data-tab-motion])::view-transition-old(top-bar) 
 html:is([data-profile-motion], [data-tab-motion])::view-transition-new(tab-bar),
 html:is([data-profile-motion], [data-tab-motion])::view-transition-new(top-bar) { animation: none; opacity: 1; mix-blend-mode: normal; }
 html:is([data-profile-motion], [data-tab-motion])::view-transition-old(tab-bar):only-child,
-html:is([data-profile-motion], [data-tab-motion])::view-transition-old(top-bar):only-child { opacity: 1; animation: profile-page-out var(--navigation-duration) var(--ease-move) both; }
+html:is([data-profile-motion], [data-tab-motion])::view-transition-old(top-bar):only-child { opacity: 1; animation: profile-page-out var(--navigation-duration) linear both; }
 html:is([data-profile-motion], [data-tab-motion])::view-transition-new(tab-bar):only-child,
-html:is([data-profile-motion], [data-tab-motion])::view-transition-new(top-bar):only-child { animation: profile-page-in var(--navigation-duration) var(--ease-move) both; }
+html:is([data-profile-motion], [data-tab-motion])::view-transition-new(top-bar):only-child { animation: profile-page-in var(--navigation-duration) linear both; }
+/* A bar comes and goes evenly, over the whole movement: on the movement's own
+   curve, four fifths of it was there in the first quarter.
+   Beside an open card the header has no destinations: they come back with the
+   closing, not at its first frame. What both headers hold stays whole (the
+   two pictures add up). */
+html[data-profile-motion]::view-transition-old(top-bar) { opacity: 1; animation: profile-page-out var(--navigation-duration) linear both; mix-blend-mode: plus-lighter; }
+html[data-profile-motion]::view-transition-new(top-bar) { animation: profile-page-in var(--navigation-duration) linear both; mix-blend-mode: plus-lighter; }
+/* The logo stands further in beside the Back button: it moves there and back,
+   one logo, over the header. */
+html[data-profile-motion] .app-header .header-start > a { view-transition-name: top-logo; }
+html[data-profile-motion]::view-transition-group(top-logo) { z-index: 5; }
+html[data-profile-motion]::view-transition-old(top-logo),
+html[data-profile-motion]::view-transition-new(top-logo) { height: 100%; object-fit: none; object-position: left top; }
+[dir="rtl"]::view-transition-old(top-logo),
+[dir="rtl"]::view-transition-new(top-logo) { object-position: right top; }
+html[data-profile-motion]::view-transition-old(top-logo) { animation: none; opacity: 0; }
+html[data-profile-motion]::view-transition-new(top-logo) { animation: none; opacity: 1; }
+
+/* What heads the list (screen-bars.ts) goes up and away as the card takes its
+   place, and comes back down as the card leaves it: with the card's movement
+   for where it is, evenly for how much of it is seen. It passes under the
+   card and the header. */
+[data-band="views"] { view-transition-name: band-views; }
+[data-band="tools"] { view-transition-name: band-tools; }
+html[data-profile-motion]::view-transition-group(band-views),
+html[data-profile-motion]::view-transition-group(band-tools) { z-index: 0; animation: none; }
+html[data-profile-motion]::view-transition-old(band-views),
+html[data-profile-motion]::view-transition-old(band-tools) { animation: none; opacity: 0; }
+html[data-profile-motion]::view-transition-new(band-views),
+html[data-profile-motion]::view-transition-new(band-tools) { animation: none; opacity: 1; }
+html[data-profile-motion]::view-transition-old(band-views):only-child,
+html[data-profile-motion]::view-transition-old(band-tools):only-child {
+  opacity: 1;
+  animation: profile-page-out var(--navigation-duration) linear both, band-up var(--navigation-duration) var(--ease-move) both;
+}
+html[data-profile-motion]::view-transition-new(band-views):only-child,
+html[data-profile-motion]::view-transition-new(band-tools):only-child {
+  animation: profile-page-in var(--navigation-duration) linear both, band-down var(--navigation-duration) var(--ease-move) both;
+}
+@keyframes band-up { to { transform: translateY(-2.5rem); } }
+@keyframes band-down { from { transform: translateY(-2.5rem); } }
 
 [data-morph] { view-transition-name: sitter-sheet; box-shadow: none; }
 /* The sitter's feed card growing into the published request: the animal's
    picture and name travel, as the sitter's do into a profile. */
 html[data-profile-shared] .animal-card[data-morph=""] .sitter-portrait,
-html[data-profile-shared] [data-request-detail][data-morph=""] [data-tracking-header] > :first-child { view-transition-name: sitter-portrait; }
+html[data-profile-shared] [data-request-detail][data-morph=""] [data-tracking-header] .relation-party:first-child > .relation-portrait { view-transition-name: sitter-portrait; }
 html[data-profile-shared] .animal-card[data-morph=""] .sitter-identity h2,
 html[data-profile-shared] [data-request-detail][data-morph=""] [data-tracking-header] h1 { view-transition-name: sitter-name; width: fit-content; }
 html[data-profile-shared]::view-transition-group(sitter-portrait) { border-radius: 16%; }
@@ -226,7 +269,7 @@ html[data-tab-motion=animal]::view-transition-new(animal-sheet) {
   to { transform: translateX(calc(-32% * var(--tab-dir, 1))); opacity: 0; }
 }
 @keyframes tab-slide-in {
-  from { transform: translateX(calc(32% * var(--tab-dir, 1))); opacity: 0; }
+  from { transform: translateX(calc(32% * var(--tab-dir, 1))); opacity: .001; }
 }
 /* The slide replaces the screen's own entrance and the views' fallback:
    switched off inline on the arriving element (Layout, SegmentPanel), not
@@ -273,7 +316,7 @@ html[data-welcome-motion]::view-transition-old(welcome-step-top),
 html[data-welcome-motion]::view-transition-old(welcome-step-actions) { animation-name: profile-page-out; }
 html[data-welcome-motion]::view-transition-new(welcome-header),
 html[data-welcome-motion]::view-transition-new(welcome-views),
-html[data-welcome-motion]::view-transition-new(welcome-bar) { animation-name: profile-page-in; }
+html[data-welcome-motion]::view-transition-new(welcome-bar) { animation-name: profile-page-in; animation-timing-function: linear; }
 
 /* Any other change of screen (ProfileRouter `screenMotion`): the same push.
    Two phases, so the leaving and arriving pages carry different names and
@@ -324,12 +367,12 @@ html[data-screen-motion]::view-transition-old(screen-top):only-child,
 html[data-screen-motion]::view-transition-old(screen-actions):only-child,
 html[data-screen-motion]::view-transition-old(screen-header):only-child,
 html[data-screen-motion]::view-transition-old(screen-bar):only-child,
-html[data-screen-motion]::view-transition-old(screen-views):only-child { animation-name: profile-page-out; }
+html[data-screen-motion]::view-transition-old(screen-views):only-child { animation-name: profile-page-out; animation-timing-function: linear; }
 html[data-screen-motion]::view-transition-new(screen-top):only-child,
 html[data-screen-motion]::view-transition-new(screen-actions):only-child,
 html[data-screen-motion]::view-transition-new(screen-header):only-child,
 html[data-screen-motion]::view-transition-new(screen-bar):only-child,
-html[data-screen-motion]::view-transition-new(screen-views):only-child { animation-name: profile-page-in; }
+html[data-screen-motion]::view-transition-new(screen-views):only-child { animation-name: profile-page-in; animation-timing-function: linear; }
 
 /* The entrance for a screen shown in the same tap as a save (ProfileRouter
    `enterMotion`): no picture of the screen left, so only the arrival moves.
@@ -343,7 +386,7 @@ html[data-screen-enter="from-screen"] .workspace-shell > header,
 html[data-screen-enter="from-screen"] .workspace-shell > .workspace-bar,
 html[data-screen-enter="from-screen"] .workspace-shell .workspace-tabs,
 html[data-screen-enter="from-shell"] .flow-screen > :is(.chrome-bar, .action-bar) {
-  animation: profile-page-in var(--navigation-duration) var(--ease-move) backwards;
+  animation: profile-page-in var(--navigation-duration) linear backwards;
 }
 html[data-screen-enter-from="left"] .workspace-shell .workspace-tabs ~ * { animation-name: screen-enter-left; }
 @keyframes screen-enter { from { transform: translateX(32%); opacity: 0; } }
@@ -385,4 +428,4 @@ html[data-space-motion]::view-transition-new(root) {
 html[data-space-motion]::view-transition-old(root) { animation-name: space-out; }
 html[data-space-motion]::view-transition-new(root) { animation-name: space-in; }
 @keyframes space-out { to { opacity: 0; } }
-@keyframes space-in { from { opacity: 0; } }
+@keyframes space-in { from { opacity: .001; } }

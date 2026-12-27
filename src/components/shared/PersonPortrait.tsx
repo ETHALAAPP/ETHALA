@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 
+import { arriving } from "@/lib/seen-images";
 import { cn } from "@/lib/utils";
 import { initialsOf, portraitTone } from "@/utils/format";
 import "./person-portrait.css";
@@ -29,7 +30,7 @@ export default function PersonPortrait({
 }) {
   const mark = shared ? "portrait" : undefined;
   if (photoUrl) {
-    return <img data-shared={mark} src={photoUrl} alt="" loading={lazy ? "lazy" : undefined} draggable={false} className={cn("rounded-full object-cover", className)} style={style} />;
+    return <img {...arriving(photoUrl, lazy)} data-shared={mark} src={photoUrl} alt="" draggable={false} className={cn("rounded-full object-cover", className)} style={style} />;
   }
   return (
     <span aria-hidden="true" data-shared={mark} data-tone={portraitTone(name)} className={cn("person-portrait", className)} style={style}>

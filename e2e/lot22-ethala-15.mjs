@@ -706,7 +706,8 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
     check("filters phone: a bottom sheet", box.b === 600 && box.l === 0 && box.r === box.page, JSON.stringify(box));
     check("filters phone 390×600: Reset and Show results stay in view", (await inView("Reset")) && (await inView(/^Show \d+ result/)));
     await page.keyboard.press("Escape");
-    await page.waitForTimeout(400);
+    /* Updated with the sheets that follow a finger: gone, not after a fixed wait. */
+    await page.waitForFunction(() => !document.querySelector("[role=dialog]"), null, { timeout: 1500 }).catch(() => {});
     check("filters phone: closing gives the focus back to the chip", await page.evaluate(() => document.activeElement?.getAttribute("aria-label") === "Filters"));
     await context.close();
   }

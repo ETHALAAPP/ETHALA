@@ -22,7 +22,8 @@ export default function SidePanel({
   open: boolean;
   title: string | undefined;
   closeLabel: string;
-  onClose: () => void;
+  /** Returns false when it asks something first instead of closing. */
+  onClose: () => unknown;
   tall?: boolean;
   /** False while the panel shows what stands there when nothing is open. */
   closable?: boolean;
@@ -49,7 +50,7 @@ export default function SidePanel({
     </aside>
   );
   return (
-    <Sheet open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
+    <Sheet open={open} onOpenChange={(next) => (next ? undefined : onClose()) as void}>
       <SheetContent ref={sheetRef} side="bottom" data-side-panel="" aria-describedby={undefined} data-flow={tall ? "" : undefined}
         closeLabel={closeLabel} className="max-h-[90dvh] overflow-y-auto bg-card pb-0"
         onCloseAutoFocus={(event) => { event.preventDefault(); onCloseFocus(); }} {...rest}>

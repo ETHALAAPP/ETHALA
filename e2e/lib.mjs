@@ -17,7 +17,7 @@ const require = createRequire(import.meta.url);
 /* Resolved with `require` so a globally installed Playwright (the one this
    environment ships with a matching browser) is found as well as a local
    one. */
-const { chromium } = require("playwright");
+const { chromium, webkit } = require("playwright");
 
 export const BASE = process.env.NIDZ_URL ?? "http://127.0.0.1:8080";
 
@@ -106,7 +106,9 @@ const results = [];
 export async function launch(options = {}) {
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
   /* One browser even when two checks open a page at the same moment. */
-  launching ??= chromium.launch({ ...(executablePath ? { executablePath } : {}), ...options });
+  /* `E2E_BROWSER=webkit`: Safari's engine, for what it draws in its own way
+     (not the iPhone itself, and no measure of its speed). */
+  launching ??= process.env.E2E_BROWSER === "webkit" ? webkit.launch() : chromium.launch({ ...(executablePath ? { executablePath } : {}), ...options });
   browser = await launching;
   return browser;
 }
@@ -246,6 +248,17 @@ export async function pickDates(scope, start, end = null) {
   await first.waitFor();
   if (!(await first.getAttribute("data-active"))) await first.click();
   await scope.locator("button[data-iso]").first().waitFor();
+  /* It unfolds and is brought into view: a press in the first 100 ms went down
+     on one day and came up on another. Nobody is that quick; wait as they do. */
+  await scope.locator("button[data-iso]").first().evaluate((el) => new Promise((ok) => {
+    let top = NaN, since = performance.now();
+    const look = () => {
+      const now = el.getBoundingClientRect().top;
+      if (Math.abs(now - top) > 0.5 || Number.isNaN(top)) { top = now; since = performance.now(); }
+      if (performance.now() - since > 150 || !el.isConnected) ok(); else requestAnimationFrame(look);
+    };
+    look();
+  }));
   /* A day pressed is a day kept: a press that is lost is said here, not three
      steps later by a button that stays closed. */
   const kept = async (which, iso) => {

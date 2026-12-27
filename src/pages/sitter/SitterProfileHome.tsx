@@ -45,6 +45,7 @@ import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
 import { formatDate, toISODate, today } from "@/utils/dates";
 import type { AppLocale } from "@/i18n";
+import { motionReduced } from "@/lib/motion";
 import SitterPreview from "./SitterPreview";
 
 /**
@@ -588,7 +589,11 @@ function restoreRow(): boolean {
   const row = document.querySelector<HTMLElement>(`[data-hub-row="${CSS.escape(id)}"]`);
   if (!row) return false;
   row.focus({ preventScroll: true });
-  row.scrollIntoView({ block: "nearest" });
+  /* In part on the screen, it slides the little that is missing: the page must
+     not jump as the panel leaves. Out of it, it is simply there. */
+  const { top, bottom } = row.getBoundingClientRect();
+  const near = bottom > 0 && top < window.innerHeight;
+  row.scrollIntoView({ block: "nearest", behavior: near && !motionReduced() ? "smooth" : "auto" });
   return true;
 }
 

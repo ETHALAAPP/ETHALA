@@ -15,6 +15,7 @@ import { useAction } from "@/hooks/use-action";
 import { useAppLocale } from "@/hooks/use-locale";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
+import { arriving } from "@/lib/seen-images";
 import { CareOption, CarePicker } from "./care";
 import { FileChip } from "./media";
 import { DualAvatar, timeOf, type Party, type Topic } from "./people";
@@ -172,7 +173,7 @@ export default function ConversationHub({
             <div className="hub-media">
               {media.photos.slice(0, 24).map(({ attachment }, i) => (
                 <button key={attachment.id} type="button" onClick={() => onOpenPhoto(attachment.id)} aria-label={t("messenger.photo.open", { index: i + 1, count: media.photos.length })}>
-                  {attachment.thumb && <img src={attachment.thumb} alt="" loading="lazy" draggable={false} />}
+                  {attachment.thumb && <img {...arriving(attachment.thumb, true)} src={attachment.thumb} alt="" draggable={false} />}
                 </button>
               ))}
             </div>

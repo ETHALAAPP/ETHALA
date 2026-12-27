@@ -20,6 +20,7 @@ import { useCardHover } from "@/hooks/use-card-hover";
 import { useEvent } from "@/hooks/use-event";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useIsWide } from "@/hooks/use-mobile";
+import { useSpatialGlide, type Pieces } from "@/hooks/use-spatial-glide";
 import { cn } from "@/lib/utils";
 import "@/components/explore/explore-row.css";
 import "./animal-stack.css";
@@ -127,14 +128,18 @@ const AnimalCard = memo(function AnimalCard({ pet, expanded, onToggle }: { pet: 
   );
 });
 
-function AnimalProfile({ pet, onRemoved, back, filling, onFilled }: {
+function AnimalProfile({ pet, onRemoved, back, filling, onFilled, swapped }: {
   pet: Pet; onRemoved: () => void; back?: () => void;
+  /** It takes another's place in the open panel; otherwise it arrives with
+      the panel, already there. */
+  swapped: boolean;
   /** Giving the missing answers one after the other. */
   filling: boolean; onFilled: () => void;
 }) {
   const { subtitle, fraction } = useAnimalInfo(pet);
+  const [fades] = useState(swapped);
   return (
-    <div className="animate-fade-in space-y-4 [overflow-wrap:anywhere]">
+    <div className={cn("space-y-4 [overflow-wrap:anywhere]", fades && "animate-fade-in")}>
       <div className="flex items-center gap-5 pe-9">
         <AnimalPicture species={pet.species} photoUrl={pet.photoUrl} className="size-portrait-head max-w-[40%] shrink-0 rounded-[16%] object-cover" sizes="168px" />
         <div className="min-w-0">
@@ -179,6 +184,9 @@ function freeze(source: HTMLElement | null, ghost: HTMLElement | null, done?: ()
   ghost.addEventListener("animationend", end);
 }
 
+/** What the panel's opening lays out again in the stack's column. */
+const PIECES: Pieces = { ".empty-state-art": "scale", ".empty-state-copy": "words", ".animal-add": "over" };
+
 export default function AnimalStack({ pets, children }: { pets: Pet[]; children?: React.ReactNode }) {
   const { t } = useTranslation();
   const wide = useIsWide();
@@ -190,6 +198,8 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
   const selected = pets.find(pet => pet.id === params.get("animal"));
   const creating = params.get("panel") === "add";
   const open = creating || !!selected;
+  const wasOpen = useRef(false);
+  useLayoutEffect(() => { wasOpen.current = open; });
   const profileOpen = !params.has("panel");
   // Keep the outgoing content mounted while the split runs backwards.
   const [last, setLast] = useState<URLSearchParams | null>(null);
@@ -237,6 +247,8 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
     addEventListener("resize", fit);
     return () => removeEventListener("resize", fit);
   }, [pets.length, open]);
+  /* After the stage has its size: the pieces go to where they really stand. */
+  useSpatialGlide(master, open, PIECES);
 
   /* Where the front card stands, for what sits beside the stack (the « + »,
      the bed and the bowls): the loop's own centre, copied onto the column
@@ -294,13 +306,13 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
       ?.focus({ preventScroll: true }));
   };
 
-  const askToExit = useRef<(() => void) | null>(null);
+  const askToExit = useRef<(() => unknown) | null>(null);
   const toggle = useEvent((id: string) => (profileOpen && id === selected?.id ? close() : select(id)));
   const requestClose = () => creating && askToExit.current ? askToExit.current() : close();
   const content = view === "add" ? <AnimalCreation closing={!creating} close={close} created={origin ? close : select}
     origin={origin} exitRef={askToExit} />
     : detail && query && view ? <AnimalCarePanel key={detail.id + intent} pet={detail} query={query} profile={() => select(detail.id)} />
-    : detail ? <AnimalProfile key={detail.id} pet={detail} onRemoved={removed} back={visit ? close : undefined}
+    : detail ? <AnimalProfile key={detail.id} pet={detail} onRemoved={removed} back={visit ? close : undefined} swapped={wasOpen.current}
       filling={query?.has("fill") ?? false} onFilled={() => select(detail.id)} /> : null;
   const title = view === "add" ? t("home.animals.add") : detail?.name;
   const closeLabel = view ? t("common.cancel") : t(visit ? "home.animals.backToRequest" : "home.animals.closeProfile");

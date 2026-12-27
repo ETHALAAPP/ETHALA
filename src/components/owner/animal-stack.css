@@ -1,4 +1,3 @@
-.animal-master { transition: filter var(--motion-reveal) ease; }
 /* Keep the keyboard cue on the current animal, not around the entire list. */
 .animal-master .sitter-list:focus-visible {
   outline: none;
@@ -32,7 +31,6 @@
 @keyframes animal-arrive {
   from { opacity: 0; transform: translateY(14px) scale(.98); }
 }
-.animal-workspace[data-creating] .animal-master { filter: blur(1.5px); }
 /* The explorer's one row, to the pixel: 4px, the row (44px), then 8px and the
    list's own 8px, so both stages start on the same line, and the optical
    centre (`opticalTop`) puts both stacks on one. */
@@ -57,6 +55,8 @@
     align-self: start;
   }
   .animal-workspace[data-open] .animal-master { transform: translateX(0); }
+  /* Beside the panel only: under a sheet, the scrim already blurs the page. */
+  .animal-workspace[data-creating] .animal-master { filter: blur(1.5px); }
 }
 .animal-card .sitter-portrait { border-radius: 16%; width: min(168px, 57%); }
 /* A request says more beside its animal: breed, age, place. */

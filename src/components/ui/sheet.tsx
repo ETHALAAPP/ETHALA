@@ -3,9 +3,22 @@ import { cva, type VariantProps } from "class-variance-authority"
 import * as React from "react"
 
 import { Xmark } from "@/components/icons/symbols";
+import { useBottomSheet } from "@/hooks/use-bottom-sheet";
 import { cn } from "@/lib/utils"
 
-const Sheet = SheetPrimitive.Root
+/** Whether it is open and how it is closed, for the sheet that is dragged:
+    Radix keeps both to itself. `onOpenChange` may return false: it did not
+    close, it asked something first. */
+const SheetState = React.createContext<{ open: boolean; dismiss: () => unknown }>({ open: false, dismiss: () => {} })
+
+function Sheet({ open = false, onOpenChange, ...props }: React.ComponentPropsWithoutRef<typeof SheetPrimitive.Root>) {
+  const state = React.useMemo(() => ({ open, dismiss: () => onOpenChange?.(false) as unknown }), [open, onOpenChange])
+  return (
+    <SheetState.Provider value={state}>
+      <SheetPrimitive.Root open={open} onOpenChange={onOpenChange} {...props} />
+    </SheetState.Provider>
+  )
+}
 
 const SheetTrigger = SheetPrimitive.Trigger
 
@@ -35,8 +48,6 @@ const sheetVariants = cva(
     variants: {
       side: {
         top: "inset-x-0 top-0 border-b data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top",
-        bottom:
-          "inset-x-0 bottom-0 rounded-t-3xl data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
         left: "inset-y-0 left-0 h-full w-3/4 border-r data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left sm:max-w-sm",
         right:
           "inset-y-0 right-0 h-full w-3/4  border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-sm",
@@ -49,17 +60,66 @@ const sheetVariants = cva(
 )
 
 interface SheetContentProps
-  extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>,
-  VariantProps<typeof sheetVariants> {
+  extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content> {
+  side?: VariantProps<typeof sheetVariants>["side"] | "bottom"
   /** Accessible name of the close button. Pass a translated string — the
       default is only a fallback for callers outside an i18n context. */
   closeLabel?: string
 }
 
+/** `end-4` (logical) rather than `right-4`: the close control must follow
+    the reading direction in Arabic. Sized to the ETHALA ~44px touch floor. */
+const SheetCloseButton = ({ label }: { label?: string }) => (
+  <SheetPrimitive.Close className="absolute end-4 top-4 inline-flex h-11 w-11 items-center justify-center rounded-full opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-[3px] disabled:pointer-events-none">
+    <Xmark className="h-4 w-4" />
+    <span className="sr-only">{label}</span>
+  </SheetPrimitive.Close>
+)
+
+/**
+ * A SHEET FROM THE BOTTOM EDGE. Its handle is real: a finger takes the sheet
+ * by it, or by anything in it that has nothing to scroll back, and it follows,
+ * turns back and leaves with the finger (`hooks/use-bottom-sheet`). The handle
+ * is only drawn for the eye: the close button and Escape say the same to a
+ * keyboard and a screen reader.
+ */
+const BottomSheet = React.forwardRef<
+  React.ElementRef<typeof SheetPrimitive.Content>,
+  Omit<SheetContentProps, "side">
+>(({ className, children, closeLabel, ...props }, ref) => {
+  const { open, dismiss } = React.useContext(SheetState)
+  const { mounted, attach, scrim } = useBottomSheet(open, dismiss)
+  const both = React.useCallback((node: HTMLDivElement | null) => {
+    attach(node)
+    if (typeof ref === "function") ref(node)
+    else if (ref) ref.current = node
+  }, [attach, ref])
+  if (!mounted) return null
+  return (
+    <SheetPortal forceMount>
+      <SheetPrimitive.Overlay ref={scrim} forceMount data-scrim="" className="screen-scrim fixed inset-0 z-50" />
+      <SheetPrimitive.Content
+        ref={both}
+        forceMount
+        data-sheet=""
+        className={cn("fixed inset-x-0 bottom-0 z-50 gap-4 rounded-t-3xl bg-card p-6 shadow-raised", className)}
+        {...props}
+      >
+        <span data-sheet-grip="" aria-hidden="true"><span /></span>
+        {children}
+        <SheetCloseButton label={closeLabel} />
+      </SheetPrimitive.Content>
+    </SheetPortal>
+  )
+})
+BottomSheet.displayName = "BottomSheet"
+
 const SheetContent = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Content>,
   SheetContentProps
->(({ side = "right", className, children, closeLabel, ...props }, ref) => (
+>(({ side = "right", className, children, closeLabel, ...props }, ref) => side === "bottom" ? (
+  <BottomSheet ref={ref} className={className} closeLabel={closeLabel} {...props}>{children}</BottomSheet>
+) : (
   <SheetPortal>
     <SheetOverlay />
     <SheetPrimitive.Content
@@ -68,12 +128,7 @@ const SheetContent = React.forwardRef<
       {...props}
     >
       {children}
-      {/* `end-4` (logical) rather than `right-4`: the close control must follow
-          the reading direction in Arabic. Sized to the ETHALA ~44px touch floor. */}
-      <SheetPrimitive.Close className="absolute end-4 top-4 inline-flex h-11 w-11 items-center justify-center rounded-full opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-[3px] disabled:pointer-events-none">
-        <Xmark className="h-4 w-4" />
-        <span className="sr-only">{closeLabel}</span>
-      </SheetPrimitive.Close>
+      <SheetCloseButton label={closeLabel} />
     </SheetPrimitive.Content>
   </SheetPortal>
 ))
