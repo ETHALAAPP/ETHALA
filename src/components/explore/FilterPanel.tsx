@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, ChevronDown, ScanSearch } from "lucide-react";
 
@@ -62,7 +62,7 @@ export function PlaceSection({
   const titleId = useId();
   /* The one option unfolded under its row; a second tap folds it back. */
   const [expanded, setExpanded] = useState<"near" | "map" | "manual" | null>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) setExpanded(null);
   }, [open]);
 
@@ -76,9 +76,11 @@ export function PlaceSection({
   /* Which map the « Choisir sur la carte » option shows: kept while it folds
      back, so its content does not change mid-animation. */
   const [beside, setBeside] = useState(false);
+  /* Layout effects, one after the other: the option unfolds and the map is
+     raised in the same frame, never one a few frames after the other. */
   const pick = useMapPick();
   const live = popover && expanded !== null;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!live || !visiblePickMap()) {
       setAside(false);
       return;
@@ -87,15 +89,15 @@ export function PlaceSection({
     setBeside(true);
     return stopMapPick;
   }, [live]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (live && !visiblePickMap()) setBeside(false);
   }, [live]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (aside && expanded === "map") startMapPick(value.point ?? null);
   }, [aside, expanded]); // eslint-disable-line react-hooks/exhaustive-deps
   const device = position.state.status === "found" ? position.state.point : null;
   const shownWilaya = value.wilaya ? wilayaPosition(value.wilaya) : null;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!aside) return;
     if (expanded === "near") showOnMap(device ? [device.lat, device.lng] : null, CHOICE_ZOOM.device, true);
     if (expanded === "manual") showOnMap(shownWilaya, CHOICE_ZOOM.wilaya, false);

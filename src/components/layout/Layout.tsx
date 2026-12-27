@@ -91,6 +91,9 @@ export default function Layout() {
     const deadline = performance.now() + 5000;
     let handle = 0;
     const focusHeading = () => {
+      /* A panel opened since (the bell, at its own address or while the screen
+         was loading) has the focus: taken from it, the panel would close. */
+      if (document.activeElement?.closest('[role="dialog"][data-state="open"]')) return;
       /* VISIBLE heading only: while the new screen's code loads, React keeps
          the previous screen mounted but hidden, and focusing its heading
          silently fails. */

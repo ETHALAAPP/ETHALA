@@ -2,7 +2,7 @@ import { Moon, Sun } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { ChipGroup } from "@/components/shared/Chip";
-import { setTheme, useTheme, useThemeChoice, type ThemeChoice } from "@/lib/theme";
+import { setTheme, toggleTheme, useTheme, useThemeChoice, type ThemeChoice } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 /* ---------------------------------------------------------------------------
@@ -25,7 +25,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       aria-checked={dark}
       aria-label={t("theme.dark")}
       title={t("theme.dark")}
-      onClick={(event) => setTheme(dark ? "light" : "dark", event.currentTarget)}
+      onClick={(event) => toggleTheme(event.currentTarget)}
       data-theme-toggle=""
       className={cn(
         "inline-flex size-11 shrink-0 items-center justify-center rounded-full text-foreground transition-[transform,background-color] duration-150 ease-out hover:bg-secondary active:scale-[0.94]",
@@ -49,7 +49,7 @@ export function ThemeSwitch({ className, iconClassName }: { className?: string; 
       role="switch"
       aria-checked={dark}
       aria-label={t("theme.dark")}
-      onClick={(event) => setTheme(dark ? "light" : "dark", event.currentTarget)}
+      onClick={(event) => toggleTheme(event.currentTarget)}
       data-theme-toggle=""
       className={cn(className, "w-full text-start")}
     >

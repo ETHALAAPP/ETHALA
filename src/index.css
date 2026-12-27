@@ -900,6 +900,12 @@
      page scrolls. */
   @media (min-width: 768px) {
     html:has(.workspace-shell > .app-header) { scrollbar-gutter: auto; }
+    /* A page that scrolls has a scrollbar, the next one has none: laid out in
+       what it leaves, the bar and the page under it moved by half of it at
+       each change of tab. The shell is as wide as the window, always; the
+       scrollbar covers its outer margin. (Physical: it is on the right in
+       Arabic too. The page clips what it covers, so nothing scrolls sideways.) */
+    .workspace-shell, .app-header { margin-right: calc(100% - 100vw); }
   }
   /* The current destination's underline: 3px, ends softly rounded, on the
      bar's bottom edge, sliding (never bouncing) between tabs. */
@@ -970,6 +976,10 @@
     transition: opacity var(--motion-panel) ease-out;
   }
   .notif-scrim[data-shown] { opacity: 1; }
+  /* « Filtres » under its own panel: its copy is drawn over the blur
+     (`SharpAnchor`), and shows the focus the button may still have. */
+  [data-filters-trigger][data-lifted] { opacity: 0; }
+  .sharp-anchor [data-focus] { box-shadow: 0 0 0 3px hsl(var(--ring)); }
   /* The map being picked on (« Choisir sur la carte »): the pins step back,
      the pointer says a tap places the point, and the mark lands softly. */
   /* While the map answers the « Filtres » panel (« Où rechercher ? »), what
@@ -977,28 +987,42 @@
      the place being chosen is on it. */
   .map-frame [data-pin-layer], .map-frame .map-me { transition: opacity var(--motion-panel) ease-out; }
   .map-frame[data-map-live] [data-pin-layer], .map-frame[data-map-live] .map-me { opacity: 0; pointer-events: none; }
-  /* Desktop: the map rises above the panel's blur and unblurs, on the bell
-     panel's own timing; it blurs again, faster, before going back under. */
-  .map-frame[data-map-lift] { z-index: 72; }
-  /* The map's column is sticky, so it is a layer of its own: it is the one
-     that rises (it holds nothing else visible on desktop). */
-  .explore-map-column:has(.map-frame[data-map-lift]) { z-index: 72; }
-  /* The blur is a pane of glass over the map that fades: the map itself is
-     never drawn through a filter. */
-  .map-frame[data-map-lift]::after {
+  /* Desktop: the map is raised above the panel's blur, and the blur leaves it
+     (`useMapLift`). What takes the blur's place is the same blur and the same
+     veil, so that the map changing layer cannot be seen: the pane is wider
+     than the map, whose outline was blurred into the page too, and covers all
+     it holds, its credit included. Under the panel, not over it: the panel
+     comes later in the page, on the same level. */
+  .explore-map-column[data-lift] { z-index: 71; }
+  @media (max-width: 1023.98px) { .explore-map-column[data-lift] { position: relative; } }
+  .explore-map-column[data-lift] .map-frame::after,
+  .explore-map-column[data-lift]::after {
     content: "";
     position: absolute;
     inset: 0;
-    border-radius: inherit;
+    z-index: 3;
     pointer-events: none;
-    -webkit-backdrop-filter: blur(10px) brightness(.9);
-    backdrop-filter: blur(10px) brightness(.9);
-    opacity: 0;
+    background-color: hsl(var(--shadow) / var(--veil-light));
+    transition: opacity var(--motion-panel) var(--ease-move);
   }
-  .map-frame[data-map-lift="on"]::after { animation: map-unblur var(--motion-sheet) var(--ease-move) backwards; }
-  .map-frame[data-map-lift="off"]::after { animation: map-reblur var(--motion-panel) var(--ease-move) forwards; }
-  @keyframes map-unblur { from { opacity: 1; } }
-  @keyframes map-reblur { to { opacity: 1; } }
+  .explore-map-column[data-lift]::after {
+    /* Inside the margins the map has around it: further down the page would
+       grow a scrollbar, further up the row of views would be blurred twice.
+       The top falls a multiple of 8 px below the scrim's: a blur is sampled
+       from the corner of its layer, and off that grid small text shifts. */
+    inset: -1.125rem -1.25rem -.75rem;
+    z-index: 4;
+    background: none;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .explore-map-column[data-lift="on"] .map-frame::after,
+  .explore-map-column[data-lift="on"]::after {
+    opacity: 0;
+    transition-duration: var(--motion-sheet);
+  }
+  /* Its place is kept: the map does not change size as it is raised. */
+  .explore-map-column[data-lift] [data-map-unplaced] { visibility: hidden; }
   .map-frame[data-picking] .maplibregl-canvas { cursor: crosshair; }
   .map-pick-mark { animation: map-pick-land var(--motion-reveal) var(--ease-move); }
   .map-pick-bar { animation: map-pick-bar-in var(--motion-panel) var(--ease-move); }
@@ -1009,7 +1033,8 @@
     from { opacity: 0; scale: .6; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .map-pick-mark, .map-pick-bar, .map-frame[data-map-lift]::after { animation: none; }
+    .map-pick-mark, .map-pick-bar { animation: none; }
+    .explore-map-column[data-lift]::after, .explore-map-column[data-lift] .map-frame::after { transition: none; }
   }
   .notif-frame {
     position: fixed;
@@ -1153,6 +1178,8 @@
       top: var(--header-height);
       width: auto;
       max-width: none;
+      margin-inline: 0;
+      margin-right: calc(100% - 100vw); /* As wide as the window, like the header. */
       height: 3.125rem;
       display: flex;
       justify-content: center;
@@ -1397,7 +1424,8 @@ html[data-performance="low"] :is(.screen-scrim, .notif-scrim, .chrome-bar, .chro
 html[data-performance="low"] .chrome-bar.app-header { background-color: hsl(var(--card)); }
 html[data-performance="low"] .screen-scrim { background-color: hsl(var(--shadow) / .55); }
 html[data-performance="low"] .notif-scrim { background-color: hsl(var(--shadow) / .4); }
-html[data-performance="low"] .map-frame[data-map-lift]::after { display: none; }
+html[data-performance="low"] .explore-map-column[data-lift]::after { display: none; }
+html[data-performance="low"] .explore-map-column[data-lift] .map-frame::after { background-color: hsl(var(--shadow) / .4); }
 html[data-performance="low"] .tilt-glow { display: none; }
 
 /* FLUID TEXT (`FluidText`): the words that leave stand over those that come,

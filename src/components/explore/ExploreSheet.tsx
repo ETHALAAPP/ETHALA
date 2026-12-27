@@ -7,15 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useLayoutGlide } from "@/hooks/use-layout-glide";
 import { useMediaQuery } from "@/hooks/use-mobile";
-import { motionReduced } from "@/lib/motion";
+import { useUnfold } from "@/hooks/use-unfold";
+import { EASE_MOVE, MOTION, motionReduced } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { findOnScreen } from "@/lib/on-screen";
 
-import { useMapPick } from "./map-pick";
+import { isMapPicking } from "./map-pick";
 import { PopoverPanel } from "./popover-panel";
-
-/** How long the popover takes to fold back into « Filtres » (index.css, `.notif-panel`). */
-const CLOSE_MS = 340;
 
 /**
  * The panel every explore screen uses (ETHALA 1.0 §4): « Filtres », for
@@ -124,49 +122,90 @@ function FilterSheet({ open, onOpenChange, title, description, children, ...acti
   );
 }
 
-type Placement = { below: number; hole: string; top: number; left: number; width: number; maxHeight: number; button: number; origin: [number, number]; rtl: boolean };
+type Placement = { below: number; top: number; left: number; width: number; maxHeight: number; button: number; origin: [number, number]; rtl: boolean };
 
-/** The blur leaves the « Filtres » button sharp: an even-odd pill-shaped hole
-    in the scrim (in the scrim's own coordinates — it starts at `below`). The
-    copy drawn above it (`SharpAnchor`) makes sure of it where a browser
-    blurs through the hole. The explorer's map, when it answers the panel,
-    rises above the scrim instead (`MapLibreMap`, `data-map-lift`). */
-function holeAround(r: DOMRect, below: number): string {
-  const x = r.left, y = r.top - below, w = r.width, h = r.height, rad = Math.min(h / 2, w / 2);
-  const pill =
-    `M${x + rad} ${y}H${x + w - rad}A${rad} ${rad} 0 0 1 ${x + w - rad} ${y + h}` +
-    `H${x + rad}A${rad} ${rad} 0 0 1 ${x + rad} ${y}Z`;
-  return `path(evenodd, "M-1 -1H100000V100000H-1Z ${pill}")`;
+/** Where a control stands at rest: under a press it is drawn a little smaller. */
+function restingBox(el: HTMLElement) {
+  const drawn = el.getBoundingClientRect();
+  const { width: w, height: h } = getComputedStyle(el);
+  const [width, height] = [parseFloat(w) || drawn.width, parseFloat(h) || drawn.height];
+  const [left, top] = [drawn.left + (drawn.width - width) / 2, drawn.top + (drawn.height - height) / 2];
+  return { left, top, width, height, right: left + width, bottom: top + height, scale: drawn.width / width };
 }
+
+/** The bell's pulse, by the same few pixels on a wider button. */
+const PULSE = "scale(1.05)";
 
 /**
  * The « Filtres » button, kept sharp above the blur: a copy of it drawn at its
  * exact place over the scrim (the real one sits in the sticky bar, whose own
- * layer the scrim covers). Decorative — the real button keeps the focus and
+ * layer the scrim covers). Decorative: the real button keeps the focus and
  * the name; a press on the copy is a press outside the panel, so it closes,
  * just as a second press on the button does.
+ *
+ * Meanwhile the real one is not drawn, or its blur would show around the
+ * copy. The scrim itself stays whole: with a hole cut around the button, the
+ * graphics card had to blur the entire screen through a mask, at every frame
+ * of the opening. The copy takes the press over where the button left it, and
+ * gives the panel out and takes it back as the bell does.
  */
-const SharpAnchor = forwardRef<HTMLDivElement, { place: Placement | null }>(function SharpAnchor({ place }, ref) {
+const SharpAnchor = forwardRef<HTMLDivElement, { place: Placement | null; shown: boolean }>(function SharpAnchor({ place, shown }, ref) {
   const holder = useRef<HTMLDivElement>(null);
+  const given = useRef(false);
   useLayoutEffect(() => {
     const box = holder.current;
     const button = anchorButton();
     if (!box || !button) return;
-    const r = button.getBoundingClientRect();
-    const copy = button.cloneNode(true) as HTMLElement;
-    copy.removeAttribute("data-filters-trigger");
-    copy.removeAttribute("id");
-    copy.removeAttribute("aria-controls");
-    copy.removeAttribute("aria-expanded");
+    const { scale } = restingBox(button);
+    const copy = button.cloneNode(false) as HTMLElement;
+    for (const name of ["data-filters-trigger", "data-lifted", "id", "aria-controls", "aria-expanded"]) copy.removeAttribute(name);
     copy.tabIndex = -1;
     copy.style.margin = "0";
-    copy.style.width = `${r.width}px`;
-    copy.style.height = `${r.height}px`;
-    Object.assign(box.style, { top: `${r.top}px`, left: `${r.left}px` });
+    /* « Afficher » closes the panel and changes the count of filters at once:
+       the copy, still standing, changes with the button. */
+    const dress = () => {
+      const r = restingBox(button);
+      copy.className = button.className;
+      copy.replaceChildren(...button.cloneNode(true).childNodes);
+      copy.style.width = `${r.width}px`;
+      copy.style.height = `${r.height}px`;
+      Object.assign(box.style, { top: `${r.top}px`, left: `${r.left}px` });
+    };
+    dress();
+    const changes = new MutationObserver(dress);
+    changes.observe(button, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["class"] });
     box.replaceChildren(copy);
+    if (!given.current && !motionReduced()) {
+      copy.animate(
+        [{ transform: `scale(${scale})`, easing: EASE_MOVE }, { transform: PULSE, offset: 0.4, easing: EASE_MOVE }, { transform: "none" }],
+        { duration: MOTION.panel },
+      );
+    }
+    given.current = true;
+    button.setAttribute("data-lifted", "");
+    const focus = () => copy.toggleAttribute("data-focus", button.matches(":focus-visible"));
+    focus();
+    button.addEventListener("focus", focus);
+    button.addEventListener("blur", focus);
+    return () => {
+      changes.disconnect();
+      button.removeAttribute("data-lifted");
+      button.removeEventListener("focus", focus);
+      button.removeEventListener("blur", focus);
+    };
   }, [place]);
+  const was = useRef(shown);
+  useLayoutEffect(() => {
+    const folding = was.current && !shown;
+    was.current = shown;
+    if (!folding || motionReduced()) return;
+    /* Both: the copy is gone before the pulse ends. */
+    for (const el of [anchorButton(), holder.current?.firstElementChild]) {
+      el?.animate([{ easing: EASE_MOVE }, { transform: PULSE, offset: 0.5, easing: EASE_MOVE }, {}], { duration: MOTION.panel, delay: MOTION.press });
+    }
+  }, [shown]);
   /* The portal hands each of its children a ref. */
-  return <div ref={ref}><div ref={holder} aria-hidden="true" className="fixed z-[71]" /></div>;
+  return <div ref={ref}><div ref={holder} aria-hidden="true" className="sharp-anchor fixed z-[71]" /></div>;
 });
 
 /** The « Filtres » button on screen — the popover's anchor. */
@@ -182,20 +221,15 @@ const anchorButton = () =>
  * its middle scrolls, so the two actions stay in reach.
  */
 function FilterPopover({ open, onOpenChange, title, description, children, ...actions }: Props) {
-  const [mounted, setMounted] = useState(false);
-  const [shown, setShown] = useState(false);
+  const { mounted, shown, attach, unfold, fold } = useUnfold();
   const [place, setPlace] = useState<Placement | null>(null);
-  const timer = useRef<number>();
   const content = useRef<HTMLDivElement>(null);
   useLayoutGlide(content);
 
-  const picking = useMapPick().active;
-  const pickingRef = useRef(picking);
-  pickingRef.current = picking;
   const measure = useCallback((): Placement | null => {
     const button = anchorButton();
     if (!button) return null;
-    const r = button.getBoundingClientRect();
+    const r = restingBox(button);
     const rtl = getComputedStyle(button).direction === "rtl";
     const vw = document.documentElement.clientWidth;
     const margin = 16;
@@ -206,7 +240,6 @@ function FilterPopover({ open, onOpenChange, title, description, children, ...ac
     const left = rtl ? edge : edge - width;
     return {
       below,
-      hole: holeAround(r, below),
       top,
       left,
       width,
@@ -217,20 +250,11 @@ function FilterPopover({ open, onOpenChange, title, description, children, ...ac
     };
   }, []);
 
-  /* Follows `open`: drawn closed first, then opened, so it grows out of the
-     button; closing folds it back before it is taken away. */
   useLayoutEffect(() => {
-    window.clearTimeout(timer.current);
-    if (open) {
-      setPlace(measure());
-      setMounted(true);
-      const frame = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
-      return () => cancelAnimationFrame(frame);
-    }
-    setShown(false);
-    timer.current = window.setTimeout(() => setMounted(false), motionReduced() ? 0 : CLOSE_MS);
-  }, [open, measure]);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+    if (!open) return fold();
+    setPlace(measure());
+    unfold();
+  }, [open, measure, unfold, fold]);
 
   useEffect(() => {
     if (!mounted) return;
@@ -262,9 +286,9 @@ function FilterPopover({ open, onOpenChange, title, description, children, ...ac
     <Dialog.Root modal={false} open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal forceMount>
         {/* The blur, under the header only. A press on it is a press outside. */}
-        <div aria-hidden="true" className="notif-scrim" style={{ top: place?.below ?? 0, clipPath: place?.hole }} data-shown={shown || undefined} />
-        <SharpAnchor place={place} />
-        <div className="notif-frame" style={style} data-shown={shown || undefined}>
+        <div aria-hidden="true" className="notif-scrim" style={{ top: place?.below ?? 0 }} data-shown={shown || undefined} />
+        <SharpAnchor place={place} shown={shown} />
+        <div ref={attach} className="notif-frame" style={style} data-shown={shown || undefined}>
           <Dialog.Content
             forceMount
             tabIndex={-1}
@@ -289,7 +313,7 @@ function FilterPopover({ open, onOpenChange, title, description, children, ...ac
               if (target?.closest("[data-filters-trigger]")) event.preventDefault();
               /* The map left sharp beside the panel is part of the choice: a
                  press there (placing the point, panning) is not a press outside. */
-              if (pickingRef.current && target?.closest(".map-frame[data-map-live]")) event.preventDefault();
+              if (isMapPicking() && target?.closest(".map-frame[data-map-live]")) event.preventDefault();
             }}
           >
             <div className="notif-content shrink-0 px-6 pb-2 pt-5">

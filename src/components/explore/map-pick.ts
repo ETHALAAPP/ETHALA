@@ -1,9 +1,11 @@
-import { useSyncExternalStore } from "react";
+import { useLayoutEffect, useSyncExternalStore, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 
 import { wilayaName } from "@/data/algeria";
 import { pointWilaya, preciseLocation, publicPoint } from "@/data/location";
 import { useAppLocale } from "@/hooks/use-locale";
+import { FOLD_MS } from "@/hooks/use-unfold";
+import { MOTION, motionReduced } from "@/lib/motion";
 import { isolate } from "@/utils/format";
 
 /**
@@ -48,6 +50,61 @@ const subscribe = (listener: () => void) => {
 };
 
 export const useMapPick = () => useSyncExternalStore(subscribe, () => state, () => state);
+/** For what only asks while answering a press. */
+export const isMapPicking = () => state.active;
+/** The map itself carries the choice (phones, narrow screens). */
+export const useMapHandoff = () => useSyncExternalStore(subscribe, () => state.active && state.handoff !== null, () => false);
+
+/**
+ * Desktop: the map answering the « Filtres » panel is raised above the blur,
+ * and the blur leaves it (`.explore-map-column[data-lift]`, index.css).
+ *
+ *   held   raised, under a pane that looks exactly like the blur it left:
+ *          nothing is seen to change. Never painted by itself, it is where
+ *          the pane's transition starts from;
+ *   on     the pane fades;
+ *   off    it comes back, and only then does the map go down again.
+ *
+ * Transitions, so a choice taken back half way turns round where it is; and
+ * attributes, so raising the map renders nothing.
+ */
+export function useMapLift(column: RefObject<HTMLElement>) {
+  useLayoutEffect(() => {
+    let timer = 0;
+    let frame = 0;
+    const lower = () => column.current?.removeAttribute("data-lift");
+    const follow = () => {
+      const el = column.current;
+      if (!el) return;
+      const up = state.active && !state.handoff;
+      if (!up && el.dataset.lift !== "on") return;
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      if (up) {
+        if (!el.dataset.lift) {
+          el.dataset.lift = "held";
+          void getComputedStyle(el, "::after").opacity;
+        }
+        el.dataset.lift = "on";
+        return;
+      }
+      /* Next frame: the panel has said by then whether it is leaving. The
+         blur then goes from the whole screen, and the map simply waits. */
+      frame = requestAnimationFrame(() => {
+        if (motionReduced()) return lower();
+        const stays = document.querySelector(".notif-scrim[data-shown]") !== null;
+        if (stays) el.dataset.lift = "off";
+        timer = window.setTimeout(lower, stays ? MOTION.panel + 40 : FOLD_MS);
+      });
+    };
+    const stop = subscribe(follow);
+    return () => {
+      stop();
+      window.clearTimeout(timer);
+      cancelAnimationFrame(frame);
+    };
+  }, [column]);
+}
 
 export const startMapPick = (point: Point | null, handoff: PickHandoff | null = null) =>
   set({ ...IDLE, active: true, point, handoff });

@@ -65,19 +65,6 @@ export default function MapLibreMap({ context, label, onFailure, explore, picker
      map (`map-pick.ts`): the pins step back and a tap places the point. */
   const pick = useMapPick();
   const picking = Boolean(explore) && pick.active;
-  /* Desktop: the map rises above the panel's blur while it answers the
-     panel, unblurring as the bell's panel opens; it blurs again before it
-     goes back under (unless the whole blur is leaving with the panel). */
-  const lifted = picking && !pick.handoff;
-  const [lift, setLift] = useState<"on" | "off" | null>(null);
-  useEffect(() => {
-    if (lifted) return setLift("on");
-    if (lift !== "on") return;
-    if (motionReduced() || !document.querySelector(".notif-scrim[data-shown]")) return setLift(null);
-    setLift("off");
-    const timer = window.setTimeout(() => setLift(null), 320);
-    return () => window.clearTimeout(timer);
-  }, [lifted]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!explore || !outer.current) return;
     return registerPickMap(outer.current);
@@ -180,7 +167,7 @@ export default function MapLibreMap({ context, label, onFailure, explore, picker
   const zoom = (step: 1 | -1) => map?.easeTo({ zoom: Math.round(map.getZoom()) + step, duration: motionReduced() ? 0 : 260 });
 
   return (
-    <div ref={outer} data-picking={(picking && pick.mode === "pick") || undefined} data-map-live={picking || undefined} data-map-lift={lift ?? undefined} className={cn("map-frame relative size-full", className)}>
+    <div ref={outer} data-picking={(picking && pick.mode === "pick") || undefined} data-map-live={picking || undefined} className={cn("map-frame relative size-full", className)}>
       <div ref={container} role="region" aria-label={label} className="size-full" />
       {picker && drawn && (
         <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 grid size-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-primary bg-card text-primary shadow-raised">

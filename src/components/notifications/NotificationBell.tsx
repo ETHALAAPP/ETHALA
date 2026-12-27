@@ -5,8 +5,10 @@ import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 
 import { Bell } from "@/components/icons/symbols";
+import { NOTIFICATIONS_PATH } from "@/data/navigation";
 import { notificationsFor } from "@/data/notifications";
 import type { Workspace } from "@/data/workspace";
+import { useUnfold } from "@/hooks/use-unfold";
 import { motionReduced } from "@/lib/motion";
 import {
   clearNotificationPanelRequest,
@@ -17,9 +19,6 @@ import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
 
 import NotificationList from "./NotificationList";
-
-/** How long the panel takes to fold back into the bell (index.css, `.notif-panel`). */
-const CLOSE_MS = 340;
 
 type Placement = {
   /** Where the header ends: the blur starts there, the panel just below. */
@@ -67,13 +66,11 @@ export default function NotificationBell({ workspace }: { workspace: Workspace }
   const trigger = useRef<HTMLButtonElement>(null);
   /* `mounted` keeps the panel drawn while it folds away; `shown` is the state
      the person asked for. */
-  const [mounted, setMounted] = useState(false);
-  const [shown, setShown] = useState(false);
+  const { mounted, shown, attach, unfold, fold } = useUnfold();
   const [place, setPlace] = useState<Placement | null>(null);
   /* The bell gives the panel out, and takes it back in: a small pulse as it
      leaves the bell, and as it arrives back. */
   const [pulse, setPulse] = useState<"out" | "in" | null>(null);
-  const timer = useRef<number>();
   /* A notification that arrives while the screen is open rings once (R24);
      the ones already waiting on arrival do not. */
   const [ring, setRing] = useState(false);
@@ -112,30 +109,23 @@ export default function NotificationBell({ workspace }: { workspace: Workspace }
   }, []);
 
   const open = useCallback(() => {
-    window.clearTimeout(timer.current);
     setPulse(motionReduced() ? null : "out");
     setPlace(measure());
-    setMounted(true);
-    /* Two frames: the closed shape is painted before the open one, so the
-       panel grows out of the bell instead of appearing. */
-    requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
-  }, [measure]);
+    unfold();
+  }, [measure, unfold]);
 
   const close = useCallback(() => {
-    setShown(false);
     setPulse(motionReduced() ? null : "in");
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setMounted(false), motionReduced() ? 0 : CLOSE_MS);
-  }, []);
+    fold();
+  }, [fold]);
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  /* The list's own address (`/notifications`) asks for it. */
+  /* The list's own address (`/notifications`) asks for it, then gives way to
+     the home. The panel opens there: a page that changes folds it away. */
   useEffect(() => {
-    if (!requested) return;
+    if (!requested || pathname === NOTIFICATIONS_PATH) return;
     clearNotificationPanelRequest();
     open();
-  }, [requested, open]);
+  }, [requested, pathname, open]);
 
   /* Following a row changes the page: the panel folds away behind it. */
   const at = useRef(pathname);
@@ -207,7 +197,7 @@ export default function NotificationBell({ workspace }: { workspace: Workspace }
           {/* The blur, under the header only. A press on it is a press
               outside: it closes. */}
           <div aria-hidden="true" className="notif-scrim" style={{ top: place?.below ?? 0 }} data-shown={shown || undefined} />
-          <div className="notif-frame" style={style} data-shown={shown || undefined}>
+          <div ref={attach} className="notif-frame" style={style} data-shown={shown || undefined}>
             <Dialog.Content
               forceMount
               aria-describedby={undefined}

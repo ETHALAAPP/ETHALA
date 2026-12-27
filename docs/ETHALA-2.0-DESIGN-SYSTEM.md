@@ -42,6 +42,10 @@ first paint.
 
 - The new theme opens in a circle from the exact point touched, on the live
   page: nothing typed, scrolled or opened is lost. Reduced motion swaps at once.
+- One opening at a time: a press during it turns the same circle round
+  (`src/lib/theme.ts`), and its animations are taken off when it ends. Left
+  attached, they bring the browser down at the next opening while words are
+  selected. `e2e/theme-rapid.mjs` presses at every pace.
 - Surfaces get lighter as they come forward: ground, card, raised control.
   Each space keeps its own hue, warm for the owner and sage for the pet-sitter.
 - `--art-ground` is the tile an animal's picture stands on, `--raised` a
@@ -214,6 +218,20 @@ working out the style of the whole page again, not React. What to respect:
   (`will-change: transform` on its frame). Otherwise Chrome can leave it
   unpainted on a touch screen while the page says it is there. Only a picture
   proves it: `e2e/panel-painted.mjs`.
+- **A panel that grows out of its button** goes through `useUnfold`
+  (`src/hooks/use-unfold.ts`): the bell and « Filtres » start in the frame of
+  the press, on the same times.
+- **Nothing is cut out of a blur.** A `clip-path` on a `backdrop-filter` makes
+  the whole screen go through a mask at each frame. What has to stay sharp is
+  drawn above it, and hidden underneath.
+- **What changes layer over a blur** (the map answering « Filtres »,
+  `useMapLift`) takes the same blur and the same veil with it, then loses
+  them: the same picture before and after. `e2e/panel-motion.mjs` compares.
+- **The bar is as wide as the window,** never as what a scrollbar leaves: it
+  would move from a page that scrolls to one that does not
+  (`e2e/header-still.mjs`).
+- **A screen that arrives** gives the focus to its heading (`Layout.tsx`), never
+  by taking it from a panel opened meanwhile: the panel would close.
 - **After a finger lifts,** the movement is known: it goes through `play`
   (`src/lib/flight.ts`), and whoever plays it can say where it is, so it can be
   caught.

@@ -17,7 +17,7 @@ import ExploreMap from "./ExploreMap";
 import type { MapPin, MapPinsConfig } from "./MapPins";
 import type { Bbox } from "./map-support";
 import MapPickBar from "./MapPickBar";
-import { useMapPick } from "./map-pick";
+import { useMapHandoff, useMapLift } from "./map-pick";
 import { useSitterLoop } from "./use-sitter-loop";
 import { groupByZone } from "./zones";
 
@@ -89,12 +89,13 @@ export default function Explorer<T extends { id: string }>({
   groupLabel: MapPinsConfig["groupLabel"];
 }) {
   const { t } = useTranslation();
-  const pick = useMapPick();
+  const handoff = useMapHandoff();
   const wide = useIsWide();
   const showList = wide || display === "list";
   const showMap = wide || display === "map";
   const barRef = useRef<HTMLDivElement>(null);
   const mapColumn = useMapColumn(showMap);
+  useMapLift(mapColumn);
   /* The phone's Liste ↔ Carte slides like every Segmented view: the arriving
      view comes from the side of the tab chosen (Carte sits after Liste, so it
      comes from the end; mirrored in Arabic). First draw: no movement. */
@@ -288,7 +289,7 @@ export default function Explorer<T extends { id: string }>({
                 map, in a row that is always there, so nothing moves. */}
             {!wide && !mapFailed && (
               <div className="flex min-h-11 items-center gap-2">
-                {pick.active && pick.handoff ? (
+                {handoff ? (
                   /* Choosing a point for « Filtres »: the pins are hidden, so
                      the hint gives way to the choice's own two answers. */
                   <MapPickBar />
@@ -315,7 +316,7 @@ export default function Explorer<T extends { id: string }>({
                 )}
               </div>
             )}
-            {unplaced > 0 && !mapFailed && !pick.active && <p className="text-center">{t("map.unplacedShort", { count: unplaced })}</p>}
+            {unplaced > 0 && !mapFailed && !handoff && <p data-map-unplaced="" className="text-center">{t("map.unplacedShort", { count: unplaced })}</p>}
           </div>
         </div>
       )}

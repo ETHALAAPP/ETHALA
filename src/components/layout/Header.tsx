@@ -95,7 +95,7 @@ export default function Header({
   const homeLink = home ? { ...tab(home), "aria-current": undefined } : { to: signedIn ? workspaceHome(state, workspace) : WELCOME_PATH };
 
   return (
-    <header className={cn(TOP_BAR, "app-header fixed inset-x-0")}>
+    <header className={cn(TOP_BAR, "app-header fixed inset-x-0 w-auto")}>
       <div className={cn(
         TOP_BAR_ROW,
         "justify-between md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
