@@ -1,5 +1,5 @@
 import {
-  Suspense, memo, startTransition, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState,
+  Suspense, memo, startTransition, useCallback, useContext, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState,
   type RefObject,
 } from "react";
 import { flushSync } from "react-dom";
@@ -9,7 +9,7 @@ import {
 
 import RouteLoading from "@/components/shared/RouteLoading";
 import { BackSlotContext } from "@/components/shared/top-bar";
-import { quietNavigation } from "@/lib/still-screen";
+import { quietWhile } from "@/lib/still-screen";
 import { RETURN, lastScroll } from "@/lib/view-memory";
 import { restingSearch, slotAddress, type DeckSlot } from "./deck-slots";
 import { handOver } from "./followers";
@@ -57,12 +57,26 @@ type PaneProps = {
 
 const Pane = memo(function Pane({ slot, location, beside, backSlot }: PaneProps) {
   const Page = DECK_PAGES[slot.path];
+  const box = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const waiting = beside !== null;
   const navigation = useContext(NavigationContext);
+  /* What everything in the page listens to. Landing gives it the router's own
+     entry, which is the same address under another key: the page is already
+     drawn for it, so what listens is told right after, a little at a time,
+     and not in the frame the page lands in. Waiting, it hears of nothing. */
   const type = useNavigationType();
-  const place = useMemo(() => ({ location, navigationType: type }), [location, type]);
-  const navigator = useMemo(() => (waiting ? quietNavigation(navigation) : navigation), [waiting, navigation]);
+  const heard = useRef(type);
+  if (!waiting) heard.current = type;
+  const navigationType = heard.current;
+  const asked = useMemo(() => ({ location, navigationType }), [location, navigationType]);
+  const told = useDeferredValue(asked);
+  const place = told.location.pathname === location.pathname && told.location.search === location.search && told.location.hash === location.hash ? told : asked;
+  /* One navigation for as long as the page lives: landing on it, or leaving
+     it, does not draw every link it holds again. */
+  const turn = useRef(waiting);
+  useLayoutEffect(() => { turn.current = waiting; }, [waiting]);
+  const navigator = useMemo(() => quietWhile(navigation, () => turn.current), [navigation]);
   const pane = useMemo(() => ({ beside: waiting ? slot.key : null }), [waiting, slot.key]);
 
   /* Waiting, it stands where it was left — and where it will be read. */
@@ -73,11 +87,24 @@ const Pane = memo(function Pane({ slot, location, beside, backSlot }: PaneProps)
   }, [waiting, address]); // eslint-disable-line react-hooks/exhaustive-deps -- the address is what the memory is kept by
   useLayoutEffect(stand, [stand]);
 
+  /* `inert` is inherited: said of a page, the browser works out every element
+     it holds again. A page laid out beside is born with it; the one just left
+     is off the screen already, and is told once nothing else is going on. */
+  const laid = useRef(false);
+  useLayoutEffect(() => {
+    const el = box.current!;
+    const first = !laid.current;
+    laid.current = true;
+    if (!waiting) el.inert = false;
+    else if (first) el.inert = true;
+    else return whenIdle(() => { el.inert = true; });
+  }, [waiting]);
+
   /* Laid out beside, or shown by a transition: no entrance of its own, then or later. */
   const [still] = useState(() => waiting || document.documentElement.matches("[data-profile-motion], [data-tab-motion], [data-welcome-motion], [data-space-motion]"));
 
   return (
-    <div className="deck-pane" data-pane={slot.key} data-beside={beside ?? undefined} {...{ inert: waiting ? "" : undefined }}>
+    <div ref={box} className="deck-pane" data-pane={slot.key} data-beside={beside ?? undefined}>
       <div ref={scroller} className="deck-scroll">
         <div className="page-in" style={still ? { animation: "none" } : undefined}>
           <PaneContext.Provider value={pane}>

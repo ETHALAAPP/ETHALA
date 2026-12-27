@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 
-import { attachWheelStack } from "@/lib/wheel-stack";
+import { keySamples, play } from "@/lib/flight";
+import { attachWheelStack, courseTime } from "@/lib/wheel-stack";
 import { scrolledBy } from "@/lib/on-screen";
 
 /* THE CARD STACK — every stacked card carousel (pet-sitters, animals, and any
@@ -38,23 +39,19 @@ const peekOf = (layers: number) => options.spread * reach(layers) + depthScale(l
    the front card. */
 const MOVING = { tilt: 9, maxTilt: 16, perspective: 1000, recede: 0.035 };
 
-/* Depth and occlusion (App Switcher-like). Every card surface stays fully
-   opaque; no card ever fades or crossfades. The stack is one 3D scene
-   (`transform-style: preserve-3d` on the list): each card stands at a depth
-   (translateZ) that falls with its distance to the front, so the browser
-   orders the layers by their geometry rather than by a switched z-index.
-   Halfway between two cards they would stand at the same depth: there the
-   pair tilts in opposite directions (the hand-over), so their planes cross
-   and the line where they meet sweeps across their overlap as the position
-   moves — the incoming card slides over the outgoing one progressively,
-   top to bottom or back, in either direction and at any speed, and the
-   outgoing card slips behind it. A shadow lifts the pair while they cross.
-   At rest (on a card) the hand-over is zero and depth alone, without
-   perspective, changes nothing on screen. */
-const HANDOVER = { reach: 0.4, tilt: 7, sweep: 0.18, lift: 0.5 };
+/* Which card lies on which. The stack is FLAT: cards are ordered by their
+   distance to the front and nothing else (`z-index`), so halfway between two
+   cards the one arriving is on top at once, whole — never cut along an edge
+   where two planes would cross. Around that moment the pair leans in opposite
+   directions and a shadow lifts it (the hand-over); at rest it is zero. */
+const HANDOVER = { reach: 0.4, tilt: 7, lift: 0.5 };
 const smooth = (x: number) => x * x * (3 - 2 * x);
 /** How far into the hand-over a pair is: 0 outside it, 1 halfway. */
 const handover = (f: number) => smooth(Math.max(0, 1 - Math.abs(f - 0.5) / HANDOVER.reach));
+
+/** More cards than this in one movement are drawn frame by frame instead: each
+    is a layer of its own, and a phone has room for only so many. */
+const MOST_IN_FLIGHT = 9;
 
 /** What the window leaves for a stage starting at `node`: down to the phone's
     navigation, or to the bottom edge. */
@@ -87,6 +84,11 @@ export function opticalTop(stage: HTMLElement, from: HTMLElement | null, height:
   return Math.min(lowest, Math.max(highest, ideal));
 }
 
+/** Every card of a stack is drawn behind the others until the stack says
+    which one is in front: told afterwards, all of them were styled twice as
+    the screen opened. (React 18 writes `inert` as is.) */
+export const BEHIND = { inert: "" } as Record<string, string>;
+
 export function useCardStack(
   ids: Set<string>,
   bar: RefObject<HTMLDivElement>,
@@ -113,59 +115,107 @@ export function useCardStack(
     const clampIndex = (i: number) => Math.max(0, Math.min(n - 1, i));
     let step = 1, shown = -1, fit = 1;
     let heights = cards.map(() => 0), tallest = 0;
-    let painted = new Set<number>(cards.keys());
     let drawnAt = Math.max(0, cards.findIndex(el => el.dataset.rowId === active.current));
-    let depth = 1;
+    /* The card the stack is going to; the one in front while it is held. */
+    let goal = drawnAt;
     const status = node.nextElementSibling;
-    const render = (pos: number, energy: number) => {
-      drawnAt = pos;
-      const pair = Math.floor(pos), crossing = handover(pos - pair);
-      const index = clampIndex(Math.round(pos));
-      const next = new Set<number>();
-      const from = Math.max(0, Math.floor(pos) - LAYERS - 1);
-      const to = Math.min(n - 1, Math.ceil(pos) + LAYERS + 1);
-      for (let i = from; i <= to; i++) {
-        const el = cards[i];
-        const d = i - pos, distance = Math.abs(d);
-        if (distance >= LAYERS + 0.5) continue;
-        next.add(i);
-        /* Placed by its outer edge, not its centre: a shorter card behind is
-           moved out by what it lacks, so every layer shows the same band
-           whatever the length of its text. */
-        const short = (tallest - heights[i]) * fit * depthScale(distance) / 2 * Math.min(1, distance);
-        const near = Math.min(1, distance);
-        const scale = fit * depthScale(distance) * (1 - energy * MOVING.recede * Math.min(1, distance + 0.4));
-        const inPair = i === pair || i === pair + 1;
-        const tilt = energy * Math.max(-MOVING.maxTilt, Math.min(MOVING.maxTilt, -d * MOVING.tilt))
-          + (inPair ? -Math.sign(d) * HANDOVER.tilt * crossing : 0);
-        const drum = Math.abs(tilt) > 0.01 ? ` perspective(${MOVING.perspective}px) rotateX(${tilt.toFixed(2)}deg)` : "";
-        /* translateZ comes first in the list, after the card's own
-           perspective: it orders the scene and is never drawn larger. */
-        const z = -depth * distance;
-        el.style.transform = `translate3d(0, calc(-50% + ${Math.sign(d) * (reach(distance) * step + short)}px), ${z ? z.toFixed(2) + "px" : 0})${drum} scale(${scale})`;
-        el.style.opacity = "1";
-        el.style.setProperty("--depth-veil", String(depthVeil(distance)));
-        el.style.setProperty("--stack-shade", String(edgeShade(distance)));
-        const lift = Math.max(energy * (1 - near), inPair ? HANDOVER.lift * crossing : 0);
-        el.style.setProperty("--stack-lift", lift ? String(lift) : "0");
-        el.style.zIndex = String(100 - Math.round(distance * 10));
-        el.style.visibility = "visible";
-      }
-      for (const i of painted) if (!next.has(i)) {
-        cards[i].style.visibility = "hidden";
-        /* Out of sight in the middle of the stack: left hanging below it, a
-           hidden card made the page scroll over nothing. */
-        cards[i].style.transform = "translateY(-50%) scale(.1)";
-      }
-      painted = next;
-      if (shown === index) return;
-      if (shown >= 0 && cards[shown].contains(document.activeElement)) node.focus({ preventScroll: true });
-      shown = index;
-      cards.forEach((el, i) => {
-        el.inert = i !== index;
-        el.toggleAttribute("data-current", i === index);
+
+    /* A card moves by its own transform; its veil and its lift are two empty
+       layers of it (`StackLayers`) whose opacity alone changes. Nothing is
+       written that did not change, and nothing inside a card — its words, its
+       picture, its buttons — is ever styled, laid out or painted again. */
+    const veils = cards.map(el => el.querySelector<HTMLElement>(":scope > .stack-veil"));
+    const lifts = cards.map(el => el.querySelector<HTMLElement>(":scope > .stack-lift"));
+    /* A card kept from the results before (a filter, a new list) can have been
+       left hidden at the back of them: it says so itself. */
+    const written = cards.map(el => ({ transform: "", opacity: "", veil: "", lift: "", order: "", on: el.style.visibility !== "hidden" }));
+
+    /** How card `i` is drawn when the stack is at `pos`. */
+    const place = (i: number, pos: number, energy: number) => {
+      const d = i - pos, distance = Math.abs(d), near = Math.min(1, distance);
+      const pair = Math.floor(pos), inPair = i === pair || i === pair + 1;
+      const crossing = inPair ? handover(pos - pair) : 0;
+      /* Placed by its outer edge, not its centre: a shorter card behind is
+         moved out by what it lacks, so every layer shows the same band
+         whatever the length of its text. */
+      const short = (tallest - heights[i]) * fit * depthScale(distance) / 2 * near;
+      const alpha = edgeShade(distance);
+      return {
+        y: Math.sign(d) * (reach(distance) * step + short),
+        scale: fit * depthScale(distance) * (1 - energy * MOVING.recede * Math.min(1, distance + 0.4)),
+        tilt: energy * Math.max(-MOVING.maxTilt, Math.min(MOVING.maxTilt, -d * MOVING.tilt)) - Math.sign(d) * HANDOVER.tilt * crossing,
+        /* Leaving the back of the stack, a card takes its shadow with it. The
+           veil gives back what the card's own fading would take from its
+           surface: that one still follows `depthVeil`. */
+        alpha,
+        veil: alpha > 0.001 ? Math.max(0, 1 - (1 - depthVeil(distance)) / alpha) : 1,
+        lift: Math.max(energy * (1 - near), HANDOVER.lift * crossing),
+      };
+    };
+    type Place = ReturnType<typeof place>;
+    const lean = (tilt: number) => ` perspective(${MOVING.perspective}px) rotateX(${tilt.toFixed(2)}deg)`;
+    const transformOf = ({ y, scale, tilt }: Place, always = false) =>
+      `translate3d(0, calc(-50% + ${y.toFixed(2)}px), 0)${always || Math.abs(tilt) > 0.01 ? lean(tilt) : ""} scale(${scale.toFixed(4)})`;
+    const alphaOf = (value: number) => String(Math.round(value * 1000) / 1000);
+
+    const reaches = (pos: number): [number, number] =>
+      [Math.max(0, Math.ceil(pos - LAYERS - 0.5)), Math.min(n - 1, Math.floor(pos + LAYERS + 0.5))];
+
+    const show = (i: number, on: boolean) => {
+      if (written[i].on === on) return;
+      written[i].on = on;
+      cards[i].style.visibility = on ? "visible" : "hidden";
+      /* Out of sight in the middle of the stack: left hanging below it, a
+         hidden card made the page scroll over nothing. */
+      if (!on) cards[i].style.transform = written[i].transform = "translateY(-50%) scale(.1)";
+    };
+    /** Nearest to the front, highest. */
+    const order = (pos: number) => {
+      const [from, to] = reaches(pos);
+      const byDistance = Array.from({ length: Math.max(0, to - from + 1) }, (_, k) => from + k)
+        .sort((a, b) => Math.abs(a - pos) - Math.abs(b - pos) || b - a);
+      byDistance.forEach((i, rank) => {
+        const z = String(100 - rank);
+        if (written[i].order !== z) cards[i].style.zIndex = written[i].order = z;
       });
+    };
+    /** The card that answers: the only one that can be pressed, and the one
+        announced. It changes once the stack is on its way to it and it is the
+        front one — not at every card a finger runs past. */
+    const front = (pos: number, held: boolean) => {
+      const index = clampIndex(Math.round(pos));
+      if (shown === index || held || (shown >= 0 && index !== goal)) return;
+      if (shown >= 0 && cards[shown].contains(document.activeElement)) node.focus({ preventScroll: true });
+      /* The cards are born inert (`BEHIND`): only what differs is written. */
+      if (shown < 0) cards.forEach((el, i) => { if (i !== index) { if (!el.inert) el.inert = true; el.removeAttribute("data-current"); } });
+      else {
+        cards[shown].inert = true;
+        cards[shown].removeAttribute("data-current");
+      }
+      cards[index].inert = false;
+      cards[index].setAttribute("data-current", "");
+      shown = index;
       if (status) status.textContent = `${cards[index].querySelector("h2")?.textContent}, ${index + 1} / ${n}`;
+    };
+
+    const render = (pos: number, energy: number, held = false) => {
+      drawnAt = pos;
+      const [from, to] = reaches(pos);
+      for (let i = 0; i < n; i++) {
+        if (i < from || i > to) {
+          show(i, false);
+          continue;
+        }
+        const at = place(i, pos, energy), last = written[i];
+        const transform = transformOf(at), opacity = alphaOf(at.alpha), veil = alphaOf(at.veil), lift = alphaOf(at.lift);
+        if (last.transform !== transform) cards[i].style.transform = last.transform = transform;
+        if (last.opacity !== opacity) cards[i].style.opacity = last.opacity = opacity;
+        if (veils[i] && last.veil !== veil) veils[i]!.style.opacity = last.veil = veil;
+        if (lifts[i] && last.lift !== lift) lifts[i]!.style.opacity = last.lift = lift;
+        show(i, true);
+      }
+      order(pos);
+      front(pos, held);
     };
     const measure = () => {
       heights = cards.map(el => el.offsetHeight);
@@ -186,11 +236,6 @@ export function useCardStack(
         spread = Math.max(.12, (room / card + .5 - depthScale(layers) / 2) / reach(layers));
       }
       step = Math.max(16, card * spread);
-      /* Depth per card: enough that, while the pair is tilted, the line where
-         their planes meet crosses their whole overlap within `sweep` of the
-         halfway point. */
-      const overlap = Math.max(24, card * depthScale(0.5) - 2 * reach(0.5) * step);
-      depth = Math.sin((HANDOVER.tilt * Math.PI) / 180) * overlap / (2 * HANDOVER.sweep);
       const above = layers ? card * (spread * reach(layers) + depthScale(layers) / 2 - .5) : 0;
       node.style.setProperty("--loop-center", `${Math.round(card / 2 + opticalTop(node, bar.current, height, card, Math.max(0, above)))}px`);
       engine?.redraw();
@@ -213,7 +258,53 @@ export function useCardStack(
       },
       start: drawnAt,
       render,
-      onTarget: index => { active.current = cards[index].dataset.rowId; },
+      /* The rest of the movement at once: every card it brings into view has
+         its own course, sampled closely enough that no edge is ever more than
+         a third of a pixel from where the engine puts it. */
+      fly: (course, start) => {
+        const [from] = reaches(Math.min(...course.pos)), [, to] = reaches(Math.max(...course.pos));
+        if (to - from >= MOST_IN_FLIGHT) return null;
+        const flying = Array.from({ length: to - from + 1 }, (_, k) => {
+          const i = from + k;
+          return { i, places: course.pos.map((pos, at) => place(i, pos, course.energy[at])) };
+        });
+        const half = Math.max(1, tallest) / 2;
+        const samples = keySamples(flying.flatMap(({ places }) => [
+          { values: places.map(p => p.y), within: 0.35 },
+          { values: places.map(p => p.scale), within: 0.35 / half },
+          { values: places.map(p => p.tilt), within: 0.12 },
+          { values: places.map(p => p.alpha), within: 0.012 },
+          { values: places.map(p => p.veil), within: 0.012 },
+          { values: places.map(p => p.lift), within: 0.015 },
+        ]), course.pos.length);
+        const end = course.pos.length - 1;
+        const parts = flying.flatMap(({ i, places }) => {
+          const frames = (draw: (p: Place) => Keyframe) => samples.map(at => ({ offset: at / end, ...draw(places[at]) }));
+          /* A layer that does not change is written once, not played. */
+          const layer = (key: "veil" | "lift", el: HTMLElement | null) => {
+            if (!el) return [];
+            if (places.some(p => Math.abs(p[key] - places[0][key]) > 0.004)) return [{ el, frames: frames(p => ({ opacity: alphaOf(p[key]) })) }];
+            el.style.opacity = written[i][key] = alphaOf(places[0][key]);
+            return [];
+          };
+          show(i, true);
+          return [
+            { el: cards[i], frames: frames(p => ({ transform: transformOf(p, true), opacity: alphaOf(p.alpha) })) },
+            ...layer("veil", veils[i]),
+            ...layer("lift", lifts[i]),
+          ];
+        });
+        return play(parts, courseTime(course) * 1000, start);
+      },
+      follow: pos => {
+        drawnAt = pos;
+        order(pos);
+        front(pos, false);
+      },
+      onTarget: index => {
+        goal = index;
+        active.current = cards[index].dataset.rowId;
+      },
       onSettle: (index, focus) => {
         active.current = cards[index].dataset.rowId;
         if (focus) cards[index].querySelector<HTMLButtonElement>("h2 button")?.focus({ preventScroll: true });
@@ -229,9 +320,9 @@ export function useCardStack(
        stack never gets here: the engine swallows that click.) */
     const click = (e: MouseEvent) => {
       if (e.target !== node || !e.detail || n < 2) return;
-      const front = clampIndex(Math.round(drawnAt));
+      const ahead = clampIndex(Math.round(drawnAt));
       /* The nearest layer first: the card showing on top at that point. */
-      const behind = [...painted].filter(i => i !== front)
+      const behind = cards.map((_, i) => i).filter(i => i !== ahead && written[i].on)
         .sort((a, b) => Math.abs(a - drawnAt) - Math.abs(b - drawnAt));
       const hit = behind.find(i => {
         const r = cards[i].getBoundingClientRect();

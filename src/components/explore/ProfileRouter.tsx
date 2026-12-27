@@ -3,8 +3,9 @@ import { flushSync } from "react-dom";
 import { Router } from "react-router-dom";
 import { createBrowserHistory, type Location } from "@remix-run/router";
 import { bookingOrigin } from "@/data/booking-animal";
-import { isConversationPath, splitPageKey } from "@/data/navigation";
+import { homeViewFrom, isConversationPath, splitPageKey } from "@/data/navigation";
 import { motionReduced } from "@/lib/motion";
+import { forget, tell } from "@/lib/moving-values";
 import { allOnScreen, findOnScreen, onScreen } from "@/lib/on-screen";
 import { routeSettled } from "@/lib/route-settled";
 import { restoreScroll, settleScroll } from "@/lib/scroll";
@@ -91,8 +92,7 @@ function profilePair(from: Location, to: Location) {
 // Limit the animated surface to the visible sheet, preserving document height.
 function mark(sheet: HTMLElement, edge: "from" | "to") {
   const main = sheet.closest("main")!;
-  const root = document.documentElement;
-  root.style.setProperty("--profile-" + edge, main.getBoundingClientRect().top + "px");
+  tell("picture", `--profile-${edge}`, main.getBoundingClientRect().top + "px");
   const { top, height } = sheet.getBoundingClientRect();
   let cropped = false;
   if (sheet.matches("[data-profile-id], [data-request-detail]") && height > innerHeight) {
@@ -120,6 +120,12 @@ function mark(sheet: HTMLElement, edge: "from" | "to") {
    bars: they stay live and fixed, their capsule sliding. */
 type TabMove = { kind: "page" | "animal" | "conversation"; dir: number } | { kind: "view"; from: DOMRect };
 
+/** One screen, the same view of it: Accueil opens on Mes animaux, whether or
+    not its address says so. */
+function sameView(from: Location, to: Location): boolean {
+  const view = (l: Location) => (l.pathname === "/" ? homeViewFrom(new URLSearchParams(l.search)) : viewIn(l.search));
+  return view(from) === view(to);
+}
 function tabMove(from: Location, to: Location): TabMove | null {
   if (from.pathname !== to.pathname) {
     const openingProfile = isConversationPath(from.pathname);
@@ -146,17 +152,15 @@ function tabMove(from: Location, to: Location): TabMove | null {
     const dir = Math.sign(target.getBoundingClientRect().left - current.getBoundingClientRect().left);
     return dir ? { kind: "page", dir } : null;
   }
-  const a = new URLSearchParams(from.search), b = new URLSearchParams(to.search);
-  if (a.get("view") === b.get("view") && a.get("tab") === b.get("tab")) return null;
+  if (sameView(from, to)) return null;
   const selected = [...document.querySelectorAll("main [role=tab][aria-selected=true]")].find(onScreen);
   return selected ? { kind: "view", from: selected.getBoundingClientRect() } : null;
 }
 /** Where the page stands on screen in one state, and which
     views bar stays out of the slide (profile-motion.css). */
 function markTab(edge: "from" | "to") {
-  const root = document.documentElement;
   const main = document.querySelector("main");
-  if (main) root.style.setProperty(`--tab-${edge}`, main.getBoundingClientRect().top + "px");
+  if (main) tell("picture", `--tab-${edge}`, main.getBoundingClientRect().top + "px");
   document.querySelectorAll("[data-tab-subnav]").forEach((el) => el.removeAttribute("data-tab-subnav"));
   [...document.querySelectorAll(".workspace-tabs")].find(onScreen)?.setAttribute("data-tab-subnav", "");
 }
@@ -193,6 +197,13 @@ function routeRoot(el: HTMLElement): HTMLElement {
   while (at.parentElement && at.parentElement !== document.body && at.parentElement.id !== "root") at = at.parentElement;
   return at;
 }
+/** Its own bars, told apart from its page (profile-motion.css). */
+function markFlow(screen: HTMLElement) {
+  screen.dataset.screenFlow = "";
+  const bar = (el: Element | null, name: string) => { if (el instanceof HTMLElement && el.tagName !== "MAIN") el.dataset.screenBar = name; };
+  bar(screen.firstElementChild, "top");
+  bar(screen.lastElementChild, "actions");
+}
 function standaloneScreen(): HTMLElement | null {
   const parent = [...document.querySelectorAll("main")].find(onScreen)?.parentElement;
   if (!parent || parent === document.body || parent.id === "root" || parent.classList.contains("workspace-shell")) return null;
@@ -212,7 +223,7 @@ function placeScreen(from: Location | null, to: Location, action: string) {
     return;
   }
   if (from.pathname === to.pathname) {
-    if (viewIn(from.search) !== viewIn(to.search)) restoreScroll(lastScroll(to));
+    if (!sameView(from, to)) restoreScroll(lastScroll(to));
     return;
   }
   if (sameScreen(from.pathname, to)) return;
@@ -279,14 +290,16 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
       running = undefined;
       delete root.dataset.profileMotion;
       delete root.dataset.profileShared;
+      delete root.dataset.profileRate;
       delete root.dataset.tabMotion;
       delete root.dataset.screenMotion;
-      document.querySelectorAll("[data-screen-flow], [data-screen-root]").forEach((el) => {
+      document.querySelectorAll("[data-screen-flow], [data-screen-root], [data-screen-bar]").forEach((el) => {
         el.removeAttribute("data-screen-flow");
         el.removeAttribute("data-screen-root");
+        el.removeAttribute("data-screen-bar");
       });
       document.dispatchEvent(new Event("profile-motion-end"));
-      for (const key of ["--profile-from", "--profile-to", "--tab-dir", "--tab-from", "--tab-to"]) root.style.removeProperty(key);
+      forget("picture");
       document.querySelectorAll("[data-tab-subnav]").forEach((el) => el.removeAttribute("data-tab-subnav"));
       document.querySelectorAll<HTMLElement>("[data-morph]").forEach(el => {
         delete el.dataset.morph;
@@ -313,8 +326,8 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
       const pushFrom = pushes();
 
       root.dataset.screenMotion = "out";
-      root.style.setProperty("--tab-dir", String((backward ? -1 : 1) * (root.dir === "rtl" ? -1 : 1)));
-      screenFrom?.setAttribute("data-screen-flow", "");
+      tell("picture", "--tab-dir", (backward ? -1 : 1) * (root.dir === "rtl" ? -1 : 1));
+      if (screenFrom) markFlow(screenFrom);
       // What surrounds the step (ground, decoration) fades over the new screen.
       if (screenFrom) routeRoot(screenFrom).setAttribute("data-screen-root", "");
       const transition = document.startViewTransition(async () => {
@@ -332,7 +345,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
         const ownEntrance = shellFrom && shellTo && !pushFrom && !pushes()
           && ![...document.querySelectorAll(".workspace-shell .workspace-tabs")].some(onScreen);
         if (ownEntrance || (!shellTo && !screenTo)) return transition.skipTransition();
-        screenTo?.setAttribute("data-screen-flow", "");
+        if (screenTo) markFlow(screenTo);
         root.dataset.screenMotion = "in";
         // The push is the arrival: the screen's own entrance would play twice.
         document.querySelectorAll<HTMLElement>(".page-in, .entry-stage > main, .welcome-paper > main")
@@ -361,11 +374,11 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
     const enterMotion = (from: Location, to: Location, backward: boolean) => {
       if (from.pathname === to.pathname || sameScreen(from.pathname, to)) return;
       root.dataset.screenEnter = inShell() ? "from-shell" : "from-screen";
-      root.style.setProperty("--enter-dir", String((backward ? -1 : 1) * (root.dir === "rtl" ? -1 : 1)));
+      root.dataset.screenEnterFrom = backward === (root.dir === "rtl") ? "right" : "left";
       window.clearTimeout(enterTimer);
       enterTimer = window.setTimeout(() => {
         delete root.dataset.screenEnter;
-        root.style.removeProperty("--enter-dir");
+        delete root.dataset.screenEnterFrom;
       }, 500);
     };
 
@@ -436,7 +449,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
       }
       if (move) {
         root.dataset.tabMotion = move.kind;
-        if (move.kind !== "view") root.style.setProperty("--tab-dir", String(move.dir));
+        if (move.kind !== "view") tell("picture", "--tab-dir", move.dir);
         markTab("from");
         const transition = document.startViewTransition(async () => {
           if (running?.transition !== transition) return;
@@ -457,7 +470,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
             const selected = [...document.querySelectorAll("main [role=tab][aria-selected=true]")].find(onScreen);
             const dir = selected ? Math.sign(selected.getBoundingClientRect().left - move.from.left) : 0;
             if (!dir) return transition.skipTransition();
-            root.style.setProperty("--tab-dir", String(dir));
+            tell("picture", "--tab-dir", dir);
           }
         });
         running = { transition, id: slideId, opening: reversible && move.dir < 0 };
@@ -490,6 +503,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
 
       root.dataset.profileMotion = pair.opening ? "expand" : "collapse";
       if ("shared" in pair) root.dataset.profileShared = "animal";
+      if ("rate" in pair) root.dataset.profileRate = "";
       mark(source, "from");
       const transition = document.startViewTransition(async () => {
         if (running?.transition !== transition) return;

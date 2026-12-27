@@ -1,5 +1,6 @@
 import SearchField from "@/components/shared/SearchField";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -708,16 +709,18 @@ function FirstWords({ model }: { model: ConversationModel }) {
   const write = (question: string) => {
     const typed = questions.includes(text.trim()) ? "" : text.trim();
     const next = typed.includes(question) ? typed : [typed, question].filter(Boolean).join(" ");
-    setText(next);
-    setError(undefined);
-    window.requestAnimationFrame(() => {
-      const field = fieldRef.current;
-      if (!field) return;
-      field.focus();
-      field.setSelectionRange(next.length, next.length);
-      field.style.height = "auto";
-      field.style.height = `${Math.min(field.scrollHeight, 160)}px`;
+    /* Written and taken to within the tap itself: a phone opens its keyboard
+       only then, and what is typed next cannot meet a cursor that moves. */
+    flushSync(() => {
+      setText(next);
+      setError(undefined);
     });
+    const field = fieldRef.current;
+    if (!field) return;
+    field.focus();
+    field.setSelectionRange(next.length, next.length);
+    field.style.height = "auto";
+    field.style.height = `${Math.min(field.scrollHeight, 160)}px`;
   };
   return (
     <div className="flex min-h-full flex-1 flex-col justify-end gap-3 py-4">

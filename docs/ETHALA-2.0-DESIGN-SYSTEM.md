@@ -194,6 +194,34 @@ chosen dates are teal, dates still waiting are Soft Amber.
 | 11 State kept | `view-memory.ts`, `useDraftField`. |
 | 13 Adaptive performance | `src/lib/performance.ts`: a device that cannot keep its own screen's rhythm loses blurs and halos, never the movements that explain. |
 
+## Fluidity
+
+Measured on a slowed processor: what made screens stutter was the browser
+working out the style of the whole page again, not React. What to respect:
+
+- **A value that changes every frame** is written on the element that reads it,
+  as `transform` or `opacity`. A custom property on a parent restyles every
+  descendant. One that has to stand on a parent is declared with `@property`
+  and `inherits: false` (`src/index.css`); a direct child that needs it says
+  `--x: inherit`.
+- **No `:has()` or `:not(… *)` that can match anything** for a passing state.
+  Put an attribute on the element concerned.
+- **`inert`** is given in the render, not flipped afterwards, and written only
+  where it changes.
+- **A blur or a shadow never grows.** It has its final strength from the start
+  and appears by `opacity`.
+- **What opens just above a blurred page** is one layer while it is open
+  (`will-change: transform` on its frame). Otherwise Chrome can leave it
+  unpainted on a touch screen while the page says it is there. Only a picture
+  proves it: `e2e/panel-painted.mjs`.
+- **After a finger lifts,** the movement is known: it goes through `play`
+  (`src/lib/flight.ts`), and whoever plays it can say where it is, so it can be
+  caught.
+- **Heavy work waits for the arrival.** `afterArrival` (`src/lib/after-arrival.ts`)
+  runs once the screen has landed: a new map is created there.
+- **An open menu or list** takes the press that closes it with `PressShield`,
+  never with `pointer-events: none` on the page.
+
 **Changing words.** A count or a title that changes in place uses `FluidText`:
 only the words that differ move.
 

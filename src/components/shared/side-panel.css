@@ -53,9 +53,7 @@
 [data-side-panel] { overflow-x: hidden; scroll-padding-block: 1rem 6rem; }
 
 /* Keep the trigger in its original slot while the picker opens over the form. */
-[data-panel-flow]:has([data-map-slot]) {
-  --map-motion: var(--motion-sheet) var(--ease-drawer);
-}
+[data-panel-flow] { --map-motion: var(--motion-sheet) var(--ease-drawer); }
 [data-map-slot] { position: relative; }
 [data-map-slot] > button {
   transition: translate var(--map-motion), border-color var(--motion-reveal) ease;
@@ -82,16 +80,19 @@
   [data-map-slot] > button, [data-map-slot] > #location-map { transition: none; }
 }
 .map-picker-body > :empty[role="status"] { display: none; }
-[data-panel-flow]:has([data-map-slot]) :is(.page-in > :not(:has([data-map-slot])), .sticky, [data-map-slot] ~ div),
-[data-panel-flow] form:has([data-map-slot]) :is([role="group"] > div:not([data-map-slot]), form > p) {
+/* `LocationMethods` names the panel (`data-map-host`) and what stands around the
+   slot (`data-map-path`). Asked of the page with `:has()`, the same question was
+   put again to every element, at every change anywhere in the app. */
+[data-map-host] :is(.page-in > :not([data-map-path]), .sticky, [data-map-slot] ~ div),
+[data-map-host] form[data-map-path] :is([role="group"] > div:not([data-map-slot]), form > p) {
   transition: opacity var(--motion-reveal) ease, visibility var(--motion-reveal);
 }
-[data-panel-flow]:has([data-map-slot="open"], .map-picker-body) > .page-in { overflow: visible; }
-[data-panel-flow]:has([data-map-slot="open"]) { height: 100%; display: grid; }
-[data-panel-flow]:has([data-map-slot="open"]) :is(.page-in > :not(:has([data-map-slot])), .sticky),
-[data-panel-flow] form:has([data-map-slot="open"]) > :not(:has([data-map-slot])),
-[data-panel-flow]:has([data-map-slot="open"]) [data-place-row],
-[data-panel-flow] [role="group"]:has(> [data-map-slot="open"]) > :not([data-map-slot]) {
+:is([data-map-host="open"], [data-map-host]:has(.map-picker-body)) > .page-in { overflow: visible; }
+[data-map-host="open"] { height: 100%; display: grid; }
+[data-map-host="open"] :is(.page-in > :not([data-map-path]), .sticky),
+[data-map-host="open"] form[data-map-path] > :not([data-map-path]),
+[data-map-host="open"] [data-place-row],
+[data-map-host] [role="group"][data-map-group="open"] > :not([data-map-slot]) {
   visibility: hidden;
   opacity: 0;
   pointer-events: none;

@@ -31,6 +31,8 @@ let closeOpen: (() => void) | null = null;
 export default function SwipeRow({ action, className, children }: { action: SwipeAction | null; className?: string; children: ReactNode }) {
   const row = useRef<HTMLDivElement>(null);
   const face = useRef<HTMLDivElement>(null);
+  const pane = useRef<HTMLButtonElement>(null);
+  const mark = useRef<HTMLSpanElement>(null);
   const drag = useRef<{ id: number; x: number; y: number; from: number; axis: "pending" | "x" | "y"; width: number; side: 1 | -1; last: number; at: number; speed: number } | null>(null);
   const offset = useRef(0);
   /* The click that ends a drag is not a tap on what is under it. */
@@ -41,13 +43,15 @@ export default function SwipeRow({ action, className, children }: { action: Swip
     const el = face.current, box = row.current;
     if (!el || !box) return;
     offset.current = to;
-    const side = getComputedStyle(box).direction === "rtl" ? 1 : -1;
+    /* Known from the finger's first touch: asked at every move, it had the
+       browser work the page out again in the middle of the gesture. */
+    const side = drag.current?.side ?? (getComputedStyle(box).direction === "rtl" ? 1 : -1);
     el.style.transition = settle && !motionReduced() ? `transform ${MOTION.panel}ms ${EASE_MOVE}` : "none";
     el.style.transform = to ? `translateX(${to * side}px)` : "";
     /* The pane is exactly as wide as what is uncovered; its picture grows
        with it until the action is within reach. */
-    box.style.setProperty("--uncovered", `${Math.max(0, to)}px`);
-    box.style.setProperty("--reach", String(Math.min(1, Math.max(0, to) / SWIPE_ROW.rest)));
+    pane.current?.style.setProperty("--uncovered", `${Math.max(0, to)}px`);
+    mark.current?.style.setProperty("--reach", String(Math.min(1, Math.max(0, to) / SWIPE_ROW.rest)));
     box.toggleAttribute("data-uncovered", to > 0);
     box.toggleAttribute("data-settling", settle);
   };
@@ -140,8 +144,8 @@ export default function SwipeRow({ action, className, children }: { action: Swip
         swallow.current = false;
       }}
     >
-      <button type="button" tabIndex={-1} aria-hidden="true" data-tone={action.tone ?? "primary"} className="swipe-pane" onClick={act}>
-        <span className="swipe-pane-mark">
+      <button ref={pane} type="button" tabIndex={-1} aria-hidden="true" data-tone={action.tone ?? "primary"} className="swipe-pane" onClick={act}>
+        <span ref={mark} className="swipe-pane-mark">
           <Icon className="size-5" />
           <span>{action.label}</span>
         </span>

@@ -24,7 +24,9 @@ for (const width of [1318, 390]) {
     await panel.waitFor();
     const motion = await page.evaluate(() => {
       const root = document.documentElement;
-      return [root.dataset.tabMotion, root.style.getPropertyValue("--tab-dir")];
+      /* Updated 2026-12-27: the direction is told to the picture itself
+         (`lib/moving-values.ts`), not to the whole document. */
+      return [root.dataset.tabMotion, getComputedStyle(root, "::view-transition").getPropertyValue("--tab-dir").trim()];
     });
     check(width+" horizontal slide from left", motion[0]==="animal" && motion[1]==="-1", JSON.stringify(motion));
     await page.waitForTimeout(550);

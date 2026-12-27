@@ -112,7 +112,7 @@ export default function Combobox({
       </PopoverTrigger>
       {/* Matched to the trigger's width so the list never opens narrower than
           the longest place name it contains. */}
-      <PopoverContent className="w-[--radix-popover-trigger-width] overflow-hidden p-0" align="start">
+      <PopoverContent shield className="w-[--radix-popover-trigger-width] overflow-hidden p-0" align="start">
         <Command
           filter={(candidate, search, keywords) => {
             const needle = fold(search);

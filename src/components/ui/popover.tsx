@@ -2,6 +2,7 @@ import * as React from "react"
 import * as PopoverPrimitive from "@radix-ui/react-popover"
 
 import { cn } from "@/lib/utils"
+import { PressShield } from "./press-shield"
 
 const Popover = PopoverPrimitive.Root
 
@@ -9,8 +10,13 @@ const PopoverTrigger = PopoverPrimitive.Trigger
 
 const PopoverContent = React.forwardRef<
   React.ElementRef<typeof PopoverPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>
->(({ className, align = "center", sideOffset = 4, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content> & {
+    /** For a modal popover: a press outside only closes it. */
+    shield?: boolean
+  }
+>(({ className, align = "center", sideOffset = 4, shield, ...props }, ref) => (
+  <>
+  {shield && <PopoverPrimitive.Portal><PressShield /></PopoverPrimitive.Portal>}
   <PopoverPrimitive.Portal>
     <PopoverPrimitive.Content
       ref={ref}
@@ -23,6 +29,7 @@ const PopoverContent = React.forwardRef<
       {...props}
     />
   </PopoverPrimitive.Portal>
+  </>
 ))
 PopoverContent.displayName = PopoverPrimitive.Content.displayName
 

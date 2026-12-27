@@ -129,6 +129,7 @@
    plus a gutter — the same reckoning as `--center-offset`), on the line of
    the front card's bottom. */
 .animal-master { --decor-w: min(34%, 13rem); }
+.animal-master > :is(.animal-decor, .animal-add) { --stack-center: inherit; --card-half: inherit; }
 .animal-master > .animal-decor.animal-decor {
   display: block;
   position: absolute;

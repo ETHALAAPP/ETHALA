@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 
 import { MeterContext, type Meter } from "@/hooks/use-step-motion";
+import { tell } from "@/lib/moving-values";
 
 export function ScreenMotion({ children }: { children: ReactNode }) {
   const location = useLocation();
@@ -11,7 +12,7 @@ export function ScreenMotion({ children }: { children: ReactNode }) {
 
   useLayoutEffect(() => {
     const back = index < previous.current || location.state?.backward;
-    document.documentElement.style.setProperty("--screen-direction", back ? "-1" : "1");
+    tell("arrival", "--screen-direction", back ? -1 : 1);
     previous.current = index;
     if (!document.querySelector("[data-step-fill]")) meter.current = null;
   }, [index, location]);

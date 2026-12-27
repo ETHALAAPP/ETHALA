@@ -58,7 +58,7 @@ const files = ["index.html", "vite.config.ts"];
   for (const f of readdirSync(dir)) {
     const p = join(dir, f);
     if (statSync(p).isDirectory()) walk(p);
-    else if (/\.(tsx?|css)$/.test(f) && !p.endsWith("lib/palette.ts")) files.push(p);
+    else if (/\.(tsx?|css)$/.test(f) && !p.replaceAll("\\", "/").endsWith("lib/palette.ts")) files.push(p);
   }
 })("src");
 const TW = "gray|slate|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose";

@@ -102,10 +102,11 @@ let browser;
 let launching;
 const results = [];
 
-export async function launch() {
+/** `options`: another browser for this file, asked for before its first page. */
+export async function launch(options = {}) {
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
   /* One browser even when two checks open a page at the same moment. */
-  launching ??= chromium.launch(executablePath ? { executablePath } : {});
+  launching ??= chromium.launch({ ...(executablePath ? { executablePath } : {}), ...options });
   browser = await launching;
   return browser;
 }

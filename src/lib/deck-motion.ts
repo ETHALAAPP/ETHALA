@@ -26,6 +26,8 @@ export const DECK = {
   landed: 0.5,
   /** A touch this close to landing finds the page landed (px). */
   nearly: 24,
+  /** The landing is plotted at this interval (ms). */
+  sample: 1000 / 120,
   /** How much of the pull the end of the deck gives. */
   give: 0.5,
 } as const;
@@ -74,6 +76,17 @@ export function settle(from: number, to: number, speed: number): Settle {
     const done = t > 0 && Math.abs(left) < DECK.landed;
     return { x: done ? to : to + left, done };
   };
+}
+
+/** A landing from its start to its place: one position every `DECK.sample`. */
+export function plot(path: Settle): number[] {
+  const course = [path(0).x];
+  for (let i = 1; i < 1000; i += 1) {
+    const { x, done } = path(i * DECK.sample);
+    course.push(x);
+    if (done) break;
+  }
+  return course;
 }
 
 /** The finger's speed as it lifts, from its last moments. */

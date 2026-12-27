@@ -1,7 +1,9 @@
-import { forwardRef } from "react";
+import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { CalendarDays, CircleSlash } from "lucide-react";
 
+import StackLayers from "@/components/explore/StackLayers";
+import { BEHIND } from "@/components/explore/use-sitter-loop";
 import Unbroken from "@/components/shared/Unbroken";
 import { Mappin, Pawprint } from "@/components/icons/symbols";
 import { CARE_ICON } from "@/components/icons/domain-icons";
@@ -32,7 +34,7 @@ const ON_VACCINATION_LINE = ["rabiesUnknown", "rabiesOverdue"];
  * service and dates where a sitter card carries its rates. The name selects
  * the card (and its pin on the map); « Voir la demande » opens it.
  */
-const PostSnapCard = forwardRef<HTMLLIElement, {
+const PostSnapCard = memo(function PostSnapCard({ entry, to, undeclared, proposal, selected, hot, onSelect, onHover, onLeave }: {
   entry: FeedEntry;
   to: string;
   /** No animal declared: nothing can be said to fit. */
@@ -44,7 +46,7 @@ const PostSnapCard = forwardRef<HTMLLIElement, {
   onHover: (id: string | null) => void;
   /** Before following « Voir la demande »: the feed keeps its card. */
   onLeave: (id: string) => void;
-}>(function PostSnapCard({ entry, to, undeclared, proposal, selected, hot, onSelect, onHover, onLeave }, ref) {
+}) {
   const { t } = useTranslation();
   const lng = useAppLocale();
   const { post, compat, outside } = entry;
@@ -56,7 +58,7 @@ const PostSnapCard = forwardRef<HTMLLIElement, {
 
   return (
     <li
-      ref={ref}
+      {...BEHIND}
       data-row-id={post.id}
       data-hot={hot ? "" : undefined}
       onClick={(e) => {
@@ -122,6 +124,7 @@ const PostSnapCard = forwardRef<HTMLLIElement, {
           </span>
         </div>
       </article>
+      <StackLayers />
     </li>
   );
 });

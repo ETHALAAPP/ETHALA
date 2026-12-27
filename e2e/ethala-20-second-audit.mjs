@@ -265,8 +265,9 @@ for (const viewport of [phone, desk]) {
     check("F4 the person is the first line of the list, marked as a draft", (await rows.count()) === 2 && (await text(rows.first())).includes("Karim B.") && (await text(rows.first())).includes(fr.messages.draft), await text(rows.first()));
   }
   check(`F4 ${viewport.width}: three questions`, (await chips.count()) === 3);
-  await chips.nth(0).click();
-  await page.waitForTimeout(150);
+  /* Added 2026-12-27: within the tap, or a phone's keyboard stays closed. */
+  const within = await chips.nth(0).evaluate((n) => { n.click(); const f = document.querySelector("#message-field"); return document.activeElement === f && f.value === n.innerText && f.selectionStart === f.value.length; });
+  check(`F4 ${viewport.width}: the field is written and ready within the tap`, within);
   const first = await chips.nth(0).innerText();
   check(`F4 ${viewport.width}: a tap writes it in the field and sends nothing`, (await field.inputValue()) === first && (await storedState(page)).conversations.length === 1 && (await field.evaluate((n) => n === document.activeElement)));
   await chips.nth(1).click();

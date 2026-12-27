@@ -1,8 +1,9 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode, type Ref } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { publicPoint, type Placed } from "@/data/location";
+import { useEvent } from "@/hooks/use-event";
 import type { useOwnPlace } from "@/hooks/use-own-place";
 import { positionError } from "@/hooks/use-device-position";
 import { useIsWide } from "@/hooks/use-mobile";
@@ -26,9 +27,10 @@ export type Described = Pick<MapPin, "name" | "place" | "label" | "species"> & {
   to: ComponentProps<typeof Link>["to"];
 };
 
-/** Everything a card needs to take part in the selection. */
+/** Everything a card needs to take part in the selection. The handlers never
+    change, so a card (`memo`) is drawn again only for what concerns it. A
+    card carries its id as `data-row-id`. */
 export type CardProps = {
-  ref: Ref<HTMLLIElement>;
   selected: boolean;
   hot: boolean;
   onSelect: (id: string) => void;
@@ -119,7 +121,6 @@ export default function Explorer<T extends { id: string }>({
   if (picked && !selected) setPicked(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
   const approach = useRef<string | null>(null);
-  const cards = useRef(new Map<string, HTMLLIElement>());
   const choose = (id: string | null) => {
     approach.current = id;
     setPicked(id);
@@ -127,29 +128,31 @@ export default function Explorer<T extends { id: string }>({
   /* Only a press on a card behind the front one chooses it; a card brought
      forward by scrolling leaves the map where it is. */
   const { list, align, active } = useSitterLoop(ids, barRef, showList, restored?.card ?? undefined, { onPick: choose });
+  const cardOf = useCallback((id: string | null) => id === null ? undefined
+    : Array.from(list.current?.children ?? []).find((el): el is HTMLElement => (el as HTMLElement).dataset.rowId === id), [list]);
   /* On a phone, a tap on a card shows it on the map: chosen, camera on it. */
-  const selectFromList = (id: string) => {
+  const selectFromList = useEvent((id: string) => {
     if (wide) return choose(selected === id ? null : id);
     choose(id);
     active.current = id;
     showDisplay("map");
-  };
-  const selectFromMap = (id: string | null) => {
+  });
+  const selectFromMap = useEvent((id: string | null) => {
     choose(id);
     if (!id) return;
     active.current = id;
-    const card = cards.current.get(id);
+    const card = cardOf(id);
     if (card) align(card);
-  };
+  });
 
   /* « Voir dans la liste »: the card is in front, and takes the focus. */
   const focusCard = useRef(false);
   useLayoutEffect(() => {
     if (!showList || !focusCard.current) return;
     focusCard.current = false;
-    const card = active.current ? cards.current.get(active.current) : null;
+    const card = cardOf(active.current ?? null);
     if (card) align(card, true);
-  }, [showList, align, active]);
+  }, [showList, align, active, cardOf]);
 
   /* ------------------------------------------------- leaving, returning */
   const view = useRef({ key: viewKey, selected });
@@ -168,10 +171,10 @@ export default function Explorer<T extends { id: string }>({
   }, [keep]);
   /* The card's own page: that card is the one to come back to. The front card
      moves, not the selection — reading a profile is not choosing it. */
-  const leave = (id: string) => {
+  const leave = useEvent((id: string) => {
     active.current = id;
     keep();
-  };
+  });
   /* From « no result » back to cards and the reverse: one rises in as the
      other goes. Never on arrival. */
   const wasEmpty = useRef(items.length === 0);
@@ -233,7 +236,6 @@ export default function Explorer<T extends { id: string }>({
               <>
                 <ul role="list" aria-label={bar.total} tabIndex={0} ref={list} className="sitter-list" {...entrance}>
                   {items.map((item) => renderCard(item, {
-                    ref: (node) => { if (node) cards.current.set(item.id, node); else cards.current.delete(item.id); },
                     selected: item.id === selected,
                     hot: item.id === hoverId,
                     onSelect: selectFromList,

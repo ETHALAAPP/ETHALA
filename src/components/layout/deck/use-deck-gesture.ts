@@ -1,9 +1,11 @@
 import { useEffect, type RefObject } from "react";
 
-import { landing, pageOffset, settle, speedometer, DECK, type Settle } from "@/lib/deck-motion";
+import { landing, pageOffset, plot, settle, speedometer, DECK } from "@/lib/deck-motion";
+import { keySamples, play, type Part } from "@/lib/flight";
 import { GESTURE, lockAxis } from "@/lib/gesture-axis";
 import { motionReduced } from "@/lib/motion";
-import { followersOf, type Follower, type Side, type Stage } from "./followers";
+import type { Flight } from "@/lib/wheel-stack";
+import { followersOf, release as releaseHold, type Drawn, type Follower, type Side, type Stage } from "./followers";
 
 /* ---------------------------------------------------------------------------
    THE FINGER ON THE DECK.
@@ -12,7 +14,10 @@ import { followersOf, type Follower, type Side, type Stage } from "./followers";
    horizontal, the current page and its neighbours follow it one pixel for
    one pixel, and stop, turn back or go on with it. Nothing is decided until
    it lifts; then a spring carries the page on from the finger's own speed,
-   and only once it has landed does the address change.
+   and only once it has landed does the address change. That spring is known
+   to its end the moment the finger lifts: it is played by the browser's
+   compositor (`lib/flight`), at the screen's own rate and whatever else the
+   page is doing, and it can still be caught where it is.
 
    A page at rest is part of the document and scrolls with the window. While
    it moves it is STAGED (`data-moving`, deck.css): fixed on the screen in a
@@ -71,24 +76,61 @@ export function useDeckGesture(deck: RefObject<HTMLElement>, control: RefObject<
     const scrollerOf = (pane: HTMLElement) => pane.firstElementChild as HTMLElement;
 
     let touch: { id: number; x: number; y: number; from: number; start: number; target: Element; claimed: boolean } | null = null;
-    let stage: (Stage & { follow: Follower; keys: Record<Side, string | null> }) | null = null;
+    let stage: (Stage & { follow: Follower[]; keys: Record<Side, string | null>; written: Map<HTMLElement, Drawn> }) | null = null;
     let x = 0;
     let speed = speedometer();
-    let release: { goal: -1 | 0 | 1; frame: number } | null = null;
+    /* Let go: where it is going, and the movement being played. Without a
+       `run`, it was caught, or is drawn frame by frame. */
+    let release: { goal: -1 | 0 | 1; frame: number; run: Flight | null; place: (ms: number) => number } | null = null;
     let swallow = -Infinity;
 
+    /** Everything that moves, with the current page `x` from its place. */
+    const drawnAt = (x: number, side: Side | 0): Drawn[] => {
+      const { pane, beside, width, follow } = stage!;
+      return [
+        { el: pane, transform: `translate3d(${x}px,0,0)` },
+        ...([-1, 1] as const).flatMap((s) => (beside[s] ? [{ el: beside[s]!.pane, transform: `translate3d(${x + s * width}px,0,0)` }] : [])),
+        ...follow.flatMap((f) => f.at(x, side)),
+      ];
+    };
+    const sideOf = (x: number) => (Math.sign(-x) || 0) as Side | 0;
     const draw = () => {
       if (!stage) return;
-      const { pane, beside, width } = stage;
-      pane.style.transform = `translate3d(${x}px,0,0)`;
-      for (const side of [-1, 1] as const) {
-        const next = beside[side];
-        if (next) next.pane.style.transform = `translate3d(${x + side * width}px,0,0)`;
+      for (const now of drawnAt(x, sideOf(x))) {
+        const last = stage.written.get(now.el);
+        if (now.transform !== undefined && last?.transform !== now.transform) now.el.style.transform = now.transform;
+        if (now.opacity !== undefined && last?.opacity !== now.opacity) now.el.style.opacity = now.opacity === 1 ? "" : String(now.opacity);
+        stage.written.set(now.el, now);
       }
-      stage.follow.at(x);
+    };
+    /** Take a movement being played back, where it is on the screen. */
+    const land = () => {
+      if (!release) return;
+      cancelAnimationFrame(release.frame);
+      const { run } = release;
+      if (!run) return;
+      x = release.place(run.elapsed() * 1000);
+      release.run = null;
+      draw();
+      run.stop();
+    };
+    /** Nothing of the gesture stays written. */
+    const clear = () => {
+      if (!stage) return;
+      release?.run?.stop();
+      stage.written.forEach((_, el) => {
+        el.style.transform = "";
+        el.style.opacity = "";
+      });
+      stage.follow.forEach((f) => f.holds.forEach(releaseHold));
+      stage = null;
+      release = null;
+      x = 0;
     };
 
-    /* From the document to the stage: the page keeps its place to the pixel. */
+    /* From the document to the stage: the page keeps its place to the pixel.
+       Everything is measured first, then written: the browser works the page
+       out once, not at each question. */
     const open = () => {
       const c = control.current!;
       c.ready();
@@ -100,60 +142,84 @@ export function useDeckGesture(deck: RefObject<HTMLElement>, control: RefObject<
         const el = page && paneOf(page.key);
         return el ? { pane: el, tab: page.tab, sameScreen: page.path === here.path } : null;
       };
-      const top = window.scrollY;
-      main.style.minHeight = `${main.offsetHeight}px`;
-      root.dataset.moving = "";
-      scrollerOf(pane).scrollTop = top;
+      const top = window.scrollY, height = main.offsetHeight;
       const drawn: Stage = { width: document.documentElement.clientWidth, pane, tab: here.tab, beside: { [-1]: beside(-1), 1: beside(1) } as Stage["beside"] };
       stage = {
         ...drawn,
         follow: followersOf(drawn),
         keys: { [-1]: c.order[at - 1]?.key ?? null, 1: c.order[at + 1]?.key ?? null } as Record<Side, string | null>,
+        written: new Map(),
       };
       x = 0;
+      main.style.minHeight = `${height}px`;
+      root.dataset.moving = "";
+      stage.follow.forEach((f) => f.holds.forEach((el) => { el.dataset.held = ""; }));
+      scrollerOf(pane).scrollTop = top;
     };
 
     /* And back: the page that landed is the document again. */
     const close = (goal: -1 | 0 | 1) => {
       if (!stage) return;
       if (release) cancelAnimationFrame(release.frame);
-      release = null;
       const landed = goal ? stage.beside[goal] : null;
+      /* Back where it was, perhaps before the landing had time to say so. */
+      if (!goal) ([-1, 1] as const).forEach((side) => stage!.beside[side]?.pane.toggleAttribute("inert", true));
       const page = landed?.pane ?? stage.pane;
       const key = goal ? stage.keys[goal] : null;
-      const panes = [stage.pane, stage.beside[-1]?.pane, stage.beside[1]?.pane];
       const top = scrollerOf(page).scrollTop;
       if (landed && key) {
         document.documentElement.dataset.deckMotion = "";
         control.current!.go(key);
         delete document.documentElement.dataset.deckMotion;
       }
-      stage.follow.stop();
-      stage = null;
-      x = 0;
+      clear();
       delete root.dataset.moving;
-      panes.forEach((el) => el?.style.removeProperty("transform"));
       main.style.minHeight = "";
       window.scrollTo({ top, behavior: "instant" });
     };
 
     const letGo = (goal: -1 | 0 | 1, pace: number) => {
       if (!stage) return;
-      /* What it goes to can be tapped before it has quite arrived. */
-      ([-1, 1] as const).forEach((side) => stage!.beside[side]?.pane.toggleAttribute("inert", side !== goal));
       const to = -goal * stage.width;
       if (motionReduced()) return close(goal);
-      const path: Settle = settle(x, to, pace);
-      let start: number | null = null;
+      const path = settle(x, to, pace);
+      const start = Number(document.timeline?.currentTime ?? performance.now());
+      const { run, duration } = fly(goal, path, start);
+      let drawn = 0;
       const step = (now: number) => {
-        start ??= now - 1000 / 120;
-        const place = path(now - start);
-        x = place.x;
-        draw();
-        if (place.done) return close(goal);
-        release!.frame = requestAnimationFrame(step);
+        if (!release) return;
+        /* What it goes to can be tapped before it has quite arrived. Told once
+           the landing is under way: the browser styles that whole page again
+           for it, and the finger that lifts must not wait. */
+        if (++drawn === 3) ([-1, 1] as const).forEach((side) => stage!.beside[side]?.pane.toggleAttribute("inert", side !== goal));
+        const at = run ? run.elapsed() * 1000 : now - start;
+        if (!run) {
+          x = path(at).x;
+          draw();
+        }
+        if (at >= duration) return close(goal);
+        release.frame = requestAnimationFrame(step);
       };
-      release = { goal, frame: requestAnimationFrame(step) };
+      release = { goal, run, place: (ms) => path(ms).x, frame: requestAnimationFrame(step) };
+    };
+
+    /** The whole landing at once, every part of it on one clock. */
+    const fly = (goal: -1 | 0 | 1, path: ReturnType<typeof settle>, start: number) => {
+      const course = plot(path);
+      const duration = (course.length - 1) * DECK.sample;
+      /* The page showing beside the current one, from here to the end. */
+      const side = goal || sideOf(x);
+      const samples = keySamples([{ values: course, within: 0.3 }], course.length);
+      const frames = samples.map((i) => ({ offset: i / (course.length - 1), drawn: drawnAt(course[i], side) }));
+      const parts = frames[0].drawn.flatMap(({ el }, k): Part[] => {
+        const key = ({ transform, opacity }: Drawn) => `${transform} ${opacity}`;
+        if (frames.every(({ drawn }) => key(drawn[k]) === key(frames[0].drawn[k]))) return [];
+        return [{ el, frames: frames.map(({ offset, drawn }) => {
+          const { transform, opacity } = drawn[k];
+          return { offset, ...(transform !== undefined && { transform: transform || "none" }), ...(opacity !== undefined && { opacity }) };
+        }) }];
+      });
+      return { run: play(parts, duration, start), duration };
     };
 
     const down = (e: PointerEvent) => {
@@ -170,9 +236,9 @@ export function useDeckGesture(deck: RefObject<HTMLElement>, control: RefObject<
         /* Caught on its way: almost there, it is there; else it stops under
            the finger, and goes on when the finger says nothing. */
         const { goal } = release;
+        land();
         if (Math.abs(-goal * stage.width - x) <= DECK.nearly) close(goal);
         else {
-          cancelAnimationFrame(release.frame);
           touch = { id: e.pointerId, x: e.clientX, y: e.clientY, from: x, start: -Infinity, target: e.target, claimed: false };
           speed = speedometer();
           return;
@@ -260,14 +326,8 @@ export function useDeckGesture(deck: RefObject<HTMLElement>, control: RefObject<
       touch = null;
       if (!stage) return;
       if (release) cancelAnimationFrame(release.frame);
-      release = null;
-      stage.follow.stop();
-      [stage.pane, stage.beside[-1]?.pane, stage.beside[1]?.pane].forEach((el) => {
-        el?.style.removeProperty("transform");
-        el?.toggleAttribute("inert", el.hasAttribute("data-beside"));
-      });
-      stage = null;
-      x = 0;
+      [stage.pane, stage.beside[-1]?.pane, stage.beside[1]?.pane].forEach((el) => el?.toggleAttribute("inert", el.hasAttribute("data-beside")));
+      clear();
       delete root.dataset.moving;
       main.style.minHeight = "";
     };

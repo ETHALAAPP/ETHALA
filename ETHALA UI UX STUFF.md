@@ -21,8 +21,9 @@ unchanged.
 | --- | --- |
 | Engine: physics and input, generic | `src/lib/wheel-stack.ts` (`attachWheelStack`, `planRelease`, `rubberBand`, `createWheelClassifier`, `WHEEL`) |
 | Card stack: draws the cards from the engine's position | `src/components/explore/use-sitter-loop.ts` (`useCardStack`, alias `useSitterLoop`) |
-| Lift shadow while moving | `src/components/explore/explore-row.css` (`.sitter-result::before`, `--stack-lift`) |
-| Tests | `tests/unit/wheel-stack.test.ts` |
+| Lift shadow and veil | `src/components/explore/StackLayers.tsx`, `explore-row.css` |
+| A release, played by the browser | `src/lib/flight.ts` (`play`, `keySamples`) |
+| Tests | `tests/unit/wheel-stack.test.ts`, `tests/unit/flight.test.ts` |
 
 A new stacked carousel calls `useCardStack(ids, barRef, visible, restoredId,
 { onPick })` and renders its cards in a `ul.sitter-list` of `li.sitter-result`
@@ -63,10 +64,14 @@ wheel listener for a card stack.
 - **Trackpad:**
   - continuous 1:1 tracking (through the same spacing curve) with the
     system's own inertia;
-  - after 90 ms with no event, the same magnetic landing (a throw's landing,
+  - after 150 ms with no event, the same magnetic landing (a throw's landing,
     never the one-card flick rule);
   - a burst with one small delta is treated entirely as a trackpad burst.
 - **Keyboard:** ↑ and ↓ move one card.
+- **Played ahead:** once the finger lifts, the whole landing is known
+  (`plotCourse`) and given to the browser as transform and opacity animations.
+  A busy page cannot make it stutter. A throw of more than three cards is still
+  drawn frame by frame.
 - **Interruptible:**
   - a press during momentum catches the stack where it is, and that press
     never becomes a click;
@@ -164,12 +169,20 @@ All constants are in `WHEEL` (`src/lib/wheel-stack.ts`) and `MOVING`
       notice) is layered above it and keeps its presses.
     - A card that moves out passes behind it.
 
-## Global pattern — Swipe between views (phone)
+## Global pattern — Swipe between neighbouring screens (phone and tablet)
 
-On a phone (< 768 px), a horizontal swipe on a screen's content moves to the neighbouring tab of its views bar (`.workspace-tabs`): Mes animaux ↔ Explorer, Reçues ↔ Envoyées ↔ Validées, Conversations ↔ Notifications — and any future screen that puts a `Segmented` in `.workspace-tabs`.
+A horizontal swipe moves to the neighbouring screen, and the page comes with
+the finger: the next one is already drawn beside the current one.
 
-- **One place:** `useSwipeViews` (`src/hooks/use-swipe-views.ts`), mounted once in `Layout`; the decision is `src/lib/swipe-views.ts` (unit-tested). No screen wires it itself.
-- **Same as a tap:** the swipe clicks the neighbouring tab, so the address (`?tab=` / `?view=`), the view memory and the slide are exactly a tap's.
-- **Content follows the finger:** finger moving left → the tab on the right. The neighbour is read from where the tabs sit on screen, so Arabic reverses it with no branch. At the first or last view nothing happens.
-- **Commits** past 18 % of the width (64 px minimum), or on a quick flick (≥ 32 px at ≥ 0.45 px/ms). Horizontal must win by 1.4× within the first 10 px, otherwise the gesture is a vertical scroll and is left alone. Listeners are passive: a swipe never blocks scrolling.
-- **Never claimed** on a map, a row that scrolls sideways, a field, a dialog, a slider, the views bar itself, anything marked `data-swipe-ignore`, or a touch starting within 20 px of the screen's side (the system's Back gesture). The card stacks only take vertical drags, so a swipe across them changes view.
+- **One place:** `src/components/layout/deck/`. `use-deck-gesture.ts` reads the
+  finger, `src/lib/deck-motion.ts` holds the constants (`DECK`, unit-tested).
+  No screen wires it itself.
+- **What moves:** the page, 1:1 under the finger. The header, the logo, Back and
+  the bottom bar never move; a views bar only travels when the next page has
+  another one (`followers.ts`).
+- **Commits** past 40 % of the width, or on a flick (0.3 px/ms). Past the last
+  page it gives less and less. It can be caught again before it lands.
+- **Never claimed** on a map, a row that scrolls sideways, a field, a dialog, a
+  slider, a views bar, anything marked `data-swipe-ignore`, or a touch starting
+  within 20 px of the screen's side (the system's Back). A card stack only takes
+  vertical drags, so a swipe across it changes page.

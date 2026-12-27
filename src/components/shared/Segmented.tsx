@@ -70,6 +70,9 @@ export default function Segmented<K extends string>({
   type Place = { x: number; width: number; lx: number; lw: number };
   const [indicator, setIndicator] = useState<(Place & { instant: boolean }) | null>(null);
   const placed = useRef<Place | null>(null);
+  /* What can move the mark: the words and the dots, not a new list that says
+     the same thing (callers write theirs in the render). */
+  const drawn = items.map((item) => `${item.key} ${item.label} ${item.count ? 1 : 0}`).join("|");
 
   useLayoutEffect(() => {
     const root = list.current;
@@ -100,7 +103,7 @@ export default function Segmented<K extends string>({
     const observer = new ResizeObserver(() => measure(true));
     observer.observe(root);
     return () => observer.disconnect();
-  }, [value, items]);
+  }, [value, drawn]);
 
   const move = (from: number, delta: number | "first" | "last") => {
     const index =

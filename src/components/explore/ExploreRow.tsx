@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+import { memo, type MouseEvent, type ReactNode } from "react";
 import PersonPortrait from "@/components/shared/PersonPortrait";
 import RatingStar from "@/components/shared/RatingStar";
 import { Mappin } from "@/components/icons/symbols";
@@ -18,10 +18,56 @@ import { useAppLocale } from "@/hooks/use-locale";
 
 import { FoodBadge, ServiceBadges } from "./SitterBadges";
 import { usePlaceLabel } from "./explore-format";
+import StackLayers from "./StackLayers";
+import { BEHIND } from "./use-sitter-loop";
 
+/** Opening the profile from its card: the parts the two share fly from one to
+    the other. Only what follows a link listens to the address, so the card
+    itself is not drawn again when it changes. */
+function useOpening(id: string, onLeave: (id: string) => void) {
+  const navigate = useNavigate();
+  const { key: resultsKey } = useLocation();
+  const open = (event: MouseEvent, link: HTMLElement, to: { pathname: string; search: string }, state?: Record<string, unknown>) => {
+    if (event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    const card = link.closest("article");
+    const portrait = card?.querySelector<HTMLElement>(".sitter-portrait");
+    const rate = card?.querySelector<HTMLElement>(".sitter-rate");
+    onLeave(id);
+    navigate(to, {
+      state: { resultsKey, ...state, portraitSize: portrait?.offsetWidth, rateWidth: rate?.offsetWidth, rateHeight: rate?.offsetHeight, rateLayout: rate && getComputedStyle(rate).flexDirection },
+    });
+  };
+  return { open, resultsKey };
+}
 
+function ProfileLink({ id, search, onLeave, children }: { id: string; search: string; onLeave: (id: string) => void; children: ReactNode }) {
+  const { open, resultsKey } = useOpening(id, onLeave);
+  const to = { pathname: `/sitters/${id}`, search };
+  return (
+    <Link state={{ resultsKey }} to={to} onClick={(event) => open(event, event.currentTarget, to)}
+      className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover active:bg-primary-pressed focus-visible:outline-offset-4 focus-visible:outline-ring">
+      {children}
+    </Link>
+  );
+}
 
-const ExploreRow = forwardRef<HTMLLIElement, {
+/** Same shared-element opening as « Voir le profil », landing on the booking step. */
+function Prices({ id, onLeave, children }: { id: string; onLeave: (id: string) => void; children: ReactNode }) {
+  const { open } = useOpening(id, onLeave);
+  return (
+    <div className="sitter-prices cursor-default" onClickCapture={(event) => {
+      const link = (event.target as HTMLElement).closest<HTMLAnchorElement>("a.sitter-rate");
+      if (!link) return;
+      const { pathname, search } = new URL(link.href);
+      open(event, link, { pathname, search }, { fromRate: true });
+    }}>
+      {children}
+    </div>
+  );
+}
+
+const ExploreRow = memo(function ExploreRow({ result, care, reasons, search, selected, hot, onSelect, onHover, onLeave }: {
   result: SearchResult;
   care: CareType | null;
   reasons: MatchReason[];
@@ -32,12 +78,10 @@ const ExploreRow = forwardRef<HTMLLIElement, {
   onHover: (id: string | null) => void;
   /** Before following « Voir le profil »: the Explorer keeps its view. */
   onLeave: (id: string) => void;
-}>(function ExploreRow({ result, care, reasons, search, selected, hot, onSelect, onHover, onLeave }, ref) {
+}) {
   const { t } = useTranslation();
   const lng = useAppLocale();
   const placeOf = usePlaceLabel("card");
-  const navigate = useNavigate();
-  const { key: resultsKey } = useLocation();
   const { sitter, compat } = result;
   const { state } = useDemo();
   const summary = summarise(sitterReviews(state, sitter.id));
@@ -47,7 +91,7 @@ const ExploreRow = forwardRef<HTMLLIElement, {
 
   return (
     <li
-      ref={ref}
+      {...BEHIND}
       data-row-id={sitter.id}
       data-hot={hot ? "" : undefined}
       onClick={(e) => {
@@ -89,43 +133,20 @@ const ExploreRow = forwardRef<HTMLLIElement, {
                 <span className="text-caption text-muted-foreground">({t("reviews.count", {count: summary?.count ?? 0})})</span>
               </div>
             </div>
-            <Link state={{ resultsKey }} to={{ pathname: `/sitters/${sitter.id}`, search }} onClick={event => {
-                if (event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-                event.preventDefault();
-                const card = event.currentTarget.closest("article");
-                const portrait = card?.querySelector<HTMLElement>(".sitter-portrait");
-                const rate = card?.querySelector<HTMLElement>(".sitter-rate");
-                onLeave(sitter.id);
-                navigate({ pathname: `/sitters/${sitter.id}`, search }, {
-                  state: { resultsKey, portraitSize: portrait?.offsetWidth, rateWidth: rate?.offsetWidth, rateHeight: rate?.offsetHeight, rateLayout: rate && getComputedStyle(rate).flexDirection },
-                });
-              }}
-              className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover active:bg-primary-pressed focus-visible:outline-offset-4 focus-visible:outline-ring">
+            <ProfileLink id={sitter.id} search={search} onLeave={onLeave}>
               {t("search.card.viewProfile")}<span className="sr-only"> — {sitter.publicName}</span>
-            </Link>
+            </ProfileLink>
           </div>
           {unknown && <p className="mt-2 text-sm font-semibold">{unknown}</p>}
           <MatchReasonList className="mt-2" reasons={reasons} />
           {favorite?.feedback}
         </div>
-        <div className="sitter-prices cursor-default" onClickCapture={event => {
-            // Same shared-element opening as « Voir le profil », landing on the booking step.
-            const link = (event.target as HTMLElement).closest<HTMLAnchorElement>("a.sitter-rate");
-            if (!link || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-            event.preventDefault();
-            const card = link.closest("article");
-            const portrait = card?.querySelector<HTMLElement>(".sitter-portrait");
-            const rate = card?.querySelector<HTMLElement>(".sitter-rate");
-            const url = new URL(link.href);
-            onLeave(sitter.id);
-            navigate({ pathname: url.pathname, search: url.search }, {
-              state: { resultsKey, fromRate: true, portraitSize: portrait?.offsetWidth, rateWidth: rate?.offsetWidth, rateHeight: rate?.offsetHeight, rateLayout: rate && getComputedStyle(rate).flexDirection },
-            });
-          }}>
+        <Prices id={sitter.id} onLeave={onLeave}>
           <ServiceBadges sitter={sitter} care={care} search={search} />
-        </div>
+        </Prices>
         {favorite && <FavoriteButton favorite={favorite} />}
       </article>
+      <StackLayers />
     </li>
   );
 });

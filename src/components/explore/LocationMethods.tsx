@@ -31,6 +31,11 @@ export default function LocationMethods({ value, open, onToggle, panels, expandM
        une demande · rex »), and the map takes everything below it. Measured
        from the slot's resting place, so a transform never skews the numbers. */
     const header = panel.firstElementChild as HTMLElement | null;
+    /* What the open map leaves in place: the panel, and what holds the slot. */
+    const path: HTMLElement[] = [];
+    for (let el = slot.parentElement; el && el !== panel; el = el.parentElement) path.push(el);
+    path.forEach((el) => { el.dataset.mapPath = ""; });
+    panel.dataset.mapHost = open === "map" ? "open" : "closed";
     const measure = () => {
       const bounds = panel.getBoundingClientRect();
       const target = (header ? header.getBoundingClientRect().bottom : bounds.top) + 12;
@@ -43,10 +48,14 @@ export default function LocationMethods({ value, open, onToggle, panels, expandM
     observer.observe(panel);
     if (header) observer.observe(header);
     if (slot.parentElement) observer.observe(slot.parentElement);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      delete panel.dataset.mapHost;
+      path.forEach((el) => { delete el.dataset.mapPath; });
+    };
   }, [open, expandMap]);
   return (
-    <div role="group" aria-label={t("needFlow.location.methodLabel")} className="grid gap-2">
+    <div role="group" aria-label={t("needFlow.location.methodLabel")} data-map-group={expandMap && open === "map" ? "open" : undefined} className="grid gap-2">
       {([
         { value: "gps", label: t("locationPicker.gps"), icon: LocateFixed },
         { value: "map", label: t("locationPicker.map"), icon: MapIcon },

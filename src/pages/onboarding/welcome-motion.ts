@@ -19,6 +19,7 @@
    ------------------------------------------------------------------------ */
 
 import { motionReduced } from "@/lib/motion";
+import { forget, tell } from "@/lib/moving-values";
 import { routeSettled } from "@/lib/route-settled";
 
 /**
@@ -42,11 +43,11 @@ export function welcomeTransition(destination: string, finish: () => boolean) {
   flow.setAttribute("data-welcome-flow", "");
   root.dataset.welcomeMotion = "";
   /* Forward: the new page comes from the inline end, mirrored in Arabic. */
-  root.style.setProperty("--tab-dir", root.dir === "rtl" ? "-1" : "1");
+  tell("picture", "--tab-dir", root.dir === "rtl" ? -1 : 1);
 
   const clear = () => {
     delete root.dataset.welcomeMotion;
-    root.style.removeProperty("--tab-dir");
+    forget("picture");
     flow.removeAttribute("data-welcome-flow");
   };
   const transition = document.startViewTransition(async () => {

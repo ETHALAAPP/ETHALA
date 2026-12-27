@@ -1,21 +1,23 @@
+import StackLayers from "@/components/explore/StackLayers";
 import { ProgressiveImage } from "@/components/shared/ProgressiveImage";
 import { PREVIEW } from "@/assets/previews";
 import { BirthdayCake, Magnifyingglass, Megaphone, Pawprint } from "@/components/icons/symbols";
 import { AnimalCarePanel } from "./AnimalCarePanel";
 import AnimalCreation from "./AnimalCreation";
 import PetSheet from "./PetSheet";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { bookingOrigin, carePath, isAnimalVisit } from "@/data/booking-animal";
 import { Dna, Plus } from "lucide-react";
-import { opticalTop, roomBelow, useSitterLoop } from "@/components/explore/use-sitter-loop";
+import { BEHIND, opticalTop, roomBelow, useSitterLoop } from "@/components/explore/use-sitter-loop";
 import AnimalPicture from "@/components/illustrations/AnimalPicture";
 import { ageText, categoryText } from "@/components/request/pet-facts";
 import { Button } from "@/components/ui/button";
 import SidePanel from "@/components/shared/SidePanel";
 import { answeredCount, kindLabel, needsAnswered, type Pet } from "@/data/pets";
 import { useCardHover } from "@/hooks/use-card-hover";
+import { useEvent } from "@/hooks/use-event";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useIsWide } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
@@ -55,14 +57,15 @@ function Progress({ pet, className, children }: { pet: Pet; className?: string; 
   );
 }
 
-function AnimalCard({ pet, expanded, toggle }: { pet: Pet; expanded: boolean; toggle: () => void }) {
+const AnimalCard = memo(function AnimalCard({ pet, expanded, onToggle }: { pet: Pet; expanded: boolean; onToggle: (id: string) => void }) {
   const { t } = useTranslation();
   const { subtitle, description, fraction } = useAnimalInfo(pet);
   const [hot, setHot] = useState(false);
   const hover = useCardHover(() => setHot(false));
+  const toggle = () => onToggle(pet.id);
 
   return (
-    <li data-row-id={pet.id} className="sitter-result card-tilt cursor-pointer"
+    <li {...BEHIND} data-row-id={pet.id} className="sitter-result card-tilt cursor-pointer"
       data-hot={hot ? "" : undefined}
       onPointerEnter={event => event.pointerType === "mouse" && setHot(true)}
       onFocus={() => setHot(true)}
@@ -119,9 +122,10 @@ function AnimalCard({ pet, expanded, toggle }: { pet: Pet; expanded: boolean; to
           </Button>
         </div>
       </article>
+      <StackLayers />
     </li>
   );
-}
+});
 
 function AnimalProfile({ pet, onRemoved, back, filling, onFilled }: {
   pet: Pet; onRemoved: () => void; back?: () => void;
@@ -291,6 +295,7 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
   };
 
   const askToExit = useRef<(() => void) | null>(null);
+  const toggle = useEvent((id: string) => (profileOpen && id === selected?.id ? close() : select(id)));
   const requestClose = () => creating && askToExit.current ? askToExit.current() : close();
   const content = view === "add" ? <AnimalCreation closing={!creating} close={close} created={origin ? close : select}
     origin={origin} exitRef={askToExit} />
@@ -328,7 +333,7 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
           <ProgressiveImage preview={PREVIEW.bowls} src={petBowls} alt="" width={700} height={561} draggable={false} decoding="async" className="animal-decor" data-side="end" />
           <ul role="list" tabIndex={0} ref={list} aria-label={t("home.views.animals")} className="sitter-list">
             {pets.map(pet => <AnimalCard key={pet.id} pet={pet} expanded={profileOpen && pet === selected}
-              toggle={() => (profileOpen && pet === selected ? close() : select(pet.id))} />)}
+              onToggle={toggle} />)}
           </ul>
           <span className="sr-only" aria-live="polite" aria-atomic="true" />
         </>}

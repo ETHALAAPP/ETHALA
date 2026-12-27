@@ -131,6 +131,10 @@ function create(host: HTMLElement, context: string, view: Opening, attributionLa
   return instance;
 }
 
+/** Whether `context` would be given a map that is already alive. */
+export const mapKept = (context: string) =>
+  live >= MAX_MAPS ? parked.length > 0 : parked.some((instance) => instance.context === context);
+
 /**
  * The map for `context`, already in `host`. `view` is where it opens; without
  * one it opens where the context was left. Throws when WebGL refuses.

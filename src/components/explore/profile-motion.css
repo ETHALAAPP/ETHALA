@@ -108,7 +108,7 @@ html[data-profile-shared] .animal-card[data-morph=""] .sitter-identity h2,
 html[data-profile-shared] [data-request-detail][data-morph=""] [data-tracking-header] h1 { view-transition-name: sitter-name; width: fit-content; }
 html[data-profile-shared]::view-transition-group(sitter-portrait) { border-radius: 16%; }
 /* A rate pill growing into the request panel: the panel's card shape. */
-html:has([data-morph="rate"])::view-transition-group(sitter-sheet) {
+html[data-profile-rate]::view-transition-group(sitter-sheet) {
   border-radius: var(--corner-sheet);
   background: hsl(var(--card));
 }
@@ -243,12 +243,12 @@ html[data-tab-motion=animal]::view-transition-new(animal-sheet) {
 html[data-welcome-motion] { view-transition-name: none; }
 html[data-welcome-motion] [data-welcome-flow] { view-transition-name: welcome-ground; }
 html[data-welcome-motion] [data-welcome-flow] > main { view-transition-name: welcome-step; }
-html[data-welcome-motion] [data-welcome-flow] > :not(main):first-child { view-transition-name: welcome-step-top; }
-html[data-welcome-motion] [data-welcome-flow] > :not(main):last-child { view-transition-name: welcome-step-actions; }
+html[data-welcome-motion] [data-welcome-flow] > .chrome-bar { view-transition-name: welcome-step-top; }
+html[data-welcome-motion] [data-welcome-flow] > .action-bar { view-transition-name: welcome-step-actions; }
 html[data-welcome-motion] .workspace-shell > main { view-transition-name: welcome-page; }
 html[data-welcome-motion] .workspace-shell > header { view-transition-name: welcome-header; }
 html[data-welcome-motion] .workspace-shell > .workspace-bar { view-transition-name: welcome-bar; }
-html[data-welcome-motion] .workspace-shell .workspace-tabs:not([data-beside] *) { view-transition-name: welcome-views; }
+html[data-welcome-motion] .workspace-shell .workspace-tabs { view-transition-name: welcome-views; }
 html[data-welcome-motion]::view-transition { pointer-events: none; }
 html[data-welcome-motion]::view-transition-group(*) { animation: none; }
 html[data-welcome-motion]::view-transition-old(*),
@@ -291,11 +291,13 @@ html[data-screen-motion="in"] .workspace-shell > main,
 html[data-screen-motion="in"] [data-screen-flow] > main { view-transition-name: screen-page-in; }
 /* A step's back/progress bar and its action bar: one name in both phases,
    so from one step to the next they stay in place like the shell's bars. */
-html[data-screen-motion] [data-screen-flow] > :not(main):first-child { view-transition-name: screen-top; }
-html[data-screen-motion] [data-screen-flow] > :not(main):last-child { view-transition-name: screen-actions; }
+html[data-screen-motion] [data-screen-bar="top"] { view-transition-name: screen-top; }
+html[data-screen-motion] [data-screen-bar="actions"] { view-transition-name: screen-actions; }
 html[data-screen-motion] .workspace-shell > header { view-transition-name: screen-header; }
 html[data-screen-motion] .workspace-shell > .workspace-bar { view-transition-name: screen-bar; }
-html[data-screen-motion] .workspace-shell .workspace-tabs:not([data-beside] *) { view-transition-name: screen-views; }
+html[data-screen-motion] .workspace-shell .workspace-tabs { view-transition-name: screen-views; }
+/* A page waiting beside this one is in no picture. */
+html:is([data-screen-motion], [data-welcome-motion]) .deck-pane[data-beside] .workspace-tabs { view-transition-name: none; }
 html[data-screen-motion]::view-transition { pointer-events: none; }
 html[data-screen-motion]::view-transition-group(*) {
   animation-duration: var(--navigation-duration);
@@ -340,12 +342,12 @@ html[data-screen-enter] .workspace-shell .workspace-tabs ~ * {
 html[data-screen-enter="from-screen"] .workspace-shell > header,
 html[data-screen-enter="from-screen"] .workspace-shell > .workspace-bar,
 html[data-screen-enter="from-screen"] .workspace-shell .workspace-tabs,
-html[data-screen-enter="from-shell"] .has-pinned-action:has(> main) > :not(main) {
+html[data-screen-enter="from-shell"] .flow-screen > :is(.chrome-bar, .action-bar) {
   animation: profile-page-in var(--navigation-duration) var(--ease-move) backwards;
 }
-@keyframes screen-enter {
-  from { transform: translateX(calc(32% * var(--enter-dir, 1))); opacity: 0; }
-}
+html[data-screen-enter-from="left"] .workspace-shell .workspace-tabs ~ * { animation-name: screen-enter-left; }
+@keyframes screen-enter { from { transform: translateX(32%); opacity: 0; } }
+@keyframes screen-enter-left { from { transform: translateX(-32%); opacity: 0; } }
 
 /* ---------- The space switch: one theme crossfade (hooks/use-workspace.ts).
    The whole page is one picture each side — ground, cards, bars, words — so

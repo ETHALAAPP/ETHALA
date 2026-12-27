@@ -26,6 +26,7 @@ import {
   normalizeCriteria,
   parseCriteria,
   partitionReasons,
+  type MatchReason,
   type SearchCriteria,
   type SearchResult,
 } from "@/data/criteria";
@@ -58,6 +59,7 @@ const ANY = "any";
 const NO_IDS: string[] = [];
 type Item = SearchResult & { id: string };
 const placed = (item: Item) => item.sitter;
+const NO_REASONS: MatchReason[] = [];
 
 /**
  * THE OWNER'S EXPLORER — what « Explorer les pet-sitters » on Accueil, the
@@ -304,7 +306,7 @@ export default function OwnerExplore({
         openLabel={t("map.openProfile")}
         groupLabel={(count, places) => t("map.group", { who: t("explore.count", { count }), places })}
         renderCard={(r, card) => (
-          <ExploreRow key={r.id} result={r} care={criteria.care} reasons={perResult.get(r.id) ?? []} search={query} {...card} />
+          <ExploreRow key={r.id} result={r} care={criteria.care} reasons={perResult.get(r.id) ?? NO_REASONS} search={query} {...card} />
         )}
         before={before}
         empty={

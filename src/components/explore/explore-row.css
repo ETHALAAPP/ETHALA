@@ -1,11 +1,7 @@
-/* The stack's three moving values are written on its cards at every frame.
-   Registered as not inherited, a new value restyles the one layer it draws
-   (`inherit`, below) and none of the words, icons and pictures inside the
-   card: the movement keeps up with a 120 Hz screen. The veil and the lift are
-   layers of the card itself for the same reason. */
-@property --depth-veil { syntax: "<number>"; inherits: false; initial-value: 0; }
-@property --stack-shade { syntax: "<number>"; inherits: false; initial-value: 1; }
-@property --stack-lift { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* A moving stack writes two things only: a card's own `transform` (and, as it
+   leaves the back of the stack, its `opacity`), and the opacity of its two
+   empty layers (`StackLayers`). No custom property carries a moving value: one
+   that a layer inherits makes the browser work out the whole card again. */
 .sitter-list {
   --snap-accent: hsl(var(--primary));
   position: relative;
@@ -23,7 +19,7 @@
 /* …but always UNDER what stands around it: a card moving out passes behind
    the buttons and words beside the stack (« Ajouter un animal », the count,
    a notice), never over them, and never takes their presses. */
-.stack-column:has(> .sitter-list) > :not(.sitter-list, .sr-only, .animal-ghost, .sticky, .chrome-bar) {
+.stack-column > :not(.sitter-list, .empty-results, .sr-only, .animal-ghost, .sticky, .chrome-bar) {
   position: relative;
   z-index: 1;
 }
@@ -49,40 +45,41 @@
   -webkit-user-select: none;
   cursor: grab;
 }
-.sitter-list[data-dragging], .sitter-list[data-dragging] * { cursor: grabbing; }
+/* A mouse shows its hand on whatever it holds; a finger has none, and is not
+   made to wait while every element of every card is told. */
+@media (hover: hover) and (pointer: fine) {
+  .sitter-list[data-dragging], .sitter-list[data-dragging] * { cursor: grabbing; }
+}
 .sitter-list img { -webkit-user-drag: none; }
 .sitter-list .sitter-result {
   position: absolute;
+  --loop-center: inherit;
   top: var(--loop-center, 50%);
   inset-inline: 16px;
   transform-origin: center;
 }
 /* Wheel stack (ETHALA UI UX STUFF.md): while the stack moves, the front card
-   is lifted by a deeper shadow. `--stack-lift` (0 at rest) is set by the
-   engine; the shadow is drawn once and only its opacity changes. */
-.sitter-list .sitter-result::before {
-  content: "";
+   is lifted by a deeper shadow, drawn once; only its opacity changes (0 at
+   rest, set by the engine). */
+.stack-lift {
   position: absolute;
   inset: 4px 2px 0;
   z-index: -1;
   border-radius: var(--corner-card);
   box-shadow: 0 14px 34px hsl(var(--shadow) / .16), 0 4px 10px hsl(var(--shadow) / .08);
-  --stack-lift: inherit;
-  opacity: var(--stack-lift, 0);
+  opacity: 0;
   pointer-events: none;
 }
 /* Depth falloff: the cards behind fade into the ground under a veil of its
-   colour (`--depth-veil`, set by the loop), staying solid so the layer
-   further back never shows through. Not pressable, not announced. */
-.sitter-list .sitter-result::after {
-  content: "";
+   colour (its opacity set by the loop), staying solid so the layer further
+   back never shows through. Not pressable, not announced. */
+.stack-veil {
   position: absolute;
   inset: 0;
   z-index: 2;
   border-radius: var(--corner-card);
   background: hsl(var(--background));
-  --depth-veil: inherit;
-  opacity: var(--depth-veil, 0);
+  opacity: 0;
   pointer-events: none;
 }
 /* A short window draws the front card smaller (never under .86): what it
@@ -91,7 +88,8 @@
 .sitter-result :is(a, button)::after { content: ""; position: absolute; inset: -4px 0; border-radius: inherit; }
 /* While it moves, a card is one picture that is moved and scaled, not drawn
    again at every size; at rest it is drawn at its real size, sharp. */
-.sitter-list:is([data-moving], [data-dragging]) .sitter-result { will-change: transform; }
+.sitter-list:is([data-moving], [data-dragging]) > .sitter-result { will-change: transform, opacity; }
+.sitter-list:is([data-moving], [data-dragging]) > .sitter-result > :is(.stack-veil, .stack-lift) { will-change: opacity; }
 .sitter-list:is([data-moving], [data-dragging]) .sitter-sheet {
   transform: none !important;
 }
@@ -103,10 +101,7 @@
   padding: clamp(16px,4cqi,24px);
   border-radius: var(--corner-card);
   background: hsl(var(--card));
-  --stack-shade: inherit;
-  /* `--stack-shade` (wheel stack) lets a card leaving the back of the stack
-     take its shadow with it; 1 everywhere else. */
-  box-shadow: 0 2px 7px hsl(var(--shadow) / calc(.06 * var(--stack-shade, 1))), 0 8px 24px hsl(var(--shadow) / calc(.055 * var(--stack-shade, 1)));
+  box-shadow: 0 2px 7px hsl(var(--shadow) / .06), 0 8px 24px hsl(var(--shadow) / .055);
   transition: transform var(--motion-sheet) var(--ease-move), background-color var(--motion-reveal) ease;
   overflow-wrap: anywhere;
 }

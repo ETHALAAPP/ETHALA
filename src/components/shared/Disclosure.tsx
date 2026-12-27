@@ -3,6 +3,9 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { EASE_MOVE, MOTION, motionReduced } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
+/** React 18 does not know `inert` as a property: it is written as is. */
+const INERT = { inert: "" } as Record<string, string>;
+
 /**
  * Content that unfolds downward under the control that opens it, and folds
  * back up when closed — in place, never as another page.
@@ -41,9 +44,7 @@ export default function Disclosure({ open, children, className, id, compact, mea
   }, [measured, open]);
   useLayoutEffect(() => {
     const box = outer.current;
-    if (!box) return;
-    box.inert = !open;
-    if (open || !mounted) return;
+    if (!box || open || !mounted) return;
     // No transitionend fires with reduced motion or a hidden ancestor.
     const fold = box.getAnimations().find(a => a instanceof CSSTransition &&
       a.transitionProperty === (measured ? "height" : "grid-template-rows"));
@@ -77,6 +78,9 @@ export default function Disclosure({ open, children, className, id, compact, mea
     <div
       ref={outer}
       id={id}
+      /* Born inert when folded: set after the fact, each fold of a form had
+         the browser style the whole form once more as it opened. */
+      {...(open ? undefined : INERT)}
       className={cn(
         compact && "feedback-reveal",
         "duration-300 motion-reduce:transition-none",

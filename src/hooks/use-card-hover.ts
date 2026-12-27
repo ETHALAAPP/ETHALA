@@ -27,7 +27,7 @@ export function useCardHover(onLeave?: () => void) {
       const dx = x / rect.width - .5, dy = y / rect.height - .5;
       const scale = 10 / Math.max(.5, Math.hypot(dx, dy));
       row.dataset.mouse = "";
-      row.style.setProperty("--card-tilt", `rotateX(${-dy * scale}deg) rotateY(${dx * scale}deg)`);
+      row.querySelector<HTMLElement>(".card-face")!.style.setProperty("--card-tilt", `rotateX(${-dy * scale}deg) rotateY(${dx * scale}deg)`);
       row.querySelector<HTMLElement>(".card-shine i")!.style.transform = `translate3d(${x}px,${y}px,0)`;
     });
   }

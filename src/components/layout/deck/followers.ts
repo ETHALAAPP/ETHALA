@@ -4,9 +4,11 @@
    header's underline on a tablet, and the views bar when both pages are
    views of one screen.
 
-   Each follower is measured once, as the gesture is claimed, then only
-   written to: a transform or a variable on one element, never a layout read.
-   `at(x)` takes the offset of the current page, in physical pixels.
+   Each follower is measured once, before anything of the gesture is written,
+   and from then on only says how it is drawn when the current page stands `x`
+   physical pixels from its place: a transform, an opacity, on one element.
+   The same answer is written under the finger, frame by frame, and given
+   whole to the browser once the finger has let go (`use-deck-gesture`).
    ------------------------------------------------------------------------ */
 
 export type Side = -1 | 1;
@@ -18,14 +20,21 @@ export type Stage = {
   tab: number;
   beside: Record<Side, Neighbour>;
 };
-export type Follower = { at(x: number): void; stop(): void };
+export type Drawn = { el: HTMLElement; transform?: string; opacity?: number };
+export type Follower = {
+  /** What stops moving by itself meanwhile. */
+  holds: HTMLElement[];
+  /** `side`: the page being uncovered. */
+  at(x: number, side: Side | 0): Drawn[];
+};
 
+const between = (a: number, b: number, share: number) => a + (b - a) * share;
+const slide = (x: number) => `translate3d(${x}px,0,0)`;
 /** The page being uncovered, and how much of it shows (0 to 1). */
-function uncovered(stage: Stage, x: number) {
-  const next = x === 0 ? null : stage.beside[x < 0 ? 1 : -1];
+function uncovered(stage: Stage, x: number, side: Side | 0) {
+  const next = side ? stage.beside[side] : null;
   return { next, share: next ? Math.min(1, Math.abs(x) / stage.width) : 0 };
 }
-const between = (a: number, b: number, share: number) => a + (b - a) * share;
 
 /** The phone's bar: the capsule and the light icons it carries, back by as
     much. Written as two transforms: the variable they read at rest
@@ -35,21 +44,21 @@ function bottomBar(stage: Stage): Follower | null {
   const icons = capsule?.firstElementChild as HTMLElement | null | undefined;
   if (!capsule || !icons || !capsule.getClientRects().length) return null;
   const way = getComputedStyle(capsule).direction === "rtl" ? -100 : 100;
-  capsule.dataset.held = "";
+  const count = icons.childElementCount;
   return {
-    at(x) {
-      const { next, share } = uncovered(stage, x);
+    holds: [capsule],
+    at(x, side) {
+      const { next, share } = uncovered(stage, x, side);
       const place = way * (next ? between(stage.tab, next.tab, share) : stage.tab);
-      capsule.style.transform = `translateX(${place}%)`;
-      icons.style.transform = `translateX(${-place / icons.childElementCount}%)`;
-    },
-    stop() {
-      capsule.style.transform = "";
-      icons.style.transform = "";
-      release(capsule);
+      return [{ el: capsule, transform: `translateX(${place}%)` }, { el: icons, transform: `translateX(${-place / count}%)` }];
     },
   };
 }
+
+type Mark = { x: number; width: number };
+/** A line going from one name to another, drawn at the first one's length. */
+const stretch = (from: Mark, to: Mark, share: number) =>
+  `translateX(${between(from.x, to.x, share)}px)${from.width && to.width !== from.width ? ` scaleX(${between(from.width, to.width, share) / from.width})` : ""}`;
 
 /** A tablet's header: the underline goes from one name to the other. */
 function headerLine(stage: Stage): Follower | null {
@@ -57,18 +66,15 @@ function headerLine(stage: Stage): Follower | null {
   const links = line?.parentElement ? [...line.parentElement.querySelectorAll<HTMLElement>("[data-tab-content]")] : [];
   if (!line || !links.length || !line.getClientRects().length) return null;
   const origin = line.parentElement!.getBoundingClientRect().left;
-  const places = links.map((el) => ({ x: el.getBoundingClientRect().left - origin, width: el.offsetWidth }));
+  const places = links.map((el): Mark => ({ x: el.getBoundingClientRect().left - origin, width: el.offsetWidth }));
   const from = places[stage.tab];
   if (!from) return null;
-  line.dataset.held = "";
   return {
-    at(x) {
-      const { next, share } = uncovered(stage, x);
-      const to = (next && places[next.tab]) || from;
-      line.style.setProperty("--u-x", `${between(from.x, to.x, share)}px`);
-      line.style.setProperty("--u-w", `${between(from.width, to.width, share)}px`);
+    holds: [line],
+    at(x, side) {
+      const { next, share } = uncovered(stage, x, side);
+      return [{ el: line, transform: stretch(from, (next && places[next.tab]) || from, share) }];
     },
-    stop: () => release(line),
   };
 }
 
@@ -81,30 +87,35 @@ const segmentOf = (pane: HTMLElement) => {
 };
 
 /** The views bar between two views of one screen: it does not travel with the
-    page, and its mark goes from one view to the other. */
+    page, and its mark goes from one view to the other — a phone's capsule
+    under the whole tab, with the icons it carries; a line under the words
+    from md (`.seg-indicator`, index.css). */
 function views(stage: Stage): Follower | null {
   const bar = viewsBar(stage.pane);
   const own = segmentOf(stage.pane);
   if (!bar || !own) return null;
-  const theirs = ([-1, 1] as const).map((side) => {
+  const words = window.matchMedia("(min-width: 768px)").matches;
+  const markOf = (place: number[] | undefined): Mark | null => (place ? { x: place[words ? 2 : 0], width: place[words ? 3 : 1] } : null);
+  const from = markOf(own.place)!;
+  const carried = words ? null : own.mark.querySelector<HTMLElement>(".seg-carried");
+  const theirs = ([-1, 1] as const).flatMap((side) => {
     const next = stage.beside[side];
-    return next?.sameScreen ? { bar: viewsBar(next.pane), place: segmentOf(next.pane)?.place } : null;
+    return next?.sameScreen ? [{ side, bar: viewsBar(next.pane), mark: markOf(segmentOf(next.pane)?.place) }] : [];
   });
-  if (!theirs.some(Boolean)) return null;
-  own.mark.dataset.held = "";
+  if (!theirs.length) return null;
   return {
-    at(x) {
-      const { share } = uncovered(stage, x);
-      const next = x === 0 ? null : theirs[x < 0 ? 1 : 0];
-      bar.style.transform = next ? `translate3d(${-x}px,0,0)` : "";
-      theirs.forEach((other) => other?.bar && (other.bar.style.visibility = other === next ? "hidden" : ""));
-      SEG.forEach((name, i) => own.mark.style.setProperty(name, `${between(own.place[i], next?.place?.[i] ?? own.place[i], share)}px`));
-    },
-    stop() {
-      bar.style.transform = "";
-      theirs.forEach((other) => other?.bar && (other.bar.style.visibility = ""));
-      release(own.mark);
-      SEG.forEach((name) => own.mark.style.removeProperty(name));
+    holds: [own.mark],
+    at(x, side) {
+      const { share } = uncovered(stage, x, side);
+      const next = theirs.find((other) => other.side === side);
+      const to = next?.mark ?? from;
+      return [
+        { el: bar, transform: next ? slide(-x) : "" },
+        /* One bar is seen: the one that is already there. */
+        ...theirs.flatMap((other) => (other.bar ? [{ el: other.bar, opacity: other === next ? 0 : 1 }] : [])),
+        { el: own.mark, transform: stretch(from, to, share) },
+        ...(carried ? [{ el: carried, transform: `translateX(calc(.25rem - ${between(from.x, to.x, share)}px))` }] : []),
+      ];
     },
   };
 }
@@ -118,48 +129,38 @@ function viewAction(stage: Stage): Follower | null {
     const box = el?.getBoundingClientRect();
     return el && bar && box && box.width > 0 && box.top < bar.bottom && box.bottom > bar.top ? el : null;
   };
-  const own = find(stage.pane);
-  const theirs = ([-1, 1] as const).map((side) => {
+  const theirs = ([-1, 1] as const).flatMap((side) => {
     const next = stage.beside[side];
-    return next?.sameScreen ? { el: find(next.pane), side } : null;
+    return next?.sameScreen ? [{ side, el: find(next.pane) }] : [];
   });
-  if (!theirs.some(Boolean)) return null;
-  const all = [own, ...theirs.map((other) => other?.el)].filter((el): el is HTMLElement => Boolean(el));
-  all.forEach((el) => (el.dataset.held = ""));
+  if (!theirs.length) return null;
+  const own = find(stage.pane);
   return {
-    at(x) {
-      const { share } = uncovered(stage, x);
-      const next = x === 0 ? null : theirs[x < 0 ? 1 : 0];
-      if (own) {
-        own.style.transform = next ? `translate3d(${-x}px,0,0)` : "";
-        own.style.opacity = next ? String(1 - share) : "";
-      }
-      theirs.forEach((other) => {
-        if (!other?.el) return;
-        other.el.style.transform = other === next ? `translate3d(${-(x + other.side * stage.width)}px,0,0)` : "";
-        /* Whole under the one that fades: the circle never thins out. */
-        other.el.style.opacity = other === next && !own ? String(share) : "";
-      });
-    },
-    stop() {
-      all.forEach((el) => {
-        el.style.transform = "";
-        el.style.opacity = "";
-        release(el);
-      });
+    holds: [own, ...theirs.map((other) => other.el)].filter((el): el is HTMLElement => Boolean(el)),
+    at(x, side) {
+      const { share } = uncovered(stage, x, side);
+      const next = theirs.find((other) => other.side === side);
+      return [
+        ...(own ? [{ el: own, transform: next ? slide(-x) : "", opacity: next ? 1 - share : 1 }] : []),
+        ...theirs.flatMap((other) => (other.el ? [{
+          el: other.el,
+          transform: other === next ? slide(-(x + other.side * stage.width)) : "",
+          /* Whole under the one that fades: the circle never thins out. */
+          opacity: other === next && !own ? share : 1,
+        }] : [])),
+      ];
     },
   };
 }
 
 /** Back to its own transition, once the place it was left in is painted. */
-function release(el: HTMLElement) {
+export function release(el: HTMLElement) {
   requestAnimationFrame(() => requestAnimationFrame(() => delete el.dataset.held));
 }
 
-export function followersOf(stage: Stage): Follower {
-  const all = [bottomBar(stage), headerLine(stage), views(stage), viewAction(stage)].filter((f): f is Follower => f !== null);
-  return { at: (x) => all.forEach((f) => f.at(x)), stop: () => all.forEach((f) => f.stop()) };
-}
+/** Everything that follows, measured now. */
+export const followersOf = (stage: Stage): Follower[] =>
+  [bottomBar(stage), headerLine(stage), views(stage), viewAction(stage)].filter((f): f is Follower => f !== null);
 
 /** A tap on a view: the new page's bar takes over where the old one's mark
     stood, and slides from there, as one bar does. */

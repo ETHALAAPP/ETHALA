@@ -3,6 +3,12 @@
   perspective: 1100px;
 }
 .card-tilt:hover, .card-tilt:focus-within { z-index: 1; }
+/* Written on the face at every move of the pointer, and read there only: what
+   the face holds is not worked out again. */
+@property --card-tilt {
+  syntax: "*";
+  inherits: false;
+}
 .card-shine {
   position: absolute;
   pointer-events: none;

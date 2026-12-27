@@ -6,6 +6,7 @@ import { LocateFixed, Minus, Plus } from "lucide-react";
 import { Magnifyingglass, ProgressIndicator } from "@/components/icons/symbols";
 import type { PositionError } from "@/hooks/use-device-position";
 import type { PublicPoint } from "@/data/location";
+import { afterArrival } from "@/lib/after-arrival";
 import { motionReduced } from "@/lib/motion";
 import { readMapView } from "@/lib/view-memory";
 import { cn } from "@/lib/utils";
@@ -13,7 +14,7 @@ import { cn } from "@/lib/utils";
 import MapPins, { type MapPinsConfig, type OwnPlace } from "./MapPins";
 import { registerPickMap, setMapPickPoint, useMapPick } from "./map-pick";
 import { FOCUS_FLIGHT, FOCUS_ZOOM, MAP_CAMERA, focusFlight } from "./map-config";
-import { keepView, releaseMap, takeMap, type MapInstance } from "./map-pool";
+import { keepView, mapKept, releaseMap, takeMap, type MapInstance } from "./map-pool";
 import { classifyMapError, type Bbox, type MapFailure } from "./map-support";
 
 /** The quiet « loading » word waits this long: most maps are drawn before. */
@@ -100,47 +101,56 @@ export default function MapLibreMap({ context, label, onFailure, explore, picker
     /* The frame this context was left with: the same results keep the camera
        where the person left it. */
     frame.current = start ? null : readMapView(context)?.frame ?? null;
-    let taken: MapInstance;
-    try {
-      taken = takeMap(
-        host,
-        context,
-        {
-          onReady: () => setMap(taken.map),
-          onDrawn: () => {
-            setDrawn(true);
-            latest.current.picker?.onReady(true);
-          },
-          onFailure: (reason) => latest.current.onFailure(reason),
-          onUserMove: () => setMoved(true),
-          onMoveStart: () => latest.current.picker?.onMoving(true),
-          onMoveEnd: () => {
-            const { lat, lng } = taken.map.getCenter();
-            latest.current.picker?.onMove([lat, lng]);
-            latest.current.picker?.onMoving(false);
-          },
-        },
-        t("map.attribution"),
-        start ? { center: [start[1], start[0]], zoom: MAP_CAMERA.pickerZoom } : undefined,
-      );
-    } catch {
-      latest.current.onFailure(classifyMapError());
-      return;
-    }
-    if (taken.ready) setMap(taken.map);
-    if (taken.drawn) {
-      setDrawn(true);
-      latest.current.picker?.onReady(true);
-    }
+    let taken: MapInstance | null = null;
     /* A picker opens on the point it is given: its camera is never kept. */
     const keep = () => {
-      if (!start) keepView(taken, frame.current);
+      if (!start && taken) keepView(taken, frame.current);
     };
+    const begin = () => {
+      try {
+        const instance = takeMap(
+          host,
+          context,
+          {
+            onReady: () => setMap(instance.map),
+            onDrawn: () => {
+              setDrawn(true);
+              latest.current.picker?.onReady(true);
+            },
+            onFailure: (reason) => latest.current.onFailure(reason),
+            onUserMove: () => setMoved(true),
+            onMoveStart: () => latest.current.picker?.onMoving(true),
+            onMoveEnd: () => {
+              const { lat, lng } = instance.map.getCenter();
+              latest.current.picker?.onMove([lat, lng]);
+              latest.current.picker?.onMoving(false);
+            },
+          },
+          t("map.attribution"),
+          start ? { center: [start[1], start[0]], zoom: MAP_CAMERA.pickerZoom } : undefined,
+        );
+        taken = instance;
+      } catch {
+        latest.current.onFailure(classifyMapError());
+        return;
+      }
+      if (taken.ready) setMap(taken.map);
+      if (taken.drawn) {
+        setDrawn(true);
+        latest.current.picker?.onReady(true);
+      }
+    };
+    /* A kept map is back before the screen is drawn. A new one — a drawing
+       context, its programs, a worker — waits for the screen to have landed. */
+    let giveUp = () => {};
+    if (mapKept(context)) begin();
+    else giveUp = afterArrival(begin);
     window.addEventListener("pagehide", keep);
     return () => {
+      giveUp();
       window.removeEventListener("pagehide", keep);
       keep();
-      releaseMap(taken);
+      if (taken) releaseMap(taken);
     };
   }, [context]); // eslint-disable-line react-hooks/exhaustive-deps
 

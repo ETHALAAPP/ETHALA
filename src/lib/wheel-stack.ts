@@ -31,6 +31,15 @@ import { motionReduced } from "@/lib/motion";
    retargets from the current position and speed. Nothing loops: the first
    and the last card are ends.
 
+   Drawing. Under a finger the stack is drawn once per frame. Once it is let
+   go, nothing is left to find out: the rest of the movement is plotted at once
+   (`plotCourse`) and handed over (`fly`) to be played as an animation of its
+   own, which the browser's compositor keeps at the screen's full rate — 120 Hz
+   where there is one, even where a script is only given 60 — and which a busy
+   page cannot make stutter. The engine keeps the clock: at any moment it knows
+   where the stack is, so catching it, or sending it elsewhere, starts from
+   exactly what is on the screen.
+
    Reduced motion: no momentum, no tilt, no rubber band — every input lands
    directly on its card.
    ------------------------------------------------------------------------ */
@@ -231,6 +240,73 @@ export function createWheelClassifier() {
   };
 }
 
+/** The rest of a movement, known in advance: a sample every `dt` seconds. */
+export type Course = { dt: number; pos: number[]; energy: number[] };
+
+/** One step of the motion cues' energy towards what the speed asks for. */
+const easeEnergy = (energy: number, wanted: number, dt: number) => energy + (wanted - energy) * Math.min(1, dt * 12);
+const energyOf = (speed: number) => Math.min(1, Math.abs(speed) / WHEEL.fullEnergy);
+const landed = (pos: number, target: number, velocity: number) => Math.abs(target - pos) < 0.001 && Math.abs(velocity) < 0.01;
+/** Under this, the cues draw the stationary stack. */
+const STILL = 0.004;
+
+/**
+ * Plots a spring or a landing to its end, with the arithmetic the engine
+ * itself uses frame by frame. The last sample is the card, at rest.
+ */
+export function plotCourse(
+  from: { pos: number; velocity: number; energy: number },
+  plan: { mode: "spring"; target: number; omega: number } | { mode: "glide"; target: number; from: number; elapsed: number; duration: number },
+  dt = 1 / 120,
+): Course {
+  const course: Course = { dt, pos: [from.pos], energy: [from.energy] };
+  let { pos, velocity, energy } = from;
+  const { target } = plan;
+  for (let t = dt; t < 4; t += dt) {
+    if (plan.mode === "glide") {
+      ({ pos, velocity } = landing(plan.from, target, plan.duration, plan.elapsed + t));
+    } else {
+      for (let half = 0; half < 2; half++) {
+        velocity += (-plan.omega * plan.omega * (pos - target) - 2 * plan.omega * velocity) * (dt / 2);
+        pos += velocity * (dt / 2);
+      }
+    }
+    energy = easeEnergy(energy, energyOf(velocity), dt);
+    if (landed(pos, target, velocity)) {
+      pos = target;
+      velocity = 0;
+      if (energy < STILL) break;
+    }
+    course.pos.push(pos);
+    course.energy.push(energy);
+  }
+  course.pos.push(target);
+  course.energy.push(0);
+  return course;
+}
+
+/** Seconds a course takes. */
+export const courseTime = (course: Course) => (course.pos.length - 1) * course.dt;
+
+/** Where a course is, and how fast it goes, `t` seconds after it began. */
+export function courseAt({ dt, pos, energy }: Course, t: number): { pos: number; velocity: number; energy: number } {
+  const last = pos.length - 1;
+  const at = Math.max(0, Math.min(last, t / dt));
+  if (at >= last) return { pos: pos[last], velocity: 0, energy: energy[last] };
+  const i = Math.floor(at), share = at - i;
+  return {
+    pos: pos[i] + (pos[i + 1] - pos[i]) * share,
+    velocity: (pos[i + 1] - pos[i]) / dt,
+    energy: energy[i] + (energy[i + 1] - energy[i]) * share,
+  };
+}
+
+/** A course being played: its own clock (seconds), and how to take it down. */
+export type Flight = { elapsed: () => number; stop: () => void };
+/** Further than this from its card, a throw is still drawn frame by frame:
+    it would put too many cards in the air at once. */
+const FLIGHT_SPAN = 3;
+
 type Mode = "idle" | "drag" | "track" | "decay" | "glide" | "spring";
 
 export type WheelStackOptions = {
@@ -245,8 +321,15 @@ export type WheelStackOptions = {
   shown?: (d: number, card: number) => number;
   start: number;
   /** Draw the stack at `pos` (float). `energy` ∈ [0, 1] is how much the stack
-      is moving: 0 at rest, where the drawing must be the stationary stack. */
-  render: (pos: number, energy: number) => void;
+      is moving: 0 at rest, where the drawing must be the stationary stack.
+      `held`: under a finger, with nothing decided yet. */
+  render: (pos: number, energy: number, held: boolean) => void;
+  /** Play a whole course, begun at `start` (ms, the document's timeline).
+      Null: not this one, it is drawn frame by frame. */
+  fly?: (course: Course, start: number) => Flight | null;
+  /** The stack is passing `pos` in a course being played: what no animation
+      carries (which card lies on which). */
+  follow?: (pos: number) => void;
   /** A destination card was chosen (by a release, a notch, a key, `goTo`). */
   onTarget?: (index: number) => void;
   /** The stack came to rest on `index`. */
@@ -302,7 +385,28 @@ export function attachWheelStack(o: WheelStackOptions) {
     return Math.max(-WHEEL.maxVelocity, Math.min(WHEEL.maxVelocity, v));
   };
 
-  const draw = () => o.render(pos, energy);
+  const draw = () => o.render(pos, energy, mode === "drag" || mode === "track");
+
+  /* The course being played, if one is. */
+  let flight: { course: Course; run: Flight } | null = null;
+  /** Take the movement back, where it is on the screen. */
+  const land = () => {
+    if (!flight) return;
+    const { course, run } = flight;
+    flight = null;
+    ({ pos, velocity, energy } = courseAt(course, run.elapsed()));
+    draw();
+    run.stop();
+  };
+  /** Hand the rest of the movement over, when there is nothing left to decide. */
+  const launch = () => {
+    if (flight || !o.fly || (mode !== "spring" && mode !== "glide") || Math.abs(target - pos) > FLIGHT_SPAN) return;
+    const course = plotCourse({ pos, velocity, energy }, mode === "spring"
+      ? { mode, target, omega }
+      : { mode, target, from: glide.from, elapsed: (then - glide.at) / 1000, duration: glide.duration });
+    const run = o.fly(course, then);
+    if (run) flight = { course, run };
+  };
   const setMoving = (on: boolean) => {
     if (on) node.dataset.moving = "";
     else delete node.dataset.moving;
@@ -315,14 +419,25 @@ export function attachWheelStack(o: WheelStackOptions) {
     pos = raw = target = index;
     velocity = energy = 0;
     mode = "idle";
-    setMoving(false);
     draw();
+    flight?.run.stop();
+    flight = null;
+    setMoving(false);
     o.onSettle?.(index, focusOnSettle);
     focusOnSettle = false;
   };
 
   const tick = (now: number) => {
-    let left = Math.min(64, now - then) / 1000;
+    if (flight) {
+      then = now;
+      const t = flight.run.elapsed();
+      ({ pos, velocity, energy } = courseAt(flight.course, t));
+      if (t >= courseTime(flight.course)) return settle();
+      o.follow?.(pos);
+      frame = requestAnimationFrame(tick);
+      return;
+    }
+    let left = Math.max(0, Math.min(64, now - then)) / 1000;
     then = now;
     const dtFrame = left;
     while (left > 0) {
@@ -352,15 +467,15 @@ export function attachWheelStack(o: WheelStackOptions) {
     }
     const tracking = mode === "drag" || mode === "track";
     const speed = tracking ? Math.abs(sampledVelocity(now)) : Math.abs(velocity);
-    const wanted = Math.min(1, speed / WHEEL.fullEnergy);
     const floor = mode === "drag" && drag?.moved ? 0.25 : 0;
-    energy += (Math.max(wanted, floor) - energy) * Math.min(1, dtFrame * 12);
-    if (!tracking && mode !== "decay" && Math.abs(target - pos) < 0.001 && Math.abs(velocity) < 0.01) {
+    energy = easeEnergy(energy, Math.max(energyOf(speed), floor), dtFrame);
+    if (!tracking && mode !== "decay" && landed(pos, target, velocity)) {
       pos = target;
       velocity = 0;
-      if (energy < 0.004) return settle();
+      if (energy < STILL) return settle();
     }
     draw();
+    launch();
     frame = requestAnimationFrame(tick);
   };
   const run = () => {
@@ -398,10 +513,12 @@ export function attachWheelStack(o: WheelStackOptions) {
     }
     startPlan((pointer ? planDragRelease : planRelease)(pos, velocity, last));
     run();
+    launch();
   };
 
   /** Bring card `index` to the front (selection, map, a press behind). */
   const goTo = (index: number, { focus = false } = {}) => {
+    land();
     target = clampIndex(index);
     focusOnSettle = focus;
     o.onTarget?.(target);
@@ -413,10 +530,12 @@ export function attachWheelStack(o: WheelStackOptions) {
     mode = "spring";
     omega = WHEEL.snapOmega;
     run();
+    launch();
   };
 
   /* One card along, from where the stack is headed (notches add up). */
   const stepBy = (direction: number) => {
+    land();
     const base = mode === "spring" || mode === "glide" ? target : Math.round(pos);
     const next = clampIndex(base + direction);
     if (next === base && (motionReduced() || mode === "idle" || Math.abs(pos - base) < 0.05)) {
@@ -426,7 +545,8 @@ export function attachWheelStack(o: WheelStackOptions) {
       target = next;
       mode = "spring";
       omega = WHEEL.edgeOmega;
-      return run();
+      run();
+      return launch();
     }
     goTo(next);
   };
@@ -481,6 +601,7 @@ export function attachWheelStack(o: WheelStackOptions) {
     }
     if (mode !== "track") {
       /* Catch whatever was moving, where it is. */
+      land();
       raw = toRaw(pos, last);
       samples = [];
       mode = "track";
@@ -515,6 +636,7 @@ export function attachWheelStack(o: WheelStackOptions) {
     /* A press on a moving stack catches it; that press is not a click. */
     if (mode !== "idle" && mode !== "drag") {
       clearTimeout(idleTimer);
+      land();
       suppressClick = Math.abs(velocity) > 0.3 || mode === "decay" || mode === "track";
       mode = "drag";
       velocity = 0;
@@ -603,12 +725,18 @@ export function attachWheelStack(o: WheelStackOptions) {
   return {
     goTo,
     /** Redraw at the current position (after a resize). */
-    redraw: draw,
+    redraw: () => {
+      land();
+      draw();
+      if (frame) launch();
+    },
     position: () => pos,
     destroy() {
       controller.abort();
       cancelAnimationFrame(frame);
       clearTimeout(idleTimer);
+      flight?.run.stop();
+      flight = null;
       delete node.dataset.moving;
       delete node.dataset.dragging;
     },

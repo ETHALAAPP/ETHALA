@@ -3,6 +3,7 @@ import { needsText, petFacts } from "@/components/request/pet-facts";
 import { useAppLocale } from "@/hooks/use-locale";
 import Disclosure from "@/components/shared/Disclosure";
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import HealthRecordEditor from "@/components/health/HealthRecordEditor";
@@ -151,9 +152,12 @@ export default function PetSheet({ id, onProfileRemoved, back, filling = false, 
   const submit = (force = false) => {
     lastAttempt.current = "save";
     if (!pet.name.trim()) {
-      setNameError(t("need.pet.nameRequired"));
-      setEditing("name");
-      requestAnimationFrame(() => nameRef.current?.focus());
+      /* Within the tap: a phone opens its keyboard only then. */
+      flushSync(() => {
+        setNameError(t("need.pet.nameRequired"));
+        setEditing("name");
+      });
+      nameRef.current?.focus();
       return;
     }
     /* Closes ONLY once the animal is on disk (A-02); otherwise the form

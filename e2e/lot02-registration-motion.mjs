@@ -34,7 +34,8 @@ for (const [lang, width, next] of [["fr", 1440, "/"], ["ar", 1280, "/sitter/star
   check("Only the public form is shown", (await page.locator("main").innerText()).includes("Lina K.") &&
     !(await page.locator("main").innerText()).includes("Kaci") && !(await idle()));
   /* Updated: every change of screen now goes through the one shared push
-     (`data-screen-motion`, `--tab-dir`), so that is what is read — from inside
+     (`data-screen-motion`, and `--tab-dir`, told to the picture itself since
+     2026-12-27), so that is what is read — from inside
      the page, because a round trip to the browser can outlast its 360 ms. */
   const fraction = () => page.evaluate(() => {
     const fill = document.querySelector('[role=progressbar] > div');
@@ -48,7 +49,7 @@ for (const [lang, width, next] of [["fr", 1440, "/"], ["ar", 1280, "/sitter/star
       const moving = root.dataset.screenMotion === "in" && document.querySelector(arrived);
       const fill = document.querySelector('[role=progressbar] > div');
       const at = fill ? fill.getBoundingClientRect().width / fill.parentElement.getBoundingClientRect().width : 0;
-      if (moving && at !== .25 && at !== .5) return resolve([Number(root.style.getPropertyValue("--tab-dir")), at]);
+      if (moving && at !== .25 && at !== .5) return resolve([Number(getComputedStyle(root, "::view-transition").getPropertyValue("--tab-dir")), at]);
       if (performance.now() - from > 3000) return resolve([0, at]);
       requestAnimationFrame(look);
     };

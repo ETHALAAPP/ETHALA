@@ -38,3 +38,4 @@ html:is([data-tab-motion], [data-profile-motion], [data-screen-motion], [data-sp
 
 /* What follows the finger has no movement of its own meanwhile. */
 [data-held], [data-held] * { transition: none !important; }
+[data-held], [data-held] > :is(.nav-capsule-icons, .seg-carried) { will-change: transform; }
