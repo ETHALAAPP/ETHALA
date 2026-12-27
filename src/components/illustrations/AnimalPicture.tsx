@@ -1,5 +1,6 @@
 import { useDemo } from "@/state/demo/context";
 import type { PetCategory } from "@/data/types";
+import { arriving } from "@/lib/seen-images";
 import { cn } from "@/lib/utils";
 
 import { AnimalPortrait } from "./animals";
@@ -21,6 +22,6 @@ export default function AnimalPicture({ species, photoUrl, petId, className, siz
   const { state } = useDemo();
   const photo = photoUrl ?? (petId ? state.pets.find((pet) => pet.id === petId)?.photoUrl : undefined);
   return photo
-    ? <img src={photo} alt="" draggable={false} className={cn("block object-cover", className)} />
+    ? <img {...arriving(photo)} src={photo} alt="" draggable={false} className={cn("block object-cover", className)} />
     : <AnimalPortrait species={species} className={className} sizes={sizes} eager={eager} />;
 }

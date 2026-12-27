@@ -81,7 +81,34 @@ export async function getMedia(id: string): Promise<Blob | null> {
   }
 }
 
+/* A photograph opened again is there at once: the last few keep their address
+   for as long as the app is open, and give it back when others take their
+   place or when they are erased. */
+const MOST_OPEN = 6;
+const open = new Map<string, string>();
+
+function close(id: string) {
+  const url = open.get(id);
+  if (url) URL.revokeObjectURL(url);
+  open.delete(id);
+}
+
+/** The address of a photograph already opened, if it still has one. */
+export const openedMedia = (id: string): string | null => open.get(id) ?? null;
+
+/** An address to draw a stored photograph from; null when it is not here. */
+export async function openMedia(id: string): Promise<string | null> {
+  const blob = open.has(id) ? null : await getMedia(id);
+  const url = open.get(id) ?? (blob && URL.createObjectURL(blob));
+  if (!url) return null;
+  open.delete(id);
+  open.set(id, url);
+  if (open.size > MOST_OPEN) close(open.keys().next().value!);
+  return url;
+}
+
 export async function deleteMedia(ids: string[]): Promise<void> {
+  ids.forEach(close);
   if (ids.length === 0) return;
   try {
     await database().then(
@@ -100,6 +127,7 @@ export async function deleteMedia(ids: string[]): Promise<void> {
 
 /** The reset erases the conversations; their media goes with them. */
 export async function clearMedia(): Promise<void> {
+  [...open.keys()].forEach(close);
   try {
     await run("readwrite", (store) => store.clear());
   } catch {

@@ -273,7 +273,16 @@ working out the style of the whole page again, not React. What to respect:
   its layers painted for the next swipe (`LINGER`, `use-sitter-loop.ts`), then
   gives them back: kept for good, they made opening a card freeze twice as long.
 - **A picture already seen is there at once** (`src/lib/seen-images.ts`): the
-  blurred preview and the skeletons are for what is really being fetched.
+  blurred preview and the skeletons are for what is really being fetched, and
+  stand in only after 120 ms of waiting. The app holds on to the files it has
+  shown (80 at most, some 2 MB, never the pixels): the browser lets go of them
+  with the screen that drew them, and asked for each again on the way back.
+  **Every `<img>` spreads `arriving(src)`**, or is a `ProgressiveImage`; with a
+  `srcset`, its `sizes` go too, for another size is another file. The last six
+  photographs opened from a conversation keep their address (`openMedia`).
+- **A picture is downloaded once.** `/assets/` is immutable (`vercel.json`, to be
+  repeated on any other host) and the offline worker keeps each picture the
+  first time it is shown (`vite.config.ts`).
 
 **Measuring on a real phone.** Nobody can say from a computer what an iPhone
 draws. `?diagnostic=1` on any address, or Paramètres → test tools, opens a small

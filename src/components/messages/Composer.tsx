@@ -10,6 +10,7 @@ import { ATTACHMENTS_MAX, MESSAGE_MAX_LENGTH, type CareRef, type ConversationSid
 import type { SharedCare } from "@/data/messenger";
 import type { SaveController } from "@/hooks/use-save";
 import { useAppLocale } from "@/hooks/use-locale";
+import { arriving } from "@/lib/seen-images";
 import { cn } from "@/lib/utils";
 import { FILE_ACCEPT, formatBytes, PHOTO_ACCEPT, prepareFile, preparePhoto, type Prepared, type PrepareFailure } from "@/utils/media";
 import { CareOption } from "./care";
@@ -162,7 +163,7 @@ export default function Composer({
           {pending.map((p) => (
             <li key={p.attachment.id} className="tray-item">
               {p.attachment.kind === "photo" ? (
-                <img src={p.preview ?? p.attachment.thumb} alt={p.attachment.name} className="tray-photo" />
+                <img {...arriving(p.preview ?? p.attachment.thumb)} src={p.preview ?? p.attachment.thumb} alt={p.attachment.name} className="tray-photo" />
               ) : (
                 <span className="tray-file">
                   <FileText className="size-5 shrink-0 text-primary" aria-hidden="true" />

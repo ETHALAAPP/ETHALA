@@ -16,6 +16,7 @@ import RouteLoading from "@/components/shared/RouteLoading";
 import { Account, Index, Messages, Notifications, OwnerRequests, SitterFeed, SitterRequests, DECK_PAGES } from "@/components/layout/deck/pages";
 import { watchFrames } from "@/lib/performance";
 import { screen, type Screen } from "@/lib/screen";
+import { fetchSpaceArt } from "@/components/entry/space-art";
 import { liftCover, screenSettled } from "@/lib/start";
 import { useDemo } from "@/state/demo/context";
 
@@ -126,6 +127,7 @@ function AheadOfTime() {
         if (stopped) return;
         await page.load().catch(() => undefined);
       }
+      if (!saving && who !== "visitor") await fetchSpaceArt();
       if (import.meta.env.PROD && "serviceWorker" in navigator) {
         await navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => undefined);
       }

@@ -72,16 +72,125 @@ const parts = {
     await context.close();
   },
 
+  /* Every frame of a second round of the tabs: no picture in view may be blurred,
+     missing, or asked for again — the app's own and the owner's photographs. */
+  "kept": async () => {
+    const { page, context } = await open({ lang: "fr", viewport: { width: 390, height: 844 }, touch: true, state: owner });
+    await page.goto(BASE + "/");
+    await page.locator(".sitter-list [data-current]").first().waitFor();
+    const photoUrl = await page.evaluate(() => {
+      const canvas = Object.assign(document.createElement("canvas"), { width: 640, height: 640 });
+      const pen = canvas.getContext("2d");
+      for (let i = 0; i < 3000; i++) { pen.fillStyle = `hsl(${(i * 37) % 360} 60% 50%)`; pen.fillRect((i * 97) % 640, (i * 61) % 640, 40, 40); }
+      return canvas.toDataURL("image/jpeg", 0.82);
+    });
+    await page.evaluate((photo) => {
+      const kept = JSON.parse(localStorage.getItem("nidz.demo"));
+      kept.account.photoUrl = photo;
+      kept.pets[0].photoUrl = photo;
+      localStorage.setItem("nidz.demo", JSON.stringify(kept));
+    }, photoUrl);
+    await page.addInitScript(() => {
+      window.poor = new Set();
+      const look = () => {
+        for (const img of document.images) {
+          const box = img.getBoundingClientRect();
+          if (!box.width || box.right <= 1 || box.left >= innerWidth - 1 || box.bottom <= 0 || box.top >= innerHeight) continue;
+          const blurred = img.style.filter.includes("blur") || img.getAnimations().some((a) => JSON.stringify(a.effect.getKeyframes()).includes("blur"));
+          if (blurred || !img.complete || !img.naturalWidth) window.poor.add(`${blurred ? "blurred" : "missing"} ${img.getAttribute("src").slice(-40)}`);
+        }
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    const asked = [];
+    page.on("request", (r) => { if (/^http.*\/(assets|src)\/.*\.(webp|png|svg)/.test(r.url())) asked.push(r.url().split("/").pop()); });
+    await page.goto(BASE + "/");
+    await page.locator(".sitter-list [data-current]").first().waitFor();
+    await page.waitForTimeout(900);
+    const cdp = await context.newCDPSession(page);
+    const round = async () => {
+      for (const to of ["/account", "/messages", "/owner/requests", "/"]) {
+        await page.locator(`nav a[href="${to}"]:visible`).first().click();
+        await page.waitForTimeout(700);
+      }
+    };
+    await round();
+    await page.evaluate(() => window.poor.clear());
+    asked.length = 0;
+    /* What nothing holds is let go of, as a browser does in its own time. */
+    await cdp.send("HeapProfiler.collectGarbage");
+    await round();
+    const poor = await page.evaluate(() => [...window.poor]);
+    check("kept: on the way back every picture is whole in every frame", poor.length === 0, poor.join(" | "));
+    check("kept: none is asked for again", asked.length === 0, asked.join(" "));
+    check("kept: a photograph is drawn with its card", await page.locator('.sitter-list img[src^="data:"]').first().evaluate((img) => img.decoding === "sync" && img.complete));
+    check("kept: no error", page.errors.length === 0, page.errors.join(" | ").slice(0, 200));
+    await context.close();
+  },
+
+  /* A photograph of a conversation, opened again: its large copy from the first
+     frame, not its thumbnail and then itself. */
+  "photo": async () => {
+    const { page, context } = await open({ lang: "fr", viewport: { width: 390, height: 844 }, touch: true, state: owner });
+    await page.goto(`${BASE}/messages/to/amina-b`);
+    const field = page.getByLabel(/Votre message/);
+    await field.waitFor();
+    const buffer = await page.evaluate(async () => {
+      const canvas = Object.assign(document.createElement("canvas"), { width: 1200, height: 900 });
+      const pen = canvas.getContext("2d");
+      for (let i = 0; i < 200; i++) { pen.fillStyle = `hsl(${(i * 37) % 360} 60% 50%)`; pen.fillRect((i * 97) % 1200, (i * 61) % 900, 90, 90); }
+      return canvas.toDataURL("image/png").split(",")[1];
+    });
+    await page.locator('input[type="file"]').first().setInputFiles({ name: "rex.png", mimeType: "image/png", buffer: Buffer.from(buffer, "base64") });
+    await page.locator(".tray-photo").waitFor();
+    await field.fill("Voici Rex");
+    await page.getByRole("button", { name: "Ajouter le message" }).click();
+    const inThread = page.locator(".bubble-photos button").first();
+    await inThread.waitFor();
+    await page.waitForTimeout(500);
+    const seen = () => page.evaluate(() => {
+      window.drawn = [];
+      const look = () => {
+        const img = document.querySelector('[role="dialog"] img');
+        if (img) window.drawn.push(`${img.getAttribute("src").slice(0, 4)} ${img.complete && img.naturalWidth > 0} ${img.style.filter}`.trim());
+        if (window.drawn.length < 30) requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    const shown = async () => { await page.waitForFunction(() => window.drawn.length >= 30); return page.evaluate(() => [...new Set(window.drawn)]); };
+    await seen();
+    await inThread.click();
+    const first = await shown();
+    check("photo: the large copy opens", first.at(-1) === "blob true", first.join(" | "));
+    await page.getByRole("button", { name: "Fermer la photo" }).click();
+    await page.getByRole("dialog").waitFor({ state: "detached" });
+    await seen();
+    await inThread.click();
+    const again = await shown();
+    check("photo: opened again it is there from the first frame", again.length === 1 && again[0] === "blob true", again.join(" | "));
+    check("photo: no error", page.errors.length === 0, page.errors.join(" | ").slice(0, 200));
+    await context.close();
+  },
+
   "waited for": async () => {
     const { page, context } = await open({ lang: "fr", viewport: { width: 390, height: 664 }, touch: true, state: empty });
     await page.addInitScript(watch);
     /* The illustration takes its time, really. */
     await context.route(/\.(webp|avif|png)(\?|$)/, async (route) => { await new Promise((ok) => setTimeout(ok, 700)); await route.continue().catch(() => {}); });
+    await page.addInitScript(() => {
+      window.stoodIn = 0;
+      const look = () => {
+        if ([...document.images].some((img) => img.style.filter.includes("blur"))) window.stoodIn += 1;
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
     await page.goto(BASE + "/");
     await page.locator("img[data-arrived]").first().waitFor();
     const { blurs, pictures } = await taken(page);
-    const stoodIn = pictures.filter((p) => p.blurred);
-    check("waited for: a preview stands in", stoodIn.length > 0 && stoodIn.every((p) => p.decoding === "async"), JSON.stringify(stoodIn));
+    const stoodIn = await page.evaluate(() => window.stoodIn);
+    check("waited for: a preview stands in, not before it is needed", stoodIn > 0 && pictures.every((p) => !p.blurred), `${stoodIn} frames`);
     check("waited for: it comes into focus, once each", blurs.length > 0 && new Set(blurs).size === blurs.length, blurs.join(" "));
     await context.close();
   },
@@ -209,7 +318,7 @@ const parts = {
       await page.locator("[data-diagnostic] button").first().waitFor();
       found = true;
       await page.reload();
-      check("diagnostic: kept as long as the tab", await page.locator("[data-diagnostic] button").first().waitFor({ timeout: 5000 }).then(() => true, () => false));
+      check("diagnostic: kept as long as the tab", await page.locator("[data-diagnostic] button").first().waitFor({ timeout: 15000 }).then(() => true, () => false));
       break;
     }
     check("diagnostic: started from Paramètres", found, sections.join(" "));

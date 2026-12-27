@@ -36,6 +36,7 @@ import { CARE_TYPES, CARE_UNIT_KEY, SPECIES, type CareType, type PetCategory } f
 import { useDevicePoint } from "@/hooks/use-device-position";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useOwnPlace } from "@/hooks/use-own-place";
+import { arriving } from "@/lib/seen-images";
 import { useViewState } from "@/lib/view-memory";
 import { useDemo } from "@/state/demo/context";
 import { formatDateRange } from "@/utils/dates";
@@ -52,7 +53,7 @@ import type { ExploreDisplay } from "./ExploreBar";
 import { inArea } from "./zones";
 
 function SitterPin() {
-  return <img className="sitter-pin" src={sitterPin} alt="" draggable={false} />;
+  return <img {...arriving(sitterPin)} className="sitter-pin" src={sitterPin} alt="" draggable={false} />;
 }
 
 const ANY = "any";

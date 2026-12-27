@@ -5,30 +5,21 @@ import { Check } from "lucide-react";
 import { ProgressiveImage } from "@/components/shared/ProgressiveImage";
 import { PREVIEW } from "@/assets/previews";
 import { ChevronForward } from "@/components/icons/symbols";
-import ownerArt600 from "@/assets/illustrations/journeys/owner-600.webp";
-import ownerArt1200 from "@/assets/illustrations/journeys/owner-1200.webp";
-import sitterArt600 from "@/assets/illustrations/journeys/sitter-600.webp";
-import sitterArt1200 from "@/assets/illustrations/journeys/sitter-1200.webp";
 import type { Workspace } from "@/data/workspace";
 import { cn } from "@/lib/utils";
 import { useTiltHover } from "@/hooks/use-tilt-hover";
 
+import { COMPACT_SIZES, SPACE_ART } from "./space-art";
 import "./entry.css";
 
-/* One picture per space, on that space's ground. Never mirrored. */
-const ART: Record<Workspace, { s: string; l: string; height: number }> = {
-  owner: { s: ownerArt600, l: ownerArt1200, height: 831 },
-  sitter: { s: sitterArt600, l: sitterArt1200, height: 992 },
-};
-
 function SpaceArt({ space, sizes, className, imgRef }: { space: Workspace; sizes: string; className: string; imgRef?: RefObject<HTMLImageElement> }) {
-  const art = ART[space];
+  const art = SPACE_ART[space];
   return (
     <ProgressiveImage
       ref={imgRef}
       preview={PREVIEW[space]}
-      src={art.l}
-      srcSet={`${art.s} 600w, ${art.l} 1200w`}
+      src={art.src}
+      srcSet={art.srcSet}
       sizes={sizes}
       width={1200}
       height={art.height}
@@ -124,7 +115,7 @@ export default function SpaceCard(
   const { title, line, current, door } = props;
   const inner: ReactNode = (
     <span className="tilt-face entry-compact-face">
-      <SpaceArt space={space} sizes="(min-width: 640px) 320px, 45vw" className="entry-compact-art" />
+      <SpaceArt space={space} sizes={COMPACT_SIZES} className="entry-compact-art" />
       <span className="entry-compact-foot">
         <span className="min-w-0">
           <span className="block text-balance break-words text-ui font-semibold text-foreground">{title}</span>

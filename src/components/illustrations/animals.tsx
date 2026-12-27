@@ -27,7 +27,7 @@ export function AnimalPortrait({
       className={cn("relative block overflow-hidden", tile && ART_GROUND, className)}
     >
       <img
-        {...arriving(art.small, !eager)}
+        {...arriving(art.small, !eager, art.small === art.large ? undefined : sizes)}
         src={art.small}
         srcSet={art.small === art.large ? undefined : `${art.small} 192w, ${art.large} 384w`}
         sizes={sizes}

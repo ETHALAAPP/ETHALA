@@ -7,35 +7,24 @@ import { ProgressiveImage } from "@/components/shared/ProgressiveImage";
 import { Xmark } from "@/components/icons/symbols";
 import type { ConversationAttachment } from "@/data/conversations";
 import { useAppLocale } from "@/hooks/use-locale";
-import { getMedia } from "@/lib/media-store";
+import { getMedia, openMedia, openedMedia } from "@/lib/media-store";
 import { formatBytes } from "@/utils/media";
 
 /* Opening what a conversation holds: a photo full screen (its reduced copy,
    read from this browser's media store — the thumbnail when that copy is
    not on this device, said so), a file downloaded from the same store. */
 
-/** An object URL for a stored blob, revoked when no longer shown. */
+/** The address of a stored photograph: at once when it was opened before. */
 export function useMediaUrl(id: string | null): { url: string | null; missing: boolean } {
-  const [state, setState] = useState<{ id: string | null; url: string | null; missing: boolean }>({ id: null, url: null, missing: false });
+  const [read, setRead] = useState<{ id: string; url: string | null } | null>(null);
   useEffect(() => {
     if (!id) return;
     let live = true;
-    let url: string | null = null;
-    void getMedia(id).then((blob) => {
-      if (!live) return;
-      if (blob) {
-        url = URL.createObjectURL(blob);
-        setState({ id, url, missing: false });
-      } else {
-        setState({ id, url: null, missing: true });
-      }
-    });
-    return () => {
-      live = false;
-      if (url) URL.revokeObjectURL(url);
-    };
+    void openMedia(id).then((url) => { if (live) setRead({ id, url }); });
+    return () => { live = false; };
   }, [id]);
-  return state.id === id ? { url: state.url, missing: state.missing } : { url: null, missing: false };
+  if (!id) return { url: null, missing: false };
+  return read?.id === id ? { url: read.url, missing: read.url === null } : { url: openedMedia(id), missing: false };
 }
 
 export function PhotoViewer({

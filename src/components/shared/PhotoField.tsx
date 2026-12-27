@@ -5,6 +5,7 @@ import { useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
+import { arriving } from "@/lib/seen-images";
 import { cn } from "@/lib/utils";
 import { photoToDataUrl } from "@/utils/photo";
 
@@ -82,7 +83,7 @@ export default function PhotoField({
       <div className="mt-3 flex items-center gap-4">
         <div className={frame}>
           {value ? (
-            <img src={value} alt={t("photo.previewAlt")} className="size-full object-cover" />
+            <img {...arriving(value)} src={value} alt={t("photo.previewAlt")} className="size-full object-cover" />
           ) : (
             <div className="size-full">{placeholder}</div>
           )}

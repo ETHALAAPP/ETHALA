@@ -41,7 +41,23 @@ export default defineConfig(({ command }) => ({
       /* A new version takes over at once: said here, because the plugin only
          assumes it when it registers the worker itself. A visit without the
          map does not download the renderer, its CSS or its worker. */
-      workbox: { skipWaiting: true, clientsClaim: true, globIgnores: ["**/node_modules/**/*", "**/MapLibreMap-*", "**/maplibre-gl-worker-*"] },
+      workbox: { skipWaiting: true, clientsClaim: true, globIgnores: ["**/node_modules/**/*", "**/MapLibreMap-*", "**/maplibre-gl-worker-*"],
+        /* The app's pictures, each kept the first time it is shown and never
+           asked for again: the name of the file changes with the picture. The
+           zellige has a fixed name, so it is checked behind the page's back. */
+        runtimeCaching: [
+          {
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && /^\/assets\/.+\.(webp|svg|png|jpe?g)$/.test(url.pathname),
+            handler: "CacheFirst",
+            options: { cacheName: "ethala-pictures", expiration: { maxEntries: 120, purgeOnQuotaError: true }, cacheableResponse: { statuses: [200] } },
+          },
+          {
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith("/textures/"),
+            handler: "StaleWhileRevalidate",
+            options: { cacheName: "ethala-textures", expiration: { maxEntries: 8 }, cacheableResponse: { statuses: [200] } },
+          },
+        ],
+      },
       manifest: {
         name: 'ETHALA',
         short_name: 'ETHALA',

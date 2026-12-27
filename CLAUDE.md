@@ -213,6 +213,7 @@ One rule for the same thing, in both spaces. What to respect:
 - **A panel from the bottom edge** is `ui/sheet` (`useBottomSheet`, `lib/sheet-drag.ts`): handle, finger, catch, unsaved work asked about. Never write another drag. Its veil clears evenly, not with the sheet's place.
 - **What heads a list** (views, tools, the two bars) comes back with the card that closes, on its clock, interruption included (`explore/screen-bars.ts`). A movement that starts while a screen is being painted goes through `steadyStart` (`lib/steady-start.ts`).
 - **Measuring on a phone:** `?diagnostic=1` (off otherwise, never fetched); on Android `e2e/mobile-perf.mjs`. An emulator says nothing of an iPhone or of 120 Hz.
+- **Pictures:** every `<img>` spreads `arriving(src)` (`src/lib/seen-images.ts`) or is a `ProgressiveImage`. Blur is only for a picture really waited for; never remember « loaded » in a component.
 - **Opening:** `src/lib/start.ts` decides what is fetched first; `scripts/first-screen.ts` copies the welcome's first view and has to stay in step with `Welcome.tsx`.
 - **Large screens** are composed in `src/wide.css` only.
 - `e2e/ethala-20.mjs`, `e2e/ethala-20-second-audit.mjs`, `e2e/ethala-20-fluidity.mjs`, `e2e/ethala-20-closing.mjs` and `e2e/sheets.mjs` cover these rules.
