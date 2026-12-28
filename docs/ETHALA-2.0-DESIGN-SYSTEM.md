@@ -308,10 +308,11 @@ None of this shows on the screen; `e2e/ethala-20-consolidation.mjs` holds it.
   (`PaneState`, `Deck.tsx`), and keep the route they were given: the router makes
   another at each navigation, and every link of three pages was drawn again as one
   landed.
-- **A page that lands is laid out once.** Whoever has already put it in its place
-  says so (`restoreScroll(top, true)`); a measure taken in a layout effect of the
-  same moment is one layout more, so what a phone does not show is not measured
-  there (`Header.tsx`).
+- **A page that lands is measured as little as possible.** Each measure taken
+  after a change, in that same moment, has the browser stop and work out the style
+  of the page again (three times a landing, now two). Whoever has already put the
+  page in its place says so (`restoreScroll(top, true)`), and what a phone does
+  not show is not measured there (`Header.tsx`).
 - **What a mouse passes over** goes through `createHovered`
   (`src/components/explore/hovered.ts`): an attribute on the card and on its pin,
   never a state of the explorer.

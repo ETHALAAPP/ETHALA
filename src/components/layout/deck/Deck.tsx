@@ -94,7 +94,7 @@ const Pane = memo(function Pane({ slot, location, beside, backSlot }: PaneProps)
 
   /* Waiting, it stands where it was left — and where it will be read. Left by
      the finger, it is there already: it is in the box it was moved in, and
-     putting it back had the page laid out once more as the other landed. */
+     putting it back had its style worked out once more as the other landed. */
   const address = location.pathname + location.search;
   const read = useRef<string | null>(null);
   const stand = useCallback(() => {
