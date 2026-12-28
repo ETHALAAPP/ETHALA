@@ -381,6 +381,8 @@ None of this shows on the screen; `e2e/ethala-20-consolidation.mjs` holds it.
   they contain, worked out again. Tailwind writes `space-y-*` and `divide-*` so;
   `postcss.config.js` makes them « not the first », of the same weight. The
   first element of such a container never carries `hidden`.
+- **Nothing in a card takes a value from its face** with `inherit`: the two are
+  tied, and all the face holds is worked out each time it becomes a layer.
 
 **Measuring on a real phone.** Nobody can say from a computer what an iPhone
 draws. `?diagnostic=1` on any address, or Paramètres → test tools, opens a small

@@ -234,6 +234,29 @@ const parts = {
     }
   },
 
+  /* (Added 2026-12-28.) As a card starts to move and comes to rest, its face
+     becomes a layer and stops being one: the face's business alone. A light in
+     it that took its corners from the face had all it holds worked out again. */
+  "faces": async () => {
+    for (const [name, path] of [["A pet-sitter's card", "/?view=explore"], ["An animal's card", "/"]]) {
+      const { page, context } = await open({ ...PHONE, state: owner });
+      await page.goto(BASE + path);
+      const face = page.locator(`${HERE} .sitter-list > [data-current] > .sitter-sheet`);
+      await face.waitFor();
+      await page.waitForTimeout(1500);
+      const root = await context.browser().newBrowserCDPSession();
+      const cost = async (value) => {
+        const events = await record(root, page, async () => { await face.evaluate((el, to) => { el.style.willChange = to; }, value); await page.waitForTimeout(150); });
+        return Math.max(0, ...events.filter((e) => e.name === "UpdateLayoutTree" && e.ph === "X").map((e) => e.args.elementCount));
+      };
+      const [on, off] = [await cost("opacity"), await cost("")];
+      check(`${name}: its face becomes a layer alone`, on > 0 && on <= 4 && off <= 4, `${on}, then ${off} elements`);
+      const corners = await face.evaluate((el) => [el, ...el.querySelectorAll(":scope > .card-shine, :scope > .card-shine > span")].map((x) => getComputedStyle(x).borderRadius));
+      check(`${name}: the light follows its corners`, corners.length === 3 && new Set(corners).size === 1, corners.join(" / "));
+      await context.close();
+    }
+  },
+
   "maps": async () => {
     const { page, context } = await open({ ...WIDE, state: owner });
     await page.addInitScript(watchMaps);

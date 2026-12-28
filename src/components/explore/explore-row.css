@@ -114,6 +114,10 @@
   transition: transform var(--motion-sheet) var(--ease-move), background-color var(--motion-reveal) ease;
   overflow-wrap: anywhere;
 }
+/* The light that follows a mouse names its corners: taken from the face, they
+   tied the two, and all a card holds was worked out again each time its face
+   became a layer, or stopped being one. */
+.sitter-sheet > .card-shine { border-radius: var(--corner-card); }
 .sitter-sheet[data-selected] { box-shadow: 0 3px 12px hsl(var(--primary) / .18), 0 10px 30px hsl(var(--primary) / .12); }
 /* On a phone or a tablet (whatever its size, held either way) a stacked card
    has no shadow around it. The one that lifts it is a layer per card, larger
