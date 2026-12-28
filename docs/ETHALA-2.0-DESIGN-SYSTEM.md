@@ -437,6 +437,41 @@ profile did not improve (about 65 → 70 over several rounds): the emulator free
 400 to 450 ms while it paints the profile, and only a quarter of that is script.
 It tops out near 60 frames a second and says nothing of an iPhone or of 120 Hz.
 
+**With 8, 100 and 500 pet-sitters.** Measured on 28 December 2026 with
+`e2e/bench/run.mjs`: a desktop Chromium made to look like a phone (390 × 844,
+processor slowed four times, no graphics card), before (`e361d05`) → after,
+medians of three alternated runs (two for the old build's closings at 500, whose
+mean is given: in the third it had not closed after 15 seconds). It compares two builds; it
+is not a phone.
+
+| | 8 | 100 | 500 |
+| --- | --- | --- | --- |
+| Explorer ready (ms) | 1,506 → 1,324 | 3,468 → 1,526 | 12,359 → 1,884 |
+| Elements in the explorer | 1,557 → 1,557 | 7,527 → 1,520 | 33,480 → 1,511 |
+| Longest task (ms): a profile opens | 398 → 131 | 423 → 113 | 873 → 119 |
+| … closes, by its button | 376 → 101 | 2,205 → 90 | 12,302 → 84 |
+| … closes, by the browser's Back | 380 → 90 | 1,975 → 77 | 9,401 → 74 |
+| … is turned back as it opens | 333 → 104 | 2,040 → 109 | 8,128 → 88 |
+| « Filtres » opens | 396 → 88 | 899 → 98 | 3,840 → 191 |
+| An animal's sheet opens | 528 → 122 | 962 → 154 | 3,473 → 127 |
+| A flick | 51 → 28 | 105 → 44 | 297 → 47 |
+| A throw through many cards | 63 → 48 | 112 → 45 | 309 → 46 |
+
+What it cost, and what is left:
+
+- A profile is made before its movement, so the movement starts later when there
+  are few cards: 766 → 941 ms after the press with 8, about the same with 100,
+  sooner with 500. The press itself is answered three times sooner (196 → 67 ms).
+- An opening turned back at once still drops more frames with 8 cards (15 → 22),
+  before it moves: the page is alive while the profile is made, where it used to
+  be frozen and asked for none. Its longest freeze went from 296 to 200 ms.
+- A throw makes the cards it passes: now and then one takes more than 50 ms
+  (worst run: 96 ms with 100 cards).
+- Tried and not kept: `content-visibility: auto` below a profile's first view;
+  making the profile hidden while the browser takes its picture; making it in one
+  go; never putting cards away (16 MB more, and a busier drag); keeping the whole
+  deck of pages on a computer.
+
 **Changing words.** A count or a title that changes in place uses `FluidText`:
 only the words that differ move.
 
