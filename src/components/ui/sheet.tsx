@@ -95,8 +95,10 @@ const BottomSheet = React.forwardRef<
     else if (ref) ref.current = node
   }, [attach, ref])
   if (!mounted) return null
+  /* The container is named: without one, Radix mounts the portal empty, then
+     fills it from an effect, all at once, and nothing is built in pieces. */
   return (
-    <SheetPortal forceMount>
+    <SheetPortal forceMount container={document.body}>
       <SheetPrimitive.Overlay ref={scrim} forceMount data-scrim="" className="screen-scrim fixed inset-0 z-50" />
       <SheetPrimitive.Content
         ref={both}

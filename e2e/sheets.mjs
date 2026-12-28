@@ -231,6 +231,60 @@ const parts = {
     await context.close();
   },
 
+  /* (Added 2026-12-28.) A sheet is built after the press that asks for it, in
+     pieces the page can be drawn between, and rises once it is whole. What a
+     person does meanwhile counts: closed before it was there, it never comes. */
+  "built": async () => {
+    for (const [name, [state, path, press]] of Object.entries(sheets)) {
+      const { page, context } = await start(path, state);
+      const left = () => page.evaluate((sel) => ({ sheets: document.querySelectorAll(sel).length, veils: document.querySelectorAll("[data-scrim]").length, locked: document.body.hasAttribute("data-scroll-locked"), hidden: document.getElementById("root").getAttribute("aria-hidden") === "true", dead: getComputedStyle(document.body).pointerEvents === "none" }), SHEET);
+      const nothing = { sheets: 0, veils: 0, locked: false, hidden: false, dead: false };
+      /* What there is when the press has been heard, and what the sheet rises from. */
+      await page.evaluate((sel) => {
+        window.heard = null; window.rises = 0; window.travels = [];
+        document.addEventListener("click", () => queueMicrotask(() => { window.heard = !!document.querySelector(sel); }), { once: true });
+        const real = Element.prototype.animate;
+        Element.prototype.animate = function (frames, timing) { if (this.matches?.(sel)) { window.rises += 1; window.travels.push(String(frames[0].transform)); } return real.call(this, frames, timing); };
+      }, SHEET);
+      await press(page);
+      await raised(page);
+      check(`${name}: the press is heard before the sheet is built`, await page.evaluate(() => window.heard) === false);
+      const height = await page.evaluate((sel) => document.querySelector(sel).offsetHeight, SHEET);
+      const rises = await page.evaluate(() => ({ rises: window.rises, travels: window.travels }));
+      check(`${name}: it rises once, from the edge`, rises.rises === 1 && rises.travels[0] === `translate3d(0,${height}px,0)`, JSON.stringify(rises));
+      check(`${name}: the focus is in it`, await page.evaluate((sel) => document.querySelector(sel).contains(document.activeElement), SHEET));
+      await page.keyboard.press("Escape");
+      check(`${name}: closed`, await gone(page));
+
+      for (const wait of [0, 30, 90]) {
+        const deep = await page.evaluate(() => history.state?.idx ?? 0);
+        await press(page);
+        if (wait) await page.waitForTimeout(wait);
+        /* By the browser's Back where opening it was a step of the history. */
+        const stepped = await page.evaluate((was) => { const further = (history.state?.idx ?? 0) > was; if (further) history.back(); return further; }, deep);
+        if (!stepped) await page.keyboard.press("Escape");
+        await page.waitForTimeout(900);
+        const after = await left();
+        check(`${name}: closed ${wait} ms after the press, nothing is left`, JSON.stringify(after) === JSON.stringify(nothing), JSON.stringify(after));
+      }
+      /* The very moment it is there, before the dialog has begun to listen. */
+      await page.evaluate((sel) => new MutationObserver((_, watch) => {
+        if (!document.querySelector(sel)) return;
+        watch.disconnect();
+        document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+      }).observe(document.body, { childList: true }), SHEET);
+      await press(page);
+      await page.waitForTimeout(900);
+      const caught = await left();
+      check(`${name}: closed as it appears, nothing is left`, JSON.stringify(caught) === JSON.stringify(nothing), JSON.stringify(caught));
+      await press(page);
+      await raised(page);
+      check(`${name}: and it opens again`, (await where(page)).y === 0 && (await left()).sheets === 1);
+      check(`${name}: no error`, page.errors.length === 0, page.errors.join(" | "));
+      await context.close();
+    }
+  },
+
   /* Seen in Safari's engine only: run it with `E2E_BROWSER=webkit` too. */
   "still": async () => {
     const { page, context } = await open({ lang: "fr", viewport: { width: 390, height: 664 }, touch: true, state: owner, reducedMotion: "reduce" });
@@ -246,14 +300,17 @@ const parts = {
       new MutationObserver(read).observe(veil, { attributes: true, attributeFilter: ["style"] });
       [...document.querySelectorAll(`${sel} button`)].find((b) => /^Fermer/.test(b.getAttribute("aria-label") ?? b.textContent.trim())).click();
       let answers = null;
-      for (const from = performance.now(); veil.isConnected && performance.now() - from < 900;) {
+      /* (Updated 2026-12-28.) With less movement the veil lasts 150 ms, as long
+         as the page waits to answer: which of the two is first is chance. What
+         a person feels is when it answers. */
+      for (const from = performance.now(); (veil.isConnected || answers === null) && performance.now() - from < 900;) {
         await new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 0)));
         read();
-        if (answers === null && veil.isConnected && document.getElementById("root").contains(document.elementFromPoint(innerWidth / 2, 30))) answers = Math.round(performance.now() - from);
+        if (answers === null && document.getElementById("root").contains(document.elementFromPoint(innerWidth / 2, 30))) answers = Math.round(performance.now() - from);
       }
       return { seen, answers };
     }, SHEET);
-    check("closing, the page behind answers before the veil has gone", answers !== null, `${answers} ms`);
+    check("closing, the page behind answers at once", answers !== null && answers < 400, `${answers} ms`);
     check("closed, the veil only clears", veils.length > 1 && veils.every((v, i) => i === 0 || v <= veils[i - 1] + 0.01), veils.join(" "));
     await context.close();
   },

@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { startTransition, useCallback, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
 import { MOTION } from "@/lib/motion";
@@ -20,6 +20,11 @@ const ANSWER = 200;
  * leaves at the finger's own speed; when it asks something first — an animal
  * being described and not saved — `dismiss` returns false, and the sheet comes
  * back to its place at once.
+ *
+ * It is built after the press that asks for it, never in it: in pieces, the
+ * page answering between two, and it rises once it is whole. Built in the
+ * press, an animal's profile held the page for 350 ms (processor slowed four
+ * times) before anything showed that the finger had been felt.
  */
 export function useBottomSheet(open: boolean, dismiss: () => unknown) {
   const [mounted, setMounted] = useState(open);
@@ -28,9 +33,20 @@ export function useBottomSheet(open: boolean, dismiss: () => unknown) {
   const sheet = useRef<Sheet | null>(null);
   const thrown = useRef<number>();
   const now = useRef({ open, dismiss });
-  if (open && !mounted) setMounted(true);
 
   useLayoutEffect(() => { now.current = { open, dismiss }; });
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    startTransition(() => setMounted(true));
+    /* From the press on, an Escape that nobody has taken closes it: the dialog
+       takes them, but only once it is there and knows it is the front one. */
+    const away = (event: KeyboardEvent) => { if (event.key === "Escape" && !event.defaultPrevented) now.current.dismiss(); };
+    document.addEventListener("keydown", away);
+    return () => document.removeEventListener("keydown", away);
+  }, [open]);
+  /* Closed before it was there, it does not come. */
+  useLayoutEffect(() => { if (!open && !face) setMounted(false); }, [open, face]);
 
   const release = useCallback((to: 0 | 1, speed: number) => {
     if (!to) return sheet.current?.go(0, { speed });
@@ -91,5 +107,5 @@ export function useBottomSheet(open: boolean, dismiss: () => unknown) {
     };
   }, [face, open]);
 
-  return { mounted: mounted || open, attach, scrim };
+  return { mounted, attach, scrim };
 }

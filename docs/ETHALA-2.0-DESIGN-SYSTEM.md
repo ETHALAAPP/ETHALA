@@ -249,6 +249,17 @@ working out the style of the whole page again, not React. What to respect:
   nothing left to scroll, can be caught on its way, and asks before closing what
   is not saved, exactly as its cross does. A new sheet takes `ui/sheet`; what
   keeps a vertical drag of its own inside one says `data-sheet-ignore`.
+- **A sheet is built after the press that asks for it, never in it**
+  (`startTransition` in `useBottomSheet`): in pieces, the page answering between
+  two, and it rises once it is whole. Until the dialog listens, Escape is heard by
+  the hook; closed before it was there, it does not come. The portal is given its
+  container: without one Radix fills it from an effect, all at once.
+- **A sheet costs its own style, once.** It says its own `pointer-events`: it must
+  not take them from `<body>`, which is locked meanwhile. And the rules on
+  `<html>` that a sheet turns on read no token: in Chromium, a rule that comes to
+  `<html>` or leaves it and reads one has the style of the whole page worked out
+  again, most of the times. Plain values, or `currentcolor`
+  (`html:has([data-scrim])`, `index.css`).
 - **The veil clears evenly**, over the whole of the closing. Tied to the place of
   a sheet that is quick to answer, it gave the top of the screen back in 80 ms.
 - **What heads a list comes back with the card that closes.** The views
@@ -352,9 +363,13 @@ None of this shows on the screen; `e2e/ethala-20-consolidation.mjs` holds it.
 - **`performanceTier()`** calls a frame late beyond 20 ms, or 1.8 times the
   screen's own rhythm if that is longer: a 120 Hz screen that slows down to save
   power is not a weak phone.
-- **Kept after measuring:** the cards far from the front are hidden by
-  `visibility`. `opacity: 0` spares their style, but Chrome then sorts all of
-  their layers at each frame of a drag (3 → 10 ms, processor slowed four times).
+- **A stack draws the cards near its front one, and nothing else**
+  (`CardStack.tsx`, `src/lib/card-window.ts`), however many there are. The order,
+  the places and the momentum are numbers over the whole collection: nothing may
+  go through the cards to learn them, nor count the cards on the page. Each card
+  that is there carries its place and the total for a screen reader
+  (`aria-posinset`, `aria-setsize`), and the tallest ones, which lay out the
+  whole stack, stay there wherever they are.
 
 **Measuring on a real phone.** Nobody can say from a computer what an iPhone
 draws. `?diagnostic=1` on any address, or Paramètres → test tools, opens a small
