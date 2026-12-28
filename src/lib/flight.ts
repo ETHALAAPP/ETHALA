@@ -13,6 +13,19 @@ import type { Flight } from "./wheel-stack";
 
 export type Part = { el: HTMLElement; frames: Keyframe[] };
 
+/* Asleep while it plays. Nothing has to be written into the page between two
+   moments of a movement it was given whole; asked for all the same, every
+   frame made the browser work out the style of everything that moves, and send
+   it to the screen again, for nothing. Whoever plays a movement sleeps until
+   the next moment that changes something, and wakes `AHEAD` of it (ms): a
+   timer is never on time, a frame is. */
+export const AHEAD = 24;
+/** How long to sleep before something due in `ms`; 0: stay awake. */
+export const sleepBefore = (ms: number): number => (ms > 2 * AHEAD ? ms - AHEAD : 0);
+/** The document's timeline tells the time of a frame. Later than this (ms), the
+    page has drawn none since, and the movement went on without it. */
+const STALE = 34;
+
 /** Plays every part on ONE clock, begun at `start` (ms, document timeline),
     and holds the end until `stop`. Null where the browser cannot. */
 export function play(parts: readonly Part[], duration: number, start: number): Flight | null {
@@ -23,8 +36,12 @@ export function play(parts: readonly Part[], duration: number, start: number): F
     animation.startTime = start;
     return animation;
   });
+  const now = () => {
+    const told = Number(clock.currentTime ?? start), real = performance.now();
+    return real - told > STALE ? real : told;
+  };
   return {
-    elapsed: () => Math.max(0, (Number(clock.currentTime ?? start) - start) / 1000),
+    elapsed: () => Math.max(0, (now() - start) / 1000),
     stop: () => animations.forEach((animation) => animation.cancel()),
   };
 }

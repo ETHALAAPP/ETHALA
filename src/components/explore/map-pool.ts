@@ -2,7 +2,7 @@ import * as maplibregl from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 
-import { onTheme } from "@/lib/theme";
+import { currentTheme, onTheme, type Theme } from "@/lib/theme";
 import { readMapView, writeMapView } from "@/lib/view-memory";
 
 import { ALGERIA_MAP_BOUNDS, MAP_CAMERA, lightMap, mapStyle } from "./map-config";
@@ -51,13 +51,36 @@ export type MapInstance = {
   ready: boolean;
   drawn: boolean;
   listener: MapListener | null;
+  /** The box it was last sized for, and the light it is drawn in. */
+  box: string;
+  lit: Theme | null;
 };
 
 const parked: MapInstance[] = [];
-/** Every map alive, parked ones included, takes the light of the page. */
+/** Every map alive takes the light of the page: at once when it is in one,
+    and as it comes back when it is parked, where it would be drawn for no one. */
 const alive = new Set<MapInstance>();
-onTheme(() => alive.forEach(({ map }) => lightMap(map)));
+const light = (instance: MapInstance) => {
+  const theme = currentTheme();
+  if (!instance.ready || instance.lit === theme) return;
+  instance.lit = theme;
+  lightMap(instance.map, theme);
+};
+onTheme(() => alive.forEach((instance) => { if (!parked.includes(instance)) light(instance); }));
 let live = 0;
+
+const boxOf = (el: HTMLElement) => `${el.clientWidth} ${el.clientHeight} ${window.devicePixelRatio}`;
+/** The map takes the size of its box. Sized again for the one it has, it would
+    throw its picture away, make another as large, and tell every pin it moved:
+    shown again after the list, it only has to be there. A new size empties it:
+    drawn before the page is, it never shows a frame of nothing. */
+export function fitMap(instance: MapInstance) {
+  const box = boxOf(instance.el);
+  if (box === instance.box) return instance.map.triggerRepaint();
+  instance.box = box;
+  instance.map.resize();
+  if (instance.ready) instance.map.redraw();
+}
 
 function create(host: HTMLElement, context: string, view: Opening, attributionLabel: string): MapInstance {
   const el = document.createElement("div");
@@ -89,7 +112,7 @@ function create(host: HTMLElement, context: string, view: Opening, attributionLa
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
 
-  const instance: MapInstance = { map, el, context, ready: false, drawn: false, listener: null };
+  const instance: MapInstance = { map, el, context, ready: false, drawn: false, listener: null, box: boxOf(el), lit: null };
   alive.add(instance);
   let failed = false;
   let tileSeen = false;
@@ -114,7 +137,9 @@ function create(host: HTMLElement, context: string, view: Opening, attributionLa
   });
   map.on("style.load", () => {
     instance.ready = true;
-    lightMap(map);
+    /* A style just loaded (again, after a lost context) has its first light. */
+    instance.lit = null;
+    light(instance);
     instance.listener?.onReady();
   });
   map.on("load", () => {
@@ -147,8 +172,13 @@ export function takeMap(host: HTMLElement, context: string, listener: MapListene
   const instance = kept ?? create(host, context, { center: opening.center, zoom: opening.zoom }, attributionLabel);
   if (kept) {
     host.append(kept.el);
-    kept.map.resize();
-    if (kept.context !== context || view) kept.map.jumpTo({ center: opening.center, zoom: opening.zoom });
+    light(kept);
+    /* Its own screen again: as it was left. The component sizes it once the
+       page is laid out, should its box have changed since. */
+    if (kept.context !== context || view) {
+      fitMap(kept);
+      kept.map.jumpTo({ center: opening.center, zoom: opening.zoom });
+    }
     kept.map.redraw();
     kept.context = context;
   }

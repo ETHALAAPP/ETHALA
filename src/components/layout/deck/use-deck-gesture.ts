@@ -1,7 +1,7 @@
 import { useEffect, type RefObject } from "react";
 
 import { landing, pageOffset, plot, settle, speedometer, DECK } from "@/lib/deck-motion";
-import { keySamples, play, type Part } from "@/lib/flight";
+import { keySamples, play, sleepBefore, type Part } from "@/lib/flight";
 import { GESTURE, lockAxis } from "@/lib/gesture-axis";
 import { motionReduced } from "@/lib/motion";
 import type { Flight } from "@/lib/wheel-stack";
@@ -80,8 +80,14 @@ export function useDeckGesture(deck: RefObject<HTMLElement>, control: RefObject<
     let x = 0;
     let speed = speedometer();
     /* Let go: where it is going, and the movement being played. Without a
-       `run`, it was caught, or is drawn frame by frame. */
-    let release: { goal: -1 | 0 | 1; frame: number; run: Flight | null; place: (ms: number) => number } | null = null;
+       `run`, it was caught, or is drawn frame by frame. `frame`: the next one
+       asked for; or, asleep, `nap`, the timer that will ask for it. */
+    let release: { goal: -1 | 0 | 1; frame: number; nap: number; run: Flight | null; place: (ms: number) => number } | null = null;
+    const still = () => {
+      if (!release) return;
+      cancelAnimationFrame(release.frame);
+      window.clearTimeout(release.nap);
+    };
     let swallow = -Infinity;
 
     /** Everything that moves, with the current page `x` from its place. */
@@ -106,7 +112,7 @@ export function useDeckGesture(deck: RefObject<HTMLElement>, control: RefObject<
     /** Take a movement being played back, where it is on the screen. */
     const land = () => {
       if (!release) return;
-      cancelAnimationFrame(release.frame);
+      still();
       const { run } = release;
       if (!run) return;
       x = release.place(run.elapsed() * 1000);
@@ -160,7 +166,7 @@ export function useDeckGesture(deck: RefObject<HTMLElement>, control: RefObject<
     /* And back: the page that landed is the document again. */
     const close = (goal: -1 | 0 | 1) => {
       if (!stage) return;
-      if (release) cancelAnimationFrame(release.frame);
+      still();
       const landed = goal ? stage.beside[goal] : null;
       /* Back where it was, perhaps before the landing had time to say so. */
       if (!goal) ([-1, 1] as const).forEach((side) => stage!.beside[side]?.pane.toggleAttribute("inert", true));
@@ -198,9 +204,12 @@ export function useDeckGesture(deck: RefObject<HTMLElement>, control: RefObject<
           draw();
         }
         if (at >= duration) return close(goal);
-        release.frame = requestAnimationFrame(step);
+        /* Played by the browser, and everything said: nothing before it lands. */
+        const idle = run && drawn >= 3 ? sleepBefore(duration - at) : 0;
+        if (idle) release.nap = window.setTimeout(() => { if (release) release.frame = requestAnimationFrame(step); }, idle);
+        else release.frame = requestAnimationFrame(step);
       };
-      release = { goal, run, place: (ms) => path(ms).x, frame: requestAnimationFrame(step) };
+      release = { goal, run, place: (ms) => path(ms).x, frame: requestAnimationFrame(step), nap: 0 };
     };
 
     /** The whole landing at once, every part of it on one clock. */
@@ -325,7 +334,7 @@ export function useDeckGesture(deck: RefObject<HTMLElement>, control: RefObject<
     const abandon = () => {
       touch = null;
       if (!stage) return;
-      if (release) cancelAnimationFrame(release.frame);
+      still();
       [stage.pane, stage.beside[-1]?.pane, stage.beside[1]?.pane].forEach((el) => el?.toggleAttribute("inert", el.hasAttribute("data-beside")));
       clear();
       delete root.dataset.moving;

@@ -34,14 +34,13 @@ const ON_VACCINATION_LINE = ["rabiesUnknown", "rabiesOverdue"];
  * service and dates where a sitter card carries its rates. The name selects
  * the card (and its pin on the map); « Voir la demande » opens it.
  */
-const PostSnapCard = memo(function PostSnapCard({ entry, to, undeclared, proposal, selected, hot, onSelect, onHover, onLeave }: {
+const PostSnapCard = memo(function PostSnapCard({ entry, to, undeclared, proposal, selected, onSelect, onHover, onLeave }: {
   entry: FeedEntry;
   to: string;
   /** No animal declared: nothing can be said to fit. */
   undeclared: boolean;
   proposal: Proposal | null;
   selected: boolean;
-  hot: boolean;
   onSelect: (id: string) => void;
   onHover: (id: string | null) => void;
   /** Before following « Voir la demande »: the feed keeps its card. */
@@ -60,7 +59,6 @@ const PostSnapCard = memo(function PostSnapCard({ entry, to, undeclared, proposa
     <li
       {...BEHIND}
       data-row-id={post.id}
-      data-hot={hot ? "" : undefined}
       onClick={(e) => {
         if (!(e.target as HTMLElement).closest("a, button")) onSelect(post.id);
       }}

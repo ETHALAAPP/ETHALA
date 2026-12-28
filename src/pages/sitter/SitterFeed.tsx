@@ -42,7 +42,7 @@ import { useDevicePoint } from "@/hooks/use-device-position";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useOwnPlace } from "@/hooks/use-own-place";
 import { useViewState } from "@/lib/view-memory";
-import { useDemo } from "@/state/demo/context";
+import { sameItems, useDemo, useDemoSelector } from "@/state/demo/context";
 import { formatDateRange, toISODate, today } from "@/utils/dates";
 
 const ANY = "any";
@@ -105,6 +105,8 @@ export default function SitterFeed() {
 
   /* One search, for what the page shows and for what the panel's draft would
      show (« Afficher n résultats »). */
+  const posts = useDemoSelector(feedPosts, sameItems);
+  const day = toISODate(today());
   const run = (c: FeedCriteria, chosen: LocationPoint | null) => {
     if (!profile) return { entries: [], counts: { forYou: 0, all: 0 } };
     const mp = c.near || c.wilaya || c.commune ? null : chosen;
@@ -112,11 +114,11 @@ export default function SitterFeed() {
       : c.near && point ? { wilayaCode: pointWilaya(point), communeCode: null, point }
       : c.wilaya || c.commune ? { wilayaCode: c.wilaya, communeCode: c.commune, publicLocation: { mode: "administrative" as const } }
       : { wilayaCode: profile.wilayaCode || null, communeCode: profile.communeCode || null, publicLocation: profile.publicLocation };
-    return feedEntries(feedPosts(state), profile, mp ? usableDistance({ ...c, near: true }, null) : c, from, toISODate(today()));
+    return feedEntries(posts, profile, mp ? usableDistance({ ...c, near: true }, null) : c, from, day);
   };
   const { entries, counts } = useMemo(
     () => run(criteria, manualPoint),
-    [state, profile, criteria, point, manualPoint], // eslint-disable-line react-hooks/exhaustive-deps
+    [posts, day, profile, criteria, point, manualPoint], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const shown = useMemo<Item[]>(
     () => entries.filter((e) => inArea(area, e.post)).map((e) => ({ ...e, id: e.post.id })),
@@ -156,7 +158,7 @@ export default function SitterFeed() {
   const draftPlace: Place = { near: dc.near, wilaya: dc.wilaya, commune: dc.commune, point: dc.near || dc.wilaya || dc.commune ? null : draft.point };
   const draftCount = useMemo(
     () => (filtersOpen ? run(dc, draftPlace.point ?? null).entries.filter((e) => inArea(draft.area, e.post)).length : 0),
-    [filtersOpen, draft, state, profile, point], // eslint-disable-line react-hooks/exhaustive-deps
+    [filtersOpen, draft, posts, day, profile, point], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const edit = (patch: Partial<FeedCriteria>) => setDraft((d) => ({ ...d, criteria: { ...d.criteria, ...patch } }));
 

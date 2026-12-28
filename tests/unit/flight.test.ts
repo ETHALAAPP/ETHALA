@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import { DECK, plot, settle } from "@/lib/deck-motion";
-import { keySamples } from "@/lib/flight";
+import { AHEAD, keySamples, sleepBefore } from "@/lib/flight";
 import { quietWhile } from "@/lib/still-screen";
-import { WHEEL, courseAt, courseTime, landing, plotCourse } from "@/lib/wheel-stack";
+import { WHEEL, courseAt, courseTime, landing, momentsOf, plotCourse } from "@/lib/wheel-stack";
 
 describe("a card's release, known in advance", () => {
   const spring = plotCourse({ pos: 2.4, velocity: 0, energy: 0 }, { mode: "spring", target: 2, omega: WHEEL.snapOmega });
@@ -91,4 +91,50 @@ test("a page that waits navigates nowhere, and does again once its turn comes", 
   quiet.push("/a");
   quiet.go(-1);
   assert.deepEqual(went, ["/a", -1]);
+});
+
+/* Which card lies on which, as the stack draws it: by distance to the front,
+   the later card first when two are as far (`order` in `use-sitter-loop.ts`). */
+const orderAt = (pos: number, last = 40) => {
+  const from = Math.max(0, Math.ceil(pos - 2.5)), to = Math.min(last, Math.floor(pos + 2.5));
+  return Array.from({ length: to - from + 1 }, (_, k) => from + k).sort((a, b) => Math.abs(a - pos) - Math.abs(b - pos) || b - a).join();
+};
+
+describe("when a movement being played has to be looked at", () => {
+  const courses = {
+    "one card forward": plotCourse({ pos: 2.3, velocity: 9, energy: 0.4 }, { mode: "spring", target: 3, omega: WHEEL.snapOmega }),
+    "one card back, from rest": plotCourse({ pos: 3, velocity: 0, energy: 0 }, { mode: "spring", target: 2, omega: WHEEL.snapOmega }),
+    "the end of a throw": plotCourse({ pos: 11.2, velocity: 18, energy: 1 }, { mode: "glide", target: 14, from: 11.2, elapsed: 0, duration: 0.39 }),
+    "back from past an end": plotCourse({ pos: -0.4, velocity: 0, energy: 0.3 }, { mode: "spring", target: 0, omega: WHEEL.edgeOmega }),
+    "already there": plotCourse({ pos: 5, velocity: 0, energy: 0.6 }, { mode: "spring", target: 5, omega: WHEEL.snapOmega }),
+  };
+
+  for (const [name, course] of Object.entries(courses)) {
+    test(`the order of the cards changes at those moments and at no other: ${name}`, () => {
+      const moments = momentsOf(course), end = courseTime(course);
+      assert.deepEqual([...moments].sort((a, b) => a - b), moments);
+      assert.ok(moments.every((t) => t >= 0 && t <= end));
+      /* Between two of them: one order. (Read at a two-thousandth of a second.) */
+      const edges = [0, ...moments, end];
+      for (let k = 1; k < edges.length; k++) {
+        const seen = new Set<string>();
+        for (let t = edges[k - 1] + 1e-6; t < edges[k] - 1e-6; t += 1 / 2000) seen.add(orderAt(courseAt(course, t).pos));
+        assert.ok(seen.size <= 1, `${name}, ${edges[k - 1]} → ${edges[k]}: ${[...seen].join(" | ")}`);
+      }
+    });
+  }
+
+  test("a card brought to the front leaves the page alone most of the way", () => {
+    const course = courses["one card forward"], moments = momentsOf(course);
+    assert.ok(moments.length <= 2, moments.join());
+    const gaps = moments.map((t, k) => t - (moments[k - 1] ?? 0));
+    assert.ok(Math.max(...gaps) > 0.3, gaps.join());
+  });
+
+  test("the page wakes ahead of the moment, and does not lie down for nothing", () => {
+    assert.equal(sleepBefore(400), 400 - AHEAD);
+    assert.equal(sleepBefore(AHEAD), 0);
+    assert.equal(sleepBefore(2 * AHEAD), 0);
+    assert.equal(sleepBefore(-3), 0);
+  });
 });

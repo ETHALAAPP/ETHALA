@@ -10,11 +10,14 @@ let release = () => {};
  * Put the page back where it was. The screen may still be shorter than it
  * will be, so the position is held while it grows — and given up at the
  * first gesture: the person is already going somewhere else.
+ *
+ * `placed`: whoever moved the page puts it there itself, in this same task
+ * (a finger landing on a page, `use-deck-gesture`). It is only held.
  */
-export function restoreScroll(top: number) {
+export function restoreScroll(top: number, placed = false) {
   release();
   const go = () => window.scrollTo({ top, behavior: "instant" });
-  go();
+  if (!placed) go();
   if (top <= 0) return;
   const observer = new ResizeObserver(go);
   const stop = () => {

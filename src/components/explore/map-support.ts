@@ -5,7 +5,10 @@ export function supportsWebGL2(): boolean {
   if (webgl !== null) return webgl;
   try {
     const canvas = document.createElement("canvas");
-    webgl = Boolean(canvas.getContext("webgl2"));
+    const context = canvas.getContext("webgl2");
+    webgl = Boolean(context);
+    /* Given back at once: a browser allows few of them, and the maps need theirs. */
+    context?.getExtension("WEBGL_lose_context")?.loseContext();
   } catch {
     webgl = false;
   }

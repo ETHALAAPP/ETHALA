@@ -14,6 +14,7 @@ import { scrolledBy } from "@/lib/on-screen";
 import type { Where } from "./explore-format";
 import { DisplayToggle, ExploreSummary, FiltersButton, type ExploreDisplay, type ResultOrder } from "./ExploreBar";
 import ExploreMap from "./ExploreMap";
+import { createHovered } from "./hovered";
 import type { MapPin, MapPinsConfig } from "./MapPins";
 import type { Bbox } from "./map-support";
 import MapPickBar from "./MapPickBar";
@@ -32,7 +33,6 @@ export type Described = Pick<MapPin, "name" | "place" | "label" | "species"> & {
     card carries its id as `data-row-id`. */
 export type CardProps = {
   selected: boolean;
-  hot: boolean;
   onSelect: (id: string) => void;
   onHover: (id: string | null) => void;
   /** Before following the card's own link: it is the card to come back to. */
@@ -115,12 +115,13 @@ export default function Explorer<T extends { id: string }>({
 
   /* ---------------------------------------------------------- selection */
   const [restored] = useState(() => readExploreView(context, viewKey));
-  const ids = useMemo(() => new Set(items.map((item) => item.id)), [items]);
+  /* What stands above the cards comes or goes: they are placed again. */
+  const announced = Boolean(before);
+  const ids = useMemo(() => new Set(items.map((item) => item.id)), [items, announced]); // eslint-disable-line react-hooks/exhaustive-deps
   const [picked, setPicked] = useState<string | null>(() => restored?.selected ?? null);
   /* Kept while it is still a result; let go when the criteria drop it. */
   const selected = picked && ids.has(picked) ? picked : null;
   if (picked && !selected) setPicked(null);
-  const [hoverId, setHoverId] = useState<string | null>(null);
   const approach = useRef<string | null>(null);
   const choose = (id: string | null) => {
     approach.current = id;
@@ -131,6 +132,24 @@ export default function Explorer<T extends { id: string }>({
   const { list, align, active } = useSitterLoop(ids, barRef, showList, restored?.card ?? undefined, { onPick: choose });
   const cardOf = useCallback((id: string | null) => id === null ? undefined
     : Array.from(list.current?.children ?? []).find((el): el is HTMLElement => (el as HTMLElement).dataset.rowId === id), [list]);
+  /* The card and the pin the pointer is on. A card just drawn may be it. */
+  const [hovered] = useState(createHovered);
+  useLayoutEffect(() => {
+    let lit: HTMLElement | undefined;
+    const light = () => {
+      const card = cardOf(hovered.id);
+      if (card === lit) return;
+      lit?.removeAttribute("data-hot");
+      card?.setAttribute("data-hot", "");
+      lit = card;
+    };
+    light();
+    const stop = hovered.listen(light);
+    return () => {
+      stop();
+      lit?.removeAttribute("data-hot");
+    };
+  }, [hovered, cardOf, showList, items]);
   /* On a phone, a tap on a card shows it on the map: chosen, camera on it. */
   const selectFromList = useEvent((id: string) => {
     if (wide) return choose(selected === id ? null : id);
@@ -238,9 +257,8 @@ export default function Explorer<T extends { id: string }>({
                 <ul role="list" aria-label={bar.total} tabIndex={0} ref={list} className="sitter-list" {...entrance}>
                   {items.map((item) => renderCard(item, {
                     selected: item.id === selected,
-                    hot: item.id === hoverId,
                     onSelect: selectFromList,
-                    onHover: setHoverId,
+                    onHover: hovered.set,
                     onLeave: leave,
                   }))}
                 </ul>
@@ -281,7 +299,7 @@ export default function Explorer<T extends { id: string }>({
                 choose(null);
                 onView({ area: bbox });
               },
-              pins: { pins, icon, selectedId: selected, hoverId, onSelect: selectFromMap, onHover: setHoverId, approach, groupLabel },
+              pins: { pins, icon, selectedId: selected, hovered, onSelect: selectFromMap, approach, groupLabel },
             }}
           />
           <div id={afterMap} tabIndex={-1} className="shrink-0 px-1 text-caption text-muted-foreground focus:outline-none">

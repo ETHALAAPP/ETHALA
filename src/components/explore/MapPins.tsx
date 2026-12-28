@@ -9,6 +9,7 @@ import { motionReduced } from "@/lib/motion";
 import type { PublicPoint } from "@/data/location";
 import { cn } from "@/lib/utils";
 
+import type { Hovered } from "./hovered";
 import { FOCUS_ZOOM, MAP_CAMERA, focusFlight } from "./map-config";
 import { groupPins, spiderOffsets, zoomToSeparate, type PinGroup, type PinPoint } from "./pin-layout";
 import "./map.css";
@@ -57,9 +58,8 @@ export type MapPinsConfig = {
       « Autre animal » paw instead. */
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   selectedId: string | null;
-  hoverId: string | null;
+  hovered: Hovered;
   onSelect: (id: string | null) => void;
-  onHover: (id: string | null) => void;
   /** The selection the camera still has to go to. Kept by the page, so a card
       chosen before the map is shown is approached when it opens. */
   approach: { current: string | null };
@@ -75,7 +75,7 @@ const SHELL_PX = 44;
 type Spread = string[];
 
 export default function MapPins({ map, config, me }: { map: maplibregl.Map; config: MapPinsConfig; me: OwnPlace | null }) {
-  const { pins, icon: Icon, selectedId, hoverId, onSelect, onHover, approach, groupLabel } = config;
+  const { pins, icon: Icon, selectedId, hovered, onSelect, approach, groupLabel } = config;
   const layer = useRef<HTMLDivElement>(null);
   const nodes = useRef(new Map<string, HTMLDivElement>());
   const meNode = useRef<HTMLSpanElement>(null);
@@ -184,6 +184,14 @@ export default function MapPins({ map, config, me }: { map: maplibregl.Map; conf
   /* ---------------------------------------------------------- one tap */
   const lead = useMemo(() => new Map(groups.map((group) => [group.lead, group])), [groups]);
 
+  /* Lit with its card: the pin itself, or the one it is gathered under. */
+  useLayoutEffect(() => {
+    const light = () => nodes.current.forEach((node, id) =>
+      node.toggleAttribute("data-hot", hovered.id !== null && Boolean(lead.get(id)?.members.includes(hovered.id))));
+    light();
+    return hovered.listen(light);
+  }, [hovered, lead, pins]);
+
   const press = (group: PinGroup) => {
     if (group.members.length === 1) {
       const id = group.lead;
@@ -281,7 +289,6 @@ export default function MapPins({ map, config, me }: { map: maplibregl.Map; conf
         const group = lead.get(pin.id);
         const shared = (group?.members.length ?? 0) > 1;
         const open = pin.id === selectedId;
-        const hot = Boolean(hoverId && group?.members.includes(hoverId));
         const members = shared ? group!.members.flatMap((id) => byId.get(id) ?? []) : [];
         return (
           <div
@@ -289,7 +296,6 @@ export default function MapPins({ map, config, me }: { map: maplibregl.Map; conf
             ref={(node) => { if (node) nodes.current.set(pin.id, node); else nodes.current.delete(pin.id); }}
             className="map-pin"
             data-open={open || undefined}
-            data-hot={hot || undefined}
             data-under={group ? undefined : ""}
             data-spread={offsets.has(pin.id) || undefined}
           >
@@ -304,8 +310,8 @@ export default function MapPins({ map, config, me }: { map: maplibregl.Map; conf
                 tabIndex={group ? undefined : -1}
                 aria-label={shared ? `${open ? `${pin.label} — ` : ""}${groupLabel(members.length, [...new Set(members.map((m) => m.place))].join(" · "))}` : pin.label}
                 onClick={() => group && press(group)}
-                onPointerEnter={(event) => event.pointerType === "mouse" && onHover(pin.id)}
-                onPointerLeave={(event) => event.pointerType === "mouse" && onHover(null)}
+                onPointerEnter={(event) => event.pointerType === "mouse" && hovered.set(pin.id)}
+                onPointerLeave={(event) => event.pointerType === "mouse" && hovered.set(null)}
                 className="map-pin-shell expanding-button min-h-11"
               >
                 <ExpandingContent

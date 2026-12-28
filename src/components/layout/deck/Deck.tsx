@@ -1,16 +1,17 @@
 import {
   Suspense, memo, startTransition, useCallback, useContext, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState,
-  type RefObject,
+  type ReactNode, type RefObject,
 } from "react";
 import { flushSync } from "react-dom";
 import {
-  UNSAFE_LocationContext as LocationContext, UNSAFE_NavigationContext as NavigationContext, useNavigate, useNavigationType, type Location,
+  UNSAFE_LocationContext as LocationContext, UNSAFE_NavigationContext as NavigationContext, UNSAFE_RouteContext as RouteContext, useNavigate, useNavigationType, type Location,
 } from "react-router-dom";
 
 import RouteLoading from "@/components/shared/RouteLoading";
 import { BackSlotContext } from "@/components/shared/top-bar";
 import { quietWhile } from "@/lib/still-screen";
 import { RETURN, lastScroll } from "@/lib/view-memory";
+import { DemoContext, useDemo } from "@/state/demo/context";
 import { restingSearch, slotAddress, type DeckSlot } from "./deck-slots";
 import { handOver } from "./followers";
 import { DECK_PAGES } from "./pages";
@@ -47,6 +48,15 @@ function Arrived({ onArrive }: { onArrive: () => void }) {
   return null;
 }
 
+/** A save is shown where it was made; the pages waiting beside hear of it right
+    after, a little at a time, and give way to whatever the finger does. The
+    page on screen always has the state as it is. */
+function PaneState({ waiting, children }: { waiting: boolean; children: ReactNode }) {
+  const live = useDemo();
+  const told = useDeferredValue(live);
+  return <DemoContext.Provider value={waiting ? told : live}>{children}</DemoContext.Provider>;
+}
+
 type PaneProps = {
   slot: DeckSlot;
   location: Location;
@@ -57,6 +67,9 @@ type PaneProps = {
 
 const Pane = memo(function Pane({ slot, location, beside, backSlot }: PaneProps) {
   const Page = DECK_PAGES[slot.path];
+  /* The same page for as long as it lives: it is drawn again for what it
+     listens to, and not because its place among the others changed. */
+  const page = useMemo(() => <Page />, [Page]);
   const box = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const waiting = beside !== null;
@@ -79,13 +92,18 @@ const Pane = memo(function Pane({ slot, location, beside, backSlot }: PaneProps)
   const navigator = useMemo(() => quietWhile(navigation, () => turn.current), [navigation]);
   const pane = useMemo(() => ({ beside: waiting ? slot.key : null }), [waiting, slot.key]);
 
-  /* Waiting, it stands where it was left — and where it will be read. */
+  /* Waiting, it stands where it was left — and where it will be read. Left by
+     the finger, it is there already: it is in the box it was moved in, and
+     putting it back had the page laid out once more as the other landed. */
   const address = location.pathname + location.search;
+  const read = useRef<string | null>(null);
   const stand = useCallback(() => {
+    if (read.current === address && document.documentElement.hasAttribute("data-deck-motion")) return;
     if (waiting && scroller.current) scroller.current.scrollTop = lastScroll(location);
     else if (document.documentElement.matches("[data-profile-motion], [data-tab-motion]")) document.dispatchEvent(new Event("profile-route-ready"));
   }, [waiting, address]); // eslint-disable-line react-hooks/exhaustive-deps -- the address is what the memory is kept by
   useLayoutEffect(stand, [stand]);
+  useLayoutEffect(() => { read.current = waiting ? null : address; }, [waiting, address]);
 
   /* `inert` is inherited: said of a page, the browser works out every element
      it holds again. A page laid out beside is born with it; the one just left
@@ -111,10 +129,12 @@ const Pane = memo(function Pane({ slot, location, beside, backSlot }: PaneProps)
             <NavigationContext.Provider value={navigator}>
               <LocationContext.Provider value={place}>
                 <BackSlotContext.Provider value={waiting ? null : backSlot}>
-                  <Suspense fallback={<RouteLoading />}>
-                    <Page />
-                    <Arrived onArrive={stand} />
-                  </Suspense>
+                  <PaneState waiting={waiting}>
+                    <Suspense fallback={<RouteLoading />}>
+                      {page}
+                      <Arrived onArrive={stand} />
+                    </Suspense>
+                  </PaneState>
                 </BackSlotContext.Provider>
               </LocationContext.Provider>
             </NavigationContext.Provider>
@@ -146,6 +166,11 @@ export default function Deck({ slots, at, location, enabled, rtl, backSlot }: {
   backSlot: HTMLElement | null;
 }) {
   const navigate = useNavigate();
+  /* Every page of the deck hangs from the same route, with nothing in it that
+     differs from one address to the next: they keep the one they were given.
+     The router makes another at each navigation, for which every link of every
+     page was drawn again as one landed. */
+  const route = useRef(useContext(RouteContext)).current;
   const root = useRef<HTMLDivElement>(null);
   const current = slots[at];
 
@@ -229,19 +254,21 @@ export default function Deck({ slots, at, location, enabled, rtl, backSlot }: {
   }, [current]);
 
   return (
-    <div ref={root} className="deck">
-      {shown.map((slot) => {
-        const index = slots.indexOf(slot);
-        return (
-          <Pane
-            key={slot.key}
-            slot={slot}
-            location={placeOf(slot)}
-            beside={index === at ? null : index < at ? "before" : "after"}
-            backSlot={backSlot}
-          />
-        );
-      })}
-    </div>
+    <RouteContext.Provider value={route}>
+      <div ref={root} className="deck">
+        {shown.map((slot) => {
+          const index = slots.indexOf(slot);
+          return (
+            <Pane
+              key={slot.key}
+              slot={slot}
+              location={placeOf(slot)}
+              beside={index === at ? null : index < at ? "before" : "after"}
+              backSlot={backSlot}
+            />
+          );
+        })}
+      </div>
+    </RouteContext.Provider>
   );
 }

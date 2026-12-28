@@ -84,7 +84,10 @@ export default function Header({
         ? u
         : { x, width, hidden: false, instant: instant || !u || u.hidden }));
     };
-    measure(false);
+    /* A phone draws the bar at the bottom and not these tabs: measured all the
+       same, they had the whole page laid out in the middle of every landing.
+       Shown again (a window made wider), the observer says so. */
+    if (window.matchMedia("(min-width: 768px)").matches) measure(false);
     const observer = new ResizeObserver(() => measure(true));
     observer.observe(root);
     return () => observer.disconnect();

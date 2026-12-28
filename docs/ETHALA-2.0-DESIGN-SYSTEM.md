@@ -289,6 +289,43 @@ working out the style of the whole page again, not React. What to respect:
   repeated on any other host) and the offline worker keeps each picture the
   first time it is shown (`vite.config.ts`).
 
+### What nobody sees, and what it cost
+
+None of this shows on the screen; `e2e/ethala-20-consolidation.mjs` holds it.
+
+- **What the browser plays, the page sleeps through.** A movement given whole to
+  `play` needs nothing between two moments that change something: a card passing
+  over another (`momentsOf`, `src/lib/wheel-stack.ts`), a page landing. Whoever
+  plays one sleeps with `sleepBefore` (`src/lib/flight.ts`) and wakes a little
+  ahead of the next. Asking for a frame « in case » had the style of every moving
+  element worked out sixty times a second for nothing.
+- **A part of the state is asked for by its name.** `useDemo` hears of every save:
+  right for a screen. What is drawn many times over, or everywhere, takes
+  `useDemoSelector(select, same)`, and `useDemoActions` to write or to read when
+  something happens (`src/state/demo/context.ts`). `same` says when a list or a
+  record has not changed (`sameItems`, `sameFields`). Saving is unchanged.
+- **The pages waiting beside** hear of a save right after the page on screen
+  (`PaneState`, `Deck.tsx`), and keep the route they were given: the router makes
+  another at each navigation, and every link of three pages was drawn again as one
+  landed.
+- **A page that lands is laid out once.** Whoever has already put it in its place
+  says so (`restoreScroll(top, true)`); a measure taken in a layout effect of the
+  same moment is one layout more, so what a phone does not show is not measured
+  there (`Header.tsx`).
+- **What a mouse passes over** goes through `createHovered`
+  (`src/components/explore/hovered.ts`): an attribute on the card and on its pin,
+  never a state of the explorer.
+- **A map is sized by `fitMap`** (`map-pool.ts`) and nothing else: it does nothing
+  for a box that has not changed, and draws at once for one that has. `resize()`
+  alone empties the picture and leaves a frame of nothing. A parked map takes the
+  light of the page when it comes back. How many are kept has not changed.
+- **`performanceTier()`** calls a frame late beyond 20 ms, or 1.8 times the
+  screen's own rhythm if that is longer: a 120 Hz screen that slows down to save
+  power is not a weak phone.
+- **Kept after measuring:** the cards far from the front are hidden by
+  `visibility`. `opacity: 0` spares their style, but Chrome then sorts all of
+  their layers at each frame of a drag (3 → 10 ms, processor slowed four times).
+
 **Measuring on a real phone.** Nobody can say from a computer what an iPhone
 draws. `?diagnostic=1` on any address, or Paramètres → test tools, opens a small
 panel that records each gesture (delay of the first answer, frames, longest wait)
@@ -327,5 +364,6 @@ copy of it into the page, to be kept in step with `Welcome.tsx`.
 `test:unit`, `build`, then the browser files; `e2e/ethala-20.mjs` covers the
 rules above, `e2e/ethala-20-second-audit.mjs` the shorter ways,
 `e2e/ethala-20-fluidity.mjs`, `e2e/ethala-20-closing.mjs` and `e2e/sheets.mjs`
-what follows a finger or comes back with a card. A destructive confirmation has to be **held** in a test:
+what follows a finger or comes back with a card,
+`e2e/ethala-20-consolidation.mjs` what the app does when nothing is asked of it. A destructive confirmation has to be **held** in a test:
 `confirmHold` in `e2e/lib.mjs`.

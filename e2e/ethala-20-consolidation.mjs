@@ -1,0 +1,254 @@
+/* What the app does while nobody asks it anything (docs/ETHALA-2.0-DESIGN-
+   SYSTEM.md, « Fluidity »). Nothing here shows on the screen: these are the
+   things that cost a phone its smoothness and that no picture would tell.
+
+   - a stack, or a page, that the browser is moving asks nothing of the page;
+   - what is saved is shown where it is shown, and nowhere is drawn again;
+   - a mouse passing over a card lights it and its pin, and nothing else;
+   - a map keeps its picture for as long as its box keeps its size, is never
+     shown empty, and draws nothing when nobody sees it. */
+import { ACCOUNT, BASE, check, done, fingerOn, open, publishedSitter, seedState } from "./lib.mjs";
+
+const only = process.env.E2E_ONLY ? new RegExp(process.env.E2E_ONLY) : /./;
+const rex = { id: "pet-rex", name: "Rex", age: "3 ans", sex: "male", notes: "", species: "dog", details: { size: "medium" } };
+const both = { account: ACCOUNT, capabilities: { owner: true, sitter: true }, sitter: publishedSitter(), activeWorkspace: "owner" };
+const owner = seedState({ ...both, pets: [rex] });
+const zoo = seedState({ ...both, pets: Array.from({ length: 24 }, (_, i) => ({ ...rex, id: `pet-${i}`, name: `Rex ${i}` })) });
+
+const HERE = ".deck-pane:not([data-beside])";
+const PHONE = { lang: "fr", viewport: { width: 390, height: 844 }, touch: true };
+const WIDE = { lang: "fr", viewport: { width: 1440, height: 900 } };
+
+/** The frames the app asks for, against the frames there were. */
+const countFrames = () => {
+  const real = window.requestAnimationFrame.bind(window);
+  window.asked = 0;
+  window.requestAnimationFrame = (run) => { window.asked += 1; return real(run); };
+  let shown = 0;
+  const each = () => { shown += 1; real(each); };
+  real(each);
+  window.framesOf = async (over) => {
+    const from = { asked: window.asked, shown };
+    while (!over()) await new Promise((next) => setTimeout(next, 5));
+    return { asked: window.asked - from.asked, shown: shown - from.shown };
+  };
+};
+
+/** What every map allocates and draws: its buffer is thrown away each time its
+    canvas is given a size, the same one included. */
+const watchMaps = () => {
+  const said = (window.maps = { buffers: 0, empty: 0, parked: 0 });
+  window.mapsSince = () => { const now = { ...said }; said.buffers = said.empty = said.parked = 0; return now; };
+  const width = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, "width");
+  let emptied = null, drawn = true;
+  Object.defineProperty(HTMLCanvasElement.prototype, "width", {
+    ...width,
+    set(value) {
+      if (this.classList.contains("maplibregl-canvas")) { said.buffers += 1; emptied = this; drawn = false; }
+      width.set.call(this, value);
+    },
+  });
+  for (const name of ["drawElements", "drawArrays"]) {
+    const real = WebGL2RenderingContext.prototype[name];
+    WebGL2RenderingContext.prototype[name] = function (...args) {
+      if (!this.canvas.isConnected) said.parked += 1;
+      if (this.canvas === emptied) drawn = true;
+      return real.apply(this, args);
+    };
+  }
+  /* A message sent from a frame is heard once that frame has been painted. */
+  const { port1, port2 } = new MessageChannel();
+  port1.onmessage = () => { if (emptied && !drawn) said.empty += 1; emptied = null; };
+  const each = () => { port2.postMessage(0); requestAnimationFrame(each); };
+  requestAnimationFrame(each);
+};
+const mapsSince = (page) => page.evaluate(() => window.mapsSince());
+
+const parts = {
+  "asleep": async () => {
+    const { page, context } = await open({ ...PHONE, state: zoo });
+    await page.addInitScript(countFrames);
+    await page.goto(BASE + "/?view=explore");
+    await page.locator(`${HERE} .sitter-list > [data-current]`).waitFor();
+    await page.locator(".deck-pane[data-beside]").first().waitFor({ state: "attached" });
+    await page.waitForTimeout(1500);
+    const finger = await fingerOn(page);
+
+    await finger.down(195, 560);
+    await finger.glide(195, { y: 480, steps: 5 });
+    await finger.lift();
+    const card = await page.evaluate(() => {
+      const list = document.querySelector(".deck-pane:not([data-beside]) .sitter-list");
+      return window.framesOf(() => !("moving" in list.dataset));
+    });
+    check("A card on its way is left to the browser", card.shown > 12 && card.asked < card.shown * 0.6, `${card.asked} frames asked for, ${card.shown} shown`);
+
+    await finger.down(330, 260);
+    await finger.glide(180, { steps: 6 });
+    await finger.lift();
+    const pages = await page.evaluate(() => window.framesOf(() => !("moving" in document.querySelector(".deck").dataset)));
+    check("So is a page", pages.shown > 12 && pages.asked < pages.shown * 0.6, `${pages.asked} frames asked for, ${pages.shown} shown`);
+
+    /* Asleep is not deaf: thrown far, then caught, it stops where it is. */
+    await page.goto(BASE + "/");
+    await page.locator(`${HERE} .sitter-list > [data-current]`).waitFor();
+    await page.waitForTimeout(1200);
+    /* Where every card in sight stands, as the finger touches: before the app
+       has heard of it, and once it has answered. */
+    await page.evaluate(() => {
+      const places = () => [...document.querySelectorAll(".deck-pane:not([data-beside]) .sitter-list > li")]
+        .filter((el) => getComputedStyle(el).visibility === "visible")
+        .map((el) => [el.dataset.rowId, new DOMMatrixReadOnly(getComputedStyle(el).transform).m42]);
+      window.caught = [];
+      window.places = places;
+      addEventListener("pointerdown", () => window.caught.push([places()]), { capture: true });
+      addEventListener("pointerdown", () => window.caught.at(-1).push(places()));
+    });
+    const caught = [];
+    for (const wait of [70, 260, 600]) {
+      await finger.down(195, 640);
+      await finger.glide(195, { y: 360, steps: 5 });
+      await finger.lift();
+      await page.waitForTimeout(wait);
+      await finger.down(195, 500);
+      const [before, after] = await page.evaluate(() => window.caught.at(-1));
+      await page.waitForTimeout(200);
+      const later = new Map(await page.evaluate(() => window.places()));
+      const jump = Math.max(...after.map(([id, y]) => Math.abs(y - (new Map(before).get(id) ?? Infinity))));
+      const drift = Math.max(...after.map(([id, y]) => Math.abs(y - (later.get(id) ?? Infinity))));
+      caught.push({ wait, cards: after.length, jump: +jump.toFixed(2), drift: +drift.toFixed(2) });
+      if (wait !== 600) await finger.lift();
+      if (wait !== 600) await page.waitForTimeout(700);
+    }
+    check("A throw is caught where it is, and held there", caught.every((one) => one.cards > 2 && one.jump < 1 && one.drift < 1), JSON.stringify(caught));
+    await finger.lift();
+    await page.waitForTimeout(900);
+    check("And lets go of nothing", await page.evaluate(() => {
+      const list = document.querySelector(".deck-pane:not([data-beside]) .sitter-list");
+      return !("moving" in list.dataset) && !list.querySelector("[data-current]").inert && !list.getAnimations({ subtree: true }).length;
+    }));
+    check("No error while asleep", page.errors.length === 0, page.errors.join(" | "));
+    await context.close();
+  },
+
+  "saved": async () => {
+    const { page, context } = await open({ ...PHONE, state: owner });
+    await page.goto(BASE + "/?view=explore");
+    const front = page.locator(`${HERE} .sitter-list > [data-current]`);
+    await front.waitFor();
+    await page.waitForTimeout(1500);
+    /* The stack is set up again: every card is written on. */
+    await page.evaluate(() => {
+      window.touched = 0;
+      new MutationObserver((all) => { window.touched += all.length; }).observe(document.querySelector(".deck-pane:not([data-beside]) .sitter-list"), { subtree: true, attributes: true, attributeFilter: ["style", "inert"], childList: true });
+    });
+    const heart = front.locator(".favorite-button");
+    await heart.click();
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem("nidz.demo")).favoriteSitters?.length === 1);
+    await page.waitForTimeout(600);
+    const others = await page.evaluate(() => window.touched);
+    check("A heart leaves the stack as it is", others < 6, `${others} writes`);
+    check("And is on its card", (await heart.getAttribute("aria-pressed")) === "true");
+
+    /* Kept to the favourites, the list does follow the hearts. */
+    await page.goto(BASE + "/?view=explore&saved=1");
+    await front.waitFor();
+    const before = await page.locator(`${HERE} [data-row-id]`).count();
+    check("The favourites are the ones chosen", before === 1, String(before));
+    await context.close();
+  },
+
+  "hover": async () => {
+    const { page, context } = await open({ ...WIDE, state: owner });
+    await page.goto(BASE + "/?view=explore");
+    const front = page.locator(".sitter-list > [data-current]");
+    await front.waitFor();
+    await page.locator(".map-pin").first().waitFor({ state: "attached" });
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => {
+      window.changed = [];
+      new MutationObserver((all) => all.forEach((one) => window.changed.push(one.attributeName ?? one.type))).observe(document.querySelector(".map-frame"), { subtree: true, attributes: true, childList: true });
+    });
+    const lit = () => page.evaluate(() => ({ cards: [...document.querySelectorAll(".sitter-result[data-hot]")].map((el) => el.dataset.rowId), pins: document.querySelectorAll(".map-pin[data-hot]").length }));
+    const id = await front.getAttribute("data-row-id");
+    await front.hover();
+    await page.waitForTimeout(300);
+    const on = await lit();
+    check("A card and its pin light up together", on.cards.join() === id && on.pins === 1, JSON.stringify(on));
+    await page.mouse.move(720, 20);
+    await page.waitForTimeout(300);
+    const off = await lit();
+    check("And go out together", off.cards.length + off.pins === 0, JSON.stringify(off));
+    const changed = await page.evaluate(() => window.changed);
+    check("Nothing else of the map was touched", changed.length === 2 && changed.every((name) => name === "data-hot"), changed.join(" "));
+    await context.close();
+  },
+
+  "maps": async () => {
+    const { page, context } = await open({ ...WIDE, state: owner });
+    await page.addInitScript(watchMaps);
+    await page.goto(BASE + "/?view=explore");
+    await page.locator(".map-pin").first().waitFor({ state: "attached" });
+    await page.waitForTimeout(1500);
+    await mapsSince(page);
+
+    await page.locator("header a", { hasText: "Demandes" }).first().click();
+    await page.waitForURL(/\/owner\/requests/);
+    await page.waitForTimeout(900);
+    await page.evaluate(() => { document.documentElement.dataset.was = document.documentElement.dataset.theme; });
+    await page.locator("header [data-theme-toggle]").first().click();
+    await page.waitForFunction(() => document.documentElement.dataset.theme !== document.documentElement.dataset.was);
+    await page.waitForTimeout(700);
+    const away = await mapsSince(page);
+    check("A map put away draws nothing, not even another light", away.parked === 0 && away.buffers === 0, JSON.stringify(away));
+
+    await page.goBack();
+    await page.locator(".map-pin").first().waitFor({ state: "attached" });
+    await page.waitForTimeout(900);
+    const back = await mapsSince(page);
+    check("Back, it is the same picture, and never an empty one", back.buffers === 0 && back.empty === 0, JSON.stringify(back));
+    const box = await page.locator(".maplibregl-canvas").boundingBox();
+    /* The land of the map, away from its pins. */
+    const shot = (await page.screenshot({ clip: { x: box.x + box.width / 2, y: box.y + 30, width: 40, height: 40 } })).toString("base64");
+    const light = await page.evaluate(async (src) => {
+      const img = new Image();
+      img.src = "data:image/png;base64," + src;
+      await img.decode();
+      const at = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d");
+      at.drawImage(img, 0, 0, 1, 1);
+      return Math.max(...at.getImageData(0, 0, 1, 1).data.slice(0, 3));
+    }, shot);
+    const dark = await page.evaluate(() => document.documentElement.dataset.theme === "dark");
+    check("In the light the page has now", dark ? light < 128 : light > 128, `${dark ? "dark" : "light"}, ${light}`);
+
+    await page.setViewportSize({ width: 1300, height: 800 });
+    await page.waitForTimeout(700);
+    const sized = await mapsSince(page);
+    check("Given another size, it is drawn before it is shown", sized.buffers > 0 && sized.empty === 0, JSON.stringify(sized));
+    const [canvas, frame] = await page.evaluate(() => [".maplibregl-canvas", ".map-frame"].map((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return `${Math.round(r.width)}x${Math.round(r.height)}`; }));
+    check("And fills its box", canvas === frame, `${canvas} in ${frame}`);
+    check("No error from the maps", page.errors.length === 0, page.errors.join(" | "));
+    await context.close();
+
+    const phone = await open({ ...PHONE, state: owner });
+    await phone.page.addInitScript(watchMaps);
+    await phone.page.goto(BASE + "/?view=explore");
+    const view = (name) => phone.page.locator(HERE).getByRole("button", { name, exact: true }).or(phone.page.locator(HERE).getByRole("radio", { name, exact: true })).first().click();
+    await phone.page.locator(`${HERE} .sitter-list > [data-current]`).waitFor();
+    await view("Carte");
+    await phone.page.locator(".map-pin").first().waitFor({ state: "attached" });
+    await phone.page.waitForTimeout(1200);
+    await mapsSince(phone.page);
+    await view("Liste");
+    await phone.page.waitForTimeout(500);
+    await view("Carte");
+    await phone.page.waitForTimeout(700);
+    const again = await mapsSince(phone.page);
+    check("On a phone, the map behind the list is there at once", again.buffers === 0 && again.empty === 0, JSON.stringify(again));
+    await phone.context.close();
+  },
+};
+
+/* One after another: they count frames. */
+for (const [name, run] of Object.entries(parts)) if (only.test(name)) await run();
+await done();

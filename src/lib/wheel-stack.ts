@@ -1,3 +1,4 @@
+import { sleepBefore } from "@/lib/flight";
 import { motionReduced } from "@/lib/motion";
 
 /* ---------------------------------------------------------------------------
@@ -38,7 +39,8 @@ import { motionReduced } from "@/lib/motion";
    where there is one, even where a script is only given 60 — and which a busy
    page cannot make stutter. The engine keeps the clock: at any moment it knows
    where the stack is, so catching it, or sending it elsewhere, starts from
-   exactly what is on the screen.
+   exactly what is on the screen. Meanwhile it sleeps, but for the moments
+   when one card passes over another (`momentsOf`).
 
    Reduced motion: no momentum, no tilt, no rubber band — every input lands
    directly on its card.
@@ -301,6 +303,25 @@ export function courseAt({ dt, pos, energy }: Course, t: number): { pos: number;
   };
 }
 
+/**
+ * The moments of a course (seconds, in order) at which the order of the cards
+ * changes: the stack is halfway between two of them, or exactly on one. All
+ * the rest of it is played without the page.
+ */
+export function momentsOf({ dt, pos }: Course): number[] {
+  const moments: number[] = [];
+  for (let i = 1; i < pos.length; i++) {
+    const a = pos[i - 1] * 2, b = pos[i] * 2;
+    if (a === b) continue;
+    const way = Math.sign(b - a);
+    /* The first half-card after `a`, in its direction, up to `b` itself. */
+    for (let half = way > 0 ? Math.floor(a) + 1 : Math.ceil(a) - 1; way * (b - half) >= 0; half += way) {
+      moments.push((i - 1 + (half - a) / (b - a)) * dt);
+    }
+  }
+  return moments;
+}
+
 /** A course being played: its own clock (seconds), and how to take it down. */
 export type Flight = { elapsed: () => number; stop: () => void };
 /** Further than this from its card, a throw is still drawn frame by frame:
@@ -328,7 +349,8 @@ export type WheelStackOptions = {
       Null: not this one, it is drawn frame by frame. */
   fly?: (course: Course, start: number) => Flight | null;
   /** The stack is passing `pos` in a course being played: what no animation
-      carries (which card lies on which). */
+      carries (which card lies on which). Called around the moments that
+      changes (`momentsOf`), not at every frame. */
   follow?: (pos: number) => void;
   /** A destination card was chosen (by a release, a notch, a key, `goTo`). */
   onTarget?: (index: number) => void;
@@ -344,7 +366,8 @@ export function attachWheelStack(o: WheelStackOptions) {
   let mode: Mode = "idle";
   let target = pos, glide = { from: 0, at: 0, duration: 0 }, omega: number = WHEEL.snapOmega;
   let focusOnSettle = false;
-  let frame = 0, then = 0;
+  /* The next frame asked for; or, asleep, the timer that will ask for it. */
+  let frame = 0, nap = 0, then = 0;
   /* Pointer and trackpad tracking: the raw (unresisted) position, and recent
      samples to read the speed at release. */
   let raw = pos;
@@ -388,15 +411,24 @@ export function attachWheelStack(o: WheelStackOptions) {
   const draw = () => o.render(pos, energy, mode === "drag" || mode === "track");
 
   /* The course being played, if one is. */
-  let flight: { course: Course; run: Flight } | null = null;
+  let flight: { course: Course; run: Flight; start: number; moments: number[] } | null = null;
   /** Take the movement back, where it is on the screen. */
   const land = () => {
     if (!flight) return;
-    const { course, run } = flight;
+    const { course, run, start } = flight, t = run.elapsed();
     flight = null;
-    ({ pos, velocity, energy } = courseAt(course, run.elapsed()));
+    ({ pos, velocity, energy } = courseAt(course, t));
     draw();
     run.stop();
+    if (nap) {
+      wake();
+      then = start + t * 1000;
+    }
+  };
+  const wake = () => {
+    clearTimeout(nap);
+    nap = 0;
+    frame = requestAnimationFrame(tick);
   };
   /** Hand the rest of the movement over, when there is nothing left to decide. */
   const launch = () => {
@@ -405,7 +437,7 @@ export function attachWheelStack(o: WheelStackOptions) {
       ? { mode, target, omega }
       : { mode, target, from: glide.from, elapsed: (then - glide.at) / 1000, duration: glide.duration });
     const run = o.fly(course, then);
-    if (run) flight = { course, run };
+    if (run) flight = { course, run, start: then, moments: momentsOf(course) };
   };
   const setMoving = (on: boolean) => {
     if (on) node.dataset.moving = "";
@@ -431,10 +463,14 @@ export function attachWheelStack(o: WheelStackOptions) {
     if (flight) {
       then = now;
       const t = flight.run.elapsed();
-      ({ pos, velocity, energy } = courseAt(flight.course, t));
-      if (t >= courseTime(flight.course)) return settle();
+      const { course, moments } = flight, end = courseTime(course);
+      ({ pos, velocity, energy } = courseAt(course, t));
+      if (t >= end) return settle();
       o.follow?.(pos);
-      frame = requestAnimationFrame(tick);
+      const idle = sleepBefore(((moments.find((at) => at >= t) ?? end) - t) * 1000);
+      frame = 0;
+      if (idle) nap = window.setTimeout(wake, idle);
+      else wake();
       return;
     }
     let left = Math.max(0, Math.min(64, now - then)) / 1000;
@@ -480,7 +516,7 @@ export function attachWheelStack(o: WheelStackOptions) {
   };
   const run = () => {
     setMoving(true);
-    if (frame) return;
+    if (frame || nap) return;
     then = performance.now();
     frame = requestAnimationFrame(tick);
   };
@@ -730,10 +766,10 @@ export function attachWheelStack(o: WheelStackOptions) {
       draw();
       if (frame) launch();
     },
-    position: () => pos,
     destroy() {
       controller.abort();
       cancelAnimationFrame(frame);
+      clearTimeout(nap);
       clearTimeout(idleTimer);
       flight?.run.stop();
       flight = null;

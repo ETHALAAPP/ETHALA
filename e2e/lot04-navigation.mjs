@@ -151,7 +151,10 @@ const owner = seedState({
   /* Updated: a change of space always lands on its Accueil, which offers to
      resume the profile (`workspaceAccueil`). */
   await page.waitForURL(/\/sitter\/feed$/);
-  check("…and from the owner side, its card opens the space, where the profile resumes", (await page.locator('main a[href="/sitter/profile"]').count()) >= 1);
+  /* Updated 2026-12-28: waited for. Read as the address changed, it was found
+     or not depending on how far the screen's code had come. */
+  check("…and from the owner side, its card opens the space, where the profile resumes",
+    await page.locator('main a[href="/sitter/profile"]').first().waitFor({ timeout: 5000 }).then(() => true, () => false));
   await context.close();
 }
 

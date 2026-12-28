@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import MapPins, { type MapPinsConfig, type OwnPlace } from "./MapPins";
 import { registerPickMap, setMapPickPoint, useMapPick } from "./map-pick";
 import { FOCUS_FLIGHT, FOCUS_ZOOM, MAP_CAMERA, focusFlight } from "./map-config";
-import { keepView, mapKept, releaseMap, takeMap, type MapInstance } from "./map-pool";
+import { fitMap, keepView, mapKept, releaseMap, takeMap, type MapInstance } from "./map-pool";
 import { classifyMapError, type Bbox, type MapFailure } from "./map-support";
 
 /** The quiet « loading » word waits this long: most maps are drawn before. */
@@ -76,6 +76,7 @@ export default function MapLibreMap({ context, label, onFailure, explore, picker
   const [patient, setPatient] = useState(true);
   const [moved, setMoved] = useState(false);
   const frame = useRef<string | null>(null);
+  const shown = useRef<MapInstance | null>(null);
 
   /* The latest callbacks, read by the listener registered once. */
   const latest = useRef({ onFailure, picker });
@@ -116,7 +117,7 @@ export default function MapLibreMap({ context, label, onFailure, explore, picker
           t("map.attribution"),
           start ? { center: [start[1], start[0]], zoom: MAP_CAMERA.pickerZoom } : undefined,
         );
-        taken = instance;
+        taken = shown.current = instance;
       } catch {
         latest.current.onFailure(classifyMapError());
         return;
@@ -151,17 +152,18 @@ export default function MapLibreMap({ context, label, onFailure, explore, picker
     return () => window.clearTimeout(timer);
   }, [drawn]);
 
+  const fit = useCallback(() => { if (shown.current) fitMap(shown.current); }, []);
   /* Sized in the same frame as its box: a panel opening beside it, or the
      phone's list giving way to it, never shows a stretched map. */
   useLayoutEffect(() => {
     const host = container.current;
     if (!host || !map) return;
     const observer = new ResizeObserver(() => {
-      if (host.clientWidth && host.clientHeight) map.resize();
+      if (host.clientWidth && host.clientHeight) fit();
     });
     observer.observe(host);
     return () => observer.disconnect();
-  }, [map]);
+  }, [map, fit]);
 
   const onUnmoved = useCallback(() => setMoved(false), []);
   const zoom = (step: 1 | -1) => map?.easeTo({ zoom: Math.round(map.getZoom()) + step, duration: motionReduced() ? 0 : 260 });
@@ -191,7 +193,7 @@ export default function MapLibreMap({ context, label, onFailure, explore, picker
           {explore && <Locate map={map} explore={explore} />}
         </div>
       )}
-      {map && explore && <Results map={map} explore={explore} frame={frame} moved={moved && !picking} onUnmoved={onUnmoved} />}
+      {map && explore && <Results map={map} fit={fit} explore={explore} frame={frame} moved={moved && !picking} onUnmoved={onUnmoved} />}
       {map && picking && <PickMark map={map} point={pick.point} mode={pick.mode} zoom={pick.zoom} mark={pick.mark} />}
     </div>
   );
@@ -297,8 +299,10 @@ function Locate({ map, explore }: { map: maplibregl.Map; explore: Explore }) {
   );
 }
 
-function Results({ map, explore, frame, moved, onUnmoved }: {
+function Results({ map, fit, explore, frame, moved, onUnmoved }: {
   map: maplibregl.Map;
+  /** The map is as large as its box: what is framed is framed for that. */
+  fit: () => void;
   explore: Explore;
   frame: { current: string | null };
   moved: boolean;
@@ -314,6 +318,7 @@ function Results({ map, explore, frame, moved, onUnmoved }: {
     if (!width || !height || places.length === 0) return;
     const first = frame.current === null;
     frame.current = frameKey;
+    fit();
     const bounds = new maplibregl.LngLatBounds();
     for (const { point: [lat, lng] } of places) bounds.extend([lng, lat]);
     /* The controls stand in a column on the inline end (left in Arabic): that
@@ -326,7 +331,7 @@ function Results({ map, explore, frame, moved, onUnmoved }: {
       ...(first ? { duration: 0 } : flight()),
     });
     onUnmoved();
-  }, [map, frameKey, places, frame, onUnmoved]);
+  }, [map, fit, frameKey, places, frame, onUnmoved]);
 
   return (
     <>

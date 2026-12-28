@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { pruneDrafts } from "@/hooks/use-form-draft";
 
-import { DemoContext } from "./context";
+import { DemoContext, DemoStoreContext } from "./context";
 import { STORAGE_KEY } from "./reducer";
 import { createDemoStore } from "./store";
 
@@ -68,5 +68,9 @@ export default function DemoProvider({ children }: { children: ReactNode }) {
     [state, store],
   );
 
-  return <DemoContext.Provider value={value}>{children}</DemoContext.Provider>;
+  return (
+    <DemoStoreContext.Provider value={store}>
+      <DemoContext.Provider value={value}>{children}</DemoContext.Provider>
+    </DemoStoreContext.Provider>
+  );
 }

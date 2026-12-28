@@ -225,12 +225,13 @@ function placeScreen(from: Location | null, to: Location, action: string) {
     if (entry && entry.type !== "navigate") restoreScroll(lastScroll(to));
     return;
   }
+  const placed = document.documentElement.hasAttribute("data-deck-motion");
   if (from.pathname === to.pathname) {
-    if (!sameView(from, to)) restoreScroll(lastScroll(to));
+    if (!sameView(from, to)) restoreScroll(lastScroll(to), placed);
     return;
   }
   if (sameScreen(from.pathname, to)) return;
-  restoreScroll(action === "POP" || isReturn(to.state) ? lastScroll(to) : 0);
+  restoreScroll(action === "POP" || isReturn(to.state) ? lastScroll(to) : 0, placed);
 }
 
 /* Back gives the focus to the link that led away, as a page would. */

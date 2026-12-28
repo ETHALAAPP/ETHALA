@@ -146,7 +146,12 @@ export function useCardStack(
        again. */
     const faces = cards.map(el => el.querySelector<HTMLElement>(":scope > .sitter-sheet"));
     const veils = cards.map(el => el.querySelector<HTMLElement>(":scope > .stack-veil"));
-    const lifts = cards.map(el => el.querySelector<HTMLCanvasElement>(":scope > .stack-lift"));
+    /* A touch screen shows no lift (`explore-row.css`): nothing is written on
+       it, and nothing played. */
+    const touch = window.matchMedia("(pointer: coarse)");
+    let lifts: (HTMLCanvasElement | null)[] = [];
+    const findLifts = () => { lifts = cards.map(el => (touch.matches ? null : el.querySelector<HTMLCanvasElement>(":scope > .stack-lift"))); };
+    findLifts();
     /* A card kept from the results before (a filter, a new list) can have been
        left hidden at the back of them: it says so itself. */
     const written = cards.map(el => ({ transform: "", face: "", veil: "", lift: "", order: "", drawn: el.style.visibility !== "hidden", on: el.style.visibility !== "hidden" }));
@@ -258,6 +263,7 @@ export function useCardStack(
     /** The shadows, before the first movement that shows them. */
     const lift = () => {
       lifted = true;
+      if (touch.matches) return;
       const width = cards[0].offsetWidth, radius = faces[0] ? parseFloat(getComputedStyle(faces[0]).borderTopLeftRadius) || 0 : 0;
       lifts.forEach((el, i) => el && drawLift(el, width, heights[i], radius));
     };
@@ -398,8 +404,17 @@ export function useCardStack(
     const controller = new AbortController();
     node.addEventListener("click", click, { capture: true, signal: controller.signal });
     window.addEventListener("resize", measure, { signal: controller.signal });
+    /* A tablet that is given a mouse, or loses it. */
+    touch.addEventListener("change", () => {
+      lifted = false;
+      written.forEach(card => { card.lift = ""; });
+      findLifts();
+      measure();
+    }, { signal: controller.signal });
     const resize = new ResizeObserver(measure);
     if (bar.current) resize.observe(bar.current);
+    /* What is said above the cards can take more or less room. */
+    for (let el = node.previousElementSibling; el; el = el.previousElementSibling) resize.observe(el);
     cards.forEach(el => resize.observe(el));
     measure();
     return () => {

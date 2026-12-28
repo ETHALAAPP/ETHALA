@@ -11,7 +11,7 @@ import {
 import type { DemoState } from "@/state/demo/reducer";
 import {
   stableStringify,
-  useDemo,
+  useDemoActions,
   type CommitInput,
   type SaveFailureReason,
 } from "@/state/demo/context";
@@ -48,14 +48,14 @@ export function useSave({
   scope = null,
   watch,
 }: { scope?: string | null; watch?: (state: DemoState) => unknown } = {}): SaveController {
-  const { state, commit } = useDemo();
-  const stateRef = useRef(state);
-  stateRef.current = state;
+  /* The state is read when the form opens, is saved or starts again. A save
+     made elsewhere is no reason to draw this one again. */
+  const { getState, commit } = useDemoActions();
   const watchRef = useRef(watch);
   watchRef.current = watch;
 
   const snapshot = (s: DemoState) => (watchRef.current ? stableStringify(watchRef.current(s)) : null);
-  const [expected, setExpected] = useState<string | null>(() => readDraftBase(scope) ?? snapshot(state));
+  const [expected, setExpected] = useState<string | null>(() => readDraftBase(scope) ?? snapshot(getState()));
   const [failure, setFailure] = useState<SaveFailureReason | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [restored, setRestored] = useState(() => hasDraftFromEarlierVisit(scope));
@@ -69,11 +69,11 @@ export function useSave({
   useEffect(
     () =>
       onDraftReset(scope, () => {
-        setExpected(snapshot(stateRef.current));
+        setExpected(snapshot(getState()));
         setFailure(null);
         setRestored(false);
       }),
-    [scope],
+    [scope, getState],
   );
 
   const save = useCallback(
@@ -100,10 +100,10 @@ export function useSave({
   const discard = useCallback(() => {
     if (scope) discardDraft(scope);
     else {
-      setExpected(snapshot(stateRef.current));
+      setExpected(snapshot(getState()));
       setFailure(null);
     }
-  }, [scope]);
+  }, [scope, getState]);
 
   return { failure, attempt, restored, save, discard };
 }

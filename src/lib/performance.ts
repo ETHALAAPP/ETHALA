@@ -31,13 +31,18 @@ const ASLEEP = 90;
     Mode), not frames missed: what the compositor plays is as smooth as ever. */
 const HELD = 1000 / 30;
 
-/** From real frame times (ms): the median is the screen's rhythm, and a
-    device that misses more than one frame in four cannot hold it. */
+/** As quick as 60 a second, with the margin of a clock: never late, however
+    fast the screen can go. One that changes its rhythm (120 and 60 in turns)
+    does so to save power, not for want of it. */
+const IN_TIME = 20;
+
+/** From real frame times (ms): the quicker ones give the screen's rhythm, and
+    a device that misses more than one frame in four cannot hold it. */
 export function measuredTier(times: readonly number[]): PerformanceTier {
   const frames = times.filter((f) => f < ASLEEP);
   if (frames.length < 20) return "full";
   const rhythm = [...frames].sort((a, b) => a - b)[Math.floor(frames.length / 4)];
-  const missed = frames.filter((f) => f > Math.max(rhythm, 1000 / 144) * 1.8).length;
+  const missed = frames.filter((f) => f > Math.max(rhythm * 1.8, IN_TIME)).length;
   if (Math.abs(rhythm - HELD) < 1.5 && missed / frames.length < 0.05) return "full";
   return missed / frames.length > 0.25 || rhythm > 28 ? "low" : "full";
 }

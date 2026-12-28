@@ -38,7 +38,8 @@ import { useAppLocale } from "@/hooks/use-locale";
 import { useOwnPlace } from "@/hooks/use-own-place";
 import { arriving } from "@/lib/seen-images";
 import { useViewState } from "@/lib/view-memory";
-import { useDemo } from "@/state/demo/context";
+import { sameItems, useDemo, useDemoSelector } from "@/state/demo/context";
+import type { DemoState } from "@/state/demo/reducer";
 import { formatDateRange } from "@/utils/dates";
 import { formatDZD } from "@/utils/format";
 
@@ -140,7 +141,9 @@ export default function OwnerExplore({
     : state.need.wilayaCode || state.need.communeCode
       ? { wilayaCode: state.need.wilayaCode, communeCode: state.need.communeCode }
       : null;
-  const pool = useMemo(() => publicSitters(state, { excludeOwn: !syncNeed }), [state, syncNeed]);
+  /* The same list for as long as it holds the same pet-sitters: a heart, a
+     message, anything saved leaves the cards, their stack and the pins alone. */
+  const pool = useDemoSelector(useCallback((s: DemoState) => publicSitters(s, { excludeOwn: !syncNeed }), [syncNeed]), sameItems);
   /* « Mes favoris seulement »: a heart taken back leaves its card where it
      is, so a slip of the finger is one tap to undo; it is gone the next time
      the list is asked for. */
@@ -148,6 +151,7 @@ export default function OwnerExplore({
   const asSaved = useRef(new Set<string>());
   if (!criteria.saved) asSaved.current = new Set();
   else hearts.forEach((id) => asSaved.current.add(id));
+  const savedOnes = (c: SearchCriteria) => (c.saved ? hearts : NO_IDS);
   /* One search, for what the page shows and for what the panel's draft would
      show (« Afficher n résultats »). */
   const search = (c: SearchCriteria, chosen: LocationPoint | null, a: Bbox | null) => {
@@ -162,7 +166,7 @@ export default function OwnerExplore({
   };
   const { results: matched, needPoint } = useMemo(
     () => search(criteria, manualPoint, area),
-    [pool, criteria, home?.wilayaCode, home?.communeCode, lng, point, manualPoint, area, state.need], // eslint-disable-line react-hooks/exhaustive-deps
+    [pool, criteria, home?.wilayaCode, home?.communeCode, lng, point, manualPoint, area, state.need, savedOnes(criteria)], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const results = useMemo<Item[]>(() => matched.map((r) => ({ ...r, id: r.sitter.id })), [matched]);
   const { universal, perResult } = useMemo(() => partitionReasons(results), [results]);
@@ -228,7 +232,7 @@ export default function OwnerExplore({
   const draftPlace: Place = { near: dc.near, wilaya: dc.wilaya, commune: dc.commune, point: dc.near || dc.wilaya || dc.commune ? null : draft.point };
   const draftCount = useMemo(
     () => (filtersOpen ? search(dc, draftPlace.point ?? null, draft.area).results.length : 0),
-    [filtersOpen, draft, pool, point, lng, state.need], // eslint-disable-line react-hooks/exhaustive-deps
+    [filtersOpen, draft, pool, point, lng, state.need, savedOnes(dc)], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const canApply = !dc.near || Boolean(device);
   const apply = () => {

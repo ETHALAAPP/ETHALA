@@ -1,6 +1,7 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext, useRef, useSyncExternalStore } from "react";
 
 import type { DemoAction, DemoState } from "./reducer";
+import type { DemoStore } from "./store";
 
 /** Why a save did not happen. Both leave the visitor's input untouched.
  *
@@ -59,6 +60,59 @@ export function useDemo(): DemoContextValue {
   if (!ctx) throw new Error("useDemo must be used inside <DemoProvider>");
   return ctx;
 }
+
+/* ------------------------------------------------------- a part of the state
+   `useDemo` hears of every save: right for a screen that reads the state at
+   large, wasteful for what is drawn many times over (each card of a stack,
+   each picture) or everywhere (the space's ground, the session). Those ask
+   for their part, and are drawn again when that part changes, not otherwise.
+   The rules of a save are the store's, whoever asks. */
+
+/** The store itself, which never changes. */
+export const DemoStoreContext = createContext<DemoStore | null>(null);
+
+function useDemoStore(): DemoStore {
+  const store = useContext(DemoStoreContext);
+  if (!store) throw new Error("useDemoSelector and useDemoActions must be used inside <DemoProvider>");
+  return store;
+}
+
+/** The same things, in the same order. */
+export const sameItems = <T>(a: readonly T[], b: readonly T[]): boolean =>
+  a === b || (a.length === b.length && a.every((item, i) => Object.is(item, b[i])));
+/** The same fields, holding the same values. */
+export function sameFields<T extends object | null>(a: T, b: T): boolean {
+  if (Object.is(a, b)) return true;
+  if (!a || !b) return false;
+  const keys = Object.keys(a) as (keyof T)[];
+  return keys.length === Object.keys(b).length && keys.every((key) => key in b && Object.is(a[key], b[key]));
+}
+
+/** Reads a part of the state, and gives back the very value it gave before for
+    as long as the part is the `same`: what depends on it has nothing to do. */
+export function createReader<T>(same: (a: T, b: T) => boolean) {
+  let last: { state: DemoState; select: (state: DemoState) => T; value: T } | null = null;
+  return (state: DemoState, select: (state: DemoState) => T): T => {
+    if (last?.state === state && last.select === select) return last.value;
+    const value = select(state);
+    last = { state, select, value: last && same(last.value, value) ? last.value : value };
+    return last.value;
+  };
+}
+
+/** One part of the state. `select` may be asked before the component's parent
+    knows of the change: it never assumes that what it looks for is there. */
+export function useDemoSelector<T>(select: (state: DemoState) => T, same: (a: T, b: T) => boolean = Object.is): T {
+  const store = useDemoStore();
+  const reader = useRef<ReturnType<typeof createReader<T>> | null>(null);
+  const read = (reader.current ??= createReader(same));
+  const part = () => read(store.getState(), select);
+  return useSyncExternalStore(store.subscribe, part, part);
+}
+
+/** To change the state, or to read it when something happens, without hearing
+    of its changes. */
+export const useDemoActions = (): Pick<DemoStore, "getState" | "dispatch" | "commit"> => useDemoStore();
 
 /**
  * JSON with object keys sorted, so two equal values always produce the same

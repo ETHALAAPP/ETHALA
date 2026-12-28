@@ -5,9 +5,9 @@ import { Mappin } from "@/components/icons/symbols";
 import { useCardHover } from "@/hooks/use-card-hover";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useDemo } from "@/state/demo/context";
+import { useDemoSelector } from "@/state/demo/context";
 import { sitterReviews } from "@/data/repository";
-import { summarise } from "@/data/reviews";
+import { summarise, type ReviewSummary } from "@/data/reviews";
 
 import FavoriteButton from "@/components/sitter/FavoriteButton";
 import { useFavorite } from "@/hooks/use-favorite";
@@ -67,13 +67,15 @@ function Prices({ id, onLeave, children }: { id: string; onLeave: (id: string) =
   );
 }
 
-const ExploreRow = memo(function ExploreRow({ result, care, reasons, search, selected, hot, onSelect, onHover, onLeave }: {
+/** What the card says of the reviews: how many, and their average. */
+const sameRating = (a: ReviewSummary | null, b: ReviewSummary | null) => a?.count === b?.count && a?.average === b?.average;
+
+const ExploreRow = memo(function ExploreRow({ result, care, reasons, search, selected, onSelect, onHover, onLeave }: {
   result: SearchResult;
   care: CareType | null;
   reasons: MatchReason[];
   search: string;
   selected: boolean;
-  hot: boolean;
   onSelect: (id: string) => void;
   onHover: (id: string | null) => void;
   /** Before following « Voir le profil »: the Explorer keeps its view. */
@@ -83,8 +85,7 @@ const ExploreRow = memo(function ExploreRow({ result, care, reasons, search, sel
   const lng = useAppLocale();
   const placeOf = usePlaceLabel("card");
   const { sitter, compat } = result;
-  const { state } = useDemo();
-  const summary = summarise(sitterReviews(state, sitter.id));
+  const summary = useDemoSelector((state) => summarise(sitterReviews(state, sitter.id)), sameRating);
   const favorite = useFavorite(sitter);
   const hover = useCardHover(() => onHover(null));
   const unknown = compat.level === "unknown" ? t(`compat.owner.unknown.${compat.reason}`) : null;
@@ -93,7 +94,6 @@ const ExploreRow = memo(function ExploreRow({ result, care, reasons, search, sel
     <li
       {...BEHIND}
       data-row-id={sitter.id}
-      data-hot={hot ? "" : undefined}
       onClick={(e) => {
         if (!(e.target as HTMLElement).closest("a, button, [data-service]")) onSelect(sitter.id);
       }}
