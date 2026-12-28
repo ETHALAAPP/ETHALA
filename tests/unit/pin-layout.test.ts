@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { PIN_REACH_PX, groupPins, spiderOffsets, zoomToSeparate } from "@/components/explore/pin-layout";
+import { PIN_REACH_PX, groupPins, seenPins, spiderOffsets, zoomToSeparate } from "@/components/explore/pin-layout";
 
 /* Replaces `cartouche-layout.test.ts`: a pin's tip is its place, so pins are
    never moved aside; the ones that would cover each other share one. */
@@ -92,5 +92,45 @@ describe("spiderOffsets", () => {
 
   test("no pin of a spread covers another, on a circle or on a spiral", () => {
     for (const count of [2, 3, 6, 9, 10, 20, 40]) assert.ok(apart(spiderOffsets(count)) >= PIN_REACH_PX, `${count} pins`);
+  });
+});
+
+/* The page holds the pins that are seen, however many there are. */
+describe("seenPins", () => {
+  const at = (id: string, x: number, y: number) => ({ id, x, y });
+  const frame = { width: 390, height: 600 };
+
+  test("one that another hides, or that is out of the frame, is not seen", () => {
+    const points = [at("a", 100, 100), at("b", 104, 100), at("c", 100, -400), at("d", 900, 100), at("e", 380, 590)];
+    assert.deepEqual([...seenPins(points, groupPins(points), frame)], ["a", "e"]);
+  });
+
+  test("one whose body reaches into the frame is", () => {
+    const points = [at("below", 200, 600 + PIN_REACH_PX), at("beside", -PIN_REACH_PX / 2, 300), at("words", 390 + PIN_REACH_PX, 300)];
+    assert.deepEqual([...seenPins(points, groupPins(points), frame)], ["below", "beside", "words"]);
+  });
+
+  test("the ones asked for are, wherever they stand", () => {
+    const points = [at("a", 100, 100), at("far", 5000, 100)];
+    assert.deepEqual([...seenPins(points, groupPins(points), frame, ["far", null, "gone"])], ["a", "far"]);
+  });
+
+  test("grouping many is the same as looking at each pair", () => {
+    let seed = 7;
+    const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (const [count, size] of [[40, 200], [400, 900], [500, 5000]]) {
+      const points = Array.from({ length: count }, (_, i) => at(`p${i}`, Math.round(next() * size - size / 4), Math.round(next() * size - size / 4)));
+      const plain: { at: (typeof points)[number]; members: string[] }[] = [];
+      for (const point of points) {
+        let best: (typeof plain)[number] | null = null, distance = PIN_REACH_PX;
+        for (const group of plain) {
+          const d = Math.hypot(group.at.x - point.x, group.at.y - point.y);
+          if (d < distance) { best = group; distance = d; }
+        }
+        if (best) best.members.push(point.id);
+        else plain.push({ at: point, members: [point.id] });
+      }
+      assert.deepEqual(groupPins(points), plain.map(({ at: { id }, members }) => ({ lead: id, members })));
+    }
   });
 });

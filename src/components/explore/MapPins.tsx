@@ -5,13 +5,13 @@ import type * as maplibregl from "maplibre-gl";
 import { AnimalPortrait } from "@/components/illustrations/animals";
 import type { PetCategory } from "@/data/types";
 import { ExpandingContent } from "@/components/shared/ExpandingButton";
-import { motionReduced } from "@/lib/motion";
+import { MOTION, motionReduced } from "@/lib/motion";
 import type { PublicPoint } from "@/data/location";
 import { cn } from "@/lib/utils";
 
 import type { Hovered } from "./hovered";
 import { FOCUS_ZOOM, MAP_CAMERA, focusFlight } from "./map-config";
-import { groupPins, spiderOffsets, zoomToSeparate, type PinGroup, type PinPoint } from "./pin-layout";
+import { groupPins, seenPins, spiderOffsets, zoomToSeparate, type PinGroup, type PinPoint } from "./pin-layout";
 import "./map.css";
 
 /* ---------------------------------------------------------------------------
@@ -31,9 +31,11 @@ import "./map.css";
    zoom separates, spread around it on legs (spiderfying). Only the drawing
    moves: each leg ends on the real place.
 
-   Every pin stays mounted: one that would cover another folds under it and
-   comes back out as the zoom makes room, so nothing blinks in or out. Each
-   follows the camera by projection, without a React render per frame.
+   The page holds the pins that are seen, however many the results are: one
+   that another hides, or that is out of the frame, is a number and no more.
+   Nothing blinks in or out for it: a pin comes out from under another as the
+   zoom makes room, and folds under it before it goes. Each follows the camera
+   by projection, without a React render per frame.
    ------------------------------------------------------------------------ */
 
 export type MapPin = {
@@ -74,6 +76,15 @@ const SHELL_PX = 44;
 /** The spread a group of pins on one spot opened into: its members. */
 type Spread = string[];
 
+/** The pins in the page, in the list's order, and the group each leads. One
+    with no group is folding under another, and about to go. */
+type Held = { ids: string[]; groups: Map<string, PinGroup> };
+const NONE: Held = { ids: [], groups: new Map() };
+/** The time a pin takes to fold, or to come back from a spread. */
+const FOLD_MS = MOTION.panel + 100;
+
+const at = ({ x, y }: { x: number; y: number }) => `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+
 export default function MapPins({ map, config, me }: { map: maplibregl.Map; config: MapPinsConfig; me: OwnPlace | null }) {
   const { pins, icon: Icon, selectedId, hovered, onSelect, approach, groupLabel } = config;
   const layer = useRef<HTMLDivElement>(null);
@@ -81,7 +92,7 @@ export default function MapPins({ map, config, me }: { map: maplibregl.Map; conf
   const meNode = useRef<HTMLSpanElement>(null);
   const legs = useRef(new Map<string, SVGLineElement>());
   const hub = useRef<SVGCircleElement>(null);
-  const [groups, setGroups] = useState<PinGroup[]>([]);
+  const [held, setHeld] = useState<Held>(NONE);
   const byId = useMemo(() => new Map(pins.map((pin) => [pin.id, pin])), [pins]);
   /* Pins on one spot, spread around it. Let go when they are no longer all
      results, on a tap on the map, on Escape. */
@@ -93,39 +104,103 @@ export default function MapPins({ map, config, me }: { map: maplibregl.Map; conf
   spreading.current = spread;
 
   /* ------------------------------------------- following the camera */
-  const signature = useRef("");
-  const follow = useCallback(() => {
-    const points: PinPoint[] = [];
-    const spreadGroups: PinGroup[] = [];
-    for (const pin of pins) {
-      let { x, y } = map.project([pin.position[1], pin.position[0]]);
-      const offset = offsets.get(pin.id);
-      if (offset) {
-        legs.current.get(pin.id)?.setAttribute("x1", x.toFixed(1));
-        legs.current.get(pin.id)?.setAttribute("y1", y.toFixed(1));
-        hub.current?.setAttribute("cx", x.toFixed(1));
-        hub.current?.setAttribute("cy", y.toFixed(1));
-        x += offset[0];
-        y += offset[1];
-        legs.current.get(pin.id)?.setAttribute("x2", x.toFixed(1));
-        legs.current.get(pin.id)?.setAttribute("y2", y.toFixed(1));
-        spreadGroups.push({ lead: pin.id, members: [pin.id] });
-      } else {
-        points.push({ id: pin.id, x, y });
+  const now = useRef({ signature: "", ids: NONE.ids, leads: new Set<string>() });
+  /* Where each pin in the page goes, and the real spot of one that was not in
+     it a moment ago: it comes out of there. */
+  const spots = useRef(new Map<string, PinPoint>());
+  const coming = useRef(new Map<string, { from: PinPoint; opens: boolean }>());
+  const sweep = useRef(0);
+  const latest = useRef<(only: boolean) => void>();
+
+  const look = useCallback((only: boolean) => {
+    const points: PinPoint[] = [], free: PinPoint[] = [], real = new Map<string, PinPoint>();
+    const groups: PinGroup[] = [];
+    for (const { id, position } of pins) {
+      const { x, y } = map.project([position[1], position[0]]);
+      const offset = offsets.get(id);
+      if (!offset) {
+        const point = { id, x, y };
+        points.push(point);
+        free.push(point);
+        continue;
       }
-      const node = nodes.current.get(pin.id);
-      if (node) node.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      const point = { id, x: x + offset[0], y: y + offset[1] }, leg = legs.current.get(id);
+      points.push(point);
+      real.set(id, { id, x, y });
+      groups.push({ lead: id, members: [id] });
+      leg?.setAttribute("x1", x.toFixed(1));
+      leg?.setAttribute("y1", y.toFixed(1));
+      leg?.setAttribute("x2", point.x.toFixed(1));
+      leg?.setAttribute("y2", point.y.toFixed(1));
+      hub.current?.setAttribute("cx", x.toFixed(1));
+      hub.current?.setAttribute("cy", y.toFixed(1));
     }
-    if (me && meNode.current) {
-      const { x, y } = map.project([me.point[1], me.point[0]]);
-      meNode.current.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+    if (me && meNode.current) meNode.current.style.transform = at(map.project([me.point[1], me.point[0]]));
+
+    groups.unshift(...groupPins(free, selectedId));
+    /* The size of the picture, which costs no layout to read. */
+    const { width, height } = map.getCanvas(), scale = map.getPixelRatio();
+    const focused = layer.current?.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.pin : null;
+    const seen = seenPins(points, groups, { width: width / scale, height: height / scale }, [selectedId, focused]);
+    const { signature, ids: before, leads } = now.current;
+    const kept = only ? seen : new Set([...seen, ...before]);
+
+    const leading = new Map(groups.map((group) => [group.lead, group]));
+    const next: Held = { ids: [], groups: new Map() };
+    spots.current.clear();
+    for (const point of points) {
+      const { id } = point;
+      if (!kept.has(id)) continue;
+      next.ids.push(id);
+      const group = leading.get(id);
+      if (group) next.groups.set(id, group);
+      spots.current.set(id, point);
+      const node = nodes.current.get(id);
+      if (node) node.style.transform = at(point);
+      /* It was out of the frame: it is simply there again. It was under
+         another, or this is the first look: it comes out. */
+      else if (!leads.has(id)) coming.current.set(id, { from: real.get(id) ?? point, opens: id === selectedId && leads.size > 0 });
     }
-    const next = [...groupPins(points, selectedId), ...spreadGroups];
-    const key = next.map((group) => group.members.join("+")).join("|");
-    if (key === signature.current) return;
-    signature.current = key;
-    setGroups(next);
+    const said = next.ids.map((id) => `${id}:${next.groups.get(id)?.members.join("+") ?? ""}`).join("|");
+    now.current = { signature: said, ids: next.ids, leads: new Set(leading.keys()) };
+    /* What is not seen any more goes once it has folded. */
+    const changed = said !== signature;
+    if (next.ids.length > seen.size && (changed || !sweep.current)) {
+      window.clearTimeout(sweep.current);
+      sweep.current = window.setTimeout(() => {
+        sweep.current = 0;
+        latest.current?.(true);
+      }, FOLD_MS);
+    }
+    if (changed) setHeld(next);
   }, [map, pins, me, selectedId, offsets]);
+  latest.current = look;
+  const follow = useCallback(() => look(false), [look]);
+
+  /* What has just come into the page takes its place, and starts from what it
+     would have been had it always been there: folded, closed, on its spot. */
+  useLayoutEffect(() => {
+    const starting = [...coming.current].flatMap(([id, how]) => {
+      const node = nodes.current.get(id), shell = node?.querySelector<HTMLElement>(".map-pin-shell");
+      return node && shell && held.groups.has(id) ? [{ id, node, shell, ...how }] : [];
+    });
+    coming.current.clear();
+    for (const { node, shell, from, opens } of starting) {
+      node.style.transform = at(from);
+      node.dataset.under = "";
+      if (opens) shell.dataset.open = "false";
+    }
+    if (starting.length) void layer.current?.offsetWidth;
+    for (const { node, shell, opens } of starting) {
+      delete node.dataset.under;
+      if (opens) shell.dataset.open = "true";
+    }
+    for (const id of held.ids) {
+      const node = nodes.current.get(id), spot = spots.current.get(id);
+      if (node && spot) node.style.transform = at(spot);
+    }
+  }, [held]);
+  useEffect(() => () => window.clearTimeout(sweep.current), []);
 
   /* Spreading and gathering are the one moment the pins glide on their own;
      the rest of the time they are glued to the camera. */
@@ -155,6 +230,7 @@ export default function MapPins({ map, config, me }: { map: maplibregl.Map; conf
     const pin = approach.current ? byId.get(approach.current) : null;
     const { clientWidth, clientHeight } = map.getContainer();
     if (!pin || !clientWidth || !clientHeight) return; // hidden: on the next resize
+    if (!nodes.current.has(pin.id)) return; // its words are measured: once it is there
     approach.current = null;
     /* Centre the OPEN pin, not its tip: half of what unfolds goes each side. */
     const words = nodes.current.get(pin.id)?.querySelector<HTMLElement>(".map-pin-words")?.offsetWidth ?? 0;
@@ -179,18 +255,16 @@ export default function MapPins({ map, config, me }: { map: maplibregl.Map; conf
     return () => {
       map.off("resize", fly);
     };
-  }, [map, fly, selectedId]);
+  }, [map, fly, selectedId, held]);
 
   /* ---------------------------------------------------------- one tap */
-  const lead = useMemo(() => new Map(groups.map((group) => [group.lead, group])), [groups]);
-
   /* Lit with its card: the pin itself, or the one it is gathered under. */
   useLayoutEffect(() => {
     const light = () => nodes.current.forEach((node, id) =>
-      node.toggleAttribute("data-hot", hovered.id !== null && Boolean(lead.get(id)?.members.includes(hovered.id))));
+      node.toggleAttribute("data-hot", hovered.id !== null && Boolean(held.groups.get(id)?.members.includes(hovered.id))));
     light();
     return hovered.listen(light);
-  }, [hovered, lead, pins]);
+  }, [hovered, held]);
 
   const press = (group: PinGroup) => {
     if (group.members.length === 1) {
@@ -285,8 +359,8 @@ export default function MapPins({ map, config, me }: { map: maplibregl.Map; conf
         </svg>
       )}
       {me && <span ref={meNode} className="map-me" role="img" aria-label={me.label} title={me.label} />}
-      {pins.map((pin) => {
-        const group = lead.get(pin.id);
+      {held.ids.flatMap((id) => byId.get(id) ?? []).map((pin) => {
+        const group = held.groups.get(pin.id);
         const shared = (group?.members.length ?? 0) > 1;
         const open = pin.id === selectedId;
         const members = shared ? group!.members.flatMap((id) => byId.get(id) ?? []) : [];

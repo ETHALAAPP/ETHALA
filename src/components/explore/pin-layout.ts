@@ -39,6 +39,24 @@ export function groupPins(items: readonly PinPoint[], first: string | null = nul
   return groups.map(({ at, members }) => ({ lead: at.id, members }));
 }
 
+/** Past the edge of the map: what stands there still has its body, its number
+    or its shadow inside. */
+const EDGE_PX = PIN_REACH_PX * 2;
+
+/**
+ * The pins that are seen: they lead their group and stand in the frame. `also`
+ * is there wherever it stands (the selection, the one that has the focus).
+ */
+export function seenPins(points: readonly PinPoint[], groups: readonly PinGroup[], frame: { width: number; height: number }, also: readonly (string | null | undefined)[] = []): Set<string> {
+  const leads = new Set(groups.map((group) => group.lead));
+  const seen = new Set<string>();
+  for (const { id, x, y } of points) {
+    const inside = x > -EDGE_PX && x < frame.width + EDGE_PX && y > -EDGE_PX && y < frame.height + EDGE_PX;
+    if ((inside && leads.has(id)) || also.includes(id)) seen.add(id);
+  }
+  return seen;
+}
+
 /**
  * How many zoom levels a group needs to come apart: each level doubles every
  * distance on screen, so the closest pair of DISTINCT points decides. Points

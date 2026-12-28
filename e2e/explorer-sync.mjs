@@ -30,8 +30,11 @@ for (const [space, state, path, icon] of [
 
   const cards = await page.locator(".sitter-list > li").evaluateAll((els) => els.map((el) => el.dataset.rowId));
   const lone = await page.locator("[data-pin]:not([data-pin-group]):not([tabindex='-1'])").evaluateAll((els) => els.map((el) => el.dataset.pin));
-  check(`${space}: every card has a pin`, (await page.locator("[data-pin]").count()) === cards.length, `${cards.length}`);
-  check(`${space}: the pin holds its ${icon}`, (await page.locator(`[data-pin] .map-pin-art ${icon}`).count()) === cards.length);
+  /* Updated 2026-12-28: the page holds the pins that are seen. One that hides
+     others says how many they are with it: together, they are every card. */
+  const pins = await page.locator("[data-pin]").evaluateAll((els) => els.map((el) => Number(el.querySelector(".map-pin-count")?.textContent ?? 1)));
+  check(`${space}: every card is on the map`, pins.reduce((sum, count) => sum + count, 0) === cards.length, `${pins.join(" + ")} for ${cards.length}`);
+  check(`${space}: each pin holds its ${icon}`, (await page.locator(`[data-pin] .map-pin-art ${icon}`).count()) === pins.length);
   check(`${space}: closed pins show no words`, await pinOf(page, lone[0]).evaluate((el) => el.offsetWidth) <= 46);
   check(`${space}: pin fill matches the food-provided yellow`, await page.locator("#map-pin-yellow feFlood")
     .evaluate(el => getComputedStyle(el).floodColor === "rgb(247, 202, 124)" /* Updated in ETHALA 2.0: Soft Amber #F7CA7C */));

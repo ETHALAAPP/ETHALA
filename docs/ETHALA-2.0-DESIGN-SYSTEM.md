@@ -387,6 +387,15 @@ None of this shows on the screen; `e2e/ethala-20-consolidation.mjs` holds it.
   taken away with the focus in it, it has the whole page worked out once more.
   The browser's own Back leaves it there.
 
+- **The map holds the pins that are seen** (`seenPins`, `pin-layout.ts`;
+  `MapPins.tsx`): those that lead their group inside the frame, the selection,
+  and the pin that has the focus. A pin under another is a number, one out of
+  the frame is nothing: 500 pet-sitters put 500 pins in the page for the 16 a
+  phone shows. One that comes out from under another starts folded, on its own
+  spot; one that folds leaves once it has. Every result is still projected and
+  grouped as the camera moves, so a count is always right, and the cards remain
+  the way to all of them from the keyboard.
+
 **Measuring on a real phone.** Nobody can say from a computer what an iPhone
 draws. `?diagnostic=1` on any address, or Paramètres → test tools, opens a small
 panel that records each gesture (delay of the first answer, frames, longest wait)
