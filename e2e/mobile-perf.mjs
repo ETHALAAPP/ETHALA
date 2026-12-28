@@ -27,10 +27,13 @@
    square is dragged first, and the run stops if the SCREEN does not show it at
    its full rate, rather than print numbers that say nothing.
    This says nothing of Safari: `?diagnostic=1` measures on the iPhone itself.
+   Without a phone, and with as many pet-sitters as wanted: `bench/run.mjs`. It
+   reads its recordings with the same code, and is no phone.
    ------------------------------------------------------------------------ */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { fingerOf, middle, read as readTrace, record } from "./bench/trace.mjs";
 import { ACCOUNT, isoIn, publishedSitter, seedState } from "./lib.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -85,25 +88,7 @@ page.setDefaultTimeout(8000);
 const cdp = await page.context().newCDPSession(page);
 const wait = (ms) => page.waitForTimeout(ms);
 
-/* A timer on Windows is 15 ms wide: the finger is paced by the clock itself,
-   letting what was sent leave at each turn. */
-const until = async (at) => { do await new Promise((next) => setImmediate(next)); while (performance.now() < at); };
-const touch = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
-/** Follows `path` ([ms, x, y]…), a point every 8 ms, straight between two. */
-async function finger(path, { lift = true } = {}) {
-  const sent = [touch("touchStart", path[0][1], path[0][2])];
-  const start = performance.now();
-  const end = path.at(-1)[0];
-  for (let t = 8; t <= end; t += 8) {
-    const i = path.findIndex(([at]) => at >= t);
-    const [a, ax, ay] = path[i - 1], [b, bx, by] = path[i];
-    const k = (t - a) / (b - a);
-    await until(start + t);
-    sent.push(touch("touchMove", ax + (bx - ax) * k, ay + (by - ay) * k));
-  }
-  if (lift) sent.push(touch("touchEnd"));
-  await Promise.all(sent);
-}
+const finger = fingerOf(cdp);
 /* The neighbouring pages are kept drawn beside the screen: the one in view. */
 const inView = async (selector) => {
   for (let tries = 0; tries < 30; tries++) {
@@ -140,69 +125,8 @@ async function visit(state, path, ready) {
 }
 
 /* ------------------------------------------------------------ what happened */
-const CATEGORIES = ["benchmark", "devtools.timeline", "disabled-by-default-devtools.timeline", "blink.user_timing", "input", ...(arg("categories")?.split(",") ?? [])];
-async function traced(run) {
-  await root.send("Tracing.start", { transferMode: "ReturnAsStream", traceConfig: { includedCategories: CATEGORIES, excludedCategories: ["*"], recordMode: "recordContinuously" } });
-  let failed = null;
-  await page.evaluate(() => performance.mark("perf:from"));
-  await run().catch((error) => { failed = error; });
-  await page.evaluate(() => performance.mark("perf:to"));
-  const complete = new Promise((ok) => root.once("Tracing.tracingComplete", ok));
-  await root.send("Tracing.end");
-  const { stream } = await complete;
-  let text = "";
-  for (;;) {
-    const part = await root.send("IO.read", { handle: stream, size: 4 << 20 });
-    text += part.base64Encoded ? Buffer.from(part.data, "base64").toString() : part.data;
-    if (part.eof) break;
-  }
-  await root.send("IO.close", { handle: stream });
-  /* Said once the recording is closed: the next scenario has its own. */
-  if (failed) throw failed;
-  if (arg("trace")) writeFileSync(arg("trace"), text);
-  return JSON.parse(text).traceEvents;
-}
-const at = (sorted, share) => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * share))] ?? 0;
-function read(events) {
-  const mark = (name) => events.find((e) => e.name === name && e.cat.includes("user_timing"));
-  const from = mark("perf:from"), to = mark("perf:to");
-  const mine = events.filter((e) => e.pid === from.pid && e.ts >= from.ts && e.ts <= to.ts);
-  /* A frame's report is a pair of async events: its end is its presentation. */
-  const open = new Map(), shown = [], missed = [];
-  for (const e of events.filter((x) => x.pid === from.pid && x.name === "PipelineReporter").sort((a, b) => a.ts - b.ts)) {
-    const id = e.id ?? e.id2?.local;
-    if (e.ph === "b") open.set(id, e);
-    else if (e.ph === "e" && open.has(id)) {
-      const begun = open.get(id);
-      open.delete(id);
-      const report = begun.args?.chrome_frame_reporter ?? begun.args?.frame_reporter ?? {};
-      if (begun.ts < from.ts || begun.ts > to.ts) continue;
-      if (/PRESENTED/.test(report.state ?? "")) shown.push(e.ts);
-      else if (/DROPPED/.test(report.state ?? "") && report.affects_smoothness) missed.push(begun.ts);
-    }
-  }
-  shown.sort((a, b) => a - b);
-  /* Nothing moving is not a slow frame: a pause counts only if the compositor
-     itself says that a frame was due in it, and was not shown. */
-  missed.sort((a, b) => a - b);
-  const due = (from, to) => missed.some((t) => t > from && t < to);
-  const gaps = shown.slice(1).map((t, i) => [shown[i], t]).filter(([a, b]) => b - a > 1000 && (b - a < 25000 || due(a, b))).map(([a, b]) => (b - a) / 1000).sort((a, b) => a - b);
-  /* `--gaps`: when each long one was, to see which moment costs. */
-  if (process.argv.includes("--gaps")) console.log("   gaps over 40 ms:", shown.slice(1).map((t, i) => [shown[i], t]).filter(([a, b]) => b - a > 40000 && due(a, b)).map(([a, b]) => `${Math.round((a - from.ts) / 1000)}+${Math.round((b - a) / 1000)}`).join("  "));
-  const main = mine.filter((e) => e.tid === from.tid && e.ph === "X");
-  /* How evenly the finger itself arrived: judder of the input is not the page's. */
-  const moves = main.filter((e) => e.name === "EventDispatch" && e.args?.data?.type === "pointermove").map((e) => e.ts / 1000);
-  const steps = moves.slice(1).map((t, i) => t - moves[i]).filter((ms) => ms < 100).sort((a, b) => a - b);
-  const total = (...names) => main.filter((e) => names.includes(e.name)).reduce((sum, e) => sum + e.dur, 0) / 1000;
-  const tasks = main.filter((e) => e.name === "RunTask").map((e) => e.dur / 1000);
-  return {
-    frames: shown.length, p50: at(gaps, 0.5), p95: at(gaps, 0.95), worst: gaps.at(-1) ?? 0,
-    late: gaps.filter((ms) => ms > 25).length, dropped: missed.length,
-    style: total("UpdateLayoutTree"), layout: total("Layout"), paint: total("Paint", "PrePaint", "Layerize"), script: total("FunctionCall", "FireAnimationFrame", "EvaluateScript"),
-    input95: at(steps, 0.95), longest: Math.max(0, ...tasks), long: tasks.filter((ms) => ms > 50).length,
-  };
-}
-const middle = (values) => [...values].sort((a, b) => a - b)[values.length >> 1];
+const traced = (run) => record(root, page, run, { categories: arg("categories")?.split(","), keep: arg("trace") });
+const read = (events) => readTrace(events, { gaps: process.argv.includes("--gaps") });
 
 /* ----------------------------------------------------------- what is done */
 const W = 180;
@@ -337,7 +261,7 @@ for (const [name, { open, run, rest }] of Object.entries(scenarios)) {
 function report(name, runs) {
     results[name] = Object.fromEntries(Object.keys(runs[0]).map((key) => [key, Math.round(middle(runs.map((r) => r[key])) * 10) / 10]));
     const r = results[name];
-    console.log(`${name.padEnd(variants ? 34 : 14)} ${tier.padEnd(4)} frames ${String(r.frames).padStart(4)}  p50 ${String(r.p50).padStart(5)}  p95 ${String(r.p95).padStart(5)}  worst ${String(r.worst).padStart(6)}  >25ms ${String(r.late).padStart(3)}  dropped ${String(r.dropped).padStart(3)} | style ${r.style}  layout ${r.layout}  paint ${r.paint}  script ${r.script}  longest task ${r.longest} | input p95 ${r.input95}`);
+    console.log(`${name.padEnd(variants ? 34 : 14)} ${tier.padEnd(4)} frames ${String(r.frames).padStart(4)}  p50 ${String(r.p50).padStart(5)}  p95 ${String(r.p95).padStart(5)}  worst ${String(r.worst).padStart(6)}  >25ms ${String(r.late).padStart(3)}  dropped ${String(r.dropped).padStart(3)} | style ${r.style}  layout ${r.layout}  paint ${r.paint}  composite ${r.composite}  script ${r.script}  longest task ${r.longest} | input p95 ${r.input95}`);
 }
 if (arg("out")) writeFileSync(arg("out"), JSON.stringify({ url: BASE, build, rate: idle, bare, runs: RUNS, results }, null, 2));
 await page.close();
