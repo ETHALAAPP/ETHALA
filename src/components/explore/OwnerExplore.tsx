@@ -31,8 +31,9 @@ import {
   type SearchResult,
 } from "@/data/criteria";
 import { hasSession } from "@/data/navigation";
+import { offeredServices } from "@/data/offer";
 import { publicSitters } from "@/data/repository";
-import { CARE_TYPES, CARE_UNIT_KEY, SPECIES, type CareType, type PetCategory } from "@/data/types";
+import { CARE_TYPES, CARE_UNIT_KEY, SPECIES, localized, type CareType, type PetCategory } from "@/data/types";
 import { useDevicePoint } from "@/hooks/use-device-position";
 import { useAppLocale } from "@/hooks/use-locale";
 import { useOwnPlace } from "@/hooks/use-own-place";
@@ -294,6 +295,8 @@ export default function OwnerExplore({
         items={results}
         placed={placed}
         describe={describe}
+        /* One pill per service, then the lines of the headline. */
+        weigh={({ sitter }) => offeredServices(sitter).length * 1000 + localized(sitter.headline, lng).length}
         icon={SitterPin}
         bar={{
           ...where(results, asked, { label: placeText(criteria, manualPoint, area), byPrice }),

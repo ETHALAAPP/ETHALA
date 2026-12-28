@@ -5,12 +5,13 @@ import { BirthdayCake, Magnifyingglass, Megaphone, Pawprint } from "@/components
 import { AnimalCarePanel } from "./AnimalCarePanel";
 import AnimalCreation from "./AnimalCreation";
 import PetSheet from "./PetSheet";
-import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { bookingOrigin, carePath, isAnimalVisit } from "@/data/booking-animal";
 import { Dna, Plus } from "lucide-react";
-import { BEHIND, opticalTop, roomBelow, useSitterLoop } from "@/components/explore/use-sitter-loop";
+import CardStack, { type CardStackHandle } from "@/components/explore/CardStack";
+import { BEHIND, opticalTop, roomBelow } from "@/components/explore/use-sitter-loop";
 import AnimalPicture from "@/components/illustrations/AnimalPicture";
 import { ageText, categoryText } from "@/components/request/pet-facts";
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,9 @@ function useAnimalInfo(pet: Pet) {
     fraction: answered / total,
   };
 }
+
+/** What changes a card's height: the words about the animal. */
+const petWords = (pet: Pet) => pet.notes.trim().length + pet.name.length;
 
 /** How many answers are given and, while some are missing, the way to give
     them: the sheet opens on the first one, then on the next. */
@@ -220,15 +224,15 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
   }, [detail?.id, view, intent]);
   const wasEmpty = useRef(!pets.length);
   const bar = useRef<HTMLDivElement>(null);
-  const ids = useMemo(() => new Set(pets.map(pet => pet.id)), [pets]);
-  const { list, align } = useSitterLoop(ids, bar, true, selected?.id);
+  const list = useRef<HTMLUListElement>(null);
+  const stack = useRef<CardStackHandle>(null);
+  const front = useRef(selected?.id);
   useLayoutEffect(() => {
     if (wasEmpty.current && pets.length && list.current) list.current.dataset.entering = "";
     wasEmpty.current = !pets.length;
-    if (!selected) return;
-    const row = Array.from(list.current?.children ?? []).find(el => (el as HTMLElement).dataset.rowId === selected.id);
-    if (row instanceof HTMLElement && !row.hasAttribute("data-current")) align(row);
-  }, [selected, list, align, pets.length]);
+    const current = list.current?.querySelector<HTMLElement>("[data-current]");
+    if (selected && current?.dataset.rowId !== selected.id) stack.current?.align(selected.id);
+  }, [selected, pets.length]);
 
   // The stage fills the window below it, like the card loop's own list.
   const emptyStage = useRef<HTMLDivElement>(null);
@@ -272,7 +276,7 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
       watch.disconnect();
       removeEventListener("resize", copy);
     };
-  }, [list, pets.length]);
+  }, [pets.length]);
 
   function select(id?: string) {
     setParams(id ? { animal: id } : {}, { replace: true, preventScrollReset: true, state: id && visit ? location.state : undefined });
@@ -343,11 +347,8 @@ export default function AnimalStack({ pets, children }: { pets: Pet[]; children?
               pressable. */}
           <ProgressiveImage preview={PREVIEW.bed} src={petBed} alt="" width={700} height={336} draggable={false} decoding="async" className="animal-decor" data-side="start" />
           <ProgressiveImage preview={PREVIEW.bowls} src={petBowls} alt="" width={700} height={561} draggable={false} decoding="async" className="animal-decor" data-side="end" />
-          <ul role="list" tabIndex={0} ref={list} aria-label={t("home.views.animals")} className="sitter-list">
-            {pets.map(pet => <AnimalCard key={pet.id} pet={pet} expanded={profileOpen && pet === selected}
-              onToggle={toggle} />)}
-          </ul>
-          <span className="sr-only" aria-live="polite" aria-atomic="true" />
+          <CardStack items={pets} weigh={petWords} bar={bar} front={front} list={list} handle={stack} aria-label={t("home.views.animals")}
+            renderCard={pet => <AnimalCard key={pet.id} pet={pet} expanded={profileOpen && pet === selected} onToggle={toggle} />} />
         </>}
         <div ref={masterGhost} className="animal-ghost" aria-hidden="true" />
       </div>

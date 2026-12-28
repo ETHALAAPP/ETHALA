@@ -9,6 +9,7 @@ import {
 
 import RouteLoading from "@/components/shared/RouteLoading";
 import { BackSlotContext } from "@/components/shared/top-bar";
+import { whenIdle } from "@/lib/idle";
 import { quietWhile } from "@/lib/still-screen";
 import { RETURN, lastScroll } from "@/lib/view-memory";
 import { DemoContext, useDemo } from "@/state/demo/context";
@@ -145,16 +146,6 @@ const Pane = memo(function Pane({ slot, location, beside, backSlot }: PaneProps)
   );
 });
 
-/** The pages waiting beside this one are laid out when nothing else is going on. */
-function whenIdle(run: () => void): () => void {
-  if (typeof window.requestIdleCallback === "function") {
-    const id = window.requestIdleCallback(run, { timeout: 1200 });
-    return () => window.cancelIdleCallback(id);
-  }
-  const id = window.setTimeout(run, 250);
-  return () => window.clearTimeout(id);
-}
-
 export default function Deck({ slots, at, location, enabled, rtl, backSlot }: {
   slots: DeckSlot[];
   /** The current page among them. */
@@ -190,7 +181,8 @@ export default function Deck({ slots, at, location, enabled, rtl, backSlot }: {
     });
   }, [at, current.key, slots]);
 
-  /* One at a time, the way one is likelier to go first. */
+  /* One at a time, when nothing else is going on, the way one is likelier to
+     go first. */
   const next = missing[missing.length - 1];
   useEffect(() => {
     if (!next) return;

@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { readExploreView, writeExploreView } from "@/lib/view-memory";
 import { scrolledBy } from "@/lib/on-screen";
 
+import CardStack, { type CardStackHandle } from "./CardStack";
 import type { Where } from "./explore-format";
 import { DisplayToggle, ExploreSummary, FiltersButton, type ExploreDisplay, type ResultOrder } from "./ExploreBar";
 import ExploreMap from "./ExploreMap";
@@ -19,7 +20,6 @@ import type { MapPin, MapPinsConfig } from "./MapPins";
 import type { Bbox } from "./map-support";
 import MapPickBar from "./MapPickBar";
 import { useMapHandoff, useMapLift } from "./map-pick";
-import { useSitterLoop } from "./use-sitter-loop";
 import { groupByZone } from "./zones";
 
 /** What the map and the phone's selection say about one result. */
@@ -54,7 +54,7 @@ export type CardProps = {
  * back with the screen (`view-memory.ts`); the criteria are the address.
  */
 export default function Explorer<T extends { id: string }>({
-  context, viewKey, items, placed, describe, renderCard, icon, bar, display, area, onView, frameKey,
+  context, viewKey, items, placed, describe, renderCard, weigh, icon, bar, display, area, onView, frameKey,
   own, before, empty, mapLabel, openLabel, groupLabel,
 }: {
   /** Whose map and whose memory: « owner », « search », « feed »… */
@@ -65,6 +65,8 @@ export default function Explorer<T extends { id: string }>({
   placed: (item: T) => Placed;
   describe: (item: T) => Described;
   renderCard: (item: T, card: CardProps) => ReactNode;
+  /** How much a card has to say (`CardStack`). */
+  weigh: (item: T) => number;
   icon: MapPinsConfig["icon"];
   bar: {
     /** Every result counted, wherever it is: the list's name. */
@@ -115,9 +117,7 @@ export default function Explorer<T extends { id: string }>({
 
   /* ---------------------------------------------------------- selection */
   const [restored] = useState(() => readExploreView(context, viewKey));
-  /* What stands above the cards comes or goes: they are placed again. */
-  const announced = Boolean(before);
-  const ids = useMemo(() => new Set(items.map((item) => item.id)), [items, announced]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ids = useMemo(() => new Set(items.map((item) => item.id)), [items]);
   const [picked, setPicked] = useState<string | null>(() => restored?.selected ?? null);
   /* Kept while it is still a result; let go when the criteria drop it. */
   const selected = picked && ids.has(picked) ? picked : null;
@@ -127,29 +127,10 @@ export default function Explorer<T extends { id: string }>({
     approach.current = id;
     setPicked(id);
   };
-  /* Only a press on a card behind the front one chooses it; a card brought
-     forward by scrolling leaves the map where it is. */
-  const { list, align, active } = useSitterLoop(ids, barRef, showList, restored?.card ?? undefined, { onPick: choose });
-  const cardOf = useCallback((id: string | null) => id === null ? undefined
-    : Array.from(list.current?.children ?? []).find((el): el is HTMLElement => (el as HTMLElement).dataset.rowId === id), [list]);
-  /* The card and the pin the pointer is on. A card just drawn may be it. */
+  /* The card in front, and how to bring another there. */
+  const active = useRef(restored?.card ?? undefined);
+  const stack = useRef<CardStackHandle>(null);
   const [hovered] = useState(createHovered);
-  useLayoutEffect(() => {
-    let lit: HTMLElement | undefined;
-    const light = () => {
-      const card = cardOf(hovered.id);
-      if (card === lit) return;
-      lit?.removeAttribute("data-hot");
-      card?.setAttribute("data-hot", "");
-      lit = card;
-    };
-    light();
-    const stop = hovered.listen(light);
-    return () => {
-      stop();
-      lit?.removeAttribute("data-hot");
-    };
-  }, [hovered, cardOf, showList, items]);
   /* On a phone, a tap on a card shows it on the map: chosen, camera on it. */
   const selectFromList = useEvent((id: string) => {
     if (wide) return choose(selected === id ? null : id);
@@ -161,8 +142,7 @@ export default function Explorer<T extends { id: string }>({
     choose(id);
     if (!id) return;
     active.current = id;
-    const card = cardOf(id);
-    if (card) align(card);
+    stack.current?.align(id);
   });
 
   /* « Voir dans la liste »: the card is in front, and takes the focus. */
@@ -170,15 +150,14 @@ export default function Explorer<T extends { id: string }>({
   useLayoutEffect(() => {
     if (!showList || !focusCard.current) return;
     focusCard.current = false;
-    const card = cardOf(active.current ?? null);
-    if (card) align(card, true);
-  }, [showList, align, active, cardOf]);
+    if (active.current) stack.current?.align(active.current, true);
+  }, [showList]);
 
   /* ------------------------------------------------- leaving, returning */
   const view = useRef({ key: viewKey, selected });
   const keep = useCallback(() => {
     writeExploreView(context, { ...view.current, card: active.current ?? null });
-  }, [context, active]);
+  }, [context]);
   useLayoutEffect(() => {
     view.current = { key: viewKey, selected };
   }, [viewKey, selected]);
@@ -253,17 +232,26 @@ export default function Explorer<T extends { id: string }>({
           <div className={cn("stack-column mt-2", slide.className)} style={slide.style}>
             {before}
             {items.length === 0 ? <div className="empty-results" {...entrance}>{empty}</div> : (
-              <>
-                <ul role="list" aria-label={bar.total} tabIndex={0} ref={list} className="sitter-list" {...entrance}>
-                  {items.map((item) => renderCard(item, {
-                    selected: item.id === selected,
-                    onSelect: selectFromList,
-                    onHover: hovered.set,
-                    onLeave: leave,
-                  }))}
-                </ul>
-                <span className="sr-only" aria-live="polite" aria-atomic="true" />
-              </>
+              /* Only a press on a card behind the front one chooses it; a card
+                 brought forward by scrolling leaves the map where it is. */
+              <CardStack
+                items={items}
+                weigh={weigh}
+                again={Boolean(before)}
+                bar={barRef}
+                front={active}
+                handle={stack}
+                hovered={hovered}
+                onPick={choose}
+                aria-label={bar.total}
+                renderCard={(item) => renderCard(item, {
+                  selected: item.id === selected,
+                  onSelect: selectFromList,
+                  onHover: hovered.set,
+                  onLeave: leave,
+                })}
+                {...entrance}
+              />
             )}
           </div>
         )}

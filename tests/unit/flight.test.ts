@@ -30,6 +30,17 @@ describe("a card's release, known in advance", () => {
     }
   });
 
+  test("flung past an end, it is carried there, goes a little further and comes back", () => {
+    const fling = plotCourse({ pos: 5, velocity: -38, energy: 1 }, { mode: "decay", target: 0 });
+    const deepest = Math.min(...fling.pos), turn = fling.pos.indexOf(deepest);
+    assert.equal(fling.pos.at(-1), 0);
+    assert.ok(deepest < -0.05 && deepest > -WHEEL.rubberReach, `${deepest}`);
+    fling.pos.forEach((pos, i) => assert.ok(i === 0 || (i <= turn ? pos <= fling.pos[i - 1] : pos >= fling.pos[i - 1])));
+    /* Until the end it slows down as any throw does. */
+    const before = fling.pos.findIndex((pos) => pos < 1);
+    assert.ok(Math.abs(courseAt(fling, before * fling.dt).velocity - (-38 + (5 - fling.pos[before]) / WHEEL.tau)) < 0.8);
+  });
+
   test("caught on the way, it gives the position and the speed it had", () => {
     const caught = courseAt(spring, 0.05);
     assert.ok(caught.pos < 2.4 && caught.pos > 2);

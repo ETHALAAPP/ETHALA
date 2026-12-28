@@ -4,11 +4,13 @@ for (const [width, lang, reducedMotion] of [[1440,"fr","no-preference"],[390,"ar
   const { page, context } = await open({ lang, reducedMotion, viewport: { width, height: 850 },
     state: seedState({ account: ACCOUNT, capabilities: {owner:true,sitter:false} }) });
   await page.goto(BASE + "/?view=explore");
-  const row = page.locator("[data-row-id]").nth(3);
-  const id = await row.getAttribute("data-row-id");
   await page.locator(".sitter-list").focus();
   for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowDown");
   await page.waitForSelector(".sitter-list:not([data-moving]) [data-current]");
+  /* Updated 2026-12-28: the card come to, by its name. Only the cards near the
+     front exist, so « the fourth in the document » is not the same one later. */
+  const id = await page.locator(".sitter-list > [data-current]").getAttribute("data-row-id");
+  const row = page.locator(`[data-row-id="${id}"]`);
   const sizes = el => [".sitter-portrait", ".sitter-rate"].map(selector => {
     const item = el.querySelector(selector);
     return [item.offsetWidth, item.offsetHeight];
@@ -55,6 +57,8 @@ for (const [width, lang, reducedMotion] of [[1440,"fr","no-preference"],[390,"ar
     }));
   }
   await settled();
+  /* The focus follows the screen's code (`focusOpener`): a moment after it. */
+  await page.waitForFunction((id)=>document.activeElement?.closest("[data-row-id]")?.dataset.rowId===id, id, {timeout:2000}).catch(()=>{});
   check("Same card, scroll and focus "+width+" "+lang,
     Math.abs(await page.evaluate(()=>scrollY)-y)<2 && await row.locator("a[href^='/sitters/']:not([data-service])").evaluate(el=>el===document.activeElement));
   if (width===1440) {

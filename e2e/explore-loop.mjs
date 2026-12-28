@@ -102,7 +102,9 @@ for (const width of [1308, 375]) {
 }
 
 /* Added 2026-12-27: a card that was out of sight at the back of the stack and
-   that a filter leaves alone in it was still hidden: an empty screen. */
+   that a filter leaves alone in it was still hidden: an empty screen.
+   Updated 2026-12-28: out of sight is now the card's own opacity, at 0; it
+   was its `visibility`, which styled everything the card holds again. */
 for (const width of [1308, 375]) {
   const { page, context } = await open({
     lang: "fr", viewport: { width, height: 836 },
@@ -111,14 +113,14 @@ for (const width of [1308, 375]) {
   await page.goto(BASE + "/?view=explore");
   const rows = page.locator("[data-row-id]");
   await page.locator(".sitter-list [data-current]").waitFor();
-  const back = await page.locator('[data-row-id="mehdi-s"]').evaluate(n => getComputedStyle(n).visibility);
+  const back = await page.locator('[data-row-id="mehdi-s"]').evaluate(n => getComputedStyle(n).opacity);
   await page.getByRole("button", { name: /^Filtres/ }).click();
   await (await filterGroup(page, "Animal")).getByRole("radio", { name: "Perroquet", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: /^(Afficher|Voir) / }).click();
   await page.waitForFunction(() => location.search.includes("species=parrot"));
   await page.waitForTimeout(500);
   const left = await rows.evaluateAll(nodes => nodes.map(n => [n.dataset.rowId, getComputedStyle(n).visibility, n.inert, getComputedStyle(n).opacity].join()));
-  check("A card from the back is in sight once alone " + width, back === "hidden" && left.join("|") === "mehdi-s,visible,false,1", back + " → " + left.join("|"));
+  check("A card from the back is in sight once alone " + width, back === "0" && left.join("|") === "mehdi-s,visible,false,1", back + " → " + left.join("|"));
   await context.close();
 }
 await done();

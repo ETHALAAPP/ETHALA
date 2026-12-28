@@ -60,7 +60,9 @@ const parts = {
     await page.waitForTimeout(500);
     await tab(/^Mes animaux/);
     await page.waitForTimeout(900);
-    await page.getByRole("button", { name: "Consulter le profil" }).first().click();
+    /* Updated 2026-12-28: the card in front, by name. The cards waiting behind
+       it can come before it in the document now that only the near ones exist. */
+    await page.locator(".sitter-list:visible [data-current]").getByRole("button", { name: "Consulter le profil" }).first().click();
     await page.getByRole("dialog").first().waitFor();
     await page.waitForTimeout(600);
     const again = await taken(page);

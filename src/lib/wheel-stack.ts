@@ -39,7 +39,8 @@ import { motionReduced } from "@/lib/motion";
    where there is one, even where a script is only given 60 — and which a busy
    page cannot make stutter. The engine keeps the clock: at any moment it knows
    where the stack is, so catching it, or sending it elsewhere, starts from
-   exactly what is on the screen. Meanwhile it sleeps, but for the moments
+   exactly what is on the screen. That is every release, the hardest throw
+   included: its cards join it as they are made. Meanwhile it sleeps, but for the moments
    when one card passes over another (`momentsOf`).
 
    Reduced motion: no momentum, no tilt, no rubber band — every input lands
@@ -258,19 +259,26 @@ const STILL = 0.004;
  */
 export function plotCourse(
   from: { pos: number; velocity: number; energy: number },
-  plan: { mode: "spring"; target: number; omega: number } | { mode: "glide"; target: number; from: number; elapsed: number; duration: number },
+  plan: { mode: "spring"; target: number; omega: number } | { mode: "glide"; target: number; from: number; elapsed: number; duration: number }
+    /* Flung past the end `target`: carried to it, then pulled back. */
+    | { mode: "decay"; target: number },
   dt = 1 / 120,
 ): Course {
   const course: Course = { dt, pos: [from.pos], energy: [from.energy] };
   let { pos, velocity, energy } = from;
   const { target } = plan;
+  let pull = plan.mode === "spring" ? plan.omega : 0;
   for (let t = dt; t < 4; t += dt) {
     if (plan.mode === "glide") {
       ({ pos, velocity } = landing(plan.from, target, plan.duration, plan.elapsed + t));
     } else {
       for (let half = 0; half < 2; half++) {
-        velocity += (-plan.omega * plan.omega * (pos - target) - 2 * plan.omega * velocity) * (dt / 2);
+        velocity += (pull ? -pull * pull * (pos - target) - 2 * pull * velocity : -velocity / WHEEL.tau) * (dt / 2);
         pos += velocity * (dt / 2);
+        if (!pull && (pos - target) * velocity > 0) {
+          pull = WHEEL.edgeOmega;
+          velocity = atEdge(velocity);
+        }
       }
     }
     energy = easeEnergy(energy, energyOf(velocity), dt);
@@ -286,6 +294,9 @@ export function plotCourse(
   course.energy.push(0);
   return course;
 }
+
+/** No fling enters an end faster than this. */
+const atEdge = (velocity: number) => Math.max(-WHEEL.maxEdgeVelocity, Math.min(WHEEL.maxEdgeVelocity, velocity));
 
 /** Seconds a course takes. */
 export const courseTime = (course: Course) => (course.pos.length - 1) * course.dt;
@@ -324,10 +335,6 @@ export function momentsOf({ dt, pos }: Course): number[] {
 
 /** A course being played: its own clock (seconds), and how to take it down. */
 export type Flight = { elapsed: () => number; stop: () => void };
-/** Further than this from its card, a throw is still drawn frame by frame:
-    it would put too many cards in the air at once. */
-const FLIGHT_SPAN = 3;
-
 type Mode = "idle" | "drag" | "track" | "decay" | "glide" | "spring";
 
 export type WheelStackOptions = {
@@ -418,6 +425,7 @@ export function attachWheelStack(o: WheelStackOptions) {
     const { course, run, start } = flight, t = run.elapsed();
     flight = null;
     ({ pos, velocity, energy } = courseAt(course, t));
+    if (mode === "decay" && (pos < 0 || pos > last)) mode = "spring";
     draw();
     run.stop();
     if (nap) {
@@ -432,9 +440,9 @@ export function attachWheelStack(o: WheelStackOptions) {
   };
   /** Hand the rest of the movement over, when there is nothing left to decide. */
   const launch = () => {
-    if (flight || !o.fly || (mode !== "spring" && mode !== "glide") || Math.abs(target - pos) > FLIGHT_SPAN) return;
-    const course = plotCourse({ pos, velocity, energy }, mode === "spring"
-      ? { mode, target, omega }
+    if (flight || !o.fly || (mode !== "spring" && mode !== "glide" && mode !== "decay")) return;
+    const course = plotCourse({ pos, velocity, energy }, mode === "spring" ? { mode, target, omega }
+      : mode === "decay" ? { mode, target }
       : { mode, target, from: glide.from, elapsed: (then - glide.at) / 1000, duration: glide.duration });
     const run = o.fly(course, then);
     if (run) flight = { course, run, start: then, moments: momentsOf(course) };
@@ -484,14 +492,8 @@ export function attachWheelStack(o: WheelStackOptions) {
         pos += velocity * dt;
         if (pos < 0 || pos > last) {
           /* Into the rubber band: the end pulls the stack back. */
-          velocity = Math.max(-WHEEL.maxEdgeVelocity, Math.min(WHEEL.maxEdgeVelocity, velocity));
+          velocity = atEdge(velocity);
           mode = "spring";
-          target = pos < 0 ? 0 : last;
-          omega = WHEEL.edgeOmega;
-          o.onTarget?.(target);
-        } else if (Math.abs(velocity) < 0.3) {
-          const plan = planRelease(pos, velocity, last);
-          startPlan(plan, now);
         }
       } else if (mode === "glide") {
         ({ pos, velocity } = landing(glide.from, target, glide.duration, (now - glide.at) / 1000));
@@ -524,6 +526,9 @@ export function attachWheelStack(o: WheelStackOptions) {
   const startPlan = (plan: Release, now = performance.now()) => {
     if (plan.mode === "decay") {
       mode = "decay";
+      target = velocity < 0 ? 0 : last;
+      omega = WHEEL.edgeOmega;
+      o.onTarget?.(target);
     } else if (plan.mode === "glide") {
       mode = "glide";
       target = plan.target;

@@ -97,20 +97,35 @@ const parts = {
        has heard of it, and once it has answered. */
     await page.evaluate(() => {
       const places = () => [...document.querySelectorAll(".deck-pane:not([data-beside]) .sitter-list > li")]
-        .filter((el) => getComputedStyle(el).visibility === "visible")
+        .filter((el) => getComputedStyle(el).opacity !== "0") // Updated 2026-12-28: was « visibility » (see explore-loop.mjs)
         .map((el) => [el.dataset.rowId, new DOMMatrixReadOnly(getComputedStyle(el).transform).m42]);
       window.caught = [];
       window.places = places;
-      addEventListener("pointerdown", () => window.caught.push([places()]), { capture: true });
+      /* `late`: how long ago the page last drew. The screen has gone on since
+         then, and the page no longer knows where the cards are on it. */
+      addEventListener("pointerdown", () => {
+        window.caught.push([places()]);
+        window.late = performance.now() - document.timeline.currentTime;
+      }, { capture: true });
       addEventListener("pointerdown", () => window.caught.at(-1).push(places()));
     });
     const caught = [];
-    for (const wait of [70, 260, 600]) {
+    const waits = [70, 260, 600];
+    let tries = 0;
+    while (waits.length) {
+      const wait = waits.shift();
       await finger.down(195, 640);
       await finger.glide(195, { y: 360, steps: 5 });
       await finger.lift();
       await page.waitForTimeout(wait);
       await finger.down(195, 500);
+      /* Added 2026-12-28: a page kept busy by another test is not measured. */
+      if (await page.evaluate(() => window.late) > 30 && tries++ < 4) {
+        waits.unshift(wait);
+        await finger.lift();
+        await page.waitForTimeout(700);
+        continue;
+      }
       const [before, after] = await page.evaluate(() => window.caught.at(-1));
       await page.waitForTimeout(200);
       const later = new Map(await page.evaluate(() => window.places()));

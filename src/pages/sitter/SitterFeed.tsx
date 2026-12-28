@@ -279,6 +279,8 @@ export default function SitterFeed() {
           items={shown}
           placed={placed}
           describe={describe}
+          /* The lines said about it, then the owner's words. */
+          weigh={({ post, compat, outside }) => (compat.level === "confirmed" ? 0 : 200) + (outside && outside !== "animal" ? 200 : 0) + post.pet.notes.length}
           icon={Pawprint}
           bar={{
             ...where(shown, asked, { label: placeText(criteria, manualPoint, area) }),

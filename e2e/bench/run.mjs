@@ -12,6 +12,8 @@
         [--sizes=8,100,500] [--runs=3] [--only=profile,filters] [--throttle=4]
         [--counts: renders, elements and resources instead of times]
         [--keep=folder: every recording]   [--verify: is the instrument right?]
+        [--functions: in the recordings kept, what ran (--named builds); slower]
+        [--invalidations: …and why elements were styled again; slower too]
 
    Builds take turns, run after run, so that whatever slows the computer down
    slows both. Every run has a browser context of its own, with nothing kept
@@ -236,7 +238,7 @@ async function play(build, size, name) {
       } else if (unsaid) await act();
       else {
         const at = results[part]?.[size]?.[build.name]?.length ?? 0;
-        const events = await record(root, o.page, act, { keep: keep && join(keep, `${build.name}-${size}-${part}-${at}.json`) });
+        const events = await record(root, o.page, act, { categories: [...has("functions") ? ["disabled-by-default-v8.cpu_profiler"] : [], ...has("invalidations") ? ["disabled-by-default-devtools.timeline.invalidationTracking", "disabled-by-default-blink.debug"] : []], keep: keep && join(keep, `${build.name}-${size}-${part}-${at}.json`) });
         const numbers = read(events);
         if (part === "explorer") {
           const ready = events.find((e) => e.name === "bench:ready"), from = events.find((e) => e.name === "perf:from");
