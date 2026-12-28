@@ -149,7 +149,9 @@ check("one attempt is kept with the application", st.sitter.application.quiz.len
 await page.goto(`${BASE}/sitter/apply/documents`);
 t = await body(page);
 check("identity step uses specimens only", t.includes("Use only the samples provided.") && t.includes("Never use a real identity document."));
-check("the national identity card is the default document", await page.getByRole("radio", { name: /^National identity card/ }).getAttribute("aria-checked") === "true");
+const nationalId = page.getByRole("radio", { name: /^National identity card/ });
+check("the national identity card is optional", await nationalId.getAttribute("aria-checked") === "false");
+await nationalId.click();
 {
   /* Keyboard: arrow keys move the choice and leave the specimens open. */
   const front = page.locator("section", { has: page.getByRole("heading", { name: "Front", exact: true }) });
@@ -243,7 +245,7 @@ await page.getByRole("button", { name: /^(Save|Continue)$/ }).first().click();
 await page.waitForTimeout(400);
 await page.reload();
 st = await storedState(page);
-check("the photo is kept as a device data URL, so a reload keeps it", /^data:image\//.test(st.sitter.profile.photoUrl ?? ""), String(st.sitter.profile.photoUrl).slice(0, 30));
+check("the photo is kept as a device media reference, so a reload keeps it", /^media:photo-/.test(st.sitter.profile.photoUrl ?? ""), String(st.sitter.profile.photoUrl).slice(0, 30));
 await page.goto(`${BASE}/sitters/sitter-local`);
 check("a sent application is not a public profile", (await text(page)).includes("This profile does not exist"));
 

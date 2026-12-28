@@ -1,3 +1,4 @@
+import { isHealthRef } from "./media-reference";
 /* ---------------------------------------------------------------------------
    VACCINATION AND HEALTH RECORD (« Carnet de santé ») — the owner's own
    declarations about their animal's health.
@@ -286,13 +287,12 @@ export function restoreVaccination(value: unknown, species: PetCategory): Vaccin
   };
 }
 
-/** A document is kept only when it is one of the accepted kinds, as a data
-    URL of its own declared type and of a bounded size. */
+/** Only a health record reference or a bounded legacy file of the declared type. */
 export function restoreDocument(value: unknown): HealthDocument | null {
   if (!isRecord(value) || typeof value.id !== "string" || !value.id) return null;
   const type = DOCUMENT_TYPES.find((t) => t === value.type);
   if (!type || typeof value.dataUrl !== "string") return null;
-  if (!value.dataUrl.startsWith(`data:${type};base64,`) || value.dataUrl.length > DOCUMENT_MAX_CHARS) return null;
+  if ((!isHealthRef(value.dataUrl) && !value.dataUrl.startsWith(`data:${type};base64,`)) || value.dataUrl.length > DOCUMENT_MAX_CHARS) return null;
   return {
     id: value.id,
     name: typeof value.name === "string" ? value.name.slice(0, 80) : "",

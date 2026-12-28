@@ -30,7 +30,8 @@ import type { CareRequest, SitterProfile } from "./types";
 import { applicationOf, sitterDiscoverable } from "./eligibility";
 import { DEMO_APPLICATIONS, demoApplicationProfile } from "./demo-applications";
 import type { SitterApplication } from "./admission";
-import { awaitingModeration, commentHidden } from "./review-moderation";
+import { localId } from "./office";
+import { commentHidden } from "./review-moderation";
 import type { Review } from "./reviews";
 import { DEMO_POSTS } from "./demo-posts";
 import type { CarePost, Proposal } from "./publications";
@@ -104,43 +105,69 @@ export function sitterNameFor(state: DemoState, sitterId: string): string {
 
 /* ------------------------------------------------------------- evidence */
 
-/**
- * Reviews of a sitter: the fixture EXAMPLES (labelled so) and, since ETHALA
- * 1.2, the reviews the owner on this device wrote after a care they
- * confirmed — never one about their own sitter profile. Moderation hides a
- * comment, never a rating.
- *
- * Server: `GET /sitters/:id/reviews` — eligibility re-checked server-side.
- */
-export function sitterReviews(state: DemoState, sitterId: string): Review[] {
-  const ownSitterId = state.sitter?.profile.id ?? null;
-  const local: Review[] = [];
-  if (sitterId !== ownSitterId) {
-    for (const r of state.requests) {
-      const review = r.completion?.review;
-      if (r.sitterId === sitterId && r.status === "accepted" && review) {
-        local.push({ id: `local-request-${r.id}`, sitterId, authorName: review.authorName, rating: review.rating, body: review.body, createdAt: review.createdAt.slice(0, 10), careType: r.careType, isDemoFixture: false, isLocal: true });
-      }
-    }
-    for (const p of state.posts) {
-      const review = p.completion?.review;
-      const accepted = state.proposals.find((x) => x.id === p.acceptedProposalId && x.status === "accepted");
-      if (review && accepted?.sitterId === sitterId) {
-        local.push({ id: `local-post-${p.id}`, sitterId, authorName: review.authorName, rating: review.rating, body: review.body, createdAt: review.createdAt.slice(0, 10), careType: p.careType, isDemoFixture: false, isLocal: true });
-      }
-    }
-  }
-  return reviewsFor([...DEMO_REVIEWS, ...local], sitterId).map((review) => {
+/** Link accepted proposals to their posts without exposing a private care plan.
+ * The kind prefix disambiguates a request and a post with the same local id. */
+export function careIndex(state: DemoState) {
+  const ownerId = localId(state.account);
+  const accepted = new Map(state.proposals.filter((q) => q.status === "accepted").map((q) => [q.id, q]));
+  const link = (care: CareRequest | CarePost, kind: "request" | "post", sitterId: string | null) => ({
+    id: kind + "-" + care.id,
+    ownerId,
+    sitterId,
+    animalId: "petId" in care ? care.petId : care.pet.id,
+    careType: care.careType,
+    animalName: care.pet.name,
+    review:
+      (kind === "post" || care.status === "accepted") && sitterId && sitterId !== state.sitter?.profile.id
+        ? care.completion?.review
+        : undefined,
+  });
+  return [
+    ...state.requests.map((r) => link(r, "request", r.sitterId)),
+    ...state.posts.map((p) => {
+      const q = p.acceptedProposalId && accepted.get(p.acceptedProposalId);
+      return link(p, "post", q && q.postId === p.id ? q.sitterId : null);
+    }),
+  ];
+}
+
+// One join per read, including reviews of sitters no longer listed in search.
+// The public projection carries neither the reporter's identity nor their reason.
+export function allReviews(state: DemoState): Review[] {
+  const local: Review[] = careIndex(state).flatMap((care) => {
+    const { review, sitterId } = care;
+    if (!review || !sitterId) return [];
+    return [
+      {
+        id: "local-" + care.id,
+        sitterId,
+        authorName: review.authorName,
+        rating: review.rating,
+        body: review.body,
+        createdAt: review.createdAt.slice(0, 10),
+        careType: care.careType,
+        isDemoFixture: false,
+        isLocal: true,
+      },
+    ];
+  });
+  const reporter = state.signedIn ? localId(state.account) : null;
+  return [...DEMO_REVIEWS, ...local].map((review) => {
     const moderation = state.reviewModeration[review.id];
-    return { ...review, commentHidden: commentHidden(moderation), reported: awaitingModeration(moderation) || Boolean(moderation) };
+    return {
+      ...review,
+      commentHidden: commentHidden(moderation),
+      reported: moderation?.reports.some((r) => r.reporterId === reporter) ?? false,
+    };
   });
 }
 
-/** Every review anyone reported, for the admin demo's moderation list. */
+export function sitterReviews(state: DemoState, sitterId: string): Review[] {
+  return reviewsFor(allReviews(state), sitterId);
+}
+
 export function reportedReviews(state: DemoState): Review[] {
-  const ids = new Set(Object.keys(state.reviewModeration));
-  const sitterIds = new Set([...DEMO_SITTERS.map((s) => s.id), ...state.requests.map((r) => r.sitterId), ...state.proposals.map((p) => p.sitterId)]);
-  return [...sitterIds].flatMap((id) => sitterReviews(state, id)).filter((r) => ids.has(r.id));
+  return allReviews(state).filter((r) => state.reviewModeration[r.id]?.reports.length);
 }
 
 /* --------------------------------------------------------- applications */

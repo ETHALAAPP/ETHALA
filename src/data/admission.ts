@@ -41,6 +41,7 @@
    the change is reviewed, and the last approved snapshot is kept.
    ------------------------------------------------------------------------ */
 
+import { isPhotoRef } from "./media-reference";
 import { containmentNeedsReason, feedsAnimals, hostsAtHome } from "./care-conditions";
 import {
   EMPTY_IDENTITY,
@@ -121,6 +122,8 @@ export const EMPTY_ACKS: Acknowledgments = Object.freeze({
 
 /** What was submitted, frozen. A later edit never alters it. */
 export type ApplicationSnapshot = {
+  /** Retain a reference only for a recoverable public portrait. */
+  photoRef?: string;
   version: number;
   submittedAt: string;
   /** The profile as submitted, without the photo itself (`photoKey` stands
@@ -632,6 +635,7 @@ export function makeSnapshot(app: SitterApplication, profile: SitterProfile, at:
     submittedAt: at,
     profile: structuredCloneSafe(rest),
     photoKey: photoKey(photoUrl),
+    ...(isPhotoRef(photoUrl) ? {photoRef:photoUrl} : {}),
     general: { ...app.general },
     identity: { ...app.identity },
     assessment: copyAttempt(assessedAttempt(app)),
@@ -1191,6 +1195,7 @@ function restoreSnapshot(value: unknown, attempts: readonly QuizAttempt[]): Appl
       version: value.version,
       submittedAt: value.submittedAt,
       profile: value.profile as ApplicationSnapshot["profile"],
+      ...(typeof value.photoRef==="string" && isPhotoRef(value.photoRef) && photoKey(value.photoRef)===value.photoKey ? {photoRef:value.photoRef} : {}),
       photoKey: typeof value.photoKey === "string" ? value.photoKey : null,
       general: restoreGeneral(value.general),
       identity: restoreIdentity(value.identity),

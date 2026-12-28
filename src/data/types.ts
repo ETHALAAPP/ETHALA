@@ -383,13 +383,8 @@ export type SitterProfile = {
    * which is stronger evidence than a click. Without this the dashboard put a
    * check beside a question the sitter had never seen. */
   confirmedSections: string[];
-  /** The sitter's own photograph, as an object URL.
-   *
-   * Never uploaded — there is no server — and never persisted, because an
-   * object URL points at nothing after a reload. Present only for a profile
-   * the visitor built in this session. The fixtures deliberately have none:
-   * stock photography presented as a real person's profile is an anti-pattern
-   * (§21, §40), so they render a monogram instead. */
+  /** Local reference to the sitter's public portrait, or a legacy inline image.
+      Fixtures deliberately have none and render a monogram. */
   photoUrl?: string;
   /** True for every profile shipped as a fixture. A profile the user builds
       in the sitter flow is false — it is their own data, not an example. */

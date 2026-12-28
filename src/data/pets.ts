@@ -1,3 +1,4 @@
+import { isPhotoRef } from "./media-reference";
 /* ---------------------------------------------------------------------------
    PETS — an owner has 0..N animals, and they are not all the same kind of
    thing.
@@ -209,8 +210,8 @@ type PetCommon = {
       before they accept, never on any public surface. */
   notes: string;
   /** The owner's photograph of THIS animal — never the catalogue
-      illustration. Since 1.7 a small JPEG data URL made on the device
-      (`utils/photo.ts`), kept in this browser's storage and never uploaded:
+      illustration. A local media reference or an older inline photo,
+      kept in this browser's storage and never uploaded:
       there is no server. An object URL from an older build is a live preview
       only and is dropped on save. */
   photoUrl?: string;
@@ -516,9 +517,9 @@ function restoreAge(value: unknown): PetAge | null {
   return age.status !== "unknown" && age.years === 0 && age.months === 0 ? null : age;
 }
 
-/** A stored photo is kept only when it is an image data URL of reasonable
-    size; an object URL from an older build points at nothing after a reload. */
+/** Accept a local portrait reference or a bounded legacy image. An object URL from an older build points at nothing after a reload. */
 export function restorePhoto(value: unknown): string | undefined {
+  if (typeof value === "string" && isPhotoRef(value)) return value;
   return typeof value === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(value) && value.length < 400_000
     ? value
     : undefined;

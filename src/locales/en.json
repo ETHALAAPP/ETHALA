@@ -2515,7 +2515,7 @@
       "approvedApplication": "My approved application",
       "approvedApplicationHint": "Changing your identity, area, animals or care conditions sends them back for review.",
       "application": "Application",
-      "applicationHint": "Complete the assessment, then add the identity card and selfie.",
+      "applicationHint": "Complete the assessment, then choose an identity document and a selfie from the fictional samples.",
       "previewHintListed": "Exactly what owners see.",
       "sentOn": "Sent on {{date}}"
     },
@@ -2580,7 +2580,8 @@
       "slot": {
         "front": "Front",
         "back": "Back",
-        "selfie": "Selfie"
+        "selfie": "Selfie",
+        "page": "Identification page"
       },
       "selfieTitle": "Selfie (a photo of you)",
       "variant": {
@@ -3387,7 +3388,8 @@
       "users": "Users",
       "reviews": "Reviews",
       "messages": "Messages"
-    }
+    },
+    "missingMedia": "File unavailable. Check browser storage and pop-up permissions."
   },
   "support": {
     "center": "Help centre",

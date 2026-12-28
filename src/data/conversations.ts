@@ -46,7 +46,7 @@ export type ConversationSide = "owner" | "sitter";
    WebP re-encode, which also drops the camera's metadata (GPS included). The
    conversation stores only a light thumbnail; the reduced photo itself and
    any file are kept in this browser's IndexedDB under the attachment's id
-   (`lib/media-store.ts`) and read when someone opens them. Videos are never
+   (`utils/media.ts`) and read when someone opens them. Videos are never
    accepted. A backend replaces the store with an upload, and the thumbnail
    with the server's own (`POST /conversations/:id/attachments`). */
 export type ConversationAttachment = {
@@ -326,6 +326,7 @@ const isThumb = (v: unknown): v is string =>
 
 export function restoreAttachment(raw: unknown): ConversationAttachment | null {
   if (!isObject(raw) || typeof raw.id !== "string" || typeof raw.name !== "string" || typeof raw.mime !== "string") return null;
+  if (raw.id.startsWith("media:")) return null;
   if (raw.kind !== "photo" && raw.kind !== "file") return null;
   /* Never a video, whatever was stored. */
   if (/^video\//i.test(raw.mime)) return null;

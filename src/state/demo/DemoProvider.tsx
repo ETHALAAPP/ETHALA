@@ -1,3 +1,5 @@
+import { releaseMedia } from "@/utils/media";
+import { migrateInlineMedia } from "./media-migration";
 import { MessageDrafts } from "@/components/messages/office-drafts";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
@@ -64,15 +66,32 @@ export default function DemoProvider({ children }: { children: ReactNode }) {
     document.documentElement.classList.toggle("reduce-motion", reduceMotion);
   }, [reduceMotion]);
 
-  const drafts = useMemo(() => new Map<string,string>(), [state.signedIn, state.account?.createdAt]);
-  const value = useMemo(
-    () => ({ state, dispatch: store.dispatch, commit: store.commit }),
-    [state, store],
+  useEffect(() => {
+    const task = window.setTimeout(
+      () =>
+        void migrateInlineMedia(store).catch(() => {
+          /* legacy data remains readable */
+        }),
+      0,
+    );
+    return () => window.clearTimeout(task);
+  }, [store]);
+
+  const [drafts] = useState(() => new Map<string, string>());
+  useEffect(
+    () => () => {
+      drafts.clear();
+      releaseMedia();
+    },
+    [drafts, state.signedIn, state.account?.createdAt],
   );
+  const value = useMemo(() => ({ state, dispatch: store.dispatch, commit: store.commit }), [state, store]);
 
   return (
     <DemoStoreContext.Provider value={store}>
-      <DemoContext.Provider value={value}><MessageDrafts.Provider value={drafts}>{children}</MessageDrafts.Provider></DemoContext.Provider>
+      <DemoContext.Provider value={value}>
+        <MessageDrafts.Provider value={drafts}>{children}</MessageDrafts.Provider>
+      </DemoContext.Provider>
     </DemoStoreContext.Provider>
   );
 }

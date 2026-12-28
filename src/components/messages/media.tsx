@@ -7,7 +7,7 @@ import { ProgressiveImage } from "@/components/shared/ProgressiveImage";
 import { Xmark } from "@/components/icons/symbols";
 import type { ConversationAttachment } from "@/data/conversations";
 import { useAppLocale } from "@/hooks/use-locale";
-import { getMedia, openMedia, openedMedia } from "@/lib/media-store";
+import { getMedia, openMedia, openedMedia } from "@/utils/media";
 import { formatBytes } from "@/utils/media";
 
 /* Opening what a conversation holds: a photo full screen (its reduced copy,

@@ -5,9 +5,9 @@ import { useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
-import { arriving } from "@/lib/seen-images";
+import StoredPhoto from "./StoredPhoto";
 import { cn } from "@/lib/utils";
-import { photoToDataUrl } from "@/utils/photo";
+import { storePhoto } from "@/utils/media";
 
 /* ---------------------------------------------------------------------------
    A PHOTOGRAPH, CHOSEN ON THE DEVICE (Nidz 1.7 §8.3, §3) — preview, replace,
@@ -16,7 +16,7 @@ import { photoToDataUrl } from "@/utils/photo";
    Optional everywhere it appears, and it says so — except the sitter's
    presentation photo, which an application needs (ETHALA 1.2): `required`
    drops the « optional » mark there. The file never leaves the
-   device: it is reduced to a small JPEG (`utils/photo.ts`) and kept in this
+   device: it is reduced to a WebP or JPEG (`utils/media.ts`) and kept in this
    browser, which the line under the control states in words. While the image
    is being prepared the button says so and cannot be pressed twice; a file
    that is not an image, or cannot be read, is refused with the reason.
@@ -29,6 +29,7 @@ import { photoToDataUrl } from "@/utils/photo";
 
 export default function PhotoField({
   label,
+  kind = "profile",
   value,
   onChange,
   placeholder,
@@ -38,8 +39,9 @@ export default function PhotoField({
   onBusyChange,
 }: {
   label: string;
+  kind?: "profile" | "animal";
   value: string | null;
-  onChange: (dataUrl: string | null) => void;
+  onChange: (ref: string | null) => void;
   placeholder: ReactNode;
   shape?: "rounded" | "circle";
   help?: string;
@@ -59,14 +61,14 @@ export default function PhotoField({
     setBusy(true);
     onBusyChange?.(true);
     setError(null);
-    const result = await photoToDataUrl(file);
+    const result = await storePhoto(file,kind);
     // A cancelled inline editor may have closed while decoding the image.
     if (!input.current) return;
     setBusy(false);
     onBusyChange?.(false);
     if (input.current.closest("[inert]")) return;
-    if ("dataUrl" in result) onChange(result.dataUrl);
-    else setError(t(result.reason === "type" ? "photo.errorType" : "photo.errorRead"));
+    if (typeof result!=="string") onChange(result.ref);
+    else setError(t(result === "type" ? "photo.errorType" : "photo.errorRead"));
   };
 
   const frame = cn(
@@ -83,7 +85,7 @@ export default function PhotoField({
       <div className="mt-3 flex items-center gap-4">
         <div className={frame}>
           {value ? (
-            <img {...arriving(value)} src={value} alt={t("photo.previewAlt")} className="size-full object-cover" />
+            <StoredPhoto source={value} alt={t("photo.previewAlt")} className="size-full object-cover" />
           ) : (
             <div className="size-full">{placeholder}</div>
           )}

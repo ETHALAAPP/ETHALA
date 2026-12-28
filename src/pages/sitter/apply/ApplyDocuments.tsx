@@ -78,7 +78,7 @@ function SlotPicker({
     <section aria-labelledby={headingId} className="space-y-3">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id={headingId} tabIndex={-1} className="text-name font-semibold text-foreground focus:outline-none">
-          {slot === "selfie" ? t("admission.identity.selfieTitle") : t(`admission.identity.slot.${slot}`)}
+          {slot === "selfie" ? t("admission.identity.selfieTitle") : type === "passport" ? t("admission.identity.slot.page") : t(`admission.identity.slot.${slot}`)}
         </h2>
         {/* The slot's state in words (ETHALA 1.5, SIT-006). */}
         <span className={cn("text-sm font-medium", current ? "text-foreground" : "text-muted-foreground")}>
@@ -240,7 +240,7 @@ export default function ApplyDocuments() {
           missing.length > 0 ? (
             <p id="identity-missing" aria-live="polite" className={cn("text-sm", tried ? "font-medium text-destructive" : "text-muted-foreground")}>
               {t("admission.identity.stillMissing", {
-                list: missing.map((slot) => t(`admission.identity.slot.${slot}`)).join(", "),
+                list: missing.map((slot) => slot === "front" && materials.documentType === "passport" ? t("admission.identity.slot.page") : t(`admission.identity.slot.${slot}`)).join(", "),
               })}
             </p>
           ) : undefined

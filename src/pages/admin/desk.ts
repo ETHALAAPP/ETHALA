@@ -12,14 +12,18 @@ export function remember(cache: Map<string, unknown>, key: string, value: unknow
 export function useDeskState<T>(key: string, initial: T) {
   const cache = useContext(Desk)!;
   const [, render] = useReducer((n) => n + 1, 0);
-  const current = cache.has(key) ? cache.get(key) as T : initial;
-  const change = useCallback((update: SetStateAction<T>) => {
-    const value = cache.has(key) ? cache.get(key) as T : initial;
-    remember(cache, key, typeof update === "function" ? (update as (before: T) => T)(value) : update);
-    render();
-  }, [cache, key, initial]);
+  const current = cache.has(key) ? (cache.get(key) as T) : initial;
+  const change = useCallback(
+    (update: SetStateAction<T>) => {
+      const value = cache.has(key) ? (cache.get(key) as T) : initial;
+      remember(cache, key, typeof update === "function" ? (update as (before: T) => T)(value) : update);
+      render();
+    },
+    [cache, key, initial],
+  );
   return [current, change] as const;
 }
 
-export type PanelState = {id:string;context:import("@/data/office").Reference;write:boolean};
-export const Panel = createContext<(panel:PanelState)=>void>(()=>{});
+export type PanelState = { id: string; context: import("@/data/office").Reference; write: boolean };
+export const KnownAccounts = createContext<ReadonlySet<string>>(new Set());
+export const Panel = createContext<(panel: PanelState) => void>(() => {});

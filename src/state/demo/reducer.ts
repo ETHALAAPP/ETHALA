@@ -1,3 +1,4 @@
+import { linkMedia, type StoredMedia } from "./media-migration";
 import { restorePublicLocation, type GivenPlace, type Placed, type PublicLocation } from "@/data/location";
 
 /* ---------------------------------------------------------------------------
@@ -122,14 +123,15 @@ import {
 
     Pets need no version branch of their own: `restorePet` reads every shape
     ETHALA has shipped and runs on every path that reaches `restore`. */
-const STORAGE_VERSION = 7;
+const STORAGE_VERSION = 8;
 
 /** Versions whose records this build can read in full.
  *
  * v2 differs from v3 only in the pet shape, which `restorePet` normalises, so
  * a v2 record is upgraded on read rather than thrown away. Anything outside
  * this list is discarded — see `loadState`. */
-const READABLE_VERSIONS: readonly number[] = [2, 3, 4, 5, 6, 7];
+const READABLE_VERSIONS: readonly number[] = [2, 3, 4, 5, 6, 7, 8];
+/* v8 preserves v7 records and adds office mail, report histories and media references. */
 /* v7 (pre-beta): written answers replace the multiple-choice assessment
    (older attempts are kept and stay readable), animals carry a vaccination
    declaration and a health record, sitters say what they accept today and
@@ -202,7 +204,7 @@ export type DemoAccount = {
       proven by anyone. Null for accounts created before 1.7, and for those opened
       through the removed Apple and phone journeys. */
   signInMethod: SignInMethod | null;
-  /** Profile photograph, a small data URL made on the device. Optional. */
+  /** Optional local photo reference or a legacy inline image. */
   photoUrl?: string;
 };
 
@@ -388,6 +390,7 @@ export function emptySitterProfile(id: string): SitterProfile {
 }
 
 export type DemoAction =
+  | StoredMedia
   | { type: "enter" }
   | { type: "setWorkspace"; workspace: Workspace }
   | { type: "setNeed"; patch: Partial<OwnerNeed> }
@@ -557,7 +560,11 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
          being « signed in » on this device. */
       return {
         ...state,
-        account: { ...action.account, photoUrl: action.account.photoUrl ?? state.account?.photoUrl },
+        account: {
+          ...action.account,
+          createdAt: state.account?.createdAt ?? action.account.createdAt,
+          photoUrl: action.account.photoUrl ?? state.account?.photoUrl,
+        },
         capabilities: { ...state.capabilities, owner: true },
         /* Creating the account signs this device in; editing it later never
            does — a signed-out device is signed in only by « Se connecter ». */
@@ -1201,46 +1208,80 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
     }
 
     case "reportReview": {
-      const current = state.reviewModeration[action.reviewId] ?? {reports:[], decisions:[]};
-      const reason = action.reason?.trim().slice(0,600) ?? "";
+      const current = state.reviewModeration[action.reviewId] ?? { reports: [], decisions: [] };
+      const reason = action.reason?.trim().slice(0, 600) ?? "";
       const reporterId = state.signedIn ? localId(state.account) : null;
-      if (!action.reviewId || (action.reason !== undefined && !reason) || current.reports.some(r =>
-        r.reporterId === reporterId && r.reason === reason)) return state;
-      const report = { id: action.reviewId + "-r" + (current.reports.length+1), at:action.at, reporterId, reason };
-      return { ...state, reviewModeration: { ...state.reviewModeration, [action.reviewId]: {
-        ...current, reports:[...current.reports, report],
-      }}};
+      if (
+        !action.reviewId ||
+        (action.reason !== undefined && !reason) ||
+        current.reports.some((r) => r.reporterId === reporterId && r.reason === reason)
+      )
+        return state;
+      const report = { id: action.reviewId + "-r" + (current.reports.length + 1), at: action.at, reporterId, reason };
+      return {
+        ...state,
+        reviewModeration: {
+          ...state.reviewModeration,
+          [action.reviewId]: {
+            ...current,
+            reports: [...current.reports, report],
+          },
+        },
+      };
     }
 
     case "moderateReview": {
       const current = state.reviewModeration[action.reviewId];
       if (!current || !getDemoAdmin(action.adminId) || action.reason.trim().length < REASON_MIN) return state;
       const reportId = action.reportId ?? (current.reports.length === 1 ? current.reports[0].id : undefined);
-      if (!reportId || !current.reports.some(r=>r.id===reportId)) return state;
-      const decision = {id:action.reviewId+"-d"+(current.decisions.length+1), reportId,
-        hide:action.hide, by:action.adminId, at:action.at, reason:action.reason.trim()};
-      return { ...state, reviewModeration:{ ...state.reviewModeration, [action.reviewId]: {
-        ...current, decisions:[...current.decisions,decision],
-      }}};
+      if (!reportId || !current.reports.some((r) => r.id === reportId)) return state;
+      const decision = {
+        id: action.reviewId + "-d" + (current.decisions.length + 1),
+        reportId,
+        hide: action.hide,
+        by: action.adminId,
+        at: action.at,
+        reason: action.reason.trim(),
+      };
+      return {
+        ...state,
+        reviewModeration: {
+          ...state.reviewModeration,
+          [action.reviewId]: {
+            ...current,
+            decisions: [...current.decisions, decision],
+          },
+        },
+      };
     }
 
     case "officeOpen":
     case "officeSend": {
-      const {accountId}=action;
-      const own=localId(state.account);
-      const adminId=action.type==="officeSend" ? action.message.adminId : action.adminId;
-      if (adminId===null ? !state.signedIn || accountId!==own : !getDemoAdmin(adminId) ||
-        (accountId!==own && !DEMO_APPLICATIONS.some(a=>sitterAccount(a.sitterId)===accountId))) return state;
-      const thread=state.office[accountId] ?? {messages:[],opened:{}};
-      if (action.type==="officeOpen") {
-        const key=adminId ?? "user";
-        if (!thread.messages.length || thread.opened[key]===thread.messages.length) return state;
-        return {...state, office:{...state.office,[accountId]:{...thread,opened:{...thread.opened,[key]:thread.messages.length}}}};
+      const { accountId } = action;
+      const own = localId(state.account);
+      const adminId = action.type === "officeSend" ? action.message.adminId : action.adminId;
+      if (
+        adminId === null
+          ? !state.signedIn || accountId !== own
+          : !getDemoAdmin(adminId) || (accountId !== own && !DEMO_APPLICATIONS.some((a) => sitterAccount(a.sitterId) === accountId))
+      )
+        return state;
+      const thread = state.office[accountId] ?? { messages: [], opened: {} };
+      if (action.type === "officeOpen") {
+        const key = adminId ?? "user";
+        if (!thread.messages.length || thread.opened[key] === thread.messages.length) return state;
+        return {
+          ...state,
+          office: { ...state.office, [accountId]: { ...thread, opened: { ...thread.opened, [key]: thread.messages.length } } },
+        };
       }
-      const msg=readOfficeMessage(action.message);
-      if (!msg || thread.messages.some(m=>m.id===msg.id)) return state;
-      return {...state,office:{...state.office,[accountId]:{...thread,messages:[...thread.messages,msg]}}};
+      const msg = readOfficeMessage(action.message);
+      if (!msg || thread.messages.some((m) => m.id === msg.id)) return state;
+      return { ...state, office: { ...state.office, [accountId]: { ...thread, messages: [...thread.messages, msg] } } };
     }
+
+    case "mediaStored":
+      return linkMedia(state, action);
 
     case "reset":
       return INITIAL_STATE;
@@ -1262,8 +1303,7 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
     F5 invariant in the regression checklist. */
 function stripTransientFields(state: DemoState): DemoState {
   const sitter = state.sitter;
-  /* Since 1.7 a photo the person chose is a small data URL made on the device
-     (`utils/photo.ts`) and IS kept — it survives a reload. An object URL is
+  /* Store durable photo references and keep pre-v8 inline photos readable. An object URL is
      still a live preview only and is dropped. Copies inside requests, posts
      and conversations never carry one: the owner's own animal record does. */
   const keep = (url: string | undefined) => restorePhoto(url);
@@ -1593,7 +1633,7 @@ function restoreAccount(value: unknown): DemoAccount | null {
     ownedSpecies: Array.isArray(value.ownedSpecies) ? value.ownedSpecies.filter(isSpecies) : [],
     phoneNumber: str(value.phoneNumber),
     accountComplete: value.accountComplete === true,
-    createdAt: str(value.createdAt) || new Date().toISOString(),
+    createdAt: str(value.createdAt),
     signInMethod: value.signInMethod === "google" ? "google" : null,
     photoUrl: restorePhoto(value.photoUrl),
   };

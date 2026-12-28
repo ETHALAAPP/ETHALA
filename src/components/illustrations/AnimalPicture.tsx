@@ -1,6 +1,6 @@
 import { useDemoSelector } from "@/state/demo/context";
 import type { PetCategory } from "@/data/types";
-import { arriving } from "@/lib/seen-images";
+import StoredPhoto from "@/components/shared/StoredPhoto";
 import { cn } from "@/lib/utils";
 
 import { AnimalPortrait } from "./animals";
@@ -21,6 +21,6 @@ export default function AnimalPicture({ species, photoUrl, petId, className, siz
 }) {
   const photo = useDemoSelector((state) => photoUrl ?? (petId ? state.pets.find((pet) => pet.id === petId)?.photoUrl : undefined));
   return photo
-    ? <img {...arriving(photo)} src={photo} alt="" draggable={false} className={cn("block object-cover", className)} />
+    ? <StoredPhoto source={photo} small={!eager} lazy={!eager} alt="" draggable={false} className={cn("block object-cover", className)} />
     : <AnimalPortrait species={species} className={className} sizes={sizes} eager={eager} />;
 }

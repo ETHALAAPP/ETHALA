@@ -225,7 +225,7 @@ export default function PetForm({
         </PetField>
 
         <PetField field="photo" label={t("needFlow.about.photoTitle")}>
-          <PhotoField
+          <PhotoField kind="animal"
             label={t("needFlow.about.photoLabel")}
             value={pet.photoUrl ?? null}
             onChange={(photoUrl) => set({ photoUrl: photoUrl ?? undefined })}

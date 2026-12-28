@@ -1,5 +1,4 @@
-/** What « Informations légales » states (ETHALA 1.7 §23.6). The version is the
-    product milestone this build implements, not a store release (ETHALA 1.5, D17). */
+/** The app version stays blank until a release is assigned. */
 export const APP_VERSION = "";
 export const APP_STAGE = "prototype";
 

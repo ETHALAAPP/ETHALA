@@ -18,9 +18,8 @@ import { AlertTriangle, Check, X, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAdminSession } from "@/data/admin-session";
 import { getDemoAdmin } from "@/data/admins";
-import { REASON_MIN, reinstateEligible, visibilityOf, type SitterApplication } from "@/data/admission";
+import { REASON_MIN, submittedAssessment, reinstateEligible, visibilityOf, type SitterApplication } from "@/data/admission";
 import { wilayaName } from "@/data/algeria";
-import { latestAttempt } from "@/data/quiz";
 import { allApplications, publicationFlags, sitterNameFor } from "@/data/repository";
 import { pendingReports } from "@/data/review-moderation";
 import { CARE_TYPES, type CareType } from "@/data/types";
@@ -75,7 +74,7 @@ function PageTitle({ title, intro }: { title: string; intro?: string }) {
     from the earlier questionnaire shows its critical mistakes. */
 function AssessmentSummary({ app }: { app: SitterApplication }) {
   const { t } = useTranslation();
-  const quiz = latestAttempt(app.quiz);
+  const quiz = submittedAssessment(app);
   if (!quiz) return <span className="text-muted-foreground">{t("admin.applications.quizNone")}</span>;
   const marks = Object.values(app.evaluations[quiz.id] ?? {});
   const alerts = quiz.kind === "open" ? marks.filter((e) => e.mark === "dangerous").length : quiz.criticalMistakes.length;
@@ -110,8 +109,10 @@ export function AdminOverview() {
   const count = (status: string) => rows.filter((r) => matchesStatus(r.app, status)).length;
   const reported = Object.values(state.reviewModeration).flatMap(pendingReports);
   /* The oldest first: a queue is worked from its head. */
-  const queue = rows.filter(r => matchesStatus(r.app, "process"))
-    .sort((a, b) => (a.submittedAt ?? "").localeCompare(b.submittedAt ?? "")).slice(0, 5);
+  const queue = rows
+    .filter((r) => matchesStatus(r.app, "process"))
+    .sort((a, b) => (a.submittedAt ?? "").localeCompare(b.submittedAt ?? ""))
+    .slice(0, 5);
 
   /* Counts derived from the applications this browser holds — nothing more.
      No rate, trend or time-to-review: there is no data that could support
@@ -120,7 +121,6 @@ export function AdminOverview() {
     { key: "correction", n: count("correction"), to: `${ADMIN.applications}?status=correction` },
     { key: "approved", n: count("approved"), to: `${ADMIN.applications}?status=approved` },
     { key: "suspended", n: count("suspended"), to: `${ADMIN.applications}?status=suspended` },
-
   ];
 
   const decisions = rows
@@ -137,24 +137,36 @@ export function AdminOverview() {
           {t("admin.overview.workload")}
         </h2>
         <div className="mt-3 divide-y divide-border overflow-hidden rounded-2xl bg-card shadow-card lg:flex lg:divide-x lg:divide-y-0 rtl:divide-x-reverse">
-          {["submitted", "inReview", "reported"].map(status =>
-            <Link key={status} className="flex min-h-14 flex-1 items-center justify-between gap-4 px-5 py-3 font-medium text-primary hover:bg-primary-soft focus-visible:ring-2 focus-visible:ring-inset"
-              to={status === "reported" ? ADMIN.reviews + "?view=pending" : ADMIN.applications + "?status=" + status}>
+          {["submitted", "inReview", "reported"].map((status) => (
+            <Link
+              key={status}
+              className="flex min-h-14 flex-1 items-center justify-between gap-4 px-5 py-3 font-medium text-primary hover:bg-primary-soft focus-visible:ring-2 focus-visible:ring-inset"
+              to={status === "reported" ? ADMIN.reviews + "?view=pending" : ADMIN.applications + "?status=" + status}
+            >
               {t(`admin.overview.tile.${status}`)}
               <strong className="text-title tabular-nums">{status === "reported" ? reported.length : count(status)}</strong>
-            </Link>)}
+            </Link>
+          ))}
         </div>
         <div className="mt-6 flex items-center justify-between gap-2">
           <h3 className="font-semibold">{t("admin.nav.applications")}</h3>
-          <Link className="tap-44 text-sm font-medium text-primary underline" to={ADMIN.applications}>{t("ops.viewAll")}</Link>
+          <Link className="tap-44 text-sm font-medium text-primary underline" to={ADMIN.applications}>
+            {t("ops.viewAll")}
+          </Link>
         </div>
         {!queue.length && <p className="text-muted-foreground">{t("admin.overview.nothingWaiting")}</p>}
-        {queue.map(row => <Link key={row.app.id} to={ADMIN.applications + "/" + row.app.id}
-          className="flex min-h-14 flex-wrap items-center gap-2 border-t border-border py-2 text-sm hover:bg-card">
-          <bdi className="me-auto font-semibold">{row.name}</bdi>
-          <span className="text-muted-foreground">{row.submittedAt && formatDate(row.submittedAt.slice(0,10), lng)}</span>
-          <StatusPill app={row.app}/><ChevronForward className="size-4 rtl:-scale-x-100"/>
-        </Link>)}
+        {queue.map((row) => (
+          <Link
+            key={row.app.id}
+            to={ADMIN.applications + "/" + row.app.id}
+            className="flex min-h-14 flex-wrap items-center gap-2 border-t border-border py-2 text-sm hover:bg-card"
+          >
+            <bdi className="me-auto font-semibold">{row.name}</bdi>
+            <span className="text-muted-foreground">{row.submittedAt && formatDate(row.submittedAt.slice(0, 10), lng)}</span>
+            <StatusPill app={row.app} />
+            <ChevronForward className="size-4 rtl:-scale-x-100" />
+          </Link>
+        ))}
       </section>
 
       <section aria-labelledby="totals" className="mt-10">
@@ -165,18 +177,15 @@ export function AdminOverview() {
           {totals.map((tile, i) => (
             <li
               key={tile.key}
-              className={cn(
-                "min-w-0 border-border",
-                i % 2 === 1 && "border-s",
-                i >= 2 && "max-md:border-t",
-                i === 2 && "md:border-s",
-              )}
+              className={cn("min-w-0 border-border", i % 2 === 1 && "border-s", i >= 2 && "max-md:border-t", i === 2 && "md:border-s")}
             >
               <Link
                 to={tile.to}
                 className="flex h-full flex-col gap-1 px-4 py-3.5 transition-colors duration-150 hover:bg-card focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring"
               >
-                <span className="text-sm text-muted-foreground underline decoration-border underline-offset-4">{t(`admin.overview.tile.${tile.key}`)}</span>
+                <span className="text-sm text-muted-foreground underline decoration-border underline-offset-4">
+                  {t(`admin.overview.tile.${tile.key}`)}
+                </span>
                 <span className="text-title font-semibold leading-none tabular-nums text-foreground">{tile.n}</span>
               </Link>
             </li>
@@ -195,7 +204,10 @@ export function AdminOverview() {
             {decisions.map(({ e, row }) => (
               <li key={e.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-t border-border py-3">
                 <span className="min-w-0">
-                  <Link to={`${ADMIN.applications}/${row.app.id}`} className="tap-44 inline-block font-medium text-foreground underline-offset-4 hover:underline">
+                  <Link
+                    to={`${ADMIN.applications}/${row.app.id}`}
+                    className="tap-44 inline-block font-medium text-foreground underline-offset-4 hover:underline"
+                  >
                     <bdi>{row.name}</bdi>
                   </Link>
                   <span className="text-muted-foreground"> · {t(`admission.event.${e.action}`)}</span>
@@ -243,19 +255,22 @@ export function AdminApplications() {
   };
   const clear = () => setParams(new URLSearchParams(), { replace: true });
 
-  const wilayas = useMemo(
-    () => [...new Set(rows.map((r) => r.wilaya).filter((w): w is string => Boolean(w)))].sort(),
-    [rows],
-  );
+  const wilayas = useMemo(() => [...new Set(rows.map((r) => r.wilaya).filter((w): w is string => Boolean(w)))].sort(), [rows]);
   const needle = q.trim().toLowerCase();
   const valueOf = (r: Row) => {
     switch (sort) {
-      case "name": return r.name;
-      case "wilaya": return wilayaName(r.wilaya, lng) ?? "";
-      case "services": return r.services.map(s => t(`care.${s}`)).join();
-      case "assessment": return String(Object.keys(r.app.evaluations[latestAttempt(r.app.quiz)?.id ?? ""] ?? {}).length);
-      case "status": return t(`admission.status.${r.app.suspension ? "suspended" : r.app.status}`);
-      default: return r.submittedAt ?? "";
+      case "name":
+        return r.name;
+      case "wilaya":
+        return wilayaName(r.wilaya, lng) ?? "";
+      case "services":
+        return r.services.map((s) => t(`care.${s}`)).join();
+      case "assessment":
+        return String(Object.keys(r.app.evaluations[submittedAssessment(r.app)?.id ?? ""] ?? {}).length);
+      case "status":
+        return t(`admission.status.${r.app.suspension ? "suspended" : r.app.status}`);
+      default:
+        return r.submittedAt ?? "";
     }
   };
   const shown = rows
@@ -269,7 +284,7 @@ export function AdminApplications() {
         (r.profile?.publicName ?? "").toLowerCase().includes(needle) ||
         (wilayaName(r.wilaya, lng) ?? "").toLowerCase().includes(needle),
     )
-    .sort((a,b) => (asc ? 1 : -1) * valueOf(a).localeCompare(valueOf(b), lng, { numeric: true }));
+    .sort((a, b) => (asc ? 1 : -1) * valueOf(a).localeCompare(valueOf(b), lng, { numeric: true }));
   const page = Math.max(0, Math.min(Math.ceil(shown.length / 25) - 1, parseInt(params.get("page") ?? "0") || 0));
 
   const cols = {
@@ -282,13 +297,20 @@ export function AdminApplications() {
   };
   /* Below 1280 px the table becomes labelled cards (each cell says what it
      is): with the sidebar, a narrower screen cannot hold seven columns. */
-  const cell = "px-2 py-2 align-middle max-lg:col-span-2 max-lg:flex max-lg:items-baseline max-lg:justify-items-start max-lg:gap-x-2 max-lg:p-0 max-lg:text-sm ";
+  const cell =
+    "px-2 py-2 align-middle max-lg:col-span-2 max-lg:flex max-lg:items-baseline max-lg:justify-items-start max-lg:gap-x-2 max-lg:p-0 max-lg:text-sm ";
 
   return (
     <>
       <PageTitle title={t("admin.nav.applications")} intro={t("admin.applications.intro")} />
       <form className="mt-6 grid gap-3 md:grid-cols-3 xl:grid-cols-[2fr_1fr_1fr_1fr]" onSubmit={(e) => e.preventDefault()}>
-        <SearchField on="ground" className="md:col-span-3 xl:col-span-1" value={q} onChange={(value) => set("q", value)} label={t("admin.applications.search")} />
+        <SearchField
+          on="ground"
+          className="md:col-span-3 xl:col-span-1"
+          value={q}
+          onChange={(value) => set("q", value)}
+          label={t("admin.applications.search")}
+        />
         <label>
           <span className="sr-only">{t("admin.applications.status")}</span>
           <NativeSelect variant="soft" data-on="ground" value={status} onChange={(e) => set("status", e.target.value)}>
@@ -348,9 +370,16 @@ export function AdminApplications() {
             <caption className="sr-only">{t("admin.nav.applications")}</caption>
             <thead className="max-lg:hidden">
               <tr className="border-b border-border">
-                {Object.entries(cols).map(([key,h]) => (
-                  <th key={key} scope="col" aria-sort={sort === key ? (asc ? "ascending" : "descending") : undefined} className="sticky top-0 z-10 bg-card px-2 text-start text-sm font-semibold">
-                    <button className="min-h-11 text-start" onClick={() => set("sort", key)}>{h} {sort === key && (asc ? "↑" : "↓")}</button>
+                {Object.entries(cols).map(([key, h]) => (
+                  <th
+                    key={key}
+                    scope="col"
+                    aria-sort={sort === key ? (asc ? "ascending" : "descending") : undefined}
+                    className="sticky top-0 z-10 bg-card px-2 text-start text-sm font-semibold"
+                  >
+                    <button className="min-h-11 text-start" onClick={() => set("sort", key)}>
+                      {h} {sort === key && (asc ? "↑" : "↓")}
+                    </button>
                   </th>
                 ))}
                 <th scope="col" className="w-8">
@@ -359,14 +388,15 @@ export function AdminApplications() {
               </tr>
             </thead>
             <tbody className="max-lg:block">
-              {shown.slice(page*25, page*25+25).map((r) => (
+              {shown.slice(page * 25, page * 25 + 25).map((r) => (
                 <tr
                   key={r.app.id}
                   className="relative border-b border-border last:border-b-0 has-[a:focus-visible]:outline has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-ring max-lg:grid max-lg:grid-cols-[minmax(0,1fr)_auto] max-lg:gap-x-3 max-lg:gap-y-1 max-lg:py-2 xl:[@media(hover:hover)]:hover:bg-secondary/60"
                 >
                   <td className="px-2 py-2 align-middle max-lg:col-start-1 max-lg:p-0 lg:min-w-[7rem]">
                     <Link
-                      state={{ list: params.toString() }} to={`${ADMIN.applications}/${r.app.id}`}
+                      state={{ list: params.toString() }}
+                      to={`${ADMIN.applications}/${r.app.id}`}
                       className="block break-words font-semibold text-foreground after:absolute after:inset-0 after:content-[''] hover:underline hover:underline-offset-4 focus-visible:outline-none"
                     >
                       <bdi>{r.name}</bdi>
@@ -378,16 +408,24 @@ export function AdminApplications() {
                   <td data-label={cols.wilaya} className={cell}>
                     <span className="min-w-0 break-words">{wilayaName(r.wilaya, lng) ?? "—"}</span>
                   </td>
-                  <td data-label={cols.services} className={cn(cell,"max-lg:!hidden")}>
-                    <span className="min-w-0 break-words">{formatList(r.services.map((s) => t(`care.${s}`)), lng) || "—"}</span>
+                  <td data-label={cols.services} className={cn(cell, "max-lg:!hidden")}>
+                    <span className="min-w-0 break-words">
+                      {formatList(
+                        r.services.map((s) => t(`care.${s}`)),
+                        lng,
+                      ) || "—"}
+                    </span>
                   </td>
-                  <td data-label={cols.assessment} className={cn(cell,"max-lg:!hidden")}>
+                  <td data-label={cols.assessment} className={cn(cell, "max-lg:!hidden")}>
                     <AssessmentSummary app={r.app} />
                   </td>
                   <td data-label={cols.status} className={cell}>
                     <StatusPill app={r.app} />
                   </td>
-                  <td data-label={cols.sent} className={cn(cell, "whitespace-nowrap tabular-nums text-muted-foreground max-lg:text-foreground")}>
+                  <td
+                    data-label={cols.sent}
+                    className={cn(cell, "whitespace-nowrap tabular-nums text-muted-foreground max-lg:text-foreground")}
+                  >
                     {r.submittedAt ? formatDate(r.submittedAt.slice(0, 10), lng) : "—"}
                   </td>
                   <td className="w-8 pe-3 align-middle max-lg:col-start-2 max-lg:row-start-1 max-lg:self-center max-lg:p-0">
@@ -397,7 +435,7 @@ export function AdminApplications() {
               ))}
             </tbody>
           </table>
-          <Pager total={shown.length} page={page} size={25} change={p => set("page", String(p))}/>
+          <Pager total={shown.length} page={page} size={25} change={(p) => set("page", String(p))} />
         </div>
       )}
     </>
@@ -436,7 +474,10 @@ export function SitterRow({ row, lng }: { row: Row; lng: ReturnType<typeof useAp
     <li className="py-4">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto_auto]">
         <div className="min-w-0 max-md:col-span-2">
-          <Link to={`${ADMIN.applications}/${app.id}`} className="tap-44 inline-block font-semibold text-foreground underline-offset-4 hover:underline">
+          <Link
+            to={`${ADMIN.applications}/${app.id}`}
+            className="tap-44 inline-block font-semibold text-foreground underline-offset-4 hover:underline"
+          >
             <bdi>{row.name}</bdi>
           </Link>
           <p className="break-words text-sm text-muted-foreground">
@@ -478,7 +519,6 @@ export function SitterRow({ row, lng }: { row: Row; lng: ReturnType<typeof useAp
         tone={suspended ? "default" : "ending"}
         onConfirm={decide}
         save={action.save}
-        onRetry={action.retry}
       >
         <p>{t(suspended ? "admin.sitters.reinstateBody" : "admin.sitters.suspendBody")}</p>
       </AdminConfirm>
@@ -489,86 +529,164 @@ export function SitterRow({ row, lng }: { row: Row; lng: ReturnType<typeof useAp
 /* ------------------------------------------------------------ reviews */
 
 export function AdminReviews() {
-  const {t}=useTranslation();
-  const {state}=useDemo();
-  const [params,update]=useSearchParams();
-  const view=params.get("view") ?? "reviews";
-  const query=params.get("q") ?? "";
-  const set=(key:string,value:string)=>{
-    const next=new URLSearchParams(params);
-    if(key!=="page") next.delete("page");
+  const { t } = useTranslation();
+  const { state } = useDemo();
+  const [params, update] = useSearchParams();
+  const view = params.get("view") ?? "reviews";
+  const query = params.get("q") ?? "";
+  const set = (key: string, value: string) => {
+    const next = new URLSearchParams(params);
+    if (key !== "page" && key !== "record") next.delete("page");
     next.delete("record");
-    next.set(key,value);
-    update(next,{replace:true});
+    next.set(key, value);
+    update(next, { replace: true });
   };
-  const reviews=useMemo(()=>reviewIndex(state),[state]);
-  const rows=reviews.flatMap(review=>{
-    const mod=state.reviewModeration[review.id];
-    const reports=view==="pending"?pendingReports(mod):mod?.reports ?? [];
-    const records:{id:string;at:string;reportId?:string;details:string}[]=view==="reviews" ?
-      [{id:review.id,at:review.createdAt,details:""}] : view==="decisions" ?
-      (mod?.decisions ?? []).map(d=>({...d,details:d.by+" · "+t(d.hide?"admin.reviews.hide":"admin.reviews.keep")+" · "+d.reason})) :
-      reports.map(r=>({...r,reportId:r.id,details:(r.reporterId ?? t("ops.unknown"))+" · "+r.reason}));
-    return records.map(r=>({...r,review,sitter:sitterNameFor(state,review.sitterId)}));
-  }).filter(r=>foldText([r.id,r.review.id,r.review.authorName,r.review.body,r.sitter,r.details].join(" ")).includes(foldText(query)))
-    .sort((a,b)=>b.at.localeCompare(a.at));
-  const page=Math.max(0,Math.min(Number(params.get("page"))||0,Math.ceil(rows.length/25)-1));
-  const selected=rows.find(r=>r.id===params.get("record"));
-  const review=selected?.review;
-  const mod=review && state.reviewModeration[review.id];
-  return <>
-    <PageTitle title={t("admin.nav.reviews")} intro={t("admin.reviews.intro")}/>
-    <div className="my-4 flex flex-wrap gap-2">
-      {["reviews","reports","pending","decisions"].map(key=><Button key={key} variant={view===key?"default":"outline"} aria-pressed={view===key} onClick={()=>set("view",key)}>{t(`ops.${key}`)}</Button>)}
-    </div>
-    <SearchField label={t("ops.search")} value={query} onChange={q=>set("q",q)}/>
-    <div className={cn("mt-4 grid items-start gap-4",review && "lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]")}>
-      <div className={cn("min-w-0 divide-y divide-border rounded-2xl bg-card px-4",review&&"max-lg:hidden")}>
-        {!rows.length && <p className="py-4">{t("ops.none")}</p>}
-        {rows.slice(page*25,page*25+25).map(r=><button key={r.id} className="block w-full py-3 text-start text-sm hover:bg-secondary aria-pressed:text-primary" aria-pressed={r===selected} onClick={()=>set("record",r.id)}>
-          <span className="block truncate font-semibold">{t("admin.reviews.about",{author:isolate(r.review.authorName),sitter:isolate(r.sitter)})} · {r.review.rating}/5</span>
-          <span className="block truncate text-muted-foreground"><bdi>{r.id}</bdi> · {r.at.slice(0,10)} · <bdi>{r.details || r.review.body}</bdi></span>
-        </button>)}
-        <Pager page={page} total={rows.length} size={25} change={p=>set("page",String(p))}/>
+  const reviews = useMemo(() => reviewIndex(state), [state]);
+  const rows = reviews
+    .flatMap((review) => {
+      const mod = state.reviewModeration[review.id];
+      const reports = view === "pending" ? pendingReports(mod) : (mod?.reports ?? []);
+      const records: { id: string; at: string; reportId?: string; details: string }[] =
+        view === "reviews"
+          ? [{ id: review.id, at: review.createdAt, details: "" }]
+          : view === "decisions"
+            ? (mod?.decisions ?? []).map((d) => ({
+                ...d,
+                details: d.by + " · " + t(d.hide ? "admin.reviews.hide" : "admin.reviews.keep") + " · " + d.reason,
+              }))
+            : reports.map((r) => ({ ...r, reportId: r.id, details: (r.reporterId ?? t("ops.unknown")) + " · " + r.reason }));
+      return records.map((r) => ({ ...r, review, sitter: sitterNameFor(state, review.sitterId) }));
+    })
+    .filter((r) =>
+      foldText([r.id, r.review.id, r.review.authorName, r.review.body, r.sitter, r.details].join(" ")).includes(foldText(query)),
+    )
+    .sort((a, b) => b.at.localeCompare(a.at));
+  const page = Math.max(0, Math.min(Number(params.get("page")) || 0, Math.ceil(rows.length / 25) - 1));
+  const selected = rows.find((r) => r.id === params.get("record"));
+  const review = selected?.review;
+  const mod = review && state.reviewModeration[review.id];
+  return (
+    <>
+      <PageTitle title={t("admin.nav.reviews")} intro={t("admin.reviews.intro")} />
+      <div className="my-4 flex flex-wrap gap-2">
+        {["reviews", "reports", "pending", "decisions"].map((key) => (
+          <Button key={key} variant={view === key ? "default" : "outline"} aria-pressed={view === key} onClick={() => set("view", key)}>
+            {t(`ops.${key}`)}
+          </Button>
+        ))}
       </div>
-      {review && selected && <section className="min-w-0 space-y-3 rounded-2xl bg-card p-4 text-sm [overflow-wrap:anywhere] lg:sticky lg:top-0 lg:max-h-[90dvh] lg:overflow-auto">
-        <Button variant="ghost" onClick={()=>set("record","")}>{t("common.back")}</Button>
-        <h2 className="font-semibold">{review.id} · {review.createdAt} · {t("admin.reviews.rating",{rating:review.rating})}</h2>
-        <p>{t("ops.care")} · {review.careId ?? t("ops.unknown")} · {t(`care.${review.careType}`)}</p>
-        <blockquote dir="auto" className="whitespace-pre-wrap rounded-xl bg-secondary p-3">{review.body || t("admin.reviews.noComment")}</blockquote>
-        <p>{t("ops.author")} · <bdi>{review.authorName}</bdi> <Contact inspect id={review.authorId} context={{kind:"review",id:review.id}}/></p>
-        <p>{t("ops.sitter")} · <bdi>{selected.sitter}</bdi> <Contact inspect id={selected.review.sitterAccountId} context={{kind:"review",id:review.id}}/></p>
-        {mod?.reports.filter(r=>!selected.reportId || r.id===selected.reportId).map(report=><article className="space-y-2 border-t border-border pt-3" key={report.id}>
-          <h3 className="font-semibold">{report.id} · {pendingReports(mod).includes(report)?t("admin.reviews.awaiting"):t("admin.reviews.decided")}</h3>
-          <p>{report.at} · <bdi>{report.reporterId ?? t("ops.unknown")}</bdi></p>
-          <Contact id={report.reporterId} inspect context={{kind:"report",id:report.id}}/>
-          <p dir="auto">{report.reason || t("ops.unknown")}</p>
-          {mod.decisions.filter(d=>d.reportId===report.id).map(d=><div key={d.id} className="rounded-xl bg-secondary p-3">
-            <p>{d.id} · {t(d.hide?"admin.reviews.hidden":"admin.reviews.kept",{admin:getDemoAdmin(d.by)?.name ?? d.by})} · {d.at}</p>
-            <p dir="auto">{d.reason}</p>
-          </div>)}
-          <Moderate id={review.id} reportId={report.id}/>
-        </article>)}
-      </section>}
-    </div>
-  </>;
+      <SearchField label={t("ops.search")} value={query} onChange={(q) => set("q", q)} />
+      <div className={cn("mt-4 grid items-start gap-4", review && "lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]")}>
+        <div className={cn("min-w-0 divide-y divide-border rounded-2xl bg-card px-4", review && "max-lg:hidden")}>
+          {!rows.length && <p className="py-4">{t("ops.none")}</p>}
+          {rows.slice(page * 25, page * 25 + 25).map((r) => (
+            <button
+              key={r.id}
+              className="block w-full py-3 text-start text-sm hover:bg-secondary aria-pressed:text-primary"
+              aria-pressed={r === selected}
+              onClick={() => set("record", r.id)}
+            >
+              <span className="block truncate font-semibold">
+                {t("admin.reviews.about", { author: isolate(r.review.authorName), sitter: isolate(r.sitter) })} · {r.review.rating}/5
+              </span>
+              <span className="block truncate text-muted-foreground">
+                <bdi>{r.id}</bdi> · {r.at.slice(0, 10)} · <bdi>{r.details || r.review.body}</bdi>
+              </span>
+            </button>
+          ))}
+          <Pager page={page} total={rows.length} size={25} change={(p) => set("page", String(p))} />
+        </div>
+        {review && selected && (
+          <section className="min-w-0 space-y-3 rounded-2xl bg-card p-4 text-sm [overflow-wrap:anywhere] lg:sticky lg:top-0 lg:max-h-[90dvh] lg:overflow-auto">
+            <Button variant="ghost" onClick={() => set("record", "")}>
+              {t("common.back")}
+            </Button>
+            <h2 className="font-semibold">
+              {review.id} · {review.createdAt} · {t("admin.reviews.rating", { rating: review.rating })}
+            </h2>
+            <p>
+              {t("ops.care")} · {review.careId ?? t("ops.unknown")} · {t(`care.${review.careType}`)}
+            </p>
+            <blockquote dir="auto" className="whitespace-pre-wrap rounded-xl bg-secondary p-3">
+              {review.body || t("admin.reviews.noComment")}
+            </blockquote>
+            <p>
+              {t("ops.author")} · <bdi>{review.authorName}</bdi>{" "}
+              <Contact inspect id={review.authorId} context={{ kind: "review", id: review.id }} />
+            </p>
+            <p>
+              {t("ops.sitter")} · <bdi>{selected.sitter}</bdi>{" "}
+              <Contact inspect id={selected.review.sitterAccountId} context={{ kind: "review", id: review.id }} />
+            </p>
+            {mod?.reports
+              .filter((r) => !selected.reportId || r.id === selected.reportId)
+              .map((report) => (
+                <article className="space-y-2 border-t border-border pt-3" key={report.id}>
+                  <h3 className="font-semibold">
+                    {report.id} · {pendingReports(mod).includes(report) ? t("admin.reviews.awaiting") : t("admin.reviews.decided")}
+                  </h3>
+                  <p>
+                    {report.at} · <bdi>{report.reporterId ?? t("ops.unknown")}</bdi>
+                  </p>
+                  <Contact id={report.reporterId} inspect context={{ kind: "report", id: report.id }} />
+                  <p dir="auto">{report.reason || t("ops.unknown")}</p>
+                  {mod.decisions
+                    .filter((d) => d.reportId === report.id)
+                    .map((d) => (
+                      <div key={d.id} className="rounded-xl bg-secondary p-3">
+                        <p>
+                          {d.id} · {t(d.hide ? "admin.reviews.hidden" : "admin.reviews.kept", { admin: getDemoAdmin(d.by)?.name ?? d.by })}{" "}
+                          · {d.at}
+                        </p>
+                        <p dir="auto">{d.reason}</p>
+                      </div>
+                    ))}
+                  <Moderate id={review.id} reportId={report.id} />
+                </article>
+              ))}
+          </section>
+        )}
+      </div>
+    </>
+  );
 }
 
-function Moderate({id,reportId}:{id:string;reportId:string}) {
-  const {t}=useTranslation();
-  const admin=useAdminSession();
-  const [hide,confirm]=useState<boolean|null>(null);
-  const action=useAction(s=>s.reviewModeration[id]);
-  const label=t(hide?"admin.reviews.hide":"admin.reviews.keep");
-  return <>
-    <div className="flex flex-wrap gap-2">
-      <Button variant="outline" onClick={()=>confirm(false)}>{t("admin.reviews.keep")}</Button>
-      <Button variant="outline" onClick={()=>confirm(true)}>{t("admin.reviews.hide")}</Button>
-    </div>
-    <AdminConfirm open={hide!==null} onOpenChange={v=>{if(!v) confirm(null);}} title={label} confirm={label} subject={reportId}
-      save={action.save} onRetry={action.retry} reason={{label:t("admin.decision.reason"),min:REASON_MIN}}
-      onConfirm={reason=>Boolean(admin && hide!==null && action.run({type:"moderateReview",reviewId:id,reportId,adminId:admin.id,hide,reason,at:new Date().toISOString()}))}>
-      <p>{t("admin.reviews.ratingStays")}</p>
-    </AdminConfirm>
-  </>;
+function Moderate({ id, reportId }: { id: string; reportId: string }) {
+  const { t } = useTranslation();
+  const admin = useAdminSession();
+  const [hide, confirm] = useState<boolean | null>(null);
+  const action = useAction((s) => s.reviewModeration[id]);
+  const label = t(hide ? "admin.reviews.hide" : "admin.reviews.keep");
+  return (
+    <>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" onClick={() => confirm(false)}>
+          {t("admin.reviews.keep")}
+        </Button>
+        <Button variant="outline" onClick={() => confirm(true)}>
+          {t("admin.reviews.hide")}
+        </Button>
+      </div>
+      <AdminConfirm
+        open={hide !== null}
+        onOpenChange={(v) => {
+          if (!v) confirm(null);
+        }}
+        title={label}
+        confirm={label}
+        subject={reportId}
+        save={action.save}
+        reason={{ label: t("admin.decision.reason"), min: REASON_MIN }}
+        onConfirm={(reason) =>
+          Boolean(
+            admin &&
+              hide !== null &&
+              action.run({ type: "moderateReview", reviewId: id, reportId, adminId: admin.id, hide, reason, at: new Date().toISOString() }),
+          )
+        }
+      >
+        <p>{t("admin.reviews.ratingStays")}</p>
+      </AdminConfirm>
+    </>
+  );
 }

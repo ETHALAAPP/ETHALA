@@ -183,7 +183,7 @@ export default function AnimalCreation({ closing, close, created, exitRef, origi
           {step === "sex" && <ChipGroup label={t("pets.sexLabel")} value={draft.sex || null}
             options={sexes.map(value => ({ value, label: t(`pets.sex.${value}`) }))}
             onChange={sex => update({ sex })} />}
-          {step === "photo" && category && <PhotoField label={t("needFlow.about.photoLabel")} value={draft.photo || null} onBusyChange={setPhotoBusy}
+          {step === "photo" && category && <PhotoField kind="animal" label={t("needFlow.about.photoLabel")} value={draft.photo || null} onBusyChange={setPhotoBusy}
             onChange={photo => update({ photo: photo ?? "" })}
             placeholder={<AnimalPortrait species={category} className="size-full opacity-70 grayscale-[30%]" />} />}
           {step === "vaccination" && category && <>

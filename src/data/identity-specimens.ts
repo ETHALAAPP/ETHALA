@@ -11,8 +11,9 @@
    comparison: an administrator compares the selfie with the document portrait
    by eye, in the demo admin space.
 
-   The future process (documented, not built) prefers a live camera capture
-   with a file fallback, private storage with access logs, and a manual
+   The future process (documented, not built) requires the front camera
+   with retake and permission retry, no gallery or file fallback,
+   private storage with access logs, and a manual
    comparison by an authorised reviewer.
 
    The public profile photograph is a separate thing and never comes from

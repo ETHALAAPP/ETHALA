@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { CalendarClock, FileText, Image as ImageIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -44,6 +44,7 @@ export function EntryList({ entries, action }: { entries: readonly VaccineEntry[
 }
 
 export function DocumentList({ documents, action }: { documents: readonly HealthDocument[]; action?: (doc: HealthDocument, name: string) => ReactNode }) {
+  const [failed, setFailed] = useState("");
   const { t } = useTranslation();
   return (
     <ul role="list" className="divide-y divide-border/70">
@@ -55,7 +56,7 @@ export function DocumentList({ documents, action }: { documents: readonly Health
             <button
               type="button"
               data-health-document={doc.type}
-              onClick={() => openDocument(doc)}
+              onClick={async () => setFailed(await openDocument(doc) ? "" : doc.id)}
               className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-lg text-start text-ui font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
             >
               <Icon className="size-5 shrink-0" aria-hidden="true" />
@@ -63,6 +64,7 @@ export function DocumentList({ documents, action }: { documents: readonly Health
               <span className="sr-only"> — {t("health.opensNewTab")}</span>
             </button>
             {action?.(doc, name)}
+            {failed===doc.id && <p role="alert">{t("ops.missingMedia")}</p>}
           </li>
         );
       })}

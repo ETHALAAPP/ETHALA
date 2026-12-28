@@ -66,7 +66,8 @@ export default function Messages() {
   if (open && !wide) return <MessageThread />;
 
   const conversations = conversationsOf(state, side);
-  const split = wide && (conversations.length > 0 || open);
+  const hasMail = Boolean(state.signedIn && accountId && state.office[accountId]?.messages.length);
+  const split = wide && (conversations.length > 0 || open || hasMail);
   /* A conversation being started: its person is the first line of the list,
      marked as a draft, until the first message makes it one. */
   const starting = wide && side === "owner" && sitterId && !conversationWith(state, sitterId) && findSitter(state, sitterId).sitter
@@ -86,7 +87,7 @@ export default function Messages() {
       )}
       <h1 className="sr-only">{t("messages.title")}</h1>
 
-      {conversations.length === 0 && !open ? (
+      {conversations.length === 0 && !hasMail && !open ? (
         <div className="mx-auto max-w-xl"><OfficeLink/><MessagesEmpty side={side} /></div>
       ) : split ? (
         <div
@@ -96,7 +97,7 @@ export default function Messages() {
         >
           <nav aria-label={t("messenger.listLabel")} className="messenger-list">
             <OfficeLink/>
-            <ConversationList conversations={conversations} side={side} selected={id ?? null} starting={starting} rail />
+            {(starting || conversations.length>0) && <ConversationList conversations={conversations} side={side} selected={id ?? null} starting={starting} rail />}
           </nav>
           {office ?? (open ? (
             /* One workspace per person: choosing another row remounts it, so
@@ -113,7 +114,7 @@ export default function Messages() {
       ) : (
         <div className="mx-auto max-w-[640px]">
           <OfficeLink/>
-          <ConversationList conversations={conversations} side={side} selected={null} rail={false} />
+          {conversations.length>0 && <ConversationList conversations={conversations} side={side} selected={null} rail={false} />}
         </div>
       )}
     </div>

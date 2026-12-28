@@ -39,7 +39,7 @@ import { conversationWith, findConversation, findSitter } from "@/data/repositor
 import { useAction } from "@/hooks/use-action";
 import { useDraftField } from "@/hooks/use-form-draft";
 import { useSave } from "@/hooks/use-save";
-import { deleteMedia, putMedia } from "@/lib/media-store";
+import { deleteMedia, putMedia } from "@/utils/media";
 import { motionReduced } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";

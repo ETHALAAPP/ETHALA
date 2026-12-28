@@ -37,7 +37,7 @@ export function nameOf(src: string): string {
 const drawnAs = (src: string, sizes?: string | null) => (sizes ? `${nameOf(src)} ${sizes}` : nameOf(src));
 
 /** Holds on to a file of the app. A photograph kept in its own address, or in
-    this browser's store (`lib/media-store`), is held by whoever has it. */
+    this browser's store (`utils/media`), is held by whoever has it. */
 export function keepPicture(url: string): void {
   if (!url || /^(data|blob):/.test(url)) return;
   const held = kept.get(url) ?? new Image();

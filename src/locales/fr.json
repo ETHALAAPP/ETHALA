@@ -2555,7 +2555,7 @@
       "approvedApplication": "Ma candidature acceptée",
       "approvedApplicationHint": "Modifier votre identité, votre zone, vos animaux ou vos conditions de garde les renvoie en examen.",
       "application": "Candidature",
-      "applicationHint": "Terminez l’évaluation, puis ajoutez la carte d’identité et le selfie.",
+      "applicationHint": "Terminez l’évaluation, puis choisissez une pièce d’identité et un selfie parmi les spécimens fictifs.",
       "previewHintListed": "Exactement ce que voient les propriétaires.",
       "sentOn": "Envoyée le {{date}}"
     },
@@ -2620,7 +2620,8 @@
       "slot": {
         "front": "Recto",
         "back": "Verso",
-        "selfie": "Selfie"
+        "selfie": "Selfie",
+        "page": "Page d’identification"
       },
       "selfieTitle": "Selfie (photo de vous)",
       "variant": {
@@ -3432,7 +3433,8 @@
       "users": "Comptes",
       "reviews": "Avis",
       "messages": "Messages"
-    }
+    },
+    "missingMedia": "Fichier indisponible. Vérifiez le stockage et les autorisations de fenêtres du navigateur."
   },
   "support": {
     "center": "Centre d’aide",

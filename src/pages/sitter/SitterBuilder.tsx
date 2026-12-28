@@ -193,8 +193,8 @@ export function StepAbout() {
   });
 
   /* The public photo: required to ACTIVATE the profile (ETHALA 1.3 — it no
-     longer blocks the application). A small data URL made on the device
-     (`utils/photo.ts`), which survives a reload once saved — an object URL
+     longer blocks the application). A local photo reference
+     (`utils/media.ts`), which survives a reload once saved — an object URL
      was dropped by the store and silently reopened the requirement. An
      unsaved choice stays out of the draft. */
   const [photoUrl, setPhotoUrl] = useDraftField<string | undefined>(scope, "photoUrl", () => profile?.photoUrl, {

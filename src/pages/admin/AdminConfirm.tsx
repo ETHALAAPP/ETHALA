@@ -42,7 +42,6 @@ export default function AdminConfirm({
   tone = "default",
   onConfirm,
   save,
-  onRetry,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -62,7 +61,6 @@ export default function AdminConfirm({
   /** Returns whether the decision was written. */
   onConfirm: (reason: string) => boolean;
   save?: SaveController;
-  onRetry?: () => void;
 }) {
   const { t } = useTranslation();
   const [text, setText] = useState("");
@@ -149,7 +147,7 @@ export default function AdminConfirm({
             </FeedbackReveal>
           </div>
         )}
-        {save && onRetry && <SaveFeedback save={save} onRetry={onRetry} />}
+        {save && <SaveFeedback save={save} onRetry={commit} />}
         <AlertDialogFooter>
           <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
           {/* Held when nothing else was asked; a typed reason is already the
