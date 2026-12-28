@@ -285,7 +285,7 @@ export default function SitterProfileView({
         headingLevel={Section}
         reviews={reviews}
         sitterName={sitter.publicName}
-        onReport={allowReport ? (reviewId) => report.run({ type: "reportReview", reviewId, at: new Date().toISOString() }) : undefined}
+        onReport={allowReport ? (reviewId,reason) => report.run({ type: "reportReview", reviewId,reason, at: new Date().toISOString() }) : undefined}
       />
       {allowReport && <SaveFeedback save={report.save} onRetry={report.retry} />}
       </div>

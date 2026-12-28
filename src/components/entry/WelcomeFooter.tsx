@@ -8,20 +8,20 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/
 import { dragSheet, seam, sheetOf } from "@/lib/sheet-drag";
 import type { Rest } from "@/lib/sheet-motion";
 
-function Info({ label, paragraphs }: { label: string; paragraphs: string[] }) {
+import { SupportContent, EMAIL, INSTAGRAM, type Topic } from "@/components/shared/Support";
+function Info({ topic }: { topic: Topic }) {
+  const {t}=useTranslation();
+  const label=t(`support.${topic}`);
   return (
     <Dialog>
       <DialogTrigger>{label}</DialogTrigger>
       <DialogContent aria-describedby={undefined} className="max-h-[85dvh] overflow-y-auto text-start">
         <DialogTitle className="px-4 text-primary">{label}</DialogTitle>
-        {paragraphs.map((text) => <p key={text} className="whitespace-pre-line leading-relaxed">{text}</p>)}
+        <SupportContent topic={topic}/>
       </DialogContent>
     </Dialog>
   );
 }
-
-const INSTAGRAM = "https://www.instagram.com/ethala.dz/";
-const EMAIL = "ethala.app@gmail.com";
 
 /** On a phone the footer is a sheet (welcome.css): once the choice screen
  * is reached, a bar waits at the bottom — Instagram on the left, Gmail on the
@@ -143,9 +143,8 @@ export default function WelcomeFooter({ owner, sitter }: { owner: string; sitter
             </div>
             <div>
               <h2>{t("entry.discover")}</h2>
-              <Info label={t("entry.services")} paragraphs={[t("help.q.what.a")]} />
-              <Info label={t("entry.how")} paragraphs={[t("entry.howText")]} />
-              <Info label={t("entry.about")} paragraphs={[t("entry.aboutText")]} />
+              <Info topic="how"/>
+              <Info topic="about"/>
             </div>
             <div>
               <h2>{t("entry.spaces")}</h2>
@@ -154,12 +153,12 @@ export default function WelcomeFooter({ owner, sitter }: { owner: string; sitter
             </div>
             <div>
               <h2>{t("entry.support")}</h2>
-              <Info label={t("entry.contact")} paragraphs={[t("entry.contactText")]} />
-              <Info label={t("entry.faq")} paragraphs={["what", "verification", "booking", "sitters"].map(
-                key => t(`help.q.${key}.q`) + "\n" + t(`help.q.${key}.a`)
-              )} />
-              <Info label={t("entry.privacy")} paragraphs={[t("policies.intro"), ...["storage", "transmit", "location", "documents", "photos", "remove"].map(key => t(`policies.points.${key}`))]} />
-              <Info label={t("entry.terms")} paragraphs={[t("entry.termsText")]} />
+              <Info topic="contact"/>
+              <Info topic="faq"/>
+              <Info topic="privacy"/>
+              <Info topic="terms"/>
+              <Info topic="legal"/>
+              <span>{t("support.version")}</span>
             </div>
             <p className="welcome-footer-legal">© {new Date().getFullYear()} {appName}</p>
           </div>

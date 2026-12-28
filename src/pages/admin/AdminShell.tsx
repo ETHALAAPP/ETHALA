@@ -17,7 +17,11 @@ import { useDemo } from "@/state/demo/context";
 
 import { Desk, remember } from "./desk";
 import { useMediaQuery } from "@/hooks/use-mobile";
-import { awaitingModeration } from "@/data/review-moderation";
+import { InspectorHost } from "./Directory";
+import { MessageDrafts } from "@/components/messages/office-drafts";
+import { unread } from "@/data/office";
+import { Gearshape2, BubbleLeft } from "@/components/icons/symbols";
+import { pendingReports } from "@/data/review-moderation";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLabel, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { rowsOf, matchesStatus } from "./admin-rows";
 
@@ -34,7 +38,8 @@ export const ADMIN = {
   home: "/admin",
   login: "/admin/login",
   applications: "/admin/applications",
-  sitters: "/admin/sitters",
+  users: "/admin/users",
+  messages: "/admin/messages",
   reviews: "/admin/reviews",
   settings: "/admin/settings",
 } as const;
@@ -42,8 +47,9 @@ export const ADMIN = {
 const NAV: { to: string; key: string; icon: LucideIcon; end?: boolean }[] = [
   { to: ADMIN.home, key: "overview", icon: SquareGrid2x2, end: true },
   { to: ADMIN.applications, key: "applications", icon: ListBulletClipboard },
-  { to: ADMIN.sitters, key: "sitters", icon: Users },
+  { to: ADMIN.users, key: "users", icon: Users },
   { to: ADMIN.reviews, key: "reviews", icon: Flag },
+  { to: ADMIN.messages, key: "messages", icon: BubbleLeft },
 
 ];
 
@@ -63,6 +69,7 @@ function AdminFrame({ name, id }: { name: string; id: string }) {
   const { pathname, search } = useLocation();
   const { state } = useDemo();
   const main = useRef<HTMLElement>(null);
+  const [drafts]=useState(()=>new Map<string,string>());
   const [cache] = useState(() => new Map<string, unknown>());
   const preference = "ethala.rail." + id;
   const [rail, setRail] = useState(() => {
@@ -73,7 +80,8 @@ function AdminFrame({ name, id }: { name: string; id: string }) {
   const collapsed = tablet || rail && desktop;
   const counts: Record<string, number> = {
     applications: rowsOf(state).filter(r => matchesStatus(r.app, "process")).length,
-    reviews: Object.values(state.reviewModeration).filter(awaitingModeration).length,
+    reviews: Object.values(state.reviewModeration).flatMap(pendingReports).length,
+    messages: Object.values(state.office).filter(thread=>unread(thread,id)>0).length,
   };
   const section = "/" + pathname.split("/").slice(1, 3).join("/");
   useLayoutEffect(() => {
@@ -89,7 +97,7 @@ function AdminFrame({ name, id }: { name: string; id: string }) {
     };
   }, [cache, pathname, section, search]);
 
-  return <Desk.Provider value={cache}>
+  return <Desk.Provider value={cache}><MessageDrafts.Provider value={drafts}><InspectorHost>
     <div className="flex h-dvh flex-col bg-background md:flex-row">
       <Helmet><meta name="robots" content="noindex" /></Helmet>
       <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:bg-card">{t("admin.skip")}</a>
@@ -106,12 +114,12 @@ function AdminFrame({ name, id }: { name: string; id: string }) {
             {NAV.map(({ to, key, icon: Icon }) => {
               const active = section === to;
               const target = active ? to : String(cache.get("route:" + to) ?? to);
-              const label = t("admin.nav." + key);
+              const label = t(`admin.nav.${key}`);
               return <li key={key} className="min-w-0 flex-1 md:flex-none">
-                <Link to={target} title={label} aria-current={active ? "page" : undefined}
+                <Link to={target} title={label} aria-label={label} aria-current={active ? "page" : undefined}
                   className={cn("relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-center text-caption focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:min-h-12 md:text-sm", !collapsed && "md:flex-row md:justify-start md:gap-3 md:px-3 md:text-start", active ? "bg-primary-soft font-semibold text-primary" : "text-muted-foreground hover:bg-secondary")}>
                   <Icon className="size-5 shrink-0" aria-hidden="true"/>
-                  <span className={cn("[overflow-wrap:anywhere]",collapsed && "md:sr-only")}>{label}</span>
+                  <span className={cn("[overflow-wrap:anywhere]",collapsed && "md:sr-only")}><span className="md:hidden">{t(`ops.tab.${key}`)}</span><span className="hidden md:inline">{label}</span></span>
                   {counts[key] > 0 && <span className={cn("rounded-full bg-secondary px-1.5 text-caption font-semibold tabular-nums text-foreground",collapsed ? "absolute end-0 top-0" : "absolute end-0 top-0 md:static md:ms-auto")}>{counts[key]}</span>}
                 </Link>
               </li>;
@@ -124,7 +132,7 @@ function AdminFrame({ name, id }: { name: string; id: string }) {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>{name} · {t("admin.login.fictional")}</DropdownMenuLabel>
-            <DropdownMenuItem asChild><Link to={ADMIN.settings}>{t("admin.nav.settings")}</Link></DropdownMenuItem>
+            <DropdownMenuItem asChild><Link to={ADMIN.settings}><Gearshape2 className="me-2 size-4"/>{t("admin.nav.settings")}</Link></DropdownMenuItem>
             <DropdownMenuItem onSelect={adminSignOut}>{t("admin.signOut")}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -133,7 +141,7 @@ function AdminFrame({ name, id }: { name: string; id: string }) {
         <div className="mx-auto max-w-[92rem]"><Outlet /></div>
       </main>
     </div>
-  </Desk.Provider>;
+  </InspectorHost></MessageDrafts.Provider></Desk.Provider>;
 }
 
 export function AdminLogin() {

@@ -4,7 +4,7 @@ import Disclosure, { FeedbackReveal } from "@/components/shared/Disclosure";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Copy, Download, LogOut, Trash2 } from "lucide-react";
+import { Download, LogOut, Trash2 } from "lucide-react";
 
 import ConfirmAction from "@/components/shared/ConfirmAction";
 import Expandable from "@/components/shared/Expandable";
@@ -15,10 +15,11 @@ import PlaceField from "@/components/explore/PlaceField";
 import { DemoNotice } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
+import { SupportContent } from "@/components/shared/Support";
+import { localId } from "@/data/office";
 import { checkLocation, placeName } from "@/data/algeria";
 import { accountPlace, sharedPoint, type GivenPlace } from "@/data/location";
-import { APP_BUILD, APP_STAGE, APP_VERSION, LICENSES } from "@/data/app-info";
+import { APP_BUILD, LICENSES } from "@/data/app-info";
 import { WELCOME_PATH, sitterVisibility } from "@/data/navigation";
 import { ESSENTIAL_TOPICS, OPTIONAL_TOPICS, topicEnabled, type NotificationTopic } from "@/data/preferences";
 import { bookingPath } from "@/data/request-draft";
@@ -75,7 +76,7 @@ export function VersionLines({ className }: { className?: string }) {
   const { t } = useTranslation();
   return (
     <p className={cn("text-caption text-muted-foreground", className)}>
-      <span className="block">{t("settings.versionLine", { version: APP_VERSION })}</span>
+      <span className="block">{t("support.version")}</span>
       <span className="block">
         {t("settings.legal.build")}{" "}
         <bdi dir="ltr" className="whitespace-nowrap">
@@ -218,7 +219,16 @@ function Privacy() {
   const exportData = () => {
     const raw = readStoredRaw();
     if (typeof raw !== "string") return;
-    const blob = new Blob([JSON.stringify(JSON.parse(raw), null, 2)], { type: "application/json" });
+    const data=JSON.parse(raw);
+    // Personal export excludes the moderation desk, the other recipients and
+    // all internal review notes, including context hidden from the recipient.
+    delete data.reviewModeration;
+    delete data.fixtureApplications;
+    if (data.sitter?.application) delete data.sitter.application.evaluations;
+    const id=localId(state.account);
+    const thread=id && state.office[id];
+    data.office=thread && id ? {[id]:{messages:thread.messages.map(({context:_context,adminId,...m})=>({...m,fromAdmin:Boolean(adminId)}))}} : {};
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -508,79 +518,22 @@ function LocationPrefs() {
 
 function HelpSection() {
   const { t } = useTranslation();
-  const [kind, setKind] = useState<"problem" | "feedback">("problem");
-  const [text, setText] = useState("");
-  const [copied, setCopied] = useState(false);
-  const report = `${t(`settings.help.kind.${kind}`)} — ETHALA ${APP_VERSION} (${APP_BUILD})\n${navigator.userAgent}\n\n${text.trim()}`;
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(report);
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
-  };
-
-  return (
-    <>
-      <div className={LIST_GROUP}>
-        <LinkRow to="/help" label={t("settings.help.center")} line={t("settings.help.centerLine")} />
-        <LinkRow to="/help#faq" label={t("settings.help.faq")} />
-      </div>
-      <Block id="help-contact" title={t("settings.help.contactTitle")}>
-        <Expandable label={t("settings.help.contactOpen")} line={t("settings.help.contactNote")}>
-        <div className="surface space-y-4 p-4">
-          <ChipGroup
-            labelledBy="help-contact"
-            value={kind}
-            onChange={(v) => {
-              setKind(v);
-              setCopied(false);
-            }}
-            options={[
-              { value: "problem" as const, label: t("settings.help.kind.problem") },
-              { value: "feedback" as const, label: t("settings.help.kind.feedback") },
-            ]}
-          />
-          <Textarea
-            variant="soft"
-            aria-label={t("settings.help.textLabel")}
-            rows={5}
-            value={text}
-            maxLength={2000}
-            placeholder={t("settings.help.placeholder")}
-            onChange={(e) => {
-              setText(e.target.value);
-              setCopied(false);
-            }}
-          />
-          <Button type="button" variant="surface" disabled={!text.trim()} onClick={() => void copy()}>
-            <Copy aria-hidden="true" />
-            {t("settings.help.copy")}
-          </Button>
-          <FeedbackReveal>
-            {copied && (
-              <p role="status" className="text-sm text-muted-foreground">
-                {t("settings.help.copied")}
-              </p>
-            )}
-          </FeedbackReveal>
-        </div>
-        </Expandable>
-      </Block>
-    </>
-  );
+  return <>
+    <div className={LIST_GROUP}>
+      <LinkRow to="/help" label={t("support.center")} line={t("settings.help.centerLine")} />
+      <LinkRow to="/help#about" label={t("support.about")} />
+      <LinkRow to="/help#how" label={t("support.how")} />
+    </div>
+    <Block id="help-contact" title={t("support.contact")}><SupportContent topic="contact"/></Block>
+  </>;
 }
-
-/* ------------------------------------------------------------------ legal */
 
 function Legal() {
   const { t } = useTranslation();
   return (
     <>
       <div className={LIST_GROUP}>
-        <InfoRow label={t("settings.legal.version")} line={t("settings.legal.versionLine", { version: APP_VERSION, stage: t(`settings.legal.stage.${APP_STAGE}`) })} />
+        <InfoRow label={t("settings.legal.version")} line="" />
         <InfoRow
           label={t("settings.legal.build")}
           line={

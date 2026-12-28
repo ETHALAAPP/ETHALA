@@ -55,6 +55,8 @@ import { useDemo } from "@/state/demo/context";
 import { formatDate, formatFullDate, toISODate, today } from "@/utils/dates";
 import { formatList } from "@/utils/format";
 
+import Contact from "./Contact";
+import { accountFor } from "@/data/directory";
 import AdminConfirm from "./AdminConfirm";
 import { StatusPill } from "./AdminPages";
 import { ADMIN } from "./AdminShell";
@@ -138,6 +140,7 @@ export default function AdminDossier() {
     );
   }
 
+  const accountId=accountFor(state,app.sitterId);
   const todayISO = toISODate(today());
   const live = applicationProfile(state, app);
   const snapshot = app.snapshots.at(-1) ?? null;
@@ -169,7 +172,7 @@ export default function AdminDossier() {
   const latest = [...app.history].reverse().find(e => ["approve","reject","requestCorrection","suspend","reinstate"].includes(e.action));
   const blockers = [
     ...(!identityComplete(identity) ? [t("admission.identity.missing")] : []),
-    ...checks.filter(c => !checklist[c]).map(c => t("admin.check."+c)),
+    ...checks.filter(c => !checklist[c]).map(c => t(`admin.check.${c}`)),
     ...(!assessed ? [t("admin.decision.quizMissing")] : !answersAllowApproval(app) ? [t(evaluated?.dangerous ? "admin.decision.answersDangerous" : "admin.decision.answersUnread")] : []),
     ...(!justificationOk ? [t("admin.decision.justificationRequired", { min: JUSTIFICATION_MIN })] : []),
   ];
@@ -287,7 +290,10 @@ export default function AdminDossier() {
           {t("common.appName")} — {name || app.id}
         </title>
       </Helmet>
-      <BackControl to={ADMIN.applications + (list ? "?"+list : "")} label={t("admin.dossier.back")} className="mb-2" />
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <BackControl to={ADMIN.applications + (list ? "?"+list : "")} label={t("admin.dossier.back")} />
+        <Contact id={accountId} inspect context={{kind:"application",id:app.id}}/>
+      </div>
       <header className="sticky top-0 z-20 bg-background py-2">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="min-w-0 max-w-full truncate text-title font-semibold"><bdi>{name}</bdi></h1>
@@ -312,12 +318,12 @@ export default function AdminDossier() {
                 ["checks",t("admin.dossier.checklist")+" · "+ticked+"/"+checks.length, allChecked ? "ok" : reviewing ? "review" : "wait"],
                 ...(showPreview && changes.length ? [["profile",t("ops.profile"),"review"]] : []),
               ].map(([key,label,status])=><button key={label} onClick={()=>jump(key)} className="flex min-h-14 w-full items-center justify-between gap-3 py-2 text-start text-sm hover:underline">
-                {label}<span className={cn("font-medium",status==="block"?"text-destructive":status==="ok"?"text-success":"text-primary")}>{t("ops."+status)}</span>
+                {label}<span className={cn("font-medium",status==="block"?"text-destructive":status==="ok"?"text-success":"text-primary")}>{t(`ops.${status}`)}</span>
               </button>)}
             </div>
             {barriers}
             <button onClick={()=>jump("history")} className="min-h-11 text-start font-medium text-primary underline">
-              {t("ops.latest")} · {latest ? t("admission.event."+latest.action)+" · "+formatDate(latest.at.slice(0,10),lng) : t("admin.overview.noDecisions")}
+              {t("ops.latest")} · {latest ? t(`admission.event.${latest.action}`)+" · "+formatDate(latest.at.slice(0,10),lng) : t("admin.overview.noDecisions")}
             </button>
           </section>}
           {section === "identity" && (
@@ -353,7 +359,7 @@ export default function AdminDossier() {
                 const s = getSpecimen(identity[slot]);
                 return (
                   <figure key={slot} className="rounded-2xl bg-card p-3 shadow-card">
-                    {s ? <Evidence sample={s} title={t("admission.identity.slot."+slot)} /> : <div className="grid aspect-[3/2] place-items-center rounded-lg bg-muted text-sm text-muted-foreground">{t("admission.identity.missing")}</div>}
+                    {s ? <Evidence sample={s} title={t(`admission.identity.slot.${slot}`)} /> : <div className="grid aspect-[3/2] place-items-center rounded-lg bg-muted text-sm text-muted-foreground">{t("admission.identity.missing")}</div>}
                     <figcaption className="mt-2 space-y-0.5 text-sm">
                       <span className="block font-medium text-foreground">
                         {slot === "selfie" ? t("admission.identity.selfieTitle") : t(`admission.identity.slot.${slot}`)}
@@ -417,12 +423,13 @@ export default function AdminDossier() {
           {section === "profile" && showPreview && submitted && <section>
             <h2 tabIndex={-1} className={heading}>{t("ops.profile")}</h2>
             <div className="my-3 flex flex-wrap gap-2">
-              {(live ? ["submitted","current","compare"] : ["submitted"]).map(key=><Button key={key} aria-pressed={preview===key} variant={preview===key?"default":"outline"} onClick={()=>setPreview(key)}>{t("ops."+key)}</Button>)}
+              {(live ? ["submitted","current","compare"] : ["submitted"]).map(key=><Button key={key} aria-pressed={preview===key} variant={preview===key?"default":"outline"} onClick={()=>setPreview(key)}>{t(`ops.${key}`)}</Button>)}
             </div>
-            {preview==="compare" && changes.length>0 && <p>{t("admin.dossier.liveChanges",{list:formatList(changes.map(c=>t("admission.changes.kind."+c)),lng)})}</p>}
+            <Contact id={accountId} context={{kind:"profile",id:app.sitterId}}/>
+            {preview==="compare" && changes.length>0 && <p>{t("admin.dossier.liveChanges",{list:formatList(changes.map(c=>t(`admission.changes.kind.${c}`)),lng)})}</p>}
             <div className={cn("grid gap-4",preview==="compare" && "xl:grid-cols-2")}>
               {(preview==="compare"?["submitted","current"]:[preview]).map(key=><div key={key} className="min-w-0 rounded-xl border border-border p-3 [overflow-wrap:anywhere] [&_[data-facts]]:grid-cols-2">
-                <h3 className="mb-2 font-semibold">{t("ops."+key)}</h3>
+                <h3 className="mb-2 font-semibold">{t(`ops.${key}`)}</h3>
                 {key==="submitted" && snapshot?.photoKey && !samePhoto && <p>{t("ops.photo")}</p>}
                 <SitterProfileView sitter={key==="current" && live ? live : submitted} hasCriteria={false} reasons={[]} mismatches={[]} petName={null} headingLevel="h2" />
               </div>)}
@@ -438,11 +445,12 @@ export default function AdminDossier() {
             {history.filter(e=>(!actor||actorName(e)===actor)&&(!version||String(e.snapshotVersion)===version)).map(e=>
               <details key={e.id} className="border-t border-border py-2 text-sm">
                 <summary className="min-h-11 cursor-pointer py-2 font-medium">
-                  {t("admission.event."+e.action)} · <bdi>{actorName(e)}</bdi> · {Number.isFinite(Date.parse(e.at)) ? new Date(e.at).toLocaleString(lng) : e.at}
+                  {t(`admission.event.${e.action}`)} · <bdi>{actorName(e)}</bdi> · {Number.isFinite(Date.parse(e.at)) ? new Date(e.at).toLocaleString(lng) : e.at}
                   {e.snapshotVersion && " · "+t("admission.hub.version",{v:e.snapshotVersion})}
                 </summary>
-                <p>{t("admission.status."+e.from)} → {t("admission.status."+e.to)}</p>
-                {e.sections.length>0&&<p>{formatList(e.sections.map(x=>t("admission.section."+x)),lng)}</p>}
+                <p>{t(`admission.status.${e.from}`)} → {t(`admission.status.${e.to}`)}</p>
+                {e.sections.length>0&&<p>{formatList(e.sections.map(x=>t(`admission.section.${x}`)),lng)}</p>}
+                <Contact id={accountId} context={{kind:"history",id:e.id}}/>
                 {e.reason&&<p dir="auto" className="whitespace-pre-wrap break-words">{e.reason}</p>}
               </details>)}
           </section>}
@@ -605,8 +613,8 @@ export default function AdminDossier() {
                     ? t("admin.dossier.suspendedEligible")
                     : t("admin.sitters.notEligible")
                   : t("admin.dossier.approvedNote")}{" "}
-                <Link to={ADMIN.sitters} className="text-primary underline-offset-4 hover:underline">
-                  {t("admin.nav.sitters")}
+                <Link to={ADMIN.users} className="text-primary underline-offset-4 hover:underline">
+                  {t("admin.nav.users")}
                 </Link>
               </p>
             )}
@@ -869,7 +877,7 @@ function OpenAnswers({
           const mark = evaluations[id]?.mark;
           const Icon = mark ? MARK_ICON[mark] : Circle;
           return <button key={id} className="flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-xl text-sm aria-pressed:bg-primary-soft aria-pressed:font-semibold"
-            onClick={()=>go(n)} aria-pressed={i===n} aria-label={String(n+1)+" · "+(mark?t("admin.answer."+mark):t("ops.review"))}>
+            onClick={()=>go(n)} aria-pressed={i===n} aria-label={String(n+1)+" · "+(mark?t(`admin.answer.${mark}`):t("ops.review"))}>
             {n+1}<Icon className={cn("size-4",mark==="dangerous"?"text-destructive":mark?"text-primary":"text-muted-foreground")}/>
           </button>;
         })}

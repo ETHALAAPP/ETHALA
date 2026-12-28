@@ -6,6 +6,8 @@ import { PageHead } from "@/components/layout/deck/pane";
 import { PREVIEW } from "@/assets/previews";
 import emptyArt from "@/assets/illustrations/messages/messages-empty.webp";
 import emptyArtSmall from "@/assets/illustrations/messages/messages-empty-780.webp";
+import OfficeThread, { OfficeLink } from "@/components/messages/OfficeThread";
+import { localId } from "@/data/office";
 import ConversationList from "@/components/messages/ConversationList";
 import { otherParty } from "@/components/messages/people";
 import "@/components/messages/messenger.css";
@@ -57,6 +59,10 @@ export default function Messages() {
   }, [legacyNotifications, navigate]);
 
   /* Below 1024 px a conversation is a screen of its own (D05). */
+  const accountId = localId(state.account);
+  const office = id === "administration" && state.signedIn && accountId && state.account
+    ? <OfficeThread key={accountId} accountId={accountId} name={state.account.firstName} back={()=>navigate("/messages")}/> : null;
+  if (office && !wide) return <div className="mx-auto h-dvh py-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] max-w-xl px-2"><h1 className="sr-only">{t("ops.office")}</h1>{office}</div>;
   if (open && !wide) return <MessageThread />;
 
   const conversations = conversationsOf(state, side);
@@ -81,7 +87,7 @@ export default function Messages() {
       <h1 className="sr-only">{t("messages.title")}</h1>
 
       {conversations.length === 0 && !open ? (
-        <MessagesEmpty side={side} />
+        <div className="mx-auto max-w-xl"><OfficeLink/><MessagesEmpty side={side} /></div>
       ) : split ? (
         <div
           className="messenger mx-auto max-w-[1440px]"
@@ -89,9 +95,10 @@ export default function Messages() {
           data-hub-mode={roomy ? "inline" : "overlay"}
         >
           <nav aria-label={t("messenger.listLabel")} className="messenger-list">
+            <OfficeLink/>
             <ConversationList conversations={conversations} side={side} selected={id ?? null} starting={starting} rail />
           </nav>
-          {open ? (
+          {office ?? (open ? (
             /* One workspace per person: choosing another row remounts it, so
                a draft, an error or a retry never follows into another
                conversation; an owner's first message (/to/:sitter → /:id)
@@ -101,10 +108,11 @@ export default function Messages() {
             <div className="messenger-thread messenger-ground items-center justify-center overflow-y-auto p-8 text-center">
               <EmptyState headingLevel="p" stacked art={MESSAGES_ART} title={t("messages.pane.title")} body={t("messages.pane.body")} />
             </div>
-          )}
+          ))}
         </div>
       ) : (
         <div className="mx-auto max-w-[640px]">
+          <OfficeLink/>
           <ConversationList conversations={conversations} side={side} selected={null} rail={false} />
         </div>
       )}

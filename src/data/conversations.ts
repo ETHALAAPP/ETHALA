@@ -324,7 +324,7 @@ const isISODate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-
 const isThumb = (v: unknown): v is string =>
   typeof v === "string" && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length < 200_000;
 
-function restoreAttachment(raw: unknown): ConversationAttachment | null {
+export function restoreAttachment(raw: unknown): ConversationAttachment | null {
   if (!isObject(raw) || typeof raw.id !== "string" || typeof raw.name !== "string" || typeof raw.mime !== "string") return null;
   if (raw.kind !== "photo" && raw.kind !== "file") return null;
   /* Never a video, whatever was stored. */

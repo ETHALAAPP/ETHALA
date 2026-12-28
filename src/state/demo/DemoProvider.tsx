@@ -1,3 +1,4 @@
+import { MessageDrafts } from "@/components/messages/office-drafts";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 
@@ -63,6 +64,7 @@ export default function DemoProvider({ children }: { children: ReactNode }) {
     document.documentElement.classList.toggle("reduce-motion", reduceMotion);
   }, [reduceMotion]);
 
+  const drafts = useMemo(() => new Map<string,string>(), [state.signedIn, state.account?.createdAt]);
   const value = useMemo(
     () => ({ state, dispatch: store.dispatch, commit: store.commit }),
     [state, store],
@@ -70,7 +72,7 @@ export default function DemoProvider({ children }: { children: ReactNode }) {
 
   return (
     <DemoStoreContext.Provider value={store}>
-      <DemoContext.Provider value={value}>{children}</DemoContext.Provider>
+      <DemoContext.Provider value={value}><MessageDrafts.Provider value={drafts}>{children}</MessageDrafts.Provider></DemoContext.Provider>
     </DemoStoreContext.Provider>
   );
 }

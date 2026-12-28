@@ -20,3 +20,6 @@ export function useDeskState<T>(key: string, initial: T) {
   }, [cache, key, initial]);
   return [current, change] as const;
 }
+
+export type PanelState = {id:string;context:import("@/data/office").Reference;write:boolean};
+export const Panel = createContext<(panel:PanelState)=>void>(()=>{});

@@ -35,7 +35,7 @@ export default function ReviewSection({
 }: {
   reviews: Review[];
   /** Report a review as abusive (ETHALA 1.2). Absent where nobody may. */
-  onReport?: (reviewId: string) => void;
+  onReport?: (reviewId: string, reason:string) => void;
   sitterName: string;
   /** Same rule as the portfolio: one level below the sitter's name. */
   headingLevel?: "h2" | "h3";
@@ -43,6 +43,8 @@ export default function ReviewSection({
   const { t } = useTranslation();
   const locale = useAppLocale();
   const SectionHeading = headingLevel;
+  const [reporting,report]=useState("");
+  const [reason,write]=useState("");
   const [expanded, setExpanded] = useState(false);
 
   const summary = summarise(reviews);
@@ -122,18 +124,21 @@ export default function ReviewSection({
                   review.body && <p className="mt-2 max-w-[70ch] text-base leading-relaxed text-foreground">{review.body}</p>
                 )}
                 {onReport && !review.commentHidden && (
-                  review.reported ? (
-                    <p className="mt-2 text-sm text-muted-foreground">{t("reviews.reported")}</p>
-                  ) : (
-                    <button
-                      type="button"
-                      className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                      onClick={() => onReport(review.id)}
-                    >
-                      <Flag className="size-3.5" aria-hidden="true" />
-                      {t("reviews.report")}
+                  reporting===review.id ? <form className="mt-2 space-y-2" onSubmit={e=>{
+                    e.preventDefault();
+                    if(reason.trim()){onReport(review.id,reason.trim());report("");write("");}
+                  }}>
+                    <label className="block text-sm">{t("ops.reportReason")}
+                      <textarea required maxLength={600} className="block w-full rounded-lg border border-border bg-card p-2" dir="auto" value={reason} onChange={e=>write(e.target.value)}/>
+                    </label>
+                    <Button type="submit" disabled={!reason.trim()}>{t("reviews.report")}</Button>
+                    <Button type="button" variant="ghost" onClick={()=>report("")}>{t("common.cancel")}</Button>
+                  </form> : <div className="flex flex-wrap items-center gap-2 text-sm">
+                    {review.reported && <span>{t("reviews.reported")}</span>}
+                    <button type="button" className="inline-flex min-h-11 items-center gap-2 font-medium text-primary" onClick={()=>{report(review.id);write("");}}>
+                      <Flag className="size-4" aria-hidden="true"/>{t("reviews.report")}
                     </button>
-                  )
+                  </div>
                 )}
               </li>
             ))}

@@ -733,6 +733,30 @@
       "coverage": {
         "q": "Quelles régions sont couvertes ?",
         "a": "ETHALA liste les 69 wilayas d'Algérie et leurs 1 541 communes. Pour les wilayas redécoupées en 2019 et en 2026, le rattachement des communes suit les lois 19-12 et 26-06 publiées au Journal officiel ; ailleurs, il reprend le découpage de 1984 d'un jeu de données ouvert, et tous les noms n'ont pas encore été vérifiés au Journal officiel. C'est une description des DONNÉES, pas du marché : les pet-sitters de cette démonstration sont des exemples et il n'y a de véritable offre nulle part. Le découpage territorial algérien évolue aussi — 48 wilayas, puis 58 en 2019, puis 69 en 2026 — donc cette liste est une donnée de référence à tenir à jour, jamais une constante."
+      },
+      "owner": {
+        "q": "Comment demander une garde ?",
+        "a": "Ajoutez votre animal, renseignez ses besoins et choisissez les dates. Contactez un pet-sitter depuis son profil ou publiez une demande."
+      },
+      "sitter": {
+        "q": "Comment devenir pet-sitter ?",
+        "a": "Répondez aux dix questions écrites et choisissez des spécimens d’identité fictifs. Une personne examine votre dossier dans la simulation. Après l’approbation, complétez et activez votre profil."
+      },
+      "messaging": {
+        "q": "Qui reçoit mes messages ?",
+        "a": "La messagerie est simulée sur cet appareil. Vos deux espaces partagent le même fil avec l’administration. La boîte administrative exclut vos conversations entre membres."
+      },
+      "reviews": {
+        "q": "Comment fonctionnent les avis et les signalements ?",
+        "a": "Le propriétaire peut laisser un avis après avoir confirmé la fin de la garde. Utilisez Signaler pour préciser le problème. Un modérateur peut masquer le commentaire en conservant la note."
+      },
+      "privacy": {
+        "q": "Qui peut voir mes données ?",
+        "a": "Les données restent dans ce navigateur. Une personne utilisant cet appareil peut accéder à la démo. Utilisez uniquement des données fictives."
+      },
+      "technical": {
+        "q": "Que faire si l’enregistrement échoue ?",
+        "a": "Vérifiez l’espace libre et les autorisations de stockage du navigateur, puis réessayez. Effacer les données du site supprime les dossiers locaux."
       }
     },
     "reset": {
@@ -745,11 +769,11 @@
     "title": "Données et confidentialité",
     "intro": "Découvrez comment gérer vos informations personnelles et votre localisation.",
     "points": {
-      "storage": "Ce que vous enregistrez est conservé dans le stockage local de ce navigateur, sous une seule clé ; un formulaire commencé mais pas encore enregistré y est gardé à part, comme brouillon, jusqu'à ce que vous l'enregistriez ou l'effaciez — ou qu'il ne serve plus (animal supprimé, demande tranchée). Rien n'est conservé ailleurs.",
+      "storage": "Cette démo conserve les dossiers, brouillons et médias dans ce navigateur. Un appareil partagé ne garantit pas la confidentialité.",
       "transmit": "L’affichage de la carte transmet votre adresse IP et les zones consultées aux serveurs d’OpenStreetMap.",
       "location": "ETHALA ne demande jamais d'adresse : une wilaya, une commune ou un point que vous choisissez sur la carte suffit. La position de votre appareil n'est lue que lorsque vous la demandez vous-même, par exemple avec « Utiliser ma position ». Le point que vous confirmez est gardé tel quel ; seul celui que vous confirmez pour une demande ou un profil est montré aux autres membres.",
-      "documents": "Une pièce d'identité n'est jamais téléversée : seul le nom du fichier est retenu, localement, et cela ne produit aucune vérification.",
-      "photos": "Les photos que vous ajoutez restent sur votre appareil et disparaissent au rechargement de la page.",
+      "documents": "Les contrôles d’identité utilisent uniquement des spécimens fictifs. Ne fournissez jamais de vraie pièce d’identité.",
+      "photos": "Les photos sont traitées sur cet appareil. La photo d’un profil visible est accessible aux autres utilisateurs de la démo.",
       "remove": "Vous pouvez tout effacer à tout moment depuis les paramètres."
     },
     "headings": {
@@ -2758,9 +2782,11 @@
       "overview": "Vue d’ensemble",
       "applications": "Candidatures",
       "sitters": "Pet-sitters acceptés",
-      "reviews": "Avis signalés",
+      "reviews": "Avis et signalements",
       "settings": "Session",
-      "toReview": "{{n}} à examiner"
+      "toReview": "{{n}} à examiner",
+      "users": "Utilisateurs",
+      "messages": "Messages"
     },
     "login": {
       "title": "Espace d’administration",
@@ -2778,7 +2804,7 @@
         "correction": "Corrections demandées",
         "approved": "Pet-sitters acceptés",
         "suspended": "Profils suspendus",
-        "reported": "Avis signalés à traiter"
+        "reported": "Signalements en attente"
       },
       "recent": "Dernières décisions",
       "noDecisions": "Aucune décision pour le moment.",
@@ -2933,7 +2959,7 @@
       "emptyBody": "Ceux dont vous acceptez la candidature apparaîtront ici."
     },
     "reviews": {
-      "intro": "Les avis signalés par des lecteurs. Masquer un commentaire ne change jamais la note de son auteur.",
+      "intro": "Consultez l’avis original et traitez chaque signalement séparément. La note reste inchangée.",
       "empty": "Aucun avis signalé",
       "about": "Avis de {{author}} sur {{sitter}}",
       "rating": "{{rating}} sur 5",
@@ -3354,6 +3380,71 @@
     "photo": "Photo soumise indisponible",
     "actors": "Tous les intervenants",
     "versions": "Toutes les versions",
-    "viewAll": "Liste complète"
+    "viewAll": "Liste complète",
+    "users": "Tous les utilisateurs",
+    "owners": "Propriétaires",
+    "sitters": "Pet-sitters",
+    "owner": "Propriétaire",
+    "sitter": "Pet-sitter",
+    "animals": "Animaux",
+    "status": "Statut",
+    "wilaya": "Wilaya",
+    "roles": "Rôles",
+    "name": "Nom",
+    "id": "Identifiant",
+    "species": "Espèce",
+    "active": "Activé",
+    "inactive": "Non activé",
+    "hidden": "Non visible",
+    "visible": "Visible",
+    "message": "Écrire",
+    "inspect": "Voir le compte",
+    "privateCare": "Le plan de soins détaillé, les documents de santé et les contacts d’urgence restent privés.",
+    "reviews": "Avis",
+    "reports": "Signalements",
+    "pending": "À traiter",
+    "decisions": "Décisions",
+    "care": "Gardes",
+    "mail": "Messages administratifs",
+    "none": "Aucun élément",
+    "author": "Auteur",
+    "unknown": "Inconnu",
+    "reportReason": "Motif du signalement",
+    "search": "Rechercher",
+    "unread": "Non lus",
+    "older": "Messages précédents",
+    "pick": "Choisissez le compte à contacter.",
+    "office": "ETHALA Administration",
+    "local": "Simulation sur cet appareil. Aucun envoi externe.",
+    "context": "Contexte",
+    "ref": {
+      "account": "Compte",
+      "application": "Candidature",
+      "profile": "Profil",
+      "review": "Avis",
+      "report": "Signalement",
+      "animal": "Animal",
+      "history": "Historique"
+    },
+    "tab": {
+      "overview": "Accueil",
+      "applications": "Dossiers",
+      "users": "Comptes",
+      "reviews": "Avis",
+      "messages": "Messages"
+    }
+  },
+  "support": {
+    "center": "Centre d’aide",
+    "faq": "Questions fréquentes",
+    "about": "À propos d’ETHALA",
+    "how": "Comment ça marche",
+    "contact": "Nous contacter",
+    "terms": "Conditions d’utilisation",
+    "privacy": "Confidentialité",
+    "legal": "Mentions légales",
+    "version": "Version de l’application",
+    "login": "Connectez-vous pour écrire",
+    "legalText": "ETHALA est un prototype local. Les coordonnées de l’éditeur et les mentions légales ne sont pas publiées."
   }
 }

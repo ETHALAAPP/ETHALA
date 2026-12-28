@@ -1,3 +1,4 @@
+import { localId, unread } from "./office";
 /* ---------------------------------------------------------------------------
    NOTIFICATIONS — the slot, honestly filled (Nidz 1.4, extended in 1.7).
 
@@ -270,5 +271,6 @@ export function notificationsFor(state: DemoState, side: ConversationSide): Loca
     notifications, so it means one thing. Respects the « Messages » switch. */
 export function unreadThreads(state: DemoState, side: ConversationSide): number {
   if (!topicEnabled(state.preferences, "messages")) return 0;
-  return conversationsOf(state, side).filter((c) => unreadCount(c, side) > 0).length;
+  const id=localId(state.account);
+  return (id && state.signedIn && unread(state.office[id]) ? 1 : 0) + conversationsOf(state, side).filter((c) => unreadCount(c, side) > 0).length;
 }

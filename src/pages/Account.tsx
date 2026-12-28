@@ -188,11 +188,12 @@ export default function Account() {
         {t("account.help.title")}
       </h2>
       <div className={cn("mt-3", LIST_GROUP)}>
-        <Row to="/help" icon={<QuestionmarkCircle className="size-5" />} label={t("nav.help")} line={t("account.help.helpLine")} />
+        <Row to="/help#contact" icon={<QuestionmarkCircle className="size-5" />} label={t("support.contact")} line={t("ops.office")}/>
+        <Row to="/help" icon={<QuestionmarkCircle className="size-5" />} label={t("support.center")} line={t("account.help.helpLine")} />
         <Row
           to="/policies"
           icon={<Scroll className="size-5" />}
-          label={t("nav.policies")}
+          label={t("support.legal")}
           line={t("account.help.policiesLine")}
         />
       </div>

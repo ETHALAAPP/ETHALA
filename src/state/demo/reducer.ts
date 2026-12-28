@@ -85,6 +85,7 @@ import { DEMO_APPLICATIONS } from "@/data/demo-applications";
 import { restoreIdentity, type IdentityMaterials } from "@/data/identity-specimens";
 import type { OpenAttempt } from "@/data/quiz";
 import { getDemoAdmin } from "@/data/admins";
+import { localId, sitterAccount, readOfficeMessage, restoreOffice, type Office, type OfficeMessage } from "@/data/office";
 import { restoreModeration, type ReviewModeration } from "@/data/review-moderation";
 import { MAX_TRAININGS, RESTRICTIONS, SANITARY_RULES, SITUATIONS, isCapability, type Declared, type ResidentAnimals } from "@/data/types";
 import { reviewEligibility, sitterAcceptsNewRequests, sitterMaySendProposals } from "@/data/eligibility";
@@ -289,6 +290,7 @@ export type DemoState = {
       never change; this is what the demo admin did to them on this device. */
   fixtureApplications: Record<string, SitterApplication>;
   /** Reports and moderation of reviews, keyed by review id (ETHALA 1.2). */
+  office: Office;
   reviewModeration: Record<string, ReviewModeration>;
   /** Closed requests each side deleted from its own History — the records
       stay (the other side keeps its History), see `src/data/history.ts`.
@@ -317,6 +319,7 @@ export const INITIAL_STATE: DemoState = {
   blockedSitters: [],
   favoriteSitters: [],
   fixtureApplications: {},
+  office: {},
   reviewModeration: {},
   hiddenHistory: NO_HIDDEN_HISTORY,
 };
@@ -423,8 +426,10 @@ export type DemoAction =
   | { type: "withdrawApplication"; at: string }
   | { type: "revertCriticalChanges" }
   | { type: "adminDecide"; applicationId: string; decision: AdminDecision }
-  | { type: "reportReview"; reviewId: string; at: string }
-  | { type: "moderateReview"; reviewId: string; adminId: string; at: string; hide: boolean; reason: string }
+  | { type: "officeSend"; accountId:string; message:OfficeMessage }
+  | { type: "officeOpen"; accountId:string; adminId:string|null }
+  | { type: "reportReview"; reason?:string; reviewId: string; at: string }
+  | { type: "moderateReview"; reportId?:string; reviewId: string; adminId: string; at: string; hide: boolean; reason: string }
   | { type: "setSitterHidden"; hidden: boolean }
   /* Nidz 1.7 — session */
   | { type: "signIn" }
@@ -1196,26 +1201,45 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
     }
 
     case "reportReview": {
-      if (state.reviewModeration[action.reviewId]) return state;
-      return {
-        ...state,
-        reviewModeration: { ...state.reviewModeration, [action.reviewId]: { reportedAt: action.at, decision: null } },
-      };
+      const current = state.reviewModeration[action.reviewId] ?? {reports:[], decisions:[]};
+      const reason = action.reason?.trim().slice(0,600) ?? "";
+      const reporterId = state.signedIn ? localId(state.account) : null;
+      if (!action.reviewId || (action.reason !== undefined && !reason) || current.reports.some(r =>
+        r.reporterId === reporterId && r.reason === reason)) return state;
+      const report = { id: action.reviewId + "-r" + (current.reports.length+1), at:action.at, reporterId, reason };
+      return { ...state, reviewModeration: { ...state.reviewModeration, [action.reviewId]: {
+        ...current, reports:[...current.reports, report],
+      }}};
     }
 
     case "moderateReview": {
       const current = state.reviewModeration[action.reviewId];
       if (!current || !getDemoAdmin(action.adminId) || action.reason.trim().length < REASON_MIN) return state;
-      return {
-        ...state,
-        reviewModeration: {
-          ...state.reviewModeration,
-          [action.reviewId]: {
-            ...current,
-            decision: { hide: action.hide, by: action.adminId, at: action.at, reason: action.reason.trim() },
-          },
-        },
-      };
+      const reportId = action.reportId ?? (current.reports.length === 1 ? current.reports[0].id : undefined);
+      if (!reportId || !current.reports.some(r=>r.id===reportId)) return state;
+      const decision = {id:action.reviewId+"-d"+(current.decisions.length+1), reportId,
+        hide:action.hide, by:action.adminId, at:action.at, reason:action.reason.trim()};
+      return { ...state, reviewModeration:{ ...state.reviewModeration, [action.reviewId]: {
+        ...current, decisions:[...current.decisions,decision],
+      }}};
+    }
+
+    case "officeOpen":
+    case "officeSend": {
+      const {accountId}=action;
+      const own=localId(state.account);
+      const adminId=action.type==="officeSend" ? action.message.adminId : action.adminId;
+      if (adminId===null ? !state.signedIn || accountId!==own : !getDemoAdmin(adminId) ||
+        (accountId!==own && !DEMO_APPLICATIONS.some(a=>sitterAccount(a.sitterId)===accountId))) return state;
+      const thread=state.office[accountId] ?? {messages:[],opened:{}};
+      if (action.type==="officeOpen") {
+        const key=adminId ?? "user";
+        if (!thread.messages.length || thread.opened[key]===thread.messages.length) return state;
+        return {...state, office:{...state.office,[accountId]:{...thread,opened:{...thread.opened,[key]:thread.messages.length}}}};
+      }
+      const msg=readOfficeMessage(action.message);
+      if (!msg || thread.messages.some(m=>m.id===msg.id)) return state;
+      return {...state,office:{...state.office,[accountId]:{...thread,messages:[...thread.messages,msg]}}};
     }
 
     case "reset":
@@ -1729,6 +1753,7 @@ function restore(parsed: Record<string, unknown>): DemoState {
     blockedSitters: restoreIds(parsed.blockedSitters),
     favoriteSitters: restoreIds(parsed.favoriteSitters),
     fixtureApplications: restoreFixtureApplications(parsed.fixtureApplications),
+    office: restoreOffice(parsed.office),
     reviewModeration: restoreModeration(parsed.reviewModeration),
     hiddenHistory: restoreHiddenHistory(parsed.hiddenHistory),
   };

@@ -2,29 +2,27 @@ import { Pager } from "./ListControls";
 import SearchField from "@/components/shared/SearchField";
 import NativeSelect from "@/components/shared/NativeSelect";
 import { FluidText } from "@/components/shared/FluidText";
-import RatingStar from "@/components/shared/RatingStar";
-import { ArrowUturnBackward, ChevronForward, DocumentBadgeClock, Eye, Magnifyingglass, Nosign, Pencil, PersonTextRectangle, Tray } from "@/components/icons/symbols";
+import { reviewIndex } from "@/data/directory";
+import { foldText } from "@/data/conversations";
+import Contact from "./Contact";
+import { ArrowUturnBackward, ChevronForward, DocumentBadgeClock, Eye, Nosign, Pencil, Tray } from "@/components/icons/symbols";
 import EmptyState from "@/components/shared/EmptyState";
 import { StatusCapsule } from "@/components/shared/StatusBadge";
 import type { StatusTone } from "@/components/shared/status-tone";
-import { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
-import { AlertTriangle, Check, Star, X, type LucideIcon } from "lucide-react";
+import { AlertTriangle, Check, X, type LucideIcon } from "lucide-react";
 
-import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { useAdminSession } from "@/data/admin-session";
 import { getDemoAdmin } from "@/data/admins";
 import { REASON_MIN, reinstateEligible, visibilityOf, type SitterApplication } from "@/data/admission";
 import { wilayaName } from "@/data/algeria";
 import { latestAttempt } from "@/data/quiz";
-import { allApplications, publicationFlags, reportedReviews, sitterNameFor } from "@/data/repository";
-import { awaitingModeration } from "@/data/review-moderation";
+import { allApplications, publicationFlags, sitterNameFor } from "@/data/repository";
+import { pendingReports } from "@/data/review-moderation";
 import { CARE_TYPES, type CareType } from "@/data/types";
 import { useAction } from "@/hooks/use-action";
 import { useAppLocale } from "@/hooks/use-locale";
@@ -110,7 +108,7 @@ export function AdminOverview() {
   const { state } = useDemo();
   const rows = useMemo(() => rowsOf(state), [state]);
   const count = (status: string) => rows.filter((r) => matchesStatus(r.app, status)).length;
-  const reported = reportedReviews(state).filter((r) => awaitingModeration(state.reviewModeration[r.id]));
+  const reported = Object.values(state.reviewModeration).flatMap(pendingReports);
   /* The oldest first: a queue is worked from its head. */
   const queue = rows.filter(r => matchesStatus(r.app, "process"))
     .sort((a, b) => (a.submittedAt ?? "").localeCompare(b.submittedAt ?? "")).slice(0, 5);
@@ -142,7 +140,7 @@ export function AdminOverview() {
           {["submitted", "inReview", "reported"].map(status =>
             <Link key={status} className="flex min-h-14 flex-1 items-center justify-between gap-4 px-5 py-3 font-medium text-primary hover:bg-primary-soft focus-visible:ring-2 focus-visible:ring-inset"
               to={status === "reported" ? ADMIN.reviews + "?view=pending" : ADMIN.applications + "?status=" + status}>
-              {t("admin.overview.tile." + status)}
+              {t(`admin.overview.tile.${status}`)}
               <strong className="text-title tabular-nums">{status === "reported" ? reported.length : count(status)}</strong>
             </Link>)}
         </div>
@@ -254,9 +252,9 @@ export function AdminApplications() {
     switch (sort) {
       case "name": return r.name;
       case "wilaya": return wilayaName(r.wilaya, lng) ?? "";
-      case "services": return r.services.map(s => t("care." + s)).join();
+      case "services": return r.services.map(s => t(`care.${s}`)).join();
       case "assessment": return String(Object.keys(r.app.evaluations[latestAttempt(r.app.quiz)?.id ?? ""] ?? {}).length);
-      case "status": return t("admission.status." + (r.app.suspension ? "suspended" : r.app.status));
+      case "status": return t(`admission.status.${r.app.suspension ? "suspended" : r.app.status}`);
       default: return r.submittedAt ?? "";
     }
   };
@@ -408,29 +406,7 @@ export function AdminApplications() {
 
 /* ------------------------------------------------------------ sitters */
 
-export function AdminSitters() {
-  const { t } = useTranslation();
-  const lng = useAppLocale();
-  const { state } = useDemo();
-  const rows = rowsOf(state).filter((r) => r.app.status === "approved");
-
-  return (
-    <>
-      <PageTitle title={t("admin.nav.sitters")} intro={t("admin.sitters.intro")} />
-      {rows.length === 0 ? (
-        <EmptyState icon={PersonTextRectangle} title={t("admin.sitters.empty")} body={t("admin.sitters.emptyBody")} />
-      ) : (
-        <ul className="mt-6 divide-y divide-border rounded-2xl bg-card px-5 shadow-card">
-          {rows.map((r) => (
-            <SitterRow key={r.app.id} row={r} lng={lng} />
-          ))}
-        </ul>
-      )}
-    </>
-  );
-}
-
-function SitterRow({ row, lng }: { row: Row; lng: ReturnType<typeof useAppLocale> }) {
+export function SitterRow({ row, lng }: { row: Row; lng: ReturnType<typeof useAppLocale> }) {
   const { t } = useTranslation();
   const { state } = useDemo();
   const admin = useAdminSession();
@@ -513,126 +489,86 @@ function SitterRow({ row, lng }: { row: Row; lng: ReturnType<typeof useAppLocale
 /* ------------------------------------------------------------ reviews */
 
 export function AdminReviews() {
-  const { t } = useTranslation();
-  const { state } = useDemo();
-  const reviews = reportedReviews(state);
-  const awaiting = reviews.filter((r) => awaitingModeration(state.reviewModeration[r.id]));
-  const decided = reviews.filter((r) => !awaitingModeration(state.reviewModeration[r.id]));
-  const list = (items: typeof reviews) => (
-    <ul className="mt-3 space-y-3">
-      {items.map((r) => (
-        <ReviewRow key={r.id} id={r.id} sitter={sitterNameFor(state, r.sitterId)} author={r.authorName} rating={r.rating} body={r.body} />
-      ))}
-    </ul>
-  );
-  return (
-    <>
-      <PageTitle title={t("admin.nav.reviews")} intro={t("admin.reviews.intro")} />
-      {reviews.length === 0 ? (
-        <EmptyState icon={Star} title={t("admin.reviews.empty")} body={t("admin.reviews.emptyBody")} />
-      ) : (
-        <>
-          <section id="awaiting" aria-labelledby="awaiting-h" className="mt-8 scroll-mt-6">
-            <h2 id="awaiting-h" className="flex items-baseline gap-3 text-title font-semibold text-foreground">
-              <span className="tabular-nums">{awaiting.length}</span>
-              {t("admin.overview.tile.reported")}
-            </h2>
-            {awaiting.length === 0 ? <p className="mt-3 text-base text-muted-foreground">{t("admin.overview.nothingWaiting")}</p> : list(awaiting)}
-          </section>
-          {decided.length > 0 && (
-            <section aria-labelledby="decided-h" className="mt-10">
-              <h2 id="decided-h" className="text-title font-semibold text-foreground">
-                {t("admin.reviews.decided")}
-              </h2>
-              {list(decided)}
-            </section>
-          )}
-        </>
-      )}
-    </>
-  );
+  const {t}=useTranslation();
+  const {state}=useDemo();
+  const [params,update]=useSearchParams();
+  const view=params.get("view") ?? "reviews";
+  const query=params.get("q") ?? "";
+  const set=(key:string,value:string)=>{
+    const next=new URLSearchParams(params);
+    if(key!=="page") next.delete("page");
+    next.delete("record");
+    next.set(key,value);
+    update(next,{replace:true});
+  };
+  const reviews=useMemo(()=>reviewIndex(state),[state]);
+  const rows=reviews.flatMap(review=>{
+    const mod=state.reviewModeration[review.id];
+    const reports=view==="pending"?pendingReports(mod):mod?.reports ?? [];
+    const records:{id:string;at:string;reportId?:string;details:string}[]=view==="reviews" ?
+      [{id:review.id,at:review.createdAt,details:""}] : view==="decisions" ?
+      (mod?.decisions ?? []).map(d=>({...d,details:d.by+" · "+t(d.hide?"admin.reviews.hide":"admin.reviews.keep")+" · "+d.reason})) :
+      reports.map(r=>({...r,reportId:r.id,details:(r.reporterId ?? t("ops.unknown"))+" · "+r.reason}));
+    return records.map(r=>({...r,review,sitter:sitterNameFor(state,review.sitterId)}));
+  }).filter(r=>foldText([r.id,r.review.id,r.review.authorName,r.review.body,r.sitter,r.details].join(" ")).includes(foldText(query)))
+    .sort((a,b)=>b.at.localeCompare(a.at));
+  const page=Math.max(0,Math.min(Number(params.get("page"))||0,Math.ceil(rows.length/25)-1));
+  const selected=rows.find(r=>r.id===params.get("record"));
+  const review=selected?.review;
+  const mod=review && state.reviewModeration[review.id];
+  return <>
+    <PageTitle title={t("admin.nav.reviews")} intro={t("admin.reviews.intro")}/>
+    <div className="my-4 flex flex-wrap gap-2">
+      {["reviews","reports","pending","decisions"].map(key=><Button key={key} variant={view===key?"default":"outline"} aria-pressed={view===key} onClick={()=>set("view",key)}>{t(`ops.${key}`)}</Button>)}
+    </div>
+    <SearchField label={t("ops.search")} value={query} onChange={q=>set("q",q)}/>
+    <div className={cn("mt-4 grid items-start gap-4",review && "lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]")}>
+      <div className={cn("min-w-0 divide-y divide-border rounded-2xl bg-card px-4",review&&"max-lg:hidden")}>
+        {!rows.length && <p className="py-4">{t("ops.none")}</p>}
+        {rows.slice(page*25,page*25+25).map(r=><button key={r.id} className="block w-full py-3 text-start text-sm hover:bg-secondary aria-pressed:text-primary" aria-pressed={r===selected} onClick={()=>set("record",r.id)}>
+          <span className="block truncate font-semibold">{t("admin.reviews.about",{author:isolate(r.review.authorName),sitter:isolate(r.sitter)})} · {r.review.rating}/5</span>
+          <span className="block truncate text-muted-foreground"><bdi>{r.id}</bdi> · {r.at.slice(0,10)} · <bdi>{r.details || r.review.body}</bdi></span>
+        </button>)}
+        <Pager page={page} total={rows.length} size={25} change={p=>set("page",String(p))}/>
+      </div>
+      {review && selected && <section className="min-w-0 space-y-3 rounded-2xl bg-card p-4 text-sm [overflow-wrap:anywhere] lg:sticky lg:top-0 lg:max-h-[90dvh] lg:overflow-auto">
+        <Button variant="ghost" onClick={()=>set("record","")}>{t("common.back")}</Button>
+        <h2 className="font-semibold">{review.id} · {review.createdAt} · {t("admin.reviews.rating",{rating:review.rating})}</h2>
+        <p>{t("ops.care")} · {review.careId ?? t("ops.unknown")} · {t(`care.${review.careType}`)}</p>
+        <blockquote dir="auto" className="whitespace-pre-wrap rounded-xl bg-secondary p-3">{review.body || t("admin.reviews.noComment")}</blockquote>
+        <p>{t("ops.author")} · <bdi>{review.authorName}</bdi> <Contact inspect id={review.authorId} context={{kind:"review",id:review.id}}/></p>
+        <p>{t("ops.sitter")} · <bdi>{selected.sitter}</bdi> <Contact inspect id={selected.review.sitterAccountId} context={{kind:"review",id:review.id}}/></p>
+        {mod?.reports.filter(r=>!selected.reportId || r.id===selected.reportId).map(report=><article className="space-y-2 border-t border-border pt-3" key={report.id}>
+          <h3 className="font-semibold">{report.id} · {pendingReports(mod).includes(report)?t("admin.reviews.awaiting"):t("admin.reviews.decided")}</h3>
+          <p>{report.at} · <bdi>{report.reporterId ?? t("ops.unknown")}</bdi></p>
+          <Contact id={report.reporterId} inspect context={{kind:"report",id:report.id}}/>
+          <p dir="auto">{report.reason || t("ops.unknown")}</p>
+          {mod.decisions.filter(d=>d.reportId===report.id).map(d=><div key={d.id} className="rounded-xl bg-secondary p-3">
+            <p>{d.id} · {t(d.hide?"admin.reviews.hidden":"admin.reviews.kept",{admin:getDemoAdmin(d.by)?.name ?? d.by})} · {d.at}</p>
+            <p dir="auto">{d.reason}</p>
+          </div>)}
+          <Moderate id={review.id} reportId={report.id}/>
+        </article>)}
+      </section>}
+    </div>
+  </>;
 }
 
-function ReviewRow({ id, sitter, author, rating, body }: { id: string; sitter: string; author: string; rating: number; body: string }) {
-  const { t } = useTranslation();
-  const { state } = useDemo();
-  const admin = useAdminSession();
-  const action = useAction((s) => s.reviewModeration[id] ?? null);
-  const [reason, setReason] = useState("");
-  const [error, setError] = useState<string>();
-  const moderation = state.reviewModeration[id];
-  const decided = moderation?.decision;
-  const field = `reason-${id}`;
-
-  const decide = (hide: boolean) => {
-    if (!admin) return;
-    if (reason.trim().length < REASON_MIN) {
-      setError(t("admin.decision.reasonRequired"));
-      return;
-    }
-    if (action.run({ type: "moderateReview", reviewId: id, adminId: admin.id, at: new Date().toISOString(), hide, reason: reason.trim() })) {
-      setReason("");
-    }
-  };
-
-  return (
-    <li className="rounded-2xl bg-card p-5 shadow-card">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <p className="font-semibold text-foreground">
-          {t("admin.reviews.about", { sitter: isolate(sitter), author: isolate(author) })}
-        </p>
-        <span className="inline-flex items-center gap-1 text-sm text-foreground">
-          <RatingStar filled className="size-4" />
-          {t("admin.reviews.rating", { rating })}
-        </span>
-      </div>
-      <p dir="auto" className="mt-3 whitespace-pre-line border-s-2 border-border ps-3.5 text-base leading-relaxed text-foreground">
-        {body || t("admin.reviews.noComment")}
-      </p>
-      <p className={cn("mt-3 text-sm", decided ? "text-foreground" : "font-medium text-foreground")}>
-        {decided
-          ? t(decided.hide ? "admin.reviews.hidden" : "admin.reviews.kept", { admin: isolate(getDemoAdmin(decided.by)?.name ?? "") })
-          : t("admin.reviews.awaiting")}
-        {decided?.reason ? <span className="text-muted-foreground"> — <span dir="auto">{decided.reason}</span></span> : ""}
-      </p>
-      <div className="mt-4 space-y-2 border-t border-border pt-4">
-        <label htmlFor={field} className="block text-sm font-medium text-foreground">
-          {t("admin.decision.reason")}
-        </label>
-        <p id={`${field}-min`} className="text-sm text-muted-foreground">
-          {t("admin.decision.reasonMin", { min: REASON_MIN })} {t("admin.reviews.ratingStays")}
-        </p>
-        <Textarea
-          variant="soft"
-          placeholder={t("common.writeHere")}
-          id={field}
-          rows={2}
-          dir="auto"
-          value={reason}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${field}-min ${field}-error` : `${field}-min`}
-          onChange={(e) => {
-            setReason(e.target.value);
-            setError(undefined);
-          }}
-        />
-        <FeedbackReveal>
-          {error && (
-            <p id={`${field}-error`} role="alert" className="text-sm font-medium text-destructive">
-              {error}
-            </p>
-          )}
-        </FeedbackReveal>
-        <div className="flex flex-wrap gap-2 pt-1">
-          <Button size="sm" variant="outline" className="text-destructive hover:bg-destructive-soft hover:text-destructive" onClick={() => decide(true)}>
-            {t("admin.reviews.hide")}
-          </Button>
-          <Button size="sm" variant="ghost" onClick={() => decide(false)}>
-            {t("admin.reviews.keep")}
-          </Button>
-        </div>
-        <SaveFeedback save={action.save} onRetry={action.retry} />
-      </div>
-    </li>
-  );
+function Moderate({id,reportId}:{id:string;reportId:string}) {
+  const {t}=useTranslation();
+  const admin=useAdminSession();
+  const [hide,confirm]=useState<boolean|null>(null);
+  const action=useAction(s=>s.reviewModeration[id]);
+  const label=t(hide?"admin.reviews.hide":"admin.reviews.keep");
+  return <>
+    <div className="flex flex-wrap gap-2">
+      <Button variant="outline" onClick={()=>confirm(false)}>{t("admin.reviews.keep")}</Button>
+      <Button variant="outline" onClick={()=>confirm(true)}>{t("admin.reviews.hide")}</Button>
+    </div>
+    <AdminConfirm open={hide!==null} onOpenChange={v=>{if(!v) confirm(null);}} title={label} confirm={label} subject={reportId}
+      save={action.save} onRetry={action.retry} reason={{label:t("admin.decision.reason"),min:REASON_MIN}}
+      onConfirm={reason=>Boolean(admin && hide!==null && action.run({type:"moderateReview",reviewId:id,reportId,adminId:admin.id,hide,reason,at:new Date().toISOString()}))}>
+      <p>{t("admin.reviews.ratingStays")}</p>
+    </AdminConfirm>
+  </>;
 }

@@ -719,6 +719,30 @@
       "coverage": {
         "q": "Which areas are covered?",
         "a": "ETHALA lists all 69 wilayas of Algeria and their 1,541 communes. For the wilayas redrawn in 2019 and 2026, communes are assigned as laws 19-12 and 26-06, published in the Journal Officiel, set out; elsewhere the 1984 division is taken from an open dataset, and not every name has been checked against the Journal Officiel yet. That is a description of the DATA, not of the marketplace: the sitters in this demonstration are examples, and there is no real supply anywhere. Algeria's territorial division also changes — it went from 48 wilayas to 58 in 2019 and to 69 in 2026 — so this list is reference data to keep up to date, never a constant."
+      },
+      "owner": {
+        "q": "How do I request care?",
+        "a": "Add your animal, complete its care details and select dates. Contact a sitter from their profile or publish a request."
+      },
+      "sitter": {
+        "q": "How do I become a pet-sitter?",
+        "a": "Answer ten written questions and select fictional identity samples. A person reviews the application in this simulation. After approval, complete and activate your profile."
+      },
+      "messaging": {
+        "q": "Who receives my messages?",
+        "a": "Messages are simulated on this device. Both spaces share the same administration thread. The administrative inbox does not include your conversations with other users."
+      },
+      "reviews": {
+        "q": "How do reviews and reports work?",
+        "a": "The owner can leave a review after confirming care is complete. Use Report to explain a concern. A moderator can hide the comment while keeping the rating."
+      },
+      "privacy": {
+        "q": "Who can see my data?",
+        "a": "Data stays in this browser. Anyone using this device may access the demo. Only use fictional information."
+      },
+      "technical": {
+        "q": "What if saving fails?",
+        "a": "Check available space and browser storage permissions, then retry. Clearing site data removes local records."
       }
     },
     "reset": {
@@ -731,11 +755,11 @@
     "title": "Data and privacy",
     "intro": "Learn how to manage your personal information and location.",
     "points": {
-      "storage": "What you save is kept in this browser's local storage, under a single key; a form you started but have not saved yet is kept there separately, as a draft, until you save or discard it — or it no longer applies (an animal deleted, a request decided). Nothing is kept anywhere else.",
+      "storage": "This demo stores records, drafts and media in this browser. A shared device is not private.",
       "transmit": "Displaying the map shares your IP address and the areas viewed with OpenStreetMap's servers.",
       "location": "ETHALA never asks for an address: a wilaya, a commune or a point you choose on the map is enough. Your device's position is read only when you ask for it yourself, for example with “Use my position”. The point you confirm is kept as chosen; only the one you confirm for a request or a profile is shown to other members.",
-      "documents": "An identity document is never uploaded: only the file name is kept, locally, and it produces no verification.",
-      "photos": "Photos you add stay on your device and disappear when the page is reloaded.",
+      "documents": "Identity checks use fictional specimens only. Never provide a real identity document.",
+      "photos": "Photos are processed on this device. A photo on a visible profile can be seen by other users in the demo.",
       "remove": "You can erase everything at any time from Settings."
     },
     "headings": {
@@ -2718,9 +2742,11 @@
       "overview": "Overview",
       "applications": "Applications",
       "sitters": "Approved sitters",
-      "reviews": "Reported reviews",
+      "reviews": "Reviews & reports",
       "settings": "Session",
-      "toReview": "{{n}} to review"
+      "toReview": "{{n}} to review",
+      "users": "Users",
+      "messages": "Messages"
     },
     "login": {
       "title": "Administration area",
@@ -2738,7 +2764,7 @@
         "correction": "Corrections requested",
         "approved": "Approved sitters",
         "suspended": "Suspended profiles",
-        "reported": "Reported reviews to handle"
+        "reported": "Reports awaiting moderation"
       },
       "recent": "Latest decisions",
       "noDecisions": "No decisions yet.",
@@ -2891,7 +2917,7 @@
       "emptyBody": "Those whose application you accept will appear here."
     },
     "reviews": {
-      "intro": "Reviews reported by readers. Hiding a comment never changes its author’s rating.",
+      "intro": "Read the original review and resolve each report separately. Ratings stay unchanged.",
       "empty": "No reported review",
       "about": "Review by {{author}} of {{sitter}}",
       "rating": "{{rating}} out of 5",
@@ -3309,6 +3335,71 @@
     "photo": "Submitted photo unavailable",
     "actors": "All actors",
     "versions": "All versions",
-    "viewAll": "Full list"
+    "viewAll": "Full list",
+    "users": "All users",
+    "owners": "Owners",
+    "sitters": "Pet-sitters",
+    "owner": "Owner",
+    "sitter": "Pet-sitter",
+    "animals": "Animals",
+    "status": "Status",
+    "wilaya": "Wilaya",
+    "roles": "Roles",
+    "name": "Name",
+    "id": "ID",
+    "species": "Species",
+    "active": "Activated",
+    "inactive": "Not activated",
+    "hidden": "Not listed",
+    "visible": "Visible",
+    "message": "Message",
+    "inspect": "View account",
+    "privateCare": "The detailed care plan, health documents and emergency contacts remain private.",
+    "reviews": "Reviews",
+    "reports": "Reports",
+    "pending": "Pending",
+    "decisions": "Decisions",
+    "care": "Care",
+    "mail": "Administrative messages",
+    "none": "No records",
+    "author": "Author",
+    "unknown": "Unknown",
+    "reportReason": "Reason for reporting",
+    "search": "Search",
+    "unread": "Unread",
+    "older": "Earlier messages",
+    "pick": "Select an account to write to.",
+    "office": "ETHALA Administration",
+    "local": "Simulation on this device. Nothing is sent externally.",
+    "context": "Context",
+    "ref": {
+      "account": "Account",
+      "application": "Application",
+      "profile": "Profile",
+      "review": "Review",
+      "report": "Report",
+      "animal": "Animal",
+      "history": "History"
+    },
+    "tab": {
+      "overview": "Overview",
+      "applications": "Applications",
+      "users": "Users",
+      "reviews": "Reviews",
+      "messages": "Messages"
+    }
+  },
+  "support": {
+    "center": "Help centre",
+    "faq": "Frequently asked questions",
+    "about": "About ETHALA",
+    "how": "How it works",
+    "contact": "Contact us",
+    "terms": "Terms of use",
+    "privacy": "Privacy",
+    "legal": "Legal information",
+    "version": "App version",
+    "login": "Sign in to write",
+    "legalText": "ETHALA is a local prototype. Publisher details and legal notices have not been published."
   }
 }

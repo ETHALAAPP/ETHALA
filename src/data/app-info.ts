@@ -1,6 +1,6 @@
 /** What « Informations légales » states (ETHALA 1.7 §23.6). The version is the
     product milestone this build implements, not a store release (ETHALA 1.5, D17). */
-export const APP_VERSION = "2.0";
+export const APP_VERSION = "";
 export const APP_STAGE = "prototype";
 
 /** The build identifier, distinct from the milestone: injected at build time

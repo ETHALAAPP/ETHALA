@@ -65,11 +65,12 @@ const adminShell = (name: "AdminLayout" | "AdminLogin" | "AdminSettings") =>
 const AdminLayout = adminShell("AdminLayout");
 const AdminLogin = adminShell("AdminLogin");
 const AdminSettings = adminShell("AdminSettings");
-const adminPage = (name: "AdminOverview" | "AdminApplications" | "AdminSitters" | "AdminReviews") =>
+const adminPage = (name: "AdminOverview" | "AdminApplications" | "AdminReviews") =>
   screen(() => import("@/pages/admin/AdminPages").then((m) => ({ default: m[name] })));
 const AdminOverview = adminPage("AdminOverview");
 const AdminApplications = adminPage("AdminApplications");
-const AdminSitters = adminPage("AdminSitters");
+const AdminUsers = screen(() => import("@/pages/admin/Directory"));
+const AdminMessages = screen(() => import("@/pages/admin/Directory").then(m=>({default:m.AdminMessages})));
 const AdminReviews = adminPage("AdminReviews");
 const AdminDossier = screen(() => import("@/pages/admin/AdminDossier"));
 const builderStep = (
@@ -213,7 +214,9 @@ const App = () => {
               <Route index element={<AdminOverview />} />
               <Route path="applications" element={<AdminApplications />} />
               <Route path="applications/:id" element={<AdminDossier />} />
-              <Route path="sitters" element={<AdminSitters />} />
+              <Route path="sitters" element={<Navigate to="/admin/users" replace />} />
+              <Route path="users" element={<AdminUsers />} />
+              <Route path="messages" element={<AdminMessages />} />
               <Route path="reviews" element={<AdminReviews />} />
               <Route path="settings" element={<AdminSettings />} />
             </Route>
