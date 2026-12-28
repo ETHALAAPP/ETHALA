@@ -17,7 +17,8 @@ for (const [width, lang, reducedMotion] of [[1440,"fr","no-preference"],[390,"ar
   });
   const before = await row.evaluate(sizes);
   const y = await page.evaluate(()=>scrollY);
-  const motion = () => page.evaluate(()=>document.getAnimations().map(a=>a.effect?.pseudoElement).filter(Boolean));
+  /* Updated 2026-12-28: the pictures of a movement, and not what ended in the page kept under the profile. */
+  const motion = () => page.evaluate(()=>document.getAnimations().map(a=>a.effect?.pseudoElement).filter(p=>p?.startsWith("::view-transition")));
   const settled = () => page.waitForFunction(()=>!document.querySelector("html[data-profile-motion]"));
   await row.locator("a[href^='/sitters/']:not([data-service])").click();
   await page.locator("main article h1").waitFor();

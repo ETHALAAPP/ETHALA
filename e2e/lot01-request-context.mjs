@@ -14,7 +14,8 @@ const Q = `species=dog&care=boarding&wilaya=alger&from=${FROM}&to=${TO}`;
 /* Updated in ETHALA 2.0: a request is prepared in one place, the panel of the
    sitter's profile (the separate request pages are gone; their addresses lead
    here). Every guarantee below is read there. */
-const h1 = async (page) => clean(await page.locator("h1").innerText());
+/* Updated 2026-12-28: the page a profile was opened from is kept under it, unseen; the title is the one that shows. */
+const h1 = async (page) => clean(await page.locator("h1").filter({ visible: true }).innerText());
 const onAmina = async (page) => (await h1(page)) === "Amina B." && new URL(page.url()).pathname === "/sitters/amina-b";
 const booking = (page) => page.locator("[data-booking]");
 const next = (page) => booking(page).locator("[data-continue]");

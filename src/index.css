@@ -765,7 +765,7 @@
      The bar sits as low as the screen allows — on the safe area's edge, or
      8px above the bottom where there is none — and is 60px tall. */
   @media (max-width: 767.98px) {
-    .has-workspace-nav, .deck[data-covered] { --nav-space: calc(4.25rem + max(.5rem, env(safe-area-inset-bottom))); }
+    .has-workspace-nav, .deck[data-covered], [data-beside="under"] { --nav-space: calc(4.25rem + max(.5rem, env(safe-area-inset-bottom))); }
     html:has(.has-workspace-nav) { scroll-padding-bottom: calc(4.75rem + max(.5rem, env(safe-area-inset-bottom))); }
   }
   /* ETHALA 1.6: the phone's navigation is its floating pill and nothing
@@ -775,7 +775,7 @@
 
   /* Held sideways the pill is thinner: 52px, its tabs still 44. */
   @media (max-height: 479.98px) and (max-width: 767.98px) {
-    .has-workspace-nav, .deck[data-covered] { --nav-space: calc(3.5rem + max(.25rem, env(safe-area-inset-bottom))); }
+    .has-workspace-nav, .deck[data-covered], [data-beside="under"] { --nav-space: calc(3.5rem + max(.25rem, env(safe-area-inset-bottom))); }
     .workspace-bar { --nav-inset: .25rem; bottom: max(.25rem, env(safe-area-inset-bottom)); }
     .workspace-bar > ul { padding: .25rem; }
     .workspace-bar a { min-height: 2.75rem; }
@@ -812,9 +812,9 @@
   /* The page on screen, not one waiting beside it (`layout/deck`). Said as
      where the bar is, never as `:not([data-beside] *)`: that makes a page
      changing place restyle every element it holds. */
-  html:has(:is(.deck-pane:not([data-beside]), main > .page-in) .workspace-tabs) { scroll-padding-top: 7.75rem; }
+  html:has(:is(.deck-pane:not([data-beside]), main > .page-in:not([data-beside])) .workspace-tabs) { scroll-padding-top: 7.75rem; }
   @media (min-width: 768px) {
-    html:has(:is(.deck-pane:not([data-beside]), main > .page-in) .workspace-tabs) { scroll-padding-top: 8.625rem; }
+    html:has(:is(.deck-pane:not([data-beside]), main > .page-in:not([data-beside])) .workspace-tabs) { scroll-padding-top: 8.625rem; }
   }
   /* Reserve the 52px control and its insets. A transformed page would
      otherwise become the containing block for the fixed bar on arrival. */
@@ -1278,7 +1278,7 @@
     .page-in:has(.workspace-tabs) { --tabs-height: 0px; }
     .page-in:has(.workspace-tabs) .hub-layout { padding-top: 1rem; }
     .app-header > div { height: 3.25rem; }
-    .workspace-shell:has(:is(.deck-pane:not([data-beside]), main > .page-in) :is(.workspace-tabs, .explore-tools)) .app-header {
+    .workspace-shell:has(:is(.deck-pane:not([data-beside]), main > .page-in:not([data-beside])) :is(.workspace-tabs, .explore-tools)) .app-header {
       & > div { grid-template-columns: auto auto minmax(0, 1fr); }
       & .header-start > a { display: none; }
       & [data-tab-label] { display: none; }

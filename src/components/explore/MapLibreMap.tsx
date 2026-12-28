@@ -4,6 +4,7 @@ import * as maplibregl from "maplibre-gl";
 import { LocateFixed, Minus, Plus } from "lucide-react";
 
 import { Magnifyingglass, ProgressIndicator } from "@/components/icons/symbols";
+import { usePaneActive } from "@/components/layout/deck/pane";
 import type { PositionError } from "@/hooks/use-device-position";
 import type { PublicPoint } from "@/data/location";
 import { afterArrival } from "@/lib/after-arrival";
@@ -193,10 +194,25 @@ export default function MapLibreMap({ context, label, onFailure, explore, picker
           {explore && <Locate map={map} explore={explore} />}
         </div>
       )}
+      {map && <Rest map={map} />}
       {map && explore && <Results map={map} fit={fit} explore={explore} frame={frame} moved={moved && !picking} onUnmoved={onUnmoved} />}
       {map && picking && <PickMark map={map} point={pick.point} mode={pick.mode} zoom={pick.zoom} mark={pick.mark} />}
     </div>
   );
+}
+
+/** The library listens to the pointer in the whole document, and measures its
+    picture at each of its moves. While the page of the map waits, that would
+    lay out a page nobody sees: what listens there rests with it. */
+function Rest({ map }: { map: maplibregl.Map }) {
+  const active = usePaneActive();
+  useLayoutEffect(() => {
+    if (active) return;
+    const resting = [map.dragPan, map.boxZoom].filter((hand) => hand.isEnabled());
+    resting.forEach((hand) => hand.disable());
+    return () => resting.forEach((hand) => hand.enable());
+  }, [map, active]);
+  return null;
 }
 
 function MapButton({ label, busy, onClick, children, className }: { label: string; busy?: boolean; onClick: () => void; children: ReactNode; className?: string }) {

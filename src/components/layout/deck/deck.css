@@ -20,8 +20,6 @@ main:has(> .deck) { display: flex; flex-direction: column; }
    that screen and not for the page under it (`--nav-space` and
    `--header-height`, index.css). */
 .deck[data-covered] { flex: none; margin: 0; padding: 0; }
-/* Nobody sees it: what changes above is not worked out in it, and its cards,
-   its map and its place are found as they were. */
 .deck[data-covered] > .deck-pane { content-visibility: hidden; }
 
 /* At rest the current page is the document: none of this applies to it, so

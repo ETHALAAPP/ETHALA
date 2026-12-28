@@ -1,6 +1,6 @@
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Outlet, useLocation, useNavigationType } from "react-router-dom";
+import { useLocation, useNavigationType, useOutlet, type Location } from "react-router-dom";
 
 import { hasSession, isConversationPath, isFocusScreen, isSitterProfilePath, splitPageKey } from "@/data/navigation";
 import { SITTER_DASHBOARD } from "@/data/sitter-sections";
@@ -9,15 +9,16 @@ import { resolveWorkspace, type Workspace } from "@/data/workspace";
 import { isAnimalVisit } from "@/data/booking-animal";
 import { findOnScreen } from "@/lib/on-screen";
 import { cn } from "@/lib/utils";
+import { isReturn } from "@/lib/view-memory";
 import { useDemo } from "@/state/demo/context";
 
-import { BackSlotContext } from "@/components/shared/top-bar";
 import RouteLoading from "@/components/shared/RouteLoading";
 import Header from "./Header";
+import PageFrame, { useInertWhile } from "./PageFrame";
 import WorkspaceNav from "./WorkspaceNav";
 import { Cover, coverAt, useCoverAhead } from "./Cover";
 import Deck from "./deck/Deck";
-import { deckSlots, slotAt } from "./deck/deck-slots";
+import { deckSlots, opensOver, slotAt } from "./deck/deck-slots";
 import { isNavigable, workspaceDestinations, type NavContext } from "./workspace-nav";
 
 /**
@@ -47,6 +48,27 @@ function RouteReady() {
     }
   }, []);
   return null;
+}
+
+/** The page of an address: its routes read nothing but the path, so one that
+    only changes its search, or is come back to, is not made of new ones. */
+type Page = { key: string; visit: number; location: Location; content: ReactNode; covered: boolean };
+
+/** `waiting`: under the screen one of its cards opened, as it was. */
+function ShellPage({ page: { key, location, content }, waiting, backSlot }: { page: Page; waiting: boolean; backSlot: HTMLElement | null }) {
+  const box = useRef<HTMLDivElement>(null);
+  const beside = waiting ? "under" : null;
+  useInertWhile(beside, box);
+  /* Shown by a transition: no entrance of its own, then or later. */
+  const [still] = useState(() => document.documentElement.matches("[data-profile-motion], [data-tab-motion], [data-welcome-motion], [data-space-motion], [data-already-shown]"));
+  return (
+    <div ref={box} className="page-in" data-beside={beside ?? undefined} style={still ? { animation: "none" } : undefined}>
+      <PageFrame id={`under ${key}`} location={location} waiting={waiting} backSlot={backSlot}>
+        {content}
+        <RouteReady />
+      </PageFrame>
+    </div>
+  );
 }
 
 export default function Layout() {
@@ -158,12 +180,31 @@ export default function Layout() {
   const covers = coverAt(pathname) !== null;
   const cover = covers ? location : ahead;
 
+  /* Off the deck — any page on a computer, the results of a search on a phone —
+     the same holds: what a card opens covers its page, which waits under it,
+     and is there again when it closes. For the way back only: a link to the
+     same page is a new visit, and starts one. Nor does it wait with a sheet of
+     its own still open, which would stand over the screen that covers it. */
+  const outlet = useOutlet();
+  const kept = useRef<Page | null>(null);
+  if (at >= 0) kept.current = null;
+  else if (!covers) {
+    const left = kept.current;
+    kept.current = {
+      key: pageKey,
+      visit: (left?.visit ?? 0) + (left?.covered && navigationType !== "POP" && !isReturn(location.state) ? 1 : 0),
+      location,
+      content: left?.location.pathname === pathname ? left.content : outlet,
+      covered: false,
+    };
+  } else if (kept.current && opensOver(kept.current.location.search)) kept.current = null;
+  else if (kept.current) kept.current.covered = true;
+  const page = kept.current;
+
   if (bare) {
     return (
       <div key={pageKey} className="page-in">
-        <Suspense fallback={<RouteLoading />}>
-          <Outlet />
-        </Suspense>
+        <Suspense fallback={<RouteLoading />}>{outlet}</Suspense>
       </div>
     );
   }
@@ -186,18 +227,7 @@ export default function Layout() {
         {deck.current && (
           <Deck key={workspace} slots={slots} at={at} location={location} enabled={!navContext.focus} rtl={i18n.dir() === "rtl"} backSlot={backSlot} />
         )}
-        {at < 0 && !covers && (
-        <div key={pageKey} className="page-in" ref={el => {
-          if (el && document.documentElement.matches("[data-profile-motion], [data-tab-motion], [data-welcome-motion], [data-space-motion], [data-already-shown]")) el.style.animation = "none";
-        }}>
-          <BackSlotContext.Provider value={backSlot}>
-            <Suspense fallback={<RouteLoading />}>
-              <Outlet />
-              <RouteReady />
-            </Suspense>
-          </BackSlotContext.Provider>
-        </div>
-        )}
+        {page && <ShellPage key={`${page.visit} ${page.key}`} page={page} waiting={covers} backSlot={backSlot} />}
         {cover && <Cover key={cover.pathname} location={cover} waiting={!covers} backSlot={backSlot} />}
       </main>
       <WorkspaceNav workspace={workspace} context={navContext} />

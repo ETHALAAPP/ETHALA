@@ -46,12 +46,13 @@ export function slotAt(slots: DeckSlot[], { pathname, search }: Address, state: 
 /* What an address opens over its page — an animal's sheet, the creation
    panel, a request read in place: a page that waits beside another has none. */
 const OVER = ["panel", "animal", "pet", "intent", "open"];
+export const opensOver = (search: string) => ["panel", "animal", "open"].some((key) => new URLSearchParams(search).has(key));
 
 /** A page's own address: nothing open over it, and its view named, so it
     never turns into another view while it waits. */
 export function restingSearch({ path, view }: Pick<DeckSlot, "path" | "view">, search: string): string {
   const params = new URLSearchParams(search);
-  const covered = ["panel", "animal", "open"].some((key) => params.has(key));
+  const covered = opensOver(search);
   const unnamed = view !== null && path !== "/" && params.get("tab") !== view;
   if (!covered && !unnamed) return search;
   if (covered) OVER.forEach((key) => params.delete(key));

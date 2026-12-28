@@ -16,7 +16,8 @@ let n = 0;
 const shot = async (page, name) => {
   if (SHOTS) await page.screenshot({ path: join(SHOTS, `${String(++n).padStart(2, "0")}-${name}.png`), fullPage: false });
 };
-const h1 = async (page) => clean(await page.locator("h1").first().innerText());
+/* Updated 2026-12-28: the page a profile was opened from is kept under it, unseen; the title is the one that shows. */
+const h1 = async (page) => clean(await page.locator("h1").filter({ visible: true }).first().innerText());
 const main = async (page) => clean(await page.locator("main").innerText());
 /* Updated in ETHALA 2.0: the phone's tabs are symbols; their words are their
    accessible names. */
@@ -84,6 +85,8 @@ check("OWNER: no dog size anywhere in the results", !/(petits|moyens|grands) chi
 
 await (await frontCard(page, "Amina B.")).getByRole("link", { name: /Voir le profil/ }).click();
 await page.waitForURL(/\/sitters\/amina-b/);
+/* Updated 2026-12-28: the address comes first; the profile is made ready, and then shown. */
+await page.locator("[data-profile-id]:not([data-beside] *)").waitFor();
 await shot(page, "profil-amina");
 /* Updated in the pre-beta: Amina asks for a recent antiparasitic treatment and
    Milo's sheet says nothing about it, so the profile says what is left to

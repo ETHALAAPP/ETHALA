@@ -1,22 +1,13 @@
-import {
-  Suspense, memo, startTransition, useCallback, useContext, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState,
-  type ReactNode, type RefObject,
-} from "react";
+import { memo, startTransition, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { flushSync } from "react-dom";
-import {
-  UNSAFE_LocationContext as LocationContext, UNSAFE_NavigationContext as NavigationContext, UNSAFE_RouteContext as RouteContext, useNavigate, useNavigationType, type Location,
-} from "react-router-dom";
+import { UNSAFE_RouteContext as RouteContext, useNavigate, type Location } from "react-router-dom";
 
-import RouteLoading from "@/components/shared/RouteLoading";
-import { BackSlotContext } from "@/components/shared/top-bar";
 import { whenIdle } from "@/lib/idle";
-import { quietWhile } from "@/lib/still-screen";
 import { RETURN, lastScroll } from "@/lib/view-memory";
-import { DemoContext, useDemo } from "@/state/demo/context";
+import PageFrame, { useInertWhile, type Beside } from "../PageFrame";
 import { restingSearch, slotAddress, type DeckSlot } from "./deck-slots";
 import { handOver } from "./followers";
 import { DECK_PAGES } from "./pages";
-import { PaneContext } from "./pane";
 import { useDeckGesture, type DeckControl } from "./use-deck-gesture";
 import "./deck.css";
 
@@ -54,20 +45,11 @@ function Arrived({ onArrive }: { onArrive: () => void }) {
   return null;
 }
 
-/** A save is shown where it was made; the pages waiting beside hear of it right
-    after, a little at a time, and give way to whatever the finger does. The
-    page on screen always has the state as it is. */
-function PaneState({ waiting, children }: { waiting: boolean; children: ReactNode }) {
-  const live = useDemo();
-  const told = useDeferredValue(live);
-  return <DemoContext.Provider value={waiting ? told : live}>{children}</DemoContext.Provider>;
-}
-
 type PaneProps = {
   slot: DeckSlot;
   location: Location;
-  /** Null for the page on screen; else which side it waits on. */
-  beside: "before" | "after" | null;
+  /** Null for the page on screen; else where it waits. */
+  beside: Beside | null;
   backSlot: HTMLElement | null;
 };
 
@@ -79,24 +61,6 @@ const Pane = memo(function Pane({ slot, location, beside, backSlot }: PaneProps)
   const box = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const waiting = beside !== null;
-  const navigation = useContext(NavigationContext);
-  /* What everything in the page listens to. Landing gives it the router's own
-     entry, which is the same address under another key: the page is already
-     drawn for it, so what listens is told right after, a little at a time,
-     and not in the frame the page lands in. Waiting, it hears of nothing. */
-  const type = useNavigationType();
-  const heard = useRef(type);
-  if (!waiting) heard.current = type;
-  const navigationType = heard.current;
-  const asked = useMemo(() => ({ location, navigationType }), [location, navigationType]);
-  const told = useDeferredValue(asked);
-  const place = told.location.pathname === location.pathname && told.location.search === location.search && told.location.hash === location.hash ? told : asked;
-  /* One navigation for as long as the page lives: landing on it, or leaving
-     it, does not draw every link it holds again. */
-  const turn = useRef(waiting);
-  useLayoutEffect(() => { turn.current = waiting; }, [waiting]);
-  const navigator = useMemo(() => quietWhile(navigation, () => turn.current), [navigation]);
-  const pane = useMemo(() => ({ beside: waiting ? slot.key : null }), [waiting, slot.key]);
 
   /* Waiting, it stands where it was left — and where it will be read. Left by
      the finger, it is there already: it is in the box it was moved in, and
@@ -111,18 +75,7 @@ const Pane = memo(function Pane({ slot, location, beside, backSlot }: PaneProps)
   useLayoutEffect(stand, [stand]);
   useLayoutEffect(() => { read.current = waiting ? null : address; }, [waiting, address]);
 
-  /* `inert` is inherited: said of a page, the browser works out every element
-     it holds again. A page laid out beside is born with it; the one just left
-     is off the screen already, and is told once nothing else is going on. */
-  const laid = useRef(false);
-  useLayoutEffect(() => {
-    const el = box.current!;
-    const first = !laid.current;
-    laid.current = true;
-    if (!waiting) el.inert = false;
-    else if (first) el.inert = true;
-    else return whenIdle(() => { el.inert = true; });
-  }, [waiting]);
+  useInertWhile(beside, box);
 
   /* Laid out beside, or shown by a transition: no entrance of its own, then or later. */
   const [still] = useState(() => waiting || document.documentElement.matches("[data-profile-motion], [data-tab-motion], [data-welcome-motion], [data-space-motion], [data-already-shown]"));
@@ -131,20 +84,10 @@ const Pane = memo(function Pane({ slot, location, beside, backSlot }: PaneProps)
     <div ref={box} className="deck-pane" data-pane={slot.key} data-beside={beside ?? undefined}>
       <div ref={scroller} className="deck-scroll">
         <div className="page-in" style={still ? { animation: "none" } : undefined}>
-          <PaneContext.Provider value={pane}>
-            <NavigationContext.Provider value={navigator}>
-              <LocationContext.Provider value={place}>
-                <BackSlotContext.Provider value={waiting ? null : backSlot}>
-                  <PaneState waiting={waiting}>
-                    <Suspense fallback={<RouteLoading />}>
-                      {page}
-                      <Arrived onArrive={stand} />
-                    </Suspense>
-                  </PaneState>
-                </BackSlotContext.Provider>
-              </LocationContext.Provider>
-            </NavigationContext.Provider>
-          </PaneContext.Provider>
+          <PageFrame id={slot.key} location={location} waiting={waiting} backSlot={backSlot}>
+            {page}
+            <Arrived onArrive={stand} />
+          </PageFrame>
         </div>
       </div>
     </div>
@@ -265,7 +208,7 @@ export default function Deck({ slots, at, location, enabled, rtl, backSlot }: {
               key={slot.key}
               slot={slot}
               location={placeOf(slot)}
-              beside={index === place ? (covered ? "before" : null) : index < place ? "before" : "after"}
+              beside={index === place ? (covered ? "under" : null) : index < place ? "before" : "after"}
               backSlot={backSlot}
             />
           );

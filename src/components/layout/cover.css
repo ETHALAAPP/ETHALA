@@ -10,3 +10,16 @@
   overflow: clip;
   opacity: 0;
 }
+
+/* The page a screen was opened from, of the deck or not: under it, it takes no
+   room and nobody sees it. What changes above is not worked out in it, and its
+   cards, its map and its place are found as they were. */
+:is(.page-in, .deck-pane)[data-beside="under"] {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  contain: layout style;
+  transform: translate3d(-100%, 0, 0);
+  content-visibility: hidden;
+}

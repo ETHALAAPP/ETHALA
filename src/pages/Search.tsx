@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import OwnerExplore from "@/components/explore/OwnerExplore";
+import { PageHead } from "@/components/layout/deck/pane";
 import BackButton from "@/components/shared/BackButton";
 import { activeCriteriaCount, parseCriteria } from "@/data/criteria";
 
@@ -36,12 +36,12 @@ export default function Search() {
 
   return (
     <div>
-      <Helmet>
+      <PageHead>
         <title>
           {t("common.appName")} — {t("nav.search")}
         </title>
         <meta name="description" content={t("search.demo.body")} />
-      </Helmet>
+      </PageHead>
 
       {/* Back returns to the step or the home it came from, and to Accueil
           from a shared link. */}

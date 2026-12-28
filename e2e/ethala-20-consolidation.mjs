@@ -9,7 +9,9 @@
      shown empty, and draws nothing when nobody sees it;
    - a sheet that opens has the browser work out its own style, never that of
      the page under it;
-   - a screen that is left gives the focus up before it goes. */
+   - a screen that is left gives the focus up before it goes;
+   - a page kept under a screen is left alone: nothing of it is measured, or
+     worked out again, until it is back. */
 import { record } from "./bench/trace.mjs";
 import { ACCOUNT, BASE, check, done, fingerOn, open, publishedSitter, seedState } from "./lib.mjs";
 
@@ -282,6 +284,60 @@ const parts = {
     check("The browser's Back works out no more than the button", back.inside && back.most <= button.most + 20, `${back.most} elements, ${button.most} by the button`);
     check("And the card has the focus again", back.focus, JSON.stringify(back));
     await context.close();
+  },
+
+  /* (Added 2026-12-28.) The page under a profile. Its map listened to the
+     pointer wherever it went, and measured itself at every move: each time, the
+     hidden page was laid out again. */
+  "covered": async () => {
+    for (const [name, how] of [["on a computer", WIDE], ["on a phone", PHONE]]) {
+      const { page, context } = await open({ ...how, state: owner });
+      await page.goto(BASE + "/?view=explore");
+      const list = page.locator(".sitter-list:not([data-beside] *)");
+      await list.locator("> [data-current] .sitter-actions a").first().waitFor();
+      if (how === PHONE) {
+        await page.locator("[role=group] > button", { hasText: "Carte" }).filter({ visible: true }).click();
+        await page.locator(".map-pin").first().waitFor({ state: "attached" });
+        await page.waitForTimeout(900);
+        await page.locator("[role=group] > button", { hasText: "Liste" }).filter({ visible: true }).click();
+      } else await page.locator(".map-pin").first().waitFor({ state: "attached" });
+      await page.waitForTimeout(1500);
+      await page.evaluate(() => {
+        window.under = document.querySelector(".sitter-list:not([data-beside] *)").closest(".page-in");
+        window.measured = [];
+        for (const what of ["getBoundingClientRect", "getClientRects"]) {
+          const real = Element.prototype[what];
+          Element.prototype[what] = function () { if (window.under.contains(this) && window.under.closest("[data-beside]")) window.measured.push(`${what} ${this.className}`); return real.call(this); };
+        }
+      });
+      await page.evaluate(() => document.querySelector(".sitter-list:not([data-beside] *) > [data-current] a[href^='/sitters/']:not([data-service])").click());
+      await page.waitForURL(/\/sitters\//);
+      await page.waitForTimeout(1800);
+      const held = await page.evaluate(() => { window.measured.length = 0; return window.under.isConnected && window.under.querySelectorAll("*").length; });
+      if (how === PHONE) for (const y of [420, 470]) await page.touchscreen.tap(20, y);
+      else for (let i = 0; i < 12; i++) await page.mouse.move(400 + 20 * i, 300 + 9 * i);
+      await page.waitForTimeout(300);
+      const measured = await page.evaluate(() => window.measured);
+      check(`Under a profile ${name}, nothing of the page is measured`, held > 300 && measured.length === 0, `${measured.length} of ${held}: ${[...new Set(measured)].slice(0, 3).join(" | ")}`);
+      const root = await context.browser().newBrowserCDPSession();
+      const events = await record(root, page, async () => { await page.evaluate(() => history.back()); await page.waitForTimeout(1500); });
+      const most = Math.max(...events.filter((e) => e.name === "UpdateLayoutTree" && e.ph === "X").map((e) => e.args.elementCount));
+      const kept = await page.evaluate(() => window.under.isConnected && window.under.closest("[data-beside]") === null);
+      check(`And it comes back ${name} without being worked out again`, kept && most < held * 2 / 3 /* the bars come back, and are new */, `${most} elements at most in a pass, of the ${held} it holds`);
+      /* Its map answers as before. */
+      if (how !== PHONE) {
+        const canvas = await page.locator(".maplibregl-canvas").boundingBox(), pin = page.locator(".map-pin [data-pin]:not([aria-hidden])").first();
+        const from = await pin.boundingBox();
+        await page.mouse.move(canvas.x + 200, canvas.y + 300);
+        await page.mouse.down();
+        await page.mouse.move(canvas.x + 260, canvas.y + 300, { steps: 6 });
+        await page.waitForTimeout(200);
+        const to = await pin.boundingBox();
+        await page.mouse.up();
+        check("The map can be dragged again", Math.abs(to.x - from.x - 60) < 8, `${Math.round(to.x - from.x)} px for 60`);
+      }
+      await context.close();
+    }
   },
 
   "maps": async () => {

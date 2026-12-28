@@ -306,9 +306,20 @@ A pet-sitter's profile, a request of the feed: what a card opens (`COVERS`,
 `src/components/layout/Cover.tsx`). `e2e/ethala-20-profile-open.mjs` and
 `e2e/ethala-20-profile-return.mjs` hold what follows.
 
-- **The page it was opened from is kept** on a phone (`Deck.tsx`,
-  `data-covered`), whole and unseen: closing shows it again, it does not make it
-  again. It took the time of making every card, and grew with their number.
+- **The page it was opened from is kept** (`data-beside="under"`), whole and
+  unseen, by the deck when it is one of its pages and by `Layout.tsx` when it is
+  not (a computer, `/search`): closing shows it again, it does not make it again.
+  It took the time of making every card, and grew with their number. It is kept
+  for the way back (Back, `RETURN`): a link to the same page is a new visit. One
+  with a sheet of its own open (`opensOver`) is not kept: the sheet would stand
+  over the screen.
+- **A page that waits hears one thing** (`PageFrame.tsx`, for the deck and for
+  the layout): its own address. It navigates nowhere, says no title, and hears
+  of a save a little later. The browser skips what is under a screen
+  (`content-visibility: hidden`), so it is not told `inert`, which every element
+  would inherit twice.
+- **Nothing measures a page that is skipped**: one measure lays it all out. The
+  map did, at each move of the pointer anywhere (`Rest`, `MapLibreMap.tsx`).
 - **It is made before it moves.** A view transition draws nothing while the next
   screen is made. So the profile is made first, out of sight under a page that is
   still alive (`data-beside="cover"`), a little at a time; the movement only puts
@@ -386,7 +397,6 @@ None of this shows on the screen; `e2e/ethala-20-consolidation.mjs` holds it.
 - **A screen gives the focus up before it goes** (`show`, `ProfileRouter.tsx`):
   taken away with the focus in it, it has the whole page worked out once more.
   The browser's own Back leaves it there.
-
 - **The map holds the pins that are seen** (`seenPins`, `pin-layout.ts`;
   `MapPins.tsx`): those that lead their group inside the frame, the selection,
   and the pin that has the focus. A pin under another is a number, one out of
