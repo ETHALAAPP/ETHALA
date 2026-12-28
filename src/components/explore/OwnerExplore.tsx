@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { Heart, SearchX } from "lucide-react";
+import { useMediaQuery } from "@/hooks/use-mobile";
 
 import sitterPin from "@/assets/illustrations/sitter-pin.webp";
 import { ChipGroup } from "@/components/shared/Chip";
@@ -257,11 +258,12 @@ export default function OwnerExplore({
     : dc.maxPrice !== null ? t("explore.price.upTo", { max: formatDZD(dc.maxPrice, lng) })
     : t("search.filters.anyPrice");
 
-  const before = results.length > 0 && (universal.length > 0 || someUnknown) && (
+  const showShared = useMediaQuery("(min-width: 768px)") && universal.length > 0;
+  const before = results.length > 0 && (showShared || someUnknown) && (
     <>
       {/* What every result has in common, said once — repeated on each
           row it would discriminate nothing (§5.2). */}
-      {universal.length > 0 && results.length > 0 && (
+      {showShared && (
         <p className="mb-3 flex max-w-[70ch] flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
           <span>{t("search.results.allOfThem")}</span>
           {universal.map((reason, i) => (

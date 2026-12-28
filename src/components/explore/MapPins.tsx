@@ -393,7 +393,7 @@ export default function MapPins({ map, config, me }: { map: maplibregl.Map; conf
                   labelClassName="map-pin-words"
                   label={<>
                     <bdi className="text-sm font-semibold">{pin.name}</bdi>
-                    <bdi className="text-caption text-luminous">{pin.place}</bdi>
+                    <bdi className="text-caption text-luminous dark:text-primary-foreground">{pin.place}</bdi>
                   </>}
                 />
                 {shared && <span className="map-pin-count" aria-hidden="true">{members.length}</span>}
