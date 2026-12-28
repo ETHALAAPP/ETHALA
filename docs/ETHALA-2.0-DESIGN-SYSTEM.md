@@ -408,7 +408,11 @@ None of this shows on the screen; `e2e/ethala-20-consolidation.mjs` holds it.
   tied, and all the face holds is worked out each time it becomes a layer.
 - **A screen gives the focus up before it goes** (`show`, `ProfileRouter.tsx`):
   taken away with the focus in it, it has the whole page worked out once more.
-  The browser's own Back leaves it there.
+  The browser's own Back leaves it there; the screen's Back button has it, and
+  goes with the screen.
+- **What a screen prepares is heard where it will stand** (`CoverPlace`,
+  `Cover.tsx`), not by the layout around: the header, its tabs and the deck were
+  drawn again, 73 components, each time a profile was made ready.
 - **The map holds the pins that are seen** (`seenPins`, `pin-layout.ts`;
   `MapPins.tsx`): those that lead their group inside the frame, the selection,
   and the pin that has the focus. A pin under another is a number, one out of

@@ -107,7 +107,7 @@ export default function Header({
           {/* A secondary screen's back control lands here (see `BackButton`):
               the same spot as on a flow step, held in view by the fixed bar.
               `contents`, so an empty slot takes no room on a root screen. */}
-          <span ref={backSlot} className="contents" />
+          <span ref={backSlot} data-back-slot="" className="contents" />
           <Link
             {...homeLink}
             data-desktop-only=""

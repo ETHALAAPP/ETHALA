@@ -60,7 +60,32 @@ const landed = async (page) => {
 const nothingLeft = () => ({ profiles: document.querySelectorAll("[data-profile-id]").length, moves: window.moves, at: location.pathname + location.search, draft: window.draft(),
   card: (() => { const s = window.front()?.querySelector(".sitter-sheet").getBoundingClientRect(); return s && [s.x, s.y, s.width].map(Math.round).join(" "); })() });
 
+/** React says which components each update drew: those already there, and new ones. */
+const drawn = () => {
+  window.drawn = [];
+  const walk = (at, said) => {
+    if ([0, 1, 11, 14, 15].includes(at.tag) && (at.flags & 1)) said[at.alternate ? "again" : "fresh"]++;
+    if (at.child && (!at.alternate || at.child !== at.alternate.child)) for (let c = at.child; c; c = c.sibling) if (!c.alternate || c !== c.alternate) walk(c, said);
+  };
+  window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = { renderers: new Map(), supportsFiber: true, inject: () => 1, onCommitFiberUnmount() {}, onPostCommitFiberRoot() {},
+    onCommitFiberRoot(_, tree) { const said = { again: 0, fresh: 0, cover: Boolean(document.querySelector("[data-beside=cover]")) }; walk(tree.current, said); window.drawn.push(said); } };
+};
+
 const PARTS = {
+  /* Added 2026-12-28: the bars, their tabs and the deck were all drawn again
+     with each profile made ready, though nothing in them changes. */
+  async alone(viewport) {
+    const { page, context } = await open({ state, viewport, lang: "fr", touch: viewport.width < 1024 });
+    await context.addInitScript(drawn);
+    await page.goto(BASE + "/?view=explore");
+    await page.locator(`${HERE} > [data-current]`).waitFor();
+    await page.waitForTimeout(1200);
+    await page.evaluate((HERE) => { window.drawn.length = 0; document.querySelector(`${HERE} > [data-current] a[href^='/sitters/']:not([data-service])`).click(); }, HERE);
+    await landed(page);
+    const made = await page.evaluate(() => window.drawn.find((one) => one.cover && one.fresh > 50));
+    check(`${viewport.width}px: a profile made ready is all that is drawn`, made?.again <= 6, JSON.stringify(made));
+    await context.close();
+  },
   async opens(viewport, lang) {
     const { page, context } = await explorer(viewport, lang), said = `${viewport.width}px ${lang}`;
     const [made, frames] = await page.evaluate(() => { const both = Promise.all([window.whenMade(), window.meanwhile()]); window.card().click(); return both; });

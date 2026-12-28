@@ -16,7 +16,7 @@ import RouteLoading from "@/components/shared/RouteLoading";
 import Header from "./Header";
 import PageFrame, { useInertWhile } from "./PageFrame";
 import WorkspaceNav from "./WorkspaceNav";
-import { Cover, coverAt, useCoverAhead } from "./Cover";
+import { CoverPlace, coverAt } from "./Cover";
 import Deck from "./deck/Deck";
 import { deckSlots, opensOver, slotAt } from "./deck/deck-slots";
 import { isNavigable, workspaceDestinations, type NavContext } from "./workspace-nav";
@@ -174,11 +174,8 @@ export default function Layout() {
   const deck = useRef<Workspace | null>(null);
   deck.current = at >= 0 || (deck.current === workspace && slots.length > 0 && navContext.focus) ? workspace : null;
 
-  /* What a card opens: the screen of this address, or one being made ready
-     under the page still on screen (`Cover`). */
-  const ahead = useCoverAhead();
+  /* What a card opens (`Cover`). */
   const covers = coverAt(pathname) !== null;
-  const cover = covers ? location : ahead;
 
   /* Off the deck — any page on a computer, the results of a search on a phone —
      the same holds: what a card opens covers its page, which waits under it,
@@ -228,7 +225,7 @@ export default function Layout() {
           <Deck key={workspace} slots={slots} at={at} location={location} enabled={!navContext.focus} rtl={i18n.dir() === "rtl"} backSlot={backSlot} />
         )}
         {page && <ShellPage key={`${page.visit} ${page.key}`} page={page} waiting={covers} backSlot={backSlot} />}
-        {cover && <Cover key={cover.pathname} location={cover} waiting={!covers} backSlot={backSlot} />}
+        <CoverPlace location={location} shown={covers} backSlot={backSlot} />
       </main>
       <WorkspaceNav workspace={workspace} context={navContext} />
     </div>

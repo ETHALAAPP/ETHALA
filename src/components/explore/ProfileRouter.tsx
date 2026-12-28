@@ -463,10 +463,11 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
 
     /* A profile taken away with the focus in it has the whole page worked out
        once more, in the middle of its closing: the browser's own Back leaves it
-       there. It is given up first, and the card has it back all the same. */
+       there, the profile's own leaves it on itself, in the bar, and goes too. It
+       is given up first, and the card has it back all the same. */
     const show = (next: { action: Action; location: Location }) => {
       const left = shown.current?.pathname, held = document.activeElement;
-      if (left && left !== next.location.pathname && coverAt(left) && held?.closest("main")) (held as HTMLElement).blur();
+      if (left && left !== next.location.pathname && coverAt(left) && held?.closest("main, [data-back-slot]")) (held as HTMLElement).blur();
       flushSync(() => setRoute(next));
     };
 

@@ -361,10 +361,20 @@ const parts = {
       await page.waitForTimeout(300);
       const measured = await page.evaluate(() => window.measured);
       check(`Under a profile ${name}, nothing of the page is measured`, held > 300 && measured.length === 0, `${measured.length} of ${held}: ${[...new Set(measured)].slice(0, 3).join(" | ")}`);
-      const events = await record(root, page, async () => { await page.evaluate(() => history.back()); await page.waitForTimeout(1500); });
-      const most = Math.max(...events.filter((e) => e.name === "UpdateLayoutTree" && e.ph === "X").map((e) => e.args.elementCount));
-      const kept = await page.evaluate(() => window.under.isConnected && window.under.closest("[data-beside]") === null);
-      check(`And it comes back ${name} without being worked out again`, kept && most < held / 2, `${most} elements at most in a pass, of the ${held} it holds`);
+      /* Closed by its own button, which has the focus and goes with it; then,
+         opened once more, by the browser's Back. */
+      const button = await page.locator("header .expanding-button[data-icon-phone]").first().boundingBox(), at = [button.x + button.width / 2, button.y + button.height / 2];
+      for (const [way, close] of [["its button", () => (how === PHONE ? page.touchscreen.tap(...at) : page.mouse.click(...at))], ["Back", () => page.evaluate(() => history.back())]]) {
+        if (way === "Back") {
+          await page.evaluate(() => document.querySelector(".sitter-list:not([data-beside] *) > [data-current] a[href^='/sitters/']:not([data-service])").click());
+          await page.waitForURL(/\/sitters\//);
+          await page.waitForTimeout(1800);
+        }
+        const events = await record(root, page, async () => { await close(); await page.waitForTimeout(1500); });
+        const most = Math.max(...events.filter((e) => e.name === "UpdateLayoutTree" && e.ph === "X").map((e) => e.args.elementCount));
+        const kept = await page.evaluate(() => window.under.isConnected && window.under.closest("[data-beside]") === null);
+        check(`Closed by ${way}, it comes back ${name} without being worked out again`, kept && most < held / 2, `${most} elements at most in a pass, of the ${held} it holds`);
+      }
       /* Its map answers as before. */
       if (how !== PHONE) {
         const canvas = await page.locator(".maplibregl-canvas").boundingBox(), pin = page.locator(".map-pin [data-pin]:not([aria-hidden])").first();

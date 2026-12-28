@@ -44,7 +44,7 @@ function Made() {
   return null;
 }
 
-export const Cover = memo(function Cover({ location, waiting, backSlot }: { location: Location; waiting: boolean; backSlot: HTMLElement | null }) {
+const Cover = memo(function Cover({ location, waiting, backSlot }: { location: Location; waiting: boolean; backSlot: HTMLElement | null }) {
   /* One address for all its life (its key): the page and the route it reads
      its parameters from are made once. */
   const [{ page, route }] = useState(() => {
@@ -88,4 +88,11 @@ export const Cover = memo(function Cover({ location, waiting, backSlot }: { loca
   );
 });
 
-export const useCoverAhead = () => useContext(CoverContext);
+/** The screen of this address (`shown`), or one being made ready under the page
+    still on screen. It alone hears that one is: asked by `Layout`, the bars and
+    the deck were drawn again for each. */
+export function CoverPlace({ location, shown, backSlot }: { location: Location; shown: boolean; backSlot: HTMLElement | null }) {
+  const ahead = useContext(CoverContext);
+  const cover = shown ? location : ahead;
+  return cover && <Cover key={cover.pathname} location={cover} waiting={!shown} backSlot={backSlot} />;
+}
