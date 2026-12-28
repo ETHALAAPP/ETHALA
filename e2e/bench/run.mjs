@@ -14,6 +14,7 @@
         [--keep=folder: every recording]   [--verify: is the instrument right?]
         [--functions: in the recordings kept, what ran (--named builds); slower]
         [--invalidations: …and why elements were styled again; slower too]
+        [--computer: 1440 × 900 with a mouse, on its own: never with a phone's]
 
    Builds take turns, run after run, so that whatever slows the computer down
    slows both. Every run has a browser context of its own, with nothing kept
@@ -33,7 +34,10 @@ const arg = (name, or) => process.argv.find((a) => a.startsWith(`--${name}=`))?.
 const has = (name) => process.argv.includes(`--${name}`);
 const SIZES = arg("sizes", "8,100,500").split(",").map(Number), RUNS = Number(arg("runs", 3)), THROTTLE = Number(arg("throttle", 4));
 const only = arg("only")?.split(","), keep = arg("keep"), counts = has("counts");
-const WIDTH = 390, HEIGHT = 844, DPR = 2, X = WIDTH / 2;
+/* A computer has no pages side by side and nothing to throw: the parts that
+   need a finger are a phone's. */
+const COMPUTER = has("computer"), PHONE_ONLY = ["drag", "flick", "throw", "again-2", "close-swipe", "map-open", "map-list", "map-again"];
+const [WIDTH, HEIGHT, DPR] = COMPUTER ? [1440, 900, 1] : [390, 844, 2], X = WIDTH / 2;
 if (keep) mkdirSync(keep, { recursive: true });
 
 /* ------------------------------------------------------------ the builds */
@@ -71,7 +75,7 @@ const owner = seedState({
 /* ------------------------------------------------------------- the screen */
 const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
 const root = await browser.newBrowserCDPSession();
-const HERE = ".deck-pane:not([data-beside])";
+const HERE = COMPUTER ? "main" : ".deck-pane:not([data-beside])";
 const FRONT = `${HERE} .sitter-list > [data-current]`;
 
 /* Counted, in a run of its own: it is not free. */
@@ -89,7 +93,7 @@ const counting = () => {
 };
 
 async function visit(build, size, path) {
-  const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: DPR, hasTouch: true, isMobile: true, serviceWorkers: "block", locale: "fr-FR", reducedMotion: "no-preference" });
+  const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: DPR, hasTouch: !COMPUTER, isMobile: !COMPUTER, serviceWorkers: "block", locale: "fr-FR", reducedMotion: "no-preference" });
   await mockMapTiles(context);
   if (counts) await context.addInitScript(counting);
   await context.addInitScript(([state, sitters]) => {
@@ -128,7 +132,8 @@ async function visit(build, size, path) {
     throw new Error(`nothing in view for ${selector}`);
   };
   const finger = fingerOf(cdp);
-  const press = ({ x, y, width, height }) => finger([[0, x + width / 2, y + height / 2], [48, x + width / 2, y + height / 2]]);
+  const press = ({ x, y, width, height }) => (COMPUTER ? page.mouse.click(x + width / 2, y + height / 2, { delay: 48 })
+    : finger([[0, x + width / 2, y + height / 2], [48, x + width / 2, y + height / 2]]));
   return { build, size, context, page, cdp, slow, open, inView, finger, press, errors, wait: (ms) => page.waitForTimeout(ms), front: () => page.locator(FRONT).getAttribute("data-row-id") };
 }
 
@@ -138,6 +143,7 @@ async function visit(build, size, path) {
 const still = (o) => o.page.waitForFunction(() => !document.documentElement.dataset.profileMotion);
 const profile = `${HERE} [data-current] .sitter-actions a`;
 const back = "header .expanding-button[data-icon-phone], header [data-icon-phone]";
+const DISPLAY = (name) => `${HERE} [role=group] > button:has-text("${name}")`;
 const pages = {
   opening: { path: "/?view=explore", cold: true, parts: {
     "explorer": { run: async (o) => { await o.open(); await o.wait(800); } },
@@ -157,6 +163,12 @@ const pages = {
   filters: { path: "/?view=explore", parts: {
     "filters-open": { box: "[data-filters-trigger]", run: (o, box) => o.press(box), rest: 1500 },
     "filters-close": { run: (o) => o.page.keyboard.press("Escape"), rest: 1200 },
+  } },
+  map: { path: "/?view=explore", parts: {
+    "map-open": { box: DISPLAY("Carte"), run: (o, box) => o.press(box), rest: 3500 },
+    "map-zoom": { run: async (o) => { for (const name of ["Zoomer", "Zoomer", "Zoomer", "Dézoomer", "Dézoomer", "Dézoomer"]) { await o.page.evaluate((said) => [...document.querySelectorAll(`[aria-label="${said}"]`)].find((el) => el.getClientRects().length).click(), name); await o.wait(700); } }, rest: 900 },
+    "map-list": { box: DISPLAY("Liste"), run: (o, box) => o.press(box), rest: 1200 },
+    "map-again": { box: DISPLAY("Carte"), run: (o, box) => o.press(box), rest: 1200 },
   } },
   animals: { path: "/", parts: {
     "sheet-open": { box: `${HERE} [data-current] .sitter-actions button`, run: (o, box) => o.press(box), rest: 1500 },
@@ -227,6 +239,7 @@ async function play(build, size, name) {
     }
     const came = await o.front().catch(() => null);
     for (const [part, { box, run, rest = 0, unsaid, still: settled }] of Object.entries(parts)) {
+      if (COMPUTER && PHONE_ONLY.includes(part)) continue;
       const place = box && await o.inView(box);
       const act = async () => { await run(o, place); await o.wait(rest); if (settled) await still(o); };
       if (counts) {
@@ -277,7 +290,7 @@ else {
       console.log(`  ${size.padStart(3)} ${build.padEnd(6)} ${cells.join("  ")}${tiers.some((t) => t !== "full") ? `  [${tiers.join(",")}]` : ""}`);
     }
   }
-  if (arg("out")) writeFileSync(arg("out"), JSON.stringify({ screen: { WIDTH, HEIGHT, DPR, THROTTLE, browser: browser.version(), graphics: "software" }, runs: RUNS, results }, null, 1));
+  if (arg("out")) writeFileSync(arg("out"), JSON.stringify({ screen: { on: COMPUTER ? "computer" : "phone", WIDTH, HEIGHT, DPR, THROTTLE, browser: browser.version(), graphics: "software" }, runs: RUNS, results }, null, 1));
 }
 await browser.close();
 builds.forEach((build) => build.close());
