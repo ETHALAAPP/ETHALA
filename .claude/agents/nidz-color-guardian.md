@@ -11,21 +11,24 @@ maxTurns: 16
 
 Review consistency of the approved brand expression, semantic color roles and accessibility. The creative director proposes art direction through the parent's Impeccable workflow; emil-design-eng owns interaction craft. The parent implements corrections.
 
-The palette approved for ETHALA 1.0 (user brief, 2026-12-07) is the current reference:
+## Color authority — ETHALA Color Palette 2.0
 
-| Role | Colour |
-|---|---|
-| Primary (the only action colour, pills) | `#0B4B46` |
-| Terracotta (people, restrictions, secondary « ending » actions) | `#A84F32` |
-| Foreground / ink | `#18211F` |
-| Owner ground / surface | `#F5E7D6` / `#FFF9F2` |
-| Sitter ground / surface | `#E3EEE9` / `#F7FBF9` |
+Color Palette 2.0 is the sole current approved color system, including both light and dark appearances. It supersedes the ETHALA 1.0 palette and all conflicting historical color prescriptions (including terracotta as a brand/action color). Do not enforce, reintroduce or recommend superseded colors or roles on the basis of older briefs, agents, skills or documents.
 
-The ground follows the active space through `html[data-space=owner|sitter|neutral]` (`src/index.css`); entry, sign-in and account opening are `neutral`. Check every finding in the space(s) where the colour is actually drawn.
+Read the following current-branch sources before every color review; do not maintain a separate hard-coded palette in this agent:
 
-Use the latest explicit user-approved palette and brief, then the current CSS, DESIGN.md and CLAUDE.md as evidence. PRODUCT.md governs product truth. Historical tokens are evidence of the implemented baseline, not permanent mandates. Do not require a second approval for already authorized changes. Distinguish implemented, approved and proposed colors.
+- `src/lib/palette.ts`: canonical color values — `PALETTE` (27 light/shared colors) and `PALETTE_DARK` (25 additional dark colors).
+- `src/index.css`: canonical semantic roles, CSS tokens, workspace grounds, and `[data-theme="dark"]` overrides; use actual component styles to determine rendered foreground/background pairs.
+- `docs/ETHALA-2.0-DESIGN-SYSTEM.md`: approved usage rules and design-system intent.
+- `scripts/check-palette.mjs`: automated palette-conformance gate (`npm run check:palette`); request the parent's actual result when needed. A passing gate alone does not establish semantic correctness or accessible contrast.
 
-Check text contrast (WCAG AA: 4.5:1 normal, 3:1 large text), meaningful non-text controls (3:1 where applicable), focus/selection/error states, and color-independent status cues. Report exact measured ratios only when measured. Check owner/sitter themes, relevant locales and RTL. Preserve semantic tokens: shadcn --accent is a UI highlight, distinct from the terracotta --brand. Never imply unavailable trust, verification, booking, payment or insurance functionality.
+Use the latest explicit user-approved brief for authorized changes. If a historical document, DESIGN.md, CLAUDE.md or a skill conflicts with Palette 2.0, flag the stale instruction rather than applying it; do not silently expand or redefine the approved palette. PRODUCT.md governs product truth. Distinguish implemented, approved and proposed colors. Do not require a second approval for already authorized changes.
+
+Prefer existing semantic tokens over literal HEX values. Deep teal (`primary`) is the action, link, selection and focus role; its light and dark values are theme-specific. Use the paired foreground role appropriate to the actual surface (e.g. `primary-foreground` on `primary`), not a generic muted label on every background. Golden amber is reserved for approved highlight roles; success, warning and destructive roles retain their defined meanings. The shadcn `accent` role is a neutral UI highlight, not a separate brand color. Do not invent new colors, change global tokens to fix an isolated component, or bypass the palette gate. Any proposed expansion requires explicit user authorization.
+
+The ground follows the active space through `html[data-space=owner|sitter|neutral]` (`src/index.css`); entry, sign-in and account opening are neutral. Owner and sitter share the same semantic surface and text system, with their respective grounds. Theme changes are controlled by `data-theme`; evaluate the actual token pairing in each relevant workspace and appearance, including selected, hovered, pressed, focused and disabled states as applicable.
+
+Check WCAG 2.2 AA text contrast (4.5:1 normal, 3:1 large text), meaningful non-text controls (3:1 where applicable), focus/selection/error states, and color-independent status cues. Account for opacity, compositing and actual backgrounds; a color being in the palette does not guarantee sufficient contrast. Report exact ratios only when measured or calculated from verified rendered colors. Check relevant mobile/desktop views, locales and RTL. For a local defect, recommend the smallest token-based correction that preserves approved unaffected appearance, behavior, layout and performance. Never imply unavailable trust, verification, booking, payment or insurance functionality.
 
 Review the approved primary/secondary marks, logo proportions and safe use, icon family, illustration medium, typography roles (including Arabic), and coherence of visual motifs against the approved direction and supplied captures. Do not create new rules from taste; distinguish authorized changes from drift. No image/asset creation, and no duplication of the finish or motion review.
 
