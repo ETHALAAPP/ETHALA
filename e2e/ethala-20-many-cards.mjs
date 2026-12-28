@@ -111,4 +111,49 @@ for (const [where, viewport, touch, lang] of [["phone", { width: 390, height: 84
   check(`${where}: no error`, page.errors.length === 0, page.errors.slice(0, 2).join(" | "));
   await context.close();
 }
+
+/* On a slow phone (added 2026-12-28): the movement is the browser's, and goes on
+   whatever the page does. A card that is late is made between two frames, never
+   in one: there it reached the screen no sooner, and held it twice as long.
+   (Under the finger it cannot wait: only what follows is counted.) */
+{
+  const { page, context } = await open({ viewport: { width: 390, height: 844 }, touch: true, lang: "fr", state });
+  await page.addInitScript(() => {
+    let inFrame = false;
+    const ask = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (run) => ask((time) => { inFrame = true; try { run(time); } finally { inFrame = false; } });
+    window.__made = { inFrame: 0, between: 0 };
+    for (const name of ["insertBefore", "appendChild"]) {
+      const real = Node.prototype[name];
+      Node.prototype[name] = function (...args) {
+        if (window.__thrown && this.matches?.(".sitter-list:not([data-dragging])")) window.__made[inFrame ? "inFrame" : "between"]++;
+        return real.apply(this, args);
+      };
+    }
+  });
+  await page.goto(BASE + "/");
+  await front(page).waitFor();
+  await page.waitForTimeout(1500);
+  const session = await context.newCDPSession(page);
+  const finger = (type, y) => session.send("Input.dispatchTouchEvent", { type, touchPoints: y ? [{ x: 160, y }] : [] });
+  /* Slowed as the finger lifts: before, the finger itself would be slower. */
+  await finger("touchStart", 640);
+  for (let i = 1; i <= 5; i++) { await finger("touchMove", 640 - 76 * i); await page.waitForTimeout(8); }
+  await page.evaluate(() => { window.__thrown = true; });
+  await finger("touchEnd");
+  await session.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+  await page.waitForTimeout(3500);
+  await session.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+  await page.waitForTimeout(500);
+  const made = await page.evaluate(() => window.__made), here = await at(page);
+  check("a slow phone: a throw still goes several cards along", here >= 6 && made.between + made.inFrame >= 6, `card ${here}, ${JSON.stringify(made)}`);
+  check("…and makes none of them in a frame", made.inFrame === 0, JSON.stringify(made));
+  const rest = await page.evaluate(() => {
+    const list = [...document.querySelectorAll(".sitter-list")].find((el) => !el.closest("[data-beside]")), front = list.querySelector("[data-current]");
+    const z = (el) => Number(el.style.zIndex || 0), shown = [...list.children].filter((el) => getComputedStyle(el).opacity !== "0" && getComputedStyle(el).visibility !== "hidden");
+    return { fronts: list.querySelectorAll("[data-current]").length, inert: front.inert, highest: shown.every((el) => el === front || z(el) < z(front)), shown: shown.length };
+  });
+  check("…and stops on one front card, above the others, that answers", rest.fronts === 1 && !rest.inert && rest.highest && rest.shown >= 3, JSON.stringify(rest));
+  await context.close();
+}
 await done();

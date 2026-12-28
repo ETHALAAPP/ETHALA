@@ -253,17 +253,15 @@ export function useCardStack(
       if (written.away) el.style.visibility = "";
       written.away = false;
     };
-    /** Once the stack is still, what does not show is put away altogether: it
-        keeps nothing on the graphics card for the next finger to drag along.
-        Not before — all that a card holds is styled again for it, and a
-        throw runs past a dozen of them. */
+    /** A card the next swipe does not need is put away altogether: it keeps
+        nothing on the graphics card. All it holds is styled again for it, now
+        and as it comes back: so one at a time, when the page is free, and
+        never those a finger brings in first. */
     const putAway = () => {
-      if (node.matches("[data-moving], [data-dragging]")) return;
-      for (const { el, written } of cards.values()) {
-        if (written.drawn || written.away) continue;
-        el.style.visibility = "hidden";
-        written.away = true;
-      }
+      const card = [...cards.values()].find(({ i, written }) => !written.drawn && !written.away && Math.abs(i - goal) > LAYERS + 1);
+      if (!card) return false;
+      card.el.style.visibility = "hidden";
+      return (card.written.away = true);
     };
 
     /* ------------------------------------------- which cards there are */
@@ -284,9 +282,10 @@ export function useCardStack(
     const ask = (centres: number[], trim = true) => nextCards([...cards.keys()], {
       n, centres, must: passing ? null : sight, keep: shown < 0 ? heavy : [...heavy, shown], trim,
     });
-    /** Before the stack is drawn at `pos`: what shows is there, and while it
-        runs, one card more. Held, it waits for nothing it does not need. */
-    const provide = (pos: number, running: boolean) => {
+    /** Before the stack is drawn at `pos`: what shows is there, and no more is
+        made in a frame. The next ones come between two of them (`supply`,
+        `prepare`). */
+    const provide = (pos: number) => {
       const [from, to] = sight;
       if (passing) {
         const arriving = Math.abs(goal - pos) <= NEAR + LAYERS + 0.5;
@@ -296,15 +295,16 @@ export function useCardStack(
       }
       let missing = false;
       for (let i = from; i <= to && !missing; i++) missing = !cards.has(i);
-      if (missing || running) make(ask([pos, goal]));
+      if (missing) make(ask([pos, goal]));
     };
-    /** The rest of them, one at a time, whenever the page is free. */
+    /** The rest of them, and what they replace, one at a time, whenever the
+        page is free. */
     let preparing: (() => void) | null = null;
     const prepare = () => {
       preparing ??= whenIdle(() => {
         preparing = null;
         if (passing || air || node.matches("[data-dragging]")) return;
-        if (make(ask([goal]))) prepare();
+        if (make(ask([goal])) || putAway()) prepare();
       });
     };
 
@@ -436,7 +436,6 @@ export function useCardStack(
       ready = on;
       node.toggleAttribute("data-ready", on);
       render(drawnAt, 0);
-      putAway();
     };
     const linger = () => {
       window.clearTimeout(lingering);
@@ -459,7 +458,7 @@ export function useCardStack(
       sight = reaches(pos);
       if (held) passing = null;
       drawing = true;
-      provide(pos, energy > 0 && !held);
+      provide(pos);
       drawing = false;
       if (energy && !lifted) lift();
       const seen = inSight(), drawn = new Set(seen.map(({ card }) => card));
@@ -548,9 +547,14 @@ export function useCardStack(
       if (lifted) lift(born);
       if (outgrown()) return layOut();
       if (drawing) return;
-      if (air) return board();
+      /* A card that came late takes its place among the others, and the front
+         if it is the one. */
+      if (air) {
+        board();
+        order(drawnAt);
+        return front(drawnAt, false);
+      }
       if (born.some(({ i }) => i >= sight[0] && i <= sight[1])) render(drawnAt, 0);
-      putAway();
     };
 
     let engine: ReturnType<typeof attachWheelStack> | null = null;
@@ -587,9 +591,9 @@ export function useCardStack(
       follow: pos => {
         drawnAt = pos;
         sight = reaches(pos);
-        /* Changing which card is in front is a frame's work, and so is making
-           one: never both in the same, unless it is the very card. */
-        if (!cards.has(clampIndex(Math.round(pos)))) supply();
+        /* A card that is late is not made here: the movement goes on without
+           this frame, and the next task makes it (`supply`). Made in the frame
+           it reached the screen no sooner, and held it twice as long. */
         board();
         order(pos);
         front(pos, false);
@@ -604,7 +608,6 @@ export function useCardStack(
         passing = null;
         if (outgrown()) layOut();
         if (readies) linger();
-        putAway();
         prepare();
         if (focus) cards.get(index)?.el.querySelector<HTMLButtonElement>("h2 button")?.focus({ preventScroll: true });
       },
@@ -651,7 +654,6 @@ export function useCardStack(
     /* What is said above the cards can take more or less room. */
     for (let el = node.previousElementSibling; el; el = el.previousElementSibling) resize.observe(el);
     measure();
-    putAway();
     adopt.current = adoptCards;
     prepare();
     return () => {

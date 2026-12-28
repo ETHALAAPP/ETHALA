@@ -370,6 +370,12 @@ None of this shows on the screen; `e2e/ethala-20-consolidation.mjs` holds it.
   that is there carries its place and the total for a screen reader
   (`aria-posinset`, `aria-setsize`), and the tallest ones, which lay out the
   whole stack, stay there wherever they are.
+- **A card is made between two frames, never in one** (`supply`, `prepare`,
+  `use-sitter-loop.ts`), but under a finger, which cannot wait. A movement is
+  the browser's: made in the frame, a late card reached the screen no sooner and
+  held it twice as long. One the next swipe does not need is put away
+  (`visibility`) one at a time, when the page is free: never as the stack lands,
+  nor to be brought back as a finger touches it.
 
 **Measuring on a real phone.** Nobody can say from a computer what an iPhone
 draws. `?diagnostic=1` on any address, or Paramètres → test tools, opens a small
