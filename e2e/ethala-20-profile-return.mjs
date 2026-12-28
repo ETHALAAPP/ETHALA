@@ -12,10 +12,15 @@ const sitting = seedState({ account: ACCOUNT, capabilities: { owner: true, sitte
 const HOME = "/?view=explore", SEARCH = "/search?wilaya=alger", FEED = "/sitter/feed?show=all";
 const HERE = ".sitter-list:not([data-beside] *)";
 
+/** Everyone here sees the same pet-sitters. */
+const many = async (context) => {
+  if (process.env.E2E_SITTERS) await context.addInitScript((sitters) => { globalThis.__ETHALA_BENCH__ = { sitters }; }, Number(process.env.E2E_SITTERS));
+};
+
 async function explorer({ viewport, lang, path = HOME, turns = 3 }) {
   const touch = viewport.width < 1024;
   const { page, context } = await open({ state: path === FEED ? sitting : state, viewport, lang, touch });
-  if (process.env.E2E_SITTERS) await context.addInitScript((sitters) => { globalThis.__ETHALA_BENCH__ = { sitters }; }, Number(process.env.E2E_SITTERS));
+  await many(context);
   await page.goto(BASE + path);
   await page.locator(`${HERE} > [data-current]`).waitFor();
   await page.waitForTimeout(900);
@@ -145,6 +150,7 @@ async function under() {
   /* Straight to the profile: the same screen, with nothing under it. (By
      someone else: a second tab here would write their account again.) */
   const { page: alone, context: elsewhere } = await open({ state, viewport: desk, lang: "fr" });
+  await many(elsewhere);
   await alone.goto(BASE + (await page.evaluate(() => location.pathname)));
   await alone.locator("main [data-profile-id]").first().waitFor();
   await alone.waitForTimeout(900);
