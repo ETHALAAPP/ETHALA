@@ -366,17 +366,29 @@ export function useCardStack(
         crew.delete(card);
       }
     };
-    /** The cards a throw comes to, made one after the other as it runs. */
+    /** The cards a throw comes to. */
+    const nextToCome = () => {
+      if (!air) return null;
+      const { course } = air, at = courseAt(course, air.now()).pos, end = course.pos[course.pos.length - 1];
+      const way = Math.sign(end - at);
+      return nextCards([...cards.keys()], {
+        n, centres: [at, end], must: null, route: [at - way / 2, end + way * LAYERS], keep: shown < 0 ? heavy : [...heavy, shown], trim: true,
+      });
+    };
+    /** Only the front card answers. The cards are born inert (`BEHIND`): the one
+        in front stops being so, then the one that was is again. */
+    const answer = () => {
+      const wrong = (card?: Card) => card && card.el.inert === (card.i === shown);
+      const card = [cards.get(shown), ...cards.values()].find(wrong);
+      if (card) card.el.inert = !card.el.inert;
+      return Boolean(card);
+    };
+    /** What a movement has done while it runs, one thing at a time: the cards it
+        comes to, then the one that answers. */
     let coming = 0;
     const supply = () => {
       window.clearTimeout(coming);
-      if (!air) return;
-      const { course } = air, at = courseAt(course, air.now()).pos, end = course.pos[course.pos.length - 1];
-      const way = Math.sign(end - at);
-      const next = nextCards([...cards.keys()], {
-        n, centres: [at, end], must: null, route: [at - way / 2, end + way * LAYERS], keep: shown < 0 ? heavy : [...heavy, shown], trim: true,
-      });
-      if (make(next)) coming = window.setTimeout(supply);
+      if (make(nextToCome()) || answer()) coming = window.setTimeout(supply);
     };
 
     /** The card drawn at place `i`: its own, or the one that stands in. */
@@ -417,15 +429,15 @@ export function useCardStack(
       const index = clampIndex(Math.round(pos)), card = cards.get(index), before = cards.get(shown);
       if (!card || shown === index || held || (shown >= 0 && index !== goal)) return;
       if (before?.el.contains(document.activeElement)) node.focus({ preventScroll: true });
-      /* The cards are born inert (`BEHIND`): only what differs is written. */
-      (shown < 0 ? [...cards.values()] : before ? [before] : []).forEach((other) => {
-        if (other === card) return;
-        if (!other.el.inert) other.el.inert = true;
-        other.el.removeAttribute("data-current");
-      });
-      card.el.inert = false;
+      (shown < 0 ? [...cards.values()] : before ? [before] : []).forEach((other) => other.el.removeAttribute("data-current"));
       card.el.setAttribute("data-current", "");
       shown = index;
+      /* All that a card holds is styled again for it: never in the frame that
+         has a movement to show. */
+      if (air) {
+        window.clearTimeout(coming);
+        coming = window.setTimeout(supply);
+      } else while (answer());
       if (status) status.textContent = `${card.el.querySelector("h2")?.textContent}, ${index + 1} / ${n}`;
     };
 
@@ -606,6 +618,7 @@ export function useCardStack(
       onSettle: (index, focus) => {
         active.current = ids[index];
         passing = null;
+        while (answer());
         if (outgrown()) layOut();
         if (readies) linger();
         prepare();

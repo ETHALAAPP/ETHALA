@@ -260,6 +260,39 @@ const parts = {
     }
   },
 
+  /* (Added 2026-12-28.) As a finger lets go, the first picture of the movement
+     waits for what is worked out with it: the layers that move. Which card
+     answers from then on is every element of two of them, and is told after. */
+  "letting go": async () => {
+    for (const [name, path] of [["The pet-sitters", "/?view=explore"], ["The animals", "/"]]) {
+      const { page, context } = await open({ ...PHONE, state: zoo });
+      await page.goto(BASE + path);
+      const list = page.locator(`${HERE} .sitter-list`);
+      await list.locator("> [data-current]").waitFor();
+      await page.waitForTimeout(1800);
+      const finger = await fingerOn(page);
+      const card = await list.evaluate((el) => el.querySelectorAll("[data-current] *").length);
+      const answering = () => list.evaluate((el) => [...el.children].filter((li) => !li.inert).map((li) => li.dataset.rowId + (li.hasAttribute("data-current") ? "" : " (not the front one)")));
+      const [first] = await answering();
+      const root = await context.browser().newBrowserCDPSession();
+      let soon, late;
+      const events = await record(root, page, async () => {
+        await finger.down(195, 560);
+        await finger.glide(195, { y: 470 });
+        await finger.lift();
+        await page.waitForTimeout(250);
+        soon = await answering();
+        await page.waitForTimeout(900);
+        late = await answering();
+      });
+      const up = events.find((e) => e.name === "EventDispatch" && e.args?.data?.type === "pointerup");
+      const passes = events.filter((e) => e.name === "UpdateLayoutTree" && e.ph === "X" && e.ts > up.ts && e.args.elementCount > 30).sort((a, b) => a.ts - b.ts).map((e) => e.args.elementCount);
+      check(`${name}: letting go works out what moves, not the cards`, passes.length > 0 && passes[0] < card * 2.5, `${passes[0]} elements, ${card} in a card; then ${passes.slice(1).join(", ")}`);
+      check(`${name}: the card that comes answers, alone, while it still moves`, soon.length === 1 && soon[0] !== first && !soon[0].includes(" ") && late.join() === soon.join(), JSON.stringify([first, soon, late]));
+      await context.close();
+    }
+  },
+
   /* (Added 2026-12-28.) The browser's own Back leaves the focus in the profile.
      Taken away with the focus in it, a screen has the whole page worked out
      once more, in the middle of the closing; the button never did that. */
