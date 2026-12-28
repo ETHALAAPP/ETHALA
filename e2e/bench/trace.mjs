@@ -63,10 +63,18 @@ export function read(events, { gaps: sayGaps = false } = {}) {
     }
   }
   shown.sort((a, b) => a - b);
-  /* Nothing moving is not a slow frame: a pause counts only if the compositor
-     itself says that a frame was due in it, and was not shown. */
+  /* Nothing moving is not a slow frame: a pause counts only if a frame was due
+     in it — the compositor says so itself, or a movement was under way as it
+     began (one cut short by the freeze is never reported as dropped). */
   missed.sort((a, b) => a - b);
-  const due = (a, b) => missed.some((t) => t > a && t < b);
+  const under = [], started = new Map();
+  for (const e of events.filter((x) => inside(x) && x.name === "Animation").sort((a, b) => a.ts - b.ts)) {
+    const id = e.id2?.local ?? e.id;
+    if (e.ph === "b") started.set(id, e.ts);
+    else if (e.ph === "e" && started.has(id)) { under.push([started.get(id), e.ts]); started.delete(id); }
+  }
+  started.forEach((start) => under.push([start, to.ts]));
+  const due = (a, b) => missed.some((t) => t > a && t < b) || under.some(([start, end]) => start < a && end > a);
   const pairs = shown.slice(1).map((t, i) => [shown[i], t]);
   const gaps = pairs.filter(([a, b]) => b - a > 1000 && (b - a < 25000 || due(a, b))).map(([a, b]) => (b - a) / 1000).sort((a, b) => a - b);
   /* When each long one was, to see which moment costs. */
@@ -92,6 +100,10 @@ export function read(events, { gaps: sayGaps = false } = {}) {
      next picture on the screen (Event Timing, to the nearest 8 ms). */
   const presses = events.filter((e) => inside(e) && e.name === "EventTiming" && e.args?.data?.interactionId).map((e) => e.args.data.duration);
   const moving = events.filter((e) => inside(e) && e.name === "Animation" && e.ph === "e").map((e) => e.ts);
+  /* A screen giving way to another moves in pictures: the first frame shown
+     once they are there is the one that answers the tap. */
+  const pictured = events.filter((e) => inside(e) && e.name === "Animation" && e.ph === "b" && e.args?.data?.nodeName?.startsWith("::view-transition")).map((e) => e.ts);
+  const begun = pictured.length ? shown.find((t) => t > Math.min(...pictured)) : undefined;
   return {
     frames: shown.length, p50: at(gaps, 0.5), p95: at(gaps, 0.95), worst: gaps.at(-1) ?? 0,
     late: gaps.filter((ms) => ms > 25).length, dropped: missed.length,
@@ -106,6 +118,7 @@ export function read(events, { gaps: sayGaps = false } = {}) {
     latency: Math.max(0, ...presses),
     /* From the start of the recording: the last movement played to its end, and
        the last task that could have been felt. */
+    begins: begun ? (begun - from.ts) / 1000 : 0,
     done: moving.length ? (Math.max(...moving) - from.ts) / 1000 : 0, quiet: long ? (long.ts + long.dur - from.ts) / 1000 : 0,
     input95: at(steps, 0.95),
   };
