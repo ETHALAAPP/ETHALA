@@ -145,6 +145,11 @@ export default function Layout() {
     return isNavigable(destinations) ? deckSlots(workspace, destinations, phone) : [];
   }, [mine, workspace, entered, sitterSpace, phone]);
   const at = slotAt(slots, location, state);
+  /* A screen opened from a page of the bar covers it: the deck stays under a
+     profile or a request, as it was, for the way back. Reached any other way
+     (a shared link, a conversation) there is nothing under it to keep. */
+  const deck = useRef<Workspace | null>(null);
+  deck.current = at >= 0 || (deck.current === workspace && slots.length > 0 && navContext.focus) ? workspace : null;
 
   if (bare) {
     return (
@@ -171,9 +176,10 @@ export default function Layout() {
             screen's code loads — only the page area waits. Keyed on the path
             so each arrival plays the one entrance (`page-in`: 6px rise, 220ms
             ease-out, from an almost-visible first frame). */}
-        {at >= 0 ? (
+        {deck.current && (
           <Deck key={workspace} slots={slots} at={at} location={location} enabled={!navContext.focus} rtl={i18n.dir() === "rtl"} backSlot={backSlot} />
-        ) : (
+        )}
+        {at < 0 && (
         <div key={pageKey} className="page-in" ref={el => {
           if (el && document.documentElement.matches("[data-profile-motion], [data-tab-motion], [data-welcome-motion], [data-space-motion], [data-already-shown]")) el.style.animation = "none";
         }}>

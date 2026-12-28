@@ -753,7 +753,7 @@
      no Compte door — the lockup and the space's signature are desktop-only)
      takes no room at all; the page starts at the top edge. */
   @media (max-width: 767.98px) {
-    .workspace-shell:not(:has(> header :is(a, button):not(nav *, [data-desktop-only], [data-desktop-only] *))) {
+    .workspace-shell:not(:has(> header :is(a, button):not(nav *, [data-desktop-only], [data-desktop-only] *))), .deck[data-covered] {
       --header-height: max(.25rem, env(safe-area-inset-top, 0px));
     }
     .workspace-shell:not(:has(> header :is(a, button):not(nav *, [data-desktop-only], [data-desktop-only] *))) > header {
@@ -764,7 +764,7 @@
      The bar sits as low as the screen allows — on the safe area's edge, or
      8px above the bottom where there is none — and is 60px tall. */
   @media (max-width: 767.98px) {
-    .has-workspace-nav { --nav-space: calc(4.25rem + max(.5rem, env(safe-area-inset-bottom))); }
+    .has-workspace-nav, .deck[data-covered] { --nav-space: calc(4.25rem + max(.5rem, env(safe-area-inset-bottom))); }
     html:has(.has-workspace-nav) { scroll-padding-bottom: calc(4.75rem + max(.5rem, env(safe-area-inset-bottom))); }
   }
   /* ETHALA 1.6: the phone's navigation is its floating pill and nothing
@@ -774,7 +774,7 @@
 
   /* Held sideways the pill is thinner: 52px, its tabs still 44. */
   @media (max-height: 479.98px) and (max-width: 767.98px) {
-    .has-workspace-nav { --nav-space: calc(3.5rem + max(.25rem, env(safe-area-inset-bottom))); }
+    .has-workspace-nav, .deck[data-covered] { --nav-space: calc(3.5rem + max(.25rem, env(safe-area-inset-bottom))); }
     .workspace-bar { --nav-inset: .25rem; bottom: max(.25rem, env(safe-area-inset-bottom)); }
     .workspace-bar > ul { padding: .25rem; }
     .workspace-bar a { min-height: 2.75rem; }

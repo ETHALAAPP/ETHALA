@@ -36,6 +36,11 @@ import "./deck.css";
  *
  * Links, tabs, Back and Forward are untouched: they change the address, the
  * router plays its own transition, and the deck follows.
+ *
+ * A screen opened over a page — a pet-sitter's profile, a request — COVERS the
+ * deck: the page it was opened from waits like the others, with everything it
+ * holds, and is there again when the screen closes. Nothing is unmounted to
+ * open it, nothing is made again, searched again or measured again to close it.
  */
 
 /** Mounted next to the current page; kept a little further once visited. */
@@ -148,7 +153,7 @@ const Pane = memo(function Pane({ slot, location, beside, backSlot }: PaneProps)
 
 export default function Deck({ slots, at, location, enabled, rtl, backSlot }: {
   slots: DeckSlot[];
-  /** The current page among them. */
+  /** The current page among them, or -1: a screen opened from it covers it. */
   at: number;
   location: Location;
   /** False while something open over the page owns the gesture. */
@@ -163,27 +168,32 @@ export default function Deck({ slots, at, location, enabled, rtl, backSlot }: {
      page was drawn again as one landed. */
   const route = useRef(useContext(RouteContext)).current;
   const root = useRef<HTMLDivElement>(null);
-  const current = slots[at];
+  /* Covered, the page is still the one it was: only, it waits. */
+  const covered = at < 0;
+  const read = useRef("");
+  if (!covered) read.current = slots[at].key;
+  const place = covered ? Math.max(0, slots.findIndex((slot) => slot.key === read.current)) : at;
+  const current = slots[place];
 
   /* The pages laid out. The current one always is. */
   const [laid, setLaid] = useState<string[]>([current.key]);
-  const near = (index: number, distance: number) => Math.abs(index - at) <= distance;
-  const shown = slots.filter((slot, index) => index === at || (near(index, KEPT) && laid.includes(slot.key)));
+  const near = (index: number, distance: number) => Math.abs(index - place) <= distance;
+  const shown = slots.filter((slot, index) => index === place || (near(index, KEPT) && laid.includes(slot.key)));
   const wanted = slots.filter((_, index) => near(index, NEXT)).map((slot) => slot.key);
   const missing = wanted.filter((key) => key !== current.key && !laid.includes(key));
 
   /* What is far now is let go of; it comes back as the memory left it. */
   useEffect(() => {
-    const close = slots.filter((_, index) => Math.abs(index - at) <= KEPT).map((slot) => slot.key);
+    const close = slots.filter((_, index) => Math.abs(index - place) <= KEPT).map((slot) => slot.key);
     setLaid((before) => {
       const kept = before.filter((key) => key !== current.key && close.includes(key));
       return [...kept, current.key];
     });
-  }, [at, current.key, slots]);
+  }, [place, current.key, slots]);
 
   /* One at a time, when nothing else is going on, the way one is likelier to
-     go first. */
-  const next = missing[missing.length - 1];
+     go first. None is asked for under the screen that covers them. */
+  const next = covered ? undefined : missing[missing.length - 1];
   useEffect(() => {
     if (!next) return;
     return whenIdle(() => startTransition(() => setLaid((before) => (before.includes(next) ? before : [...before, next]))));
@@ -194,7 +204,7 @@ export default function Deck({ slots, at, location, enabled, rtl, backSlot }: {
   const places = useRef(new Map<string, Location>());
   const placeOf = (slot: DeckSlot): Location => {
     const kept = places.current.get(slot.key);
-    if (slot === current) {
+    if (slot === current && !covered) {
       places.current.set(slot.key, location);
       return location;
     }
@@ -247,7 +257,7 @@ export default function Deck({ slots, at, location, enabled, rtl, backSlot }: {
 
   return (
     <RouteContext.Provider value={route}>
-      <div ref={root} className="deck">
+      <div ref={root} className="deck" data-covered={covered || undefined}>
         {shown.map((slot) => {
           const index = slots.indexOf(slot);
           return (
@@ -255,7 +265,7 @@ export default function Deck({ slots, at, location, enabled, rtl, backSlot }: {
               key={slot.key}
               slot={slot}
               location={placeOf(slot)}
-              beside={index === at ? null : index < at ? "before" : "after"}
+              beside={index === place ? (covered ? "before" : null) : index < place ? "before" : "after"}
               backSlot={backSlot}
             />
           );

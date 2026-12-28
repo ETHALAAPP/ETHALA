@@ -170,6 +170,46 @@ const parts = {
     await context.close();
   },
 
+  /* Added 2026-12-28. The horizontal is the deck's everywhere on its pages, the
+     empty space under a short one included; on what covers it, it is the
+     browser's again. And the page covered is left alone: nothing it inherits
+     changes (the bar's room, the header's height, what the finger may do), or
+     the browser would style every element it holds again, both ways. */
+  "covered": async () => {
+    const { page, context } = await start("/notifications", { state: { ...owner, conversations: [], requests: [] } });
+    const taken = () => page.evaluate(() => {
+      const main = document.querySelector("main").getBoundingClientRect(), free = [], held = [];
+      for (let y = Math.max(8, main.top + 4); y < innerHeight; y += 24) for (const x of [6, 195, 384]) {
+        const at = document.elementFromPoint(x, y);
+        if (!at?.closest("main")) continue;
+        let el = at, vertical = false;
+        for (; el; el = el.parentElement) { const says = getComputedStyle(el).touchAction; if (says !== "auto" && says !== "manipulation") vertical = true; }
+        (vertical ? held : free).push(`${x},${y}`);
+      }
+      return { free, held };
+    });
+    for (const to of ["/notifications", "/account", "/messages", "/owner/requests"]) {
+      await page.locator(`.workspace-bar a[href^='${to}']`).first().click();
+      await landed(page); await page.waitForTimeout(500);
+      const { free, held } = await taken();
+      check(`the horizontal is the deck's all over ${to}`, free.length === 0 && held.length > 60, `${held.length} held, free: ${free.slice(0, 6).join(" ")}`);
+    }
+    await page.goto(`${BASE}/?view=explore`);
+    await page.locator(`${HERE} .sitter-list > [data-current]`).waitFor();
+    await page.waitForTimeout(900);
+    const inherits = () => page.evaluate(() => {
+      const el = document.querySelector(".deck-pane[data-pane*=explore] .sitter-list"), style = getComputedStyle(el);
+      return ["--nav-space", "--header-height", "--tabs-height"].map((name) => `${name} ${style.getPropertyValue(name).trim()}`).join(" ");
+    });
+    const before = await inherits();
+    await page.locator(`${HERE} .sitter-list > [data-current] a[href^='/sitters/']:not([data-service])`).first().click();
+    await page.locator("article[data-profile-id]").waitFor(); await page.waitForTimeout(900);
+    check("covered, the page inherits what it did", (await inherits()) === before, `${before} → ${await inherits()}`);
+    const { free, held } = await taken();
+    check("on a profile the horizontal is the browser's", held.length === 0 && free.length > 60, `held: ${held.slice(0, 6).join(" ")}`);
+    await context.close();
+  },
+
   "quiet": async () => {
     const still = await start("/?view=explore", { reducedMotion: "reduce" });
     await still.finger.down(330, 420); await still.finger.glide(110, { steps: 6 });

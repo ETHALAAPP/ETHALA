@@ -91,8 +91,22 @@ function profilePair(from: Location, to: Location) {
   return { opening, id, card: `[data-row-id="${key}"] .sitter-sheet`, sheet: `[data-profile-id="${key}"]` };
 }
 
+/** The surfaces of a card and its sheet, as they are at rest. */
+function unmark() {
+  document.querySelectorAll<HTMLElement>("[data-morph]").forEach(el => {
+    delete el.dataset.morph;
+    if (el.matches("[data-profile-id], [data-request-detail]")) {
+      el.style.maxHeight = el.style.marginBottom = el.style.overflow = "";
+      el.style.position = el.style.top = "";
+    }
+  });
+}
+
 // Limit the animated surface to the visible sheet, preserving document height.
 function mark(sheet: HTMLElement, edge: "from" | "to") {
+  /* One surface at a time: the page the card is in is still there, under the
+     screen it opened. */
+  unmark();
   const main = sheet.closest("main")!;
   tell("picture", `--profile-${edge}`, main.getBoundingClientRect().top + "px");
   const { top, height } = sheet.getBoundingClientRect();
@@ -307,13 +321,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
       forget("picture");
       document.querySelectorAll("[data-tab-subnav]").forEach((el) => el.removeAttribute("data-tab-subnav"));
       unmarkBands();
-      document.querySelectorAll<HTMLElement>("[data-morph]").forEach(el => {
-        delete el.dataset.morph;
-        if (el.matches("[data-profile-id], [data-request-detail]")) {
-          el.style.maxHeight = el.style.marginBottom = el.style.overflow = "";
-          el.style.position = el.style.top = "";
-        }
-      });
+      unmark();
     };
 
     /* The screen push (see `sameScreen` and above). Returns false when it does

@@ -1,9 +1,25 @@
 /* THE DECK (Deck.tsx) — the pages of the bar, side by side on a touch screen. */
 
 /* The page scrolls under a vertical finger, and is pinched; the horizontal is
-   the deck's. Read closer, every direction moves around the page again. */
-main:has(> .deck) { touch-action: pan-y pinch-zoom; }
-main:has(> .deck[data-zoomed]) { touch-action: auto; }
+   the deck's. Read closer, every direction moves around the page again.
+   Said by the deck, which fills the page's area, and not by <main>: what a
+   finger may do is inherited, and a profile opened over the deck wants every
+   direction back. Told to <main>, that was every element of the page styled
+   again as the profile opened, and once more as it closed. */
+main:has(> .deck) { display: flex; flex-direction: column; }
+.deck {
+  flex: 1 0 auto;
+  margin-bottom: calc(-1 * var(--nav-space));
+  padding-bottom: var(--nav-space);
+  touch-action: pan-y pinch-zoom;
+}
+.deck[data-zoomed] { touch-action: auto; }
+
+/* Covered by a screen opened from it: it takes no room, and what it inherits
+   stays as it was — the bar is gone and the header has a Back control, for
+   that screen and not for the page under it (`--nav-space` and
+   `--header-height`, index.css). */
+.deck[data-covered] { flex: none; margin: 0; padding: 0; }
 
 /* At rest the current page is the document: none of this applies to it, so
    its own fixed bars and the browser's toolbar behave as on any page.
