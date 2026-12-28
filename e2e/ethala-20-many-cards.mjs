@@ -3,6 +3,7 @@
    them is reached by the same gestures, the whole stack is laid out by its
    tallest card wherever that one is, and its place and the total are said.
    Written before the change, 2026-12-28. */
+import { record } from "./bench/trace.mjs";
 import { ACCOUNT, BASE, check, clean, done, open, seedState } from "./lib.mjs";
 
 const MANY = 60, TALLEST = 41;
@@ -109,6 +110,31 @@ for (const [where, viewport, touch, lang] of [["phone", { width: 390, height: 84
   const end = await layout(page);
   check(`${where}: …with the cards before it behind it`, end.shown >= 3 && end.made < 20, JSON.stringify(end));
   check(`${where}: no error`, page.errors.length === 0, page.errors.slice(0, 2).join(" | "));
+  await context.close();
+}
+
+/* A card that arrives is the only one worked out (added 2026-12-28). A rule of
+   the form « what follows a brother » made the browser go over every element of
+   every card each time one was added or taken away, in the middle of a throw. */
+{
+  const { page, context } = await open({ viewport: { width: 390, height: 844 }, touch: true, lang: "fr", state });
+  await page.goto(BASE + "/");
+  await front(page).waitFor();
+  await page.waitForTimeout(1500);
+  const whole = await page.evaluate(() => [...document.querySelectorAll(".sitter-list")].find((el) => !el.closest("[data-beside]")).querySelectorAll("*").length);
+  const session = await context.newCDPSession(page), root = await context.browser().newBrowserCDPSession();
+  const finger = (type, y) => session.send("Input.dispatchTouchEvent", { type, touchPoints: y ? [{ x: 160, y }] : [] });
+  const events = await record(root, page, async () => {
+    for (let turn = 0; turn < 3; turn++) {
+      await finger("touchStart", 640);
+      for (let i = 1; i <= 5; i++) { await finger("touchMove", 640 - 76 * i); await page.waitForTimeout(8); }
+      await finger("touchEnd");
+      await page.waitForTimeout(1500);
+    }
+  });
+  const passes = events.filter((e) => e.name === "UpdateLayoutTree" && e.ph === "X").map((e) => e.args.elementCount ?? 0);
+  check("a throw brings new cards", (await at(page)) >= 6, `${await at(page)}`);
+  check("…and never has the whole stack worked out again", passes.length > 5 && Math.max(...passes) < whole, `at most ${Math.max(...passes)} elements at once, the stack has ${whole}`);
   await context.close();
 }
 

@@ -376,6 +376,11 @@ None of this shows on the screen; `e2e/ethala-20-consolidation.mjs` holds it.
   held it twice as long. One the next swipe does not need is put away
   (`visibility`) one at a time, when the page is free: never as the stack lands,
   nor to be brought back as a finger touches it.
+- **No rule says « what follows a brother »** without naming it (`~ *`,
+  `~ :not(…)`): each element added or taken away has all its brothers, and all
+  they contain, worked out again. Tailwind writes `space-y-*` and `divide-*` so;
+  `postcss.config.js` makes them « not the first », of the same weight. The
+  first element of such a container never carries `hidden`.
 
 **Measuring on a real phone.** Nobody can say from a computer what an iPhone
 draws. `?diagnostic=1` on any address, or Paramètres → test tools, opens a small
