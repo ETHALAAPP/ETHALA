@@ -9,6 +9,7 @@ import { clearDraft, saveDraftFields, useDraftField } from "./use-form-draft";
 import { useRequestWhen } from "./use-request-when";
 import { useRequestPets } from "./use-request-pets";
 import { requestPreview, useRequestDelivery } from "./use-request-delivery";
+import { useArrival } from "@/lib/arrival";
 import { EASE_MOVE, MOTION, motionReduced } from "@/lib/motion";
 
 export type BookingStep = 0 | 1 | 2;
@@ -19,6 +20,7 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
   const account = hasSession(state) && state.account?.accountComplete ? state.account : null;
   const navigate = useNavigate();
   const location = useLocation();
+  const arrival = useArrival();
   const resume = useRef(location.state?.resumeBooking);
   const fromDraft = !!location.state?.fromRequestDraft && !location.state?.resumeBooking;
   // On reload the bookmark may be further along than the original history entry.
@@ -133,8 +135,9 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
 
   // A bookmark is written only after an explicit start, never on a profile view.
   useEffect(() => {
-    if (open && !receipt && !own) dispatch({ type: "touchRequestDraft", sitterId: sitter.id, search: savedSearch });
-  }, [open, receipt, own, sitter.id, savedSearch, dispatch]);
+    if (!open || receipt || own) return;
+    return arrival.when(() => dispatch({ type: "touchRequestDraft", sitterId: sitter.id, search: savedSearch }));
+  }, [open, receipt, own, sitter.id, savedSearch, dispatch, arrival]);
 
   function focusPanel() {
     const node = panel.current;
@@ -154,9 +157,11 @@ export function useProfileBooking(sitter: SitterProfile, search: string, own: bo
       panel.current?.querySelector<HTMLElement>("[data-panel-heading]")?.focus({ preventScroll: true });
       return;
     }
-    const frame = requestAnimationFrame(focusPanel);
-    return () => cancelAnimationFrame(frame);
-  }, [open, current, receipt]);
+    return arrival.when(() => {
+      const frame = requestAnimationFrame(focusPanel);
+      return () => cancelAnimationFrame(frame);
+    });
+  }, [open, current, receipt, arrival]);
 
   function start(element: HTMLElement, service?: CareType) {
     if (own) return;

@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { startTransition, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Router } from "react-router-dom";
-import { createBrowserHistory, type Location } from "@remix-run/router";
+import { createBrowserHistory, type Action, type Location } from "@remix-run/router";
+import { CoverContext, coverAt } from "@/components/layout/Cover";
 import { bookingOrigin } from "@/data/booking-animal";
 import { homeViewFrom, isConversationPath, splitPageKey } from "@/data/navigation";
 import { motionReduced } from "@/lib/motion";
@@ -104,13 +105,17 @@ function unmark() {
 
 // Limit the animated surface to the visible sheet, preserving document height.
 function mark(sheet: HTMLElement, edge: "from" | "to") {
+  /* All of it measured, then all of it written: measured in between, the page
+     was worked out once for each. */
+  const from = sheet.closest("main")!.getBoundingClientRect().top;
+  const { top, height } = sheet.getBoundingClientRect();
+  const heading = sheet.querySelector("header")?.offsetHeight ?? 0;
+  const nameBands = markBands();
+  let cropped = false;
   /* One surface at a time: the page the card is in is still there, under the
      screen it opened. */
   unmark();
-  const main = sheet.closest("main")!;
-  tell("picture", `--profile-${edge}`, main.getBoundingClientRect().top + "px");
-  const { top, height } = sheet.getBoundingClientRect();
-  let cropped = false;
+  tell("picture", `--profile-${edge}`, from + "px");
   if (sheet.matches("[data-profile-id], [data-request-detail]") && height > innerHeight) {
     const offset = Math.min(Math.max(0, -top), height - innerHeight);
     sheet.style.maxHeight = innerHeight + "px";
@@ -120,10 +125,10 @@ function mark(sheet: HTMLElement, edge: "from" | "to") {
       sheet.style.position = "relative";
       sheet.style.top = offset + "px";
       sheet.scrollTop = offset;
-      cropped = offset > (sheet.querySelector("header")?.offsetHeight ?? 0);
+      cropped = offset > heading;
     }
   }
-  markBands();
+  nameBands();
   sheet.dataset.morph = sheet.matches(".sitter-rate, .booking-scroll") ? "rate" : cropped ? "scrolled" : "";
 }
 
@@ -190,6 +195,9 @@ function markTab(edge: "from" | "to") {
    `data-screen-motion`). Journey and entry screens push too, from one step
    to the next, their back/progress bar and action bar staying put. Only a
    shell page without a views bar keeps its own entrance (`page-in`). */
+
+/** How a page is acted on, and a card moved from under a finger. */
+const LEAVING = ["pointerdown", "click", "keydown"] as const;
 
 /** React Router keeps the position of the entry in `history.state.idx`. */
 function historyIdx(): number | null {
@@ -282,7 +290,10 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
     }
     return createBrowserHistory({ v5Compat: true });
   });
-  const [route, setRoute] = useState(() => ({ action: history.action, location: history.location }));
+  /* `cover`: what a card opens, being made under the page still on screen
+     (`Cover`). One state with the screen shown: wherever the person goes, it
+     is gone as they get there, shown or left before that. */
+  const [route, setRoute] = useState<{ action: Action; location: Location; cover?: Location }>(() => ({ action: history.action, location: history.location }));
 
   const shown = useRef<Location | null>(null);
   useLayoutEffect(() => {
@@ -303,6 +314,38 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
     let running: { transition: ViewTransition; id: string; opening: boolean; pending?: boolean; finish?: () => void } | undefined;
     let resolveReady: (() => void) | undefined;
     let carry = () => {};
+
+    /* A profile is made before its movement, not in it: there nothing is drawn,
+       and the whole of it was one freeze. The page stays on screen meanwhile,
+       and alive; the address is already the profile's, so Back, or any other
+       way out, leaves it unmade. */
+    let preparing: { from: Location; drop: () => void } | undefined;
+    const prepare = (from: Location, next: { action: Action; location: Location }, play: () => void) => {
+      let turn = 0;
+      const go = () => {
+        if (preparing !== mine) return;
+        mine.drop();
+        play();
+      };
+      /* In the document. The movement is a task of its own, not the end of the
+         one that put it there; a frame waited for in between would be one more
+         layout and paint of the page, for nothing. */
+      const made = () => { turn = window.setTimeout(go); };
+      /* Its code is late, or the page is not being drawn: open it all the same. */
+      const late = window.setTimeout(go, 800);
+      const mine = {
+        from,
+        drop() {
+          window.clearTimeout(late);
+          window.clearTimeout(turn);
+          document.removeEventListener("profile-route-ready", made);
+          preparing = undefined;
+        },
+      };
+      preparing = mine;
+      document.addEventListener("profile-route-ready", made, { once: true });
+      startTransition(() => setRoute((shown) => ({ ...shown, cover: next.location })));
+    };
     const clear = () => {
       resolveReady?.();
       resolveReady = undefined;
@@ -402,12 +445,21 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
        it never acts on what the new one shows under the pointer. Going back
        may be repeated. */
     let arrived = -Infinity;
-    const guardDoubleClick = (event: MouseEvent) => {
-      if (event.detail < 2 || event.timeStamp - arrived > 500) return;
+    const swallow = (event: Event) => {
       event.preventDefault();
       event.stopPropagation();
     };
+    const guardDoubleClick = (event: MouseEvent) => {
+      if (event.detail >= 2 && event.timeStamp - arrived <= 500) swallow(event);
+    };
     window.addEventListener("click", guardDoubleClick, true);
+    /* A card has been opened: what is pressed on its page while the profile is
+       being made is not for that page any more, and Tab would enter a screen
+       nobody sees yet. The bars still answer. */
+    const guardLeaving = (event: Event) => {
+      if (preparing && ((event as KeyboardEvent).key === "Tab" || (event.target as Element).closest?.("main"))) swallow(event);
+    };
+    LEAVING.forEach((type) => window.addEventListener(type, guardLeaving, true));
 
     /* A swipe from the edge of the screen: Safari has already slid the screen
        behind back in, under the finger. Closing the card again after it would
@@ -417,6 +469,10 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
     window.addEventListener("popstate", hearSwipe);
 
     const listen = history.listen(next => {
+      if (preparing) {
+        previous = preparing.from;
+        preparing.drop();
+      }
       const from = previous;
       rememberScreen(from, window.scrollY);
       /* « Modifier » and a Back control without history go back by a link:
@@ -475,6 +531,13 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
             active.finish = () => flushSync(() => setRoute(next));
             return;
           }
+          /* Turned back before its first picture: the person has not left the
+             screen they are on. There is nothing to play. */
+          active.transition.skipTransition();
+          clear();
+          flushSync(() => setRoute(next));
+          settleScroll();
+          return;
         }
         carry = carryBars(pictures());
         active.transition.skipTransition();
@@ -537,38 +600,47 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
         return;
       }
 
-      root.dataset.profileMotion = pair.opening ? "expand" : "collapse";
-      if ("shared" in pair) root.dataset.profileShared = "animal";
-      if ("rate" in pair) root.dataset.profileRate = "";
-      mark(source, "from");
-      const transition = document.startViewTransition(async () => {
-        if (running?.transition !== transition) return;
-        // Wait for the lazy route to commit and the list to restore its scroll
-        // before the browser takes the second snapshot.
-        const ready = new Promise<void>(resolve => { resolveReady = resolve; });
-        flushSync(() => setRoute(next));
-        carry();
-        if (findOnScreen("main .page-in > [aria-busy=true]")) await ready;
-        if (running?.transition !== transition) return;
-        settleScroll();
-        const target = findOnScreen(pair.opening ? pair.sheet : pair.card);
-        if (!target) return transition.skipTransition();
-        if (target.hasAttribute("data-request-card")) {
-          target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
-        }
-        // The request panel is where the page lands: stand there before the
-        // snapshot, as the booking's own focus will (no jump afterwards).
-        if ("rate" in pair) target.closest(".booking-panel")?.scrollIntoView({ block: "start", behavior: "instant" });
-        mark(target, "to");
-      });
-      running = { transition, id: pair.id, opening: pair.opening };
-      steadyTransition(transition);
-      transition.ready.catch(() => { /* Native transitions may be skipped in hidden tabs. */ });
-      transition.finished.finally(() => {
-        if (running?.transition !== transition) return;
-        running.finish?.();
-        clear();
-      });
+      const play = () => {
+        /* While the profile was made, the page may have been scrolled a little
+           further, and the card may have gone. */
+        if (pair.opening) rememberScreen(from, window.scrollY);
+        const source = findOnScreen(pair.opening ? pair.card : pair.sheet);
+        if (!source) return setRoute(next);
+        mark(source, "from");
+        root.dataset.profileMotion = pair.opening ? "expand" : "collapse";
+        if ("shared" in pair) root.dataset.profileShared = "animal";
+        if ("rate" in pair) root.dataset.profileRate = "";
+        const transition = document.startViewTransition(async () => {
+          if (running?.transition !== transition) return;
+          // Wait for the lazy route to commit and the list to restore its scroll
+          // before the browser takes the second snapshot.
+          const ready = new Promise<void>(resolve => { resolveReady = resolve; });
+          flushSync(() => setRoute(next));
+          carry();
+          if (findOnScreen("main .page-in > [aria-busy=true]")) await ready;
+          if (running?.transition !== transition) return;
+          settleScroll();
+          const target = findOnScreen(pair.opening ? pair.sheet : pair.card);
+          if (!target) return transition.skipTransition();
+          if (target.hasAttribute("data-request-card")) {
+            target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+          }
+          // The request panel is where the page lands: stand there before the
+          // snapshot, as the booking's own focus will (no jump afterwards).
+          if ("rate" in pair) target.closest(".booking-panel")?.scrollIntoView({ block: "start", behavior: "instant" });
+          mark(target, "to");
+        });
+        running = { transition, id: pair.id, opening: pair.opening };
+        steadyTransition(transition);
+        transition.ready.catch(() => { /* Native transitions may be skipped in hidden tabs. */ });
+        transition.finished.finally(() => {
+          if (running?.transition !== transition) return;
+          running.finish?.();
+          clear();
+        });
+      };
+      if (pair.opening && coverAt(next.location.pathname) && inShell()) prepare(from, next, play);
+      else play();
     });
     const ready = () => resolveReady?.();
     document.addEventListener("profile-route-ready", ready);
@@ -578,10 +650,16 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
       document.removeEventListener("profile-route-ready", ready);
       window.removeEventListener("pagehide", remember);
       window.removeEventListener("click", guardDoubleClick, true);
+      LEAVING.forEach((type) => window.removeEventListener(type, guardLeaving, true));
+      preparing?.drop();
       running?.transition.skipTransition();
       clear();
     };
   }, [history]);
 
-  return <Router navigator={history} location={route.location} navigationType={route.action}>{children}</Router>;
+  return (
+    <CoverContext.Provider value={route.cover ?? null}>
+      <Router navigator={history} location={route.location} navigationType={route.action}>{children}</Router>
+    </CoverContext.Provider>
+  );
 }

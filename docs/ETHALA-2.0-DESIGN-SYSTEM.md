@@ -289,6 +289,35 @@ working out the style of the whole page again, not React. What to respect:
   repeated on any other host) and the offline worker keeps each picture the
   first time it is shown (`vite.config.ts`).
 
+### A screen over the page
+
+A pet-sitter's profile, a request of the feed: what a card opens (`COVERS`,
+`src/components/layout/Cover.tsx`). `e2e/ethala-20-profile-open.mjs` and
+`e2e/ethala-20-profile-return.mjs` hold what follows.
+
+- **The page it was opened from is kept** on a phone (`Deck.tsx`,
+  `data-covered`), whole and unseen: closing shows it again, it does not make it
+  again. It took the time of making every card, and grew with their number.
+- **It is made before it moves.** A view transition draws nothing while the next
+  screen is made. So the profile is made first, out of sight under a page that is
+  still alive (`data-beside="cover"`), a little at a time; the movement only puts
+  one in the place of the other. It is one element from the first moment to the
+  last. The router says which (`cover`, one state with the screen shown): going
+  anywhere else drops it.
+- **Nothing inherited changes above a page that is kept or being made.** `inert`,
+  `pointer-events`, `visibility`, `color`, a custom property: every element under
+  it is worked out again, on the way in and on the way back (20 ms each on a
+  profile, processor slowed four times). `opacity`, `position`, `z-index`,
+  `aria-hidden` and a data attribute cost nothing. Presses and Tab are answered
+  by the router (`guardLeaving`), the bars' heights are said in `index.css`.
+- **What a screen does because a person has reached it** (taking the focus,
+  standing at its request, writing a bookmark) goes through `useArrival`
+  (`src/lib/arrival.ts`): a screen left before it is shown has done none of it.
+- **Turned back before its first picture, a movement is not played**: the person
+  never left. After it, the pictures are played backwards.
+- **Measure, then write** (`mark`, `ProfileRouter.tsx`): a measure taken between
+  two changes has the whole page worked out for it.
+
 ### What nobody sees, and what it cost
 
 None of this shows on the screen; `e2e/ethala-20-consolidation.mjs` holds it.

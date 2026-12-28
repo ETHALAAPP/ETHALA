@@ -15,6 +15,7 @@ import { BackSlotContext } from "@/components/shared/top-bar";
 import RouteLoading from "@/components/shared/RouteLoading";
 import Header from "./Header";
 import WorkspaceNav from "./WorkspaceNav";
+import { Cover, coverAt, useCoverAhead } from "./Cover";
 import Deck from "./deck/Deck";
 import { deckSlots, slotAt } from "./deck/deck-slots";
 import { isNavigable, workspaceDestinations, type NavContext } from "./workspace-nav";
@@ -151,6 +152,12 @@ export default function Layout() {
   const deck = useRef<Workspace | null>(null);
   deck.current = at >= 0 || (deck.current === workspace && slots.length > 0 && navContext.focus) ? workspace : null;
 
+  /* What a card opens: the screen of this address, or one being made ready
+     under the page still on screen (`Cover`). */
+  const ahead = useCoverAhead();
+  const covers = coverAt(pathname) !== null;
+  const cover = covers ? location : ahead;
+
   if (bare) {
     return (
       <div key={pageKey} className="page-in">
@@ -179,7 +186,7 @@ export default function Layout() {
         {deck.current && (
           <Deck key={workspace} slots={slots} at={at} location={location} enabled={!navContext.focus} rtl={i18n.dir() === "rtl"} backSlot={backSlot} />
         )}
-        {at < 0 && (
+        {at < 0 && !covers && (
         <div key={pageKey} className="page-in" ref={el => {
           if (el && document.documentElement.matches("[data-profile-motion], [data-tab-motion], [data-welcome-motion], [data-space-motion], [data-already-shown]")) el.style.animation = "none";
         }}>
@@ -191,6 +198,7 @@ export default function Layout() {
           </BackSlotContext.Provider>
         </div>
         )}
+        {cover && <Cover key={cover.pathname} location={cover} waiting={!covers} backSlot={backSlot} />}
       </main>
       <WorkspaceNav workspace={workspace} context={navContext} />
     </div>

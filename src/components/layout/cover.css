@@ -1,0 +1,12 @@
+/* A screen being made ready (Cover.tsx): laid out at its own width, seen by
+   nobody, and in nobody's way. Its place on the screen is all that changes when
+   it lands. Nothing it would inherit is said here: turned off again as it
+   lands, that is every element of it worked out once more. The heights of the
+   bars it lands under are in `index.css`, beside theirs. */
+.page-in[data-beside="cover"] {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  opacity: 0;
+}

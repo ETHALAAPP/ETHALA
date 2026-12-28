@@ -4,6 +4,10 @@
    `E2E_BROWSER=webkit` runs it in Safari's engine. `E2E_ONLY=name` runs one part. */
 import { ACCOUNT, BASE, check, done, isoIn, open, publishedSitter, seedState } from "./lib.mjs";
 
+/* Shown, and no longer moving. (Updated 2026-12-28: a profile is in the page a
+   moment before it is shown, `components/layout/Cover.tsx`.) */
+const standing = () => !document.documentElement.dataset.profileMotion && [...document.querySelectorAll("[data-profile-id], [data-request-detail]")].some((el) => !el.closest("[data-beside]"));
+
 const phone = { width: 390, height: 844 }, desk = { width: 1280, height: 860 };
 const pet = { id: "pet-rex", name: "Rex", age: "3 ans", sex: "male", notes: "", species: "dog", details: { size: "medium" } };
 const request = {
@@ -43,7 +47,7 @@ async function opened({ state, viewport, lang = "fr", at, card, dark, calm }) {
     });
   });
   await page.evaluate((selector) => window.press(selector), card);
-  await page.waitForFunction(() => !document.documentElement.dataset.profileMotion && document.querySelector("[data-profile-id], [data-request-detail]"));
+  await page.waitForFunction(standing);
   await page.waitForTimeout(500);
   return { page, context };
 }
@@ -93,7 +97,7 @@ async function comesBack(name, screen, bars) {
 
   await page.waitForTimeout(400);
   await page.evaluate((selector) => window.press(selector), screen.card);
-  await page.waitForFunction(() => !document.documentElement.dataset.profileMotion && document.querySelector("[data-profile-id], [data-request-detail]"));
+  await page.waitForFunction(standing);
   await page.waitForTimeout(400);
   const read = await heldAt(page, bars, [1, 90, 180, 270, 359]);
   for (const bar of bars) {

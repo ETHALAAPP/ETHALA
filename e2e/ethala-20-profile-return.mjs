@@ -40,9 +40,13 @@ async function explorer({ viewport, lang, turns = 3 }) {
     const start = document.startViewTransition?.bind(document);
     window.moves = 0;
     if (start) document.startViewTransition = (how) => { window.moves++; return start(how); };
-    /** Every frame until `ms` after the movement has ended. */
+    /** Every frame until `ms` after the movement has ended. Called as the way
+        back is taken: the movements are counted from there. (Updated
+        2026-12-28: they were from the press, and a profile is now made before
+        its movement begins, `Cover.tsx`.) */
     window.watch = (ms) => new Promise((ok) => {
       const frames = [], root = document.documentElement, from = performance.now();
+      window.asked = window.moves;
       let still = 0;
       const look = () => {
         const moving = root.matches("[data-profile-motion], [data-screen-motion], [data-tab-motion]") || Boolean(document.getAnimations().some((a) => a.effect?.pseudoElement?.startsWith("::view-transition")));
@@ -65,8 +69,7 @@ async function explorer({ viewport, lang, turns = 3 }) {
 
 const openProfile = (page) => page.evaluate((HERE) => [...document.querySelectorAll(`${HERE} > [data-current] a[href^='/sitters/']:not([data-service])`)][0].click(), HERE);
 const arrived = async (page) => {
-  await page.locator("article[data-profile-id]").waitFor();
-  await page.waitForFunction(() => !document.documentElement.matches("[data-profile-motion]"));
+  await page.waitForFunction(() => document.querySelector("article[data-profile-id]:not([data-beside] *)") && !document.documentElement.matches("[data-profile-motion]"));
   await page.waitForTimeout(1200);
 };
 const control = (page) => page.evaluate(() => [...document.querySelectorAll("header a, header button")].find((el) => el.getClientRects().length && el.closest("header").querySelector("[data-back-slot], .back-slot, a, button") && /retour|رجوع|back/i.test(el.getAttribute("aria-label") ?? el.textContent)).click());
@@ -98,15 +101,14 @@ async function way(name, viewport, lang) {
   const said = `${touch ? "phone" : "desktop"} ${lang}, ${name}`;
   const before = await page.evaluate(() => window.place());
   await openProfile(page);
-  const moves = await page.evaluate(() => window.moves);
   const [frames] = await Promise.all(await WAYS[name](page).then(async (both) => { await page.evaluate(() => { window.started.length = 0; }).catch(() => {}); return both; }));
-  const after = await page.evaluate(() => ({ place: window.place(), kept: window.front() === window.left, moves: window.moves, started: window.started }));
+  const after = await page.evaluate(() => ({ place: window.place(), kept: window.front() === window.left, moves: window.moves - window.asked, started: window.started }));
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check(`${said}: the same card is in front, where it was`, same(before, after.place), same(before, after.place) ? "" : JSON.stringify([before, after.place]).slice(0, 500));
   const off = frames.filter((frame) => !same(frame.place, before));
   check(`${said}: from the first frame on`, frames.length > 20 && off.length === 0, `${off.length} of ${frames.length} ${JSON.stringify(off[0]?.place ?? "").slice(0, 200)}`);
   check(`${said}: nothing flashes or loads again`, frames.every((frame) => frame.seen === 1 && frame.pictures && !frame.loading), JSON.stringify(frames.find((frame) => frame.seen !== 1 || !frame.pictures || frame.loading) ?? "").slice(0, 200));
-  check(`${said}: one movement, and no entrance after it`, after.moves - moves <= 1 && !after.started.some((one) => /page-in|arrival|enter|panel-in/.test(one)), `${after.moves - moves} ${after.started.join(" ")}`);
+  check(`${said}: one movement, and no entrance after it`, after.moves <= 1 && !after.started.some((one) => /page-in|arrival|enter|panel-in/.test(one)), `${after.moves} ${after.started.join(" ")}`);
   if (touch) check(`${said}: the page was kept, not made again`, after.kept);
   check(`${said}: no error`, page.errors.length === 0, page.errors.join(" | ").slice(0, 200));
   await context.close();

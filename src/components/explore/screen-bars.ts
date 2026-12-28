@@ -16,9 +16,13 @@ const BANDS = { views: ".workspace-tabs", tools: ".explore-tools" } as const;
 export function unmarkBands() {
   document.querySelectorAll("[data-band]").forEach((el) => el.removeAttribute("data-band"));
 }
-export function markBands() {
-  unmarkBands();
-  for (const [name, selector] of Object.entries(BANDS)) findOnScreen(`main ${selector}`)?.setAttribute("data-band", name);
+/** Found now; named when what it returns is called. */
+export function markBands(): () => void {
+  const found = Object.entries(BANDS).map(([name, selector]) => [name, findOnScreen(`main ${selector}`)] as const);
+  return () => {
+    unmarkBands();
+    for (const [name, el] of found) el?.setAttribute("data-band", name);
+  };
 }
 
 /** Every bar a change of screen can bring back, and the pictures it is in. */

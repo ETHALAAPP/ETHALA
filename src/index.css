@@ -745,9 +745,12 @@
   /* Navigation 2026: on a phone the secondary bar is the 52px pill with
      its insets; from md it is its own 50px row of
      words under the 60px header. */
-  .workspace-shell { --header-height: 3.25rem; --tabs-height: 4rem; --nav-space: 0px; padding-top: var(--header-height); }
+  .workspace-shell { padding-top: var(--header-height); }
+  /* The same for a screen being made ready under the page it will cover: it
+     lands with a bar above it that holds Back, and none below. */
+  .workspace-shell, [data-beside="cover"] { --header-height: 3.25rem; --tabs-height: 4rem; --nav-space: 0px; }
   @media (min-width: 768px) {
-    .workspace-shell { --header-height: 4rem; --tabs-height: 3.875rem; }
+    .workspace-shell, [data-beside="cover"] { --header-height: 4rem; --tabs-height: 3.875rem; }
   }
   /* Phones: a top bar with nothing to hold (no Back, no sign-in, no bell,
      no Compte door — the lockup and the space's signature are desktop-only)

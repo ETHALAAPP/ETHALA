@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { ScreenMotion } from "@/components/shared/screen-motion";
+import { SitterPostDetail, SitterProfile } from "@/components/layout/Cover";
 import Layout from "@/components/layout/Layout";
 import SessionGate from "@/components/layout/SessionGate";
 import SpaceTheme from "@/components/layout/SpaceTheme";
@@ -33,7 +34,6 @@ const FormerProposal = former("FormerProposal");
 const FormerRequest = former("FormerRequest");
 const FormerSitter = former("FormerSitter");
 const Search = screen(() => import("@/pages/Search"));
-const SitterProfile = screen(() => import("@/pages/SitterProfile"));
 const Policies = screen(() => import("@/pages/Policies"));
 const Help = screen(() => import("@/pages/Help"));
 const Settings = screen(() => import("@/pages/Settings"));
@@ -46,7 +46,6 @@ const RegisterStepScreen = registerScreen("RegisterStepScreen");
 const Login = registerScreen("Login");
 const NeedCare = screen(() => import("@/pages/owner/need/NeedCare"));
 const OwnerPostDetail = screen(() => import("@/pages/owner/OwnerPostDetail"));
-const SitterPostDetail = screen(() => import("@/pages/sitter/SitterPostDetail"));
 const Auth = screen(() => import("@/pages/Auth"));
 const OwnerAccount = screen(() => import("@/pages/owner/OwnerAccount"));
 const OwnerRequestDetail = screen(() => import("@/pages/owner/OwnerRequestDetail"));
@@ -227,12 +226,14 @@ const App = () => {
               <Route path="/owner/pets" element={<Navigate to="/" replace />} />
               <Route path="/pets" element={<Navigate to="/" replace />} />
               <Route path="/search" element={<Search />} />
-              <Route path="/sitters/:id" element={<SitterProfile />} />
+              {/* What a card opens is drawn by the shell itself (`Cover`): it
+                  is made under the page it will cover. */}
+              <Route path="/sitters/:id" element={null} />
               {/* The legacy registration page promised a verification ETHALA
                   cannot perform. The flow that replaced it starts here. */}
               <Route path="/sitter/register" element={<Navigate to="/sitter/start" replace />} />
               <Route path="/sitter/feed" element={<SitterFeed />} />
-              <Route path="/sitter/posts/:id" element={<SitterPostDetail />} />
+              <Route path="/sitter/posts/:id" element={null} />
               <Route path="/sitter/requests" element={<SitterRequests />} />
               {/* « Mon profil pet-sitter »: one page. Its sections, the steps
                   of the application and the preview keep their addresses, and
