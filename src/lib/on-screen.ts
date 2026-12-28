@@ -6,7 +6,9 @@
  */
 export const BESIDE = "[data-beside]";
 
-export const onScreen = (el: Element): boolean => el.getClientRects().length > 0 && !el.closest(BESIDE);
+/* Asked first where it is: measured, one element of a page kept under a screen
+   has the whole of that page laid out. */
+export const onScreen = (el: Element): boolean => !el.closest(BESIDE) && el.getClientRects().length > 0;
 
 export const allOnScreen = <T extends Element = HTMLElement>(selector: string): T[] =>
   [...document.querySelectorAll<T>(selector)].filter(onScreen);

@@ -108,8 +108,9 @@ html:is([data-profile-motion], [data-tab-motion])::view-transition-new(top-bar):
 html[data-profile-motion]::view-transition-old(top-bar) { opacity: 1; animation: profile-page-out var(--navigation-duration) linear both; mix-blend-mode: plus-lighter; }
 html[data-profile-motion]::view-transition-new(top-bar) { animation: profile-page-in var(--navigation-duration) linear both; mix-blend-mode: plus-lighter; }
 /* The logo stands further in beside the Back button: it moves there and back,
-   one logo, over the header. */
-html[data-profile-motion] .app-header .header-start > a { view-transition-name: top-logo; }
+   one logo, over the header. Named, not « the link in the header »: every link
+   of the app was styled again as a movement began and as it ended. */
+html[data-profile-motion] [data-top-logo] { view-transition-name: top-logo; }
 html[data-profile-motion]::view-transition-group(top-logo) { z-index: 5; }
 html[data-profile-motion]::view-transition-old(top-logo),
 html[data-profile-motion]::view-transition-new(top-logo) { height: 100%; object-fit: none; object-position: left top; }

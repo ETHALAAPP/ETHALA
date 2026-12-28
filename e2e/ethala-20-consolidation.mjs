@@ -343,20 +343,28 @@ const parts = {
           Element.prototype[what] = function () { if (window.under.contains(this) && window.under.closest("[data-beside]")) window.measured.push(`${what} ${this.className}`); return real.call(this); };
         }
       });
+      const root = await context.browser().newBrowserCDPSession();
+      /* What a movement says of itself, as it starts and as it ends. */
+      const said = await record(root, page, async () => { await page.evaluate(() => { document.documentElement.dataset.profileMotion = "none"; }); await page.waitForTimeout(150); });
+      await page.evaluate(() => { delete document.documentElement.dataset.profileMotion; });
+      const told = Math.max(0, ...said.filter((e) => e.name === "UpdateLayoutTree" && e.ph === "X").map((e) => e.args.elementCount));
+      const links = await page.evaluate(() => document.querySelectorAll("a").length);
+      check(`A movement ${name} is said to what moves, not to every link`, told > 0 && told < links, `${told} elements, ${links} links`);
       await page.evaluate(() => document.querySelector(".sitter-list:not([data-beside] *) > [data-current] a[href^='/sitters/']:not([data-service])").click());
       await page.waitForURL(/\/sitters\//);
       await page.waitForTimeout(1800);
-      const held = await page.evaluate(() => { window.measured.length = 0; return window.under.isConnected && window.under.querySelectorAll("*").length; });
+      const opened = await page.evaluate(() => window.measured.splice(0));
+      check(`Opening a profile ${name} measures nothing of the page it covers`, opened.length === 0, `${opened.length}: ${[...new Set(opened)].slice(0, 3).join(" | ").slice(0, 200)}`);
+      const held = await page.evaluate(() => window.under.isConnected && window.under.querySelectorAll("*").length);
       if (how === PHONE) for (const y of [420, 470]) await page.touchscreen.tap(20, y);
       else for (let i = 0; i < 12; i++) await page.mouse.move(400 + 20 * i, 300 + 9 * i);
       await page.waitForTimeout(300);
       const measured = await page.evaluate(() => window.measured);
       check(`Under a profile ${name}, nothing of the page is measured`, held > 300 && measured.length === 0, `${measured.length} of ${held}: ${[...new Set(measured)].slice(0, 3).join(" | ")}`);
-      const root = await context.browser().newBrowserCDPSession();
       const events = await record(root, page, async () => { await page.evaluate(() => history.back()); await page.waitForTimeout(1500); });
       const most = Math.max(...events.filter((e) => e.name === "UpdateLayoutTree" && e.ph === "X").map((e) => e.args.elementCount));
       const kept = await page.evaluate(() => window.under.isConnected && window.under.closest("[data-beside]") === null);
-      check(`And it comes back ${name} without being worked out again`, kept && most < held * 2 / 3 /* the bars come back, and are new */, `${most} elements at most in a pass, of the ${held} it holds`);
+      check(`And it comes back ${name} without being worked out again`, kept && most < held / 2, `${most} elements at most in a pass, of the ${held} it holds`);
       /* Its map answers as before. */
       if (how !== PHONE) {
         const canvas = await page.locator(".maplibregl-canvas").boundingBox(), pin = page.locator(".map-pin [data-pin]:not([aria-hidden])").first();

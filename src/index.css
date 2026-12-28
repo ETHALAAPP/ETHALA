@@ -1280,7 +1280,7 @@
     .app-header > div { height: 3.25rem; }
     .workspace-shell:has(:is(.deck-pane:not([data-beside]), main > .page-in:not([data-beside])) :is(.workspace-tabs, .explore-tools)) .app-header {
       & > div { grid-template-columns: auto auto minmax(0, 1fr); }
-      & .header-start > a { display: none; }
+      & [data-top-logo] { display: none; }
       & [data-tab-label] { display: none; }
       & nav a { padding-inline: .5rem; }
     }

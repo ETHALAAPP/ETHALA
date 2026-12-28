@@ -111,6 +111,7 @@ export default function Header({
           <Link
             {...homeLink}
             data-desktop-only=""
+            data-top-logo=""
             aria-label={`${t("common.appName")} — ${t("nav.home")}`}
             className="hidden shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring md:flex"
           >

@@ -398,6 +398,12 @@ None of this shows on the screen; `e2e/ethala-20-consolidation.mjs` holds it.
   they contain, worked out again. Tailwind writes `space-y-*` and `divide-*` so;
   `postcss.config.js` makes them « not the first », of the same weight. The
   first element of such a container never carries `hidden`.
+- **A rule that a movement switches on names what it aims at** (`[data-top-logo]`),
+  never a plain tag: « the link in the header », asked of the whole page, had
+  every link of the app worked out again as each movement began and as it ended.
+- **Where an element is comes before how large it is** (`onScreen`,
+  `src/lib/on-screen.ts`): measured, one element of a page kept under a screen
+  has the whole of that page laid out.
 - **Nothing in a card takes a value from its face** with `inherit`: the two are
   tied, and all the face holds is worked out each time it becomes a layer.
 - **A screen gives the focus up before it goes** (`show`, `ProfileRouter.tsx`):
