@@ -8,7 +8,8 @@
    - a map keeps its picture for as long as its box keeps its size, is never
      shown empty, and draws nothing when nobody sees it;
    - a sheet that opens has the browser work out its own style, never that of
-     the page under it. */
+     the page under it;
+   - a screen that is left gives the focus up before it goes. */
 import { record } from "./bench/trace.mjs";
 import { ACCOUNT, BASE, check, done, fingerOn, open, publishedSitter, seedState } from "./lib.mjs";
 
@@ -255,6 +256,32 @@ const parts = {
       check(`${name}: the light follows its corners`, corners.length === 3 && new Set(corners).size === 1, corners.join(" / "));
       await context.close();
     }
+  },
+
+  /* (Added 2026-12-28.) The browser's own Back leaves the focus in the profile.
+     Taken away with the focus in it, a screen has the whole page worked out
+     once more, in the middle of the closing; the button never did that. */
+  "leaving": async () => {
+    const { page, context } = await open({ ...PHONE, state: owner });
+    await page.goto(BASE + "/?view=explore");
+    const card = page.locator(`${HERE} .sitter-list > [data-current] .sitter-actions a`).first();
+    await card.waitFor();
+    await page.waitForTimeout(1500);
+    const root = await context.browser().newBrowserCDPSession();
+    const closing = async (leave) => {
+      await card.tap();
+      await page.waitForURL(/\/sitters\//);
+      await page.waitForTimeout(1500);
+      const inside = await page.evaluate(() => Boolean(document.activeElement.closest("[data-profile-id]")));
+      const events = await record(root, page, async () => { await leave(); await page.waitForTimeout(1500); });
+      const passes = events.filter((e) => e.name === "UpdateLayoutTree" && e.ph === "X").map((e) => e.args.elementCount);
+      return { inside, most: Math.max(...passes), focus: await card.evaluate((el) => el === document.activeElement) };
+    };
+    const button = await closing(() => page.locator("header [data-icon-phone]").filter({ visible: true }).first().tap());
+    const back = await closing(() => page.evaluate(() => history.back()));
+    check("The browser's Back works out no more than the button", back.inside && back.most <= button.most + 20, `${back.most} elements, ${button.most} by the button`);
+    check("And the card has the focus again", back.focus, JSON.stringify(back));
+    await context.close();
   },
 
   "maps": async () => {

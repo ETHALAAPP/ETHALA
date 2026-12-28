@@ -461,6 +461,15 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
     };
     LEAVING.forEach((type) => window.addEventListener(type, guardLeaving, true));
 
+    /* A profile taken away with the focus in it has the whole page worked out
+       once more, in the middle of its closing: the browser's own Back leaves it
+       there. It is given up first, and the card has it back all the same. */
+    const show = (next: { action: Action; location: Location }) => {
+      const left = shown.current?.pathname, held = document.activeElement;
+      if (left && left !== next.location.pathname && coverAt(left) && held?.closest("main")) (held as HTMLElement).blur();
+      flushSync(() => setRoute(next));
+    };
+
     /* A swipe from the edge of the screen: Safari has already slid the screen
        behind back in, under the finger. Closing the card again after it would
        show everything twice. (Heard before the router's own listener.) */
@@ -499,7 +508,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
         running?.transition.skipTransition();
         clear();
         root.dataset.alreadyShown = "";
-        flushSync(() => setRoute(next));
+        show(next);
         settleScroll();
         delete root.dataset.alreadyShown;
         return;
@@ -528,14 +537,14 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
             active.opening = !active.opening;
             animations.forEach(a => a.reverse());
             // Keep the live snapshot's DOM until the reversed timeline ends.
-            active.finish = () => flushSync(() => setRoute(next));
+            active.finish = () => show(next);
             return;
           }
           /* Turned back before its first picture: the person has not left the
              screen they are on. There is nothing to play. */
           active.transition.skipTransition();
           clear();
-          flushSync(() => setRoute(next));
+          show(next);
           settleScroll();
           return;
         }
@@ -551,7 +560,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
         const transition = document.startViewTransition(async () => {
           if (running?.transition !== transition) return;
           const ready = new Promise<void>(resolve => { resolveReady = resolve; });
-          flushSync(() => setRoute(next));
+          show(next);
           carry();
           if (move.kind === "conversation") await routeSettled();
           else if (findOnScreen("main .page-in > [aria-busy=true]")) await ready;
@@ -615,7 +624,7 @@ export default function ProfileRouter({ children }: { children: ReactNode }) {
           // Wait for the lazy route to commit and the list to restore its scroll
           // before the browser takes the second snapshot.
           const ready = new Promise<void>(resolve => { resolveReady = resolve; });
-          flushSync(() => setRoute(next));
+          show(next);
           carry();
           if (findOnScreen("main .page-in > [aria-busy=true]")) await ready;
           if (running?.transition !== transition) return;

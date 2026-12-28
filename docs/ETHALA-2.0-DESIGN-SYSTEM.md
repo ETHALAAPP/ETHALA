@@ -383,6 +383,9 @@ None of this shows on the screen; `e2e/ethala-20-consolidation.mjs` holds it.
   first element of such a container never carries `hidden`.
 - **Nothing in a card takes a value from its face** with `inherit`: the two are
   tied, and all the face holds is worked out each time it becomes a layer.
+- **A screen gives the focus up before it goes** (`show`, `ProfileRouter.tsx`):
+  taken away with the focus in it, it has the whole page worked out once more.
+  The browser's own Back leaves it there.
 
 **Measuring on a real phone.** Nobody can say from a computer what an iPhone
 draws. `?diagnostic=1` on any address, or Paramètres → test tools, opens a small
