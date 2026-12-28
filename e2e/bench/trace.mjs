@@ -95,6 +95,10 @@ export function read(events, { gaps: sayGaps = false } = {}) {
   return {
     frames: shown.length, p50: at(gaps, 0.5), p95: at(gaps, 0.95), worst: gaps.at(-1) ?? 0,
     late: gaps.filter((ms) => ms > 25).length, dropped: missed.length,
+    /* What a freeze costs: the browser asks for no frame while it lasts, so
+       hardly any is « dropped ». These are the ones that never came, at 60 a
+       second, in the pauses where one was due. */
+    lost: gaps.reduce((sum, ms) => sum + Math.max(0, Math.round(ms * 0.06) - 1), 0),
     ...Object.fromEntries(Object.entries(KINDS).map(([kind, names]) => [kind, total(names)])),
     raster: events.filter((e) => inside(e) && e.name === "RasterTask" && e.ph === "X").reduce((sum, e) => sum + e.dur, 0) / 1000,
     busy: lengths.reduce((sum, ms) => sum + ms, 0),

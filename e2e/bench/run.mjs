@@ -264,14 +264,14 @@ else {
         for (const build of builds) await play(build, size, name).catch((error) => console.log(`!! ${build.name} ${size} ${name}: ${String(error).split("\n")[0]}`));
 
   const COLUMNS = counts ? ["elements", "cards", "commits", "renders", "heapMb", "canvases", "webgl", "animations"]
-    : ["ready", "latency", "done", "quiet", "longest", "blocking", "busy", "frames", "dropped", "p50", "p95", "worst", "late", "script", "style", "layout", "paint", "composite", "raster", "elements"];
+    : ["ready", "latency", "done", "quiet", "longest", "blocking", "busy", "frames", "dropped", "lost", "p50", "p95", "worst", "late", "script", "style", "layout", "paint", "composite", "raster", "elements"];
   const round = (value) => (typeof value === "number" ? Math.round(value * 10) / 10 : value);
   for (const [part, sizes] of Object.entries(results)) {
     console.log(`\n${part}`);
     for (const [size, ofBuild] of Object.entries(sizes)) for (const [build, runs] of Object.entries(ofBuild)) {
       const cells = COLUMNS.filter((key) => key in runs[0]).map((key) => {
         const values = runs.map((r) => r[key]);
-        return `${key} ${round(middle(values))}${runs.length > 1 && ["ready", "longest", "blocking", "dropped"].includes(key) ? ` (${values.map(round).join("/")})` : ""}`;
+        return `${key} ${round(middle(values))}${runs.length > 1 && ["ready", "longest", "blocking", "dropped", "lost"].includes(key) ? ` (${values.map(round).join("/")})` : ""}`;
       });
       const tiers = [...new Set(runs.map((r) => r.tier).filter(Boolean))];
       console.log(`  ${size.padStart(3)} ${build.padEnd(6)} ${cells.join("  ")}${tiers.some((t) => t !== "full") ? `  [${tiers.join(",")}]` : ""}`);
