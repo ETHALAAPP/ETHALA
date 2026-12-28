@@ -191,7 +191,6 @@
     --raised-hover: var(--secondary);
     --veil: .22;                        /* the black over a screen under a sheet */
     --veil-light: .14;
-    --veil-gutter: 40%;
     --owner-card: var(--owner-ground);  /* a space's own card: its ground by day */
     --sitter-card: var(--sitter-ground);
     --owner-lit: var(--highlight-soft); /* a space's card under the pointer */
@@ -285,7 +284,6 @@
     --raised-hover: var(--secondary-hover);
     --veil: .56;
     --veil-light: .44;
-    --veil-gutter: 56%;
     --owner-card: var(--art-ground);     /* the same hues a step lighter, or they sink into the night */
     --sitter-card: var(--primary-soft);
     --owner-lit: var(--art-ground);
@@ -800,12 +798,17 @@
      close. The app answers for itself; the veil of a sheet, or the shield of a
      list (`PressShield`), takes the presses meanwhile. */
   #root { pointer-events: auto; }
-  /* That room is the page's own ground: it darkens with the veil beside it. */
+  /* That room is the page's own ground: it darkens with the veil beside it.
+     Neither rule that a sheet turns on may read a token. Measured in Chromium:
+     a rule that comes to <html> or leaves it and reads one has the style of
+     every element of the page worked out again, most of the times; a plain
+     value never has. The ground is therefore already there, as the colour of
+     <html>, which only itself reads: <body> has its own. */
   body { min-height: 100dvh; }
-  html:has([data-scrim]) { transition: background-color var(--motion-panel) linear; }
-  html:has([data-scrim][data-state="open"]) {
-    background-color: color-mix(in srgb, hsl(var(--shadow)) var(--veil-gutter), hsl(var(--background)));
-  }
+  html { color: hsl(var(--background)); transition: none var(--motion-panel) linear; }
+  html:has([data-scrim]) { transition-property: background-color; }
+  html:has([data-scrim][data-state="open"]) { background-color: color-mix(in srgb, black 40%, currentcolor); }
+  html[data-theme="dark"]:has([data-scrim][data-state="open"]) { background-color: color-mix(in srgb, black 56%, currentcolor); }
   /* The page on screen, not one waiting beside it (`layout/deck`). Said as
      where the bar is, never as `:not([data-beside] *)`: that makes a page
      changing place restyle every element it holds. */
@@ -972,10 +975,13 @@
   /* Hung from the sheet's top edge (`seam`, `lib/sheet-drag`), tall enough to
      reach the top of the screen wherever the sheet is. */
   .screen-scrim[data-seam] { top: auto; height: calc(100% + 2.5rem); will-change: transform, opacity; }
+  /* A sheet answers the finger by its own word, which everything in it
+     inherits: Radix takes that from <body> while one is open, then gives it
+     back to the sheet, and each time its whole content was worked out again. */
+  [data-sheet] { will-change: transform; overscroll-behavior: contain; pointer-events: auto; }
   /* THE HANDLE of a sheet that rises from the bottom edge (`ui/sheet`), in
      the sheet's own top padding: it takes no room, and stays while what is
      under it scrolls. */
-  [data-sheet] { will-change: transform; overscroll-behavior: contain; }
   [data-sheet-grip] {
     position: sticky;
     top: calc(-1 * var(--sheet-pad, 1.5rem));

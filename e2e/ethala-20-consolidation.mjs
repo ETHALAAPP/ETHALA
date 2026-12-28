@@ -6,7 +6,10 @@
    - what is saved is shown where it is shown, and nowhere is drawn again;
    - a mouse passing over a card lights it and its pin, and nothing else;
    - a map keeps its picture for as long as its box keeps its size, is never
-     shown empty, and draws nothing when nobody sees it. */
+     shown empty, and draws nothing when nobody sees it;
+   - a sheet that opens has the browser work out its own style, never that of
+     the page under it. */
+import { record } from "./bench/trace.mjs";
 import { ACCOUNT, BASE, check, done, fingerOn, open, publishedSitter, seedState } from "./lib.mjs";
 
 const only = process.env.E2E_ONLY ? new RegExp(process.env.E2E_ONLY) : /./;
@@ -197,6 +200,38 @@ const parts = {
     const changed = await page.evaluate(() => window.changed);
     check("Nothing else of the map was touched", changed.length === 2 && changed.every((name) => name === "data-hot"), changed.join(" "));
     await context.close();
+  },
+
+  /* (Added 2026-12-28.) The browser says how many elements each pass worked
+     out. Opening needs the sheet's own, once; leaving, once at most, since it
+     stops answering the finger. The page under it, never. */
+  "sheets": async () => {
+    for (const [name, path, opener] of [
+      ["The filters", "/?view=explore", "[data-filters-trigger]"],
+      ["An animal's sheet", "/", ".sitter-list > [data-current] .sitter-actions button"],
+    ]) {
+      const { page, context } = await open({ ...PHONE, state: owner });
+      await page.goto(BASE + path);
+      const button = page.locator(`${HERE} ${opener}`).filter({ visible: true }).first();
+      await button.waitFor();
+      await page.waitForTimeout(1500);
+      const root = await context.browser().newBrowserCDPSession();
+      const passes = async (run) => {
+        const events = await record(root, page, async () => { await run(); await page.waitForTimeout(900); });
+        return events.filter((e) => e.name === "UpdateLayoutTree" && e.ph === "X").map((e) => e.args.elementCount);
+      };
+      const opening = await passes(() => button.click());
+      /* What the browser counts in the sheet: a value it all inherits says it. */
+      const sheet = Math.max(...await passes(() => page.evaluate(() => document.querySelector("[data-sheet]").style.setProperty("--counted", "1"))));
+      const all = await page.evaluate(() => document.querySelectorAll("*").length);
+      /* The veil, the locks and the pictures a sheet names come with it. */
+      const whole = (found) => found.filter((count) => count > sheet * 0.8), most = sheet + 150;
+      check(`${name}: opens without the page's style`, sheet > 0 && Math.max(...opening) < most, `${Math.max(...opening)} at once, ${sheet} in the sheet, ${all} in the page`);
+      check(`${name}: its own is worked out once`, whole(opening).length === 1, opening.filter((count) => count > 30).join(", "));
+      const closing = await passes(() => page.keyboard.press("Escape"));
+      check(`${name}: closes without the page's style`, await page.locator("[data-sheet]").count() === 0 && Math.max(...closing) < most && whole(closing).length <= 1, closing.filter((count) => count > 30).join(", "));
+      await context.close();
+    }
   },
 
   "maps": async () => {
