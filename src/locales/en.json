@@ -2733,7 +2733,7 @@
     "overview": {
       "intro": "Track applications and team decisions.",
       "tile": {
-        "submitted": "To review",
+        "submitted": "Submitted",
         "inReview": "Under review",
         "correction": "Corrections requested",
         "approved": "Approved sitters",
@@ -3280,5 +3280,35 @@
       "saved": "File saved.",
       "failed": "The measures could not be passed on. Try the other button."
     }
+  },
+  "ops": {
+    "sidebar": "Toggle sidebar",
+    "process": "To process",
+    "prev": "Previous",
+    "next": "Next",
+    "all": "All",
+    "close": "Close",
+    "summary": "Summary",
+    "identity": "Identity",
+    "documents": "Documents",
+    "checks": "Prerequisites",
+    "profile": "Public profile",
+    "ok": "Compliant",
+    "review": "To review",
+    "block": "Blocking",
+    "wait": "Waiting",
+    "latest": "Latest decision",
+    "blockers": "Approval blockers",
+    "complete": "Completeness",
+    "zoom": "Zoom",
+    "rotate": "Rotate",
+    "reset": "Reset",
+    "submitted": "Submitted",
+    "current": "Current",
+    "compare": "Compare",
+    "photo": "Submitted photo unavailable",
+    "actors": "All actors",
+    "versions": "All versions",
+    "viewAll": "Full list"
   }
 }

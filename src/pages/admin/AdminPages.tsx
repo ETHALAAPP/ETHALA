@@ -1,3 +1,4 @@
+import { Pager } from "./ListControls";
 import SearchField from "@/components/shared/SearchField";
 import NativeSelect from "@/components/shared/NativeSelect";
 import { FluidText } from "@/components/shared/FluidText";
@@ -107,12 +108,12 @@ export function AdminOverview() {
   const { t } = useTranslation();
   const lng = useAppLocale();
   const { state } = useDemo();
-  const rows = rowsOf(state);
+  const rows = useMemo(() => rowsOf(state), [state]);
   const count = (status: string) => rows.filter((r) => matchesStatus(r.app, status)).length;
   const reported = reportedReviews(state).filter((r) => awaitingModeration(state.reviewModeration[r.id]));
   /* The oldest first: a queue is worked from its head. */
-  const queue = (status: "submitted" | "inReview") =>
-    rows.filter((r) => r.app.status === status).sort((a, b) => (a.submittedAt ?? "").localeCompare(b.submittedAt ?? ""));
+  const queue = rows.filter(r => matchesStatus(r.app, "process"))
+    .sort((a, b) => (a.submittedAt ?? "").localeCompare(b.submittedAt ?? "")).slice(0, 5);
 
   /* Counts derived from the applications this browser holds — nothing more.
      No rate, trend or time-to-review: there is no data that could support
@@ -121,7 +122,7 @@ export function AdminOverview() {
     { key: "correction", n: count("correction"), to: `${ADMIN.applications}?status=correction` },
     { key: "approved", n: count("approved"), to: `${ADMIN.applications}?status=approved` },
     { key: "suspended", n: count("suspended"), to: `${ADMIN.applications}?status=suspended` },
-    { key: "reported", n: reported.length, to: `${ADMIN.reviews}#awaiting` },
+
   ];
 
   const decisions = rows
@@ -137,51 +138,32 @@ export function AdminOverview() {
         <h2 id="workload" className="text-title font-semibold text-foreground">
           {t("admin.overview.workload")}
         </h2>
-        <div className="mt-3 grid gap-4 md:grid-cols-2">
-          {(["submitted", "inReview"] as const).map((status) => {
-            const list = queue(status);
-            return (
-              <section key={status} aria-labelledby={`q-${status}`} className="flex flex-col rounded-2xl bg-card px-5 pb-2 pt-5 shadow-card">
-                <h3 id={`q-${status}`} className="flex items-baseline gap-3 text-ui font-semibold text-foreground">
-                  <span className="text-h1 font-semibold leading-none tabular-nums">{list.length}</span>
-                  {t(`admin.overview.tile.${status}`)}
-                </h3>
-                {list.length === 0 ? (
-                  <p className="mb-3 mt-3 text-sm text-muted-foreground">{t("admin.overview.nothingWaiting")}</p>
-                ) : (
-                  <ul className="mt-3 divide-y divide-border border-t border-border">
-                    {list.map((r) => (
-                      <li key={r.app.id}>
-                        <Link
-                          to={`${ADMIN.applications}/${r.app.id}`}
-                          className="group grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 py-2.5 focus-visible:rounded-xl focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
-                        >
-                          <span className="min-w-0">
-                            <span className="block break-words font-medium text-foreground group-hover:underline group-hover:underline-offset-4">
-                              <bdi>{r.name}</bdi>
-                            </span>
-                            <span className="block text-sm text-muted-foreground">
-                              {wilayaName(r.wilaya, lng) ?? "—"}
-                              {r.submittedAt ? ` · ${t("admin.applications.sentOn", { date: formatDate(r.submittedAt.slice(0, 10), lng) })}` : ""}
-                            </span>
-                          </span>
-                          <ChevronForward className="size-4 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            );
-          })}
+        <div className="mt-3 divide-y divide-border overflow-hidden rounded-2xl bg-card shadow-card lg:flex lg:divide-x lg:divide-y-0 rtl:divide-x-reverse">
+          {["submitted", "inReview", "reported"].map(status =>
+            <Link key={status} className="flex min-h-14 flex-1 items-center justify-between gap-4 px-5 py-3 font-medium text-primary hover:bg-primary-soft focus-visible:ring-2 focus-visible:ring-inset"
+              to={status === "reported" ? ADMIN.reviews + "?view=pending" : ADMIN.applications + "?status=" + status}>
+              {t("admin.overview.tile." + status)}
+              <strong className="text-title tabular-nums">{status === "reported" ? reported.length : count(status)}</strong>
+            </Link>)}
         </div>
+        <div className="mt-6 flex items-center justify-between gap-2">
+          <h3 className="font-semibold">{t("admin.nav.applications")}</h3>
+          <Link className="tap-44 text-sm font-medium text-primary underline" to={ADMIN.applications}>{t("ops.viewAll")}</Link>
+        </div>
+        {!queue.length && <p className="text-muted-foreground">{t("admin.overview.nothingWaiting")}</p>}
+        {queue.map(row => <Link key={row.app.id} to={ADMIN.applications + "/" + row.app.id}
+          className="flex min-h-14 flex-wrap items-center gap-2 border-t border-border py-2 text-sm hover:bg-card">
+          <bdi className="me-auto font-semibold">{row.name}</bdi>
+          <span className="text-muted-foreground">{row.submittedAt && formatDate(row.submittedAt.slice(0,10), lng)}</span>
+          <StatusPill app={row.app}/><ChevronForward className="size-4 rtl:-scale-x-100"/>
+        </Link>)}
       </section>
 
       <section aria-labelledby="totals" className="mt-10">
         <h2 id="totals" className="text-title font-semibold text-foreground">
           {t("admin.overview.totals")}
         </h2>
-        <ul className="mt-3 grid grid-cols-2 border-y border-border md:grid-cols-4">
+        <ul className="mt-3 grid grid-cols-2 border-y border-border md:grid-cols-3">
           {totals.map((tile, i) => (
             <li
               key={tile.key}
@@ -240,14 +222,23 @@ export function AdminApplications() {
   const { state } = useDemo();
   const [params, setParams] = useSearchParams();
   const q = params.get("q") ?? "";
-  const status = params.get("status") ?? "";
+  const status = params.get("status") ?? (params.get("view") === "all" ? "" : "process");
+  const sort = params.get("sort") ?? "sent";
+  const asc = (params.get("dir") ?? (status === "process" || status === "submitted" || status === "inReview" ? "asc" : "desc")) === "asc";
   const wilaya = params.get("wilaya") ?? "";
   const service = params.get("service") ?? "";
-  const rows = rowsOf(state);
-  const filtered = Boolean(q || status || wilaya || service);
+  const rows = useMemo(() => rowsOf(state), [state]);
+  const filtered = Boolean(q || status !== "process" || wilaya || service);
 
   const set = (key: string, value: string) => {
     const next = new URLSearchParams(params);
+    if (key !== "page") next.delete("page");
+    if (key === "status") {
+      next.delete("sort");
+      next.delete("dir");
+      next.set("view", value === "process" ? "process" : "all");
+    }
+    if (key === "sort") next.set("dir", sort === value && asc ? "desc" : "asc");
     if (value) next.set(key, value);
     else next.delete(key);
     setParams(next, { replace: true });
@@ -259,6 +250,16 @@ export function AdminApplications() {
     [rows],
   );
   const needle = q.trim().toLowerCase();
+  const valueOf = (r: Row) => {
+    switch (sort) {
+      case "name": return r.name;
+      case "wilaya": return wilayaName(r.wilaya, lng) ?? "";
+      case "services": return r.services.map(s => t("care." + s)).join();
+      case "assessment": return String(Object.keys(r.app.evaluations[latestAttempt(r.app.quiz)?.id ?? ""] ?? {}).length);
+      case "status": return t("admission.status." + (r.app.suspension ? "suspended" : r.app.status));
+      default: return r.submittedAt ?? "";
+    }
+  };
   const shown = rows
     .filter((r) => matchesStatus(r.app, status))
     .filter((r) => !wilaya || r.wilaya === wilaya)
@@ -270,9 +271,11 @@ export function AdminApplications() {
         (r.profile?.publicName ?? "").toLowerCase().includes(needle) ||
         (wilayaName(r.wilaya, lng) ?? "").toLowerCase().includes(needle),
     )
-    .sort((a, b) => (b.submittedAt ?? "").localeCompare(a.submittedAt ?? ""));
+    .sort((a,b) => (asc ? 1 : -1) * valueOf(a).localeCompare(valueOf(b), lng, { numeric: true }));
+  const page = Math.max(0, Math.min(Math.ceil(shown.length / 25) - 1, parseInt(params.get("page") ?? "0") || 0));
 
   const cols = {
+    name: t("admin.applications.colName"),
     wilaya: t("admin.applications.wilaya"),
     services: t("admin.applications.service"),
     assessment: t("admin.applications.colAssessment"),
@@ -281,7 +284,7 @@ export function AdminApplications() {
   };
   /* Below 1280 px the table becomes labelled cards (each cell says what it
      is): with the sidebar, a narrower screen cannot hold seven columns. */
-  const cell = "px-3 py-3.5 align-middle max-xl:col-span-2 max-xl:grid max-xl:grid-cols-[5.5rem_minmax(0,1fr)] sm:max-xl:grid-cols-[7.5rem_minmax(0,1fr)] max-xl:items-baseline max-xl:justify-items-start max-xl:gap-x-2 max-xl:p-0 max-xl:text-sm max-xl:before:text-muted-foreground max-xl:before:content-[attr(data-label)]";
+  const cell = "px-2 py-2 align-middle max-lg:col-span-2 max-lg:flex max-lg:items-baseline max-lg:justify-items-start max-lg:gap-x-2 max-lg:p-0 max-lg:text-sm ";
 
   return (
     <>
@@ -291,7 +294,8 @@ export function AdminApplications() {
         <label>
           <span className="sr-only">{t("admin.applications.status")}</span>
           <NativeSelect variant="soft" data-on="ground" value={status} onChange={(e) => set("status", e.target.value)}>
-            <option value="">{t("admin.applications.allStatuses")}</option>
+            <option value="process">{t("ops.process")}</option>
+            <option value="">{t("ops.all")}</option>
             {[...STATUSES, "suspended"].map((s) => (
               <option key={s} value={s}>
                 {t(`admission.status.${s}`)}
@@ -342,13 +346,13 @@ export function AdminApplications() {
         />
       ) : (
         <div className="mt-2 rounded-2xl bg-card px-4 shadow-card xl:px-2">
-          <table className="w-full border-collapse text-ui max-xl:block">
+          <table className="w-full border-collapse text-ui max-lg:block">
             <caption className="sr-only">{t("admin.nav.applications")}</caption>
-            <thead className="max-xl:hidden">
+            <thead className="max-lg:hidden">
               <tr className="border-b border-border">
-                {[t("admin.applications.colName"), cols.wilaya, cols.services, cols.assessment, cols.status, cols.sent].map((h) => (
-                  <th key={h} scope="col" className="whitespace-nowrap px-3 pb-2.5 pt-4 text-start text-sm font-semibold text-muted-foreground">
-                    {h}
+                {Object.entries(cols).map(([key,h]) => (
+                  <th key={key} scope="col" aria-sort={sort === key ? (asc ? "ascending" : "descending") : undefined} className="sticky top-0 z-10 bg-card px-2 text-start text-sm font-semibold">
+                    <button className="min-h-11 text-start" onClick={() => set("sort", key)}>{h} {sort === key && (asc ? "↑" : "↓")}</button>
                   </th>
                 ))}
                 <th scope="col" className="w-8">
@@ -356,15 +360,15 @@ export function AdminApplications() {
                 </th>
               </tr>
             </thead>
-            <tbody className="max-xl:block">
-              {shown.map((r) => (
+            <tbody className="max-lg:block">
+              {shown.slice(page*25, page*25+25).map((r) => (
                 <tr
                   key={r.app.id}
-                  className="relative border-b border-border last:border-b-0 has-[a:focus-visible]:outline has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-ring max-xl:grid max-xl:grid-cols-[minmax(0,1fr)_auto] max-xl:gap-x-3 max-xl:gap-y-1 max-xl:py-4 xl:[@media(hover:hover)]:hover:bg-secondary/60"
+                  className="relative border-b border-border last:border-b-0 has-[a:focus-visible]:outline has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-ring max-lg:grid max-lg:grid-cols-[minmax(0,1fr)_auto] max-lg:gap-x-3 max-lg:gap-y-1 max-lg:py-2 xl:[@media(hover:hover)]:hover:bg-secondary/60"
                 >
-                  <td className="px-3 py-3.5 align-middle max-xl:col-start-1 max-xl:p-0 xl:min-w-[10rem]">
+                  <td className="px-2 py-2 align-middle max-lg:col-start-1 max-lg:p-0 lg:min-w-[7rem]">
                     <Link
-                      to={`${ADMIN.applications}/${r.app.id}`}
+                      state={{ list: params.toString() }} to={`${ADMIN.applications}/${r.app.id}`}
                       className="block break-words font-semibold text-foreground after:absolute after:inset-0 after:content-[''] hover:underline hover:underline-offset-4 focus-visible:outline-none"
                     >
                       <bdi>{r.name}</bdi>
@@ -376,25 +380,26 @@ export function AdminApplications() {
                   <td data-label={cols.wilaya} className={cell}>
                     <span className="min-w-0 break-words">{wilayaName(r.wilaya, lng) ?? "—"}</span>
                   </td>
-                  <td data-label={cols.services} className={cell}>
+                  <td data-label={cols.services} className={cn(cell,"max-lg:!hidden")}>
                     <span className="min-w-0 break-words">{formatList(r.services.map((s) => t(`care.${s}`)), lng) || "—"}</span>
                   </td>
-                  <td data-label={cols.assessment} className={cell}>
+                  <td data-label={cols.assessment} className={cn(cell,"max-lg:!hidden")}>
                     <AssessmentSummary app={r.app} />
                   </td>
                   <td data-label={cols.status} className={cell}>
                     <StatusPill app={r.app} />
                   </td>
-                  <td data-label={cols.sent} className={cn(cell, "whitespace-nowrap tabular-nums text-muted-foreground max-xl:text-foreground")}>
+                  <td data-label={cols.sent} className={cn(cell, "whitespace-nowrap tabular-nums text-muted-foreground max-lg:text-foreground")}>
                     {r.submittedAt ? formatDate(r.submittedAt.slice(0, 10), lng) : "—"}
                   </td>
-                  <td className="w-8 pe-3 align-middle max-xl:col-start-2 max-xl:row-start-1 max-xl:self-center max-xl:p-0">
+                  <td className="w-8 pe-3 align-middle max-lg:col-start-2 max-lg:row-start-1 max-lg:self-center max-lg:p-0">
                     <ChevronForward className="size-4 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          <Pager total={shown.length} page={page} size={25} change={p => set("page", String(p))}/>
         </div>
       )}
     </>

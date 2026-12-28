@@ -1,13 +1,16 @@
 import { InfoCircle, QuestionmarkBubble } from "@/components/icons/symbols";
 import Disclosure, { FeedbackReveal } from "@/components/shared/Disclosure";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { AlertTriangle, Check, ChevronDown, Circle, X } from "lucide-react";
 import { BackControl } from "@/components/shared/BackButton";
 
-import Specimen from "@/components/admission/Specimen";
+import SidePanel from "@/components/shared/SidePanel";
+import { useMediaQuery } from "@/hooks/use-mobile";
+import { useDeskState } from "./desk";
+import Evidence from "./Evidence";
 import { ChipGroup } from "@/components/shared/Chip";
 import { SaveFeedback } from "@/components/shared/SaveFeedback";
 import SitterProfileView from "@/components/sitter/SitterProfileView";
@@ -21,7 +24,7 @@ import {
   NOTE_MAX,
   answersAllowApproval,
   evaluationProgress,
-  reviewChecks,
+  reviewChecks, photoKey, type CheckId,
   CORRECTION_SECTIONS,
   EMPTY_CHECKLIST,
   JUSTIFICATION_MIN,
@@ -37,13 +40,13 @@ import {
   type Checklist,
   type CorrectionSection,
 } from "@/data/admission";
-import { documentExpired, getSpecimen, slotsFor } from "@/data/identity-specimens";
+import { documentExpired, identityComplete, getSpecimen, slotsFor } from "@/data/identity-specimens";
 import { getAssessmentQuestion } from "@/data/assessment-questions";
-import { QUIZ_LENGTH, type ChoiceAttempt, type OpenAttempt } from "@/data/quiz";
+import { type ChoiceAttempt, type OpenAttempt } from "@/data/quiz";
 import { getQuestion } from "@/data/quiz-bank";
 import { localized } from "@/data/types";
 import type { AppLocale } from "@/i18n";
-import { motionReduced } from "@/lib/motion";
+
 import { cn } from "@/lib/utils";
 import { applicationProfile, findApplication } from "@/data/repository";
 import { useAction } from "@/hooks/use-action";
@@ -81,94 +84,6 @@ import { ADMIN } from "./AdminShell";
 
 type Mode = "approve" | "requestCorrection" | "reject" | null;
 
-/** The dossier's sections, in reading order. `rail` is the decision: on a
-    phone it sits in the flow and the index leads to it; from 1024 px it is a
-    sticky column and needs no entry. */
-type IndexEntry = { id: string; label: string; rail?: boolean };
-
-
-/* ETHALA 1.5 (ADM-R05): a sticky index of the dossier. The current section
-   — the last one whose heading has passed under the index — carries
-   `aria-current`; choosing one scrolls there and moves focus to its heading. */
-function DossierIndex({ entries }: { entries: IndexEntry[] }) {
-  const { t } = useTranslation();
-  const [current, setCurrent] = useState(entries[0]?.id);
-  const list = useRef<HTMLUListElement>(null);
-  const ids = entries.map((e) => e.id).join(" ");
-
-  useEffect(() => {
-    let frame = 0;
-    const measure = () => {
-      frame = 0;
-      const visible = ids
-        .split(" ")
-        .map((id) => document.getElementById(id))
-        .filter((el): el is HTMLElement => Boolean(el && el.getClientRects().length))
-        .filter((el) => document.querySelector(`a[href="#${el.id}"]`)?.getClientRects().length);
-      let next = visible[0]?.id;
-      for (const el of visible) if (el.getBoundingClientRect().top <= 120) next = el.id;
-      /* At the end of the page the last section is current, however short. */
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) next = visible.at(-1)?.id ?? next;
-      setCurrent(next);
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(measure);
-    };
-    measure();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, [ids]);
-
-  /* Keep the current entry in view in the phone's scrolling row. */
-  useLayoutEffect(() => {
-    const ul = list.current;
-    const link = ul?.querySelector<HTMLElement>("[aria-current]");
-    if (!ul || !link || ul.scrollWidth <= ul.clientWidth) return;
-    const u = ul.getBoundingClientRect();
-    const l = link.getBoundingClientRect();
-    if (l.left < u.left + 16 || l.right > u.right - 16) ul.scrollLeft += l.left + l.width / 2 - (u.left + u.width / 2);
-  }, [current]);
-
-  const go = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-    const heading = document.getElementById(id);
-    if (!heading) return;
-    event.preventDefault();
-    heading.scrollIntoView({ behavior: motionReduced() ? "auto" : "smooth", block: "start" });
-    heading.focus({ preventScroll: true });
-    setCurrent(id);
-  };
-
-  return (
-    <nav aria-label={t("admin.dossier.index")} className="sticky top-0 z-20 mt-4 -mx-4 bg-background/95 px-4 py-2 backdrop-blur-sm md:-mx-8 md:px-8 lg:-mx-8 lg:px-8 xl:-mx-10 xl:px-10">
-      <ul ref={list} className="flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {entries.map((e) => (
-          <li key={e.id} className={cn("shrink-0", e.rail && "lg:hidden")}>
-            <a
-              href={`#${e.id}`}
-              onClick={(event) => go(event, e.id)}
-              aria-current={current === e.id ? "location" : undefined}
-              className={cn(
-                "inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3.5 text-sm transition-colors duration-150",
-                "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
-                current === e.id
-                  ? "bg-card font-semibold text-foreground shadow-[inset_0_0_0_1.5px_hsl(var(--select-outline))]"
-                  : "text-muted-foreground hover:bg-card hover:text-foreground",
-              )}
-            >
-              {e.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
-
 /** A prerequisite of the chosen decision, met or not — said in words and by
     the shape of the mark, never by colour alone. */
 function Prereq({ ok, children }: { ok: boolean; children: React.ReactNode }) {
@@ -196,11 +111,21 @@ export default function AdminDossier() {
   const admin = useAdminSession();
   const app = findApplication(state, id);
   const action = useAction((s) => findApplication(s, id) ?? null);
-  const [checklist, setChecklist] = useState<Checklist>(() => app?.checklist ?? EMPTY_CHECKLIST);
-  const [mode, setMode] = useState<Mode>(null);
-  const [reason, setReason] = useState("");
-  const [sections, setSections] = useState<CorrectionSection[]>([]);
-  const [justification, setJustification] = useState("");
+  const location = useLocation();
+  const list = location.state?.list;
+  const scope = "dossier:" + id + ":" + app?.snapshots.at(-1)?.version + ":";
+  const [checklist, setChecklist] = useDeskState<Checklist>(scope+"checks", app?.checklist ?? EMPTY_CHECKLIST);
+  const [mode, setMode] = useDeskState<Mode>(scope+"mode", null);
+  const [reason, setReason] = useDeskState(scope+"reason:"+mode, "");
+  const [sections, setSections] = useDeskState<CorrectionSection[]>(scope+"sections", []);
+  const [justification, setJustification] = useDeskState(scope+"justification", "");
+  const [section, select] = useDeskState(scope+"section", "summary");
+  const [actor, setActor] = useDeskState(scope+"actor", "");
+  const [version, setVersion] = useDeskState(scope+"version", "");
+  const [preview, setPreview] = useDeskState(scope+"preview", "submitted");
+  const wide = useMediaQuery("(min-width: 1024px)");
+  const [panel, setPanel] = useDeskState(scope+(wide?"rail":"sheet"), wide);
+  const opener = useRef<HTMLButtonElement>(null);
   const [error, setError] = useState<string>();
   const [confirming, setConfirming] = useState(false);
 
@@ -216,7 +141,8 @@ export default function AdminDossier() {
   const todayISO = toISODate(today());
   const live = applicationProfile(state, app);
   const snapshot = app.snapshots.at(-1) ?? null;
-  const submitted = snapshot ? { ...snapshot.profile, photoUrl: live?.photoUrl } : live;
+  const samePhoto = snapshot?.photoKey && snapshot.photoKey === photoKey(live?.photoUrl);
+  const submitted = snapshot ? { ...snapshot.profile, photoUrl: samePhoto ? live?.photoUrl : undefined } : null;
   const general = snapshot?.general ?? app.general;
   const identity = snapshot?.identity ?? app.identity;
   const assessed = submittedAssessment(app);
@@ -229,22 +155,39 @@ export default function AdminDossier() {
   const checks = reviewChecks(app);
   const ticked = checks.filter((c) => checklist[c]).length;
   const allChecked = ticked === checks.length;
-  const name = `${general.legalFirstName} ${general.legalLastName}`.trim();
+  const name = `${general.legalFirstName} ${general.legalLastName}`.trim() || live?.publicName || app.id;
   const showPreview = Boolean(submitted && snapshot?.scope !== "assessmentIdentity");
   const reasonOk = reason.trim().length >= REASON_MIN;
   const evaluated = evaluationProgress(app);
   const justificationOk = !needsJustification || justification.trim().length >= JUSTIFICATION_MIN;
 
-  const entries: IndexEntry[] = [
-    { id: "d-private", label: t("admin.dossier.private") },
-    { id: "d-identity", label: t("admin.dossier.identity") },
-    { id: "d-quiz", label: t("admin.dossier.assessment") },
-    { id: "d-req", label: t("admin.dossier.requirements") },
-    ...(showPreview ? [{ id: "d-preview", label: t("admin.dossier.preview") }] : []),
-    { id: "d-decision", label: t("admin.dossier.decision"), rail: true },
-    { id: "d-history", label: t("admission.hub.history") },
+  const entries = {
+    summary: t("ops.summary"), identity: t("ops.identity"), documents: t("ops.documents"),
+    assessment: t("admin.dossier.assessment"), checks: t("ops.checks"),
+    ...(showPreview ? { profile: t("ops.profile") } : {}), history: t("admission.hub.history"),
+  };
+  const latest = [...app.history].reverse().find(e => ["approve","reject","requestCorrection","suspend","reinstate"].includes(e.action));
+  const blockers = [
+    ...(!identityComplete(identity) ? [t("admission.identity.missing")] : []),
+    ...checks.filter(c => !checklist[c]).map(c => t("admin.check."+c)),
+    ...(!assessed ? [t("admin.decision.quizMissing")] : !answersAllowApproval(app) ? [t(evaluated?.dangerous ? "admin.decision.answersDangerous" : "admin.decision.answersUnread")] : []),
+    ...(!justificationOk ? [t("admin.decision.justificationRequired", { min: JUSTIFICATION_MIN })] : []),
   ];
-
+  const checkSection = (c: CheckId) => c === "assessmentReviewed" ? "assessment" :
+    c === "identityConsistent" ? "identity" : c === "documentReadable" || c === "faceComparison" ? "documents" : "profile";
+  const jump = (key: string) => {
+    select(key);
+    document.getElementById("admin-main")?.scrollTo(0,0);
+    requestAnimationFrame(() => document.querySelector<HTMLElement>("#d-content h2")?.focus({preventScroll:true}));
+  };
+  const actorName = (e: typeof app.history[number]) => e.actor.kind === "admin" ? getDemoAdmin(e.actor.id)?.name ?? e.actor.id :
+    t(e.actor.kind === "sitter" ? "admin.dossier.bySitter" : "admin.dossier.bySystem");
+  const history = [...app.history].reverse();
+  const filters = (label:string, values:string[], value:string, change:(next:string)=>void) =>
+    <select className="min-h-11 max-w-full rounded-xl bg-card px-3 text-sm" aria-label={label} value={value} onChange={e=>change(e.target.value)}>
+      <option value="">{label}</option>
+      {[...new Set(values)].map(x=><option key={x}>{x}</option>)}
+    </select>;
   /* Checks, then — once everything the decision needs is there — the
      confirmation dialog, which writes it (ADM-R07). The domain refuses an
      incomplete decision anyway; this says why before it is tried. */
@@ -305,6 +248,36 @@ export default function AdminDossier() {
         }),
     );
 
+  const manual = (items: readonly CheckId[]) => (
+                <fieldset>
+                  <legend className="flex w-full items-baseline justify-between gap-3 text-sm font-medium text-foreground">
+                    {t("admin.dossier.checklist")}
+                    <span className="font-normal tabular-nums text-muted-foreground">{t("admin.decision.checksCount", { done: ticked, total: checks.length })}</span>
+                  </legend>
+                  <ul className="mt-2">
+                    {items.map((c) => (
+                      <li key={c}>
+                        <label className="flex min-h-11 cursor-pointer items-start gap-3 text-ui leading-snug text-foreground">
+                          <Checkbox
+                            className="mt-0.5"
+                            disabled={!reviewing} checked={checklist[c]}
+                            onCheckedChange={(v) => {
+                              setChecklist((list) => ({ ...list, [c]: v === true }));
+                              setError(undefined);
+                            }}
+                          />
+                          {t(`admin.check.${c}`)}
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                </fieldset>
+
+  );
+  const barriers = (reviewing || app.status === "submitted") && blockers.length > 0 && <div className="text-sm">
+    <h3 className="font-semibold">{t("ops.blockers")}</h3>
+    <ul className="mt-1 list-disc space-y-1 ps-5 text-muted-foreground">{blockers.map(b=><li key={b}>{b}</li>)}</ul>
+  </div>;
   const heading = "text-title font-semibold text-foreground focus:outline-none";
 
   return (
@@ -314,23 +287,40 @@ export default function AdminDossier() {
           {t("common.appName")} — {name || app.id}
         </title>
       </Helmet>
-      <BackControl to={ADMIN.applications} label={t("admin.dossier.back")} className="mb-3" />
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-h1 font-semibold text-foreground">
-          <bdi>{name || app.id}</bdi>
-        </h1>
-        <StatusPill app={app} />
-      </div>
-      <p className="mt-1 text-sm text-muted-foreground">
-        {app.isDemoFixture ? t("admin.applications.fictional") : t("admin.applications.thisDevice")}
-        {snapshot ? ` · ${t("admission.hub.version", { v: snapshot.version })} · ${formatDate(snapshot.submittedAt.slice(0, 10), lng)}` : ""}
-      </p>
-
-      <DossierIndex entries={entries} />
-
-      <div className="mt-4 grid gap-x-8 gap-y-10 lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="min-w-0 space-y-10 lg:col-start-1 lg:row-start-1">
-          {/* --------------------------------------------- private info */}
+      <BackControl to={ADMIN.applications + (list ? "?"+list : "")} label={t("admin.dossier.back")} className="mb-2" />
+      <header className="sticky top-0 z-20 bg-background py-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="min-w-0 max-w-full truncate text-title font-semibold"><bdi>{name}</bdi></h1>
+          <StatusPill app={app}/>
+          {snapshot && <span className="text-sm">{t("admission.hub.version", { v: snapshot.version })}</span>}
+          <Button ref={opener} className="ms-auto" aria-expanded={panel} onClick={()=>setPanel(!panel)}>{t("admin.dossier.decision")}</Button>
+        </div>
+        <nav className="mt-2 flex gap-1 overflow-x-auto" aria-label={t("admin.dossier.index")}>
+          {Object.entries(entries).map(([key,label]) => <button key={key} className="min-h-11 shrink-0 rounded-full px-3 text-sm aria-[current=page]:bg-card aria-[current=page]:font-semibold aria-[current=page]:text-primary aria-[current=page]:shadow-pill focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            aria-current={section === key ? "page":undefined} onClick={()=>jump(key)}>{label}</button>)}
+        </nav>
+      </header>
+      <div className={cn("mt-4 grid items-start gap-5",wide && panel && "lg:grid-cols-[minmax(0,1fr)_minmax(17rem,29%)]")}>
+        <div id="d-content" className="min-w-0 space-y-5">
+          {section === "summary" && <section className="space-y-5">
+            <h2 tabIndex={-1} className={heading}>{t("ops.summary")}</h2>
+            <div className="divide-y divide-border rounded-2xl bg-card px-4 shadow-card">
+              {[
+                ["checks",t("ops.complete"), missing.length || !submitted ? "wait" : "ok"],
+                ["documents",entries.documents,!identityComplete(identity) ? "block" : expired || !checklist.documentReadable || !checklist.faceComparison ? "review" : "ok"],
+                ["assessment",entries.assessment + (evaluated ? " · " + t("admin.dossier.answersRead",{done:evaluated.read,total:evaluated.total}) : ""), !assessed || evaluated?.dangerous ? "block" : !answersAllowApproval(app) || !checklist.assessmentReviewed ? "review" : "ok"],
+                ["checks",t("admin.dossier.checklist")+" · "+ticked+"/"+checks.length, allChecked ? "ok" : reviewing ? "review" : "wait"],
+                ...(showPreview && changes.length ? [["profile",t("ops.profile"),"review"]] : []),
+              ].map(([key,label,status])=><button key={label} onClick={()=>jump(key)} className="flex min-h-14 w-full items-center justify-between gap-3 py-2 text-start text-sm hover:underline">
+                {label}<span className={cn("font-medium",status==="block"?"text-destructive":status==="ok"?"text-success":"text-primary")}>{t("ops."+status)}</span>
+              </button>)}
+            </div>
+            {barriers}
+            <button onClick={()=>jump("history")} className="min-h-11 text-start font-medium text-primary underline">
+              {t("ops.latest")} · {latest ? t("admission.event."+latest.action)+" · "+formatDate(latest.at.slice(0,10),lng) : t("admin.overview.noDecisions")}
+            </button>
+          </section>}
+          {section === "identity" && (
           <section aria-labelledby="d-private" className="rounded-2xl bg-card p-5 shadow-card">
             <h2 id="d-private" tabIndex={-1} className={heading}>
               {t("admin.dossier.private")}
@@ -347,9 +337,9 @@ export default function AdminDossier() {
               <Fact label={t("admission.general.email")} value={general.email} ltr />
             </dl>
             <p className="mt-4 text-sm text-muted-foreground">{t("admin.dossier.phoneNote")}</p>
-          </section>
+          </section>)}
 
-          {/* ------------------------------------------------- identity */}
+          {section === "documents" && (
           <section aria-labelledby="d-identity">
             <h2 id="d-identity" tabIndex={-1} className={heading}>
               {t("admin.dossier.identity")}
@@ -358,12 +348,12 @@ export default function AdminDossier() {
               {identity.documentType ? t(`admission.identity.type.${identity.documentType}`) : t("admission.identity.missing")}
               {expired ? ` · ${t("admin.dossier.expired")}` : ""}
             </p>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {slotsFor(identity.documentType).map((slot) => {
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              {slotsFor(identity.documentType).sort((a,b)=>Number(a==="back")-Number(b==="back")).map((slot) => {
                 const s = getSpecimen(identity[slot]);
                 return (
                   <figure key={slot} className="rounded-2xl bg-card p-3 shadow-card">
-                    {s ? <Specimen specimen={s} className="rounded-lg" /> : <div className="grid aspect-[3/2] place-items-center rounded-lg bg-muted text-sm text-muted-foreground">{t("admission.identity.missing")}</div>}
+                    {s ? <Evidence sample={s} title={t("admission.identity.slot."+slot)} /> : <div className="grid aspect-[3/2] place-items-center rounded-lg bg-muted text-sm text-muted-foreground">{t("admission.identity.missing")}</div>}
                     <figcaption className="mt-2 space-y-0.5 text-sm">
                       <span className="block font-medium text-foreground">
                         {slot === "selfie" ? t("admission.identity.selfieTitle") : t(`admission.identity.slot.${slot}`)}
@@ -386,15 +376,15 @@ export default function AdminDossier() {
               })}
             </div>
             <p className="mt-3 text-sm text-muted-foreground">{t("admin.dossier.manualCompare")}</p>
-          </section>
+          </section>)}
 
-          {/* ------------------------------------------------ assessment */}
+          {section === "assessment" && (
           <Assessment app={app} assessedId={assessed?.id ?? null} locale={lng} headingClass={heading} onEvaluate={reviewing && admin ? evaluate : null}>
             <SaveFeedback save={action.save} onRetry={action.retry} />
-          </Assessment>
+          </Assessment>)}
 
           {/* ------------------------------------------- requirements */}
-          <section aria-labelledby="d-req">
+          {section === "checks" && <section className="space-y-4" aria-labelledby="d-req">
             <h2 id="d-req" tabIndex={-1} className={heading}>
               {t("admin.dossier.requirements")}
             </h2>
@@ -421,28 +411,46 @@ export default function AdminDossier() {
                 {t("admin.dossier.liveChanges", { list: formatList(changes.map((c) => t(`admission.changes.kind.${c}`)), lng) })}
               </p>
             )}
-          </section>
-
-          {/* --------------------------------------------- public preview */}
-          {showPreview && submitted && (
-            <section aria-labelledby="d-preview">
-              <h2 id="d-preview" tabIndex={-1} className={heading}>
-                {t("admin.dossier.preview")}
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">{t("admin.dossier.previewNote")}</p>
-              {/* Between 1024 and 1280 px the rail leaves this column too narrow for
-                  four fact tiles abreast: two, as on a phone. */}
-              <div className="mt-4 rounded-2xl border border-dashed border-border p-4 md:p-6 lg:max-xl:[&_[data-facts]]:grid-cols-2">
-                <SitterProfileView sitter={submitted} hasCriteria={false} reasons={[]} mismatches={[]} petName={null} headingLevel="h2" />
-              </div>
-            </section>
-          )}
+            {manual(checks)}
+            {barriers}
+          </section>}
+          {section === "profile" && showPreview && submitted && <section>
+            <h2 tabIndex={-1} className={heading}>{t("ops.profile")}</h2>
+            <div className="my-3 flex flex-wrap gap-2">
+              {(live ? ["submitted","current","compare"] : ["submitted"]).map(key=><Button key={key} aria-pressed={preview===key} variant={preview===key?"default":"outline"} onClick={()=>setPreview(key)}>{t("ops."+key)}</Button>)}
+            </div>
+            {preview==="compare" && changes.length>0 && <p>{t("admin.dossier.liveChanges",{list:formatList(changes.map(c=>t("admission.changes.kind."+c)),lng)})}</p>}
+            <div className={cn("grid gap-4",preview==="compare" && "xl:grid-cols-2")}>
+              {(preview==="compare"?["submitted","current"]:[preview]).map(key=><div key={key} className="min-w-0 rounded-xl border border-border p-3 [overflow-wrap:anywhere] [&_[data-facts]]:grid-cols-2">
+                <h3 className="mb-2 font-semibold">{t("ops."+key)}</h3>
+                {key==="submitted" && snapshot?.photoKey && !samePhoto && <p>{t("ops.photo")}</p>}
+                <SitterProfileView sitter={key==="current" && live ? live : submitted} hasCriteria={false} reasons={[]} mismatches={[]} petName={null} headingLevel="h2" />
+              </div>)}
+            </div>
+          </section>}
+          {section !== "checks" && checks.some(c => checkSection(c)===section) && manual(checks.filter(c => checkSection(c)===section))}
+          {section === "history" && <section>
+            <h2 tabIndex={-1} className={heading}>{entries.history}</h2>
+            <div className="my-3 flex flex-wrap gap-2">
+              {filters(t("ops.actors"), history.map(actorName),actor,setActor)}
+              {filters(t("ops.versions"), history.flatMap(e=>e.snapshotVersion?[String(e.snapshotVersion)]:[]),version,setVersion)}
+            </div>
+            {history.filter(e=>(!actor||actorName(e)===actor)&&(!version||String(e.snapshotVersion)===version)).map(e=>
+              <details key={e.id} className="border-t border-border py-2 text-sm">
+                <summary className="min-h-11 cursor-pointer py-2 font-medium">
+                  {t("admission.event."+e.action)} · <bdi>{actorName(e)}</bdi> · {Number.isFinite(Date.parse(e.at)) ? new Date(e.at).toLocaleString(lng) : e.at}
+                  {e.snapshotVersion && " · "+t("admission.hub.version",{v:e.snapshotVersion})}
+                </summary>
+                <p>{t("admission.status."+e.from)} → {t("admission.status."+e.to)}</p>
+                {e.sections.length>0&&<p>{formatList(e.sections.map(x=>t("admission.section."+x)),lng)}</p>}
+                {e.reason&&<p dir="auto" className="whitespace-pre-wrap break-words">{e.reason}</p>}
+              </details>)}
+          </section>}
         </div>
-
-        {/* ------------------------------------------------- decision rail */}
-        <aside aria-labelledby="d-decision" className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <div className="space-y-5 rounded-2xl bg-card p-5 shadow-card lg:sticky lg:top-16 lg:max-h-[calc(100dvh-5rem)] lg:overflow-y-auto lg:overscroll-contain">
-            <h2 id="d-decision" tabIndex={-1} className={heading}>
+        {(!wide || panel) && <SidePanel wide={wide} open={panel} title={t("admin.dossier.decision")} closeLabel={t("ops.close")}
+          onClose={()=>setPanel(false)} onCloseFocus={()=>opener.current?.focus()} className="sticky top-32 col-span-1 max-h-[calc(100dvh-10rem)] min-w-0 px-4 pt-5">
+          <div className="space-y-5 pb-10">
+            <h2 id="d-decision" tabIndex={-1} className={cn(heading,"pe-12")}>
               {t("admin.dossier.decision")}
             </h2>
 
@@ -457,30 +465,11 @@ export default function AdminDossier() {
 
             {reviewing && (
               <>
-                <fieldset>
-                  <legend className="flex w-full items-baseline justify-between gap-3 text-sm font-medium text-foreground">
-                    {t("admin.dossier.checklist")}
-                    <span className="font-normal tabular-nums text-muted-foreground">{t("admin.decision.checksCount", { done: ticked, total: checks.length })}</span>
-                  </legend>
-                  <ul className="mt-3 space-y-2.5">
-                    {checks.map((c) => (
-                      <li key={c}>
-                        <label className="flex cursor-pointer items-start gap-3 text-ui leading-snug text-foreground">
-                          <Checkbox
-                            className="mt-0.5"
-                            checked={checklist[c]}
-                            onCheckedChange={(v) => {
-                              setChecklist((list) => ({ ...list, [c]: v === true }));
-                              setError(undefined);
-                            }}
-                          />
-                          {t(`admin.check.${c}`)}
-                        </label>
-                      </li>
-                    ))}
-                  </ul>
-                </fieldset>
-
+                <details className="text-sm">
+                  <summary className="min-h-11 cursor-pointer font-medium">{t("admin.decision.checksCount",{done:ticked,total:checks.length})}</summary>
+                  {manual(checks)}
+                </details>
+                {barriers}
                 <div role="radiogroup" aria-label={t("admin.dossier.decision")} className="grid gap-2">
                   {(["approve", "requestCorrection", "reject"] as const).map((m) => (
                     <Button
@@ -635,40 +624,7 @@ export default function AdminDossier() {
             </FeedbackReveal>
             {!confirming && <SaveFeedback save={action.save} onRetry={action.retry} />}
           </div>
-        </aside>
-
-        {/* --------------------------------------------------- history */}
-        <section aria-labelledby="d-history" className="min-w-0 lg:col-start-1 lg:row-start-2">
-          <h2 id="d-history" tabIndex={-1} className={heading}>
-            {t("admission.hub.history")}
-          </h2>
-          <ol className="mt-3 border-b border-border">
-            {[...app.history].reverse().map((e) => (
-              <li key={e.id} className="border-t border-border py-3">
-                <p className="text-base font-medium text-foreground">
-                  {t(`admission.event.${e.action}`)}
-                  <span className="font-normal text-muted-foreground">
-                    {" "}
-                    · {t(`admission.status.${e.from}`)} → {t(`admission.status.${e.to}`)}
-                  </span>
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  {formatDate(e.at.slice(0, 10), lng)} ·{" "}
-                  {e.actor.kind === "admin"
-                    ? <bdi>{getDemoAdmin(e.actor.id)?.name}</bdi>
-                    : e.actor.kind === "sitter"
-                      ? t("admin.dossier.bySitter")
-                      : t("admin.dossier.bySystem")}
-                  {e.snapshotVersion ? ` · ${t("admission.hub.version", { v: e.snapshotVersion })}` : ""}
-                </p>
-                {e.sections.length > 0 && (
-                  <p className="text-sm text-foreground">{formatList(e.sections.map((s) => t(`admission.section.${s}`)), lng)}</p>
-                )}
-                {e.reason && <p dir="auto" className="mt-1 whitespace-pre-line text-sm text-foreground">{e.reason}</p>}
-              </li>
-            ))}
-          </ol>
-        </section>
+        </SidePanel>}
       </div>
 
       {mode && (
@@ -792,12 +748,6 @@ function Assessment({
                 }
                 detail={
                   <>
-                    {attempt.kind === "choice" && (
-                      <>
-                        <span className="tabular-nums">{t("admin.dossier.scoreLine", { score: t("admission.quiz.score", { score: attempt.score, total: QUIZ_LENGTH }) })}</span>
-                        {" · "}
-                      </>
-                    )}
                     {formatDate(attempt.submittedAt.slice(0, 10), locale)} · {attempt.kind === "choice" ? t("admin.dossier.earlierQuestionnaire") : attempt.bankVersion}
                     {sentWith(attempt.id)}
                   </>
@@ -805,6 +755,7 @@ function Assessment({
               >
                 {attempt.kind === "open" ? (
                   <OpenAnswers
+                    scope={app.id + ":" + attempt.id}
                     attempt={attempt}
                     evaluations={app.evaluations[attempt.id] ?? {}}
                     locale={locale}
@@ -879,34 +830,51 @@ const MARK_ICON = { satisfactory: Check, toClarify: QuestionmarkBubble, dangerou
 /** The ten written answers, in the applicant's own words and language, each
     with its evaluation. */
 function OpenAnswers({
-  attempt,
+  scope, attempt,
   evaluations,
   locale,
   onEvaluate,
 }: {
+  scope: string;
   attempt: OpenAttempt;
   evaluations: Record<string, AnswerEvaluation>;
   locale: AppLocale;
   onEvaluate: ((questionId: string, mark: AnswerMark, note: string) => boolean) | null;
 }) {
+  const { t } = useTranslation();
+  const [i, go] = useDeskState("question:" + scope, 0);
+  const qid = attempt.questionIds[i];
   return (
-    <ol className="divide-y divide-border border-t border-border px-5">
-      {attempt.questionIds.map((qid, i) => (
-        <li key={qid} className="py-5">
-          <p id={`a-${attempt.id}-${qid}`} className="max-w-[64ch] text-base font-medium leading-snug text-foreground">
+    <div className="border-t border-border px-4 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 py-3">
+        <Button variant="outline" disabled={!i} onClick={()=>go(i-1)}>{t("ops.prev")}</Button>
+        <span aria-live="polite">{i+1} / {attempt.questionIds.length}</span>
+        <Button variant="outline" disabled={i+1===attempt.questionIds.length} onClick={()=>go(i+1)}>{t("ops.next")}</Button>
+      </div>
+      <div key={qid}>
+          <p id={`a-${scope}-${qid}`} className="max-w-[64ch] text-base font-medium leading-snug text-foreground">
             <span className="tabular-nums">{i + 1}.</span> {localized(getAssessmentQuestion(qid)?.text ?? null, locale)}
           </p>
           <p dir="auto" className="mt-2 max-w-[64ch] whitespace-pre-line break-words text-base leading-relaxed text-foreground">
             {attempt.answers[i]}
           </p>
           <AnswerReading
-            labelledBy={`a-${attempt.id}-${qid}`}
+            labelledBy={`a-${scope}-${qid}`}
             evaluation={evaluations[qid] ?? null}
             onEvaluate={onEvaluate && ((mark, note) => onEvaluate(qid, mark, note))}
           />
-        </li>
-      ))}
-    </ol>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-1 border-t border-border pt-3">
+        {attempt.questionIds.map((id,n)=>{
+          const mark = evaluations[id]?.mark;
+          const Icon = mark ? MARK_ICON[mark] : Circle;
+          return <button key={id} className="flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-xl text-sm aria-pressed:bg-primary-soft aria-pressed:font-semibold"
+            onClick={()=>go(n)} aria-pressed={i===n} aria-label={String(n+1)+" · "+(mark?t("admin.answer."+mark):t("ops.review"))}>
+            {n+1}<Icon className={cn("size-4",mark==="dangerous"?"text-destructive":mark?"text-primary":"text-muted-foreground")}/>
+          </button>;
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -920,7 +888,7 @@ function AnswerReading({
   onEvaluate: ((mark: AnswerMark, note: string) => boolean) | null;
 }) {
   const { t } = useTranslation();
-  const [note, setNote] = useState(evaluation?.note ?? "");
+  const [note, setNote] = useDeskState("note:"+labelledBy, evaluation?.note ?? "");
   const saved = evaluation?.note ?? "";
   if (!onEvaluate) {
     if (!evaluation) return null;

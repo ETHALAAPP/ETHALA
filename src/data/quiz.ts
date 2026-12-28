@@ -8,7 +8,7 @@
              reads it.
      choice  the multiple-choice questionnaire of ETHALA 1.2 to 1.5. Nobody
              can take it any more; the attempts already made are kept and
-             stay readable, with the questions, the score and the critical
+             stay readable, with the questions and the critical
              mistakes the reviewer of the time saw.
 
    AN ASSESSMENT, NOT AN EXAM. A COMPLETED attempt (every question answered,
@@ -47,8 +47,6 @@ export type ChoiceAttempt = AttemptBase & {
   kind: "choice";
   /** One chosen option index per question, in `questionIds` order. */
   answers: number[];
-  /** Out of `QUIZ_LENGTH`. */
-  score: number;
   /** Every critical question answered correctly. */
   criticalOk: boolean;
   /** The ids of the critical questions answered wrongly, in order. */
@@ -82,7 +80,7 @@ export function makeOpenAttempt(
   };
 }
 
-/** An attempt at the retired multiple-choice questionnaire, scored from its
+/** An attempt at the retired multiple-choice questionnaire, read from its
     answers. Null when an answer is missing or an id is not in the bank. */
 export function readChoiceAttempt(
   id: string,
@@ -93,15 +91,13 @@ export function readChoiceAttempt(
 ): ChoiceAttempt | null {
   if (questionIds.length !== QUIZ_LENGTH || answers.length !== questionIds.length) return null;
   if (new Set(questionIds).size !== questionIds.length) return null;
-  let score = 0;
   const criticalMistakes: string[] = [];
   for (let i = 0; i < questionIds.length; i++) {
     const id = questionIds[i], answer = answers[i];
     if (!Object.prototype.hasOwnProperty.call(QUIZ_KEY, id)) return null;
     const [options, correct, critical] = QUIZ_KEY[id];
-    if (typeof answer !== "number" || answer < 0 || answer >= options) return null;
-    if (answer === correct) score += 1;
-    else if (critical) criticalMistakes.push(id);
+    if (typeof answer !== "number" || !Number.isInteger(answer) || answer < 0 || answer >= options) return null;
+    if (critical && answer !== correct) criticalMistakes.push(id);
   }
   return {
     kind: "choice",
@@ -109,7 +105,6 @@ export function readChoiceAttempt(
     bankVersion: QUIZ_BANK_VERSION,
     questionIds: [...questionIds],
     answers: answers as number[],
-    score,
     criticalOk: criticalMistakes.length === 0,
     criticalMistakes,
     startedAt,
@@ -123,7 +118,7 @@ export function latestAttempt(attempts: readonly QuizAttempt[]): QuizAttempt | n
 }
 
 /** Storage is untrusted: a written attempt must be whole, and an old one is
-    re-scored from its answers, never believed on a stored score. An attempt
+    re-read from its answers, never believed on a stored score. An attempt
     stored before `kind` existed is a multiple-choice one. */
 export function restoreAttempts(value: unknown): QuizAttempt[] {
   if (!Array.isArray(value)) return [];

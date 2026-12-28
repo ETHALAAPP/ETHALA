@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
-import { Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Flag, LogOut, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
-import { Gearshape2, ListBulletClipboard, SquareGrid2x2 } from "@/components/icons/symbols";
+import { RectangleSplit2x1, PersonCropCircle, ListBulletClipboard, SquareGrid2x2 } from "@/components/icons/symbols";
 import BrandMark from "@/components/shared/BrandMark";
 import OptionGroup from "@/components/shared/OptionGroup";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,11 @@ import { useAppLocale } from "@/hooks/use-locale";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
 
-import { rowsOf } from "./admin-rows";
+import { Desk, remember } from "./desk";
+import { useMediaQuery } from "@/hooks/use-mobile";
+import { awaitingModeration } from "@/data/review-moderation";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLabel, DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { rowsOf, matchesStatus } from "./admin-rows";
 
 /* ---------------------------------------------------------------------------
    THE ADMIN DEMO (ETHALA 1.2) — the review desk, simulated in the browser.
@@ -40,7 +44,7 @@ const NAV: { to: string; key: string; icon: LucideIcon; end?: boolean }[] = [
   { to: ADMIN.applications, key: "applications", icon: ListBulletClipboard },
   { to: ADMIN.sitters, key: "sitters", icon: Users },
   { to: ADMIN.reviews, key: "reviews", icon: Flag },
-  { to: ADMIN.settings, key: "settings", icon: Gearshape2 },
+
 ];
 
 /** Every admin route but the sign-in sits behind this. */
@@ -51,113 +55,85 @@ export function AdminLayout() {
   if (!admin) {
     return <Navigate to={`${ADMIN.login}?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
   }
-  return <AdminFrame name={admin.name} />;
+  return <AdminFrame key={admin.id + admin.since} id={admin.id} name={admin.name} />;
 }
 
-/* ETHALA 1.5 (ADM-R01): a sidebar from 1024 px; below, a scrolling row of
-   sections under a top line that keeps the fictional identity and the exit
-   in reach. The current section is an ink outline and `aria-current`, never
-   a filled teal pill — teal is for actions. */
-function AdminFrame({ name }: { name: string }) {
+function AdminFrame({ name, id }: { name: string; id: string }) {
   const { t } = useTranslation();
-  const location = useLocation();
+  const { pathname, search } = useLocation();
   const { state } = useDemo();
-  const row = useRef<HTMLUListElement>(null);
-  const workload = rowsOf(state).filter((r) => r.app.status === "submitted" || r.app.status === "inReview").length;
-
-  /* The phone row keeps the current section in view, without moving the page. */
+  const main = useRef<HTMLElement>(null);
+  const [cache] = useState(() => new Map<string, unknown>());
+  const preference = "ethala.rail." + id;
+  const [rail, setRail] = useState(() => {
+    try { return localStorage.getItem(preference) === "1"; } catch { return false; }
+  });
+  const tablet = useMediaQuery("(min-width: 768px) and (max-width: 1023px)");
+  const desktop = useMediaQuery("(min-width: 1024px)");
+  const collapsed = tablet || rail && desktop;
+  const counts: Record<string, number> = {
+    applications: rowsOf(state).filter(r => matchesStatus(r.app, "process")).length,
+    reviews: Object.values(state.reviewModeration).filter(awaitingModeration).length,
+  };
+  const section = "/" + pathname.split("/").slice(1, 3).join("/");
   useLayoutEffect(() => {
-    const list = row.current;
-    const current = list?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!list || !current || list.scrollWidth <= list.clientWidth) return;
-    const l = list.getBoundingClientRect();
-    const c = current.getBoundingClientRect();
-    if (c.left < l.left + 16 || c.right > l.right - 16) list.scrollLeft += c.left + c.width / 2 - (l.left + l.width / 2);
-  }, [location.pathname]);
+    remember(cache, "route:" + section, pathname + search);
+    const node = main.current!;
+    const key = "scroll:" + pathname;
+    const y = Number(cache.get(key) ?? 0);
+    node.scrollTop = y;
+    const frame = requestAnimationFrame(() => { node.scrollTop = y; });
+    return () => {
+      cancelAnimationFrame(frame);
+      remember(cache, key, node.scrollTop);
+    };
+  }, [cache, pathname, section, search]);
 
-  const link = ({ isActive }: { isActive: boolean }) =>
-    cn(
-      "flex min-h-11 items-center gap-3 whitespace-nowrap rounded-full px-4 text-ui transition-colors duration-150",
-      "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-[3px] focus-visible:ring-offset-card",
-      isActive
-        ? "bg-card font-semibold text-foreground shadow-[inset_0_0_0_1.5px_hsl(var(--select-outline))]"
-        : "text-muted-foreground hover:bg-secondary hover:text-foreground",
-    );
-
-  return (
-    <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
-      <Helmet>
-        <meta name="robots" content="noindex" />
-      </Helmet>
-      <a
-        href="#admin-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-card focus:px-4 focus:py-2"
-      >
-        {t("admin.skip")}
-      </a>
-      <aside className="border-b border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-b-0 lg:border-e">
-        <div className="flex items-center justify-between gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] lg:block lg:px-5 lg:pt-6">
-          <div className="min-w-0">
-            <BrandMark />
-            <p className="mt-1 text-sm font-medium text-muted-foreground">{t("admin.area")}</p>
-          </div>
-          <div className="flex min-w-0 flex-col items-end lg:hidden">
-            <p className="max-w-full truncate text-sm font-medium text-foreground">
-              <span className="sr-only">{t("admin.signedInAs")} </span>
-              <bdi>{name}</bdi>
-            </p>
-            <button
-              type="button"
-              onClick={adminSignOut}
-              className="-me-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-current focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
-            >
-              <LogOut className="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true" />
-              {t("admin.signOutShort")}
-            </button>
-          </div>
+  return <Desk.Provider value={cache}>
+    <div className="flex h-dvh flex-col bg-background md:flex-row">
+      <Helmet><meta name="robots" content="noindex" /></Helmet>
+      <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:bg-card">{t("admin.skip")}</a>
+      <aside className={cn("flex shrink-0 items-center justify-between gap-2 border-border bg-card px-3 pt-[max(.5rem,env(safe-area-inset-top))] md:flex-col md:items-stretch md:overflow-y-auto md:border-e md:py-4", collapsed ? "md:w-20" : "md:w-60")}>
+        <div className="flex items-center justify-between">
+          {!collapsed && <BrandMark />}
+          <Button size="icon" variant="ghost" className="hidden lg:inline-flex" aria-expanded={!rail} aria-label={t("ops.sidebar")} onClick={() => {
+            try { localStorage.setItem(preference, rail ? "0" : "1"); } catch { /* session only */ }
+            setRail(!rail);
+          }}><RectangleSplit2x1 /></Button>
         </div>
-        <nav aria-label={t("admin.navLabel")} className="pb-2 lg:mt-6 lg:flex-1 lg:px-3 lg:pb-3">
-          <ul
-            ref={row}
-            className="relative flex gap-1 overflow-x-auto px-3 py-1 [scrollbar-width:none] lg:flex-col lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
-          >
-            {NAV.map(({ to, key, icon: Icon, end }) => (
-              <li key={key} className="shrink-0">
-                <NavLink to={to} end={end} className={link}>
-                  <Icon className="size-[1.125rem] shrink-0" aria-hidden="true" />
-                  {t(`admin.nav.${key}`)}
-                  {key === "applications" && workload > 0 && (
-                    <span className="ms-auto inline-flex min-w-6 justify-center rounded-full bg-secondary px-1.5 text-sm font-semibold tabular-nums text-foreground ring-1 ring-inset ring-border">
-                      <span className="sr-only">{t("admin.nav.toReview", { n: workload })}</span>
-                      <span aria-hidden="true">{workload}</span>
-                    </span>
-                  )}
-                </NavLink>
-              </li>
-            ))}
+        <nav aria-label={t("admin.navLabel")} className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:static md:mt-5 md:flex-1 md:border-0 md:pb-0 max-md:[body:has(textarea:focus)_&]:hidden max-md:[body:has(input:focus)_&]:hidden">
+          <ul className="flex overflow-x-auto md:flex-col md:gap-1">
+            {NAV.map(({ to, key, icon: Icon }) => {
+              const active = section === to;
+              const target = active ? to : String(cache.get("route:" + to) ?? to);
+              const label = t("admin.nav." + key);
+              return <li key={key} className="min-w-0 flex-1 md:flex-none">
+                <Link to={target} title={label} aria-current={active ? "page" : undefined}
+                  className={cn("relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-center text-caption focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:min-h-12 md:text-sm", !collapsed && "md:flex-row md:justify-start md:gap-3 md:px-3 md:text-start", active ? "bg-primary-soft font-semibold text-primary" : "text-muted-foreground hover:bg-secondary")}>
+                  <Icon className="size-5 shrink-0" aria-hidden="true"/>
+                  <span className={cn("[overflow-wrap:anywhere]",collapsed && "md:sr-only")}>{label}</span>
+                  {counts[key] > 0 && <span className={cn("rounded-full bg-secondary px-1.5 text-caption font-semibold tabular-nums text-foreground",collapsed ? "absolute end-0 top-0" : "absolute end-0 top-0 md:static md:ms-auto")}>{counts[key]}</span>}
+                </Link>
+              </li>;
+            })}
           </ul>
         </nav>
-        <div className="hidden border-t border-border px-5 py-4 lg:block">
-          <p className="text-sm text-muted-foreground">{t("admin.signedInAs")}</p>
-          <p className="font-medium text-foreground">
-            <bdi>{name}</bdi>
-          </p>
-          <p className="text-sm text-muted-foreground">{t("admin.login.fictional")}</p>
-          <Button variant="ghost" size="sm" className="-ms-3 mt-2" onClick={adminSignOut}>
-            <LogOut className="size-4 rtl:-scale-x-100" aria-hidden="true" />
-            {t("admin.signOut")}
-          </Button>
-        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" aria-label={name} className="gap-2"><PersonCropCircle className="size-5"/>{!collapsed && <bdi>{name}</bdi>}</Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuLabel>{name} · {t("admin.login.fictional")}</DropdownMenuLabel>
+            <DropdownMenuItem asChild><Link to={ADMIN.settings}>{t("admin.nav.settings")}</Link></DropdownMenuItem>
+            <DropdownMenuItem onSelect={adminSignOut}>{t("admin.signOut")}</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </aside>
-      <main id="admin-main" className="min-w-0 px-4 pb-16 pt-5 md:px-8 md:pt-8 lg:px-8 lg:pt-8 xl:px-10">
-        <div className="mx-auto max-w-6xl">
-          <div key={location.pathname} className="page-in">
-            <Outlet />
-          </div>
-        </div>
+      <main id="admin-main" ref={main} tabIndex={-1} className="min-h-0 min-w-0 flex-1 overflow-auto px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-4 outline-none md:px-6 md:py-6 xl:px-10">
+        <div className="mx-auto max-w-[92rem]"><Outlet /></div>
       </main>
     </div>
-  );
+  </Desk.Provider>;
 }
 
 export function AdminLogin() {

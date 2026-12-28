@@ -508,7 +508,22 @@ describe("migration from ETHALA 1.2 (storage v5)", () => {
     const s = stateFromRaw(v5({ profile, published: false, hidden: false, idDocument: null, application: sent }));
     assert.equal(s.sitter?.application.status, "submitted");
     const kept = s.sitter!.application.snapshots[0].assessment;
-    assert.ok(kept?.kind === "choice" && kept.score === 0);
+    assert.ok(kept?.kind === "choice" && kept.criticalMistakes.length > 0);
     assert.equal(canStartAssessment(s.sitter!.application), false);
   });
+});
+
+test("a first application restores and submits exactly the required fictional sides", () => {
+  const { app, profile } = admissionOnlyApplicant();
+  for (const identity of [
+    app.identity,
+    { documentType: "passport", front: "pp-page-a", back: null, selfie: "selfie-a" },
+    { documentType: "drivingLicence", front: "dl-front-a", back: "dl-back-a", selfie: "selfie-a" },
+  ]) {
+    const restored = restoreApplication({ ...app, identity }, app.sitterId)!;
+    assert.deepEqual(submit(restored, profile)?.snapshots[0].identity, identity);
+    for (const slot of ["front", "selfie", ...(identity.back ? ["back"] : [])]) {
+      assert.equal(submit({ ...restored, identity: { ...restored.identity, [slot]: null } }, profile), null);
+    }
+  }
 });

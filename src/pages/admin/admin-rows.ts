@@ -40,6 +40,7 @@ export function rowsOf(state: DemoState): Row[] {
     and the list it opens always agree (ADM-R02). */
 export function matchesStatus(app: SitterApplication, status: string): boolean {
   if (!status) return true;
+  if (status === "process") return app.status === "submitted" || app.status === "inReview";
   if (status === "suspended") return Boolean(app.suspension);
   return app.status === status && !(status === "approved" && app.suspension);
 }

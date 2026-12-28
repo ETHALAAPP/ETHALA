@@ -181,19 +181,13 @@ export default function ApplyDocuments() {
   const back = useReturnToDashboard();
   const progress = useGuidedProgress();
   const application = state.sitter?.application;
-  const legacyDocument = application?.snapshots.some((snapshot) => snapshot.scope !== "assessmentIdentity");
-  const allowedDocument = (raw: unknown) => {
-    const restored = restoreIdentity(raw);
-    if (legacyDocument || restored.documentType === "nationalId") return restored;
-    return { ...restored, documentType: "nationalId" as const, front: null, back: null };
-  };
   const save = useSave({ scope: SCOPE, watch: (s) => s.sitter?.application.identity ?? null });
   const [tried, setTried] = useState(false);
   const [materials, setMaterials] = useDraftField<IdentityMaterials>(
     SCOPE,
     "materials",
-    () => allowedDocument(application?.identity),
-    { validate: allowedDocument },
+    () => restoreIdentity(application?.identity),
+    { validate: restoreIdentity },
   );
 
   if (!state.sitter || !application) return <Navigate to="/sitter/start" replace />;
@@ -209,8 +203,8 @@ export default function ApplyDocuments() {
       /* SIT-006: the action stays reachable and says what is missing; a
          press takes the sitter to the first missing piece. */
       setTried(true);
-      document.getElementById(`slot-${missing[0]}`)?.focus();
-      document.getElementById(`slot-${missing[0]}`)?.scrollIntoView({ block: "center" });
+      document.getElementById(materials.documentType ? `slot-${missing[0]}` : "doc-type")?.focus();
+      document.getElementById(materials.documentType ? `slot-${missing[0]}` : "doc-type")?.scrollIntoView({ block: "center" });
       return;
     }
     const saved = save.save({ type: "setApplicationIdentity", identity: materials }, { force });
@@ -256,7 +250,7 @@ export default function ApplyDocuments() {
           <p className="text-sm text-muted-foreground">{t("admission.identity.demoBody")}</p>
 
           <div>
-            <p id="doc-type" className="mb-3 text-ui font-medium text-foreground">
+            <p id="doc-type" tabIndex={-1} className="mb-3 text-ui font-medium text-foreground">
               {t("admission.identity.typeLabel")}
             </p>
             <OptionGroup
@@ -266,7 +260,7 @@ export default function ApplyDocuments() {
                 /* Another document: its sides no longer belong. The selfie stays. */
                 setMaterials((m) => ({ documentType: type, front: null, back: null, selfie: m.selfie }))
               }
-              options={(legacyDocument ? ID_DOCUMENT_TYPES : ["nationalId"] as const).map((type) => ({
+              options={ID_DOCUMENT_TYPES.map((type) => ({
                 value: type,
                 label: t(`admission.identity.type.${type}`),
                 description: t(`admission.identity.typeHint.${type}`),

@@ -519,7 +519,7 @@ export function admissionRequirements(app: SitterApplication, profile: SitterPro
     { id: "assessment", group: "assessment", step: "assessment", section: "assessment", path: APPLY.quiz, ok: assessedAttempt(app) !== null },
     {
       id: "identity", group: "identity", step: "identity", section: "identity", path: APPLY.documents,
-      ok: identityComplete(app.identity) && (app.identity.documentType === "nationalId" || Boolean(previous && previous.scope !== "assessmentIdentity")),
+      ok: identityComplete(app.identity),
     },
     ...sectionCorrections,
   ];

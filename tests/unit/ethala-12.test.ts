@@ -94,8 +94,8 @@ describe("rates — the approved per-unit limits, never clamped", () => {
 
 /* Updated in pre-beta: nobody can take the multiple-choice questionnaire any
    more, so the tests of its draw are retired. What stays is its history: the
-   attempts already made are read, and re-scored, exactly as before. */
-describe("quiz — ten questions, scored for the reviewer (Updated in pre-beta: history only)", () => {
+   attempts already made keep their critical mistakes, without scoring. */
+describe("legacy questionnaire — history only", () => {
   test("the key says what the bank says, in the bank's order", () => {
     assert.deepEqual(
       Object.entries(QUIZ_KEY),
@@ -105,30 +105,31 @@ describe("quiz — ten questions, scored for the reviewer (Updated in pre-beta: 
 
   const score = (pick: (id: string) => number) => {
     const attempt = choiceAttempt("q", pick);
-    return { score: attempt.score, criticalOk: attempt.criticalOk, criticalMistakes: attempt.criticalMistakes };
+    assert.equal("score" in attempt, false);
+    return { criticalOk: attempt.criticalOk, criticalMistakes: attempt.criticalMistakes };
   };
   const nonCritical = OLD_QUESTIONS.filter((id) => !getQuestion(id)!.critical);
-  test("8/10 with every critical question right: a score, no verdict", () => {
+  test("non-critical mistakes are not blockers", () => {
     const missed = nonCritical.slice(0, 2);
-    assert.deepEqual(score((id) => (missed.includes(id) ? wrongAnswer(id) : rightAnswer(id))), { score: 8, criticalOk: true, criticalMistakes: [] });
+    assert.deepEqual(score((id) => (missed.includes(id) ? wrongAnswer(id) : rightAnswer(id))), { criticalOk: true, criticalMistakes: [] });
     assert.equal("passed" in choiceAttempt(), false, "no pass/fail anywhere");
   });
-  test("9/10 with a critical question wrong names the critical mistake", () => {
+  test("a critical question wrong names the critical mistake", () => {
     const critical = OLD_QUESTIONS.find((id) => getQuestion(id)!.critical)!;
     assert.ok(critical, "every attempt carries critical questions");
-    assert.deepEqual(score((id) => (id === critical ? wrongAnswer(id) : rightAnswer(id))), { score: 9, criticalOk: false, criticalMistakes: [critical] });
+    assert.deepEqual(score((id) => (id === critical ? wrongAnswer(id) : rightAnswer(id))), { criticalOk: false, criticalMistakes: [critical] });
   });
   test("an incomplete attempt is not read", () => {
     const { answers, questionIds } = choiceAttempt();
     assert.equal(readChoiceAttempt("q", questionIds, [...answers.slice(0, 9), null], AT, AT), null);
     assert.equal(readChoiceAttempt("q", questionIds.slice(0, 9), answers.slice(0, 9), AT, AT), null);
   });
-  test("a stored score is re-scored, never believed", () => {
+  test("a stored score is ignored and critical mistakes checked", () => {
     const { kind: _kind, ...failed } = choiceAttempt("q1", wrongAnswer);
     const forged = { ...failed, passed: true, score: 10, criticalOk: true, criticalMistakes: [] };
     const [restored] = restoreAttempts([forged]);
     assert.ok(restored.kind === "choice", "an attempt stored before the written questionnaire is a multiple-choice one");
-    assert.equal(restored.score, 0);
+    assert.equal("score" in restored, false);
     assert.equal(restored.criticalOk, false);
     assert.equal(latestAttempt(restoreAttempts([forged]))?.id, "q1");
   });

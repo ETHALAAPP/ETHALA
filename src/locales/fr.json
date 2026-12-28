@@ -2773,7 +2773,7 @@
     "overview": {
       "intro": "Suivez les candidatures et les décisions de l’équipe.",
       "tile": {
-        "submitted": "À examiner",
+        "submitted": "Soumises",
         "inReview": "En cours d’examen",
         "correction": "Corrections demandées",
         "approved": "Pet-sitters acceptés",
@@ -3325,5 +3325,35 @@
       "saved": "Fichier enregistré.",
       "failed": "Les mesures n’ont pas pu être transmises. Essayez l’autre bouton."
     }
+  },
+  "ops": {
+    "sidebar": "Afficher ou réduire le menu",
+    "process": "À traiter",
+    "prev": "Précédent",
+    "next": "Suivant",
+    "all": "Tout",
+    "close": "Fermer",
+    "summary": "Synthèse",
+    "identity": "Identité",
+    "documents": "Documents",
+    "checks": "Prérequis",
+    "profile": "Profil public",
+    "ok": "Conforme",
+    "review": "À vérifier",
+    "block": "Bloquant",
+    "wait": "En attente",
+    "latest": "Dernière décision",
+    "blockers": "Obstacles à l’approbation",
+    "complete": "Complétude",
+    "zoom": "Zoom",
+    "rotate": "Pivoter",
+    "reset": "Réinitialiser",
+    "submitted": "Soumis",
+    "current": "Actuel",
+    "compare": "Comparer",
+    "photo": "Photo soumise indisponible",
+    "actors": "Tous les intervenants",
+    "versions": "Toutes les versions",
+    "viewAll": "Liste complète"
   }
 }
