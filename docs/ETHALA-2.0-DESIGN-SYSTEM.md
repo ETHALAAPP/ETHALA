@@ -356,7 +356,7 @@ None of this shows on the screen; `e2e/ethala-20-consolidation.mjs` holds it.
   something happens (`src/state/demo/context.ts`). `same` says when a list or a
   record has not changed (`sameItems`, `sameFields`). Saving is unchanged.
 - **The pages waiting beside** hear of a save right after the page on screen
-  (`PaneState`, `Deck.tsx`), and keep the route they were given: the router makes
+  (`PageFrame.tsx`), and keep the route they were given: the router makes
   another at each navigation, and every link of three pages was drawn again as one
   landed.
 - **A page that lands is measured as little as possible.** Each measure taken
@@ -387,6 +387,12 @@ None of this shows on the screen; `e2e/ethala-20-consolidation.mjs` holds it.
   held it twice as long. One the next swipe does not need is put away
   (`visibility`) one at a time, when the page is free: never as the stack lands,
   nor to be brought back as a finger touches it.
+- **As a finger lets go, only what moves is written** (`front`, `supply`,
+  `use-sitter-loop.ts`): which card answers (`inert`) is every element of two of
+  them, and is told right after, one and then the other. A press on a stack that
+  moves is the list's own, whichever card answers. (Tried and not kept: measuring
+  a card once it is needed rather than as it is made. Its style and its layout
+  then fell in one frame with the rest: the longest task went from 42 to 52 ms.)
 - **No rule says « what follows a brother »** without naming it (`~ *`,
   `~ :not(…)`): each element added or taken away has all its brothers, and all
   they contain, worked out again. Tailwind writes `space-y-*` and `divide-*` so;
@@ -445,5 +451,9 @@ copy of it into the page, to be kept in step with `Welcome.tsx`.
 rules above, `e2e/ethala-20-second-audit.mjs` the shorter ways,
 `e2e/ethala-20-fluidity.mjs`, `e2e/ethala-20-closing.mjs` and `e2e/sheets.mjs`
 what follows a finger or comes back with a card,
-`e2e/ethala-20-consolidation.mjs` what the app does when nothing is asked of it. A destructive confirmation has to be **held** in a test:
+`e2e/ethala-20-consolidation.mjs` what the app does when nothing is asked of it,
+`e2e/ethala-20-many-cards.mjs` and `e2e/ethala-20-pins.mjs` what is there and what
+is not when there are many pet-sitters, `e2e/ethala-20-profile-open.mjs` and
+`e2e/ethala-20-profile-return.mjs` a profile that opens, is turned back, closes.
+A destructive confirmation has to be **held** in a test:
 `confirmHold` in `e2e/lib.mjs`.

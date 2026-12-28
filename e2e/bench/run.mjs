@@ -271,10 +271,14 @@ async function play(build, size, name) {
 
 if (has("verify")) await verify();
 else {
+  /* Written after each turn: what was measured is not lost with what was not. */
+  const write = () => arg("out") && writeFileSync(arg("out"), JSON.stringify({ screen: { on: COMPUTER ? "computer" : "phone", WIDTH, HEIGHT, DPR, THROTTLE, browser: browser.version(), graphics: "software" }, runs: RUNS, results }, null, 1));
   for (const name of Object.keys(pages).filter(wanted))
-    for (let i = 0; i < (counts ? 1 : RUNS); i++)
+    for (let i = 0; i < (counts ? 1 : RUNS); i++) {
       for (const size of SIZES)
         for (const build of builds) await play(build, size, name).catch((error) => console.log(`!! ${build.name} ${size} ${name}: ${String(error).split("\n")[0]}`));
+      write();
+    }
 
   const COLUMNS = counts ? ["elements", "cards", "commits", "renders", "heapMb", "canvases", "webgl", "animations"]
     : ["ready", "latency", "begins", "done", "quiet", "longest", "blocking", "busy", "frames", "dropped", "lost", "p50", "p95", "worst", "late", "script", "style", "layout", "paint", "composite", "raster", "elements"];
@@ -284,13 +288,12 @@ else {
     for (const [size, ofBuild] of Object.entries(sizes)) for (const [build, runs] of Object.entries(ofBuild)) {
       const cells = COLUMNS.filter((key) => key in runs[0]).map((key) => {
         const values = runs.map((r) => r[key]);
-        return `${key} ${round(middle(values))}${runs.length > 1 && ["ready", "longest", "blocking", "dropped", "lost"].includes(key) ? ` (${values.map(round).join("/")})` : ""}`;
+        return `${key} ${round(middle(values))}${runs.length > 1 && ["ready", "done", "longest", "blocking", "dropped", "lost", "worst"].includes(key) ? ` (${values.map(round).join("/")}, at worst ${round(Math.max(...values))})` : ""}`;
       });
       const tiers = [...new Set(runs.map((r) => r.tier).filter(Boolean))];
       console.log(`  ${size.padStart(3)} ${build.padEnd(6)} ${cells.join("  ")}${tiers.some((t) => t !== "full") ? `  [${tiers.join(",")}]` : ""}`);
     }
   }
-  if (arg("out")) writeFileSync(arg("out"), JSON.stringify({ screen: { on: COMPUTER ? "computer" : "phone", WIDTH, HEIGHT, DPR, THROTTLE, browser: browser.version(), graphics: "software" }, runs: RUNS, results }, null, 1));
 }
 await browser.close();
 builds.forEach((build) => build.close());
