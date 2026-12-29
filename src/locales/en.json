@@ -3777,7 +3777,22 @@
     "internal": "Internal note",
     "private": "Visible to administrators only",
     "save": "Save note",
-    "oldest": "Review oldest application"
+    "oldest": "Review oldest application",
+    "find": "Name, wilaya or application",
+    "processed": "Applications processed today · {{n}}",
+    "single": "1 application processed today",
+    "noMessage": "No messages yet",
+    "templates": "Insert a reply",
+    "topic": {
+      "received": "Acknowledge receipt",
+      "more": "Ask for details",
+      "safety": "Privacy reminder"
+    },
+    "reply": {
+      "received": "Hello, thank you for reaching out. We have received your message.",
+      "more": "Could you tell us which screen you were on and describe what happened, without sharing personal information?",
+      "safety": "For your privacy, please never share a password or identity document here."
+    }
   },
   "keys": {
     "title": "Keyboard shortcuts",
@@ -3792,6 +3807,7 @@
     "forward": "Next question",
     "help": "Show shortcuts",
     "close": "Close the panel or application",
-    "esc": "Esc"
+    "esc": "Esc",
+    "global": "Global search"
   }
 }

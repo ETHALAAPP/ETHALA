@@ -1,10 +1,11 @@
-import {Assignee,Waiting} from "./ReviewTeam";
+import PersonPortrait from "@/components/shared/PersonPortrait";
+import { Assignee, Waiting } from "./ReviewTeam";
 import { serviceLabel } from "@/data/rates";
 import { Pager } from "./ListControls";
 import SearchField from "@/components/shared/SearchField";
 import NativeSelect from "@/components/shared/NativeSelect";
 import { FluidText } from "@/components/shared/FluidText";
-import { reviewIndex } from "@/data/directory";
+import { directory, reviewIndex } from "@/data/directory";
 import { foldText } from "@/data/conversations";
 import Contact from "./Contact";
 import { ArrowUturnBackward, ChevronForward, DocumentBadgeClock, Eye, Nosign, Pencil, Tray } from "@/components/icons/symbols";
@@ -29,7 +30,7 @@ import { useAction } from "@/hooks/use-action";
 import { useAppLocale } from "@/hooks/use-locale";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
-import { formatDate } from "@/utils/dates";
+import { formatDate, toISODate } from "@/utils/dates";
 import { formatList, isolate } from "@/utils/format";
 
 import AdminConfirm from "./AdminConfirm";
@@ -125,6 +126,17 @@ export function AdminOverview() {
     { key: "suspended", n: count("suspended"), to: `${ADMIN.applications}?status=suspended` },
   ];
 
+  const admin = useAdminSession();
+  const date = toISODate(new Date());
+  const processed = rows.filter(({ app }) =>
+    app.history.some(
+      (e) =>
+        e.actor.kind === "admin" &&
+        e.actor.id === admin?.id &&
+        ["approve", "reject", "requestCorrection"].includes(e.action) &&
+        toISODate(new Date(e.at)) === date,
+    ),
+  ).length;
   const decisions = rows
     .flatMap((r) => r.app.history.filter((e) => e.actor.kind === "admin" && e.action !== "startReview").map((e) => ({ e, row: r })))
     .sort((a, b) => b.e.at.localeCompare(a.e.at))
@@ -134,6 +146,7 @@ export function AdminOverview() {
     <>
       <PageTitle title={t("admin.nav.overview")} intro={t("admin.overview.intro")} />
 
+      <p className="mt-3 text-sm font-medium text-primary">{t(processed === 1 ? "desk.single" : "desk.processed", { n: processed })}</p>
       <section aria-labelledby="workload" className="mt-8">
         <h2 id="workload" className="text-title font-semibold text-foreground">
           {t("admin.overview.workload")}
@@ -156,16 +169,25 @@ export function AdminOverview() {
             {t("ops.viewAll")}
           </Link>
         </div>
-        {queue.length>0 && <Button asChild className="my-3"><Link state={{list:""}} to={ADMIN.applications+"/"+queue[0].app.id}>{t("desk.oldest")}</Link></Button>}
+        {queue.length > 0 && (
+          <Button asChild className="my-3">
+            <Link state={{ list: "" }} to={ADMIN.applications + "/" + queue[0].app.id}>
+              {t("desk.oldest")}
+            </Link>
+          </Button>
+        )}
         {!queue.length && <p className="text-muted-foreground">{t("admin.overview.nothingWaiting")}</p>}
         {queue.map((row) => (
           <Link
             key={row.app.id}
-            state={{list:""}} to={ADMIN.applications + "/" + row.app.id}
+            state={{ list: "" }}
+            to={ADMIN.applications + "/" + row.app.id}
             className="flex min-h-14 flex-wrap items-center gap-2 border-t border-border py-2 text-sm hover:bg-card"
           >
+            <PersonPortrait lazy className="size-10 shrink-0" name={row.name} photoUrl={row.profile?.photoUrl} />
             <bdi className="me-auto font-semibold">{row.name}</bdi>
-            <Assignee app={row.app}/>{row.submittedAt && <Waiting at={row.submittedAt}/>}
+            <Assignee app={row.app} />
+            {row.submittedAt && <Waiting at={row.submittedAt} />}
             <StatusPill app={row.app} />
             <ChevronForward className="size-4 rtl:-scale-x-100" />
           </Link>
@@ -235,7 +257,7 @@ export function AdminApplications() {
   const { state } = useDemo();
   const [params, setParams] = useSearchParams();
   const rows = useMemo(() => rowsOf(state), [state]);
-  const {q, status, sort, asc, wilaya, service, shown} = applicationQueue(rows,params,lng,t);
+  const { q, status, sort, asc, wilaya, service, shown } = applicationQueue(rows, params, lng, t);
   const filtered = Boolean(q || status !== "process" || wilaya || service);
 
   const set = (key: string, value: string) => {
@@ -368,7 +390,10 @@ export function AdminApplications() {
                       to={`${ADMIN.applications}/${r.app.id}`}
                       className="block break-words font-semibold text-foreground after:absolute after:inset-0 after:content-[''] hover:underline hover:underline-offset-4 focus-visible:outline-none"
                     >
-                      <bdi>{r.name}</bdi>
+                      <span className="flex items-center gap-2">
+                        <PersonPortrait lazy className="size-9 shrink-0" name={r.name} photoUrl={r.profile?.photoUrl} />
+                        <bdi>{r.name}</bdi>
+                      </span>
                     </Link>
                     <span className="block text-sm text-muted-foreground">
                       {r.app.isDemoFixture ? t("admin.applications.fictional") : t("admin.applications.thisDevice")}
@@ -389,13 +414,19 @@ export function AdminApplications() {
                     <AssessmentSummary app={r.app} />
                   </td>
                   <td data-label={cols.status} className={cell}>
-                    <StatusPill app={r.app} /><Assignee app={r.app}/>
+                    <StatusPill app={r.app} />
+                    <Assignee app={r.app} />
                   </td>
-                  <td
-                    data-label={cols.sent}
-                    className={cn(cell, "tabular-nums text-muted-foreground max-lg:text-foreground")}
-                  >
-                    {r.submittedAt ? matchesStatus(r.app,"process")?<Waiting at={r.submittedAt}/>:formatDate(r.submittedAt.slice(0, 10), lng) : "—"}
+                  <td data-label={cols.sent} className={cn(cell, "tabular-nums text-muted-foreground max-lg:text-foreground")}>
+                    {r.submittedAt ? (
+                      matchesStatus(r.app, "process") ? (
+                        <Waiting at={r.submittedAt} />
+                      ) : (
+                        formatDate(r.submittedAt.slice(0, 10), lng)
+                      )
+                    ) : (
+                      "—"
+                    )}
                   </td>
                   <td className="w-8 pe-3 align-middle max-lg:col-start-2 max-lg:row-start-1 max-lg:self-center max-lg:p-0">
                     <ChevronForward className="size-4 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />
@@ -498,10 +529,12 @@ export function SitterRow({ row, lng }: { row: Row; lng: ReturnType<typeof useAp
 /* ------------------------------------------------------------ reviews */
 
 export function AdminReviews() {
+  const lng = useAppLocale();
   const { t } = useTranslation();
   const { state } = useDemo();
   const [params, update] = useSearchParams();
-  const view = params.get("view") ?? "reviews";
+  const view = params.get("view") ?? "pending";
+  const people = useMemo(() => directory(state), [state]);
   const query = params.get("q") ?? "";
   const set = (key: string, value: string) => {
     const next = new URLSearchParams(params);
@@ -521,9 +554,18 @@ export function AdminReviews() {
           : view === "decisions"
             ? (mod?.decisions ?? []).map((d) => ({
                 ...d,
-                details: d.by + " · " + t(d.hide ? "admin.reviews.hide" : "admin.reviews.keep") + " · " + d.reason,
+                details:
+                  (getDemoAdmin(d.by)?.name ?? t("ops.unknown")) +
+                  " · " +
+                  t(d.hide ? "admin.reviews.hide" : "admin.reviews.keep") +
+                  " · " +
+                  d.reason,
               }))
-            : reports.map((r) => ({ ...r, reportId: r.id, details: (r.reporterId ?? t("ops.unknown")) + " · " + r.reason }));
+            : reports.map((r) => ({
+                ...r,
+                reportId: r.id,
+                details: (people.get(r.reporterId)?.name ?? t("ops.unknown")) + " · " + r.reason,
+              }));
       return records.map((r) => ({ ...r, review, sitter: sitterNameFor(state, review.sitterId) }));
     })
     .filter((r) =>
@@ -551,15 +593,18 @@ export function AdminReviews() {
           {rows.slice(page * 25, page * 25 + 25).map((r) => (
             <button
               key={r.id}
-              className="block w-full py-3 text-start text-sm hover:bg-secondary aria-pressed:text-primary"
+              className="flex w-full items-center gap-3 py-3 text-start text-sm hover:bg-secondary aria-pressed:text-primary"
               aria-pressed={r === selected}
               onClick={() => set("record", r.id)}
             >
-              <span className="block truncate font-semibold">
-                {t("admin.reviews.about", { author: isolate(r.review.authorName), sitter: isolate(r.sitter) })} · {r.review.rating}/5
-              </span>
-              <span className="block truncate text-muted-foreground">
-                <bdi>{r.id}</bdi> · {r.at.slice(0, 10)} · <bdi>{r.details || r.review.body}</bdi>
+              <PersonPortrait lazy name={r.review.authorName} className="size-10 shrink-0" />
+              <span className="min-w-0">
+                <span className="block truncate font-semibold">
+                  {t("admin.reviews.about", { author: isolate(r.review.authorName), sitter: isolate(r.sitter) })} · {r.review.rating}/5
+                </span>
+                <span className="block truncate text-muted-foreground">
+                  {formatDate(r.at.slice(0, 10), lng)} · <bdi>{r.details || r.review.body}</bdi>
+                </span>
               </span>
             </button>
           ))}
@@ -595,7 +640,7 @@ export function AdminReviews() {
                     {report.id} · {pendingReports(mod).includes(report) ? t("admin.reviews.awaiting") : t("admin.reviews.decided")}
                   </h3>
                   <p>
-                    {report.at} · <bdi>{report.reporterId ?? t("ops.unknown")}</bdi>
+                    {report.at} · <bdi>{people.get(report.reporterId)?.name ?? t("ops.unknown")}</bdi>
                   </p>
                   <Contact id={report.reporterId} inspect context={{ kind: "report", id: report.id }} />
                   <p dir="auto">{report.reason || t("ops.unknown")}</p>

@@ -54,6 +54,12 @@ export default function OfficeThread({
   const draftKey = JSON.stringify([adminId, accountId]);
   const [text, setText] = useState(() => drafts.get(draftKey) ?? "");
   const [error, setError] = useState<string>();
+  const edit = (v: string) => {
+    if (v) drafts.set(draftKey, v);
+    else drafts.delete(draftKey);
+    if (drafts.size > 100) drafts.delete(drafts.keys().next().value!);
+    setText(v);
+  };
   const key = draftKey + ":view";
   const cached = useRef(drafts.get(key));
   const initial = cached.current ? JSON.parse(cached.current) : null;
@@ -195,17 +201,32 @@ export default function OfficeThread({
         ))}
       </div>
       <PhotoViewer photos={photos} index={photo} onIndex={view} onClose={() => view(null)} />
+      {adminId && (
+        <select
+          aria-label={t("desk.templates")}
+          className="mx-2 min-h-11 min-w-0 rounded-xl bg-secondary px-3 text-sm"
+          value=""
+          onChange={(e) => {
+            edit([text, t(`desk.reply.${e.target.value}`)].filter(Boolean).join("\n"));
+            input.current?.focus();
+          }}
+        >
+          <option value="" disabled>
+            {t("desk.templates")}
+          </option>
+          {["received", "more", "safety"].map((key) => (
+            <option key={key} value={key}>
+              {t(`desk.topic.${key}`)}
+            </option>
+          ))}
+        </select>
+      )}
       <Composer
         otherName={other}
         fieldRef={input}
         side="owner"
         text={text}
-        setText={(v) => {
-          if (v) drafts.set(draftKey, v);
-          else drafts.delete(draftKey);
-          if (drafts.size > 100) drafts.delete(drafts.keys().next().value!);
-          setText(v);
-        }}
+        setText={edit}
         save={save}
         error={error}
         setError={setError}

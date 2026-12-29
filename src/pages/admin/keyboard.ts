@@ -1,5 +1,6 @@
 export const bindings = [
   ["common", "search", "/"],
+  ["common", "global", "Ctrl/Cmd + K"],
   ["common", "help", "?"],
   ["common", "close", "Escape"],
   ["file", "next", "j"],
@@ -21,6 +22,7 @@ type KeyInput = Partial<Pick<KeyboardEvent, "ctrlKey" | "metaKey" | "altKey" | "
   rtl?: boolean;
 };
 export function shortcut(input: KeyInput): Command | undefined {
-  if (input.typing || input.dialog || input.repeat || input.isComposing || input.ctrlKey || input.metaKey || input.altKey) return;
-  return bindings.find(([, , key]) => keyFor(key, !!input.rtl).toLowerCase() === input.key.toLowerCase())?.[1];
+  if (input.typing || input.dialog || input.repeat || input.isComposing || input.altKey) return;
+  const pressed = (input.ctrlKey || input.metaKey ? "ctrl/cmd + " : "") + input.key.toLowerCase();
+  return bindings.find(([, , key]) => keyFor(key, !!input.rtl).toLowerCase() === pressed)?.[1];
 }

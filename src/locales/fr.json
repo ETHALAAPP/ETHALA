@@ -3822,7 +3822,22 @@
     "internal": "Note interne",
     "private": "Visible uniquement par les administrateurs",
     "save": "Enregistrer la note",
-    "oldest": "Traiter le plus ancien"
+    "oldest": "Traiter le plus ancien",
+    "find": "Nom, wilaya ou dossier",
+    "processed": "{{n}} dossiers traités aujourd’hui",
+    "single": "1 dossier traité aujourd’hui",
+    "noMessage": "Aucun message pour le moment",
+    "templates": "Insérer une réponse type",
+    "topic": {
+      "received": "Accuser réception",
+      "more": "Demander des précisions",
+      "safety": "Rappeler les précautions"
+    },
+    "reply": {
+      "received": "Bonjour, merci de nous avoir contactés. Nous avons bien reçu votre message.",
+      "more": "Pouvez-vous préciser l’écran concerné et décrire ce qui s’est passé, sans transmettre d’informations personnelles ?",
+      "safety": "Pour protéger vos informations, ne partagez ici ni mot de passe ni document d’identité."
+    }
   },
   "keys": {
     "title": "Raccourcis clavier",
@@ -3837,6 +3852,7 @@
     "forward": "Question suivante",
     "help": "Afficher les raccourcis",
     "close": "Fermer le panneau ou le dossier",
-    "esc": "Échap"
+    "esc": "Échap",
+    "global": "Recherche globale"
   }
 }

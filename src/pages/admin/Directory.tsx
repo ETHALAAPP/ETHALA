@@ -1,3 +1,5 @@
+import PersonPortrait from "@/components/shared/PersonPortrait";
+import { formatDate, toISODate } from "@/utils/dates";
 import { serviceLabel } from "@/data/rates";
 import { useRef, useLayoutEffect, useContext, useMemo, useState } from "react";
 import { careIndex } from "@/data/repository";
@@ -187,6 +189,7 @@ function Animal({ petId }: { petId: string }) {
   const { state } = useDemo();
   const { t } = useTranslation();
   const lng = useAppLocale();
+  const names = useRows();
   const pet = state.pets.find((p) => p.id === petId);
   const owner = localId(state.account);
   if (!pet || !owner) return null;
@@ -196,7 +199,7 @@ function Animal({ petId }: { petId: string }) {
         <bdi>{pet.name}</bdi> · {categoryText(pet, t)}
       </h3>
       <p>
-        {t("ops.owner")} · <bdi>{owner}</bdi>
+        {t("ops.owner")} · <bdi>{names.get(owner)?.name ?? t("ops.unknown")}</bdi> · <bdi>{pet.id}</bdi>
       </p>
       <Contact id={owner} inspect context={{ kind: "animal", id: pet.id }} />
       {petFacts(pet, t, lng).map((f) => (
@@ -222,7 +225,9 @@ export default function Directory() {
   const local = localId(state.account);
   const list = [...rows.values()].filter((r) => !filter.wilaya || r.wilaya === filter.wilaya);
   const table = animals
-    ? state.pets.flatMap((p) => (local && list.some((r) => r.id === local) ? [[p.id, p.name, categoryText(p, t), local]] : []))
+    ? state.pets.flatMap((p) =>
+        local && list.some((r) => r.id === local) ? [[p.id, p.name, categoryText(p, t), rows.get(local)?.name ?? t("ops.unknown")]] : [],
+      )
     : list
         .filter((r) => filter.view === "users" || (filter.view === "owners" ? r.owner : r.sitterId))
         .map((r) => [
@@ -281,17 +286,20 @@ export default function Directory() {
         <table className="w-full text-start text-sm max-md:block">
           <thead className="max-md:block">
             <tr className="max-md:flex max-md:flex-wrap">
-              {columns.map((key, i) => (
-                <th
-                  key={key}
-                  className="px-3 text-start"
-                  aria-sort={filter.sort === i ? (filter.desc ? "descending" : "ascending") : undefined}
-                >
-                  <button className="min-h-11" onClick={() => set({ sort: i, desc: i === filter.sort && !filter.desc })}>
-                    {t(`ops.${key}`)} {filter.sort === i && (filter.desc ? "↓" : "↑")}
-                  </button>
-                </th>
-              ))}
+              {columns.map(
+                (key, i) =>
+                  i > 0 && (
+                    <th
+                      key={key}
+                      className="px-3 text-start"
+                      aria-sort={filter.sort === i ? (filter.desc ? "descending" : "ascending") : undefined}
+                    >
+                      <button className="min-h-11" onClick={() => set({ sort: i, desc: i === filter.sort && !filter.desc })}>
+                        {t(`ops.${key}`)} {filter.sort === i && (filter.desc ? "↓" : "↑")}
+                      </button>
+                    </th>
+                  ),
+              )}
             </tr>
           </thead>
           <tbody className="max-md:block">
@@ -301,27 +309,37 @@ export default function Directory() {
                 data-selected={filter.selected === r[0] || undefined}
                 className="data-[selected=true]:bg-primary-soft border-t border-border hover:bg-secondary max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:px-3 max-md:py-2"
               >
-                {r.map((cell, i) => (
-                  <td
-                    key={i}
-                    className="max-w-56 px-3 py-2 [overflow-wrap:anywhere] max-md:max-w-full max-md:p-0 max-md:first:order-1 max-md:first:w-full max-md:first:text-caption max-md:first:text-muted-foreground max-md:last:w-full"
-                  >
-                    {i === 1 ? (
-                      <SelectAccount
-                        name={cell}
-                        id={r[0]}
-                        animal={animals}
-                        choose={() => {
-                          const selected = animals && filter.selected === r[0] ? "" : r[0];
-                          set({ selected, page });
-                          if (animals && selected) requestAnimationFrame(() => document.getElementById("selected-animal")?.focus());
-                        }}
-                      />
-                    ) : (
-                      <bdi>{cell}</bdi>
-                    )}
-                  </td>
-                ))}
+                {r.map(
+                  (cell, i) =>
+                    i > 0 && (
+                      <td key={i} className="max-w-56 px-3 py-2 [overflow-wrap:anywhere] max-md:max-w-full max-md:p-0 max-md:last:w-full">
+                        {i === 1 ? (
+                          <span className="flex items-center gap-2">
+                            {!animals && (
+                              <PersonPortrait
+                                name={cell}
+                                lazy
+                                photoUrl={r[0] === local ? state.account?.photoUrl : undefined}
+                                className="size-9 shrink-0"
+                              />
+                            )}
+                            <SelectAccount
+                              name={cell}
+                              id={r[0]}
+                              animal={animals}
+                              choose={() => {
+                                const selected = animals && filter.selected === r[0] ? "" : r[0];
+                                set({ selected, page });
+                                if (animals && selected) requestAnimationFrame(() => document.getElementById("selected-animal")?.focus());
+                              }}
+                            />
+                          </span>
+                        ) : (
+                          <bdi>{cell}</bdi>
+                        )}
+                      </td>
+                    ),
+                )}
               </tr>
             ))}
           </tbody>
@@ -354,6 +372,7 @@ function SelectAccount({ id, name, animal, choose }: { id: string; name: string;
 }
 
 export function AdminMessages() {
+  const lng = useAppLocale();
   const { t } = useTranslation();
   const rows = useRows();
   const { state } = useDemo();
@@ -413,10 +432,20 @@ export function AdminMessages() {
                   onClick={() => select(r.id)}
                   aria-pressed={r.id === selected}
                 >
-                  <strong>
-                    <bdi>{r.name}</bdi> {n || ""}
-                  </strong>
-                  <bdi className="block truncate text-muted-foreground">{last?.text || last?.attachments?.[0]?.name || r.id}</bdi>
+                  <span className="flex items-center gap-2">
+                    <PersonPortrait name={r.name} lazy className="size-9 shrink-0" />
+                    <strong className="truncate">
+                      <bdi>{r.name}</bdi> {n || ""}
+                    </strong>
+                    {last && (
+                      <time dateTime={last.createdAt} className="ms-auto shrink-0 text-xs">
+                        {formatDate(toISODate(new Date(last.createdAt)), lng)}
+                      </time>
+                    )}
+                  </span>
+                  <bdi className="block truncate text-muted-foreground">
+                    {last?.text || last?.attachments?.[0]?.name || t("desk.noMessage")}
+                  </bdi>
                 </button>
               );
             })}

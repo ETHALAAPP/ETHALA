@@ -1,4 +1,6 @@
-import {Shortcuts,ShortcutEntry} from "./Shortcuts";
+import { ThemeChoices } from "@/components/shared/ThemeControls";
+import Find from "./Find";
+import { Shortcuts, ShortcutEntry } from "./Shortcuts";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
@@ -105,122 +107,125 @@ function AdminFrame({ name, id }: { name: string; id: string }) {
   }, [cache, pathname, section, search]);
 
   return (
-    <Shortcuts id={id}><Desk.Provider value={cache}>
-      <MessageDrafts.Provider value={drafts}>
-        <InspectorHost>
-          <div className="flex h-dvh flex-col bg-background md:flex-row">
-            <Helmet>
-              <meta name="robots" content="noindex" />
-            </Helmet>
-            <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:bg-card">
-              {t("admin.skip")}
-            </a>
-            <aside
-              className={cn(
-                "flex shrink-0 items-center justify-between gap-2 border-border bg-card px-3 pt-[max(.5rem,env(safe-area-inset-top))] md:flex-col md:items-stretch md:overflow-y-auto md:border-e md:py-4",
-                collapsed ? "md:w-20" : "md:w-60",
-              )}
-            >
-              <div className="flex items-center justify-between">
-                {!collapsed && <BrandMark />}
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="hidden lg:inline-flex"
-                  aria-expanded={!rail}
-                  aria-label={t("ops.sidebar")}
-                  onClick={() => {
-                    try {
-                      localStorage.setItem(preference, rail ? "0" : "1");
-                    } catch {
-                      /* session only */
-                    }
-                    setRail(!rail);
-                  }}
-                >
-                  <RectangleSplit2x1 />
-                </Button>
-              </div>
-              <nav
-                aria-label={t("admin.navLabel")}
-                className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:static md:mt-5 md:flex-1 md:border-0 md:pb-0 max-md:[body:has(textarea:focus)_&]:hidden max-md:[body:has(input:focus)_&]:hidden"
+    <Shortcuts id={id}>
+      <Desk.Provider value={cache}>
+        <MessageDrafts.Provider value={drafts}>
+          <InspectorHost>
+            <Find />
+            <div className="flex h-dvh flex-col bg-background md:flex-row">
+              <Helmet>
+                <meta name="robots" content="noindex" />
+              </Helmet>
+              <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:bg-card">
+                {t("admin.skip")}
+              </a>
+              <aside
+                className={cn(
+                  "flex shrink-0 items-center justify-between gap-2 border-border bg-card px-3 pt-[max(.5rem,env(safe-area-inset-top))] md:flex-col md:items-stretch md:overflow-y-auto md:border-e md:py-4",
+                  collapsed ? "md:w-20" : "md:w-60",
+                )}
               >
-                <ul className="flex overflow-x-auto md:flex-col md:gap-1">
-                  {NAV.map(({ to, key, icon: Icon }) => {
-                    const active = section === to;
-                    const target = active ? to : String(cache.get("route:" + to) ?? to);
-                    const label = t(`admin.nav.${key}`);
-                    return (
-                      <li key={key} className="min-w-0 flex-1 md:flex-none">
-                        <Link
-                          to={target}
-                          title={label}
-                          aria-label={label}
-                          aria-current={active ? "page" : undefined}
-                          className={cn(
-                            "relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-center text-caption focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:min-h-12 md:text-sm",
-                            !collapsed && "md:flex-row md:justify-start md:gap-3 md:px-3 md:text-start",
-                            active ? "bg-primary-soft font-semibold text-primary" : "text-muted-foreground hover:bg-secondary",
-                          )}
-                        >
-                          <Icon className="size-5 shrink-0" aria-hidden="true" />
-                          <span className={cn("[overflow-wrap:anywhere]", collapsed && "md:sr-only")}>
-                            <span className="md:hidden">{t(`ops.tab.${key}`)}</span>
-                            <span className="hidden md:inline">{label}</span>
-                          </span>
-                          {counts[key] > 0 && (
-                            <span
-                              className={cn(
-                                "rounded-full bg-secondary px-1.5 text-caption font-semibold tabular-nums text-foreground",
-                                collapsed ? "absolute end-0 top-0" : "absolute end-0 top-0 md:static md:ms-auto",
-                              )}
-                            >
-                              {counts[key]}
-                            </span>
-                          )}
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </nav>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" aria-label={name} className="gap-2">
-                    <PersonCropCircle className="size-5" />
-                    {!collapsed && <bdi>{name}</bdi>}
+                <div className="flex items-center justify-between">
+                  {!collapsed && <BrandMark />}
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="hidden lg:inline-flex"
+                    aria-expanded={!rail}
+                    aria-label={t("ops.sidebar")}
+                    onClick={() => {
+                      try {
+                        localStorage.setItem(preference, rail ? "0" : "1");
+                      } catch {
+                        /* session only */
+                      }
+                      setRail(!rail);
+                    }}
+                  >
+                    <RectangleSplit2x1 />
                   </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuLabel>
-                    {name} · {t("admin.login.fictional")}
-                  </DropdownMenuLabel>
-                  <DropdownMenuItem asChild>
-                    <Link to={ADMIN.settings}>
-                      <Gearshape2 className="me-2 size-4" />
-                      {t("admin.nav.settings")}
-                    </Link>
-                  </DropdownMenuItem>
-                  <ShortcutEntry menu/>
-                  <DropdownMenuItem onSelect={adminSignOut}>{t("admin.signOut")}</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </aside>
-            <main
-              id="admin-main"
-              ref={main}
-              onScroll={(e) => remember(cache, "scroll:" + pathname + search, e.currentTarget.scrollTop)}
-              tabIndex={-1}
-              className="min-h-0 min-w-0 flex-1 overflow-auto px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-4 outline-none md:px-6 md:py-6 xl:px-10"
-            >
-              <div className="mx-auto max-w-[92rem]">
-                <Outlet />
-              </div>
-            </main>
-          </div>
-        </InspectorHost>
-      </MessageDrafts.Provider>
-    </Desk.Provider></Shortcuts>
+                </div>
+                <nav
+                  aria-label={t("admin.navLabel")}
+                  className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:static md:mt-5 md:flex-1 md:border-0 md:pb-0 max-md:[body:has(textarea:focus)_&]:hidden max-md:[body:has(input:focus)_&]:hidden"
+                >
+                  <ul className="flex overflow-x-auto md:flex-col md:gap-1">
+                    {NAV.map(({ to, key, icon: Icon }) => {
+                      const active = section === to;
+                      const target = active ? to : String(cache.get("route:" + to) ?? to);
+                      const label = t(`admin.nav.${key}`);
+                      return (
+                        <li key={key} className="min-w-0 flex-1 md:flex-none">
+                          <Link
+                            to={target}
+                            title={label}
+                            aria-label={label}
+                            aria-current={active ? "page" : undefined}
+                            className={cn(
+                              "relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-center text-caption focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:min-h-12 md:text-sm",
+                              !collapsed && "md:flex-row md:justify-start md:gap-3 md:px-3 md:text-start",
+                              active ? "bg-primary-soft font-semibold text-primary" : "text-muted-foreground hover:bg-secondary",
+                            )}
+                          >
+                            <Icon className="size-5 shrink-0" aria-hidden="true" />
+                            <span className={cn("[overflow-wrap:anywhere]", collapsed && "md:sr-only")}>
+                              <span className="md:hidden">{t(`ops.tab.${key}`)}</span>
+                              <span className="hidden md:inline">{label}</span>
+                            </span>
+                            {counts[key] > 0 && (
+                              <span
+                                className={cn(
+                                  "rounded-full bg-secondary px-1.5 text-caption font-semibold tabular-nums text-foreground",
+                                  collapsed ? "absolute end-0 top-0" : "absolute end-0 top-0 md:static md:ms-auto",
+                                )}
+                              >
+                                {counts[key]}
+                              </span>
+                            )}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </nav>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" aria-label={name} className="gap-2">
+                      <PersonCropCircle className="size-5" />
+                      {!collapsed && <bdi>{name}</bdi>}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>
+                      {name} · {t("admin.login.fictional")}
+                    </DropdownMenuLabel>
+                    <DropdownMenuItem asChild>
+                      <Link to={ADMIN.settings}>
+                        <Gearshape2 className="me-2 size-4" />
+                        {t("admin.nav.settings")}
+                      </Link>
+                    </DropdownMenuItem>
+                    <ShortcutEntry menu />
+                    <DropdownMenuItem onSelect={adminSignOut}>{t("admin.signOut")}</DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </aside>
+              <main
+                id="admin-main"
+                ref={main}
+                onScroll={(e) => remember(cache, "scroll:" + pathname + search, e.currentTarget.scrollTop)}
+                tabIndex={-1}
+                className="min-h-0 min-w-0 flex-1 overflow-auto px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-4 outline-none md:px-6 md:py-6 xl:px-10"
+              >
+                <div className="mx-auto max-w-[92rem]">
+                  <Outlet />
+                </div>
+              </main>
+            </div>
+          </InspectorHost>
+        </MessageDrafts.Provider>
+      </Desk.Provider>
+    </Shortcuts>
   );
 }
 
@@ -324,7 +329,11 @@ export function AdminSettings() {
           </div>
         </dl>
         <p className="mt-6 text-base leading-relaxed text-muted-foreground">{t("admin.settings.security")}</p>
-        <ShortcutEntry/>
+        <h2 className="mt-6 mb-2 font-medium" id="admin-theme">
+          {t("theme.title")}
+        </h2>
+        <ThemeChoices labelledBy="admin-theme" />
+        <ShortcutEntry />
         <Button variant="outline" className="mt-6" onClick={adminSignOut}>
           <LogOut className="size-4" aria-hidden="true" />
           {t("admin.signOut")}

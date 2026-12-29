@@ -1,5 +1,6 @@
-import {Assignee,InternalNote,Waiting} from "./ReviewTeam";
-import {useCommands} from "./Shortcuts";
+import PersonPortrait from "@/components/shared/PersonPortrait";
+import { Assignee, InternalNote, Waiting } from "./ReviewTeam";
+import { useCommands } from "./Shortcuts";
 import { applicationQueue, matchesStatus, nextPending, rowsOf } from "./admin-rows";
 import { InfoCircle, QuestionmarkBubble } from "@/components/icons/symbols";
 import Disclosure, { FeedbackReveal } from "@/components/shared/Disclosure";
@@ -164,13 +165,15 @@ function DossierContent() {
   const [error, setError] = useState<string>();
   const [confirming, setConfirming] = useState(false);
 
-  const navigate=useNavigate();
-  const move=(target?:string)=>{if(target)navigate(ADMIN.applications+"/"+target,{replace:true,state:{list}})};
-  const inOrder=finished??order;
+  const navigate = useNavigate();
+  const move = (target?: string) => {
+    if (target) navigate(ADMIN.applications + "/" + target, { replace: true, state: { list } });
+  };
+  const inOrder = finished ?? order;
   useCommands({
-    next:()=>move(remaining[0]),
-    previous:()=>move(nextPending([...inOrder].reverse(),id,pending)[0]),
-    close:panel?()=>setPanel(false):()=>navigate(ADMIN.applications+(list?"?"+list:"")),
+    next: () => move(remaining[0]),
+    previous: () => move(nextPending([...inOrder].reverse(), id, pending)[0]),
+    close: panel ? () => setPanel(false) : () => navigate(ADMIN.applications + (list ? "?" + list : "")),
   });
   if (!app) {
     return (
@@ -427,6 +430,7 @@ function DossierContent() {
       )}
       <header className="sticky top-0 z-20 bg-background py-2">
         <div className="flex flex-wrap items-center gap-2">
+          <PersonPortrait lazy name={name} photoUrl={submitted?.photoUrl} className="size-10 shrink-0" />
           <h1 className="min-w-0 max-w-full truncate text-title font-semibold">
             <bdi>{name}</bdi>
           </h1>
@@ -456,8 +460,8 @@ function DossierContent() {
               <h2 tabIndex={-1} className={heading}>
                 {t("ops.summary")}
               </h2>
-              <Assignee app={app}/>
-              {matchesStatus(app,"process") && snapshot?.submittedAt && <Waiting at={snapshot.submittedAt}/>}
+              <Assignee app={app} />
+              {matchesStatus(app, "process") && snapshot?.submittedAt && <Waiting at={snapshot.submittedAt} />}
               <div className="divide-y divide-border rounded-2xl bg-card px-4 shadow-card">
                 {[
                   ["checks", t("ops.complete"), missing.length || !submitted ? "wait" : "ok"],
@@ -506,7 +510,10 @@ function DossierContent() {
                 ))}
               </div>
               {(!panel || !reviewing) && barriers}
-              <InternalNote id={app.id}/>
+              <p className="break-all text-sm text-muted-foreground">
+                {t("ops.id")} · <bdi>{app.id}</bdi>
+              </p>
+              <InternalNote id={app.id} />
               <button onClick={() => jump("history")} className="min-h-11 text-start font-medium text-primary underline">
                 {t("ops.latest")} ·{" "}
                 {latest
@@ -1201,10 +1208,14 @@ function OpenAnswers({
   const { t } = useTranslation();
   const [i, go] = useDeskState("question:" + scope, 0);
   const qid = attempt.questionIds[i];
-  useCommands(onEvaluate?{
-    back:()=>go(Math.max(0,i-1)),
-    forward:()=>go(Math.min(attempt.questionIds.length-1,i+1)),
-  }:{});
+  useCommands(
+    onEvaluate
+      ? {
+          back: () => go(Math.max(0, i - 1)),
+          forward: () => go(Math.min(attempt.questionIds.length - 1, i + 1)),
+        }
+      : {},
+  );
   // A refused write leaves the evaluation unchanged. A successful retry
   // commits through the same store and advances the same pending question.
   const saving = useRef<{ id: string; mark: AnswerMark; note: string; before?: string } | null>(null);
@@ -1287,12 +1298,18 @@ function AnswerReading({
   const { t } = useTranslation();
   const [note, setNote] = useDeskState("note:" + labelledBy, evaluation?.note ?? "");
   const saved = evaluation?.note ?? "";
-  const markAnswer=(mark:AnswerMark)=>{
-    if(document.getElementById(labelledBy)?.getClientRects().length)onEvaluate?.(mark,note);
+  const markAnswer = (mark: AnswerMark) => {
+    if (document.getElementById(labelledBy)?.getClientRects().length) onEvaluate?.(mark, note);
   };
-  useCommands(onEvaluate?{
-    satisfactory:()=>markAnswer("satisfactory"),toClarify:()=>markAnswer("toClarify"),dangerous:()=>markAnswer("dangerous")
-  }:{});
+  useCommands(
+    onEvaluate
+      ? {
+          satisfactory: () => markAnswer("satisfactory"),
+          toClarify: () => markAnswer("toClarify"),
+          dangerous: () => markAnswer("dangerous"),
+        }
+      : {},
+  );
   if (!onEvaluate) {
     if (!evaluation) return null;
     const Icon = MARK_ICON[evaluation.mark];
