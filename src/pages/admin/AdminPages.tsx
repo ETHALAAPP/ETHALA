@@ -23,7 +23,7 @@ import { REASON_MIN, submittedAssessment, reinstateEligible, visibilityOf, type 
 import { wilayaName } from "@/data/algeria";
 import { allApplications, publicationFlags, sitterNameFor } from "@/data/repository";
 import { pendingReports } from "@/data/review-moderation";
-import { CARE_TYPES, type CareType } from "@/data/types";
+import { CARE_TYPES } from "@/data/types";
 import { useAction } from "@/hooks/use-action";
 import { useAppLocale } from "@/hooks/use-locale";
 import { cn } from "@/lib/utils";
@@ -33,7 +33,7 @@ import { formatList, isolate } from "@/utils/format";
 
 import AdminConfirm from "./AdminConfirm";
 import { ADMIN } from "./AdminShell";
-import { STATUSES, matchesStatus, rowsOf, type Row } from "./admin-rows";
+import { STATUSES, applicationQueue, matchesStatus, rowsOf, type Row } from "./admin-rows";
 
 /* ------------------------------------------------------------- shared */
 
@@ -232,13 +232,8 @@ export function AdminApplications() {
   const lng = useAppLocale();
   const { state } = useDemo();
   const [params, setParams] = useSearchParams();
-  const q = params.get("q") ?? "";
-  const status = params.get("status") ?? (params.get("view") === "all" ? "" : "process");
-  const sort = params.get("sort") ?? "sent";
-  const asc = (params.get("dir") ?? (status === "process" || status === "submitted" || status === "inReview" ? "asc" : "desc")) === "asc";
-  const wilaya = params.get("wilaya") ?? "";
-  const service = params.get("service") ?? "";
   const rows = useMemo(() => rowsOf(state), [state]);
+  const {q, status, sort, asc, wilaya, service, shown} = applicationQueue(rows,params,lng,t);
   const filtered = Boolean(q || status !== "process" || wilaya || service);
 
   const set = (key: string, value: string) => {
@@ -257,35 +252,6 @@ export function AdminApplications() {
   const clear = () => setParams(new URLSearchParams(), { replace: true });
 
   const wilayas = useMemo(() => [...new Set(rows.map((r) => r.wilaya).filter((w): w is string => Boolean(w)))].sort(), [rows]);
-  const needle = q.trim().toLowerCase();
-  const valueOf = (r: Row) => {
-    switch (sort) {
-      case "name":
-        return r.name;
-      case "wilaya":
-        return wilayaName(r.wilaya, lng) ?? "";
-      case "services":
-        return r.services.map((s) => t(serviceLabel(s))).join();
-      case "assessment":
-        return String(Object.keys(r.app.evaluations[submittedAssessment(r.app)?.id ?? ""] ?? {}).length);
-      case "status":
-        return t(`admission.status.${r.app.suspension ? "suspended" : r.app.status}`);
-      default:
-        return r.submittedAt ?? "";
-    }
-  };
-  const shown = rows
-    .filter((r) => matchesStatus(r.app, status))
-    .filter((r) => !wilaya || r.wilaya === wilaya)
-    .filter((r) => !service || r.services.includes(service as CareType))
-    .filter(
-      (r) =>
-        !needle ||
-        r.name.toLowerCase().includes(needle) ||
-        (r.profile?.publicName ?? "").toLowerCase().includes(needle) ||
-        (wilayaName(r.wilaya, lng) ?? "").toLowerCase().includes(needle),
-    )
-    .sort((a, b) => (asc ? 1 : -1) * valueOf(a).localeCompare(valueOf(b), lng, { numeric: true }));
   const page = Math.max(0, Math.min(Math.ceil(shown.length / 25) - 1, parseInt(params.get("page") ?? "0") || 0));
 
   const cols = {

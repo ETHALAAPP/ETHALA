@@ -3747,5 +3747,27 @@
     "shareRequest": "Recipients of a request see a pet summary and care information, including a single supporting document if explicitly shared.",
     "shareCare": "Only the owner and sitter authorised for that stay can see care details and the health record. This does not automatically give administrators access.",
     "shareAdmin": "Conversations are for participants, including authorised staff in support chats. Access to identity checks, selfies, answers, assessment notes and reporter identities depends on administrative permissions. Applicants can still access their own answers under the applicable rules."
+  },
+  "desk": {
+    "next": "Next application",
+    "left": "Remaining {{n}}",
+    "done": "All caught up",
+    "declared": "Declared full name",
+    "docType": "Document type",
+    "expires": "Expiry date",
+    "presets": {
+      "unreadable": "Legibility",
+      "details": "Identity",
+      "answers": "Answers",
+      "safety": "Animal welfare",
+      "conflict": "Inconsistency"
+    },
+    "reasons": {
+      "unreadable": "The submitted document is unclear. Please select a legible specimen for each requested side.",
+      "details": "Please check your declared name and date of birth against the selected specimen.",
+      "answers": "Please describe the steps you would take to protect the animal in the situations presented.",
+      "safety": "The measures described in your answers do not sufficiently address the risks to the animal.",
+      "conflict": "The inconsistencies between the information provided and the selected documents prevent us from accepting the application."
+    }
   }
 }

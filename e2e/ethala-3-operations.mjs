@@ -16,7 +16,7 @@ await click("Documents");
 await main.locator("#d-content [role=checkbox]").first().click();
 await click("Assessment");
 await main.locator("button:visible").filter({ hasText: "To clarify" }).first().click();
-await click("Next");
+await main.getByText("2 / 10", { exact: true }).waitFor();
 await page.getByRole("link", { name: "Overview" }).click();
 await main.locator("#workload").waitFor();
 await page.locator("aside nav a").nth(1).click();

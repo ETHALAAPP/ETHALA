@@ -3792,5 +3792,27 @@
     "shareRequest": "Les destinataires d’une demande voient le résumé de l’animal et les informations nécessaires à la garde, dont un justificatif unique en cas de partage explicite.",
     "shareCare": "Seuls le propriétaire et le pet-sitter autorisés pour la garde accèdent aux détails et au carnet de santé. Cet accès ne s’étend pas automatiquement à l’administration.",
     "shareAdmin": "Les échanges sont réservés aux participants, dont l’administration habilitée pour les conversations d’assistance. L’accès aux identités, pièces, selfies, réponses, notes d’évaluation et identités des auteurs de signalements dépend des habilitations administratives. Les candidats gardent accès à leurs propres réponses selon les règles prévues."
+  },
+  "desk": {
+    "next": "Dossier suivant",
+    "left": "Reste à traiter · {{n}}",
+    "done": "Tout est traité",
+    "declared": "Nom et prénom déclarés",
+    "docType": "Type de pièce",
+    "expires": "Date d’expiration",
+    "presets": {
+      "unreadable": "Lisibilité",
+      "details": "Identité",
+      "answers": "Réponses",
+      "safety": "Bien-être animal",
+      "conflict": "Incohérence"
+    },
+    "reasons": {
+      "unreadable": "La pièce fournie est peu lisible. Merci de choisir un spécimen lisible pour chaque face demandée.",
+      "details": "Merci de vérifier le nom et la date de naissance indiqués par rapport au spécimen choisi.",
+      "answers": "Merci de préciser les mesures que vous prendriez pour protéger l’animal dans les situations proposées.",
+      "safety": "Les mesures décrites dans vos réponses ne prennent pas suffisamment en compte les risques pour l’animal.",
+      "conflict": "Les incohérences entre les informations déclarées et les pièces sélectionnées ne permettent pas de retenir la candidature."
+    }
   }
 }
