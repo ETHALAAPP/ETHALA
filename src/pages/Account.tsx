@@ -5,7 +5,7 @@ import { PageHead } from "@/components/layout/deck/pane";
 import { CalendarX } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { ChevronForward, Eye, Gearshape, PersonCropCircle, QuestionmarkCircle, Scroll } from "@/components/icons/symbols";
+import { ChevronForward, Eye, Gearshape, PersonCropCircle, QuestionmarkCircle } from "@/components/icons/symbols";
 import SpaceCard from "@/components/entry/SpaceCard";
 import { HomeHeart } from "@/components/icons/ethala-icons";
 import { ThemeSwitch } from "@/components/shared/ThemeControls";
@@ -105,11 +105,11 @@ export default function Account() {
      NAV-01) — or its first step when it does not exist yet, or the step
      where an unfinished profile stopped. Nothing is erased by switching. */
   const spaces = (
-    <section aria-labelledby="account-spaces" className="flex flex-1 flex-col">
+    <section aria-labelledby="account-spaces" className="flex flex-col">
       <h2 id="account-spaces" className="text-title font-semibold text-foreground">
         {t("account.spaces.title")}
       </h2>
-      <ul className="entry-chapters--compact flex-1">
+      <ul className="entry-chapters--compact">
         {(["owner", "sitter"] as const).map((space) => (
           <SpaceCard
             key={space}
@@ -188,14 +188,8 @@ export default function Account() {
         {t("account.help.title")}
       </h2>
       <div className={cn("mt-3", LIST_GROUP)}>
-        <Row to="/help#contact" icon={<QuestionmarkCircle className="size-5" />} label={t("support.contact")} line={t("ops.office")}/>
+        <Row to="/contact" icon={<QuestionmarkCircle className="size-5" />} label={t("support.contact")} line={t("ops.office")}/>
         <Row to="/help" icon={<QuestionmarkCircle className="size-5" />} label={t("support.center")} line={t("account.help.helpLine")} />
-        <Row
-          to="/policies"
-          icon={<Scroll className="size-5" />}
-          label={t("support.legal")}
-          line={t("account.help.policiesLine")}
-        />
       </div>
     </section>
   );
@@ -222,7 +216,7 @@ export default function Account() {
             </section>
             {sitter || help}
           </div>
-          <div className="flex flex-col gap-8">
+          <div className={cn("flex flex-col gap-8", !sitter && "justify-center")}>
             {spaces}
             {sitter && help}
           </div>

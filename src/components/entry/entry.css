@@ -254,12 +254,6 @@
   .entry-compact-face { padding: 14px 18px 18px; }
   .entry-compact-art { height: 132px; }
 }
-/* Beside the other column, the cards take its height and the pictures grow
-   with them: the two columns start and end on the same lines. */
-@media (min-width: 1024px) {
-  .entry-compact-art { flex: 1 1 132px; min-height: 132px; max-height: 20rem; margin-block: auto; object-position: center; }
-  .entry-compact-foot { flex: none; }
-}
 @media (prefers-reduced-motion: reduce) {
   .entry-compact-hit { transition: none; }
   :is(a, button).entry-compact-hit:active { transform: none; }
