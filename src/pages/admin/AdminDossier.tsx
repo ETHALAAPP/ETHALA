@@ -1,3 +1,4 @@
+import {Assignee,InternalNote,Waiting} from "./ReviewTeam";
 import {useCommands} from "./Shortcuts";
 import { applicationQueue, matchesStatus, nextPending, rowsOf } from "./admin-rows";
 import { InfoCircle, QuestionmarkBubble } from "@/components/icons/symbols";
@@ -455,6 +456,8 @@ function DossierContent() {
               <h2 tabIndex={-1} className={heading}>
                 {t("ops.summary")}
               </h2>
+              <Assignee app={app}/>
+              {matchesStatus(app,"process") && snapshot?.submittedAt && <Waiting at={snapshot.submittedAt}/>}
               <div className="divide-y divide-border rounded-2xl bg-card px-4 shadow-card">
                 {[
                   ["checks", t("ops.complete"), missing.length || !submitted ? "wait" : "ok"],
@@ -503,6 +506,7 @@ function DossierContent() {
                 ))}
               </div>
               {(!panel || !reviewing) && barriers}
+              <InternalNote id={app.id}/>
               <button onClick={() => jump("history")} className="min-h-11 text-start font-medium text-primary underline">
                 {t("ops.latest")} ·{" "}
                 {latest

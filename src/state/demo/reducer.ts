@@ -290,6 +290,7 @@ export type DemoState = {
   /** Admin demo decisions on the FICTIONAL applications, keyed by
       application id: the record after the decision. The fixtures themselves
       never change; this is what the demo admin did to them on this device. */
+  caseNotes: Record<string,string>;
   fixtureApplications: Record<string, SitterApplication>;
   /** Reports and moderation of reviews, keyed by review id (ETHALA 1.2). */
   office: Office;
@@ -320,6 +321,7 @@ export const INITIAL_STATE: DemoState = {
   preferences: DEFAULT_PREFERENCES,
   blockedSitters: [],
   favoriteSitters: [],
+  caseNotes: {},
   fixtureApplications: {},
   office: {},
   reviewModeration: {},
@@ -428,6 +430,7 @@ export type DemoAction =
   | { type: "submitApplication"; at: string }
   | { type: "withdrawApplication"; at: string }
   | { type: "revertCriticalChanges" }
+  | { type:"caseNote"; applicationId:string; adminId:string; text:string }
   | { type: "adminDecide"; applicationId: string; decision: AdminDecision }
   | { type: "officeSend"; accountId:string; message:OfficeMessage }
   | { type: "officeOpen"; accountId:string; adminId:string|null }
@@ -1185,6 +1188,14 @@ export function reducer(state: DemoState, action: DemoAction): DemoState {
       };
     }
 
+    case "caseNote": {
+      const id = action.applicationId;
+      if (!getDemoAdmin(action.adminId) || (id !== state.sitter?.application.id && !DEMO_APPLICATIONS.some(a => a.id === id))) return state;
+      const caseNotes = { ...state.caseNotes };
+      if (action.text.trim()) caseNotes[id] = action.text.trim().slice(0,2000);
+      else delete caseNotes[id];
+      return { ...state, caseNotes };
+    }
     case "adminDecide": {
       /* A fictional admin identity only — and the decision itself is checked
          by the one transition table (`admission.ts`). */
@@ -1792,6 +1803,9 @@ function restore(parsed: Record<string, unknown>): DemoState {
     preferences: restorePreferences(parsed.preferences),
     blockedSitters: restoreIds(parsed.blockedSitters),
     favoriteSitters: restoreIds(parsed.favoriteSitters),
+    caseNotes: isObject(parsed.caseNotes) ? Object.fromEntries(Object.entries(parsed.caseNotes).flatMap(([id,text]) =>
+      typeof text === "string" && (id === sitter?.application.id || DEMO_APPLICATIONS.some(a => a.id === id)) ? [[id,text.slice(0,2000)]] : []
+    )) : {},
     fixtureApplications: restoreFixtureApplications(parsed.fixtureApplications),
     office: restoreOffice(parsed.office),
     reviewModeration: restoreModeration(parsed.reviewModeration),

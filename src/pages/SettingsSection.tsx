@@ -206,6 +206,7 @@ function Privacy() {
     const data = JSON.parse(raw);
     // Personal export excludes the moderation desk, the other recipients and
     // all internal review notes, including context hidden from the recipient.
+    delete data.caseNotes;
     delete data.reviewModeration;
     delete data.fixtureApplications;
     if (data.sitter?.application) delete data.sitter.application.evaluations;

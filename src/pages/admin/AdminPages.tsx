@@ -1,3 +1,4 @@
+import {Assignee,Waiting} from "./ReviewTeam";
 import { serviceLabel } from "@/data/rates";
 import { Pager } from "./ListControls";
 import SearchField from "@/components/shared/SearchField";
@@ -125,7 +126,7 @@ export function AdminOverview() {
   ];
 
   const decisions = rows
-    .flatMap((r) => r.app.history.filter((e) => e.actor.kind === "admin").map((e) => ({ e, row: r })))
+    .flatMap((r) => r.app.history.filter((e) => e.actor.kind === "admin" && e.action !== "startReview").map((e) => ({ e, row: r })))
     .sort((a, b) => b.e.at.localeCompare(a.e.at))
     .slice(0, 8);
 
@@ -155,15 +156,16 @@ export function AdminOverview() {
             {t("ops.viewAll")}
           </Link>
         </div>
+        {queue.length>0 && <Button asChild className="my-3"><Link state={{list:""}} to={ADMIN.applications+"/"+queue[0].app.id}>{t("desk.oldest")}</Link></Button>}
         {!queue.length && <p className="text-muted-foreground">{t("admin.overview.nothingWaiting")}</p>}
         {queue.map((row) => (
           <Link
             key={row.app.id}
-            to={ADMIN.applications + "/" + row.app.id}
+            state={{list:""}} to={ADMIN.applications + "/" + row.app.id}
             className="flex min-h-14 flex-wrap items-center gap-2 border-t border-border py-2 text-sm hover:bg-card"
           >
             <bdi className="me-auto font-semibold">{row.name}</bdi>
-            <span className="text-muted-foreground">{row.submittedAt && formatDate(row.submittedAt.slice(0, 10), lng)}</span>
+            <Assignee app={row.app}/>{row.submittedAt && <Waiting at={row.submittedAt}/>}
             <StatusPill app={row.app} />
             <ChevronForward className="size-4 rtl:-scale-x-100" />
           </Link>
@@ -387,13 +389,13 @@ export function AdminApplications() {
                     <AssessmentSummary app={r.app} />
                   </td>
                   <td data-label={cols.status} className={cell}>
-                    <StatusPill app={r.app} />
+                    <StatusPill app={r.app} /><Assignee app={r.app}/>
                   </td>
                   <td
                     data-label={cols.sent}
-                    className={cn(cell, "whitespace-nowrap tabular-nums text-muted-foreground max-lg:text-foreground")}
+                    className={cn(cell, "tabular-nums text-muted-foreground max-lg:text-foreground")}
                   >
-                    {r.submittedAt ? formatDate(r.submittedAt.slice(0, 10), lng) : "—"}
+                    {r.submittedAt ? matchesStatus(r.app,"process")?<Waiting at={r.submittedAt}/>:formatDate(r.submittedAt.slice(0, 10), lng) : "—"}
                   </td>
                   <td className="w-8 pe-3 align-middle max-lg:col-start-2 max-lg:row-start-1 max-lg:self-center max-lg:p-0">
                     <ChevronForward className="size-4 text-muted-foreground rtl:-scale-x-100" aria-hidden="true" />

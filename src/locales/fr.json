@@ -3813,7 +3813,16 @@
       "answers": "Merci de préciser les mesures que vous prendriez pour protéger l’animal dans les situations proposées.",
       "safety": "Les mesures décrites dans vos réponses ne prennent pas suffisamment en compte les risques pour l’animal.",
       "conflict": "Les incohérences entre les informations déclarées et les pièces sélectionnées ne permettent pas de retenir la candidature."
-    }
+    },
+    "by": "Pris en charge par {{name}}",
+    "concurrent": "Un autre administrateur a commencé cet examen.",
+    "today": "Reçu aujourd’hui",
+    "yesterday": "En attente depuis hier",
+    "waiting": "Attend depuis {{n}} jours",
+    "internal": "Note interne",
+    "private": "Visible uniquement par les administrateurs",
+    "save": "Enregistrer la note",
+    "oldest": "Traiter le plus ancien"
   },
   "keys": {
     "title": "Raccourcis clavier",

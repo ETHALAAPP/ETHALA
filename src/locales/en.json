@@ -3768,7 +3768,16 @@
       "answers": "Please describe the steps you would take to protect the animal in the situations presented.",
       "safety": "The measures described in your answers do not sufficiently address the risks to the animal.",
       "conflict": "The inconsistencies between the information provided and the selected documents prevent us from accepting the application."
-    }
+    },
+    "by": "Under review by {{name}}",
+    "concurrent": "Another administrator has started this review.",
+    "today": "Received today",
+    "yesterday": "Waiting since yesterday",
+    "waiting": "Waiting for {{n}} days",
+    "internal": "Internal note",
+    "private": "Visible to administrators only",
+    "save": "Save note",
+    "oldest": "Review oldest application"
   },
   "keys": {
     "title": "Keyboard shortcuts",
