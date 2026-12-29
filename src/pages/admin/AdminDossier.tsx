@@ -1,3 +1,4 @@
+import {useCommands} from "./Shortcuts";
 import { applicationQueue, matchesStatus, nextPending, rowsOf } from "./admin-rows";
 import { InfoCircle, QuestionmarkBubble } from "@/components/icons/symbols";
 import Disclosure, { FeedbackReveal } from "@/components/shared/Disclosure";
@@ -6,7 +7,7 @@ import { getMedia } from "@/utils/media";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { AlertTriangle, Check, ChevronDown, Circle, X } from "lucide-react";
 import { BackControl } from "@/components/shared/BackButton";
 
@@ -162,6 +163,14 @@ function DossierContent() {
   const [error, setError] = useState<string>();
   const [confirming, setConfirming] = useState(false);
 
+  const navigate=useNavigate();
+  const move=(target?:string)=>{if(target)navigate(ADMIN.applications+"/"+target,{replace:true,state:{list}})};
+  const inOrder=finished??order;
+  useCommands({
+    next:()=>move(remaining[0]),
+    previous:()=>move(nextPending([...inOrder].reverse(),id,pending)[0]),
+    close:panel?()=>setPanel(false):()=>navigate(ADMIN.applications+(list?"?"+list:"")),
+  });
   if (!app) {
     return (
       <>
@@ -1188,6 +1197,10 @@ function OpenAnswers({
   const { t } = useTranslation();
   const [i, go] = useDeskState("question:" + scope, 0);
   const qid = attempt.questionIds[i];
+  useCommands(onEvaluate?{
+    back:()=>go(Math.max(0,i-1)),
+    forward:()=>go(Math.min(attempt.questionIds.length-1,i+1)),
+  }:{});
   // A refused write leaves the evaluation unchanged. A successful retry
   // commits through the same store and advances the same pending question.
   const saving = useRef<{ id: string; mark: AnswerMark; note: string; before?: string } | null>(null);
@@ -1270,6 +1283,12 @@ function AnswerReading({
   const { t } = useTranslation();
   const [note, setNote] = useDeskState("note:" + labelledBy, evaluation?.note ?? "");
   const saved = evaluation?.note ?? "";
+  const markAnswer=(mark:AnswerMark)=>{
+    if(document.getElementById(labelledBy)?.getClientRects().length)onEvaluate?.(mark,note);
+  };
+  useCommands(onEvaluate?{
+    satisfactory:()=>markAnswer("satisfactory"),toClarify:()=>markAnswer("toClarify"),dangerous:()=>markAnswer("dangerous")
+  }:{});
   if (!onEvaluate) {
     if (!evaluation) return null;
     const Icon = MARK_ICON[evaluation.mark];

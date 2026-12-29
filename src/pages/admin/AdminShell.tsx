@@ -1,3 +1,4 @@
+import {Shortcuts,ShortcutEntry} from "./Shortcuts";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
@@ -104,7 +105,7 @@ function AdminFrame({ name, id }: { name: string; id: string }) {
   }, [cache, pathname, section, search]);
 
   return (
-    <Desk.Provider value={cache}>
+    <Shortcuts id={id}><Desk.Provider value={cache}>
       <MessageDrafts.Provider value={drafts}>
         <InspectorHost>
           <div className="flex h-dvh flex-col bg-background md:flex-row">
@@ -200,6 +201,7 @@ function AdminFrame({ name, id }: { name: string; id: string }) {
                       {t("admin.nav.settings")}
                     </Link>
                   </DropdownMenuItem>
+                  <ShortcutEntry menu/>
                   <DropdownMenuItem onSelect={adminSignOut}>{t("admin.signOut")}</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -218,7 +220,7 @@ function AdminFrame({ name, id }: { name: string; id: string }) {
           </div>
         </InspectorHost>
       </MessageDrafts.Provider>
-    </Desk.Provider>
+    </Desk.Provider></Shortcuts>
   );
 }
 
@@ -322,6 +324,7 @@ export function AdminSettings() {
           </div>
         </dl>
         <p className="mt-6 text-base leading-relaxed text-muted-foreground">{t("admin.settings.security")}</p>
+        <ShortcutEntry/>
         <Button variant="outline" className="mt-6" onClick={adminSignOut}>
           <LogOut className="size-4" aria-hidden="true" />
           {t("admin.signOut")}

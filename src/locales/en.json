@@ -3769,5 +3769,20 @@
       "safety": "The measures described in your answers do not sufficiently address the risks to the animal.",
       "conflict": "The inconsistencies between the information provided and the selected documents prevent us from accepting the application."
     }
+  },
+  "keys": {
+    "title": "Keyboard shortcuts",
+    "enabled": "Enable shortcuts",
+    "common": "Administration",
+    "file": "Application",
+    "assessment": "Answer assessment",
+    "next": "Next application",
+    "previous": "Previous application",
+    "search": "Focus the list search",
+    "back": "Previous question",
+    "forward": "Next question",
+    "help": "Show shortcuts",
+    "close": "Close the panel or application",
+    "esc": "Esc"
   }
 }
