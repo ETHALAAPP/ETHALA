@@ -287,6 +287,7 @@ const App = () => {
               <Route path="/account" element={<Account />} />
               {/* One route, so the rail stays mounted while the section beside
                   it changes (ETHALA 1.5, D06). */}
+              <Route path="/settings/help" element={<Help />} />
               <Route path="/settings/:section?" element={<Settings />} />
               {/* Local conversations and the notifications slot (1.4). A
                   conversation keeps its own address; from 1024 px it opens

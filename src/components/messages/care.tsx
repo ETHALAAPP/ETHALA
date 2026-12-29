@@ -1,3 +1,4 @@
+import { serviceLabel } from "@/data/rates";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { CalendarDays, Link2 } from "lucide-react";
@@ -58,7 +59,7 @@ export function CareStrip({
           <p className="line-clamp-2 text-sm font-semibold leading-snug text-foreground">
             <bdi>{record.pet.name}</bdi>
             <span aria-hidden="true"> · </span>
-            {t(`care.${record.careType}`)}
+            {t(serviceLabel(record.careType, side))}
           </p>
           <p className="truncate text-caption text-muted-foreground">
             <bdi>{formatDateRange(record.dates, lng)}</bdi>
@@ -85,7 +86,7 @@ export function CareStrip({
         )}
         <div className="min-w-0 flex-1">
           <p className="line-clamp-2 text-sm font-semibold leading-snug text-foreground">
-            {[pet?.name, topic.careType ? t(`care.${topic.careType}`) : null].filter(Boolean).join(" · ") || t("messages.thread.contextNone")}
+            {[pet?.name, topic.careType ? t(serviceLabel(topic.careType, side)) : null].filter(Boolean).join(" · ") || t("messages.thread.contextNone")}
           </p>
           {/* The note is there whole, or not at all: what does not fit goes to a
               second line, which is not drawn (and still read aloud). */}
@@ -145,7 +146,7 @@ export function CareOption({ item, side, selected, onSelect }: { item: SharedCar
       <AnimalPicture species={record.pet.species} petId={record.pet.id} sizes="56px" className="size-portrait-note shrink-0 rounded-[16%]" />
       <span className="min-w-0 flex-1 text-start">
         <span className="line-clamp-2 text-sm font-semibold leading-snug text-foreground">
-          <bdi>{record.pet.name}</bdi> · {t(`care.${record.careType}`)}
+          <bdi>{record.pet.name}</bdi> · {t(serviceLabel(record.careType, side))}
         </span>
         <span className="block text-caption text-muted-foreground">
           {t(item.kind === "request" ? "messenger.share.direct" : "messenger.share.post")} · <bdi>{formatDateRange(record.dates, lng)}</bdi>

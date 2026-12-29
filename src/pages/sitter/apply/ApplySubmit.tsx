@@ -1,3 +1,4 @@
+import { serviceLabel } from "@/data/rates";
 import { ChevronForward } from "@/components/icons/symbols";
 import { FeedbackReveal } from "@/components/shared/Disclosure";
 import { useRef, useState } from "react";
@@ -199,7 +200,7 @@ export default function ApplySubmit() {
               </div>
               <div>
                 <dt className="text-sm text-muted-foreground">{t("admission.submit.services")}</dt>
-                <dd className="text-foreground">{profile.services.map((s) => t(`care.${s}`)).join(", ") || "—"}</dd>
+                <dd className="text-foreground">{profile.services.map((s) => t(serviceLabel(s))).join(", ") || "—"}</dd>
               </div>
               <div>
                 <dt className="text-sm text-muted-foreground">{t("admission.submit.private")}</dt>

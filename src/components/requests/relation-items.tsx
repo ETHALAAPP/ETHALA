@@ -1,3 +1,4 @@
+import { serviceLabel } from "@/data/rates";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { FlaskConical } from "lucide-react";
@@ -50,12 +51,12 @@ export function useSearchWords() {
   const { t } = useTranslation();
   const { state } = useDemo();
   return {
-    request: (r: CareRequest, side: "owner" | "sitter") => [r.pet.name, side === "owner" ? sitterNameFor(state, r.sitterId) : r.ownerName, t(`care.${r.careType}`)],
-    post: (p: CarePost, people: string[] = []) => [p.pet.name, ...people, t(`care.${p.careType}`)],
+    request: (r: CareRequest, side: "owner" | "sitter") => [r.pet.name, side === "owner" ? sitterNameFor(state, r.sitterId) : r.ownerName, t(serviceLabel(r.careType, state.activeWorkspace))],
+    post: (p: CarePost, people: string[] = []) => [p.pet.name, ...people, t(serviceLabel(p.careType, state.activeWorkspace))],
     proposal: (p: Proposal, post: CarePost | null, side: "owner" | "sitter") => [
       post?.pet.name,
       side === "owner" ? sitterNameFor(state, p.sitterId) : post?.ownerName,
-      post ? t(`care.${post.careType}`) : null,
+      post ? t(serviceLabel(post.careType, state.activeWorkspace)) : null,
     ],
   };
 }

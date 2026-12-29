@@ -1,3 +1,5 @@
+import { serviceLabel } from "@/data/rates";
+import { useDemo } from "@/state/demo/context";
 import RatingStar from "@/components/shared/RatingStar";
 import { ArrowUturnBackward, CalendarBadgeExclamationmark, Mappin, Nosign } from "@/components/icons/symbols";
 import { HealthFacts } from "@/components/health/VaccinationStatus";
@@ -65,12 +67,13 @@ export function CareFacts({
   /** An accepted care still to come: the other person, for the calendar. */
   agenda?: { id: string; otherName: string } | null;
 }) {
+  const workspace = useDemo().state.activeWorkspace;
   const { t } = useTranslation();
   const lng = useAppLocale();
   const CareIcon = CARE_ICON[careType];
   const facts = petFacts(pet, t, lng);
   const rows: { key: string; icon: typeof CalendarDays; label: string; value: string }[] = [
-    { key: "care", icon: CareIcon, label: t("request.summary.care"), value: t(`care.${careType}`) },
+    { key: "care", icon: CareIcon, label: t("request.summary.care"), value: t(serviceLabel(careType, workspace)) },
     { key: "dates", icon: CalendarDays, label: t("request.summary.dates"), value: formatDateRange(dates, lng) },
     ...(area ? [{ key: "zone", icon: Mappin, label: t("request.summary.ownerZone"), value: area }] : []),
   ];

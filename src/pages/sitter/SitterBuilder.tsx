@@ -1,3 +1,4 @@
+import { serviceLabel } from "@/data/rates";
 import PersonPortrait from "@/components/shared/PersonPortrait";
 import { Xmark } from "@/components/icons/symbols";
 import { FeedbackReveal } from "@/components/shared/Disclosure";
@@ -387,7 +388,7 @@ export function StepServices() {
           if (!("issue" in result)) continue;
           setError(
             t(`admission.rates.${result.issue}`, {
-              service: t(`care.${service}`),
+              service: t(serviceLabel(service)),
               min: money(RATE_LIMITS[service].min),
               max: money(RATE_LIMITS[service].max),
             }),
@@ -403,7 +404,7 @@ export function StepServices() {
         if (badDuration) {
           setError(
             t("admission.duration.invalid", {
-              service: t(`care.${badDuration}`),
+              service: t(serviceLabel(badDuration)),
               min: DURATION_LIMITS.min,
               max: DURATION_LIMITS.max,
             }),
@@ -438,7 +439,7 @@ export function StepServices() {
                 setError(undefined);
               }}
             >
-              {t(`care.${c}`)}
+              {t(serviceLabel(c))}
             </Chip>
           ))}
         </div>
@@ -464,7 +465,7 @@ export function StepServices() {
           {CARE_TYPES.filter((c) => services.includes(c)).map((service) => (
             <div key={service} className="space-y-4">
             <FieldShell
-              label={t(`care.${service}`)}
+              label={t(serviceLabel(service))}
               help={t("admission.rates.range", {
                 unit: t(CARE_UNIT_KEY[service]),
                 min: money(RATE_LIMITS[service].min),
@@ -497,7 +498,7 @@ export function StepServices() {
             </FieldShell>
             {needsDuration(service) && (
               <FieldShell
-                label={t("admission.duration.label", { service: t(`care.${service}`) })}
+                label={t("admission.duration.label", { service: t(serviceLabel(service)) })}
                 help={t("admission.duration.help", { min: DURATION_LIMITS.min, max: DURATION_LIMITS.max })}
               >
                 {({ id, describedBy }) => (

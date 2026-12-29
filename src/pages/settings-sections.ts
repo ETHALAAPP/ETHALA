@@ -1,6 +1,6 @@
 import { Languages } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { Bell, Lock, Mappin, PersonCropRectangle, QuestionmarkCircle, Scroll, Shield } from "@/components/icons/symbols";
+import { Bell, Lock, Mappin, PersonCropRectangle, Scroll, Shield } from "@/components/icons/symbols";
 
 export type SettingsSectionId =
   | "security"
@@ -9,7 +9,6 @@ export type SettingsSectionId =
   | "notifications"
   | "preferences"
   | "location"
-  | "help"
   | "legal";
 
 export type SettingsGroupId = "account" | "app" | "support";
@@ -36,7 +35,6 @@ export const SETTINGS_GROUPS: readonly { id: SettingsGroupId; sections: readonly
   {
     id: "support",
     sections: [
-      { id: "help", icon: QuestionmarkCircle },
       { id: "legal", icon: Scroll },
     ],
   },
@@ -46,9 +44,9 @@ export const SETTINGS_GROUPS: readonly { id: SettingsGroupId; sections: readonly
     change reads as « further down » or « further up ». */
 export const SETTINGS_SECTIONS: readonly { id: SettingsSectionId; icon: LucideIcon }[] = SETTINGS_GROUPS.flatMap((g) => g.sections);
 
-/** Help and legal information are readable without an account; the rest is
+/** Legal information are readable without an account; the rest is
     about an account. */
-const OPEN_SECTIONS: ReadonlySet<SettingsSectionId> = new Set(["help", "legal"]);
+const OPEN_SECTIONS: ReadonlySet<SettingsSectionId> = new Set(["legal"]);
 
 export function isSettingsSection(id: string | undefined): id is SettingsSectionId {
   return SETTINGS_SECTIONS.some((s) => s.id === id);
@@ -66,5 +64,5 @@ export function sectionIndex(id: SettingsSectionId): number {
     a wide screen — the first one this device may read. No redirect, so Back
     never lands on an address that bounces forward again. */
 export function firstReadableSection(session: boolean): SettingsSectionId {
-  return SETTINGS_SECTIONS.find((s) => sectionReadable(s.id, session))?.id ?? "help";
+  return SETTINGS_SECTIONS.find((s) => sectionReadable(s.id, session))?.id ?? "legal";
 }

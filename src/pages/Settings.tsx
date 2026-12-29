@@ -13,7 +13,7 @@ import { EASE_MOVE, MOTION, motionReduced } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/state/demo/context";
 
-import { SectionBody, VersionLines } from "./SettingsSection";
+import { SectionBody } from "./SettingsSection";
 import {
   SETTINGS_GROUPS,
   firstReadableSection,
@@ -99,7 +99,6 @@ export default function Settings() {
           <div className="settings-columns mt-8 grid grid-cols-[19rem_minmax(0,1fr)] items-start gap-10 xl:grid-cols-[20rem_minmax(0,1fr)] xl:gap-16">
             <div className="sticky top-24">
               <SectionRail current={shown} />
-              <VersionLines className="mt-5 px-3" />
             </div>
             {shown && <SectionPane shown={shown} />}
           </div>
@@ -117,7 +116,6 @@ export default function Settings() {
           <BackButton fallback={ACCOUNT_PATH} />
           <h1 className="text-h1 font-semibold text-foreground">{t("settings.title")}</h1>
           <SectionIndex />
-          <VersionLines className="mt-6 px-1" />
         </div>
       )}
     </div>

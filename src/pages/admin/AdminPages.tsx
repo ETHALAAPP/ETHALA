@@ -1,3 +1,4 @@
+import { serviceLabel } from "@/data/rates";
 import { Pager } from "./ListControls";
 import SearchField from "@/components/shared/SearchField";
 import NativeSelect from "@/components/shared/NativeSelect";
@@ -264,7 +265,7 @@ export function AdminApplications() {
       case "wilaya":
         return wilayaName(r.wilaya, lng) ?? "";
       case "services":
-        return r.services.map((s) => t(`care.${s}`)).join();
+        return r.services.map((s) => t(serviceLabel(s))).join();
       case "assessment":
         return String(Object.keys(r.app.evaluations[submittedAssessment(r.app)?.id ?? ""] ?? {}).length);
       case "status":
@@ -340,7 +341,7 @@ export function AdminApplications() {
             <option value="">{t("admin.applications.allServices")}</option>
             {CARE_TYPES.map((c) => (
               <option key={c} value={c}>
-                {t(`care.${c}`)}
+                {t(serviceLabel(c))}
               </option>
             ))}
           </NativeSelect>
@@ -411,7 +412,7 @@ export function AdminApplications() {
                   <td data-label={cols.services} className={cn(cell, "max-lg:!hidden")}>
                     <span className="min-w-0 break-words">
                       {formatList(
-                        r.services.map((s) => t(`care.${s}`)),
+                        r.services.map((s) => t(serviceLabel(s))),
                         lng,
                       ) || "—"}
                     </span>
@@ -605,7 +606,7 @@ export function AdminReviews() {
               {review.id} · {review.createdAt} · {t("admin.reviews.rating", { rating: review.rating })}
             </h2>
             <p>
-              {t("ops.care")} · {review.careId ?? t("ops.unknown")} · {t(`care.${review.careType}`)}
+              {t("ops.care")} · {review.careId ?? t("ops.unknown")} · {t(serviceLabel(review.careType))}
             </p>
             <blockquote dir="auto" className="whitespace-pre-wrap rounded-xl bg-secondary p-3">
               {review.body || t("admin.reviews.noComment")}

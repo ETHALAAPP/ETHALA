@@ -1,3 +1,5 @@
+import { serviceLabel } from "@/data/rates";
+import { useDemo } from "@/state/demo/context";
 import { useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
@@ -132,6 +134,7 @@ function DeadlineLine({ deadline }: { deadline: Deadline | null }) {
 }
 
 function NextDeadline({ deadline, hrefFor }: { deadline: Deadline | null; hrefFor: (entry: CalendarEntry) => string }) {
+  const workspace = useDemo().state.activeWorkspace;
   const { t } = useTranslation();
   const lng = useAppLocale();
   return (
@@ -152,7 +155,7 @@ function NextDeadline({ deadline, hrefFor }: { deadline: Deadline | null; hrefFo
               <DeadlineLine deadline={deadline} />
             </span>
             <span className="block text-sm text-muted-foreground">
-              {t(`care.${deadline.entry.careType}`)} · <bdi>{formatDateRange(deadline.entry.dates, lng)}</bdi>
+              {t(serviceLabel(deadline.entry.careType, workspace))} · <bdi>{formatDateRange(deadline.entry.dates, lng)}</bdi>
             </span>
           </span>
         </RequestCardLink>
@@ -164,6 +167,7 @@ function NextDeadline({ deadline, hrefFor }: { deadline: Deadline | null; hrefFo
 }
 
 function MonthView({ entries, hrefFor }: { entries: CalendarEntry[]; hrefFor: (entry: CalendarEntry) => string }) {
+  const workspace = useDemo().state.activeWorkspace;
   const { t } = useTranslation();
   const lng = useAppLocale();
   const todayISO = toISODate(today());
@@ -280,7 +284,7 @@ function MonthView({ entries, hrefFor }: { entries: CalendarEntry[]; hrefFor: (e
                       <bdi>{entry.petName}</bdi>
                     </span>
                     <span className="block text-sm text-muted-foreground">
-                      {t(`care.${entry.careType}`)} · <bdi>{formatDateRange(entry.dates, lng)}</bdi>
+                      {t(serviceLabel(entry.careType, workspace))} · <bdi>{formatDateRange(entry.dates, lng)}</bdi>
                     </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-1.5 text-caption font-semibold text-muted-foreground">

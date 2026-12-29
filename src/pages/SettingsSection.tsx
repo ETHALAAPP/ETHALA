@@ -4,8 +4,7 @@ import Disclosure, { FeedbackReveal } from "@/components/shared/Disclosure";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Textarea } from "@/components/ui/textarea";
-import { Copy, Download, LogOut, Trash2 } from "lucide-react";
+import { Download, LogOut, Trash2 } from "lucide-react";
 
 import ConfirmAction from "@/components/shared/ConfirmAction";
 import Expandable from "@/components/shared/Expandable";
@@ -16,11 +15,11 @@ import PlaceField from "@/components/explore/PlaceField";
 import { DemoNotice } from "@/components/shared/trust";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { SupportContent } from "@/components/shared/Support";
+import { TOPICS } from "@/data/support";
 import { localId } from "@/data/office";
 import { checkLocation, placeName } from "@/data/algeria";
 import { accountPlace, sharedPoint, type GivenPlace } from "@/data/location";
-import { APP_BUILD, LICENSES } from "@/data/app-info";
+import { APP_VERSION } from "@/data/app-info";
 import { WELCOME_PATH, sitterVisibility } from "@/data/navigation";
 import { ESSENTIAL_TOPICS, OPTIONAL_TOPICS, topicEnabled, type NotificationTopic } from "@/data/preferences";
 import { bookingPath } from "@/data/request-draft";
@@ -65,27 +64,10 @@ export function SectionBody({ id, nested }: { id: SettingsSectionId; nested: boo
         {id === "notifications" && <Notifications />}
         {id === "preferences" && <Preferences />}
         {id === "location" && <LocationPrefs />}
-        {id === "help" && <HelpSection />}
         {id === "legal" && <Legal />}
         {id === "account" && <AccountManagement />}
       </div>
     </HeadingDepth.Provider>
-  );
-}
-
-/** The milestone and, on its own line, the build identifier (OWN-018). */
-export function VersionLines({ className }: { className?: string }) {
-  const { t } = useTranslation();
-  return (
-    <p className={cn("text-caption text-muted-foreground", className)}>
-      <span className="block">{t("support.version")}</span>
-      <span className="block">
-        {t("settings.legal.build")}{" "}
-        <bdi dir="ltr" className="whitespace-nowrap">
-          {APP_BUILD === "dev" ? t("settings.legal.buildDev") : APP_BUILD}
-        </bdi>
-      </span>
-    </p>
   );
 }
 
@@ -259,6 +241,7 @@ function Privacy() {
       <SaveFeedback save={action.save} onRetry={action.retry} />
       <Block id="sec-privacy" title={t("settings.privacy.dataTitle")}>
         <div className={LIST_GROUP}>
+          <LinkRow to={TOPICS.privacy} label={t("support.privacy")} />
           <InfoRow label={t("settings.security.personalInfo")} line={t("settings.security.personalInfoLine")} />
           {state.sitter && (
             <SwitchRow
@@ -528,113 +511,15 @@ function LocationPrefs() {
   );
 }
 
-/* ------------------------------------------------------------------- help */
-
-function HelpSection() {
-  const { t } = useTranslation();
-  const [kind, setKind] = useState<"problem" | "feedback">("problem");
-  const [text, setText] = useState("");
-  const [copied, setCopied] = useState(false);
-  const report = `${t(`settings.help.kind.${kind}`)} — ETHALA (${APP_BUILD})\n${navigator.userAgent}\n\n${text.trim()}`;
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(report);
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
-  };
-
-  return (
-    <>
-      <div className={LIST_GROUP}>
-        <LinkRow to="/help" label={t("support.center")} line={t("settings.help.centerLine")} />
-        <LinkRow to="/help#about" label={t("support.about")} />
-        <LinkRow to="/help#how" label={t("support.how")} />
-      </div>
-      <Block id="help-contact" title={t("support.contact")}>
-        <SupportContent topic="contact" />
-        <Expandable label={t("settings.help.contactOpen")} line={t("settings.help.contactNote")}>
-          <div className="surface space-y-4 p-4">
-            <ChipGroup
-              labelledBy="help-contact"
-              value={kind}
-              onChange={(v) => {
-                setKind(v);
-                setCopied(false);
-              }}
-              options={[
-                { value: "problem" as const, label: t("settings.help.kind.problem") },
-                { value: "feedback" as const, label: t("settings.help.kind.feedback") },
-              ]}
-            />
-            <Textarea
-              variant="soft"
-              aria-label={t("settings.help.textLabel")}
-              rows={5}
-              value={text}
-              maxLength={2000}
-              placeholder={t("settings.help.placeholder")}
-              onChange={(e) => {
-                setText(e.target.value);
-                setCopied(false);
-              }}
-            />
-            <Button type="button" variant="surface" disabled={!text.trim()} onClick={() => void copy()}>
-              <Copy aria-hidden="true" />
-              {t("settings.help.copy")}
-            </Button>
-            <FeedbackReveal>
-              {copied && (
-                <p role="status" className="text-sm text-muted-foreground">
-                  {t("settings.help.copied")}
-                </p>
-              )}
-            </FeedbackReveal>
-          </div>
-        </Expandable>
-      </Block>
-    </>
-  );
-}
-
 function Legal() {
   const { t } = useTranslation();
   return (
-    <>
-      <div className={LIST_GROUP}>
-        <InfoRow label={t("settings.legal.version")} line="" />
-        <InfoRow
-          label={t("settings.legal.build")}
-          line={
-            <>
-              <bdi dir="ltr" className="block whitespace-nowrap font-medium text-foreground">
-                {APP_BUILD === "dev" ? t("settings.legal.buildDev") : APP_BUILD}
-              </bdi>
-              <span className="block">{t("settings.legal.buildNote")}</span>
-            </>
-          }
-        />
-        <LinkRow to="/policies#terms" label={t("settings.legal.terms")} />
-        <LinkRow to="/policies#privacy" label={t("settings.security.privacyPolicy")} />
-        <LinkRow to="/policies" label={t("settings.legal.legalInfo")} />
-      </div>
-      <Block id="legal-licenses" title={t("settings.legal.licensesTitle")}>
-        <Expandable label={t("settings.legal.licensesOpen")} line={t("settings.legal.licensesNote")}>
-        <ul role="list" className={LIST_GROUP}>
-          {LICENSES.map((l) => (
-            <li key={l.name} className={cn(REGISTER_ROW, "min-h-12 hover:bg-transparent")}>
-              <span className="font-medium text-foreground">{l.name}</span>
-              <span className="text-sm text-muted-foreground">{l.licence}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-3 px-1 text-sm text-muted-foreground">{t("settings.legal.mapData")}</p>
-        <p className="mt-2 px-1 text-sm text-muted-foreground">{t("settings.legal.illustrations")}</p>
-        </Expandable>
-      </Block>
-    </>
+    <div className={LIST_GROUP}>
+      <LinkRow to={TOPICS.about} label={t("support.about")} />
+      <LinkRow to={TOPICS.terms} label={t("support.terms")} />
+      <LinkRow to={TOPICS.legal} label={t("support.legal")} />
+      <InfoRow label={t("support.version")} line={APP_VERSION} />
+    </div>
   );
 }
 

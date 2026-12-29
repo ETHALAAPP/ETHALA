@@ -87,3 +87,8 @@ export function durationValid(value: unknown): value is number {
 export function missingDurations(profile: Pick<SitterProfile, "services" | "serviceDurations">): DurationService[] {
   return DURATION_SERVICES.filter((c) => profile.services.includes(c) && !durationValid(profile.serviceDurations?.[c]));
 }
+
+/** For a sitter, “my home” would mean boarding. */
+export function serviceLabel(service: CareType, side: "owner" | "sitter" = "sitter") {
+  return side === "sitter" && service === "atOwner" ? "care.visitOwner" : `care.${service}`;
+}

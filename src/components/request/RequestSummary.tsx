@@ -1,3 +1,5 @@
+import { serviceLabel } from "@/data/rates";
+import { useDemo } from "@/state/demo/context";
 import { useTranslation } from "react-i18next";
 import { CalendarDays, UserRound } from "lucide-react";
 
@@ -43,6 +45,7 @@ export default function RequestSummary({
   className?: string;
   headingLevel?: "h2" | "h3" | "h4";
 }) {
+  const workspace = useDemo().state.activeWorkspace;
   const { t } = useTranslation();
   const lng = useAppLocale();
   const Heading = headingLevel;
@@ -64,7 +67,7 @@ export default function RequestSummary({
      nothing on it reads as confirmed (no stamp, no seat, no booking). */
   const segments: { key: string; label: string; value: string; icon: typeof CalendarDays }[] = [
     { key: "sitter", label: t("request.summary.sitter"), value: sitterName, icon: UserRound },
-    { key: "care", label: t("request.summary.care"), value: t(`care.${request.careType}`), icon: CARE_ICON[request.careType] },
+    { key: "care", label: t("request.summary.care"), value: t(serviceLabel(request.careType, workspace)), icon: CARE_ICON[request.careType] },
     { key: "dates", label: t("request.summary.dates"), value: formatDateRange(request.dates, lng), icon: CalendarDays },
     ...(ownerZone ? [{ key: "zone", label: t("request.summary.ownerZone"), value: ownerZone, icon: Mappin }] : []),
     ...(request.displayedRate

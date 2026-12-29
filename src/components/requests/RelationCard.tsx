@@ -1,3 +1,5 @@
+import { serviceLabel } from "@/data/rates";
+import { useDemo } from "@/state/demo/context";
 import { useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -156,6 +158,7 @@ export type RelationCardProps = {
 };
 
 export function RelationCard({ card, to, status, kind, pet, other, careType, dates, note, replace, removal }: RelationCardProps) {
+  const workspace = useDemo().state.activeWorkspace;
   const { t } = useTranslation();
   const lng = useAppLocale();
   const CareIcon = CARE_ICON[careType];
@@ -176,7 +179,7 @@ export function RelationCard({ card, to, status, kind, pet, other, careType, dat
         <span className="relation-foot">
           <CareIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <span className="min-w-0 break-words">
-            {t(`care.${careType}`)}
+            {t(serviceLabel(careType, workspace))}
             <span aria-hidden="true"> · </span>
             <bdi>{formatDateRange(dates, lng)}</bdi>
           </span>

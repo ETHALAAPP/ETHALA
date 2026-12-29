@@ -85,6 +85,7 @@ function FAQ() {
 export default function Help() {
   const { t } = useTranslation();
   const { pathname, hash, search, state } = useLocation();
+  if (pathname.replace(/\/$/, "") === "/settings/help") return <Navigate replace state={state} to={TOPICS.faq+search+hash} />;
   const topic = topicAt(pathname);
   if (topic === "faq" && ["#contact", "#about", "#how"].includes(hash))
     return <Navigate replace state={state} to={TOPICS[hash.slice(1) as Topic] + search} />;

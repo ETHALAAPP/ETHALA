@@ -160,7 +160,8 @@
       "boarding": "Votre animal séjourne chez le pet-sitter.",
       "atOwner": "Le pet-sitter passe chez vous s'occuper de votre animal.",
       "walk": "Une sortie, sans garde à domicile."
-    }
+    },
+    "visitOwner": "Visite chez le propriétaire"
   },
   "trust": {
     "declared": "Informations fournies par le pet-sitter",
@@ -738,7 +739,7 @@
         "line": "Numéro de téléphone, méthode de connexion, session"
       },
       "privacy": {
-        "title": "Confidentialité et données",
+        "title": "Confidentialité et données personnelles",
         "line": "Vos informations, visibilité, pet-sitters bloqués, téléchargement de vos données"
       },
       "notifications": {
@@ -753,13 +754,9 @@
         "title": "Localisation",
         "line": "Votre zone, l’autorisation de position, votre zone de garde"
       },
-      "help": {
-        "title": "Aide et assistance",
-        "line": "Centre d'aide, questions fréquentes, signaler un problème"
-      },
       "legal": {
-        "title": "Informations légales et À propos",
-        "line": "Version, conditions, confidentialité, licences"
+        "title": "À propos et informations légales",
+        "line": "Présentation, conditions d’utilisation, licences et version"
       },
       "account": {
         "title": "Gestion du compte",
@@ -853,39 +850,6 @@
       "sitterArea": "Zone où vous gardez",
       "sitterAreaLine": "Dans votre profil pet-sitter",
       "edit": "Modifier"
-    },
-    "help": {
-      "center": "Centre d'aide",
-      "centerLine": "Comment fonctionne ETHALA, ce qui est réel et ce qui ne l'est pas",
-      "faq": "Questions fréquentes",
-      "contactTitle": "Contacter ETHALA",
-      "contactNote": "Aucun service d'assistance n'est relié à ce prototype : rien de ce qui est écrit ici n'est envoyé. Rédigez votre message, puis copiez-le pour le transmettre à l'équipe.",
-      "kind": {
-        "problem": "Signaler un problème",
-        "feedback": "Donner votre avis"
-      },
-      "textLabel": "Votre message",
-      "placeholder": "Ce qui s'est passé, ou ce que vous aimeriez voir…",
-      "copy": "Copier le message",
-      "copied": "Copié. Il n'a pas été envoyé : collez-le là où vous voulez le partager.",
-      "contactOpen": "Signaler un problème ou donner un avis"
-    },
-    "legal": {
-      "version": "Version",
-      "versionLine": "ETHALA {{version}} — {{stage}}",
-      "build": "Build",
-      "buildNote": "Identifiant technique de cette copie de l'application, distinct des étapes du produit.",
-      "buildDev": "version de développement",
-      "stage": {
-        "prototype": "prototype d'interface, sans serveur"
-      },
-      "terms": "Conditions d'utilisation",
-      "legalInfo": "Informations légales",
-      "licensesTitle": "Licences open source",
-      "licensesNote": "ETHALA est construit avec ces composants, sous leurs licences.",
-      "illustrations": "Illustrations des animaux et de l'accueil fournies pour ETHALA.",
-      "mapData": "Carte : données et fonds de carte © les contributeurs OpenStreetMap. L'attribution reste affichée sur la carte.",
-      "licensesOpen": "Voir les licences"
     },
     "account": {
       "sessionTitle": "Se déconnecter",
@@ -1405,8 +1369,7 @@
     },
     "help": {
       "title": "Aide et sécurité",
-      "helpLine": "Questions fréquentes sur ETHALA.",
-      "policiesLine": "Ce que deviennent les informations que vous saisissez."
+      "helpLine": "Questions fréquentes sur ETHALA."
     },
     "identity": {
       "title": "Qui vous êtes",

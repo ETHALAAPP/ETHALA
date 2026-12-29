@@ -1,3 +1,4 @@
+import { serviceLabel } from "@/data/rates";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
@@ -136,7 +137,7 @@ export default function SitterFeed() {
   };
   const describe = useCallback(({ post }: Item) => {
     const place = placeOf(post);
-    const who = `${post.pet.name} (${categoryText(post.pet, t)}), ${t(`care.${post.careType}`)}, ${formatDateRange(post.dates, lng)}`;
+    const who = `${post.pet.name} (${categoryText(post.pet, t)}), ${t(serviceLabel(post.careType))}, ${formatDateRange(post.dates, lng)}`;
     return {
       name: post.pet.name,
       place,
@@ -390,7 +391,7 @@ export default function SitterFeed() {
 
           <FilterSection
             title={t("explore.care")}
-            summary={dc.care ? t(`care.${dc.care}`) : t("explore.anyCare")}
+            summary={dc.care ? t(serviceLabel(dc.care)) : t("explore.anyCare")}
             active={dc.care !== null}
             onClear={() => edit({ care: null })}
             open={sections.isOpen("care")}
@@ -401,7 +402,7 @@ export default function SitterFeed() {
                 labelledBy={labelId}
                 value={dc.care ?? ANY}
                 onChange={(v) => edit({ care: v === ANY ? null : (v as CareType) })}
-                options={[{ value: ANY, label: t("explore.anyCare") }, ...CARE_TYPES.map((c) => ({ value: c, label: t(`care.${c}`) }))]}
+                options={[{ value: ANY, label: t("explore.anyCare") }, ...CARE_TYPES.map((c) => ({ value: c, label: t(serviceLabel(c)) }))]}
               />
             )}
           </FilterSection>

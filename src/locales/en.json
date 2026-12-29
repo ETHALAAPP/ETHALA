@@ -157,7 +157,8 @@
       "boarding": "Your animal stays at the sitter's home.",
       "atOwner": "The sitter comes to your home to look after your animal.",
       "walk": "An outing, with no stay involved."
-    }
+    },
+    "visitOwner": "Visit at the owner’s home"
   },
   "trust": {
     "declared": "Information provided by the sitter",
@@ -724,7 +725,7 @@
         "line": "Phone number, sign-in method, session"
       },
       "privacy": {
-        "title": "Privacy and data",
+        "title": "Privacy and personal data",
         "line": "Your information, visibility, blocked sitters, downloading your data"
       },
       "notifications": {
@@ -739,13 +740,9 @@
         "title": "Location",
         "line": "Your area, location permission, your care area"
       },
-      "help": {
-        "title": "Help and support",
-        "line": "Help centre, FAQ, report a problem"
-      },
       "legal": {
-        "title": "Legal information and about",
-        "line": "Version, terms, privacy, licences"
+        "title": "About and legal information",
+        "line": "About ETHALA, terms of use, licences and app version"
       },
       "account": {
         "title": "Account management",
@@ -835,39 +832,6 @@
       "sitterArea": "Area where you offer care",
       "sitterAreaLine": "In your sitter profile",
       "edit": "Edit"
-    },
-    "help": {
-      "center": "Help centre",
-      "centerLine": "How ETHALA works, what is real and what is not",
-      "faq": "Frequently asked questions",
-      "contactTitle": "Contact ETHALA",
-      "contactNote": "No support service is connected to this prototype: nothing written here is sent. Write your message, then copy it to share it with the team.",
-      "kind": {
-        "problem": "Report a problem",
-        "feedback": "Give feedback"
-      },
-      "textLabel": "Your message",
-      "placeholder": "What happened, or what you would like to see…",
-      "copy": "Copy the message",
-      "copied": "Copied. It was not sent: paste it where you want to share it.",
-      "contactOpen": "Report a problem or share feedback"
-    },
-    "legal": {
-      "version": "Version",
-      "versionLine": "ETHALA {{version}} — {{stage}}",
-      "build": "Build",
-      "buildNote": "Technical identifier of this copy of the app, separate from the product milestones.",
-      "buildDev": "development copy",
-      "stage": {
-        "prototype": "front-end prototype, without a server"
-      },
-      "terms": "Terms of use",
-      "legalInfo": "Legal information",
-      "licensesTitle": "Open-source licences",
-      "licensesNote": "ETHALA is built on these components, under their licences.",
-      "illustrations": "Animal and welcome illustrations supplied for ETHALA.",
-      "mapData": "Map: data and tiles © OpenStreetMap contributors. The attribution stays shown on the map.",
-      "licensesOpen": "See the licences"
     },
     "account": {
       "sessionTitle": "Sign out",
@@ -1382,8 +1346,7 @@
     },
     "help": {
       "title": "Help and safety",
-      "helpLine": "Frequently asked questions about ETHALA.",
-      "policiesLine": "What happens to everything you type."
+      "helpLine": "Frequently asked questions about ETHALA."
     },
     "identity": {
       "title": "Who you are",

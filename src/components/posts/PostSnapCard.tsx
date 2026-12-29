@@ -1,3 +1,4 @@
+import { serviceLabel } from "@/data/rates";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { CalendarDays, CircleSlash } from "lucide-react";
@@ -115,7 +116,7 @@ const PostSnapCard = memo(function PostSnapCard({ entry, to, undeclared, proposa
         </div>
         <div className="sitter-prices">
           <span className="sitter-rate"><CareIcon className="size-5 shrink-0 text-primary" aria-hidden="true" />
-            <span className="line-clamp-3"><Unbroken>{t(`care.${post.careType}`)}</Unbroken></span>
+            <span className="line-clamp-3"><Unbroken>{t(serviceLabel(post.careType))}</Unbroken></span>
           </span>
           <span className="sitter-rate"><CalendarDays className="size-5 shrink-0 text-primary" aria-hidden="true" />
             <bdi className="line-clamp-3">{formatDateRange(post.dates, lng)}</bdi>

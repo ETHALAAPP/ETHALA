@@ -1,3 +1,4 @@
+import { serviceLabel } from "@/data/rates";
 import { useRef, useLayoutEffect, useContext, useMemo, useState } from "react";
 import { careIndex } from "@/data/repository";
 import { Link, useLocation } from "react-router-dom";
@@ -151,7 +152,7 @@ function Inspector({ row, panel }: { row: AccountRow; panel: PanelState }) {
           (care.length
             ? care.map((r) => (
                 <p key={r.id}>
-                  <bdi>{r.id}</bdi> · {t(`care.${r.careType}`)} · <bdi>{r.animalName}</bdi>
+                  <bdi>{r.id}</bdi> · {t(serviceLabel(r.careType))} · <bdi>{r.animalName}</bdi>
                 </p>
               ))
             : t("ops.none"))}
