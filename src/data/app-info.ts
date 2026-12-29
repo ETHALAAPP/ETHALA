@@ -6,25 +6,39 @@ export const APP_STAGE = "prototype";
     by `vite.config.ts` (UTC date + short commit), `dev` on the dev server.
     The `typeof` guard keeps any runner without the `define` (unit tests)
     working. */
-export const APP_BUILD: string =
-  typeof __ETHALA_BUILD__ === "string" && __ETHALA_BUILD__ ? __ETHALA_BUILD__ : "dev";
+export const APP_BUILD: string = typeof __ETHALA_BUILD__ === "string" && __ETHALA_BUILD__ ? __ETHALA_BUILD__ : "dev";
 
-/** The open-source pieces the interface is built on, with their licences —
-    shown in Paramètres › Informations légales. MapLibre GL JS from its own
-    package (`maplibre-gl`, BSD-3-Clause); OpenStreetMap is the map data
-    (ODbL 1.0). The tile service's terms are not listed as a licence: they were
-    not checked in this session (OWN-017). */
-export const LICENSES: readonly { name: string; licence: string }[] = [
-  { name: "Readex Pro", licence: "SIL Open Font License 1.1" },
-  { name: "dzcode-io/leblad", licence: "MIT" },
-  { name: "React", licence: "MIT" },
-  { name: "React Router", licence: "MIT" },
-  { name: "Radix UI", licence: "MIT" },
-  { name: "shadcn/ui", licence: "MIT" },
-  { name: "Tailwind CSS", licence: "MIT" },
-  { name: "Lucide", licence: "ISC" },
-  { name: "MapLibre GL JS", licence: "BSD-3-Clause" },
-  { name: "OpenStreetMap", licence: "ODbL 1.0" },
-  { name: "i18next", licence: "MIT" },
-  { name: "Vite", licence: "MIT" },
+export const PLATFORM_DETAILS: Partial<Record<"company" | "registration" | "address" | "host" | "controller" | "delegate", string>> = {};
+
+export type Attribution = {
+  name: string;
+  licence: string;
+  group: "software" | "type" | "geo" | "icons";
+  notice?: () => Promise<{ default: string }>;
+  href?: string;
+};
+export const LICENSES: readonly Attribution[] = [
+  { name: "React", licence: "MIT", group: "software", notice: () => import("../../node_modules/react/LICENSE?raw") },
+  { name: "React Router", licence: "MIT", group: "software", notice: () => import("../../node_modules/react-router-dom/LICENSE.md?raw") },
+  { name: "Radix UI", licence: "MIT", group: "software", notice: () => import("../../node_modules/@radix-ui/react-dialog/LICENSE?raw") },
+  // https://github.com/shadcn-ui/ui/blob/main/LICENSE.md
+  { name: "shadcn/ui", licence: "MIT", group: "software", notice: () => import("./LICENSE-shadcn.txt?raw") },
+  { name: "Tailwind CSS", licence: "MIT", group: "software", notice: () => import("../../node_modules/tailwindcss/LICENSE?raw") },
+  { name: "i18next", licence: "MIT", group: "software", notice: () => import("../../node_modules/i18next/LICENSE?raw") },
+  { name: "Vite", licence: "MIT", group: "software", notice: () => import("../../node_modules/vite/LICENSE.md?raw") },
+  {
+    name: "MapLibre GL JS",
+    licence: "BSD-3-Clause",
+    group: "software",
+    notice: () => import("../../node_modules/maplibre-gl/LICENSE.txt?raw"),
+  },
+  {
+    name: "Readex Pro",
+    licence: "SIL Open Font License 1.1",
+    group: "type",
+    notice: () => import("../../node_modules/@fontsource-variable/readex-pro/LICENSE?raw"),
+  },
+  { name: "dzcode-io/leblad", licence: "MIT", group: "geo", notice: () => import("./algeria/LICENSE-leblad.txt?raw") },
+  { name: "OpenStreetMap", licence: "ODbL 1.0", group: "geo", href: "https://www.openstreetmap.org/copyright" },
+  { name: "Lucide", licence: "ISC / MIT", group: "icons", notice: () => import("../../node_modules/lucide-react/LICENSE?raw") },
 ];

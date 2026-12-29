@@ -421,10 +421,6 @@
     "faq": "FAQ",
     "privacy": "Privacy policy",
     "terms": "Terms and conditions",
-    "howText": "Choose a space, then register or sign in. Describe your pet’s needs or start your pet-sitter application.",
-    "aboutText": "ETHALA helps you find pet sitters in Algeria.",
-    "contactText": "See the FAQ to learn more about ETHALA.",
-    "termsText": "The terms are not yet published.",
     "journeysBody": "Start with either one; the other stays within reach, in your account.",
     "skipToJourneys": "Skip to choosing where to start",
     "footerOpen": "Show more information",
@@ -691,82 +687,6 @@
   "notFound": {
     "title": "This page does not exist",
     "body": "The address does not match any ETHALA screen."
-  },
-  "help": {
-    "title": "Frequently asked questions",
-    "intro": "Find answers about searching for sitters and requesting care.",
-    "q": {
-      "what": {
-        "q": "What can I do here?",
-        "a": "Describe your pet, add dates and compare profiles. You can also create a sitter profile and review requests."
-      },
-      "data": {
-        "q": "Where does my information go?",
-        "a": "Nowhere. ETHALA has no server: everything you type stays in this browser's local storage. No SMS is sent, no file is uploaded, no account is created anywhere else. Only the map uses an outside service: its tiles come from OpenStreetMap's servers, which receive your IP address and the areas on screen."
-      },
-      "verification": {
-        "q": "Are the sitters verified?",
-        "a": "No, and no profile shows “verified identity”. ETHALA has no verification process today. Everything on a profile is presented as stated by that person. There are no reviews, ratings or statistics either: nothing produces them."
-      },
-      "booking": {
-        "q": "Is an accepted request a booking?",
-        "a": "No. ETHALA handles no reservation, no payment and no insurance, and has not decided how it will. Accepting a request means a person agreed — everything else is arranged directly between the two people."
-      },
-      "sitters": {
-        "q": "Are the sitters shown real?",
-        "a": "No. They are examples written for the demonstration, marked as such in the results and on their profiles. There are no photographs of real people and no real accounts. The only non-fictional profile possible is the one you build yourself."
-      },
-      "coverage": {
-        "q": "Which areas are covered?",
-        "a": "ETHALA lists all 69 wilayas of Algeria and their 1,541 communes. For the wilayas redrawn in 2019 and 2026, communes are assigned as laws 19-12 and 26-06, published in the Journal Officiel, set out; elsewhere the 1984 division is taken from an open dataset, and not every name has been checked against the Journal Officiel yet. That is a description of the DATA, not of the marketplace: the sitters in this demonstration are examples, and there is no real supply anywhere. Algeria's territorial division also changes — it went from 48 wilayas to 58 in 2019 and to 69 in 2026 — so this list is reference data to keep up to date, never a constant."
-      },
-      "owner": {
-        "q": "How do I request care?",
-        "a": "Add your animal, complete its care details and select dates. Contact a sitter from their profile or publish a request."
-      },
-      "sitter": {
-        "q": "How do I become a pet-sitter?",
-        "a": "Answer ten written questions and select fictional identity samples. A person reviews the application in this simulation. After approval, complete and activate your profile."
-      },
-      "messaging": {
-        "q": "Who receives my messages?",
-        "a": "Messages are simulated on this device. Both spaces share the same administration thread. The administrative inbox does not include your conversations with other users."
-      },
-      "reviews": {
-        "q": "How do reviews and reports work?",
-        "a": "The owner can leave a review after confirming care is complete. Use Report to explain a concern. A moderator can hide the comment while keeping the rating."
-      },
-      "privacy": {
-        "q": "Who can see my data?",
-        "a": "Data stays in this browser. Anyone using this device may access the demo. Only use fictional information."
-      },
-      "technical": {
-        "q": "What if saving fails?",
-        "a": "Check available space and browser storage permissions, then retry. Clearing site data removes local records."
-      }
-    },
-    "reset": {
-      "title": "Start over",
-      "body": "Deleting your account and its data is permanent.",
-      "inSettings": "Erase everything, in Settings"
-    }
-  },
-  "policies": {
-    "title": "Data and privacy",
-    "intro": "Learn how to manage your personal information and location.",
-    "points": {
-      "storage": "This demo stores records, drafts and media in this browser. A shared device is not private.",
-      "transmit": "Displaying the map shares your IP address and the areas viewed with OpenStreetMap's servers.",
-      "location": "ETHALA never asks for an address: a wilaya, a commune or a point you choose on the map is enough. Your device's position is read only when you ask for it yourself, for example with “Use my position”. The point you confirm is kept as chosen; only the one you confirm for a request or a profile is shown to other members.",
-      "documents": "Identity checks use fictional specimens only. Never provide a real identity document.",
-      "photos": "Photos are processed on this device. A photo on a visible profile can be seen by other users in the demo.",
-      "remove": "You can erase everything at any time from Settings."
-    },
-    "headings": {
-      "transmit": "The map",
-      "location": "Your location",
-      "remove": "Erase everything"
-    }
   },
   "settings": {
     "title": "Settings",
@@ -3392,16 +3312,477 @@
     "missingMedia": "File unavailable. Check browser storage and pop-up permissions."
   },
   "support": {
+    "profile": "My profile",
+    "settings": "Settings",
+    "assistance": "Help and support",
     "center": "Help centre",
-    "faq": "Frequently asked questions",
-    "about": "About ETHALA",
-    "how": "How it works",
+    "headline": "How can we help?",
+    "search": "Search for a question…",
+    "empty": "No results found.",
     "contact": "Contact us",
+    "contactTitle": "Contact and support",
+    "messenger": "ETHALA messaging",
+    "office": "ETHALA Administration",
+    "email": "Email",
+    "instagram": "Instagram",
+    "discover": "Discover",
+    "spaces": "Our spaces",
+    "owners": "Pet owners",
+    "sitters": "Pet sitters",
+    "support": "Support",
+    "services": "Our services",
+    "how": "How it works",
+    "about": "About ETHALA",
+    "legalSettings": "About and legal information",
+    "privacySettings": "Privacy and personal data",
     "terms": "Terms of use",
-    "privacy": "Privacy",
+    "privacy": "Privacy policy",
     "legal": "Legal information",
+    "licences": "Third-party components and licences",
     "version": "App version",
-    "login": "Sign in to write",
-    "legalText": "ETHALA is a local prototype. Publisher details and legal notices have not been published."
+    "mission": "Our mission",
+    "vision": "Our vision",
+    "values": "Our values",
+    "welfare": "Animal welfare",
+    "trust": "Trust",
+    "transparency": "Transparency",
+    "responsibility": "Responsibility",
+    "community": "Community",
+    "boarding": "Boarding at the pet sitter's home",
+    "atOwner": "Home visits",
+    "walk": "Dog walking",
+    "night": "Per night",
+    "visit": "Per visit",
+    "walkUnit": "Per walk",
+    "direct": "Direct search",
+    "post": "Post a care request",
+    "expand": "Expand all",
+    "collapse": "Collapse all",
+    "yourRights": "Your rights",
+    "intro": "Find answers to your questions and the information you need to use ETHALA, whether you are a pet owner or a pet sitter.",
+    "none": "No results found. Try other keywords or contact our team.",
+    "still": "Still looking for an answer?",
+    "team": "Our team is here to help.",
+    "contactIntro": "Have a question, a difficulty or a suggestion? Choose the contact method that suits you.",
+    "chat": "Talk to our team and return to your conversation in the app.",
+    "login": "Sign in to see your conversations with our team.",
+    "local": "Demo messages do not reach our team. Contact us by email or Instagram.",
+    "mailText": "Write to us at {{email}}.",
+    "socialText": "Find ETHALA and get in touch at {{handle}}.",
+    "protect": "Keep your information safe. Never share passwords or identity documents in a message.",
+    "tag": "Animal welfare at the heart of every care arrangement.",
+    "who": "Who we are",
+    "whoText": "ETHALA is an Algerian platform connecting pet owners with pet sitters. We make it easier to arrange care by giving everyone the information they need to choose what suits them.",
+    "missionText": "Make it easier to find and organise care while putting the animal’s needs, good communication and individual responsibility first.",
+    "visionText": "Build a community in Algeria that cares about animal welfare, where owners can make informed choices and sitters can show their skills.",
+    "welfareText": "Respect every animal’s physical, behavioural and health needs.",
+    "trustText": "Encourage responsible relationships and human review of applications.",
+    "transparencyText": "Distinguish what people declare, what we assess and what we actually verify.",
+    "responsibilityText": "Encourage commitments suited to each person’s abilities and facilities.",
+    "communityText": "Bring together people who genuinely care about animals.",
+    "conclusion": "Designed for animals and the people who care for them.",
+    "servicesTitle": "Care that suits your pet",
+    "servicesIntro": "Choose a service that fits your pet’s needs and your circumstances.",
+    "boardingText": "Your pet stays at the sitter’s home. Together you agree on accommodation, feeding and care based on your pet’s needs.",
+    "atOwnerText": "The sitter visits your home to care for your pet in familiar surroundings, keeping their usual routine.",
+    "walkText": "A sitter takes your dog out at a pace that suits its abilities, following the instructions you agree on.",
+    "animals": "For different kinds of pets",
+    "animalsText": "From dogs and cats to birds, small mammals, fish and reptiles, care options depend on the species, the animal’s needs and the sitter’s stated conditions.",
+    "howTitle": "One account, two possibilities.",
+    "owner": "Pet owner",
+    "sitter": "Pet sitter",
+    "ownerTitle": "Find the right care",
+    "sitterTitle": "Offer your services",
+    "demo": "Sample profiles, requests, applications, conversations and reviews in this demo do not represent real transactions. No payments or commercial bookings are processed.",
+    "termsIntro": "These draft terms explain the rules for using ETHALA. The platform is currently a demonstration. Simulated features do not create commercial bookings, payments or actual services.",
+    "draft": "Draft terms",
+    "privacyIntro": "Learn what information is used, why it is needed, who can see it and how you can exercise your choices.",
+    "privacyLocal": "ETHALA is currently a demo. Information you enter and related media may be stored in the browser. Simulated messages, checks and care arrangements are never sent to other users. Do not use real identity documents. External services such as maps receive technical data needed to operate.",
+    "searchDoc": "Search this document…",
+    "jump": "Go to a section",
+    "platform": "Platform details",
+    "activity": "Platform connecting pet owners and pet sitters",
+    "country": "Algeria",
+    "details": "Contact details",
+    "rights": "Intellectual property",
+    "rightsText": "Graphics, content, fonts and software used by ETHALA are subject to their respective owners’ rights and applicable licences. Third-party resources retain their attributions and notices.",
+    "licenceText": "ETHALA uses software, fonts and map data distributed under different licences. Their credits and notices appear below.",
+    "software": "Software",
+    "type": "Typography",
+    "geo": "Geographic data",
+    "icons": "Icons",
+    "graphics": "Graphic resources",
+    "art": "Illustrations and logo supplied for ETHALA.",
+    "map": "© OpenStreetMap contributors. Maps displayed with MapLibre GL JS.",
+    "tiles": "The data licence is separate from the map tile provider’s terms.",
+    "ownersText": "Find care suited to your pet's needs, arrange the details and keep track of your requests.",
+    "sittersText": "Share your experience, offer services suited to your abilities and organise your pet care arrangements.",
+    "methodDirect": "Choose a profile in Explore and send a request.",
+    "methodPost": "Describe your needs and compare the offers you receive.",
+    "category": {
+      "discover": "Discover ETHALA",
+      "owners": "Pet owners",
+      "sitters": "Pet sitters",
+      "care": "Requests and care",
+      "health": "Animal health and welfare",
+      "trust": "Trust and safety",
+      "account": "Account and support"
+    },
+    "questions": {
+      "what": {
+        "title": "What is ETHALA?",
+        "body": "ETHALA is an Algerian platform that connects pet owners with pet sitters. You can find care, compare profiles and arrange the details."
+      },
+      "services": {
+        "title": "Which services are available?",
+        "body": "Boarding at a pet sitter’s home, home visits and dog walking. Your options depend on your pet and the conditions the sitter describes. See Our services."
+      },
+      "pets": {
+        "title": "Which animals can I find care for?",
+        "body": "ETHALA lists dogs, cats, birds, parrots, rabbits, guinea pigs, hamsters, domestic mice, ferrets, fish, turtles and tortoises, snakes and chameleons. Choose Other for an unlisted animal. Care depends on the sitter’s skills and facilities."
+      },
+      "area": {
+        "title": "Where is ETHALA available?",
+        "body": "Search by wilaya, municipality or an area you choose. Profiles and availability depend on local supply. A listed area may have no available sitters."
+      },
+      "dual": {
+        "title": "Can I be an owner and a sitter with one account?",
+        "body": "Yes. You can switch spaces without creating a second identity. To offer care, you need an approved application and an active profile."
+      },
+      "find": {
+        "title": "How do I find a pet sitter?",
+        "body": "In Explore, enter your area, dates, service and pet’s characteristics. Compare results and open the profiles that fit your needs."
+      },
+      "choose": {
+        "title": "How do I choose the right sitter?",
+        "body": "Check their experience, accepted species, services, facilities, stated limits and reviews. Discuss your pet’s needs before agreeing to care. A match does not guarantee availability."
+      },
+      "animal": {
+        "title": "How do I add or edit a pet?",
+        "body": "In My pets, add a record or open an existing one to update it. Describe your pet’s needs and health accurately."
+      },
+      "post": {
+        "title": "How do I post a care request?",
+        "body": "In your owner space, describe your pet, dates, area and desired service. Publish your request and review the offers you receive."
+      },
+      "reach": {
+        "title": "How do I contact a sitter?",
+        "body": "Open their profile and use the messaging option. Explain what you need and agree on the details before committing."
+      },
+      "join": {
+        "title": "How do I become a pet sitter?",
+        "body": "Open the sitter space to start your application. It includes a written assessment and identity documents. You can work on your profile during the review."
+      },
+      "evaluation": {
+        "title": "How will my application be assessed?",
+        "body": "Ten written questions help us understand your approach to care and animal safety. An ETHALA team member reviews each answer individually. There is no automated scoring."
+      },
+      "documents": {
+        "title": "Which documents do I need?",
+        "body": "Once real identity checks are available, choose a national identity card, driving licence or passport and take a live selfie. Cards and licences require both sides. Passports require the identification page. Only reviewers see these items. They stay off your public profile. In the demo, use only the fictional samples."
+      },
+      "correction": {
+        "title": "Why do I need to make corrections?",
+        "body": "The team may ask you to add or correct details. Check the message, the sections listed and the actions in your application space."
+      },
+      "activate": {
+        "title": "How do I activate my profile?",
+        "body": "After approval, complete all required profile details, then activate your profile in your sitter space. Approval and activation are separate steps."
+      },
+      "rates": {
+        "title": "How do I set services, rates and availability?",
+        "body": "List the services and species you accept, care conditions, rates and unavailable periods on your sitter profile. Update them as your circumstances change."
+      },
+      "hide": {
+        "title": "Can I temporarily hide my profile?",
+        "body": "Use the visibility control in your space. While hidden you cannot receive new requests or make new offers. Existing arrangements remain accessible."
+      },
+      "send": {
+        "title": "How do I send a care request?",
+        "body": "Choose a sitter, enter your pet, dates and preferred service, then review the summary before sending."
+      },
+      "respond": {
+        "title": "How do I accept or decline a request?",
+        "body": "Open your incoming requests, review the information shared, speak to the owner if needed and choose your response. For a published request, the owner must accept an offer to reach an agreement."
+      },
+      "cancel": {
+        "title": "How do I confirm or cancel care?",
+        "body": "Acceptance records your agreement. The owner may withdraw a pending request. You can cancel accepted care before it starts using the available options. Let the other person know promptly. ETHALA currently handles no payments."
+      },
+      "prepare": {
+        "title": "How do I prepare my pet for care?",
+        "body": "Share routines, diet, medication, needs and instructions. Agree on supplies, handover arrangements and emergency contacts."
+      },
+      "finish": {
+        "title": "How do I confirm that care took place?",
+        "body": "From the last day of an accepted arrangement, the owner can confirm it took place and leave a review. This is the owner’s statement. ETHALA does not observe the care directly."
+      },
+      "prices": {
+        "title": "Who sets the rates?",
+        "body": "Sitters set their own rates in Algerian dinars per night, visit or walk. Check the rate shown and agree on the details in advance. The app currently processes no payments."
+      },
+      "vaccines": {
+        "title": "How do I record vaccinations?",
+        "body": "Enter your pet’s vaccination status in their record and keep it up to date. Mark anything you do not know as unknown. Adding a document alone does not mean ETHALA has verified it."
+      },
+      "booklet": {
+        "title": "How do I use the health record?",
+        "body": "Open your pet’s record to keep health information and supporting documents. It helps prepare for care. Always follow your vet’s advice and keep up with check-ups."
+      },
+      "needs": {
+        "title": "How do I explain my pet’s specific needs?",
+        "body": "Describe their diet, behaviour, treatment and care instructions. Discuss them with the sitter to check they can meet those needs."
+      },
+      "access": {
+        "title": "Who can view my pet’s medical information?",
+        "body": "Before acceptance the sitter sees the necessary summary and, where relevant, one document you explicitly share. After acceptance only the sitter involved can access private details and the health record through the last day, unless care ends or is cancelled sooner. The demo controls what is displayed, without server-side protection."
+      },
+      "emergency": {
+        "title": "What should I do in a veterinary emergency?",
+        "body": "Contact a vet promptly and inform the owner. Use the instructions and contacts provided for the arrangement. ETHALA support cannot replace emergency veterinary care."
+      },
+      "review": {
+        "title": "How does ETHALA review applications?",
+        "body": "The admission process provides for people to review written answers and identity materials. It distinguishes what applicants declare from what has been checked. The demo performs no real verification."
+      },
+      "declared": {
+        "title": "What is the difference between declared and verified information?",
+        "body": "Users supply declared information. Verified information has undergone a specific check. The stated level of review applies only to what was checked and offers no wider assurance of skills."
+      },
+      "publish": {
+        "title": "How do I leave a review?",
+        "body": "Once the owner confirms that accepted care took place, they can leave one review reflecting their own experience."
+      },
+      "report": {
+        "title": "How do I report a review?",
+        "body": "Use the report option next to the review. Administrators examine the report and may keep or hide the comment. They do not change the rating."
+      },
+      "block": {
+        "title": "How do I block a sitter?",
+        "body": "Use the block option on the sitter’s profile when available. Manage blocked profiles in privacy settings. Arrangements you already agreed to remain in place."
+      },
+      "privacy": {
+        "title": "How is my personal data protected?",
+        "body": "ETHALA separates public information, details shared for care and private data. Protections depend on the environment in use. Read the privacy policy for details of storage, access and your choices."
+      },
+      "switch": {
+        "title": "How do I switch spaces?",
+        "body": "Open My profile and choose your owner or sitter space. Your shared details and the state of each space are preserved."
+      },
+      "edit": {
+        "title": "How do I edit my personal details?",
+        "body": "In My profile, open Personal information and update the available fields. Significant changes to a sitter profile may require a new review."
+      },
+      "messages": {
+        "title": "How do I use messaging?",
+        "body": "Open Messages to find your conversations, or contact a sitter from their profile. Administrative messaging is also available there when enabled. Demo messages stay on your device and are never sent."
+      },
+      "contact": {
+        "title": "How can I contact ETHALA?",
+        "body": "In Help and support, choose Contact us. Open the administration conversation, email {{email}} or contact us on Instagram."
+      },
+      "problem": {
+        "title": "How do I report a technical problem?",
+        "body": "Tell the team which screen you were on, what you did and what went wrong. Leave out passwords and identity documents."
+      }
+    },
+    "termsBody": {
+      "1": {
+        "title": "Purpose and scope",
+        "body": "These terms govern the use of ETHALA, a platform connecting pet owners and pet sitters. They cover the features available in the platform’s different spaces."
+      },
+      "2": {
+        "title": "ETHALA’s role",
+        "body": "ETHALA helps people find care, present profiles, communicate and organise requests. Pet sitters provide the care. ETHALA remains responsible for its own commitments and obligations."
+      },
+      "3": {
+        "title": "User account",
+        "body": "Users agree to provide accurate information and keep it up to date. They must protect access to their accounts and never use another person’s identity. One account gives access to the owner and sitter spaces, subject to each space’s requirements."
+      },
+      "4": {
+        "title": "Owners’ commitments",
+        "body": "Owners provide the details needed to care for their pets, including health, vaccinations, behaviour, medication, routines and known risks. They give appropriate instructions and respect the terms agreed with the sitter."
+      },
+      "5": {
+        "title": "Pet sitter admission",
+        "body": "Admission involves identity documents and a human review of written answers. Approval is neither a qualification nor an absolute guarantee of competence. Profile activation is a separate step and requires all essential details to be complete."
+      },
+      "6": {
+        "title": "Sitters’ commitments",
+        "body": "Sitters describe their experience, abilities, availability, rates and facilities accurately. They only accept care they can provide appropriately, keep their commitments and inform the owner of any significant incident."
+      },
+      "7": {
+        "title": "Animal welfare and safety",
+        "body": "Animals’ physical, behavioural and health needs must be respected. Mistreatment, neglect, abandonment and practices that endanger an animal are prohibited. In emergencies the parties must seek appropriate veterinary care."
+      },
+      "8": {
+        "title": "Requests and care arrangements",
+        "body": "Owners can contact a sitter directly with a request or post their needs to receive offers. Acceptance expresses both parties’ agreement. They must agree on practical details, instructions and conditions before care begins."
+      },
+      "9": {
+        "title": "Rates and payments",
+        "body": "Rates are quoted in Algerian dinars per service unit. ETHALA currently processes no payments. The planned beta has no commission or fees charged by ETHALA. No built-in insurance or financial protection is offered. The parties must agree on financial arrangements for any actual service."
+      },
+      "10": {
+        "title": "Withdrawal and cancellation",
+        "body": "Owners may withdraw pending requests. Accepted care may be cancelled before it begins using the actions available on the platform. Both parties must inform each other as soon as possible. Their existing rights remain intact."
+      },
+      "11": {
+        "title": "Reviews and reports",
+        "body": "Reviews must describe personal experiences respectfully. Abusive comments may be reported and reviewed by administrators. The intended moderation process lets them keep or hide a comment without rewriting its author’s rating."
+      },
+      "12": {
+        "title": "Prohibited uses",
+        "body": "Prohibited conduct includes fraud, impersonation, false reviews, harassment, threats, unauthorised disclosure of private information and attempts to bypass platform protections."
+      },
+      "13": {
+        "title": "Suspension and reconsideration",
+        "body": "A breach or a risk to people or animals may lead to proportionate measures with reasons given. A suspended sitter cannot receive new requests or make new offers. Previously accepted arrangements remain on record. The person affected may contact support to request another review."
+      },
+      "14": {
+        "title": "Privacy",
+        "body": "Our privacy policy explains how we collect, use, share and retain information. Identity documents and selfies used for admission are excluded from the public profile."
+      },
+      "15": {
+        "title": "Responsibilities",
+        "body": "Each party is responsible for their own actions and commitments. A sitter’s admission, profile and reviews cannot guarantee that care will be free of risk. These terms do not limit rights that users cannot legally waive."
+      },
+      "16": {
+        "title": "Intellectual property",
+        "body": "The content, graphics, software and resources used on ETHALA are protected by the applicable rights and licences. Their use must respect the rights of their respective holders."
+      },
+      "17": {
+        "title": "Complaints and disagreements",
+        "body": "Users can contact ETHALA to report a problem or request a review. The parties may seek an amicable resolution while retaining their available remedies."
+      },
+      "18": {
+        "title": "Changes to the terms",
+        "body": "ETHALA informs users when these terms change. Changes are communicated transparently and respect existing commitments and applicable rights."
+      }
+    },
+    "privacyBody": {
+      "1": {
+        "title": "Data controller and contact",
+        "body": "For questions about your personal data, email ETHALA at {{email}} or use the help centre. The controller’s official identity and the contact details of its data protection officer will be provided before real data processing begins."
+      },
+      "2": {
+        "title": "Information we use",
+        "body": "ETHALA uses the information needed for your chosen features. This includes account and contact details, profiles, photographs, location, pet records, care requests and offers, messages, reviews and reports. Sitter applications also include assessment answers and identity materials. Required information is marked separately from optional details."
+      },
+      "3": {
+        "title": "Purposes and grounds for processing",
+        "body": "We use this information to manage accounts, display profiles, connect people, arrange care, review applications, handle support requests and help keep the platform safe. Each use must have appropriate grounds and be limited to its purpose. The final grounds for centralised processing will be specified before launch."
+      },
+      "4": {
+        "title": "Identity documents and selfies",
+        "body": "The admission process is designed so only authorised reviewers can see identity documents and selfies. A person compares them visually. No automated facial recognition is planned. These materials are never published or used as profile photos. The demo uses fictional samples only."
+      },
+      "5": {
+        "title": "Who can see your information",
+        "body": "Introductory information on an active sitter profile may be public. Request recipients receive the information needed for the request. Identity data, internal notes and other private details stay off public profiles. Access depends on role, purpose and the care arrangement."
+      },
+      "6": {
+        "title": "Location and GPS",
+        "body": "You can enter an administrative area, select a point on a map or request your device’s location. GPS is only used at your request, with no background tracking. A search location must never be published automatically. When you share a place, its precision and audience are shown before you confirm."
+      },
+      "7": {
+        "title": "Care information and health record",
+        "body": "Before acceptance, the sitter sees a relevant summary and one supporting document if you explicitly share it. After acceptance, the intended access to private details and the health record lasts through the final day unless completion is confirmed or care is cancelled earlier. Access ends without a copy of the record being placed in the request history. In the demo this is a display rule, with no server security boundary."
+      },
+      "8": {
+        "title": "Messaging and support",
+        "body": "Member conversations are for their participants. Messages with ETHALA Administration are reserved for the user and authorised support staff. Administrators are not intended to have general access to members’ private conversations. Demo messages stay on the device and are never delivered."
+      },
+      "9": {
+        "title": "Reviews and reports",
+        "body": "Published reviews may appear on the sitter’s profile. Reports and the identities of those who submit them are for authorised reviewers. Moderation decisions are kept separate from the original review."
+      },
+      "10": {
+        "title": "Storage and security",
+        "body": "The prototype keeps data in browser storage and media in IndexedDB. This is unsuitable for securely hosting real identity documents. The planned central system uses role-based access, private storage for confidential documents and temporary viewing links. Only safeguards actually deployed can be described as operational."
+      },
+      "11": {
+        "title": "Retention and deletion",
+        "body": "Information should be kept only as long as needed for its purpose, subject to applicable retention requirements. Retention periods for future central storage have yet to be defined by category. The prototype’s management and deletion controls affect data on this device only. They do not request deletion of a remote account."
+      },
+      "12": {
+        "title": "Third-party services and transfers",
+        "body": "Maps use external resources. The map tile provider may receive your IP address and the areas displayed to load the map. Instagram and email links open external services with their own data practices. Hosting providers, their roles and possible transfers will be specified for the central system actually deployed."
+      },
+      "13": {
+        "title": "Browser storage",
+        "body": "The browser can retain preferences, demo information, drafts and some media. Clearing site data in your browser may remove them. Cookies and other storage mechanisms are described according to their actual use."
+      },
+      "14": {
+        "title": "Your rights and complaints",
+        "body": "You can ask about processing and request access, correction, erasure or restriction of your data when the relevant conditions are met. You may also object or withdraw consent where consent is the basis for processing. Contact ETHALA with any request. You may still refer a complaint to the competent data protection authority."
+      },
+      "15": {
+        "title": "Policy updates",
+        "body": "This policy evolves as features and data practices change. Updates are shared transparently. The document’s update date reflects the actual date of publication."
+      }
+    },
+    "ownerSteps": {
+      "1": {
+        "title": "Create your account",
+        "body": "Open your owner space."
+      },
+      "2": {
+        "title": "Introduce your pet",
+        "body": "Add their characteristics, habits, needs and health information."
+      },
+      "3": {
+        "title": "Choose how to search",
+        "body": "Compare profiles and send a request to your preferred sitter, or post your needs to receive offers."
+      },
+      "4": {
+        "title": "Discuss and choose",
+        "body": "Talk about care arrangements, rates and your pet’s specific needs. Compare offers if you posted a request."
+      },
+      "5": {
+        "title": "Agree on care",
+        "body": "Acceptance records your agreement. Prepare the information needed to care for your pet."
+      },
+      "6": {
+        "title": "Complete the arrangement",
+        "body": "Once care is complete, confirm it and share your experience in a review."
+      }
+    },
+    "sitterSteps": {
+      "1": {
+        "title": "Create your account",
+        "body": "Open your sitter space."
+      },
+      "2": {
+        "title": "Submit your application",
+        "body": "Answer ten written questions. Provide the requested identity materials once real checks are available."
+      },
+      "3": {
+        "title": "Application review",
+        "body": "A person reviews your application. You may be asked for further details or corrections."
+      },
+      "4": {
+        "title": "Complete your profile",
+        "body": "Describe your experience, services, rates, availability and facilities. You can do this while your application is under review."
+      },
+      "5": {
+        "title": "Activate your profile",
+        "body": "Make your profile visible once your application is approved and your profile is complete."
+      },
+      "6": {
+        "title": "Receive requests",
+        "body": "Respond to direct requests or make offers on published requests."
+      },
+      "7": {
+        "title": "Care for pets",
+        "body": "Keep to the agreed conditions, stay in touch with owners and build your reputation over time."
+      }
+    },
+    "retry": "Unable to load this notice. Try again",
+    "planned": "The following arrangements describe the planned online service.",
+    "sharePublic": "Active profiles can show public photos, rates, published reviews and a location at the confirmed precision.",
+    "shareRequest": "Recipients of a request see a pet summary and care information, including a single supporting document if explicitly shared.",
+    "shareCare": "Only the owner and sitter authorised for that stay can see care details and the health record. This does not automatically give administrators access.",
+    "shareAdmin": "Conversations are for participants, including authorised staff in support chats. Access to identity checks, selfies, answers, assessment notes and reporter identities depends on administrative permissions. Applicants can still access their own answers under the applicable rules."
   }
 }

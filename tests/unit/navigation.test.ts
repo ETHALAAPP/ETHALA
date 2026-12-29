@@ -173,7 +173,7 @@ describe("tab bars (the same tabs on both sides)", () => {
     assert.ok(isDestinationActive(requests, "/owner/requests/req-1"));
     assert.ok(isDestinationActive(home, "/owner/pets"));
     assert.ok(isDestinationActive(requests, "/owner/posts/post-1"));
-    for (const path of ["/account", "/settings", "/settings/security", "/help", "/policies", "/sitter/profile"]) {
+    for (const path of ["/account", "/settings", "/settings/security", "/help", "/policies", "/contact", "/services", "/how-it-works", "/about", "/terms", "/privacy", "/legal", "/sitter/profile"]) {
       assert.ok(isDestinationActive(accountTab, path), path);
     }
   });

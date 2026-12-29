@@ -154,10 +154,10 @@ export default function WelcomeFooter({ owner, sitter }: { owner: string; sitter
             <div>
               <h2>{t("entry.support")}</h2>
               <Info topic="contact"/>
-              <Info topic="faq"/>
-              <Info topic="privacy"/>
-              <Info topic="terms"/>
-              <Info topic="legal"/>
+              <Link to="/help">{t("support.center")}</Link>
+              <Link to="/privacy">{t("support.privacy")}</Link>
+              <Link to="/terms">{t("support.terms")}</Link>
+              <Link to="/legal">{t("support.legal")}</Link>
               <span>{t("support.version")}</span>
             </div>
             <p className="welcome-footer-legal">© {new Date().getFullYear()} {appName}</p>

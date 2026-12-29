@@ -270,6 +270,13 @@ const App = () => {
               <Route path="/sitter/dashboard" element={<Navigate to="/sitter/requests" replace />} />
               <Route path="/policies" element={<Policies />} />
               <Route path="/help" element={<Help />} />
+              <Route path="/contact" element={<Help />} />
+              <Route path="/about" element={<Help />} />
+              <Route path="/how-it-works" element={<Help />} />
+              <Route path="/services" element={<Help />} />
+              <Route path="/privacy" element={<Policies />} />
+              <Route path="/terms" element={<Policies />} />
+              <Route path="/legal" element={<Policies />} />
               {/* "Compte": shared by both spaces — it follows whichever is active
                   rather than belonging to one. Since 1.6 it is the person
                   (identity, animals, the two spaces, help), and "Paramètres"

@@ -149,7 +149,7 @@ describe("signing out locks the account's screens", () => {
     }
   });
   test("the way in, the public directory and the help stay open", () => {
-    for (const path of ["/", "/welcome", "/register", "/register/code", "/login", "/search", "/sitters/amina-b", "/sitter/amina-b", "/help", "/policies"]) {
+    for (const path of ["/", "/welcome", "/register", "/register/code", "/login", "/search", "/sitters/amina-b", "/sitter/amina-b", "/help", "/policies", "/contact", "/services", "/how-it-works", "/about", "/terms", "/privacy", "/legal"]) {
       assert.ok(isPublicPath(path), path);
       assert.equal(signedOutRedirect(signedOut, path), null, path);
     }

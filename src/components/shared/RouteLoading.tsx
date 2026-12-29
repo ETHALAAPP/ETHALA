@@ -157,7 +157,7 @@ function shapeOf(pathname: string) {
 
 /** The browsable screens behind a tab: their Back control is in the header
     from the first frame, so the brand beside it does not move on arrival. */
-const SECONDARY = /^\/(search|sitters\/[^/]+|owner\/(requests|posts)\/[^/]+|sitter\/(profile|posts\/[^/]+)|settings(\/[^/]+)?|policies|help)\/?$/;
+const SECONDARY = /^\/(search|sitters\/[^/]+|owner\/(requests|posts)\/[^/]+|sitter\/(profile|posts\/[^/]+)|settings(\/[^/]+)?|policies|help|contact|services|about|how-it-works|terms|privacy|legal)\/?$/;
 
 export default function RouteLoading() {
   const { t } = useTranslation();

@@ -426,10 +426,6 @@
     "faq": "FAQ",
     "privacy": "Politique de confidentialité",
     "terms": "Conditions générales",
-    "howText": "Choisissez votre espace, puis créez votre compte ou connectez-vous. Décrivez les besoins de votre animal ou commencez votre candidature de pet-sitter.",
-    "aboutText": "ETHALA facilite la recherche de pet-sitters en Algérie.",
-    "contactText": "Consultez les questions fréquentes pour en savoir plus sur ETHALA.",
-    "termsText": "Les conditions générales ne sont pas encore publiées.",
     "journeysBody": "Commencez par l'un ou l'autre ; le second reste à portée, dans votre compte.",
     "skipToJourneys": "Aller au choix du parcours",
     "footerOpen": "Afficher les informations",
@@ -705,82 +701,6 @@
   "notFound": {
     "title": "Cette page n'existe pas",
     "body": "L'adresse saisie ne correspond à aucun écran de ETHALA."
-  },
-  "help": {
-    "title": "Questions fréquentes",
-    "intro": "Retrouvez les réponses aux questions sur la recherche et les demandes de garde.",
-    "q": {
-      "what": {
-        "q": "Qu'est-ce que je peux faire ici ?",
-        "a": "Décrivez votre animal, indiquez vos dates et comparez les profils. Vous pouvez aussi créer un profil de pet-sitter et consulter vos demandes."
-      },
-      "data": {
-        "q": "Où vont mes informations ?",
-        "a": "Nulle part. ETHALA n'a pas de serveur : tout ce que vous saisissez reste dans le stockage local de ce navigateur. Aucun SMS n'est envoyé, aucun fichier n'est téléversé, aucun compte n'est créé ailleurs. Seule la carte fait appel à un service extérieur : ses fonds viennent des serveurs d'OpenStreetMap, qui reçoivent votre adresse IP et les zones affichées."
-      },
-      "verification": {
-        "q": "Les pet-sitters sont-ils vérifiés ?",
-        "a": "Non, et aucun profil n'affiche « identité vérifiée ». ETHALA n'a aujourd'hui aucun processus de vérification. Tout ce qui figure sur un profil est présenté comme déclaré par la personne elle-même. Il n'y a pas non plus d'avis, de notes ni de statistiques : rien ne les produit."
-      },
-      "booking": {
-        "q": "Une demande acceptée est-elle une réservation ?",
-        "a": "Non. ETHALA ne gère ni réservation, ni paiement, ni assurance, et n'a pas décidé comment il le fera. Accepter une demande signifie qu'une personne est d'accord — le reste se convient directement entre les deux personnes."
-      },
-      "sitters": {
-        "q": "Les pet-sitters affichés sont-ils réels ?",
-        "a": "Non. Ce sont des exemples écrits pour la démonstration, signalés comme tels dans les résultats et sur leur profil. Il n'y a ni photos de personnes réelles, ni comptes réels. Le seul profil non fictif possible est celui que vous créez vous-même."
-      },
-      "coverage": {
-        "q": "Quelles régions sont couvertes ?",
-        "a": "ETHALA liste les 69 wilayas d'Algérie et leurs 1 541 communes. Pour les wilayas redécoupées en 2019 et en 2026, le rattachement des communes suit les lois 19-12 et 26-06 publiées au Journal officiel ; ailleurs, il reprend le découpage de 1984 d'un jeu de données ouvert, et tous les noms n'ont pas encore été vérifiés au Journal officiel. C'est une description des DONNÉES, pas du marché : les pet-sitters de cette démonstration sont des exemples et il n'y a de véritable offre nulle part. Le découpage territorial algérien évolue aussi — 48 wilayas, puis 58 en 2019, puis 69 en 2026 — donc cette liste est une donnée de référence à tenir à jour, jamais une constante."
-      },
-      "owner": {
-        "q": "Comment demander une garde ?",
-        "a": "Ajoutez votre animal, renseignez ses besoins et choisissez les dates. Contactez un pet-sitter depuis son profil ou publiez une demande."
-      },
-      "sitter": {
-        "q": "Comment devenir pet-sitter ?",
-        "a": "Répondez aux dix questions écrites et choisissez des spécimens d’identité fictifs. Une personne examine votre dossier dans la simulation. Après l’approbation, complétez et activez votre profil."
-      },
-      "messaging": {
-        "q": "Qui reçoit mes messages ?",
-        "a": "La messagerie est simulée sur cet appareil. Vos deux espaces partagent le même fil avec l’administration. La boîte administrative exclut vos conversations entre membres."
-      },
-      "reviews": {
-        "q": "Comment fonctionnent les avis et les signalements ?",
-        "a": "Le propriétaire peut laisser un avis après avoir confirmé la fin de la garde. Utilisez Signaler pour préciser le problème. Un modérateur peut masquer le commentaire en conservant la note."
-      },
-      "privacy": {
-        "q": "Qui peut voir mes données ?",
-        "a": "Les données restent dans ce navigateur. Une personne utilisant cet appareil peut accéder à la démo. Utilisez uniquement des données fictives."
-      },
-      "technical": {
-        "q": "Que faire si l’enregistrement échoue ?",
-        "a": "Vérifiez l’espace libre et les autorisations de stockage du navigateur, puis réessayez. Effacer les données du site supprime les dossiers locaux."
-      }
-    },
-    "reset": {
-      "title": "Recommencer à zéro",
-      "body": "La suppression du compte et de ses données est définitive.",
-      "inSettings": "Tout effacer, dans les paramètres"
-    }
-  },
-  "policies": {
-    "title": "Données et confidentialité",
-    "intro": "Découvrez comment gérer vos informations personnelles et votre localisation.",
-    "points": {
-      "storage": "Cette démo conserve les dossiers, brouillons et médias dans ce navigateur. Un appareil partagé ne garantit pas la confidentialité.",
-      "transmit": "L’affichage de la carte transmet votre adresse IP et les zones consultées aux serveurs d’OpenStreetMap.",
-      "location": "ETHALA ne demande jamais d'adresse : une wilaya, une commune ou un point que vous choisissez sur la carte suffit. La position de votre appareil n'est lue que lorsque vous la demandez vous-même, par exemple avec « Utiliser ma position ». Le point que vous confirmez est gardé tel quel ; seul celui que vous confirmez pour une demande ou un profil est montré aux autres membres.",
-      "documents": "Les contrôles d’identité utilisent uniquement des spécimens fictifs. Ne fournissez jamais de vraie pièce d’identité.",
-      "photos": "Les photos sont traitées sur cet appareil. La photo d’un profil visible est accessible aux autres utilisateurs de la démo.",
-      "remove": "Vous pouvez tout effacer à tout moment depuis les paramètres."
-    },
-    "headings": {
-      "transmit": "La carte",
-      "location": "Votre position",
-      "remove": "Tout effacer"
-    }
   },
   "settings": {
     "title": "Paramètres",
@@ -3437,16 +3357,477 @@
     "missingMedia": "Fichier indisponible. Vérifiez le stockage et les autorisations de fenêtres du navigateur."
   },
   "support": {
-    "center": "Centre d’aide",
-    "faq": "Questions fréquentes",
-    "about": "À propos d’ETHALA",
-    "how": "Comment ça marche",
+    "profile": "Mon profil",
+    "settings": "Paramètres",
+    "assistance": "Aide et assistance",
+    "center": "Centre d'aide",
+    "headline": "Comment pouvons-nous vous aider ?",
+    "search": "Rechercher une question…",
+    "empty": "Aucun résultat.",
     "contact": "Nous contacter",
-    "terms": "Conditions d’utilisation",
-    "privacy": "Confidentialité",
+    "contactTitle": "Contact et assistance",
+    "messenger": "Messagerie ETHALA",
+    "office": "ETHALA Administration",
+    "email": "E-mail",
+    "instagram": "Instagram",
+    "discover": "Découvrir",
+    "spaces": "Nos espaces",
+    "owners": "Propriétaires",
+    "sitters": "Pet-sitters",
+    "support": "Assistance",
+    "services": "Nos services",
+    "how": "Comment ça marche",
+    "about": "À propos d'ETHALA",
+    "legalSettings": "À propos et informations légales",
+    "privacySettings": "Confidentialité et données personnelles",
+    "terms": "Conditions d'utilisation",
+    "privacy": "Politique de confidentialité",
     "legal": "Mentions légales",
-    "version": "Version de l’application",
-    "login": "Connectez-vous pour écrire",
-    "legalText": "ETHALA est un prototype local. Les coordonnées de l’éditeur et les mentions légales ne sont pas publiées."
+    "licences": "Licences et composants tiers",
+    "version": "Version de l'application",
+    "mission": "Notre mission",
+    "vision": "Notre vision",
+    "values": "Nos valeurs",
+    "welfare": "Bien-être animal",
+    "trust": "Confiance",
+    "transparency": "Transparence",
+    "responsibility": "Responsabilité",
+    "community": "Communauté",
+    "boarding": "Garde chez le pet-sitter",
+    "atOwner": "Garde à votre domicile",
+    "walk": "Promenade",
+    "night": "Par nuit",
+    "visit": "Par visite",
+    "walkUnit": "Par promenade",
+    "direct": "Recherche directe",
+    "post": "Publier une demande",
+    "expand": "Tout développer",
+    "collapse": "Tout réduire",
+    "yourRights": "Vos droits",
+    "intro": "Retrouvez les réponses à vos questions et les informations essentielles pour utiliser ETHALA, que vous soyez propriétaire ou pet-sitter.",
+    "none": "Aucun résultat. Essayez d'autres mots-clés ou contactez notre équipe.",
+    "still": "Vous n'avez pas trouvé votre réponse ?",
+    "team": "Notre équipe est à votre disposition pour vous accompagner.",
+    "contactIntro": "Une question, une difficulté ou une suggestion ? Choisissez le moyen de contact qui vous convient.",
+    "chat": "Échangez directement avec notre équipe et retrouvez votre conversation dans l'application.",
+    "login": "Connectez-vous pour retrouver vos échanges avec notre équipe.",
+    "local": "Messagerie de démonstration : les messages ne sont pas transmis à notre équipe. Utilisez l'e-mail ou Instagram pour nous contacter.",
+    "mailText": "Écrivez-nous à {{email}}.",
+    "socialText": "Retrouvez ETHALA et contactez-nous sur {{handle}}.",
+    "protect": "Pour protéger vos informations, ne communiquez jamais vos mots de passe ni vos documents d'identité dans un message.",
+    "tag": "Le bien-être animal au cœur de chaque garde.",
+    "who": "Qui sommes-nous ?",
+    "whoText": "ETHALA est une plateforme algérienne de mise en relation entre propriétaires d'animaux et pet-sitters. Nous souhaitons faciliter l'organisation des gardes en donnant à chacun les informations nécessaires pour faire des choix adaptés.",
+    "missionText": "Simplifier la recherche et l'organisation d'une garde tout en plaçant les besoins de l'animal, la qualité des échanges et la responsabilité de chacun au premier plan.",
+    "visionText": "Faire grandir en Algérie une communauté engagée pour le bien-être animal, dans laquelle les propriétaires peuvent prendre des décisions éclairées et les pet-sitters valoriser leurs compétences.",
+    "welfareText": "Respecter les besoins physiques, comportementaux et sanitaires de chaque animal.",
+    "trustText": "Favoriser des relations responsables et une admission fondée sur l'évaluation humaine.",
+    "transparencyText": "Distinguer les informations déclarées, évaluées et effectivement vérifiées.",
+    "responsibilityText": "Encourager des engagements adaptés aux capacités et aux conditions d'accueil de chacun.",
+    "communityText": "Rassembler les personnes qui partagent une attention sincère au bien-être des animaux.",
+    "conclusion": "Un projet pensé pour les animaux et ceux qui en prennent soin.",
+    "servicesTitle": "Une garde adaptée à votre animal",
+    "servicesIntro": "Choisissez le service qui correspond à ses besoins et à votre situation.",
+    "boardingText": "Votre animal séjourne au domicile du pet-sitter. Les conditions d'accueil, d'alimentation et de prise en charge sont définies ensemble, selon ses besoins.",
+    "atOwnerText": "Le pet-sitter se rend chez vous pour prendre soin de votre animal, qui conserve son environnement et ses habitudes.",
+    "walkText": "Un pet-sitter accompagne votre chien pour une sortie adaptée à son rythme, à ses capacités et aux consignes convenues.",
+    "animals": "Pour différents types d'animaux",
+    "animalsText": "Des chiens et chats aux oiseaux, petits mammifères, poissons et reptiles, les possibilités de garde varient selon l'espèce, les besoins de l'animal et les conditions déclarées par le pet-sitter.",
+    "howTitle": "Un compte, deux possibilités.",
+    "owner": "Propriétaire",
+    "sitter": "Pet-sitter",
+    "ownerTitle": "Trouvez une garde adaptée",
+    "sitterTitle": "Proposez vos services",
+    "demo": "Les profils d'exemple, demandes, candidatures, échanges et avis de cette démonstration ne correspondent pas à des transactions réelles. Aucun paiement ni réservation commerciale n'est traité.",
+    "termsIntro": "Ces conditions présentent les règles d'utilisation d'ETHALA. La plateforme est actuellement en phase de démonstration. Les fonctionnalités simulées ne créent pas de réservation commerciale, de paiement ni de prestation effective.",
+    "draft": "Projet de conditions",
+    "privacyIntro": "Comprendre quelles informations sont utilisées, pourquoi elles le sont, avec qui elles peuvent être partagées et comment vous pouvez exercer vos choix.",
+    "privacyLocal": "ETHALA fonctionne actuellement en mode démonstration. Les informations saisies et les médias associés peuvent être conservés dans le navigateur. Les échanges, vérifications et opérations de garde simulés ne sont pas transmis à d'autres utilisateurs. N'utilisez pas de documents d'identité réels dans cette version. Certains services externes, notamment la cartographie, reçoivent les données techniques nécessaires à leur fonctionnement.",
+    "searchDoc": "Rechercher dans le document…",
+    "jump": "Accéder à un article",
+    "platform": "Identification de la plateforme",
+    "activity": "Plateforme de mise en relation pour la garde d'animaux",
+    "country": "Algérie",
+    "details": "Coordonnées",
+    "rights": "Propriété intellectuelle",
+    "rightsText": "Les éléments graphiques, contenus, typographies et logiciels utilisés par ETHALA sont soumis aux droits de leurs titulaires respectifs et aux licences applicables. Les ressources tierces conservent leurs attributions et notices.",
+    "licenceText": "ETHALA utilise des composants logiciels, des typographies et des données cartographiques distribués sous différentes licences. Retrouvez ci-dessous leurs attributions et notices.",
+    "software": "Logiciels",
+    "type": "Typographie",
+    "geo": "Données géographiques",
+    "icons": "Icônes",
+    "graphics": "Ressources graphiques",
+    "art": "Illustrations et logo fournis pour ETHALA.",
+    "map": "© les contributeurs OpenStreetMap. Cartographie affichée avec MapLibre GL JS.",
+    "tiles": "La licence des données est distincte des conditions d’utilisation du service de tuiles.",
+    "ownersText": "Trouvez une personne adaptée aux besoins de votre animal, organisez sa garde et suivez vos demandes.",
+    "sittersText": "Présentez votre expérience, proposez des services adaptés à vos capacités et organisez vos gardes.",
+    "methodDirect": "Choisissez un profil dans Explorer et envoyez votre demande.",
+    "methodPost": "Présentez votre besoin et comparez les propositions reçues.",
+    "category": {
+      "discover": "Découvrir ETHALA",
+      "owners": "Propriétaires",
+      "sitters": "Pet-sitters",
+      "care": "Demandes et gardes",
+      "health": "Santé et bien-être animal",
+      "trust": "Confiance et sécurité",
+      "account": "Compte et assistance"
+    },
+    "questions": {
+      "what": {
+        "title": "Qu'est-ce qu'ETHALA ?",
+        "body": "ETHALA est une plateforme algérienne qui rapproche les propriétaires d'animaux et les pet-sitters. Elle facilite la recherche d'une garde, la comparaison des profils et l'organisation de la prise en charge."
+      },
+      "services": {
+        "title": "Quels services sont proposés ?",
+        "body": "La garde chez le pet-sitter, les visites à domicile et la promenade. Les services accessibles dépendent de l'animal et des conditions déclarées par le pet-sitter. Consulter « Nos services »."
+      },
+      "pets": {
+        "title": "Quels animaux sont acceptés ?",
+        "body": "ETHALA prend en compte les chiens, chats, oiseaux, perroquets, lapins, cochons d'Inde, hamsters, souris domestiques, furets, poissons, tortues, serpents et caméléons. La catégorie « Autre » permet de préciser un animal non répertorié. Les possibilités de garde dépendent des compétences et des conditions d'accueil du pet-sitter."
+      },
+      "area": {
+        "title": "Dans quelles régions ETHALA est-elle disponible ?",
+        "body": "Vous pouvez rechercher une garde selon votre wilaya, votre commune ou la zone sélectionnée. Le nombre de profils et les disponibilités dépendent de l'offre locale ; la présence d'une région dans la recherche ne garantit pas qu'un pet-sitter y soit disponible."
+      },
+      "dual": {
+        "title": "Puis-je être propriétaire et pet-sitter avec le même compte ?",
+        "body": "Oui. Votre compte vous permet de passer d'un espace à l'autre sans créer une nouvelle identité. L'activité de pet-sitter nécessite toutefois une candidature acceptée et un profil activé."
+      },
+      "find": {
+        "title": "Comment trouver un pet-sitter ?",
+        "body": "Depuis Explorer, indiquez votre zone de recherche, les dates, le service souhaité et les caractéristiques de votre animal. Comparez les résultats et consultez les profils qui correspondent à vos besoins."
+      },
+      "choose": {
+        "title": "Comment choisir un pet-sitter adapté à mon animal ?",
+        "body": "Consultez son expérience, les espèces acceptées, ses services, les conditions d'accueil, les limites déclarées et les avis disponibles. Échangez avec lui sur les besoins de votre animal avant de convenir d'une garde. Une compatibilité affichée ne constitue pas une garantie de disponibilité."
+      },
+      "animal": {
+        "title": "Comment ajouter ou modifier un animal ?",
+        "body": "Dans « Mes animaux », ajoutez une fiche ou ouvrez celle de votre compagnon pour actualiser ses informations. Renseignez ses besoins et ses données sanitaires avec précision."
+      },
+      "post": {
+        "title": "Comment publier une demande de garde ?",
+        "body": "Dans votre espace propriétaire, décrivez l'animal, les dates, la zone et la prestation souhaitée. Publiez votre demande, puis consultez les propositions reçues."
+      },
+      "reach": {
+        "title": "Comment contacter un pet-sitter ?",
+        "body": "Ouvrez son profil et utilisez l'action de messagerie disponible. Présentez votre besoin et convenez des conditions de garde avant tout engagement."
+      },
+      "join": {
+        "title": "Comment devenir pet-sitter ?",
+        "body": "Accédez à l'espace pet-sitter et commencez votre candidature. Elle comprend une évaluation écrite et un dossier d'identité. Vous pourrez compléter votre profil pendant l'examen de votre dossier."
+      },
+      "evaluation": {
+        "title": "Comment se déroule l'évaluation de ma candidature ?",
+        "body": "Dix questions écrites permettent de comprendre votre approche de la garde et de la sécurité animale. Les réponses sont examinées individuellement par une personne de l'équipe ETHALA, sans notation automatique."
+      },
+      "documents": {
+        "title": "Quels documents dois-je fournir ?",
+        "body": "Après mise en service du dispositif réel d'identité, choisissez une carte nationale d'identité, un permis de conduire ou un passeport, puis prenez un selfie en direct. La carte et le permis nécessitent le recto et le verso ; le passeport nécessite sa page d'identification. Ces éléments sont réservés à l'examen du dossier, jamais au profil public. Tant que le dispositif est en démonstration, utilisez exclusivement les spécimens fictifs."
+      },
+      "correction": {
+        "title": "Pourquoi ma candidature nécessite-t-elle des corrections ?",
+        "body": "L'équipe peut demander de compléter ou de corriger des éléments de votre dossier. Consultez son message, les sections indiquées et les actions proposées dans votre espace de candidature."
+      },
+      "activate": {
+        "title": "Comment activer mon profil ?",
+        "body": "Une fois votre candidature acceptée, complétez les informations requises de votre profil, puis activez-le depuis votre espace pet-sitter. L'acceptation de la candidature et l'activation sont deux étapes distinctes."
+      },
+      "rates": {
+        "title": "Comment définir mes services, tarifs et disponibilités ?",
+        "body": "Dans votre profil pet-sitter, précisez les services que vous proposez, les animaux que vous acceptez, vos conditions de garde, vos tarifs et vos périodes d'indisponibilité. Actualisez-les lorsque votre situation évolue."
+      },
+      "hide": {
+        "title": "Comment masquer temporairement mon profil ?",
+        "body": "Utilisez le contrôle de visibilité prévu dans votre espace. Un profil masqué ne reçoit plus de nouvelles demandes ni ne propose de nouvelles gardes ; vos arrangements existants restent accessibles."
+      },
+      "send": {
+        "title": "Comment envoyer une demande de garde ?",
+        "body": "Sélectionnez un pet-sitter, renseignez l'animal, les dates et le service souhaité, puis consultez le récapitulatif avant d'adresser votre demande."
+      },
+      "respond": {
+        "title": "Comment accepter ou refuser une demande ?",
+        "body": "Depuis les demandes reçues, consultez les informations partagées, échangez si nécessaire avec le propriétaire, puis choisissez la réponse appropriée. Une proposition issue d'une demande publiée doit être acceptée par le propriétaire pour établir l'accord."
+      },
+      "cancel": {
+        "title": "Comment confirmer ou annuler une garde ?",
+        "body": "L'acceptation formalise l'accord entre les parties. Une demande en attente peut être retirée par le propriétaire ; une garde acceptée peut être annulée avant son commencement selon les actions disponibles. Prévenez l'autre partie dès que possible. ETHALA ne traite actuellement aucun paiement."
+      },
+      "prepare": {
+        "title": "Comment préparer mon animal avant la garde ?",
+        "body": "Communiquez ses habitudes, son alimentation, ses traitements, ses besoins et les consignes utiles. Convenez du matériel nécessaire, des modalités de remise et des contacts en cas d'urgence."
+      },
+      "finish": {
+        "title": "Comment confirmer la fin d'une garde ?",
+        "body": "À partir du dernier jour d'une garde acceptée, le propriétaire peut déclarer qu'elle a été effectuée, puis laisser un avis. Cette confirmation correspond à sa déclaration, et non à une observation directe par ETHALA."
+      },
+      "prices": {
+        "title": "Comment les tarifs sont-ils définis ?",
+        "body": "Les pet-sitters renseignent leurs tarifs en dinars algériens selon le service : par nuit, par visite ou par promenade. Consultez le tarif présenté et convenez des modalités avant la garde. Aucun paiement n'est traité dans l'application actuellement."
+      },
+      "vaccines": {
+        "title": "Comment renseigner les vaccinations ?",
+        "body": "Dans la fiche de votre animal, indiquez son statut vaccinal et actualisez-le lorsque nécessaire. Si une information est inconnue, laissez-la comme telle ; un document ajouté ne constitue pas à lui seul une validation par ETHALA."
+      },
+      "booklet": {
+        "title": "Comment utiliser le carnet de santé ?",
+        "body": "Ouvrez la fiche de votre animal pour conserver les informations et justificatifs sanitaires utiles. Le carnet accompagne la préparation de la garde ; il ne remplace ni le suivi ni les conseils d'un vétérinaire."
+      },
+      "needs": {
+        "title": "Comment communiquer les besoins particuliers de mon animal ?",
+        "body": "Renseignez son alimentation, son comportement, ses traitements et ses consignes de prise en charge. Échangez avec le pet-sitter pour vous assurer qu'il peut répondre à ces besoins."
+      },
+      "access": {
+        "title": "Qui peut consulter les informations médicales de mon animal ?",
+        "body": "Avant acceptation, le pet-sitter reçoit le résumé nécessaire et, le cas échéant, un justificatif explicitement partagé. Une fois la garde acceptée, l'accès aux détails privés et au carnet est limité au pet-sitter concerné, jusqu'au dernier jour inclus, sauf confirmation de fin ou annulation anticipée. Dans le prototype, cette règle organise l'affichage mais ne constitue pas une protection serveur."
+      },
+      "emergency": {
+        "title": "Que faire en cas d'urgence vétérinaire ?",
+        "body": "Contactez rapidement un vétérinaire et informez le propriétaire. Utilisez les coordonnées et consignes communiquées pour la garde. L'assistance ETHALA ne remplace pas un service d'urgence vétérinaire."
+      },
+      "review": {
+        "title": "Comment ETHALA examine-t-elle les candidatures ?",
+        "body": "Le dispositif d'admission prévoit un examen humain des réponses écrites et des éléments d'identité. Il distingue les informations déclarées par le candidat de celles effectivement contrôlées. La version de démonstration ne réalise pas de vérification réelle."
+      },
+      "declared": {
+        "title": "Quelle est la différence entre une information déclarée et vérifiée ?",
+        "body": "Une information déclarée provient de l'utilisateur. Une information vérifiée a fait l'objet d'un contrôle identifié. Le niveau de contrôle doit être indiqué sans extrapoler à d'autres compétences ou garanties."
+      },
+      "publish": {
+        "title": "Comment publier un avis ?",
+        "body": "Le propriétaire peut laisser un avis après avoir confirmé qu'une garde acceptée a été effectuée. Un seul avis est prévu par garde ; il doit refléter son expérience personnelle."
+      },
+      "report": {
+        "title": "Comment signaler un avis ?",
+        "body": "Utilisez l'action de signalement associée à l'avis. L'administration examine le signalement et peut maintenir ou masquer le commentaire ; la note n'est pas réécrite par l'administration."
+      },
+      "block": {
+        "title": "Comment bloquer un pet-sitter ?",
+        "body": "Utilisez l'action de blocage lorsqu'elle est disponible sur son profil. Retrouvez la liste des profils bloqués dans les paramètres de confidentialité pour gérer ce choix. Ce réglage ne supprime pas les gardes déjà convenues."
+      },
+      "privacy": {
+        "title": "Comment mes données personnelles sont-elles protégées ?",
+        "body": "ETHALA distingue les informations publiques, les données partagées pour une garde et les données privées. Les protections dépendent de l'environnement réellement utilisé. Consultez la politique de confidentialité pour connaître les modalités de stockage, d'accès et de gestion de vos informations."
+      },
+      "switch": {
+        "title": "Comment accéder à mes deux espaces ?",
+        "body": "Ouvrez Mon profil, puis sélectionnez l'espace propriétaire ou pet-sitter. Vos informations communes et l'état de chaque espace sont conservés."
+      },
+      "edit": {
+        "title": "Comment modifier mes informations personnelles ?",
+        "body": "Depuis Mon profil, ouvrez « Informations personnelles » et actualisez les champs disponibles. Certaines modifications importantes du profil pet-sitter peuvent nécessiter un nouvel examen."
+      },
+      "messages": {
+        "title": "Comment utiliser la messagerie ?",
+        "body": "Ouvrez « Messages » pour retrouver vos conversations ou contactez un pet-sitter depuis son profil. La messagerie administrative se trouve également dans cet espace lorsqu'elle est disponible. En démonstration, les échanges restent locaux et ne sont pas transmis."
+      },
+      "contact": {
+        "title": "Comment contacter ETHALA ?",
+        "body": "Ouvrez « Aide et assistance », puis « Nous contacter ». Vous pourrez accéder à la messagerie administrative, écrire à {{email}} ou rejoindre ETHALA sur Instagram."
+      },
+      "problem": {
+        "title": "Comment signaler un problème technique ?",
+        "body": "Contactez l'équipe en décrivant l'écran concerné, l'action effectuée et le problème rencontré. Ne joignez pas de mot de passe ni de document d'identité à votre message."
+      }
+    },
+    "termsBody": {
+      "1": {
+        "title": "Objet et périmètre",
+        "body": "Les présentes conditions définissent les règles d'utilisation d'ETHALA, plateforme de mise en relation entre propriétaires d'animaux et pet-sitters. Elles s'appliquent aux fonctionnalités accessibles depuis les espaces de la plateforme."
+      },
+      "2": {
+        "title": "Rôle d'ETHALA",
+        "body": "ETHALA facilite la recherche de services de garde, la présentation des profils, la communication et l'organisation des demandes. Les prestations de garde sont réalisées par les pet-sitters. ETHALA demeure responsable de ses propres engagements et obligations."
+      },
+      "3": {
+        "title": "Compte utilisateur",
+        "body": "Chaque utilisateur s'engage à fournir des informations exactes et à les maintenir à jour. Il doit protéger ses accès et ne pas utiliser l'identité d'une autre personne. Un même compte permet d'accéder aux espaces propriétaire et pet-sitter, sous réserve des conditions propres à chacun."
+      },
+      "4": {
+        "title": "Engagements des propriétaires",
+        "body": "Le propriétaire communique les informations nécessaires à la prise en charge de son animal, notamment son état de santé, ses vaccinations, son comportement, ses traitements, ses habitudes et les risques connus. Il transmet des consignes adaptées et respecte les conditions convenues avec le pet-sitter."
+      },
+      "5": {
+        "title": "Admission des pet-sitters",
+        "body": "Le processus d'admission prévoit un dossier d'identité et l'examen humain de réponses écrites. L'acceptation d'une candidature ne constitue ni un diplôme ni une garantie absolue de compétence. L'activation du profil est une étape distincte, qui nécessite de compléter les informations requises."
+      },
+      "6": {
+        "title": "Engagements des pet-sitters",
+        "body": "Le pet-sitter présente fidèlement son expérience, ses capacités, ses disponibilités, ses tarifs et ses conditions d'accueil. Il accepte uniquement les gardes auxquelles il peut répondre de manière appropriée, respecte les engagements convenus et informe le propriétaire de tout incident significatif."
+      },
+      "7": {
+        "title": "Bien-être et sécurité animale",
+        "body": "Le respect des besoins physiques, comportementaux et sanitaires des animaux est essentiel. Les mauvais traitements, la négligence, l'abandon et toute pratique mettant un animal en danger sont interdits. En cas d'urgence, les parties doivent rechercher une prise en charge vétérinaire adaptée."
+      },
+      "8": {
+        "title": "Demandes et organisation des gardes",
+        "body": "Le propriétaire peut adresser une demande directement à un pet-sitter ou publier son besoin pour recevoir des propositions. Une acceptation exprime l'accord des parties. Les modalités pratiques, les consignes et les conditions de la garde doivent être définies ensemble avant son commencement."
+      },
+      "9": {
+        "title": "Tarifs et paiements",
+        "body": "Les tarifs sont exprimés en dinars algériens et selon l'unité du service concerné. ETHALA ne traite actuellement aucun paiement. La bêta est prévue sans commission ni frais prélevés par ETHALA. Aucune assurance ou protection financière intégrée n'est annoncée. Les modalités financières d'une prestation réelle doivent être définies entre les parties."
+      },
+      "10": {
+        "title": "Retrait et annulation",
+        "body": "Une demande en attente peut être retirée par le propriétaire. Une garde acceptée peut être annulée avant son commencement, selon les actions disponibles sur la plateforme. Les parties s'informent mutuellement dès que possible. Les droits dont elles disposent restent préservés."
+      },
+      "11": {
+        "title": "Avis et signalements",
+        "body": "Les avis doivent refléter une expérience personnelle et être formulés avec respect. Les commentaires abusifs peuvent être signalés et examinés par l'administration. Dans le dispositif prévu, la modération peut maintenir ou masquer un commentaire, sans réécrire la note de son auteur."
+      },
+      "12": {
+        "title": "Utilisations interdites",
+        "body": "Sont notamment interdits la fraude, l'usurpation d'identité, les faux avis, le harcèlement, les menaces, la diffusion non autorisée d'informations privées et les tentatives de contourner les protections de la plateforme."
+      },
+      "13": {
+        "title": "Suspension et réexamen",
+        "body": "Des mesures motivées et proportionnées peuvent être prises en cas de manquement ou de risque pour les personnes ou les animaux. La suspension d'un profil pet-sitter empêche les nouvelles demandes et propositions sans effacer les gardes déjà acceptées. L'utilisateur concerné peut contacter l'assistance pour demander un réexamen."
+      },
+      "14": {
+        "title": "Confidentialité",
+        "body": "Les modalités de collecte, d'utilisation, de partage et de conservation des informations sont décrites dans la politique de confidentialité. Les documents d'identité et les selfies destinés à l'admission ne font pas partie du profil public."
+      },
+      "15": {
+        "title": "Responsabilités",
+        "body": "Chaque partie répond de ses propres actes et engagements. L'admission d'un pet-sitter, les informations de son profil et les avis ne garantissent pas l'absence de risque. Aucune disposition des présentes conditions ne prive les utilisateurs de leurs droits impératifs."
+      },
+      "16": {
+        "title": "Propriété intellectuelle",
+        "body": "Les contenus, éléments graphiques, logiciels et ressources utilisés sur ETHALA sont protégés selon les droits et licences applicables. Leur utilisation doit respecter les droits de leurs titulaires respectifs."
+      },
+      "17": {
+        "title": "Réclamations et désaccords",
+        "body": "Les utilisateurs peuvent contacter l'équipe ETHALA pour signaler une difficulté ou demander un réexamen. Une résolution amiable peut être recherchée, sans priver les parties des recours dont elles disposent."
+      },
+      "18": {
+        "title": "Évolution des conditions",
+        "body": "ETHALA informe les utilisateurs des évolutions de ses conditions. Les modifications sont présentées de manière transparente, dans le respect des engagements existants et des droits applicables."
+      }
+    },
+    "privacyBody": {
+      "1": {
+        "title": "Responsable du traitement et contact",
+        "body": "Pour toute question concernant vos données personnelles, contactez ETHALA à l'adresse {{email}} ou depuis le centre d'assistance. L'identité officielle du responsable du traitement et les coordonnées de son délégué seront renseignées avant la mise en service du traitement réel des données."
+      },
+      "2": {
+        "title": "Informations utilisées",
+        "body": "ETHALA utilise les informations nécessaires aux fonctionnalités que vous choisissez : données de compte et de contact, profil, photographies, localisation, fiches d'animaux, demandes et propositions de garde, échanges, avis et signalements. Le dossier pet-sitter comprend également des réponses d'évaluation et des éléments d'identité. Les informations obligatoires sont distinguées des informations facultatives."
+      },
+      "3": {
+        "title": "Finalités et fondements des traitements",
+        "body": "Ces informations servent à gérer votre compte, présenter les profils, faciliter la mise en relation, organiser les gardes, examiner les candidatures, traiter les demandes d'assistance et contribuer à la sécurité de la plateforme. Chaque traitement doit être limité à sa finalité et reposer sur un fondement approprié. Les fondements définitifs du dispositif centralisé seront précisés avant sa mise en service."
+      },
+      "4": {
+        "title": "Documents d'identité et selfies",
+        "body": "Le dispositif d'admission prévoit la consultation des pièces d'identité et du selfie par les seules personnes habilitées à examiner le dossier. La comparaison est visuelle et humaine ; aucune reconnaissance faciale automatisée n'est prévue. Ces éléments ne sont pas utilisés comme photo de profil et ne sont pas publiés. En démonstration, seuls des spécimens fictifs sont utilisés."
+      },
+      "5": {
+        "title": "Visibilité des informations",
+        "body": "Les informations d'un profil pet-sitter actif destinées à sa présentation peuvent être publiques. Les informations nécessaires à une demande sont partagées avec ses destinataires. Les données d'identité, notes internes et autres informations privées ne font pas partie du profil public. Les accès dépendent du rôle, de la finalité et du contexte de la garde."
+      },
+      "6": {
+        "title": "Localisation et GPS",
+        "body": "Vous pouvez renseigner une zone administrative, sélectionner un point sur la carte ou demander l'utilisation de la position de votre appareil. Le GPS est sollicité à votre initiative, sans suivi en arrière-plan. Une localisation utilisée pour rechercher une garde ne doit pas être publiée automatiquement. Lorsque vous choisissez de partager un lieu, sa précision et les destinataires sont indiqués avant confirmation."
+      },
+      "7": {
+        "title": "Informations de garde et carnet de santé",
+        "body": "Avant l'acceptation, le pet-sitter concerné accède au résumé utile de l'animal et, si vous l'avez expressément partagé, à un justificatif. Après acceptation, le dispositif prévoit un accès aux détails privés et au carnet de santé jusqu'au dernier jour de garde inclus, sauf confirmation de fin ou annulation antérieure. Cet accès prend fin sans créer de copie du carnet dans l'historique de la demande. Dans la démonstration, il s'agit d'une règle d'interface, non d'une frontière de sécurité serveur."
+      },
+      "8": {
+        "title": "Messagerie et assistance",
+        "body": "Les conversations entre membres sont destinées à leurs participants. Les échanges avec ETHALA Administration sont réservés à l'utilisateur et aux personnes habilitées à traiter sa demande. Le dispositif administratif ne prévoit pas d'accès général aux conversations privées entre membres. Les messages de démonstration restent sur l'appareil et ne sont pas délivrés."
+      },
+      "9": {
+        "title": "Avis et signalements",
+        "body": "Les avis publiés peuvent apparaître sur le profil du pet-sitter. Les signalements et l'identité de leurs auteurs sont destinés aux personnes habilitées à les traiter. Les décisions de modération sont distinctes de l'avis original."
+      },
+      "10": {
+        "title": "Stockage et sécurité",
+        "body": "Le prototype conserve des données dans le stockage du navigateur et des médias dans IndexedDB. Ce stockage ne constitue pas un espace d'hébergement sécurisé pour des documents d'identité réels. Le dispositif centralisé prévu repose sur des accès autorisés selon le rôle, des espaces de stockage privés pour les documents confidentiels et des liens temporaires pour leur consultation. Seules les protections effectivement déployées pourront être présentées comme opérationnelles."
+      },
+      "11": {
+        "title": "Conservation et suppression",
+        "body": "Les informations doivent être conservées pendant la durée nécessaire à leur finalité, sous réserve des obligations de conservation applicables. Les durées du futur stockage centralisé restent à définir par catégorie. Les options de gestion et de suppression disponibles dans le prototype concernent les données conservées sur cet appareil. Elles ne constituent pas une demande d'effacement d'un compte distant."
+      },
+      "12": {
+        "title": "Services tiers et transferts",
+        "body": "L'affichage de la carte utilise des ressources cartographiques externes. Le fournisseur de fonds de carte peut recevoir l'adresse IP et les zones affichées nécessaires au chargement des cartes. Les liens vers Instagram et l'e-mail ouvrent des services externes soumis à leurs propres modalités de traitement. Les prestataires d'hébergement, leurs rôles et les éventuels transferts de données seront précisés pour l'environnement centralisé effectivement déployé."
+      },
+      "13": {
+        "title": "Stockage du navigateur",
+        "body": "Le stockage du navigateur permet de conserver des préférences, des informations de démonstration, des brouillons et certains médias. Les données peuvent être supprimées lorsque vous effacez les informations du site dans votre navigateur. Les éventuels cookies et autres mécanismes de stockage sont décrits selon leur usage réel."
+      },
+      "14": {
+        "title": "Vos droits et réclamations",
+        "body": "Vous pouvez demander des informations sur le traitement de vos données, leur accès, leur rectification, leur effacement ou leur verrouillage lorsque les conditions applicables sont réunies. Vous pouvez également exercer votre droit d'opposition ou retirer votre consentement lorsqu'il constitue le fondement du traitement. Contactez ETHALA pour toute demande ; vous conservez la possibilité de saisir l'autorité compétente en matière de protection des données."
+      },
+      "15": {
+        "title": "Évolution de la politique",
+        "body": "Cette politique évolue avec les fonctionnalités et les modalités de traitement des informations. Les modifications sont communiquées de manière transparente. La date de mise à jour du document correspond à sa publication effective."
+      }
+    },
+    "ownerSteps": {
+      "1": {
+        "title": "Créez votre compte",
+        "body": "Accédez à votre espace propriétaire."
+      },
+      "2": {
+        "title": "Présentez votre animal",
+        "body": "Renseignez ses caractéristiques, ses habitudes, ses besoins et ses informations sanitaires."
+      },
+      "3": {
+        "title": "Choisissez votre méthode de recherche",
+        "body": "Comparez les profils et adressez une demande au pet-sitter de votre choix, ou publiez votre besoin pour recevoir des propositions."
+      },
+      "4": {
+        "title": "Échangez et choisissez",
+        "body": "Discutez des conditions de garde, des tarifs et des besoins particuliers de votre animal. Comparez les propositions si vous avez publié une demande."
+      },
+      "5": {
+        "title": "Convenez de la garde",
+        "body": "L'acceptation de la demande formalise votre accord. Préparez les informations nécessaires à la prise en charge."
+      },
+      "6": {
+        "title": "Finalisez la garde",
+        "body": "Une fois la garde effectuée, confirmez-la et partagez votre expérience en laissant un avis."
+      }
+    },
+    "sitterSteps": {
+      "1": {
+        "title": "Créez votre compte",
+        "body": "Accédez à votre espace pet-sitter."
+      },
+      "2": {
+        "title": "Déposez votre candidature",
+        "body": "Répondez aux dix questions écrites et fournissez les éléments d'identité demandés lorsque le dispositif réel est disponible."
+      },
+      "3": {
+        "title": "Examen de votre candidature",
+        "body": "Votre dossier fait l'objet d'un examen humain. Des compléments ou corrections peuvent vous être demandés."
+      },
+      "4": {
+        "title": "Complétez votre profil",
+        "body": "Présentez votre expérience, vos services, vos tarifs, vos disponibilités et vos conditions d'accueil. Vous pouvez avancer pendant l'examen de votre dossier."
+      },
+      "5": {
+        "title": "Activez votre profil",
+        "body": "Après acceptation de votre candidature et achèvement de votre profil, activez votre visibilité."
+      },
+      "6": {
+        "title": "Recevez des demandes",
+        "body": "Répondez aux demandes directes ou proposez vos services sur les demandes publiées."
+      },
+      "7": {
+        "title": "Prenez soin des animaux",
+        "body": "Respectez les conditions convenues, échangez avec les propriétaires et construisez votre réputation au fil de vos gardes."
+      }
+    },
+    "retry": "Notice indisponible. Réessayer",
+    "planned": "Les modalités ci-dessous décrivent le fonctionnement prévu pour le futur service en ligne.",
+    "sharePublic": "Les profils actifs peuvent afficher les photos publiques, les tarifs, les avis publiés et la localisation à la précision confirmée.",
+    "shareRequest": "Les destinataires d’une demande voient le résumé de l’animal et les informations nécessaires à la garde, dont un justificatif unique en cas de partage explicite.",
+    "shareCare": "Seuls le propriétaire et le pet-sitter autorisés pour la garde accèdent aux détails et au carnet de santé. Cet accès ne s’étend pas automatiquement à l’administration.",
+    "shareAdmin": "Les échanges sont réservés aux participants, dont l’administration habilitée pour les conversations d’assistance. L’accès aux identités, pièces, selfies, réponses, notes d’évaluation et identités des auteurs de signalements dépend des habilitations administratives. Les candidats gardent accès à leurs propres réponses selon les règles prévues."
   }
 }

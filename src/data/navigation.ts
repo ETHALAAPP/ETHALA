@@ -110,7 +110,7 @@ const PUBLIC_PATHS: readonly RegExp[] = [
   /^\/start$/,
   /^\/search$/,
   /^\/sitters\/[^/]+$/,
-  /^\/help$/,
+  /^\/(help|services|how-it-works|about|contact|terms|privacy|legal|settings\/help)$/,
   /^\/policies$/,
   /* The admin demo (ETHALA 1.2) is gated by its OWN, separate session
      (`AdminGate`), never by the user's — a user account grants nothing there. */
