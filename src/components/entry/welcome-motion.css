@@ -1,23 +1,15 @@
-/* The header and hero share one viewport. The choices and footer share
-   the next. All four can grow with translated copy and larger type. */
-@media (min-width: 900px) {
-  .welcome {
+/* Keep the first screen intact and give the choices their own viewport. */
+@media (min-width: 720px) {
+  .welcome .welcome-choices {
     display: flex;
     flex-direction: column;
-    min-height: 200svh;
-  }
-  .welcome-paper,
-  .welcome-paper main,
-  .welcome-choices {
-    display: flex;
-    flex-direction: column;
-    flex: 1 0 auto;
-  }
-  .welcome .entry-hero { min-height: calc(100svh - 72px); }
-  .welcome-choices {
+    min-block-size: 100svh;
     justify-content: center;
     padding-block: clamp(40px, 5svh, 72px);
   }
+}
+@media (min-width: 900px) {
+  .welcome .entry-hero { min-height: calc(100svh - 72px); }
 }
 
 @media (prefers-reduced-motion: no-preference) {

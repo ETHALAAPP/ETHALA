@@ -135,7 +135,7 @@ export default function Welcome() {
           <WelcomeCards {...choices} />
         </main>
       </div>
-      <WelcomeFooter {...choices} />
+      <WelcomeFooter />
     </div>
   );
 }

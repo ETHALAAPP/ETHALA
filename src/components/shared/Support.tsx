@@ -11,8 +11,6 @@ import BrandMark from "./BrandMark";
 import AnimalPicture from "../illustrations/AnimalPicture";
 import { Button } from "../ui/button";
 import { cn } from "@/lib/utils";
-export { EMAIL, INSTAGRAM } from "@/data/support";
-export type Topic = ShortTopic;
 const link = "inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4";
 const heading = "text-title font-semibold";
 const card = "block rounded-2xl bg-card p-5 shadow-card hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring";
