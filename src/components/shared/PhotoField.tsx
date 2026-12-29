@@ -115,6 +115,7 @@ export default function PhotoField({
           )}
         </div>
       </div>
+      <p className="mt-2 text-xs text-muted-foreground">{t("photo.reduction")}</p>
       <input
         ref={input}
         type="file"

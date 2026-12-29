@@ -1,30 +1,15 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useContext, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { useMediaQuery } from "@/hooks/use-mobile";
-import { bindings, keyFor, shortcut, type Command } from "./keyboard";
-type Commands = Partial<Record<Command, () => void>>;
-const Context = createContext<{
-  commands: Commands;
-  open: () => void;
-  visible: boolean;
-  enabled: boolean;
-  change: (value: boolean) => void;
-}>(null);
-export function useCommands(handlers: Commands) {
-  const { commands } = useContext(Context);
-  useEffect(() => {
-    Object.assign(commands, handlers);
-    return () => {
-      for (const key of Object.keys(handlers)) if (commands[key] === handlers[key]) delete commands[key];
-    };
-  }, [commands, handlers]);
-}
+import { bindings, keyFor, shortcut } from "./keyboard";
+import { ShortcutContext, type Commands } from "./shortcut-context";
+
 function Toggle() {
-  const { enabled, change } = useContext(Context);
+  const { enabled, change } = useContext(ShortcutContext);
   const { t } = useTranslation();
   return (
     <label className="flex min-h-11 items-center justify-between gap-4">
@@ -34,7 +19,7 @@ function Toggle() {
   );
 }
 export function ShortcutEntry({ menu = false }: { menu?: boolean }) {
-  const { visible, open } = useContext(Context);
+  const { visible, open } = useContext(ShortcutContext);
   const { t } = useTranslation();
   if (!visible) return null;
   return menu ? (
@@ -92,7 +77,14 @@ export function Shortcuts({ id, children }: { id: string; children: ReactNode })
       });
       if (!command) return;
       const search = document.querySelector<HTMLInputElement>("#admin-main input[type=search]");
-      const run = command === "help" ? () => setShow(true) : command === "search" && search ? () => search.focus() : commands[command];
+      const run =
+        command === "help"
+          ? () => setShow(true)
+          : command === "search"
+            ? search
+              ? () => search.focus()
+              : commands.global
+            : commands[command];
       if (run) {
         event.preventDefault();
         run();
@@ -102,7 +94,7 @@ export function Shortcuts({ id, children }: { id: string; children: ReactNode })
     return () => document.removeEventListener("keydown", handle);
   }, [commands, enabled, rtl]);
   return (
-    <Context.Provider value={{ commands, visible: !touch || keyboard, open: () => setShow(true), enabled, change }}>
+    <ShortcutContext.Provider value={{ commands, visible: !touch || keyboard, open: () => setShow(true), enabled, change }}>
       {children}
       <Dialog open={show} onOpenChange={setShow}>
         <DialogContent aria-describedby={undefined} className="max-h-[85dvh] overflow-y-auto text-start">
@@ -128,6 +120,6 @@ export function Shortcuts({ id, children }: { id: string; children: ReactNode })
           <Toggle />
         </DialogContent>
       </Dialog>
-    </Context.Provider>
+    </ShortcutContext.Provider>
   );
 }

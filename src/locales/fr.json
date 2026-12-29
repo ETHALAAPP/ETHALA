@@ -1526,7 +1526,8 @@
     "preparing": "Préparation…",
     "previewAlt": "Photo choisie",
     "errorType": "Ce fichier n'est pas une image (JPEG, PNG, WebP ou HEIC).",
-    "errorRead": "Cette image n'a pas pu être lue. Essayez-en une autre."
+    "errorRead": "Cette image n'a pas pu être lue. Essayez-en une autre.",
+    "reduction": "Les photos sont réduites automatiquement sur votre appareil."
   },
   "needFlow": {
     "pet": {

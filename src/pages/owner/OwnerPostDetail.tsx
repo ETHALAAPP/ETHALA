@@ -444,7 +444,7 @@ function ProposalCard({
   return (
     <li className="py-6 first:pt-2 last:pb-0">
       <div className="flex items-center gap-3">
-        <PersonPortrait name={name} photoUrl={sitter?.photoUrl} className="size-portrait-row shrink-0" />
+        <PersonPortrait lazy name={name} photoUrl={sitter?.photoUrl} className="size-portrait-row shrink-0" />
         <div className="min-w-0 flex-1">
           <p className="break-words font-semibold text-foreground">
             <bdi>{name}</bdi>

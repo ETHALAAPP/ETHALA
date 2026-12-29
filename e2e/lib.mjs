@@ -466,11 +466,13 @@ export async function takeAssessment(page, options) {
 
 /** The reviewer's reading of the ten answers of the open dossier. */
 export async function evaluateAnswers(page, mark = "Satisfactory", only = null) {
-  const groups = page.locator('section[aria-labelledby="d-quiz"]').getByRole("radiogroup");
-  const total = await groups.count();
-  for (let i = 0; i < total; i++) {
-    if (only && !only.includes(i)) continue;
-    await groups.nth(i).getByRole("radio", { name: mark, exact: true }).click();
+  const section=page.locator('section[aria-labelledby="d-quiz"]');
+  const questions=section.locator("details[open] button[aria-pressed]");
+  const total=await questions.count();
+  for(let i=0;i<total;i++){
+    if(only&&!only.includes(i))continue;
+    await questions.nth(i).click();
+    await section.getByRole("radio",{name:mark,exact:true}).click();
   }
   return total;
 }

@@ -1,4 +1,4 @@
-import { BASE, check, done, open } from "./lib.mjs";
+import { ACCOUNT, BASE, check, done, open, seedState } from "./lib.mjs";
 for (const lang of ["en", "ar", "fr"]) {
   const { page, context } = await open({ lang, reducedMotion: "reduce" });
   for (const path of ["help", "about", "contact", "services", "how-it-works", "terms", "privacy", "legal"]) {
@@ -71,6 +71,40 @@ for (const lang of ["en", "ar", "fr"]) {
     }
   }
   check("no page errors", !page.errors.length, page.errors.join(" ").slice(0, 200));
+  await context.close();
+}
+{
+  const { page, context } = await open({ state: seedState({ account: ACCOUNT, signedIn: false }) });
+  await page.goto(BASE + "/contact");
+  await page.locator('.reading-page a[href^="/auth"]').click();
+  await page.locator('a[href^="/login?next="]').first().click();
+  await page.getByRole("button", { name: /Continue as Lina/ }).click();
+  await page.waitForURL("**/messages/administration");
+  await page.getByText("ETHALA Administration").first().waitFor();
+  check("signing in resumes the administration conversation", await page.getByText("ETHALA Administration").first().isVisible());
+  await page.goto(BASE + "/settings#reset");
+  check("legacy reset opens the account section", page.url().endsWith("/settings/account#reset"));
+  check("no sign-in or settings errors", !page.errors.length, page.errors.join(" ").slice(0, 200));
+  await context.close();
+}
+{
+  const { page, context } = await open({ lang: "fr", viewport: { width: 1280, height: 720 }, reducedMotion: "reduce" });
+  await page.goto(BASE + "/welcome");
+  const footer = page.locator(".welcome-footer-body");
+  await page.locator(".welcome-choices").evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY, behavior: "instant" }));
+  check("choices have a full screen before the footer", (await footer.boundingBox()).y >= 719);
+  const buttons = footer.getByRole("button");
+  check("six short topics and four public pages", (await buttons.count()) === 6 && (await footer.locator('a[href^="/"]').count()) === 4);
+  for (const button of await buttons.all()) {
+    const label = await button.innerText();
+    await button.click();
+    const dialog = page.getByRole("dialog");
+    await dialog.waitFor();
+    check(label + " opens in place", page.url().endsWith("/welcome") && (await dialog.innerText()).length > 45);
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+  }
+  check("no footer errors", !page.errors.length, page.errors.join(" ").slice(0, 200));
   await context.close();
 }
 await done();

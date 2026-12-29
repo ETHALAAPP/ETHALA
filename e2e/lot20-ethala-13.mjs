@@ -138,6 +138,7 @@ check("…and its version keeps the assessed attempt", st.sitter.application.sna
    approval after a critical mistake belonged to the multiple-choice
    questionnaire. A person evaluates each answer; a dangerous one cannot be
    approved. */
+await page.setViewportSize({width:1440,height:900});
 await page.goto(`${BASE}/admin/login`);
 await page.getByRole("radio", { name: /Nadia K\./ }).focus();
 await page.keyboard.press("Space");
@@ -151,31 +152,38 @@ t = await body(page);
 check("the list shows the reading of the answers and no score", /Answers evaluated: \d+ of 10/.test(t) && !/\d+ ?\/ ?10/.test(t), t.match(/[^\n]*evaluated[^\n]*/)?.[0]);
 await page.getByRole("link", { name: /Sami/ }).first().click();
 await page.waitForURL(/\/admin\/applications\/.+/);
+const tab = name => page.locator("#admin-main header nav").getByRole("button",{name,exact:true}).click();
+await tab("Assessment");
+await page.locator('button[aria-label^="4 ·"]').first().click();
+await page.getByText(DANGEROUS,{exact:true}).waitFor();
 t = await body(page);
-check("the dossier shows each written answer, and no score", t.includes("Attempt 1") && t.includes(DANGEROUS) && !/\d+ \/ 10/.test(t));
+check("the dossier shows each written answer, and no score", t.includes("Attempt 1") && t.includes(DANGEROUS) && !/score:|The right answer:/i.test(t) && await page.locator("#d-content details[open] button[aria-pressed]").count()===10);
 check("the dossier says there is no mark, and that spelling does not count", t.includes("There is no mark") && t.includes("never its spelling"));
 check("an answer is evaluated only once the review has started", (await page.locator('section[aria-labelledby="d-quiz"]').getByRole("radiogroup").count()) === 0);
 await page.getByRole("button", { name: "Start the review" }).click();
 await page.waitForTimeout(200);
 await page.getByRole("radio", { name: "Approve" }).click();
+await tab("Prerequisites");
 for (const c of [
   "Document readable and valid",
   "Identity and age consistent with the document",
   "Selfie face matches the document (manual comparison)",
   "Questionnaire answers read in full",
 ]) {
-  await page.getByLabel(c).check();
+  await page.locator("#d-content").getByRole("checkbox",{name:c}).click();
 }
 await page.getByRole("button", { name: "Confirm approval" }).click({ force: true });
 await page.waitForTimeout(200);
 check("approval is refused while an answer is not evaluated", (await body(page)).includes("Evaluate all ten answers before approving.") && (await storedState(page)).sitter.application.status === "inReview");
+await tab("Assessment");
+await page.locator("#d-quiz").waitFor();
 await evaluateAnswers(page, "Satisfactory", [0, 1, 2, 4, 5, 6, 7, 8, 9]);
 await evaluateAnswers(page, "Dangerous", [3]);
 await page.getByRole("button", { name: "Confirm approval" }).click({ force: true });
 await page.waitForTimeout(200);
 check("…and while one is judged dangerous", (await body(page)).includes("An answer is judged dangerous") && (await storedState(page)).sitter.application.status === "inReview");
 await evaluateAnswers(page, "To clarify", [3]);
-await page.getByLabel("Note for the team (optional)").nth(3).fill("Discussed by phone: knows the emergency steps well.");
+await page.getByLabel("Note for the team (optional)").fill("Discussed by phone: knows the emergency steps well.");
 await page.getByRole("button", { name: "Save note" }).click();
 await page.getByRole("button", { name: "Confirm approval" }).click();
 await page.waitForTimeout(200);
@@ -184,6 +192,7 @@ await page.waitForTimeout(300);
 st = await storedState(page);
 check("approved with the evaluations on record, nothing published", st.sitter.application.status === "approved" && st.sitter.published === false && JSON.stringify(st.sitter.application).includes("Discussed by phone"));
 
+await page.setViewportSize({width:390,height:844});
 /* ---------------------------------------- 3. finish the profile, activate */
 await page.goto(`${BASE}/sitter/profile`);
 t = await text(page);

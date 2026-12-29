@@ -122,7 +122,7 @@ export function TabBadge({ count, className }: { count: number; className?: stri
     <span
       aria-hidden="true"
       className={cn(
-        "absolute -end-2 -top-2 flex h-4 min-w-4 animate-pop items-center justify-center rounded-full bg-highlight px-1 text-[0.6875rem] font-semibold leading-none text-highlight-foreground ring-2 ring-card",
+        "absolute -end-2.5 -top-2 flex h-4 min-w-4 animate-pop items-center justify-center rounded-full bg-highlight px-1 text-[0.6875rem] font-semibold leading-none text-highlight-foreground ring-2 ring-card",
         className,
       )}
     >

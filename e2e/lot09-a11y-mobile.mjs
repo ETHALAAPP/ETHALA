@@ -73,7 +73,15 @@ for (const [lang, width] of [["fr", 320], ["ar", 390], ["fr", 768], ["ar", 1280]
   await page.goto(`${BASE}/owner/pets`);
   check("390px: no app footer", (await page.locator(".workspace-shell footer").count()) === 0);
   await page.goto(`${BASE}/account`);
-  check("390px: Help and Policies reachable from Compte", (await page.getByRole("link", { name: /^Help/ }).isVisible()) && (await page.getByRole("link", { name: /^Policies/ }).isVisible()));
+  check("390px: contact and Help in the profile, legal information in Settings",
+    await page.locator('main a[href="/contact"]').first().isVisible() &&
+    await page.locator('main a[href="/help"]').first().isVisible() &&
+    !(await page.locator('main a[href="/legal"],main a[href="/policies"]').count()));
+  await page.locator('main a[href="/settings"]').first().click();
+  await page.locator('main a[href="/settings/legal"]').click();
+  await page.locator('main a[href="/legal"]').waitFor();
+  check("390px: legal information and terms reachable through settings",await page.locator('main a[href="/terms"]').isVisible());
+  await page.goto(`${BASE}/account`);
   /* Focus follows navigation to the new screen's heading. */
   await page.locator('nav.md\\:hidden a[aria-label^="Requests"]').click();
   await page.waitForURL(/\/owner\/requests$/);

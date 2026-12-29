@@ -37,7 +37,7 @@ const opt = (name, fallback) => {
 const filter = args.find((a) => !a.startsWith("--")) ?? "";
 const LANGS = opt("langs", ["fr", "en", "ar"]);
 const WIDTHS = opt("widths", ["320", "360", "414", "768", "1024", "1280", "1440"]).map(Number);
-const CONCURRENCY = 4;
+const CONCURRENCY = Number(process.env.E2E_WORKERS) || 4;
 
 /* ------------------------------------------------------------- the states */
 const rex = {
@@ -282,7 +282,7 @@ const SCREENS = [
   ["admin-applications", "/admin/applications", owner, false, null, ADMIN],
   ["admin-dossier", "/admin/applications/app-applicant-rania-d", owner, false, null, ADMIN],
   ["admin-dossier-answers", "/admin/applications/app-applicant-walid-k", owner, true, null, ADMIN],
-  ["admin-sitters", "/admin/sitters", owner, false, null, ADMIN],
+  ["admin-users", "/admin/users", owner, false, null, ADMIN],
   ["admin-reviews", "/admin/reviews", owner, false, null, ADMIN],
   ["admin-settings", "/admin/settings", owner, false, null, ADMIN],
 ].filter(([name]) => filter.split(",").some(part => name.includes(part)));
@@ -483,6 +483,10 @@ async function worker() {
       if (name.startsWith("map-")) await page.locator(".maplibregl-canvas").first().waitFor({ timeout: 15000 });
       await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
       await page.evaluate(() => document.fonts.ready);
+      if (name === "admin-dossier-answers") {
+        await page.locator("#admin-main header nav button").nth(3).click();
+        await page.locator("#d-quiz").waitFor();
+      }
       if (openFolds) {
         for (const b of await page.locator('button[aria-expanded="false"][data-state="closed"]').all()) {
           if (await b.isVisible()) await b.click().catch(() => {});

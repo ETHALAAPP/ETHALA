@@ -140,8 +140,9 @@ export default function OfficeThread({
       {adminId && (
         <details open={Boolean(reference)} className="mb-2 text-sm">
           <summary className="cursor-pointer py-2">
-            {t("ops.context")} · <bdi>{accountId}</bdi>
+            {t("ops.context")} · <bdi>{name}</bdi>
           </summary>
+          <p className="break-all"><bdi>{accountId}</bdi></p>
           {context && (
             <p className="break-all">
               {t(`ops.ref.${context.kind}`)} · <bdi>{context.id}</bdi>

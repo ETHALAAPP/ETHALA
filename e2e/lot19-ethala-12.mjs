@@ -250,6 +250,7 @@ await page.goto(`${BASE}/sitters/sitter-local`);
 check("a sent application is not a public profile", (await text(page)).includes("This profile does not exist"));
 
 /* ------------------------------------------------------------------ 5. admin */
+await page.setViewportSize({width:1440,height:900});
 await page.goto(`${BASE}/admin`);
 await page.waitForURL(/\/admin\/login/);
 t = await body(page);
@@ -265,10 +266,18 @@ st = await storedState(page);
 check("the admin session is not the account's session", st.signedIn === true && !("admin" in st));
 
 await adminDecide(page, /Lina/, async () => {
+  await page.getByRole("button",{name:"Identity",exact:true}).first().click();
   t = await body(page);
   check("the dossier reads the identity details from the submitted snapshot", t.includes("Kaci") && !t.includes("+213550123456"));
-  check("the dossier shows the attempt and the written answers, with no score", t.includes("Attempt 1") && t.includes(`${SAFE_ANSWER} (10)`) && t.includes("Answers evaluated: 0 of 10") && !/\d+ \/ 10|The right answer:/.test(t));
-  check("the face comparison is manual", t.includes("there is no automatic matching"));
+  const tab = name=>page.locator("#admin-main header nav").getByRole("button",{name,exact:true}).click();
+  await tab("Assessment");
+  await page.locator('#d-quiz').waitFor();
+  await page.locator('button[aria-label^="10 ·"]').first().click();
+  t = await body(page);
+  check("the dossier shows the attempt and written answers, with no score", t.includes("Attempt 1") && t.includes(`${SAFE_ANSWER} (10)`) && t.includes("Answers evaluated: 0 of 10") && !/score:|The right answer:/i.test(t));
+  await tab("Documents");
+  await page.getByText(/there is no automatic matching/).waitFor();
+  check("the face comparison is manual", (await page.locator("#d-content").innerText()).includes("there is no automatic matching"));
   await page.getByRole("button", { name: "Start the review" }).click();
   await page.waitForTimeout(200);
   await page.getByRole("radio", { name: "Request corrections" }).click();
@@ -315,14 +324,16 @@ await adminDecide(page, /Lina/, async () => {
   await page.getByRole("button", { name: "Confirm approval" }).click({ force: true });
   await page.waitForTimeout(200);
   check("approval is refused until every check is ticked", (await body(page)).includes("Every check must be ticked to approve."));
+  await page.locator("#admin-main header nav").getByRole("button",{name:"Assessment"}).click();
   check("the reviewer evaluates each of the ten answers", (await evaluateAnswers(page)) === 10 && (await body(page)).includes("Answers evaluated: 10 of 10"));
+  await page.locator("#admin-main header nav").getByRole("button",{name:"Prerequisites"}).click();
   for (const c of [
     "Document readable and valid",
     "Identity and age consistent with the document",
     "Selfie face matches the document (manual comparison)",
     "Questionnaire answers read in full",
   ]) {
-    await page.getByLabel(c).check();
+    await page.locator("#d-content").getByRole("checkbox",{name:c}).click();
   }
   await page.getByRole("button", { name: "Confirm approval" }).click();
   await page.waitForTimeout(200);
@@ -356,8 +367,10 @@ check("an unreviewed sitter is « New on ETHALA », with no score", t.includes("
 check("the public profile carries no phone or birth date", !t.includes("0550") && !t.includes("+213") && !t.includes("1994"));
 
 /* ---------------------------------------------------- 7. suspend / reinstate */
-await page.goto(`${BASE}/admin/sitters`);
-const row = page.locator("li", { has: page.getByRole("link", { name: /Lina/ }) }).first();
+await page.goto(`${BASE}/admin/users`);
+await page.locator("tbody").getByRole("button",{name:/Lina/}).first().click();
+await page.getByRole("dialog").getByRole("button",{name:"Pet-sitter",exact:true}).click();
+const row = page.getByRole("dialog").locator("li").first();
 /* Updated in ETHALA 1.5 (ADM-R08, D16): the row's quiet « Suspend » opens a
    dialog that asks for the reason and holds the terracotta confirmation. */
 const dialog = page.getByRole("alertdialog");
@@ -368,12 +381,15 @@ check("a suspension needs a reason", (await dialog.innerText()).includes("Enter 
 await dialog.getByLabel("Reason").fill("A report is being checked.");
 await dialog.getByRole("button", { name: "Confirm suspension" }).click();
 await page.waitForTimeout(300);
+await dialog.waitFor({state:"hidden"});
 check("the dialog closes once the suspension is written", (await dialog.count()) === 0);
 await page.goto(`${BASE}/sitters/sitter-local`);
 check("a suspended profile is not served", (await text(page)).includes("This profile does not exist"));
 await page.goto(`${BASE}/sitter/profile`);
 check("the sitter is told the profile is suspended", (await text(page)).includes("Profile suspended"));
-await page.goto(`${BASE}/admin/sitters`);
+await page.goto(`${BASE}/admin/users`);
+await page.locator("tbody").getByRole("button",{name:/Lina/}).first().click();
+await page.getByRole("dialog").getByRole("button",{name:"Pet-sitter",exact:true}).click();
 await row.getByRole("button", { name: "Reinstate" }).click();
 await dialog.getByLabel("Reason").fill("Report checked: nothing to hold.");
 await dialog.getByRole("button", { name: "Confirm reinstatement" }).click();
@@ -384,17 +400,24 @@ check("reinstated: the profile is served again", (await text(page)).includes("Li
 /* --------------------------------------------------- 8. report and moderate */
 await page.goto(`${BASE}/sitters/amina-b`);
 const ratingBefore = (await text(page)).match(/(\d[.,]\d) out of 5/)?.[1];
-await page.getByRole("button", { name: "Report" }).first().click();
+await page.getByRole("button", { name: "Report", exact:true }).first().click();
+const reportForm=page.locator("form").filter({has:page.getByLabel("Reason for reporting")});
+await reportForm.locator("textarea").fill("Personal details in the comment.");
+await reportForm.getByRole("button",{name:"Report",exact:true}).click();
+await page.getByText("Reported",{exact:true}).first().waitFor();
 await page.waitForTimeout(300);
 check("a reader can report a review, once", (await text(page)).includes("Reported"));
 await page.goto(`${BASE}/admin/reviews`);
-const item = page.locator("li").filter({ hasText: "Waiting for a decision" }).first();
-await item.getByRole("button", { name: "Hide the comment" }).click();
-await page.waitForTimeout(200);
-check("hiding a comment needs a reason", (await item.innerText()).includes("Enter a reason."));
-await item.getByLabel("Reason").fill("Personal details in the comment.");
-await item.getByRole("button", { name: "Hide the comment" }).click();
-await page.waitForTimeout(300);
+await page.locator("#admin-main button[aria-pressed=false]").filter({hasText:"/5"}).first().click();
+await page.locator("article").getByRole("button",{name:"Hide the comment"}).click();
+const modal=page.getByRole("alertdialog");
+await modal.getByRole("button",{name:"Hide the comment"}).click();
+check("hiding a comment needs a reason", (await modal.innerText()).includes("Enter a reason."));
+await modal.locator("textarea").fill("Personal details in the comment.");
+await modal.getByRole("button",{name:"Hide the comment"}).click();
+await modal.waitFor({state:"hidden"});
+await page.getByRole("button",{name:"Reports",exact:true}).click();
+await page.locator("#admin-main button[aria-pressed=false]").filter({hasText:"/5"}).first().click();
 check("the decision names the fictional admin", (await body(page)).includes("Comment hidden by Nadia K."));
 await page.goto(`${BASE}/sitters/amina-b`);
 t = await text(page);

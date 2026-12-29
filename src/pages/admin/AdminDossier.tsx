@@ -1,12 +1,12 @@
 import PersonPortrait from "@/components/shared/PersonPortrait";
 import { Assignee, InternalNote, Waiting } from "./ReviewTeam";
-import { useCommands } from "./Shortcuts";
+import { useCommands } from "./shortcut-context";
 import { applicationQueue, matchesStatus, nextPending, rowsOf } from "./admin-rows";
 import { InfoCircle, QuestionmarkBubble } from "@/components/icons/symbols";
 import Disclosure, { FeedbackReveal } from "@/components/shared/Disclosure";
 import { isPhotoRef } from "@/data/media-reference";
 import { getMedia } from "@/utils/media";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
@@ -145,11 +145,13 @@ function DossierContent() {
   const [worklist] = useDeskState("applications:list", "");
   const list = location.state?.list ?? worklist;
   const scope = "dossier:" + id + ":" + app?.snapshots.at(-1)?.version + ":";
-  const [finished, setFinished] = useDeskState<string[] | null>(scope + "finished", null);
-  const rows = rowsOf(state);
-  const order = applicationQueue(rows, new URLSearchParams(list), lng, t).shown.map((row) => row.app.id);
-  const pending = rows.filter((row) => matchesStatus(row.app, "process")).map((row) => row.app.id);
-  const remaining = nextPending(finished ?? order, id, pending);
+  // Keep the position at entry. Starting the review can remove this row
+  // from the "submitted" filter and marking an answer can move it in a sort.
+  const [finished, setFinished] = useState(false);
+  const visible = useMemo(() => applicationQueue(rowsOf(state), new URLSearchParams(list), lng, t).shown, [state, list, lng, t]);
+  const [inOrder] = useState(() => visible.map((row) => row.app.id));
+  const pending = visible.filter((row) => matchesStatus(row.app, "process")).map((row) => row.app.id);
+  const remaining = nextPending(inOrder, id, pending);
   const [checklist, setChecklist] = useDeskState<Checklist>(scope + "checks", app?.checklist ?? EMPTY_CHECKLIST);
   const [mode, setMode] = useDeskState<Mode>(scope + "mode", null);
   const [reason, setReason] = useDeskState(scope + "reason:" + mode, "");
@@ -169,7 +171,6 @@ function DossierContent() {
   const move = (target?: string) => {
     if (target) navigate(ADMIN.applications + "/" + target, { replace: true, state: { list } });
   };
-  const inOrder = finished ?? order;
   useCommands({
     next: () => move(remaining[0]),
     previous: () => move(nextPending([...inOrder].reverse(), id, pending)[0]),
@@ -275,7 +276,7 @@ function DossierContent() {
   const write = (decision: Extract<import("@/state/demo/reducer").DemoAction, { type: "adminDecide" }>) => {
     if (!action.run(decision)) return false;
     if (["approve", "requestCorrection", "reject"].includes(decision.decision.action)) {
-      setFinished(order);
+      setFinished(true);
       setPanel(false);
       document.getElementById("admin-main")?.scrollTo(0, 0);
     }

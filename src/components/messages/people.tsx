@@ -61,7 +61,7 @@ export function DualAvatar({
 }) {
   return (
     <span aria-hidden="true" className={cn("convo-avatar", className)} style={{ ["--avatar" as string]: size }}>
-      <PersonPortrait name={party.name} photoUrl={party.photoUrl} className="size-full" />
+      <PersonPortrait lazy name={party.name} photoUrl={party.photoUrl} className="size-full" />
       {pet && (
         <span className="convo-avatar-pet">
           <AnimalPicture species={pet.species} petId={pet.id} sizes="32px" className="object-cover" />

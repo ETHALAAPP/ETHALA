@@ -15,7 +15,7 @@
 
 import { FILE_MAX_BYTES, newAttachmentId, type ConversationAttachment } from "@/data/conversations";
 
-export const FULL_EDGE = 1920;
+export const FULL_EDGE = 1600;
 export const THUMB_EDGE = 128;
 
 const IMAGE = /^image\/(jpeg|png|webp|heic|heif|gif|avif)$/i;
@@ -38,8 +38,6 @@ export type Prepared = {
   attachment: ConversationAttachment;
   /** What goes to the media store: the reduced photo, or the file. */
   blob: Blob;
-  /** A live preview for the composer only — revoke it, never store it. */
-  preview?: string;
 };
 
 export type PrepareFailure = "video" | "type" | "read" | "size";
@@ -85,27 +83,60 @@ function encode(canvas: HTMLCanvasElement, quality: number): Promise<Blob | null
   });
 }
 
-function thumbnail(canvas: HTMLCanvasElement): string {
-  const url = canvas.toDataURL("image/webp", 0.6);
-  return url.startsWith("data:image/webp") ? url : canvas.toDataURL("image/jpeg", 0.6);
+export const EDGES = { profile: 800, animal: 1200, gallery: FULL_EDGE, health: 1920, thumbnail: THUMB_EDGE };
+type Rendition = keyof typeof EDGES;
+export const TARGET_KB: Record<Rendition, number> = { profile: 80, animal: 150, gallery: 220, health: 350, thumbnail: 8 };
+
+/** Stop early once the budget is met. Legibility takes priority for health records. */
+export function* compressionSteps(kind: Rendition, original: number): Generator<[number, number]> {
+  const health = kind === "health";
+  let edge = Math.min(original, EDGES[kind]);
+  const minimum = health ? Math.min(original, 1600) : 1;
+  const floor = health ? 0.7 : 0.6;
+  for (const quality of health ? [0.78, 0.72, floor] : [0.78, 0.72, 0.66, floor]) yield [edge, quality];
+  while (edge > minimum) {
+    edge = Math.max(minimum, Math.floor(edge * 0.85));
+    yield [edge, floor];
+  }
+}
+
+// Always redraw from decoded pixels, never from a previous lossy encoding.
+async function compress(source: HTMLImageElement, kind: Rendition) {
+  let canvas: HTMLCanvasElement | null = null;
+  let result: { blob: Blob; width: number; height: number } | undefined;
+  for (const [edge, quality] of compressionSteps(kind, Math.max(source.naturalWidth, source.naturalHeight))) {
+    if (!canvas || Math.max(canvas.width, canvas.height) !== edge) canvas = draw(source, edge);
+    if (!canvas) throw new Error("canvas");
+    const blob = await encode(canvas, quality);
+    if (!blob) throw new Error("encode");
+    result = { blob, width: canvas.width, height: canvas.height };
+    if (blob.size <= TARGET_KB[kind] * 1024) break;
+  }
+  return result;
+}
+
+function asDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
 }
 
 const baseName = (name: string) => name.replace(/\.[^.]+$/, "") || "photo";
 
-export async function preparePhoto(file: File, edge = FULL_EDGE): Promise<Prepared | PrepareFailure> {
+export async function preparePhoto(file: File): Promise<Prepared | PrepareFailure> {
   if (isVideo(file)) return "video";
   if (!isImage(file)) return "type";
   try {
     const image = await decode(file);
-    const full = draw(image, edge);
-    const small = draw(image, THUMB_EDGE);
-    if (!full || !small) return "read";
-    const blob = await encode(full, 0.84);
-    if (!blob) return "read";
+    const full = await compress(image, "gallery");
+    const { blob } = full;
+    const small = await compress(image, "thumbnail");
     const ext = blob.type === "image/webp" ? "webp" : "jpg";
     return {
       blob,
-      preview: URL.createObjectURL(blob),
       attachment: {
         id: newAttachmentId(),
         kind: "photo",
@@ -114,7 +145,7 @@ export async function preparePhoto(file: File, edge = FULL_EDGE): Promise<Prepar
         size: blob.size,
         width: full.width,
         height: full.height,
-        thumb: thumbnail(small),
+        thumb: await asDataUrl(small.blob),
       },
     };
   } catch {
@@ -125,7 +156,7 @@ export async function preparePhoto(file: File, edge = FULL_EDGE): Promise<Prepar
 export async function prepareFile(file: File): Promise<Prepared | PrepareFailure> {
   if (isVideo(file)) return "video";
   /* A picture chosen as a file is still a photo: reduced the same way. */
-  if (isImage(file)) return preparePhoto(file);
+  if (isImage(file) || /^image\//i.test(file.type)) return preparePhoto(file);
   if (file.size > FILE_MAX_BYTES) return "size";
   return {
     blob: file,
@@ -304,24 +335,17 @@ export function releaseMedia() {
   [...open.keys()].forEach(close);
 }
 
-// The browser applies EXIF orientation when decoding an image. Draw each
-// rendition directly from those pixels and encode once. Canvas output
-// contains neither the source metadata nor its GPS tags.
-export const EDGES = { profile: 1200, animal: 1600, gallery: FULL_EDGE, health: 1920 };
-export async function storePhoto(file: File, kind: keyof typeof EDGES) {
+// Existing data is read as stored. Only new uploads pass through this function.
+export async function storePhoto(file: File, kind: Exclude<Rendition, "thumbnail">) {
   if (!isImage(file)) return "type" as const;
   try {
     const source = await decode(file);
-    const canvas = draw(source, EDGES[kind]);
-    if (!canvas) return "read" as const;
-    const blob = await encode(canvas, 0.84);
-    if (!blob) return "read" as const;
+    const { blob } = await compress(source, kind);
     const ref = "media:" + (kind === "health" ? "health-" : "photo-") + newAttachmentId();
     const entries = [{ id: ref, blob }];
-    if (kind !== "health" && Math.max(canvas.width, canvas.height) > THUMB_EDGE) {
-      const small = draw(source, THUMB_EDGE);
-      const thumb = small && (await encode(small, 0.76));
-      if (thumb) entries.push({ id: ref + "-thumb", blob: thumb });
+    if (kind !== "health") {
+      const thumb = await compress(source, "thumbnail");
+      entries.push({ id: ref + "-thumb", blob: thumb.blob });
     }
     return (await putMedia(entries))
       ? { ref, type: blob.type === "image/webp" ? ("image/webp" as const) : ("image/jpeg" as const) }
@@ -341,10 +365,5 @@ export function inlineBlob(data: string) {
 export async function inlineForExport(ref: string): Promise<string> {
   const blob = await getMedia(ref);
   if (!blob) return ref;
-  return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : ref);
-    reader.onerror = () => resolve(ref);
-    reader.readAsDataURL(blob);
-  });
+  return asDataUrl(blob).catch(() => ref);
 }

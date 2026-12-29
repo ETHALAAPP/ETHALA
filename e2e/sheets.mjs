@@ -15,7 +15,7 @@ const SHEET = "[data-sheet]";
 const CLAIM = 20;
 const start = async (path, state = owner, options = {}) => {
   const { page, context } = await open({ lang: "fr", viewport: { width: 390, height: 664 }, touch: true, state, ...options });
-  page.setDefaultTimeout(6000);
+  page.setDefaultTimeout(Number(process.env.E2E_TIMEOUT) || 6000);
   await page.goto(BASE + path);
   await page.waitForTimeout(900);
   return { page, context, finger: await fingerOn(page) };
@@ -331,7 +331,7 @@ const parts = {
 
 /* Each has its own browser context: several at once. */
 const queue = Object.entries(parts).filter(([name]) => only.test(name));
-await Promise.all(Array.from({ length: 3 }, async () => {
+await Promise.all(Array.from({ length: Number(process.env.E2E_WORKERS) || 3 }, async () => {
   for (let next = queue.shift(); next; next = queue.shift()) {
     try { await next[1](); } catch (error) { check(`${next[0]} ran to its end`, false, String(error).split("\n").slice(0, 3).join(" ")); }
   }

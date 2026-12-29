@@ -416,14 +416,19 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
   /* ADM-R01: the phone row keeps the identity and the exit; the current section is outlined and current. */
   for (const width of [320, 390]) {
     const { page, context } = await asAdmin({ viewport: { width, height: 800 } });
-    await page.goto(`${BASE}/admin/sitters`);
+    await page.goto(`${BASE}/admin/users`);
     const current = page.locator('nav[aria-label="Administration"] a[aria-current="page"]');
     const cur = await box(current);
-    check(`admin ${width}: the current section is « Approved sitters », in view in the row`, (await current.innerText()).includes("Approved sitters") && cur.x >= 0 && cur.x + cur.width <= width + 1, JSON.stringify(cur));
-    check(`admin ${width}: the fictional identity and the exit are on screen`, (await page.getByText("Nadia K.").first().isVisible()) && (await page.getByRole("button", { name: "Leave" }).isVisible()));
+    check(`admin ${width}: Users is current and in view`, (await current.innerText()).includes("Users") && cur.x>=0 && cur.x+cur.width<=width);
+    const identity=page.getByRole("button",{name:"Nadia K."});
+    const identityVisible = await identity.isVisible();
+    await identity.click();
+    const leave=page.getByRole("menuitem",{name:"Leave the admin session"});
+    await leave.waitFor();
+    check(`admin ${width}: the administrator can leave from the identity menu`, identityVisible && await leave.isVisible());
     check(`admin ${width}: no horizontal overflow`, (await overflow(page)) <= 1, String(await overflow(page)));
     if (width === 390) {
-      await page.getByRole("button", { name: "Leave" }).click();
+      await leave.click();
       await page.waitForURL(/\/admin\/login/);
       const st = await page.evaluate(() => ({ admin: localStorage.getItem("ethala.admin.session"), demo: JSON.parse(localStorage.getItem("nidz.demo") ?? "{}") }));
       check("admin: « Leave » ends the admin session and only that", !st.admin && st.demo.signedIn === true);
@@ -434,22 +439,20 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
   const { page, context } = await asAdmin({ viewport: { width: 1440, height: 900 } });
   /* ADM-R02: each count opens a list with exactly that many rows. */
   await page.goto(`${BASE}/admin`);
-  for (const status of ["submitted", "inReview"]) {
-    const card = page.locator(`section[aria-labelledby="q-${status}"]`);
-    const n = Number((await card.locator("h3 span").first().innerText()).trim());
-    check(`overview: the « ${status} » queue lists as many as it counts`, (await card.locator("li").count()) === n, String(n));
-  }
-  const totals = await page.locator('section[aria-labelledby="totals"] a').evaluateAll((els) => els.map((a) => ({ href: a.getAttribute("href"), n: Number(a.lastElementChild.textContent) })));
+  const totals = await page.locator('section[aria-labelledby="totals"] a,section[aria-labelledby="workload"] a:has(> strong)').evaluateAll((els)=>els.map(a=>({href:a.getAttribute("href"),n:Number(a.lastElementChild.innerText)})));
+  check("overview links to both live application queues",totals.length===6 && ["submitted","inReview"].every(key=>totals.some(row=>row.href.endsWith("status="+key))));
   for (const { href, n } of totals) {
     await page.goto(`${BASE}${href}`);
     await page.waitForTimeout(150);
-    const rows = href.includes("reviews") ? await page.locator("#awaiting li").count() : await shownCount(page);
+    const rows = href.includes("reviews") ? await page.locator("#admin-main button").filter({hasText:"/5"}).count() : await shownCount(page);
     check(`overview: the count ${n} opens ${href} with ${n} rows`, rows === n, `${rows}`);
   }
 
   /* ADM-R03 / R04: a real table with headers, combined filters with a live count, clear; no score. */
   await page.goto(`${BASE}/admin/applications`);
   check("list 1440: a table with column headers", (await page.getByRole("columnheader").count()) >= 6);
+  const initial = await shownCount(page);
+  await page.getByRole("combobox").first().selectOption("");
   const all = await shownCount(page);
   check("list: no numeric assessment score anywhere", !/\d+ ?\/ ?10/.test(await page.locator("main").innerText()));
   await page.getByRole("combobox").nth(0).selectOption("approved");
@@ -458,7 +461,7 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
   const both = await shownCount(page);
   check("list: two filters combine and the live count follows", approved < all && both <= approved && both > 0, `${all} → ${approved} → ${both}`);
   await page.getByRole("button", { name: "Clear filters" }).first().click();
-  check("list: clearing brings every application back", (await shownCount(page)) === all && !page.url().includes("status="));
+  check("list: clearing brings the pending queue back", (await shownCount(page)) === initial && !page.url().includes("status="));
   await page.getByRole("link", { name: /Walid Kaci/ }).focus();
   await page.keyboard.press("Enter");
   await page.waitForURL(/\/admin\/applications\/.+/);
@@ -467,11 +470,15 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
 
   /* ADM-R04 in the dossier. Updated in the pre-beta: written answers, how many
      were evaluated, never a score. */
+  const tab=name=>page.locator("#admin-main header nav").getByRole("button",{name,exact:true}).click();
+  await tab("Assessment");
   const quiz = await page.locator('section[aria-labelledby="d-quiz"]').innerText();
-  check("dossier: the answers are read one by one, with no score", quiz.includes("Answers evaluated: 0 of 10") && !/\d+ ?\/ ?10/.test(quiz) && quiz.includes("There is no mark"), quiz.slice(0, 200));
+  check("dossier: the answers are read one by one, with no score", quiz.includes("Answers evaluated: 0 of 10") && !/score:|The right answer:/i.test(quiz) && quiz.includes("1 / 10") && quiz.includes("There is no mark"), quiz.slice(0, 200));
 
   /* ADM-R06: every specimen says it is fictional; the expiry is clear of the stamp. */
+  await tab("Documents");
   const figures = page.locator('section[aria-labelledby="d-identity"] figure');
+  await figures.first().waitFor();
   const nFig = await figures.count();
   let labelled = 0;
   for (let i = 0; i < nFig; i++) if ((await figures.nth(i).innerText()).includes("Fictional specimen")) labelled++;
@@ -490,9 +497,9 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
 
   /* ADM-R05: the index scrolls, marks and focuses; the rail stays in view. */
   const index = page.getByRole("navigation", { name: "Dossier sections" });
-  await index.locator('a[href="#d-req"]').click();
+  await tab("Prerequisites");
   await page.waitForTimeout(1200);
-  check("index: the chosen section is current and its heading has focus", (await index.locator('a[aria-current="location"]').getAttribute("href")) === "#d-req" && (await page.evaluate(() => document.activeElement?.id)) === "d-req");
+  check("index: the chosen section is current and its heading has focus", (await index.locator('button[aria-current="page"]').innerText()) === "Prerequisites" && (await page.evaluate(() => document.activeElement?.id)) === "d-req");
   const rail = await box(page.locator("#d-decision"));
   check("index: the decision rail stays on screen while the dossier scrolls", rail && rail.y >= 0 && rail.y < 900, JSON.stringify(rail));
 
@@ -500,15 +507,18 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
   await page.getByRole("radio", { name: "Approve" }).click();
   const prereq = await page.locator("#d-decision").locator("xpath=..").innerText();
   check("decision: what approval needs is listed before it is tried", prereq.includes("To confirm") && prereq.includes("Answers evaluated: 0 of 10") && prereq.includes("No answer judged dangerous"));
-  for (const c of await page.locator('aside[aria-labelledby="d-decision"] [role="checkbox"]').all()) await c.click();
+  for (const c of await page.locator('#d-content [role="checkbox"]').all()) await c.click();
   await page.getByRole("button", { name: "Confirm approval" }).click();
   /* Updated in the pre-beta: ten evaluated answers replace the justification. */
-  check("decision: refused while the answers are not evaluated, with the reason", (await page.locator('aside[aria-labelledby="d-decision"]').innerText()).includes("Evaluate all ten answers before approving."));
+  check("decision: refused while the answers are not evaluated, with the reason", (await page.locator('aside[data-side-panel]').innerText()).includes("Evaluate all ten answers before approving."));
+  await tab("Assessment");
+  await page.locator("#d-quiz").waitFor();
   await evaluateAnswers(page);
   await page.getByRole("button", { name: "Confirm approval" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Confirm approval" }).dblclick();
   await page.waitForTimeout(400);
-  const history = await page.locator('section[aria-labelledby="d-history"] li').allInnerTexts();
+  await tab("History");
+  const history = await page.locator("#d-content details summary").allInnerTexts();
   check("decision: a double confirmation records one approval", history.filter((h) => h.startsWith("Application approved")).length === 1, history.slice(0, 3).join(" | "));
 
   /* ADM-R10: the dossier's address survives a reload and a fresh sign-in. */
@@ -533,7 +543,7 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
     await page.goto(`${BASE}/admin/applications`);
     await page.locator("main tbody a").first().click();
     await page.waitForURL(/\/admin\/applications\/.+/);
-    const links = page.locator('nav[aria-label="أقسام الملف"] a:visible');
+    const links = page.locator('nav[aria-label="أقسام الملف"] button:visible');
     const [first, last] = [await box(links.first()), await box(links.last())];
     check("AR: the dossier index runs right to left", first && last && first.x > last.x);
     check("AR: no horizontal overflow on the dossier", (await overflow(page)) <= 1);
@@ -626,7 +636,9 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
     check("messages wide: focus stays in the composer after the first message", await page.evaluate(() => document.activeElement?.id === "message-field"));
     check("messages wide: the composer is in view without scrolling", await page.evaluate(() => { const r = document.querySelector("#message-field").getBoundingClientRect(); return scrollY === 0 && r.bottom <= innerHeight; }));
     check("messages wide: the Messages tab stays current", (await page.locator('header a[aria-current="page"]').innerText()).includes("Messages"));
-    check("messages wide: no sent / delivered / read wording", !FAKE.test(clean(await page.locator("main").innerText())));
+    // The office row explains that this demo never sends messages externally.
+    const wording = clean(await page.locator("main").innerText()).replace("Nothing is sent externally.", "");
+    check("messages wide: no sent / delivered / read wording", !FAKE.test(wording), wording.match(FAKE)?.[0]);
     await page.reload();
     await page.waitForTimeout(500);
     check("messages wide: both survive a reload", (await page.locator("[data-conversation]").count()) === 2 && (await page.locator("#conversation-title").count()) === 1);
@@ -701,7 +713,10 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
     await page.goto(`${BASE}/?view=explore`);
     await page.getByRole("button", { name: /^Filters/ }).click();
     await page.getByRole("dialog").waitFor();
-    await page.waitForTimeout(400);
+    await page.waitForFunction(() => {
+      const sheet = document.querySelector("[data-sheet]");
+      return sheet && !sheet.getAnimations().length && new DOMMatrixReadOnly(getComputedStyle(sheet).transform).m42 === 0;
+    });
     const box = await panelBox(page);
     const dialog = page.getByRole("dialog");
     const inView = async (name) => { const r = await dialog.getByRole("button", { name }).boundingBox(); return !!r && r.y >= 0 && r.y + r.height <= 600; };

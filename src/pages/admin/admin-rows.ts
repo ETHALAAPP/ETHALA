@@ -81,6 +81,7 @@ export function applicationQueue(rows: Row[], params: URLSearchParams, lng: AppL
     .filter(
       (r) =>
         !needle ||
+        r.app.id.toLowerCase().includes(needle) ||
         r.name.toLowerCase().includes(needle) ||
         (r.profile?.publicName ?? "").toLowerCase().includes(needle) ||
         (wilayaName(r.wilaya, lng) ?? "").toLowerCase().includes(needle),

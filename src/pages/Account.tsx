@@ -198,12 +198,12 @@ export default function Account() {
     <div data-screen-push="" className="container pb-10 pt-3 md:pb-16 md:pt-8">
       <PageHead>
         <title>
-          {t("common.appName")} — {t("account.title")}
+          {t("common.appName")} — {t("support.profile")}
         </title>
         <meta name="robots" content="noindex" />
       </PageHead>
 
-      <h1 className="sr-only">{t("account.title")}</h1>
+      <h1 className="sr-only">{t("support.profile")}</h1>
       {wide ? (
         <div className="account-columns mx-auto grid max-w-[75rem] grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-10">
           <div className="flex flex-col gap-8">

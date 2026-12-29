@@ -1501,7 +1501,8 @@
     "preparing": "Preparing…",
     "previewAlt": "Chosen photo",
     "errorType": "This file is not an image (JPEG, PNG, WebP or HEIC).",
-    "errorRead": "This image could not be read. Try another one."
+    "errorRead": "This image could not be read. Try another one.",
+    "reduction": "Photos are automatically resized on your device."
   },
   "needFlow": {
     "pet": {

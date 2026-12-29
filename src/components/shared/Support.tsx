@@ -1,3 +1,4 @@
+import { CARE_ICON } from "@/components/icons/domain-icons";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -75,13 +76,19 @@ export function ServicesOverview() {
     <div className="space-y-5">
       <h2 className={heading}>{t("support.servicesTitle")}</h2>
       <p>{t("support.servicesIntro")}</p>
-      {CARE_TYPES.map((s) => (
-        <section key={s} className="rounded-2xl bg-card p-5 shadow-card">
-          <h3 className="font-semibold">{t(`support.${s}`)}</h3>
-          <p>{t(`support.${s}Text`)}</p>
-          <p className="mt-2 font-medium text-primary">{t(CARE_UNIT_KEY[s])}</p>
-        </section>
-      ))}
+      {CARE_TYPES.map((s) => {
+        const Icon = CARE_ICON[s];
+        return (
+          <section key={s} className="rounded-2xl bg-card p-5 shadow-card">
+            <h3 className="flex items-center gap-2 font-semibold">
+              <Icon className="size-5 shrink-0 text-primary" aria-hidden="true" />
+              {t(`support.${s}`)}
+            </h3>
+            <p>{t(`support.${s}Text`)}</p>
+            <p className="mt-2 font-medium text-primary">{t(CARE_UNIT_KEY[s])}</p>
+          </section>
+        );
+      })}
       <h2 className={heading}>{t("support.animals")}</h2>
       <p>{t("support.animalsText")}</p>
       <ul className="divide-y divide-border">

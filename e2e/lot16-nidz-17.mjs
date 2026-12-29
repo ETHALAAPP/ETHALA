@@ -359,8 +359,8 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   const conversation = { id: "c1", sitterId: "my-profile", ownerName: "Lina K.", createdAt: T1, context: { pet: null, careType: null, dates: null, communeCode: null }, messages: [{ id: "m1", author: "sitter", text: "Hello", createdAt: T1 }], seen: { owner: null, sitter: T1 } };
   const { context, page } = await open({ state: state({ conversations: [conversation], capabilities: { owner: true, sitter: true }, sitter: sitter() }) });
   await page.goto(`${BASE}/settings`);
-  /* Updated in ETHALA 1.6: eight sections in three categories. */
-  check("Settings: eight sections", (await page.locator("main nav a").count()) === 8);
+  /* Updated in ETHALA 1.6: seven sections in three categories. */
+  check("Settings: seven sections", (await page.locator("main nav a").count()) === 7);
   /* Updated in ETHALA 2.0: a message is counted on the Messages tab, not
      listed in Notifications a second time; the switch governs that count. */
   const unread = page.locator(`${BAR} a[href^="/messages"]`);

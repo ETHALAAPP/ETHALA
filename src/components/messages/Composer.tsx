@@ -64,12 +64,6 @@ export default function Composer({
   const fileInput = useRef<HTMLInputElement>(null);
   const plusRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const pendingRef = useRef(pending);
-  pendingRef.current = pending;
-
-  /* Previews are live object URLs: revoked when removed and on leaving. */
-  useEffect(() => () => pendingRef.current.forEach((p) => p.preview && URL.revokeObjectURL(p.preview)), []);
-
   /* The composer shrinks back once its text is gone. */
   useEffect(() => {
     if (!text && fieldRef.current) fieldRef.current.style.height = "";
@@ -123,8 +117,6 @@ export default function Composer({
 
   const remove = (id: string) => {
     setPending((current) => {
-      const gone = current.find((p) => p.attachment.id === id);
-      if (gone?.preview) URL.revokeObjectURL(gone.preview);
       return current.filter((p) => p.attachment.id !== id);
     });
     fieldRef.current?.focus();
@@ -141,7 +133,6 @@ export default function Composer({
     const ok = await onAdd(pending);
     setBusy(false);
     if (ok) {
-      pending.forEach((p) => p.preview && URL.revokeObjectURL(p.preview));
       setPending([]);
       setNotice(null);
     }
@@ -163,7 +154,7 @@ export default function Composer({
           {pending.map((p) => (
             <li key={p.attachment.id} className="tray-item">
               {p.attachment.kind === "photo" ? (
-                <img {...arriving(p.preview ?? p.attachment.thumb)} src={p.preview ?? p.attachment.thumb} alt={p.attachment.name} className="tray-photo" />
+                <img {...arriving(p.attachment.thumb)} src={p.attachment.thumb} alt={p.attachment.name} className="tray-photo" />
               ) : (
                 <span className="tray-file">
                   <FileText className="size-5 shrink-0 text-primary" aria-hidden="true" />
@@ -257,6 +248,7 @@ export default function Composer({
         </Button>
       </div>
 
+      {(menu==="main" || busy || pending.length>0) && <p className="mt-2 text-xs text-muted-foreground">{t("photo.reduction")}</p>}
       {/* Never a video: the pickers accept pictures and documents only. */}
       <input ref={photoInput} type="file" accept={PHOTO_ACCEPT} multiple hidden onChange={(e) => { void take(e.target.files, "photo"); e.target.value = ""; }} />
       <input ref={cameraInput} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void take(e.target.files, "photo"); e.target.value = ""; }} />

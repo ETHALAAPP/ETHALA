@@ -262,6 +262,7 @@ export default function HealthRecordEditor({ pet }: { pet: Pet }) {
           {t(busy ? "photo.preparing" : "health.addDocument")}
         </Button>
       )}
+      {!full && <p className="mt-2 text-xs text-muted-foreground">{t("photo.reduction")}</p>}
       <input
         ref={input}
         type="file"

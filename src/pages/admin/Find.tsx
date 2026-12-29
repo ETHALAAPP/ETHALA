@@ -9,7 +9,7 @@ import { foldText } from "@/data/conversations";
 import { directory } from "@/data/directory";
 import { wilayaName } from "@/data/algeria";
 import { useAppLocale } from "@/hooks/use-locale";
-import { useCommands } from "./Shortcuts";
+import { useCommands } from "./shortcut-context";
 import { Panel } from "./desk";
 import { rowsOf } from "./admin-rows";
 

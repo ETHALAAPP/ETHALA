@@ -104,7 +104,7 @@ function OtherSide({ other, caption }: { other: Counterpart; caption?: ReactNode
       <span className="relation-party">
         <span className="relation-crowd" aria-hidden="true">
           {shown.map((person, i) => (
-            <PersonPortrait key={person.id ?? i} name={person.name} photoUrl={person.photoUrl} className="relation-portrait relation-crowd-face" />
+            <PersonPortrait lazy key={person.id ?? i} name={person.name} photoUrl={person.photoUrl} className="relation-portrait relation-crowd-face" />
           ))}
         </span>
         <span className="relation-name">{t("requestsHub.card.proposals", { count: other.count })}</span>
@@ -113,7 +113,7 @@ function OtherSide({ other, caption }: { other: Counterpart; caption?: ReactNode
   }
   return (
     <span className="relation-party">
-      <PersonPortrait name={other.name} photoUrl={other.photoUrl} className="relation-portrait" />
+      <PersonPortrait lazy name={other.name} photoUrl={other.photoUrl} className="relation-portrait" />
       <span className="relation-name">
         <bdi>{other.name}</bdi>
       </span>

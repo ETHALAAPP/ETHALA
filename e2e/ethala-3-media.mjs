@@ -37,7 +37,7 @@ const sizes = await page.evaluate(async () => {
   );
 });
 check("no upscaling", sizes[0][0] === 72 && sizes[0][1] === 72);
-check("gallery and thumb sizes with WebP", sizes[1].join(",") === "1920,128,image/webp");
+check("gallery and thumb sizes with WebP", sizes[1].join(",") === "1600,128,image/webp");
 const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem("nidz.demo")).account.photoUrl);
 const ref = await stored();
 check(
