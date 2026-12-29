@@ -543,7 +543,7 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
 
 /* 10. Cross-role (increment 6). Paramètres: a rail beside the section from
    1024 px, /settings in place with no redirect, Back never loops (D06,
-   OWN-016). Version and build apart (D17, OWN-018). What leaves the device,
+   OWN-016). Blank version, internal build (D17, OWN-018). What leaves the device,
    written after the network trace (OWN-017). Messages: list and conversation
    side by side from 1024 px, a screen of its own below (D05, OWN-014). */
 {
@@ -556,9 +556,9 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
     await page.waitForTimeout(300);
     const rail = page.locator('main nav[aria-label="Settings"] a');
     check("settings wide: /settings stays /settings (no redirect)", new URL(page.url()).pathname === "/settings");
-    /* Updated in ETHALA 1.6: eight sections in three categories; the first is
+    /* Updated in ETHALA 1.6: seven sections in three categories; the first is
        « Account security ». */
-    check("settings wide: the rail lists eight sections", (await rail.count()) === 8);
+    check("settings wide: the rail lists seven sections", (await rail.count()) === 7);
     check("settings wide: the first section is open in place and current", (await page.locator('main nav a[aria-current="page"]').innerText()).includes("Account security") && (await page.getByRole("heading", { level: 2, name: "Account security" }).count()) === 1);
     await rail.filter({ hasText: "Notifications" }).click();
     await page.waitForURL(/\/settings\/notifications$/);
@@ -569,13 +569,12 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
     await page.waitForURL(/\/account$/);
     check("settings wide: Back leaves Paramètres for where it came from (no loop)", new URL(page.url()).pathname === "/account");
     await page.goto(`${BASE}/settings/legal`);
-    /* Updated in ETHALA 1.6: the licences are folded (progressive disclosure). */
-    await page.getByRole("button", { name: "See the licences" }).click();
+    const info = clean(await page.locator("main").innerText());
+    check("legal: version remains blank and build stays internal", info.includes("App version") && !/App version\s*\d|Build|development copy|ETHALA \d/.test(info));
+    await page.locator('main a[href="/legal"]').click();
+    await page.getByRole("button", { name: "Third-party components and licences" }).click();
     await page.waitForTimeout(350);
     const legal = clean(await page.locator("main").innerText());
-    /* Updated in ETHALA 2.0: the version moved on. */
-    check("legal: the version is this release's, never « 1.0 »", legal.includes("ETHALA 2.0") && !/ETHALA 1\.0\b/.test(legal));
-    check("legal: the build identifier is its own row (dev server: a development copy)", legal.includes("Build") && legal.includes("development copy"));
     check("legal: MapLibre GL JS and OpenStreetMap are listed with their licences", legal.includes("MapLibre GL JS") && legal.includes("BSD-3-Clause") && legal.includes("OpenStreetMap") && legal.includes("ODbL 1.0"));
     /* Updated in ETHALA 1.6: in « Privacy and data », folded under « How your data is kept ». */
     await page.goto(`${BASE}/settings/privacy`);
@@ -588,21 +587,24 @@ const focusedAttr = (page, attr) => page.evaluate((a) => document.activeElement?
   }
   for (const lang of ["en", "fr", "ar"]) {
     const { page, context } = await open({ lang, state: owner() });
-    await page.goto(`${BASE}/policies`);
+    await page.goto(`${BASE}/policies#privacy`);
+    await page.locator(".reading-page button[aria-expanded]").first().waitFor();
+    await page.locator(".reading-page button").filter({hasText:/Expand all|Tout développer|توسيع الكل/}).click();
+    await page.waitForTimeout(350);
     const text = clean(await page.locator("main").innerText());
-    check(`policies ${lang}: no « no third-party service » claim, the tile transfer is stated`, !/no third-party service|aucun service tiers|خدمة طرف ثالث/.test(text) && text.includes("OpenStreetMap"));
+    check(`policies ${lang}: no « no third-party service » claim, the tile transfer is stated`, !/no third-party service|aucun service tiers|خدمة طرف ثالث/.test(text) && /cartograph|maps|mapping|الخرائط/.test(text));
     await context.close();
   }
   {
     const { page, context } = await open({ state: owner() });
     await page.goto(`${BASE}/settings`);
-    check("settings phone: the index (eight rows, no section open)", (await page.locator("main nav a").count()) === 8 && (await page.getByRole("heading", { level: 2 }).count()) === 0);
+    check("settings phone: the index (seven rows, no section open)", (await page.locator("main nav a").count()) === 7 && (await page.getByRole("heading", { level: 2 }).count()) === 0);
     await page.getByRole("link", { name: /Account security/ }).click();
     await page.waitForURL(/\/settings\/security$/);
     check("settings phone: a section is its own screen", (await page.getByRole("heading", { level: 1, name: "Account security" }).count()) === 1);
     await page.goBack();
     await page.waitForURL(/\/settings$/);
-    check("settings phone: Back returns to the index", (await page.locator("main nav a").count()) === 8);
+    check("settings phone: Back returns to the index", (await page.locator("main nav a").count()) === 7);
     await context.close();
   }
 

@@ -204,7 +204,7 @@ const SCREENS = [
   ["sitter-post", "/sitter/posts/post-demo-mimi", sitter],
   ["sitter-propose", "/sitter/posts/post-demo-noisette/propose", sitter],
   ["sitter-requests-sent", "/sitter/requests?tab=sent", sitter],
-  ...["security", "privacy", "notifications", "preferences", "location", "help", "legal", "account"].map((section) => [`settings-${section}`, `/settings/${section}`, both]),
+  ...["security", "privacy", "notifications", "preferences", "location", "legal", "account"].map((section) => [`settings-${section}`, `/settings/${section}`, both]),
   ["home", "/", fresh],
   ["home-owner", "/", owner],
   ["need-location", "/owner/need/location", owner],
@@ -229,7 +229,7 @@ const SCREENS = [
   ["settings", "/settings", both],
   ["settings-sitter", "/settings", sitter],
   ["help", "/help", owner],
-  ["policies", "/policies", owner],
+  ...["legal","terms","privacy","about","services","contact","how-it-works"].map(path => [path, "/"+path, owner]),
   ["sitter-start", "/sitter/start", fresh],
   /* ETHALA 1.2: the application replaced the join steps (their old
      addresses still forward here). */
@@ -285,7 +285,7 @@ const SCREENS = [
   ["admin-sitters", "/admin/sitters", owner, false, null, ADMIN],
   ["admin-reviews", "/admin/reviews", owner, false, null, ADMIN],
   ["admin-settings", "/admin/settings", owner, false, null, ADMIN],
-].filter(([name]) => name.includes(filter));
+].filter(([name]) => filter.split(",").some(part => name.includes(part)));
 
 /* ------------------------------------------------------- the measurement */
 function measure() {

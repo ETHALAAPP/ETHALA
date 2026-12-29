@@ -3,12 +3,12 @@ import { ACCOUNT, BASE, check, done, open, seedState } from "./lib.mjs";
 
 const photoUrl = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
 const { page, context } = await open({ state: seedState({ version: 7, account: { ...ACCOUNT, photoUrl } }) });
-await page.goto(BASE + "/help");
+await page.goto(BASE + "/contact");
 check(
-  "help includes both public contact links",
+  "contact includes both public contact links",
   (await page.locator('a[href="mailto:ethala.app@gmail.com"],a[href="https://www.instagram.com/ethala.dz/"]').count()) === 2,
 );
-await page.getByRole("link", { name: /ETHALA Administration/ }).click();
+await page.getByRole("link", { name: /ETHALA messaging/ }).click();
 const picker = page.locator("input[type=file][multiple]").first();
 await picker.evaluate(async (el) => {
   const transfer = new DataTransfer();
